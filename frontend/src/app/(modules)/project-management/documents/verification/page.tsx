@@ -225,7 +225,7 @@ export default function DrawingVerificationPage() {
                       {drawing.status === 'Pending' ? (
                         <>
                           <Button size="sm" variant="outline" onClick={() => setRejectingId(drawing.id)}>Reject</Button>
-                          <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => handleVerify(drawing.id)}>Verify</Button>
+                          <Button size="sm"  onClick={() => handleVerify(drawing.id)}>Verify</Button>
                         </>
                       ) : (
                         <Badge variant={drawing.status === 'Verified' ? 'default' : 'destructive'}>
@@ -288,7 +288,7 @@ export default function DrawingVerificationPage() {
                 />
                 <div className="flex gap-2">
                   <Button size="sm" variant="ghost" onClick={() => setRejectingId(null)}>Cancel</Button>
-                  <Button size="sm" className="bg-red-500 hover:bg-red-600 text-white" onClick={handleReject}>Confirm Rejection</Button>
+                  <Button size="sm"  onClick={handleReject}>Confirm Rejection</Button>
                 </div>
               </CardContent>
             </Card>

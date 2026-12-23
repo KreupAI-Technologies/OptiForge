@@ -343,7 +343,7 @@ export default function ELearningLibraryPage() {
                 onClick={() => handleEnroll(course.id)}
                 className={`w-full px-4 py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                   course.status === 'coming_soon'
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
                     : enrolledIds.has(course.id)
                     ? 'bg-green-600 text-white hover:bg-green-700'
                     : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -374,19 +374,6 @@ export default function ELearningLibraryPage() {
           <p className="text-gray-600">No courses found matching your criteria</p>
         </div>
       )}
-
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">E-Learning Benefits</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Learn at your own pace with 24/7 access to course materials</li>
-          <li>• Track your progress through interactive modules and assessments</li>
-          <li>• Earn certificates upon successful course completion</li>
-          <li>• Access courses from any device - desktop, tablet, or mobile</li>
-          <li>• Bilingual content available for most courses (English/Hindi)</li>
-          <li>• Get support from instructors through discussion forums</li>
-        </ul>
-      </div>
     </div>
   );
 }

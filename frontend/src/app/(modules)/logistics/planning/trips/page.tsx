@@ -407,60 +407,6 @@ export default function TripTrackingPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Trip Analytics Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Navigation className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Real-Time Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor trip progress with live location updates, GPS tracking, and ETA calculations.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Live GPS location updates</div>
-            <div>• Route adherence monitoring</div>
-            <div>• Dynamic ETA adjustments</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track fuel consumption, average speed, delays, and overall trip efficiency.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Fuel consumption tracking</div>
-            <div>• Average speed monitoring</div>
-            <div>• Delay analysis and reporting</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Package className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Shipment Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor shipment delivery progress, tracking delivered vs. remaining shipments.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Shipment delivery status</div>
-            <div>• Multi-stop route management</div>
-            <div>• Proof of delivery collection</div>
-          </div>
-        </div>
-      </div>
       <RecordDialogHost
         state={dialog}
         setState={setDialog}

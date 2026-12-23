@@ -132,13 +132,13 @@ const primary = 'flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounde
 const pill = (s?: string) => {
   const v = norm(s);
   const c = ['available', 'approved', 'active', 'completed', 'fulfilled'].includes(v)
-    ? 'bg-green-50 text-green-300'
+    ? 'bg-green-50 text-green-700'
     : ['allocated', 'in_progress', 'scheduled'].includes(v)
-      ? 'bg-blue-50 text-blue-300'
+      ? 'bg-blue-50 text-blue-700'
       : ['pending', 'maintenance', 'open', 'expiring'].includes(v)
-        ? 'bg-yellow-50 text-yellow-300'
+        ? 'bg-yellow-50 text-yellow-700'
         : ['rejected', 'retired', 'expired', 'missing'].includes(v)
-          ? 'bg-red-50 text-red-300'
+          ? 'bg-red-50 text-red-700'
           : 'bg-gray-100 text-gray-700';
   return <span className={`px-2 py-1 rounded text-xs ${c}`}>{(s ?? '-').replace(/_/g, ' ')}</span>;
 };

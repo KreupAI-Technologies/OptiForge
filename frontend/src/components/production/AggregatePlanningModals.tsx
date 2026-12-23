@@ -594,15 +594,6 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                   </div>
                 ))}
               </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-blue-900 mb-2">Cost Insights</h4>
-                <ul className="text-sm text-blue-800 space-y-1">
-                  <li>• Hybrid Strategy offers 4.5% cost savings compared to current plan</li>
-                  <li>• Level Strategy has higher inventory costs but lower workforce variability</li>
-                  <li>• Chase Strategy minimizes inventory but increases hiring/layoff costs</li>
-                </ul>
-              </div>
             </div>
           )}
 
@@ -637,15 +628,6 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-orange-900 mb-2">Capacity Insights</h4>
-                <ul className="text-sm text-orange-800 space-y-1">
-                  <li>• Level Strategy maximizes capacity utilization at 92%</li>
-                  <li>• Chase Strategy has lower utilization but minimal overtime</li>
-                  <li>• Current plan maintains balanced 85% utilization</li>
-                </ul>
               </div>
             </div>
           )}
@@ -692,15 +674,6 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                     ))}
                   </tbody>
                 </DataGrid>
-              </div>
-
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                <h4 className="text-sm font-semibold text-green-900 mb-2">Workforce Insights</h4>
-                <ul className="text-sm text-green-800 space-y-1">
-                  <li>• Level Strategy maintains stable workforce with minimal hiring/layoff</li>
-                  <li>• Chase Strategy adjusts workforce dynamically based on demand</li>
-                  <li>• Hybrid approach balances workforce stability with flexibility</li>
-                </ul>
               </div>
             </div>
           )}

@@ -527,7 +527,6 @@ export default function LeaveApprovalsPage() {
                   </div>
                   <div>
                     <div className="font-semibold text-blue-900">{selectedApplication.employeeName}</div>
-                    <div className="text-sm text-blue-700">ID: {selectedApplication.employeeId}</div>
                   </div>
                 </div>
               </div>
@@ -650,22 +649,6 @@ export default function LeaveApprovalsPage() {
           </div>
         </div>
       )}
-
-      {/* Information Panel */}
-      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-        <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          Approval Guidelines
-        </h3>
-        <ul className="text-sm text-green-800 space-y-1 ml-7">
-          <li>• Review applications marked with <AlertCircle className="w-4 h-4 inline text-red-500" /> as urgent priority</li>
-          <li>• Check team coverage and shift schedules before approving multiple leaves on same dates</li>
-          <li>• Medical certificates required for sick leave exceeding 3 consecutive days</li>
-          <li>• Festival leaves should be distributed fairly among team members</li>
-          <li>• Use bulk approval for pre-approved leave requests to save time</li>
-          <li>• Always provide clear rejection reasons to help employees understand decisions</li>
-        </ul>
-      </div>
     </div>
   );
 }

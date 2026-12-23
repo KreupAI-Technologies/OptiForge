@@ -249,7 +249,7 @@ export default function EditBOQPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Edit Bill of Quantities</h1>
-                <p className="text-sm text-gray-600">BOQ ID: {boqId} - Revision {formData.revisionNumber}</p>
+                <p className="text-sm text-gray-600">Revision {formData.revisionNumber}</p>
               </div>
             </div>
           </div>

@@ -637,10 +637,10 @@ export function ActivityQuickEntry({
           <button
             onClick={handleSubmit}
             disabled={!selectedContact || isSubmitting}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
               selectedContact && !isSubmitting
-                ? `${currentType.color} hover:opacity-90`
-                : 'bg-gray-300 cursor-not-allowed'
+                ? 'bg-primary-600 text-white hover:bg-primary-700'
+                : 'cursor-not-allowed bg-gray-100 text-gray-500'
             }`}
           >
             {isSubmitting ? (

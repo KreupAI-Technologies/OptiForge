@@ -222,16 +222,6 @@ export default function RoleHierarchyPage() {
           </div>
 
           {renderHierarchyTree()}
-
-          <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-blue-900 mb-2">Hierarchy Rules:</h3>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>" Higher-level roles can approve actions from lower-level roles</li>
-              <li>" Direct reports indicate supervisory relationships</li>
-              <li>" Permission inheritance flows from top to bottom</li>
-              <li>" Delegation rights allow temporary permission transfers</li>
-            </ul>
-          </div>
         </div>
 
         {/* Role Details Panel */}

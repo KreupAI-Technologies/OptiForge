@@ -430,7 +430,7 @@ export default function QCApprovalsPage() {
                                                 <div className="flex gap-2 mt-3">
                                                     <Button
                                                         size="sm"
-                                                        className="bg-green-600 hover:bg-green-700"
+                                                        
                                                         disabled={actioningId === approval.id}
                                                         onClick={() => handleApprove(approval)}
                                                     >
@@ -444,7 +444,7 @@ export default function QCApprovalsPage() {
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
-                                                        className="text-red-600 border-red-300 hover:bg-red-50"
+                                                        className="text-red-600 border-red-300"
                                                         disabled={actioningId === approval.id}
                                                         onClick={() => handleReject(approval)}
                                                     >
@@ -515,7 +515,7 @@ export default function QCApprovalsPage() {
                                 </Button>
                                 <Button
                                     type="submit"
-                                    className="bg-red-600 hover:bg-red-700"
+                                    
                                     disabled={actioningId === rejectTarget.id}
                                 >
                                     {actioningId === rejectTarget.id ? (

@@ -382,7 +382,7 @@ export default function DispatchStagingPage() {
                                                     {item.status === 'Ready to Ship' && (
                                                         <Button
                                                             size="sm"
-                                                            className="bg-purple-600 hover:bg-purple-700"
+                                                            
                                                             disabled={updatingId === item.id}
                                                             onClick={() => handleAdvanceStatus(item, 'Shipped')}
                                                         >

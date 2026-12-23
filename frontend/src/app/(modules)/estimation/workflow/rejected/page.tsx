@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
@@ -333,7 +334,7 @@ export default function EstimateWorkflowRejectedPage() {
                   <td>
                     <div className="flex items-center gap-1 text-gray-900">
                       <XCircle className="h-4 w-4 text-red-500" />
-                      <span>{estimate.rejectedDate}</span>
+                      <span>{dateText(estimate.rejectedDate)}</span>
                     </div>
                     <p className="text-xs text-gray-600 mt-1">by {estimate.rejectedBy}</p>
                   </td>

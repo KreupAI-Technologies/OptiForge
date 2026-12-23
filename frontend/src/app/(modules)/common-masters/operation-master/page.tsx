@@ -606,21 +606,6 @@ export default function OperationMasterPage() {
               emptyDescription="Try adjusting your search or filters to find what you're looking for."
             />
           </div>
-
-          {/* Information Panel */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-              Production Routing & Process Standards
-            </h3>
-            <ul className="text-sm text-blue-800 space-y-1 ml-7">
-              <li>✓ Standard cycle times used for production planning and capacity calculations</li>
-              <li>✓ Setup and teardown times included in manufacturing lead time estimation</li>
-              <li>✓ Quality checkpoints ensure conformance to specifications at each stage</li>
-              <li>✓ Safety gear and training requirements mandatory for high-risk operations</li>
-              <li>✓ Material wastage percentages factored into BOM and costing</li>
-              <li>✓ Operation sequencing defines manufacturing process flow and routing</li>
-            </ul>
-          </div>
         </div>
       </div>
 

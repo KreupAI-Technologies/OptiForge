@@ -5,7 +5,7 @@ import { loadNames, type NameOf } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, AlertTriangle, CheckCircle2, User } from 'lucide-react';
+import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, CheckCircle2, User } from 'lucide-react';
 import { pmPlanningService } from '@/services/pm-planning.service';
 import { AllocationDialog } from '@/components/project-management/AllocationDialog';
 
@@ -413,36 +413,6 @@ export default function TaskAssignmentsPage() {
               )}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-blue-600" />
-          Resource Assignment Guidelines
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Assignment Best Practices:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Match resource skills to task requirements</li>
-              <li>Consider current workload before assignment</li>
-              <li>Set realistic effort estimates</li>
-              <li>Communicate clearly with resources</li>
-              <li>Monitor utilization levels (target 70-85%)</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Utilization Guidelines:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>0-50%: Under-utilized, can take more work</li>
-              <li>50-70%: Good utilization, room for flexibility</li>
-              <li>70-85%: Optimal utilization range</li>
-              <li>85-100%: High utilization, monitor for burnout</li>
-              <li>&gt;100%: Over-allocated, reassign or reschedule</li>
-            </ul>
-          </div>
         </div>
       </div>
       {creating && (

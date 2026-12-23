@@ -606,21 +606,6 @@ export default function TerritoryMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Territory Management & Sales Performance
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Hierarchical structure: Country → Region → State → Zone → City → Area</li>
-          <li>✓ Real-time sales performance tracking with target achievement monitoring</li>
-          <li>✓ Customer distribution and market potential analysis across territories</li>
-          <li>✓ Sales team assignment and regional manager responsibilities</li>
-          <li>✓ Logistics planning with warehouse locations and delivery time tracking</li>
-          <li>✓ Competition analysis and growth rate monitoring for strategic decisions</li>
-        </ul>
-      </div>
         </div>
       </div>
 

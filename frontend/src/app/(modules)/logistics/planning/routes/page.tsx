@@ -581,60 +581,6 @@ export default function RoutePlanningPage() {
         </div>
       </div>
 
-      {/* Route Performance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Route className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Route Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Use route planning to minimize distance, fuel costs, and delivery time.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Primary routes for regular shipments</div>
-            <div>• Alternate routes for contingency</div>
-            <div>• Emergency routes for urgent deliveries</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor route reliability, average delays, and on-time delivery performance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Reliability: % of on-time deliveries</div>
-            <div>• Avg Delay: Minutes behind schedule</div>
-            <div>• Active Trips: Current shipments in transit</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track total route costs including fuel, tolls, driver wages, and vehicle maintenance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Fuel Cost: Major expense component</div>
-            <div>• Toll Cost: Highway and bridge fees</div>
-            <div>• Total Cost: Per trip or per kilometer</div>
-          </div>
-        </div>
-      </div>
-
       {/* Create / Edit Route Modal */}
       {showFormModal && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

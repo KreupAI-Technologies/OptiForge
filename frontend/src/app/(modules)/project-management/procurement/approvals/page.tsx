@@ -175,7 +175,7 @@ export default function ApprovalWorkflowPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -287,8 +287,8 @@ export default function ApprovalWorkflowPage() {
                           <TableCell className="font-medium">{req.requester}</TableCell>
                           <TableCell><Badge variant="outline" className="text-xs font-semibold">{req.level}</Badge></TableCell>
                           <TableCell className="text-right space-x-2 pr-6">
-                            <Button size="sm" variant="outline" className="text-green-600 hover:text-green-700 hover:bg-green-50 font-semibold h-8 text-xs" disabled={actingOn === req.id} onClick={() => handleApprove(req)}>Approve</Button>
-                            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700 hover:bg-red-50 font-semibold h-8 text-xs" disabled={actingOn === req.id} onClick={() => handleReject(req)}>Reject</Button>
+                            <Button size="sm" variant="outline" className="text-green-600 hover:text-green-700 text-xs" disabled={actingOn === req.id} onClick={() => handleApprove(req)}>Approve</Button>
+                            <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700 text-xs" disabled={actingOn === req.id} onClick={() => handleReject(req)}>Reject</Button>
                           </TableCell>
                         </TableRow>
                       ))}

@@ -284,7 +284,6 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
             </Button>
             <div>
               <h1 className="text-xl font-semibold text-gray-900">Edit Leave Request</h1>
-              <p className="text-gray-600 mt-1">Leave ID: {params.id}</p>
             </div>
           </div>
         </div>

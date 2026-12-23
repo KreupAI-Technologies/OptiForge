@@ -263,7 +263,7 @@ export default function ComplianceReportsPage() {
         {/* Regulatory Frameworks */}
         <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="p-3 border-b border-gray-50 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
                Regulatory Framework Status
             </h3>
             <Link href="/hr/safety/audits/findings" className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors flex items-center gap-1 capitalize">
@@ -318,7 +318,7 @@ export default function ComplianceReportsPage() {
 
         {/* Compliance by Category */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
             <ClipboardCheck className="w-4 h-4 text-orange-600" /> By Safety Category
           </h3>
           <div className="space-y-2">
@@ -347,7 +347,7 @@ export default function ComplianceReportsPage() {
         {/* Upcoming Deadlines */}
         <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
           <div className="p-3 border-b border-gray-50 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
                Upcoming Compliance Deadlines
             </h3>
           </div>
@@ -382,7 +382,7 @@ export default function ComplianceReportsPage() {
         {/* Non-Compliance Items */}
         <div className="bg-white rounded-lg border border-red-100 overflow-hidden">
           <div className="p-3 border-b border-red-50 bg-red-50 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-red-800 italic flex items-center gap-2 capitalize">
+            <h3 className="text-sm font-semibold text-red-800 flex items-center gap-2 capitalize">
               <AlertTriangle className="w-4 h-4" /> Active Non-Compliance Items
             </h3>
             <span className="text-xs font-semibold text-red-600 bg-red-100 px-1.5 py-0.5 rounded">{nonComplianceItems.length} Open</span>
@@ -423,7 +423,7 @@ export default function ComplianceReportsPage() {
       {/* Audit History */}
       <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
         <div className="p-3 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
              Recent Audit History
           </h3>
           <Link href="/hr/safety/audits/inspections" className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors flex items-center gap-1 capitalize">

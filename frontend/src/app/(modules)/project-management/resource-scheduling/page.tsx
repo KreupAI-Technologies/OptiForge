@@ -87,7 +87,7 @@ export default function ResourceSchedulingDashboard() {
               <Button onClick={() => router.push('/project-management/resource-scheduling/requests')}>
                 Resource Requests
               </Button>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
+              <Button onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
                 <Plus className="h-4 w-4 mr-2" />
                 Allocate Resource
               </Button>

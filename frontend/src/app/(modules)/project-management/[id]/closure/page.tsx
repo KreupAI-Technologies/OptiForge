@@ -88,7 +88,7 @@ export default function ProjectClosureDashboard() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Project Finalization</h1>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Project Finalization</h1>
                         <p className="text-xs text-gray-600 font-semibold mt-1">Phase 8.18-8.20 | Closure & Handover Portal</p>
                     </div>
                 </div>
@@ -145,11 +145,11 @@ export default function ProjectClosureDashboard() {
                         </div>
                     </div>
 
-                    <div className="bg-slate-900 rounded-lg p-3 text-gray-900 relative overflow-hidden">
+                    <div className="rounded-lg p-3 relative overflow-hidden border border-gray-200 bg-white">
                         <div className="flex items-center justify-between relative z-10">
                             <div className="space-y-1">
-                                <h3 className="text-sm font-semibold italic">Handover Certificate</h3>
-                                <p className="text-xs text-slate-400 font-semibold capitalize">
+                                <h3 className="text-sm font-semibold">Handover Certificate</h3>
+                                <p className="text-xs text-gray-500 font-semibold capitalize">
                                     {isSigned
                                         ? `Signed by ${cert?.clientSignatory ?? ''}`
                                         : cert
@@ -164,7 +164,7 @@ export default function ProjectClosureDashboard() {
                         <button
                             onClick={initiate}
                             disabled={busy || !!cert || !state?.handoverReady}
-                            className="w-full mt-3 relative z-10 text-center py-8 border border-dashed border-slate-700 rounded-lg bg-gray-50 group hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full mt-3 relative z-10 text-center py-8 border border-dashed border-gray-200 rounded-lg bg-gray-50 group hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             <FileSignature className="w-4 h-4 mx-auto text-slate-500 group-hover:text-gray-900 transition-colors" />
                             <p className="text-xs font-semibold text-slate-500 mt-3 group-hover:text-slate-300 capitalize">
@@ -177,9 +177,9 @@ export default function ProjectClosureDashboard() {
                 {/* Status and Summary */}
                 <div className="space-y-3">
                     {!isSigned ? (
-                        <div className="bg-white rounded-lg border-2 border-slate-950 p-3 relative">
-                            <div className="absolute -top-3 left-6 px-3 bg-slate-900 text-gray-900 text-xs font-semibold">Action Required</div>
-                            <h2 className="text-base font-semibold text-slate-900 leading-tight italic">Client Acceptance & Handover</h2>
+                        <div className="bg-white rounded-lg border border-gray-200 p-3 relative">
+                            <div className="absolute -top-3 left-6 px-3 bg-primary-600 text-white text-xs font-semibold">Action Required</div>
+                            <h2 className="text-base font-semibold text-slate-900 leading-tight">Client Acceptance & Handover</h2>
                             <p className="text-xs text-slate-500 font-semibold mt-3 leading-relaxed">
                                 By signing this document, the client agrees that all deliverables are met, installation is verified, and the project is officially closed.
                             </p>
@@ -196,7 +196,7 @@ export default function ProjectClosureDashboard() {
                                 <button
                                     onClick={sign}
                                     disabled={busy || !state?.handoverReady}
-                                    className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-4 bg-slate-900 text-gray-900 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 mt-3 capitalize"
+                                    className="disabled:opacity-50 disabled:cursor-not-allowed h-8 w-full bg-primary-600 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 mt-3 capitalize"
                                 >
                                     <FileSignature className="w-4 h-4" /> Generate Final Sign-off
                                 </button>
@@ -205,7 +205,7 @@ export default function ProjectClosureDashboard() {
                     ) : (
                         <div className="rounded-lg p-3 text-center space-y-2 animate-in zoom-in-95 duration-500 bg-white border border-gray-200 text-gray-900">
                             <div className="space-y-2">
-                                <h1 className="text-xl font-semibold italic">Project closed</h1>
+                                <h1 className="text-xl font-semibold">Project closed</h1>
                                 <p className="text-xs font-semibold text-gray-600">Project Officially Closed</p>
                             </div>
                             <div className="pt-3 space-y-2">

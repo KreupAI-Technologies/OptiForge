@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -37,6 +38,7 @@ interface ReconciliationAction {
 }
 
 export default function ReconciliationPage() {
+  const nameOf = useNames();
   const [reconciliationActions, setReconciliationActions] = useState<ReconciliationAction[]>([]);
 
   const loadReconciliation = async () => {
@@ -339,7 +341,7 @@ export default function ReconciliationPage() {
                   <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <User className="w-4 h-4 text-gray-400" />
-                      <span>{action.assignedTo}</span>
+                      <span>{nameOf(action.assignedTo)}</span>
                     </div>
                   </td>
                   <td className="text-gray-600">
@@ -410,18 +412,6 @@ export default function ReconciliationPage() {
               <span className="font-semibold text-yellow-600">In Progress</span>
             </div>
           </div>
-        </div>
-
-        <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-          <h4 className="font-semibold text-blue-900 mb-2">Next Steps:</h4>
-          <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-            <li>Complete all pending investigation and recount actions</li>
-            <li>Verify all inventory adjustments are accurate</li>
-            <li>Obtain necessary approvals for write-offs</li>
-            <li>Update system inventory records</li>
-            <li>Document root causes and preventive actions</li>
-            <li>Finalize and close the cycle count</li>
-          </ul>
         </div>
       </div>
     </div>

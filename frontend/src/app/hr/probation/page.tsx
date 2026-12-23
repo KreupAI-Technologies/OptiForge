@@ -355,18 +355,6 @@ export default function Page() {
       {/* Employees Table */}
       <DataTable data={filteredEmployees} columns={columns} />
 
-      {/* Info Box */}
-      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-purple-900 mb-2">Probation Management Guidelines</h3>
-        <ul className="text-sm text-purple-800 space-y-1">
-          <li>• Probationers are employees with status On Probation. Probation ends on the employee&apos;s probation end date, or the configured default period after joining.</li>
-          <li>• &quot;Schedule standard reviews&quot; adds 1, 3 and 6-month reviews that fall inside the probation, plus a final review on the end date.</li>
-          <li>• Probation shows as due soon in its last 30 days; reviews not done by their date show as missed.</li>
-          <li>• Collect manager, peer or self feedback from Feedback Collection; the employee cannot give manager or peer feedback on themselves.</li>
-          <li>• A recommendation (confirm, extend or terminate) is decided by another user. Approving a confirmation makes the employee Active; an extension moves the end date.</li>
-        </ul>
-      </div>
-
       {/* Details Modal */}
       {showDetailsModal && selectedEmployee && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

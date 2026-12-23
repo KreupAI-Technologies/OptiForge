@@ -12,7 +12,6 @@ import {
   Shield,
   Bell,
   FileText,
-  Zap,
   Loader2,
 } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -198,24 +197,6 @@ export default function ProductionSettingsPage() {
               <h3 className="font-semibold text-gray-900">Document Templates</h3>
             </div>
             <p className="text-sm text-gray-600">Manage work order and report templates</p>
-          </div>
-        </div>
-      </div>
-
-      {/* System Information */}
-      <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-        <div className="flex items-start gap-2">
-          <div className="flex-shrink-0 text-gray-400">
-            <Zap className="h-4 w-4" />
-          </div>
-          <div className="flex-1">
-            <h3 className="text-sm font-semibold mb-2">Quick Tips</h3>
-            <ul className="space-y-1 text-sm text-gray-600">
-              <li>• Configure work centers before setting up production lines</li>
-              <li>• Define shift patterns to enable accurate capacity planning</li>
-              <li>• Routing configurations determine production flow and lead times</li>
-              <li>• Regular review of settings ensures optimal production efficiency</li>
-            </ul>
           </div>
         </div>
       </div>

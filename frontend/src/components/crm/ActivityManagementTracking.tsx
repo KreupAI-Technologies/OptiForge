@@ -1,5 +1,7 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
+import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Activity, Phone, Mail, Calendar, CheckCircle2, FileText, Clock, TrendingUp, Target, Bell } from 'lucide-react';
@@ -50,6 +52,7 @@ const statusColors = {
 };
 
 export default function ActivityManagementTracking() {
+  const nameOf = useNames('crm');
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -319,9 +322,9 @@ export default function ActivityManagementTracking() {
                         <p className="text-sm text-gray-700 mb-2">{activity.description}</p>
                         <div className="flex items-center space-x-3 text-xs text-gray-500">
                           <span>{activity.assignedTo}</span>
-                          <span>{activity.relatedTo}</span>
+                          <span>{nameOf(activity.relatedTo)}</span>
                           <span>{activity.dueDate}</span>
-                          <span>{activity.timestamp}</span>
+                          <span>{dateTimeText(activity.timestamp)}</span>
                         </div>
                         {activity.duration && (
                           <div className="mt-2 flex items-center space-x-1 text-xs text-gray-600">

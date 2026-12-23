@@ -166,7 +166,7 @@ export default function ToolManagementPage() {
                 <div className="flex gap-2">
                     <Dialog open={isIssueModalOpen} onOpenChange={setIsIssueModalOpen}>
                         <DialogTrigger asChild>
-                            <Button className="bg-blue-600 hover:bg-blue-700">
+                            <Button >
                                 <Plus className="h-4 w-4 mr-2" />
                                 Deploy New Tool
                             </Button>
@@ -380,7 +380,7 @@ export default function ToolManagementPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsReturnModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleReturnTool} disabled={saving} className="bg-green-600 hover:bg-green-700">Confirm Return</Button>
+                        <Button onClick={handleReturnTool} disabled={saving} >Confirm Return</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

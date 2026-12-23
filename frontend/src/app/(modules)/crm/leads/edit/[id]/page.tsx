@@ -378,7 +378,7 @@ export default function EditLeadPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Edit Lead</h1>
-                <p className="text-sm text-gray-600">Update lead information - ID: {leadId}</p>
+                <p className="text-sm text-gray-600">Update lead information</p>
               </div>
             </div>
           </div>

@@ -339,7 +339,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
       )}
       <div className="lg:col-span-1 space-y-2">
         <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-          <h3 className="text-sm font-semibold italic">Strategic Notice</h3>
+          <h3 className="text-sm font-semibold">Strategic Notice</h3>
           <p className="text-xs font-semibold text-gray-600 mt-2 leading-relaxed">
             The Handover Gate ensures that all technical and commercial prerequisites are met before production begins.
             Completion of this gate is mandatory for ISO-9001 compliance.

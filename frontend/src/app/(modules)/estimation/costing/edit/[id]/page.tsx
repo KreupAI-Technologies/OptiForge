@@ -337,7 +337,6 @@ export default function EditCostingPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Edit Cost Estimation</h1>
-                <p className="text-sm text-gray-600">Costing ID: {costingId}</p>
               </div>
             </div>
           </div>

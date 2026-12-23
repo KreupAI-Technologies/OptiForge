@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -307,11 +308,11 @@ export default function PlanningOptimizationPage() {
                       <div className="text-xs text-gray-700">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-orange-500" />
-                          <span className="font-semibold">Order: {item.orderDate}</span>
+                          <span className="font-semibold">Order: {dateText(item.orderDate)}</span>
                         </div>
                         <div className="flex items-center gap-1 mt-1">
                           <Clock className="w-3 h-3 text-green-500" />
-                          <span>Arrive: {item.expectedDate}</span>
+                          <span>Arrive: {dateText(item.expectedDate)}</span>
                         </div>
                       </div>
                     )}
@@ -333,30 +334,6 @@ export default function PlanningOptimizationPage() {
             <p className="text-gray-500">No items found matching your criteria</p>
           </div>
         )}
-      </div>
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Inventory Planning Process:</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
-          <div className="bg-white p-3 rounded border border-gray-200">
-            <h4 className="font-semibold mb-2">Calculation:</h4>
-            <ul className="space-y-1 text-xs list-disc list-inside">
-              <li>Projected Stock = Current + Planned Receipts - Forecast Demand</li>
-              <li>Order Qty = Max Level - Projected Stock (if negative)</li>
-              <li>Order Date = Today + (Lead Time Buffer)</li>
-              <li>Expected Date = Order Date + Lead Time</li>
-            </ul>
-          </div>
-          <div className="bg-white p-3 rounded border border-gray-200">
-            <h4 className="font-semibold mb-2">Actions:</h4>
-            <ul className="space-y-1 text-xs list-disc list-inside">
-              <li><strong>Critical:</strong> Projected &lt; 0, order immediately</li>
-              <li><strong>Order:</strong> Projected &lt; Min, plan order</li>
-              <li><strong>Adequate:</strong> Projected &gt; Min, no action</li>
-              <li><strong>Reduce:</strong> Projected &gt; Max, excess inventory</li>
-            </ul>
-          </div>
-        </div>
       </div>
     </div>
   );

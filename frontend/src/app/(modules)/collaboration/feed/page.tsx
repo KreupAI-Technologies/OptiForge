@@ -143,7 +143,7 @@ export default function ActivityFeedPage() {
                                     disabled={!newPost.trim()}
                                     className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 ${newPost.trim()
                                             ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                            : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                            : 'bg-gray-100 text-gray-700 cursor-not-allowed'
                                         }`}
                                 >
                                     <Send className="w-4 h-4" />

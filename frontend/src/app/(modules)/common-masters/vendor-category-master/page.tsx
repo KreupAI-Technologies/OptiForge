@@ -599,20 +599,6 @@ export default function VendorCategoryMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Vendor Category Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ <strong>Quality Management:</strong> Category-wise quality ratings, inspection requirements, and certification tracking</li>
-          <li>✓ <strong>Payment Terms:</strong> Default payment terms (Net 30, Net 60) and advance payment configurations</li>
-          <li>✓ <strong>Delivery Standards:</strong> Lead time expectations and on-time delivery performance tracking</li>
-          <li>✓ <strong>Performance Metrics:</strong> Monitor quality ratings, defect rates, and compliance scores</li>
-          <li>✓ <strong>Preferred Vendors:</strong> Mark high-performing categories for priority sourcing</li>
-          <li>✓ <strong>Purchase Analytics:</strong> Track purchases, pending payments, and average PO values by category</li>
-        </ul>
-      </div>
         </div>
       </div>
     </div>

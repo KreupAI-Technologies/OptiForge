@@ -187,7 +187,7 @@ export default function LayoutBriefingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`/project-management/technical/briefing?projectId=${project.id}`)}
                   >
                     Select Project
@@ -321,7 +321,7 @@ export default function LayoutBriefingPage() {
               {!briefing?.isCompleted && (
                 <CardFooter className="bg-gray-50/50 border-t justify-end py-4">
                   <Button
-                    className="bg-purple-600 hover:bg-purple-700 px-8"
+                    className="px-8"
                     onClick={handleComplete}
                   >
                     Complete & Save Briefing
@@ -384,7 +384,7 @@ export default function LayoutBriefingPage() {
                         This session record is now locked and has been shared with all attendees.
                       </p>
                     </div>
-                    <Button variant="outline" className="w-full text-xs h-8" onClick={() => router.push('/project-management/technical/timeline')}>
+                    <Button variant="outline" className="w-full text-xs" onClick={() => router.push('/project-management/technical/timeline')}>
                       View Technical Timeline
                     </Button>
                   </div>

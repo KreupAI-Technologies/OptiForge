@@ -399,17 +399,6 @@ export default function CPQProductsRulesPage() {
         </div>
       </div>
 
-      {/* Rule Examples Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Rule Types:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
-          <li><strong>Compatibility:</strong> Defines which options can or cannot be selected together</li>
-          <li><strong>Dependency:</strong> Specifies that selecting one option requires another option</li>
-          <li><strong>Constraint:</strong> Sets limits on configuration values (min/max, ranges)</li>
-          <li><strong>Pricing:</strong> Applies dynamic pricing based on selections (discounts, upcharges)</li>
-        </ul>
-      </div>
-
       {/* Modals */}
       <RuleModal
         isOpen={isRuleModalOpen}

@@ -113,7 +113,7 @@ export default function PackingDashboard() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Packaging Control</h1>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Packaging Control</h1>
                         <p className="text-xs text-gray-400 font-semibold mt-1">Phase 6.4-6.8 | modular Crating & Weight Check</p>
                     </div>
                 </div>
@@ -136,10 +136,10 @@ export default function PackingDashboard() {
                         <div className="flex justify-between items-start">
                             <div className="space-y-1">
                                 <div className="text-xs font-semibold text-slate-400">Industrial Crate</div>
-                                <h3 className="text-sm font-semibold text-slate-900 italic capitalize">{crate.number}</h3>
+                                <h3 className="text-sm font-semibold text-slate-900 capitalize">{crate.number}</h3>
                             </div>
                             <div className={`p-2 rounded-lg ${crate.status === 'Sealed' ? 'bg-emerald-50 text-emerald-600' :
-                                crate.status === 'Mismatch' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400'
+                                crate.status === 'Mismatch' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-700'
                                 }`}>
                                 <QrCode className="w-4 h-4" />
                             </div>
@@ -153,7 +153,7 @@ export default function PackingDashboard() {
                             <div>
                                 <div className="text-xs font-semibold text-slate-400 mb-1">Status</div>
                                 <div className={`text-xs font-semibold uppercase inline-block px-1.5 py-0.5 rounded ${crate.status === 'Sealed' ? 'bg-emerald-50 text-emerald-600' :
-                                    crate.status === 'Mismatch' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400'
+                                    crate.status === 'Mismatch' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-700'
                                     }`}>{crate.status}</div>
                             </div>
                         </div>
@@ -198,7 +198,7 @@ export default function PackingDashboard() {
             <div className="rounded-lg p-3 relative overflow-hidden border border-gray-200 bg-white">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 relative z-10">
                     <div className="space-y-2">
-                        <h2 className="text-base font-semibold italic leading-none">Project Dispatch Readiness</h2>
+                        <h2 className="text-base font-semibold leading-none">Project Dispatch Readiness</h2>
                         <p className="text-xs text-slate-400 font-semibold capitalize">{sealed} of {crates.length} crates sealed</p>
                     </div>
                     <div className="flex gap-3">

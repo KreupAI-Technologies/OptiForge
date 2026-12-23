@@ -263,7 +263,6 @@ export default function MissingDocumentsPage() {
                     {categoryLabels[doc.category]}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Document ID: {doc.id}</p>
               </div>
             </div>
 
@@ -327,21 +326,6 @@ export default function MissingDocumentsPage() {
           <p className="text-gray-600">All required documents have been submitted</p>
         </div>
       )}
-
-      <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Document Compliance Guidelines
-        </h3>
-        <ul className="text-sm text-orange-800 space-y-1 ml-7">
-          <li>• <strong>High Priority:</strong> Statutory/mandatory documents required for compliance</li>
-          <li>• <strong>Medium Priority:</strong> Important documents needed for employee records</li>
-          <li>• <strong>Low Priority:</strong> Optional documents that enhance employee profile</li>
-          <li>• Send automated reminders weekly for high priority documents</li>
-          <li>• Escalate to department heads if documents not received within 30 days</li>
-          <li>• Maintain audit trail of all document requests and reminders</li>
-        </ul>
-      </div>
 
       {/* Hidden file input for upload */}
       <input

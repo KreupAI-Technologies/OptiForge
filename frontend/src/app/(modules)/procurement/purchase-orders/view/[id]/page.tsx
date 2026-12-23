@@ -165,7 +165,7 @@ export default function PurchaseOrderDetailPage() {
                         <Button
                             onClick={handleSubmitForApproval}
                             disabled={busyAction !== null}
-                            className="bg-green-600 hover:bg-green-700"
+                            
                         >
                             {busyAction === 'submit' ? 'Submitting…' : order.status === 'Draft' ? 'Submit for Approval' : 'Resubmit'}
                         </Button>
@@ -175,7 +175,7 @@ export default function PurchaseOrderDetailPage() {
                             <Button
                                 onClick={handleApprove}
                                 disabled={busyAction !== null}
-                                className="bg-green-600 hover:bg-green-700"
+                                
                             >
                                 {busyAction === 'approve' ? 'Approving…' : 'Approve'}
                             </Button>
@@ -481,7 +481,7 @@ export default function PurchaseOrderDetailPage() {
                             <Button
                                 onClick={confirmCancel}
                                 disabled={busyAction === 'cancel'}
-                                className="bg-red-600 hover:bg-red-700 text-white"
+                                
                             >
                                 {busyAction === 'cancel' && (
                                     <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/50 border-t-white" />

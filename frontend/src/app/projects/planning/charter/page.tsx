@@ -567,61 +567,6 @@ export default function ProjectCharterPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Charter Components</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Project Objectives:</strong> Clear, measurable goals aligned with business strategy</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Scope Definition:</strong> Detailed in-scope and out-of-scope items to prevent scope creep</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Deliverables:</strong> Tangible outputs and outcomes expected from the project</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Stakeholders:</strong> Key individuals with authority, interest, or impact on project</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Budget & Timeline:</strong> Approved funding and project duration with milestones</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Risks & Assumptions:</strong> Identified threats and underlying project assumptions</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Charter Status Flow</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-semibold">•</span>
-                <span><strong>Draft:</strong> Initial creation, work in progress, not yet submitted for approval</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-semibold">•</span>
-                <span><strong>In Review:</strong> Submitted to approvers, under evaluation and review</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-semibold">•</span>
-                <span><strong>Approved:</strong> All required approvals obtained, authorized to proceed</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-semibold">•</span>
-                <span><strong>Rejected:</strong> Not approved, requires revision or cancellation</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-semibold">•</span>
-                <span><strong>Active:</strong> Project initiated and execution underway</span>
-              </li>
-            </ul>
-          </div>
 
           <div>
             <h3 className="font-semibold text-gray-800 mb-2">Approval Requirements</h3>
@@ -645,36 +590,6 @@ export default function ProjectCharterPage() {
               <li className="flex items-start gap-2">
                 <span className="text-blue-600 font-semibold">•</span>
                 <span><strong>Compliance/Legal:</strong> Review required for projects with regulatory or legal implications</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>SMART Objectives:</strong> Specific, Measurable, Achievable, Relevant, Time-bound goals</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Clear Scope:</strong> Explicitly define what's included and excluded to manage expectations</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Stakeholder Engagement:</strong> Identify all stakeholders early and define their roles</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Risk Assessment:</strong> Proactively identify risks and document mitigation strategies</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Version Control:</strong> Maintain version history for all charter revisions and updates</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Realistic Planning:</strong> Ensure budget and timeline estimates are based on historical data</span>
               </li>
             </ul>
           </div>

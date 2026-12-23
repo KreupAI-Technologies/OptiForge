@@ -303,7 +303,7 @@ export default function DrawingTimelinePage() {
                   <div className="flex items-end">
                     <Button
                       onClick={calculateTimeline}
-                      className="w-full bg-green-600 text-white hover:bg-green-700 font-medium"
+                      className="w-full font-medium"
                     >
                       Calculate
                     </Button>

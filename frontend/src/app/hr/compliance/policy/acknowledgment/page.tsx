@@ -363,7 +363,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
                       </span>
                     </div>
                     <p className="text-sm text-gray-700 font-medium">
-                      {ack.employeeName} ({ack.employeeId}) - {ack.designation}
+                      {ack.employeeName} - {ack.designation}
                     </p>
                     <p className="text-xs text-gray-600">Department: {ack.department}</p>
                   </div>
@@ -464,7 +464,7 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
               <button onClick={() => setDetailAck(null)} className="text-gray-500 hover:text-gray-700 text-xl font-semibold">&times;</button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-sm mb-2">
-              <div><span className="text-gray-500">Employee:</span> <span className="font-medium text-gray-900">{detailAck.employeeName} ({detailAck.employeeId})</span></div>
+              <div><span className="text-gray-500">Employee:</span> <span className="font-medium text-gray-900">{detailAck.employeeName}</span></div>
               <div><span className="text-gray-500">Department:</span> <span className="font-medium text-gray-900">{detailAck.department}</span></div>
               <div><span className="text-gray-500">Designation:</span> <span className="font-medium text-gray-900">{detailAck.designation}</span></div>
               <div><span className="text-gray-500">Policy Version:</span> <span className="font-medium text-gray-900">{detailAck.policyVersion}</span></div>

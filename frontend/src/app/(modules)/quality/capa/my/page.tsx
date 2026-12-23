@@ -499,7 +499,7 @@ export default function MyCAPAsPage() {
                           {[CAPAStatus.INITIATED, CAPAStatus.APPROVED].includes(capa.status) && (
                             <Button
                               size="sm"
-                              className="bg-blue-600 hover:bg-blue-700"
+                              
                               disabled={actioningId === capa.id}
                               onClick={() => handleStartWorking(capa)}
                             >
@@ -514,7 +514,7 @@ export default function MyCAPAsPage() {
                           {[CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTATION].includes(capa.status) && (
                             <Button
                               size="sm"
-                              className="bg-green-600 hover:bg-green-700"
+                              
                               disabled={actioningId === capa.id}
                               onClick={() => handleSubmitForVerification(capa)}
                             >

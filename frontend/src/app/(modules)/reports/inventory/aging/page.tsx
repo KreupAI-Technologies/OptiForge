@@ -127,7 +127,7 @@ export default function StockAgingReport() {
                                     <td className="text-right font-semibold">${(item.value ?? 0).toLocaleString()}</td>
                                     <td className="text-center font-semibold">{item.age}</td>
                                     <td className="text-center">
-                                        <Badge className={item.age > 365 ? 'bg-red-600' : item.age > 180 ? 'bg-orange-600' : 'bg-yellow-600'}>
+                                        <Badge className={item.age > 365 ? 'bg-red-100 text-red-800' : item.age > 180 ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800'}>
                                             {item.age > 365 ? 'Obsolete' : item.age > 180 ? 'Slow-Moving' : 'At Risk'}
                                         </Badge>
                                     </td>

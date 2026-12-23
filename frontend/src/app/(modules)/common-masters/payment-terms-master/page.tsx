@@ -469,20 +469,6 @@ export default function PaymentTermsMasterPage() {
         <DataTable
           importer="payment-terms" data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true, defaultSort: { column: 'term', direction: 'asc' } }} emptyMessage="No payment terms found" />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Payment Terms Management
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Flexible payment schedules: immediate, advance, partial, on delivery, or credit</li>
-          <li>✓ Early payment discounts and cash discount incentives for timely payments</li>
-          <li>✓ Late fee penalties and interest charges for overdue payments</li>
-          <li>✓ Milestone-based partial payments for project-based billing</li>
-          <li>✓ Default terms by customer/vendor category with approval workflows</li>
-          <li>✓ Usage analytics: transaction count, total amount, and outstanding tracking</li>
-        </ul>
-      </div>
         </div>
       </div>
 

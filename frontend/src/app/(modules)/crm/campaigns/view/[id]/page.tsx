@@ -454,10 +454,6 @@ export default function CampaignViewPage() {
             <h2 className="text-base font-semibold text-gray-900 mb-2">Campaign Details</h2>
 
             <div className="space-y-2">
-              <div>
-                <p className="text-sm text-gray-500 mb-1">Campaign ID</p>
-                <p className="text-sm font-medium text-gray-900">{campaign.id}</p>
-              </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Campaign Type</p>

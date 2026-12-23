@@ -132,7 +132,7 @@ export default function NCRCAPAReport() {
                                         <td className="font-medium text-blue-600">{ncr.number}</td>
                                         <td>{ncr.issue}</td>
                                         <td className="text-center">
-                                            <Badge className={ncr.severity === 'Critical' ? 'bg-red-600' : ncr.severity === 'Major' ? 'bg-orange-600' : 'bg-yellow-600'}>
+                                            <Badge className={ncr.severity === 'Critical' ? 'bg-red-100 text-red-800' : ncr.severity === 'Major' ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800'}>
                                                 {ncr.severity}
                                             </Badge>
                                         </td>

@@ -84,10 +84,10 @@ export default function PipelineAnalysisReport() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-semibold text-xs border-gray-200 capitalize" onClick={() => router.push('/reports/crm/pipeline/stage')}>
+                        <Button variant="outline" className="text-xs border-gray-200 capitalize" onClick={() => router.push('/reports/crm/pipeline/stage')}>
                             <Filter className="mr-2 h-4 w-4" /> Pipeline by Stage
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs capitalize" onClick={() => exportReport('Pipeline Analysis', data)}>
+                        <Button className="text-xs capitalize" onClick={() => exportReport('Pipeline Analysis', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Pipeline
                         </Button>
                     </div>

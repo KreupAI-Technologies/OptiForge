@@ -465,7 +465,7 @@ export default function TaskManagementPage() {
                   {(task.dependencies ?? []).length} task{(task.dependencies ?? []).length !== 1 ? 's' : ''}
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
-                  {(task.dependencies ?? []).length > 0 ? (task.dependencies ?? []).join(', ') : 'No dependencies'}
+                  {(task.dependencies ?? []).map((id) => rows.find((t) => t.id === id)?.taskName).filter(Boolean).join(', ') || (task.dependencies.length ? '' : 'No dependencies')}
                 </p>
               </div>
             </div>
@@ -497,124 +497,6 @@ export default function TaskManagementPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Guidelines Section */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h2 className="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 text-teal-600" />
-          Task Management Guidelines
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Task Status Types</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-semibold">•</span>
-                <span><strong>Not Started:</strong> Task created but work not yet begun</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-semibold">•</span>
-                <span><strong>In Progress:</strong> Active work underway, assignee is working on it</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-semibold">•</span>
-                <span><strong>On Hold:</strong> Temporarily paused, awaiting decisions or resources</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-semibold">•</span>
-                <span><strong>Completed:</strong> All work finished and deliverables accepted</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-semibold">•</span>
-                <span><strong>Blocked:</strong> Cannot proceed due to external dependencies or issues</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-semibold">•</span>
-                <span><strong>Cancelled:</strong> Task no longer required or scope changed</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Priority Levels</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-red-600 font-semibold">•</span>
-                <span><strong>Critical:</strong> Must be completed ASAP, blocks other work, high business impact</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-semibold">•</span>
-                <span><strong>High:</strong> Important for project timeline, should be prioritized</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-semibold">•</span>
-                <span><strong>Medium:</strong> Standard priority, scheduled in regular workflow</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-semibold">•</span>
-                <span><strong>Low:</strong> Nice-to-have, can be deferred if resources constrained</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Effort Tracking</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Estimated Hours:</strong> Initial effort estimate for task completion</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Actual Hours:</strong> Time spent to date on task execution</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Remaining Hours:</strong> Estimated time still needed to complete</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Variance Tracking:</strong> Monitor actual vs estimated to improve future estimates</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Daily Updates:</strong> Team members should update hours daily for accuracy</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Clear Descriptions:</strong> Include specific deliverables and acceptance criteria</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Single Owner:</strong> Assign one person responsible for task completion</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Dependencies:</strong> Document and track tasks that must be completed first</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Status Updates:</strong> Update task status and progress at least twice weekly</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Blockers:</strong> Escalate blocked tasks immediately to project manager</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-600 font-semibold">•</span>
-                <span><strong>Right-Sized Tasks:</strong> Keep tasks between 8-40 hours for manageable tracking</span>
-              </li>
-            </ul>
-          </div>
-        </div>
       </div>
     </div>
   );

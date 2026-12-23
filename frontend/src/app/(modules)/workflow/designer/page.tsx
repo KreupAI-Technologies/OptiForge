@@ -279,7 +279,7 @@ export default function WorkflowDesignerPage() {
                       className={cn(cardLink, 'w-full flex items-center gap-2')}
                     >
                       <div className={`${node.color} w-8 h-8 rounded flex items-center justify-center`}>
-                        <Icon className="w-4 h-4 text-white" />
+                        <Icon className="w-4 h-4 text-gray-900" />
                       </div>
                       <span className="text-sm font-medium text-gray-900">{node.name}</span>
                     </button>

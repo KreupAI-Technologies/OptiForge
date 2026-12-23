@@ -349,7 +349,7 @@ export default function CAPAPage() {
                                 <FolderKanban className="w-4 h-4 mr-2" />
                                 Change Project
                             </Button>
-                            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setCreateOpen(true)}>
+                            <Button onClick={() => setCreateOpen(true)}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Create CAPA
                             </Button>
@@ -497,7 +497,7 @@ export default function CAPAPage() {
                                                 )}
                                                 {capa.status === CAPAStatus.PENDING_APPROVAL && (
                                                     <>
-                                                        <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={actioningId === capa.id}
+                                                        <Button size="sm"  disabled={actioningId === capa.id}
                                                             onClick={() => runAction(capa, () => CAPAService.approveCAPA(capa.id), 'approved')}>
                                                             Approve
                                                         </Button>
@@ -521,7 +521,7 @@ export default function CAPAPage() {
                                                 )}
                                                 {capa.status === CAPAStatus.VERIFICATION && (
                                                     <>
-                                                        <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={actioningId === capa.id}
+                                                        <Button size="sm"  disabled={actioningId === capa.id}
                                                             onClick={() => runAction(capa, () => CAPAService.verifyCAPA(capa.id, undefined, true), 'verified as effective')}>
                                                             Verify Effective
                                                         </Button>
@@ -532,7 +532,7 @@ export default function CAPAPage() {
                                                     </>
                                                 )}
                                                 {capa.status === CAPAStatus.EFFECTIVENESS_REVIEW && (
-                                                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700" disabled={actioningId === capa.id}
+                                                    <Button size="sm"  disabled={actioningId === capa.id}
                                                         onClick={() => runAction(capa, () => CAPAService.closeCAPA(capa.id, { closedBy: '', closedByName: '', closureNotes: '' } as any), 'closed')}>
                                                         Close CAPA
                                                     </Button>
@@ -561,7 +561,7 @@ export default function CAPAPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setRejectTarget(null)}>Cancel</Button>
-                        <Button className="bg-red-600 hover:bg-red-700" onClick={confirmReject}>Reject</Button>
+                        <Button onClick={confirmReject}>Reject</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -629,7 +629,7 @@ export default function CAPAPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>Cancel</Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleCreate} disabled={submitting}>
+                        <Button onClick={handleCreate} disabled={submitting}>
                             {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Create CAPA
                         </Button>

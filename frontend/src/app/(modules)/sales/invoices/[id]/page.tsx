@@ -108,7 +108,7 @@ export default function InvoiceDetailPage() {
                     </Button>
                     <div className="flex items-center gap-3">
                         <h1 className="text-xl font-semibold">Invoice {invoice.invoiceNumber}</h1>
-                        <Badge className={isPaid ? 'bg-green-600' : 'bg-orange-600'}>
+                        <Badge className={isPaid ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}>
                             {invoice.status}
                         </Badge>
                     </div>

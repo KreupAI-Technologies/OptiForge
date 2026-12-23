@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Check } from 'lucide-react';
+import { Plus, Search, Download, Filter, X } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LeaveType } from '@/data/hr/leave-types';
@@ -477,21 +477,6 @@ export default function LeaveTypesPage() {
           emptyMessage="No leave types found"
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
-      </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <Check className="w-4 h-4" />
-          Leave Types Configured for Indian Kitchen Manufacturing
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Compliant with Factories Act, 1948 (Earned Leave)</li>
-          <li>✓ Maternity Benefit Act, 1961 (26 weeks maternity leave)</li>
-          <li>✓ Festival Leave for major Indian festivals (Diwali, Holi, Eid, Christmas)</li>
-          <li>✓ Shift-based leave management for production workers</li>
-          <li>✓ Compensatory Off for overtime/holiday work</li>
-        </ul>
       </div>
 
       {/* Add Leave Type Modal */}

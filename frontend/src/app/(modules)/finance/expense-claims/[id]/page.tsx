@@ -113,7 +113,6 @@ export default function ExpenseClaimDetailPage() {
                     <CardContent className="py-10 text-center">
                         <XCircle className="h-5 w-5 text-red-500 mx-auto mb-2" />
                         <p className="font-medium">{error || 'Expense claim not found'}</p>
-                        <p className="text-sm text-gray-500 mt-1">Claim ID: {claimId}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -151,7 +150,7 @@ export default function ExpenseClaimDetailPage() {
                 <div className="flex gap-2">
                     {status.toLowerCase() === 'pending' && (
                         <>
-                            <Button className="bg-green-600" disabled={acting} onClick={() => decide('approve')}>
+                            <Button disabled={acting} onClick={() => decide('approve')}>
                                 <CheckCircle className="mr-2 h-4 w-4" />
                                 Approve
                             </Button>

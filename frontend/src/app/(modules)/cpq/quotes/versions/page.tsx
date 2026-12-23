@@ -12,13 +12,12 @@ import {
   Eye,
   Copy,
   FileText,
-  AlertCircle,
   TrendingUp,
   TrendingDown,
   GitCompare,
   Clock,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
 } from 'lucide-react'
 import { ViewVersionModal, CompareVersionsModal, VersionTimelineModal, FilterModal } from '@/components/cpq/QuoteVersionModals'
 import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
@@ -581,20 +580,6 @@ export default function CPQQuotesVersionsPage() {
             )
           })
         )}
-      </div>
-
-      {/* Version Control Info */}
-      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-purple-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Version Control Benefits:
-        </h3>
-        <ul className="text-xs text-purple-700 space-y-1">
-          <li><strong>Change Tracking:</strong> Complete audit trail of all quote modifications</li>
-          <li><strong>Version Comparison:</strong> Compare different versions to see what changed</li>
-          <li><strong>Rollback Capability:</strong> Revert to previous versions if needed</li>
-          <li><strong>Approval Workflow:</strong> Track which versions were sent and approved by customers</li>
-        </ul>
       </div>
 
       {/* Modals */}

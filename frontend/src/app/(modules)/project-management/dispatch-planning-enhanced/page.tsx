@@ -1038,12 +1038,12 @@ export default function DispatchPlanningEnhancedPage() {
     </Button>
 
     {currentStep < STEPS.length - 1 ? (
-     <Button onClick={handleNext} className="bg-blue-600 hover:bg-blue-700">
+     <Button onClick={handleNext} >
       Next Step
       <CheckCircle className="w-4 h-4 ml-2" />
      </Button>
     ) : (
-     <Button onClick={handleSubmit} disabled={submitting} className="bg-green-600 hover:bg-green-700">
+     <Button onClick={handleSubmit} disabled={submitting} >
       <Truck className="w-4 h-4 mr-2" />
       {submitting ? 'Creating...' : 'Create Dispatch'}
      </Button>

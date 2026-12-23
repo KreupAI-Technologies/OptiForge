@@ -321,7 +321,7 @@ export default function VehicleMaster() {
                     <tr key={vehicle.id}>
                       <td>
                         <div className="font-medium">{vehicle.registrationNumber}</div>
-                        <div className="text-xs text-gray-500">{vehicle.code} • {vehicle.make} {vehicle.model}</div>
+                        <div className="text-xs text-gray-500">{vehicle.make} {vehicle.model}</div>
                       </td>
                       <td>
                         <div>{vehicle.type}</div>

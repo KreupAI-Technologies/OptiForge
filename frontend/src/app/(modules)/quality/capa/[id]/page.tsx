@@ -138,7 +138,7 @@ export default function CAPADetailPage() {
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setRejecting(false)} disabled={busy}>Cancel</Button>
               <Button
-                className="bg-red-600 hover:bg-red-700"
+                
                 disabled={busy || !reason.trim()}
                 onClick={() => run('Rejected', () => capaService.rejectCAPA(c.id, reason.trim()))}
               >

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle } from 'lucide-react';
 import { LEVEL_TONE, PageState, READINESS_LABEL, label, usePositions } from '@/components/hr/succession/PositionsKit';
 
 const bar = (n: number) => (n >= 75 ? 'bg-red-500' : n >= 55 ? 'bg-orange-500' : n >= 35 ? 'bg-yellow-500' : 'bg-green-500');

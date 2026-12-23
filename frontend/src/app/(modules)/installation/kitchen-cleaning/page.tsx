@@ -201,7 +201,7 @@ function KitchenCleaningPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -258,7 +258,7 @@ function KitchenCleaningPageContent() {
                                     onClick={() => handleToggleStatus(task.id)}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${task.status === 'Cleaned' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${task.status === 'Cleaned' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-700'}`}>
                                             {task.status === 'Cleaned' ? <CheckCircle2 className="h-4 w-4" /> : <Brush className="h-4 w-4" />}
                                         </div>
                                         <span className={`font-medium ${task.status === 'Cleaned' ? 'text-green-800' : ''}`}>{task.area}</span>

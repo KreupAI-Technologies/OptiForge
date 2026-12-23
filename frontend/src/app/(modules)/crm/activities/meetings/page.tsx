@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
@@ -29,6 +30,7 @@ interface Meeting {
 }
 
 export default function MeetingsPage() {
+  const nameOf = useNames('crm');
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -390,7 +392,7 @@ export default function MeetingsPage() {
                 {/* Related To */}
                 <div className="text-sm">
                   <span className="text-gray-600">Related to: </span>
-                  <span className="font-medium text-gray-900">{meeting.relatedTo}</span>
+                  <span className="font-medium text-gray-900">{nameOf(meeting.relatedTo)}</span>
                   <span className="text-gray-500"> ({meeting.relatedType})</span>
                 </div>
 

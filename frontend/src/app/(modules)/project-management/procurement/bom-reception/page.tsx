@@ -151,7 +151,7 @@ export default function BOMReceptionPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -281,7 +281,7 @@ export default function BOMReceptionPage() {
                               <ArrowRight className="w-4 h-4 ml-2" />
                             </Button>
                           )}
-                          <Button size="sm" variant="outline" className="border-blue-200 text-blue-600 hover:bg-blue-50 font-semibold h-8 text-xs" onClick={() => router.push(stockCheckHref(bom.id))}>
+                          <Button size="sm" variant="outline" className="border-blue-200 text-blue-600 text-xs" onClick={() => router.push(stockCheckHref(bom.id))}>
                             Stock Check
                           </Button>
                         </TableCell>

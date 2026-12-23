@@ -267,7 +267,7 @@ export default function StockTransferDetailPage() {
                                         <div className="flex items-center gap-3">
                                             <div
                                                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                                                    step.done ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'
+                                                    step.done ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-700'
                                                 }`}
                                             >
                                                 {i === 2 ? <Truck className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}

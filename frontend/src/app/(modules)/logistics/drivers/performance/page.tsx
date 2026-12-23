@@ -4,7 +4,6 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  TrendingUp,
   Eye,
   Search,
   Award,
@@ -421,63 +420,6 @@ export default function DriverPerformancePage() {
               ))}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Performance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Target className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            KPIs including trip completion, on-time delivery, safety, and customer satisfaction.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Trip completion and on-time percentage</div>
-            <div>• Safety score and incident tracking</div>
-            <div>• Revenue generation per trip/km</div>
-            <div>• Fuel efficiency and cost metrics</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Award className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Recognition & Rewards</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track driver awards, achievements, and penalties to motivate performance and recognize excellence.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Driver of the Month/Quarter/Year</div>
-            <div>• Safety excellence awards</div>
-            <div>• Fuel efficiency champions</div>
-            <div>• Customer satisfaction awards</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Improvement</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Identify strengths and areas for improvement with actionable recommendations for each driver.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Personalized improvement plans</div>
-            <div>• Training recommendations</div>
-            <div>• Performance coaching</div>
-            <div>• Probation monitoring</div>
-          </div>
         </div>
       </div>
       <RecordDialogHost

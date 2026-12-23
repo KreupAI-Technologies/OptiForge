@@ -319,9 +319,6 @@ export default function FleetFuelPage() {
                   </td>
                   <td>
                     <div className="text-gray-900">{record.driverName}</div>
-                    {record.tripId && (
-                      <div className="text-xs text-blue-600">{record.tripId}</div>
-                    )}
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">
@@ -403,60 +400,6 @@ export default function FleetFuelPage() {
               No fuel records found.
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Fuel Management Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Fuel className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Fuel Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Record every fuel transaction with quantity, cost, and odometer readings for accurate consumption tracking.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Fuel quantity and unit price tracking</div>
-            <div>• Odometer reading verification</div>
-            <div>• Invoice and payment method recording</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Efficiency Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Calculate fuel efficiency (km/liter) and compare against expected values to identify performance issues.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Automatic efficiency calculation</div>
-            <div>• Variance from expected efficiency</div>
-            <div>• Efficiency trend analysis</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Anomaly Detection</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Automatically detect unusual fuel consumption patterns and efficiency deviations for investigation.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Significant efficiency variance detection</div>
-            <div>• Unusual consumption pattern alerts</div>
-            <div>• Fuel theft prevention</div>
-          </div>
         </div>
       </div>
       <RecordDialogHost

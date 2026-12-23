@@ -346,17 +346,6 @@ export default function ComponentsPage() {
         <DataTable data={filteredData} columns={columns} />
       </div>
 
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Component Types</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• <strong>Fixed:</strong> Standard components with consistent values (Basic, HRA, DA)</li>
-          <li>• <strong>Variable:</strong> Components that vary each month (Bonus, OT, Incentives)</li>
-          <li>• <strong>Statutory:</strong> Mandatory deductions as per law (PF, ESI, PT, TDS)</li>
-          <li>• <strong>Calculation Types:</strong> Flat (fixed amount), Percentage (% of base), Formula (custom calculation)</li>
-        </ul>
-      </div>
-
       {/* Add/Edit Modal */}
       {showModal && (
         <ComponentModal

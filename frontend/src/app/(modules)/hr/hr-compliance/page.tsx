@@ -171,8 +171,8 @@ function ComplianceDashboardView({ dashboard }: { dashboard: ComplianceDashboard
                 <div className="text-right">
                   <p className="text-sm text-gray-900">{event.eventDate}</p>
                   <span className={`text-xs px-2 py-0.5 rounded ${
-                    event.priority === 'high' ? 'bg-red-50 text-red-300' :
-                    event.priority === 'medium' ? 'bg-yellow-50 text-yellow-300' :
+                    event.priority === 'high' ? 'bg-red-50 text-red-700' :
+                    event.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
                     'bg-gray-100 text-gray-700'
                   }`}>
                     {event.priority}
@@ -504,20 +504,20 @@ function LaborLawsSection({
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
-      case 'critical': return 'bg-red-50 text-red-300';
-      case 'high': return 'bg-orange-50 text-orange-300';
-      case 'medium': return 'bg-yellow-50 text-yellow-300';
-      case 'low': return 'bg-green-50 text-green-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'compliant': return 'bg-green-50 text-green-300';
-      case 'non_compliant': return 'bg-red-50 text-red-300';
-      case 'pending': return 'bg-yellow-50 text-yellow-300';
-      case 'partially_compliant': return 'bg-orange-50 text-orange-300';
+      case 'compliant': return 'bg-green-50 text-green-700';
+      case 'non_compliant': return 'bg-red-50 text-red-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
+      case 'partially_compliant': return 'bg-orange-50 text-orange-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -681,7 +681,7 @@ function LaborLawsSection({
                   <td className="text-gray-700">{reg.lastEntryDate || '-'}</td>
                   <td>
                     <span className={`px-2 py-1 rounded text-xs ${
-                      reg.status === 'active' ? 'bg-green-50 text-green-300' : 'bg-gray-100 text-gray-700'
+                      reg.status === 'active' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-700'
                     }`}>
                       {reg.status}
                     </span>
@@ -744,8 +744,8 @@ function LaborLawsSection({
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-blue-700" />
                 <span className={`px-2 py-0.5 rounded text-xs ${
-                  event.priority === 'critical' || event.priority === 'high' ? 'bg-red-50 text-red-300' :
-                  event.priority === 'medium' ? 'bg-yellow-50 text-yellow-300' :
+                  event.priority === 'critical' || event.priority === 'high' ? 'bg-red-50 text-red-700' :
+                  event.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
                   {event.priority}
@@ -810,13 +810,13 @@ function StatutoryReturnsSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'submitted': return 'bg-green-50 text-green-300';
-      case 'acknowledged': return 'bg-green-50 text-green-300';
-      case 'verified': return 'bg-blue-50 text-blue-300';
-      case 'filed': return 'bg-green-50 text-green-300';
-      case 'filed_late': return 'bg-orange-50 text-orange-300';
-      case 'overdue': return 'bg-red-50 text-red-300';
-      case 'pending': return 'bg-yellow-50 text-yellow-300';
+      case 'submitted': return 'bg-green-50 text-green-700';
+      case 'acknowledged': return 'bg-green-50 text-green-700';
+      case 'verified': return 'bg-blue-50 text-blue-700';
+      case 'filed': return 'bg-green-50 text-green-700';
+      case 'filed_late': return 'bg-orange-50 text-orange-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
       case 'draft': return 'bg-gray-100 text-gray-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -1065,21 +1065,21 @@ function LicensesSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-50 text-green-300';
-      case 'expired': return 'bg-red-50 text-red-300';
-      case 'under_renewal': return 'bg-yellow-50 text-yellow-300';
-      case 'suspended': return 'bg-orange-50 text-orange-300';
+      case 'active': return 'bg-green-50 text-green-700';
+      case 'expired': return 'bg-red-50 text-red-700';
+      case 'under_renewal': return 'bg-yellow-50 text-yellow-700';
+      case 'suspended': return 'bg-orange-50 text-orange-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getRenewalStatusColor = (status?: string) => {
     switch (status) {
-      case 'due_soon': return 'bg-yellow-50 text-yellow-300';
-      case 'in_progress': return 'bg-blue-50 text-blue-300';
-      case 'overdue': return 'bg-red-50 text-red-300';
+      case 'due_soon': return 'bg-yellow-50 text-yellow-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
       case 'not_applicable': return 'bg-gray-100 text-gray-700';
-      default: return 'bg-green-50 text-green-300';
+      default: return 'bg-green-50 text-green-700';
     }
   };
 
@@ -1232,10 +1232,10 @@ function LicensesSection({
   // Certificates
   const getCertStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-50 text-green-300';
-      case 'expired': return 'bg-red-50 text-red-300';
-      case 'suspended': return 'bg-orange-50 text-orange-300';
-      case 'pending': return 'bg-yellow-50 text-yellow-300';
+      case 'active': return 'bg-green-50 text-green-700';
+      case 'expired': return 'bg-red-50 text-red-700';
+      case 'suspended': return 'bg-orange-50 text-orange-700';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -1407,10 +1407,10 @@ function PolicyComplianceSection({
     });
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-50 text-red-300';
-      case 'high': return 'bg-orange-50 text-orange-300';
-      case 'medium': return 'bg-yellow-50 text-yellow-300';
-      case 'low': return 'bg-green-50 text-green-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -1418,9 +1418,9 @@ function PolicyComplianceSection({
   if (subTab === 'acknowledgment') {
     const ackStatusColor = (status: string) => {
       switch (status) {
-        case 'acknowledged': return 'bg-green-50 text-green-300';
-        case 'pending': return 'bg-yellow-50 text-yellow-300';
-        case 'overdue': return 'bg-red-50 text-red-300';
+        case 'acknowledged': return 'bg-green-50 text-green-700';
+        case 'pending': return 'bg-yellow-50 text-yellow-700';
+        case 'overdue': return 'bg-red-50 text-red-700';
         default: return 'bg-gray-100 text-gray-700';
       }
     };
@@ -1522,8 +1522,8 @@ function PolicyComplianceSection({
                       {violation.severity}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      violation.status === 'action_taken' ? 'bg-green-50 text-green-300' :
-                      violation.status === 'investigating' ? 'bg-yellow-50 text-yellow-300' :
+                      violation.status === 'action_taken' ? 'bg-green-50 text-green-700' :
+                      violation.status === 'investigating' ? 'bg-yellow-50 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
                       {(violation.status ?? '').replace('_', ' ')}
@@ -1596,8 +1596,8 @@ function PolicyComplianceSection({
                     {action.actionSeverity}
                   </span>
                   <span className={`px-2 py-0.5 rounded text-xs ${
-                    action.status === 'completed' ? 'bg-green-50 text-green-300' :
-                    action.status === 'in_progress' ? 'bg-yellow-50 text-yellow-300' :
+                    action.status === 'completed' ? 'bg-green-50 text-green-700' :
+                    action.status === 'in_progress' ? 'bg-yellow-50 text-yellow-700' :
                     'bg-gray-100 text-gray-700'
                   }`}>
                     {action.status}
@@ -1824,16 +1824,16 @@ function EqualOpportunitySection({
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-blue-700 font-mono text-sm">{grievance.grievanceCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      grievance.priority === 'high' || grievance.priority === 'critical' ? 'bg-red-50 text-red-300' :
-                      grievance.priority === 'medium' ? 'bg-yellow-50 text-yellow-300' :
+                      grievance.priority === 'high' || grievance.priority === 'critical' ? 'bg-red-50 text-red-700' :
+                      grievance.priority === 'medium' ? 'bg-yellow-50 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
                       {grievance.priority}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      grievance.status === 'resolved' ? 'bg-green-50 text-green-300' :
-                      grievance.status === 'acknowledged' ? 'bg-yellow-50 text-yellow-300' :
-                      grievance.status === 'under_review' ? 'bg-blue-50 text-blue-300' :
+                      grievance.status === 'resolved' ? 'bg-green-50 text-green-700' :
+                      grievance.status === 'acknowledged' ? 'bg-yellow-50 text-yellow-700' :
+                      grievance.status === 'under_review' ? 'bg-blue-50 text-blue-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
                       {(grievance.status ?? '').replace('_', ' ')}
@@ -1885,18 +1885,18 @@ function EqualOpportunitySection({
   if (subTab === 'posh') {
     const poshStatusColor = (status: string) => {
       switch (status) {
-        case 'resolved': return 'bg-green-50 text-green-300';
-        case 'closed': return 'bg-green-50 text-green-300';
-        case 'under_inquiry': return 'bg-yellow-50 text-yellow-300';
-        case 'registered': return 'bg-blue-50 text-blue-300';
+        case 'resolved': return 'bg-green-50 text-green-700';
+        case 'closed': return 'bg-green-50 text-green-700';
+        case 'under_inquiry': return 'bg-yellow-50 text-yellow-700';
+        case 'registered': return 'bg-blue-50 text-blue-700';
         default: return 'bg-gray-100 text-gray-700';
       }
     };
     const poshSeverityColor = (severity?: string) => {
       switch (severity) {
-        case 'high': return 'bg-red-50 text-red-300';
-        case 'normal': return 'bg-yellow-50 text-yellow-300';
-        case 'low': return 'bg-green-50 text-green-300';
+        case 'high': return 'bg-red-50 text-red-700';
+        case 'normal': return 'bg-yellow-50 text-yellow-700';
+        case 'low': return 'bg-green-50 text-green-700';
         default: return 'bg-gray-100 text-gray-700';
       }
     };
@@ -2062,18 +2062,18 @@ function AuditSection({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-50 text-green-300';
-      case 'in_progress': return 'bg-blue-50 text-blue-300';
-      case 'planned': return 'bg-yellow-50 text-yellow-300';
+      case 'completed': return 'bg-green-50 text-green-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'planned': return 'bg-yellow-50 text-yellow-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-50 text-red-300';
-      case 'major': return 'bg-orange-50 text-orange-300';
-      case 'minor': return 'bg-yellow-50 text-yellow-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'major': return 'bg-orange-50 text-orange-700';
+      case 'minor': return 'bg-yellow-50 text-yellow-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -2120,9 +2120,9 @@ function AuditSection({
                     </span>
                     {audit.auditRating && (
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        audit.auditRating === 'good' ? 'bg-green-50 text-green-300' :
-                        audit.auditRating === 'satisfactory' ? 'bg-yellow-50 text-yellow-300' :
-                        'bg-red-50 text-red-300'
+                        audit.auditRating === 'good' ? 'bg-green-50 text-green-700' :
+                        audit.auditRating === 'satisfactory' ? 'bg-yellow-50 text-yellow-700' :
+                        'bg-red-50 text-red-700'
                       }`}>
                         {audit.auditRating}
                       </span>
@@ -2196,9 +2196,9 @@ function AuditSection({
                       {finding.severity}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      finding.status === 'closed' ? 'bg-green-50 text-green-300' :
-                      finding.status === 'in_progress' ? 'bg-blue-50 text-blue-300' :
-                      'bg-yellow-50 text-yellow-300'
+                      finding.status === 'closed' ? 'bg-green-50 text-green-700' :
+                      finding.status === 'in_progress' ? 'bg-blue-50 text-blue-700' :
+                      'bg-yellow-50 text-yellow-700'
                     }`}>
                       {(finding.status ?? '').replace('_', ' ')}
                     </span>
@@ -2240,11 +2240,11 @@ function AuditSection({
   // Remediation Plans
   const remediationStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-50 text-green-300';
-      case 'verified': return 'bg-green-50 text-green-300';
-      case 'in_progress': return 'bg-blue-50 text-blue-300';
-      case 'overdue': return 'bg-red-50 text-red-300';
-      case 'open': return 'bg-yellow-50 text-yellow-300';
+      case 'completed': return 'bg-green-50 text-green-700';
+      case 'verified': return 'bg-green-50 text-green-700';
+      case 'in_progress': return 'bg-blue-50 text-blue-700';
+      case 'overdue': return 'bg-red-50 text-red-700';
+      case 'open': return 'bg-yellow-50 text-yellow-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -2359,10 +2359,10 @@ function ReportsSection({
   const shownAlerts = alerts.filter((a) => !severityFilter || a.severity === severityFilter);
   const getSeverityColor = (severity: string) => {
     switch (severity) {
-      case 'critical': return 'bg-red-50 text-red-300';
-      case 'high': return 'bg-orange-50 text-orange-300';
-      case 'medium': return 'bg-yellow-50 text-yellow-300';
-      case 'low': return 'bg-green-50 text-green-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-green-50 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -2407,9 +2407,9 @@ function ReportsSection({
                         {alert.severity}
                       </span>
                       <span className={`px-2 py-0.5 rounded text-xs ${
-                        alert.status === 'acknowledged' ? 'bg-green-50 text-green-300' :
-                        alert.status === 'resolved' ? 'bg-blue-50 text-blue-300' :
-                        'bg-yellow-50 text-yellow-300'
+                        alert.status === 'acknowledged' ? 'bg-green-50 text-green-700' :
+                        alert.status === 'resolved' ? 'bg-blue-50 text-blue-700' :
+                        'bg-yellow-50 text-yellow-700'
                       }`}>
                         {alert.status}
                       </span>

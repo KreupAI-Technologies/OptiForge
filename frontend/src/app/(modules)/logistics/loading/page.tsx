@@ -203,7 +203,7 @@ export default function LoadingDispatchPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
+                                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}

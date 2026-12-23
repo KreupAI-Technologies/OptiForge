@@ -369,20 +369,6 @@ export default function TeamCalendarPage() {
           ))}
         </div>
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Team Calendar Features
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Visual monthly calendar showing all team member leaves at a glance</li>
-          <li>✓ Color-coded leave types for quick identification and planning</li>
-          <li>✓ "Who's Out Today" widget for daily resource availability check</li>
-          <li>✓ Upcoming leaves view for proactive workload management</li>
-          <li>✓ Department and leave type filters for focused team planning</li>
-          <li>✓ Half-day leave indicators (AM/PM) for precise scheduling</li>
-        </ul>
-      </div>
     </div>
   );
 }

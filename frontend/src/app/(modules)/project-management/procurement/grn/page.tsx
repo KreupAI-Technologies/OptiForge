@@ -185,7 +185,7 @@ export default function GRNEntryPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -214,7 +214,7 @@ export default function GRNEntryPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => router.push(window.location.pathname)}>Change Project</Button>
-          <Button onClick={handleSubmit} size="sm" disabled={submitting} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={handleSubmit} size="sm" disabled={submitting} >
             <Save className="w-4 h-4 mr-2" />{submitting ? 'Submitting…' : 'Submit GRN'}
           </Button>
         </div>

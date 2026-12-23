@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -501,7 +502,7 @@ export default function ReplenishmentRulesPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Last Modified</p>
-                    <p className="text-sm text-gray-600">{rule.lastModified}</p>
+                    <p className="text-sm text-gray-600">{dateText(rule.lastModified)}</p>
                   </div>
                 </div>
               </div>

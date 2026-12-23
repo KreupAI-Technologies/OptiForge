@@ -3,6 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
+import { useNames } from '@/lib/names';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import { ClipboardList, Calendar, TrendingUp, AlertTriangle, CheckCircle, Clock, Users, Search, Plus, RefreshCw, Play } from 'lucide-react';
@@ -34,6 +35,7 @@ interface CycleCount {
 }
 
 export default function CycleCountPage() {
+  const nameOf = useNames();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
@@ -601,7 +603,7 @@ export default function CycleCountPage() {
                   <td className="text-gray-900">
                     <div className="flex items-center space-x-2">
                       <Users className="w-4 h-4 text-gray-400" />
-                      <span>{count.assignedTo}</span>
+                      <span>{nameOf(count.assignedTo)}</span>
                     </div>
                   </td>
                   <td>

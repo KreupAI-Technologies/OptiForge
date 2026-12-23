@@ -589,9 +589,6 @@ export default function PartsRequisitionPage() {
                           <div className="font-medium text-gray-900">
                             {requisition.customerName}
                           </div>
-                          <div className="text-xs text-gray-500">
-                            ID: {requisition.customerId}
-                          </div>
                           {requisition.contractId && (
                             <div className="text-xs text-blue-600">
                               Contract: {requisition.contractId}

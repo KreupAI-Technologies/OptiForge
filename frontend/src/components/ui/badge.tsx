@@ -14,7 +14,7 @@ function Badge({ className, variant = 'default', ...props }: BadgeProps) {
 
     return (
         <div
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${variants[variant]} ${className || ''}`}
+            className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${/\bbg-/.test(className ?? '') ? '' : variants[variant]} ${className || ''}`}
             {...props}
         />
     )

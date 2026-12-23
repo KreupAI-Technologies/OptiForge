@@ -398,44 +398,6 @@ export default function ReportBuilderPage() {
                 })}
               </div>
             </div>
-
-            <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-              <h3 className="text-sm font-semibold mb-2">Report Builder Features</h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Drag-and-drop interface for column selection</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Advanced filtering and grouping options</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Multiple output formats (PDF, Excel, CSV)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Scheduled report generation and email</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Chart types: Bar, Line, Pie, Scatter, Heatmap</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Formula builder for calculated fields</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Cross-module data integration</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-gray-600">•</span>
-                  <span>Role-based access control for reports</span>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>

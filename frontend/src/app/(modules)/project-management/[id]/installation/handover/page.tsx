@@ -162,34 +162,34 @@ export default function ProjectClosureDashboard() {
                 </Card>
 
                 {/* Handover Action */}
-                <Card className="bg-slate-900 text-gray-900">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="text-xl">Handover Protocol</CardTitle>
-                        <CardDescription className="text-slate-400 font-medium">Issue final acceptance certificate.</CardDescription>
+                        <CardTitle className="text-sm">Handover</CardTitle>
+                        <CardDescription className="text-gray-500 font-medium">Issue final acceptance certificate.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
                         {!certificate ? (
                             <div className="space-y-2">
-                                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm italic">
+                                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm text-gray-600">
                                     Clicking initiate will generate a secure public link for the client to review and sign the project handover.
                                 </div>
                                 <Button
-                                    className="w-full bg-indigo-500 hover:bg-indigo-600 h-14 text-base font-semibold"
+                                    className="w-full"
                                     onClick={handleInitiateHandover}
                                     disabled={generating || !status?.handoverReady}
                                 >
-                                    {generating ? 'Processing Gateway...' : 'Initiate Handover'}
+                                    {generating ? 'Creating the link...' : 'Initiate Handover'}
                                 </Button>
                                 {!status?.handoverReady && (
                                     <p className="text-xs text-rose-700 font-semibold text-center flex items-center justify-center gap-1 capitalize">
-                                        <AlertTriangle className="h-3 w-3" /> Readiness Gate Blocks Initiation
+                                        <AlertTriangle className="h-3 w-3" /> Clear the open checks first
                                     </p>
                                 )}
                             </div>
                         ) : (
                             <div className="space-y-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                 <div className="space-y-2">
-                                    <div className="flex items-center justify-between text-xs font-semibold text-slate-400 capitalize">
+                                    <div className="flex items-center justify-between text-xs font-semibold text-gray-500 capitalize">
                                         <span>Status</span>
                                         <span className={certificate.status === 'signed' ? 'text-emerald-700' : 'text-amber-700'}>
                                             {certificate.status}
@@ -202,17 +202,17 @@ export default function ProjectClosureDashboard() {
                                             </div>
                                             <div>
                                                 <p className="text-xs font-semibold">Certificate #{certificate.id.substring(0, 8).toUpperCase()}</p>
-                                                <p className="text-xs text-slate-400 capitalize">Generated {dateText(certificate.createdAt)}</p>
+                                                <p className="text-xs text-gray-500 capitalize">Generated {dateText(certificate.createdAt)}</p>
                                             </div>
                                         </div>
 
                                         {certificate.status === 'signed' ? (
-                                            <Button variant="outline" className="w-full border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-500 hover:text-gray-900" onClick={() => openUrl(certificate.certificateUrl)}>
+                                            <Button variant="outline" className="w-full border-emerald-200 text-emerald-700 hover:text-gray-900" onClick={() => openUrl(certificate.certificateUrl)}>
                                                 <Download className="mr-2 h-4 w-4" /> View Final Signed PDF
                                             </Button>
                                         ) : (
                                             <div className="space-y-2">
-                                                <Button className="w-full bg-white text-slate-900 hover:bg-slate-200" onClick={copyApprovalLink}>
+                                                <Button className="w-full bg-white text-slate-900" onClick={copyApprovalLink}>
                                                     <Copy className="mr-2 h-4 w-4" /> Copy Public Portal Link
                                                 </Button>
                                                 <p className="text-xs text-slate-500 text-center">Send this link to the client for sign-off</p>

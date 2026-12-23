@@ -284,17 +284,6 @@ export default function ExpiryTrackingPage() {
           </div>
         )}
       </div>
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Expiry Management Guidelines:</h3>
-        <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li>Items marked as <strong>Expired</strong> should be quarantined and disposed per regulations</li>
-          <li>Items with <strong>Critical</strong> status (&lt; 30 days) require immediate action or usage planning</li>
-          <li>Items with <strong>Warning</strong> status (&lt; 120 days) should be prioritized for consumption</li>
-          <li>Regular audits ensure compliance with safety and quality standards</li>
-          <li>Coordinate with procurement to prevent over-stocking of time-sensitive materials</li>
-        </ul>
-      </div>
     </div>
   );
 }

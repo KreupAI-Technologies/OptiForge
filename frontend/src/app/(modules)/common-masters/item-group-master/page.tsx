@@ -603,21 +603,6 @@ export default function ItemGroupMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Item Group Hierarchy & Classification
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ 3-level hierarchical structure: Root Groups → Sub-Groups → Detail Categories</li>
-          <li>✓ Separate valuation methods for different item types (FIFO, LIFO, Weighted Average, Standard Cost)</li>
-          <li>✓ Quality inspection requirements configured at group level</li>
-          <li>✓ Default accounting entries (Purchase, Sales, Inventory accounts) auto-applied to items</li>
-          <li>✓ Serial/Batch tracking and expiry management based on group configuration</li>
-          <li>✓ HSN codes and tax categories inherited from parent groups</li>
-        </ul>
-      </div>
         </div>
       </div>
 

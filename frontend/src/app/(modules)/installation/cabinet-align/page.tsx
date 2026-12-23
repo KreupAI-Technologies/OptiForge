@@ -288,7 +288,7 @@ function CabinetAlignPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -412,7 +412,7 @@ function CabinetAlignPageContent() {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                                                    className="text-green-600 hover:text-green-700"
                                                     onClick={() => handleStatusChange(check.id, 'Aligned')}
                                                 >
                                                     <CheckCircle2 className="h-4 w-4" />
@@ -420,7 +420,7 @@ function CabinetAlignPageContent() {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                                    className="text-red-600 hover:text-red-700"
                                                     onClick={() => handleStatusChange(check.id, 'Issue')}
                                                 >
                                                     <AlertTriangle className="h-4 w-4" />

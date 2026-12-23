@@ -494,36 +494,6 @@ export default function GanttChartPage() {
           </div>
         </div>
       </div>
-
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-blue-600" />
-          Gantt Chart Guidelines
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Reading the Gantt Chart:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Task bars show duration and progress percentage</li>
-              <li>Milestone diamonds mark key project deliverables</li>
-              <li>Bar color indicates current task status</li>
-              <li>Dependency icon shows tasks with predecessors</li>
-              <li>Horizontal position shows timing relative to project</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Best Practices:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Update progress regularly for accurate tracking</li>
-              <li>Identify critical path tasks and monitor closely</li>
-              <li>Manage dependencies to prevent delays</li>
-              <li>Use milestones to mark major achievements</li>
-              <li>Adjust timelines based on actual progress</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

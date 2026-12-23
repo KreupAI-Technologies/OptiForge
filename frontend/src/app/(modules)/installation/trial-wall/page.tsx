@@ -247,7 +247,7 @@ function TrialWallPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project
@@ -300,7 +300,7 @@ function TrialWallPageContent() {
                             {checks.map((check) => (
                                 <div key={check.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50">
                                     <div className="flex items-center gap-3">
-                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${check.status === 'Verified' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
+                                        <div className={`h-8 w-8 rounded-full flex items-center justify-center ${check.status === 'Verified' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-700'}`}>
                                             <CheckCircle2 className="h-4 w-4" />
                                         </div>
                                         <span className="font-medium">{check.item}</span>

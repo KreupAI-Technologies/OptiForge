@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { stageState } from '@/lib/stage-progress';
@@ -312,7 +313,7 @@ export default function ViewLeadPage() {
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Last Contact</p>
-              <p className="text-base font-semibold text-green-900">{lead.lastContact}</p>
+              <p className="text-base font-semibold text-green-900">{dateText(lead.lastContact)}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Activities</p>
@@ -470,11 +471,11 @@ export default function ViewLeadPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Created</p>
-                  <p className="text-sm font-semibold text-gray-900">{lead.createdAt}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(lead.createdAt)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Last Contact</p>
-                  <p className="text-sm font-semibold text-gray-900">{lead.lastContact}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(lead.lastContact)}</p>
                 </div>
               </div>
             </div>
@@ -555,7 +556,7 @@ export default function ViewLeadPage() {
                             <div>
                               <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
-                                by {activity.performedBy} • {activity.timestamp}
+                                by {activity.performedBy} • {dateTimeText(activity.timestamp)}
                               </p>
                             </div>
                             {activity.metadata?.outcome && (

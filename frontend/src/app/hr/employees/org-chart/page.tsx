@@ -362,20 +362,6 @@ export default function OrgChartPage() {
           <OrgTree key={orgData.id} node={orgData} />
         </div>
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Organization Chart Features
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Interactive hierarchical visualization with expandable/collapsible nodes</li>
-          <li>✓ Color-coded levels: Purple (Executive), Blue (C-Level), Green (Management), Gray (Supervisory)</li>
-          <li>✓ Complete employee information: name, designation, department, contact details</li>
-          <li>✓ Direct reports count for each position</li>
-          <li>✓ Zoom controls (50%-150%) for detailed viewing</li>
-          <li>✓ Export functionality for offline viewing and presentations</li>
-        </ul>
-      </div>
     </div>
   );
 }

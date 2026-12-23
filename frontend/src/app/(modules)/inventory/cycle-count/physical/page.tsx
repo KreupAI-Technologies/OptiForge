@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
@@ -33,6 +34,7 @@ interface CountItem {
 }
 
 export default function PhysicalCountPage() {
+  const nameOf = useNames();
   const [scanMode, setScanMode] = useState<'barcode' | 'manual'>('manual');
   const [barcodeInput, setBarcodeInput] = useState('');
 
@@ -204,7 +206,7 @@ export default function PhysicalCountPage() {
             <span>Physical Count{plan?.countNumber ? ` - ${plan.countNumber}` : ''}</span>
           </h1>
           <p className="text-gray-600 mt-1">
-            {plan ? `${plan.warehouse || '-'}${plan.zone ? ` - ${plan.zone}` : ''} | Assigned to: ${plan.assignedTo || '-'}` : 'No open count selected'}
+            {plan ? `${plan.warehouse || '-'}${plan.zone ? ` - ${plan.zone}` : ''} | Assigned to: ${nameOf(plan.assignedTo) || '-'}` : 'No open count selected'}
           </p>
         </div>
         <div className="flex items-center space-x-3">

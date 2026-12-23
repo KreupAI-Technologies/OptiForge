@@ -345,19 +345,6 @@ export default function SkillsMatrixPage() {
           </div>
         </div>
       </div>
-
-      {/* Info Box */}
-      <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-indigo-900 mb-2">Skills Matrix Guidelines</h3>
-        <ul className="text-sm text-indigo-800 space-y-1">
-          <li>• Skills are assessed on a 0-4 scale from None to Expert level</li>
-          <li>• Regular skill assessments help identify training needs and succession planning</li>
-          <li>• Target: All critical skills should have at least 2 experts per department</li>
-          <li>• Employees with skill gaps should be enrolled in relevant training programs</li>
-          <li>• Expert-level employees can mentor and train others</li>
-          <li>• Skills matrix should be reviewed and updated quarterly</li>
-        </ul>
-      </div>
     </div>
   );
 }

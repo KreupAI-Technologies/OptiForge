@@ -346,17 +346,6 @@ export default function PayrollTemplatesPage() {
         ))}
       </div>
 
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Salary Template Guidelines</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Templates define standard salary structures for different grades and roles</li>
-          <li>• Each template includes earnings (Basic, HRA, DA, Allowances) and deductions (PF, ESI, PT, TDS)</li>
-          <li>• Components can be flat amounts or percentages of CTC/Basic/Gross</li>
-          <li>• Templates are assigned to employees based on their grade and designation</li>
-          <li>• Changes to templates do not affect existing employee assignments</li>
-        </ul>
-      </div>
-
       {showModal && (
         <TemplateModal
           template={editingTemplate}

@@ -27,11 +27,14 @@ export default function WaitingListPage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const rows = await TrainingDevelopmentService.getWaitlist('');
+      const [rows, programs] = await Promise.all([
+        TrainingDevelopmentService.getWaitlist(''),
+        TrainingDevelopmentService.getTrainingPrograms().then((r: any) => (Array.isArray(r) ? r : (r?.data ?? [])) as any[]).catch(() => [] as any[]),
+      ]);
       const mapped: WaitlistEntry[] = (Array.isArray(rows) ? rows : []).map((r: any) => ({
         id: String(r.id ?? ''),
         name: r.employeeName ?? '',
-        program: r.programId ?? r.scheduleId ?? '',
+        program: programs.find((p) => p.id === r.programId)?.title ?? '',
         dateAdded: (r.createdAt ?? '').toString().split('T')[0] ?? '',
         priority: 'Normal',
         position: Number(r.position ?? 0),

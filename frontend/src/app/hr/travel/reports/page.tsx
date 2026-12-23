@@ -376,18 +376,6 @@ export default function Page() {
           ))}
         </div>
       </div>
-
-      {/* Info Box */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Report Notes</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• All amounts are in INR and exclude pending approvals</li>
-          <li>• Corporate card expenses are reconciled with bank statements</li>
-          <li>• Department allocation based on employee's primary department</li>
-          <li>• Reports can be exported in Excel or PDF format for further analysis</li>
-          <li>• Custom date ranges available for detailed historical analysis</li>
-        </ul>
-      </div>
     </div>
   );
 }

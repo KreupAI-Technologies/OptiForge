@@ -369,19 +369,6 @@ export default function OutboundShippingPage() {
           </div>
         )}
       </div>
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Outbound Shipping Process:</h3>
-        <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li><strong>Pending:</strong> Sales order confirmed, awaiting picking and packing</li>
-          <li><strong>Packed:</strong> Items picked and packed, ready for dispatch</li>
-          <li><strong>Ready:</strong> Shipment loaded on vehicle, awaiting departure</li>
-          <li><strong>Dispatched:</strong> Vehicle departed from warehouse</li>
-          <li><strong>In Transit:</strong> Shipment en route to customer location</li>
-          <li><strong>Delivered:</strong> Goods delivered and accepted by customer</li>
-          <li><strong>Returned:</strong> Shipment returned due to delivery issues</li>
-        </ul>
-      </div>
     </div>
   );
 }

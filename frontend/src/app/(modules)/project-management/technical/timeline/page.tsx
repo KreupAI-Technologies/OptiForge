@@ -194,7 +194,7 @@ export default function DrawingTimelinePage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`/project-management/technical/timeline?projectId=${project.id}`)}
                   >
                     Select Project
@@ -332,7 +332,7 @@ export default function DrawingTimelinePage() {
                 </div>
 
                 <Button
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-6 group"
+                  className="w-full group"
                   onClick={handleConfirm}
                   disabled={isConfirmed}
                 >

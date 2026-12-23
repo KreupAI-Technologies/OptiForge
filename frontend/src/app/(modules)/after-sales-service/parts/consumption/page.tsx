@@ -555,9 +555,6 @@ export default function PartsConsumptionPage() {
                           <div className="font-medium text-gray-900">
                             {consumption.customerName}
                           </div>
-                          <div className="text-xs text-gray-500">
-                            ID: {consumption.customerId}
-                          </div>
                         </>
                       ) : (
                         <div className="text-gray-500">Internal Job</div>

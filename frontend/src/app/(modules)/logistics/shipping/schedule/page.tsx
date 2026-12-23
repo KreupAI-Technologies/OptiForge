@@ -228,7 +228,7 @@ export default function ShippingSchedulePage() {
                 {/* Schedule List */}
                 <div className="lg:col-span-3 bg-white rounded-lg border border-gray-100 overflow-hidden">
                     <div className="p-3 border-b border-gray-50 flex items-center justify-between">
-                        <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+                        <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
                              Today's Schedule
                         </h3>
                         <div className="relative">
@@ -291,7 +291,7 @@ export default function ShippingSchedulePage() {
                 {/* Dock Status Sidebar */}
                 <div className="space-y-2">
                     <div className="bg-white rounded-lg border border-gray-100 p-3">
-                        <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+                        <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
                              Dock Status
                         </h3>
                         <div className="space-y-2">
@@ -318,7 +318,7 @@ export default function ShippingSchedulePage() {
 
                     {delayed && (
                     <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
-                        <h3 className="text-sm font-semibold text-orange-800 italic flex items-center gap-2 mb-2 capitalize">
+                        <h3 className="text-sm font-semibold text-orange-800 flex items-center gap-2 mb-2 capitalize">
                             <AlertCircle className="w-4 h-4" /> Attention Required
                         </h3>
                         <p className="text-xs text-orange-700 font-semibold">

@@ -177,47 +177,47 @@ export default function SpecialPricingPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Active Contracts</p>
+              <p className="text-sm font-medium text-gray-600">Active Contracts</p>
               <p className="text-xl font-semibold mt-1">{stats.activeContracts}</p>
-              <p className="text-xs text-green-100 mt-1">Special pricing active</p>
+              <p className="text-xs text-gray-600 mt-1">Special pricing active</p>
             </div>
-            <Award className="h-5 w-5 text-green-200" />
+            <Award className="h-5 w-5 text-gray-500" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-purple-100 mt-1">From special pricing</p>
+              <p className="text-xs text-gray-600 mt-1">From special pricing</p>
             </div>
-            <TrendingDown className="h-5 w-5 text-purple-200" />
+            <TrendingDown className="h-5 w-5 text-gray-500" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Avg Discount</p>
+              <p className="text-sm font-medium text-gray-600">Avg Discount</p>
               <p className="text-xl font-semibold mt-1">{stats.avgDiscount.toFixed(1)}%</p>
-              <p className="text-xs text-blue-100 mt-1">Across contracts</p>
+              <p className="text-xs text-gray-600 mt-1">Across contracts</p>
             </div>
-            <Star className="h-5 w-5 text-blue-200" />
+            <Star className="h-5 w-5 text-gray-500" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Pending Approvals</p>
+              <p className="text-sm font-medium text-gray-600">Pending Approvals</p>
               <p className="text-xl font-semibold mt-1">{stats.pendingApprovals}</p>
-              <p className="text-xs text-yellow-100 mt-1">Awaiting review</p>
+              <p className="text-xs text-gray-600 mt-1">Awaiting review</p>
             </div>
-            <Calendar className="h-5 w-5 text-yellow-200" />
+            <Calendar className="h-5 w-5 text-gray-500" />
           </div>
         </div>
       </div>
@@ -307,7 +307,7 @@ export default function SpecialPricingPage() {
               </div>
 
               {/* Discount Badge */}
-              <div className="bg-orange-600 text-white rounded-lg p-3 mb-2 text-center">
+              <div className="rounded-lg p-3 mb-2 text-center border border-gray-200 bg-white">
                 <p className="text-xl font-semibold">{price.discountPercent}% OFF</p>
                 <p className="text-xs mt-1">Savings: ₹{(price.standardPrice - price.specialPrice).toLocaleString('en-IN')} per unit</p>
               </div>

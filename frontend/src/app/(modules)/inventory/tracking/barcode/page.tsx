@@ -555,17 +555,6 @@ export default function BarcodeTrackingPage() {
           </div>
         )}
       </div>
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Barcode Management Tips:</h3>
-        <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li>Ensure barcodes are clearly visible and undamaged for accurate scanning</li>
-          <li>Use appropriate barcode types based on data requirements (EAN-13 for products, QR for complex data)</li>
-          <li>Regularly verify barcode accuracy to prevent inventory discrepancies</li>
-          <li>Replace damaged barcode labels immediately to maintain tracking integrity</li>
-          <li>Maintain a backup database of all barcode assignments</li>
-        </ul>
-      </div>
     </div>
   );
 }

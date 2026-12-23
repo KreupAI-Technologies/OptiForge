@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { percentText } from '@/lib/date-text';
+import { dateText, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { printCurrentView } from '@/lib/export';
@@ -751,7 +751,7 @@ const GRNViewPage = () => {
                     </div>
                     <span className="text-xs font-medium text-gray-700 text-center">{step.name}</span>
                     {step.date && (
-                      <span className="text-xs text-gray-500 mt-1">{step.date}</span>
+                      <span className="text-xs text-gray-500 mt-1">{dateText(step.date)}</span>
                     )}
                   </div>
                   {index < progressSteps.length - 1 && (

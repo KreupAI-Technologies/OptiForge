@@ -193,7 +193,7 @@ export default function QualityDashboardReport() {
                                         <AlertTriangle className={`h-5 w-5 ${item.severity === 'Critical' ? 'text-red-600' : item.severity === 'Major' ? 'text-orange-600' : 'text-yellow-600'}`} />
                                         <span className="font-medium">{item.severity}</span>
                                     </div>
-                                    <Badge className={item.severity === 'Critical' ? 'bg-red-600' : item.severity === 'Major' ? 'bg-orange-600' : 'bg-yellow-600'}>
+                                    <Badge className={item.severity === 'Critical' ? 'bg-red-100 text-red-800' : item.severity === 'Major' ? 'bg-orange-100 text-orange-800' : 'bg-yellow-100 text-yellow-800'}>
                                         {item.count} NCRs
                                     </Badge>
                                 </div>

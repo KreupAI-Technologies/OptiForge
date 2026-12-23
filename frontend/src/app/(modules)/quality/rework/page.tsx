@@ -409,7 +409,7 @@ export default function ReworkLoopPage() {
                                                             <>
                                                                 <Button
                                                                     size="sm"
-                                                                    className="bg-green-600 hover:bg-green-700"
+                                                                    
                                                                     disabled={updatingId === item.id}
                                                                     onClick={() => handleStatusChange(item, 'Completed')}
                                                                 >

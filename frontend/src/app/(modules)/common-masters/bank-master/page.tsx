@@ -519,20 +519,6 @@ export default function BankMasterPage() {
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true, defaultSort: { column: 'bank', direction: 'asc' } }} emptyMessage="No banks found" />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Bank Account Management
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Multiple bank accounts with purpose-based segregation (operations, payroll, tax, etc.)</li>
-          <li>✓ Real-time balance tracking with overdraft limit monitoring</li>
-          <li>✓ Bank integration for automatic transaction sync and reconciliation</li>
-          <li>✓ Transaction limits (daily, single, monthly) for risk management</li>
-          <li>✓ Internet banking integration with API endpoints for automated processing</li>
-          <li>✓ GST registration and TDS account designation for tax compliance</li>
-        </ul>
-      </div>
         </div>
       </div>
 

@@ -184,7 +184,7 @@ export default function TechnicalDrawingsPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`/project-management/technical/drawings?projectId=${project.id}`)}
                   >
                     Select Project
@@ -214,7 +214,7 @@ export default function TechnicalDrawingsPage() {
           <Button variant="outline" size="sm" onClick={() => router.push('/project-management/technical/drawings')}>
             Change Project
           </Button>
-          <Button onClick={handleNext} size="sm" className="bg-blue-600 hover:bg-blue-700">
+          <Button onClick={handleNext} size="sm" >
             Next: Accessories BOM <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
@@ -244,7 +244,7 @@ export default function TechnicalDrawingsPage() {
               className="hidden"
               onChange={handleFilesChosen}
             />
-            <Button onClick={handleSelectFilesClick} disabled={isUploading} variant="outline" className="gap-2 border-blue-200 hover:bg-blue-50">
+            <Button onClick={handleSelectFilesClick} disabled={isUploading} variant="outline" className="gap-2 border-blue-200">
               {isUploading ? <Loader2 className="w-4 h-4 text-blue-600 animate-spin" /> : <Upload className="w-4 h-4 text-blue-600" />}
               {isUploading ? 'Uploading…' : 'Upload New Version'}
             </Button>

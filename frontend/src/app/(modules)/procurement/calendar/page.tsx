@@ -673,7 +673,7 @@ export default function ProcurementCalendar() {
                       className={`min-h-[100px] p-2 border rounded-lg cursor-pointer transition-colors ${
                         day.isCurrentMonth
                           ? 'bg-white hover:bg-gray-50'
-                          : 'bg-gray-50 text-gray-400'
+                          : 'bg-gray-50 text-gray-700'
                       } ${isToday ? 'ring-2 ring-blue-500' : ''} ${
                         selectedDate?.toDateString() === day.fullDate.toDateString()
                           ? 'bg-blue-50'

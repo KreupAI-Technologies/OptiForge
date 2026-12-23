@@ -395,19 +395,6 @@ export default function DepartmentReportPage() {
           </div>
         </div>
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Department Report Insights
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Department-wise leave consumption, utilization rate, and team availability metrics</li>
-          <li>✓ Leave type distribution showing EL, CL, SL, PL, ML, and CO usage by department</li>
-          <li>✓ Identification of high-utilization departments requiring resource planning</li>
-          <li>✓ Pending applications tracking for timely approval workflow management</li>
-          <li>✓ Average leaves per employee for inter-department comparison and benchmarking</li>
-        </ul>
-      </div>
     </div>
   );
 }

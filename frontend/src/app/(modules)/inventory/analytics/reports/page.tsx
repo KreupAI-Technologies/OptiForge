@@ -8,7 +8,6 @@ import {
   FileText,
   BarChart3,
   TrendingUp,
-  Package,
   DollarSign,
   Calendar,
   Download,
@@ -559,60 +558,6 @@ export default function AnalyticsReportsPage() {
             <AlertCircle className="w-4 h-4 text-red-600" />
             <span className="text-sm font-medium text-gray-900">Reorder Analysis</span>
           </button>
-        </div>
-      </div>
-
-      {/* Quick Access Report Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-900">Performance Reports</h3>
-            <TrendingUp className="w-4 h-4 text-blue-600" />
-          </div>
-          <ul className="space-y-2 text-sm text-gray-600">
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span>Inventory Turnover Analysis</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span>Item Velocity Report</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-900">Financial Reports</h3>
-            <DollarSign className="w-4 h-4 text-green-600" />
-          </div>
-          <ul className="space-y-2 text-sm text-gray-600">
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>Carrying Cost Analysis</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>Stock Valuation Report</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-900">Optimization Reports</h3>
-            <Package className="w-4 h-4 text-purple-600" />
-          </div>
-          <ul className="space-y-2 text-sm text-gray-600">
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-              <span>Dead Stock Identification</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-              <span>ABC Classification Report</span>
-            </li>
-          </ul>
         </div>
       </div>
 

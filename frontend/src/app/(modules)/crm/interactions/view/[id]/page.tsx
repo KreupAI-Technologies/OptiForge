@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -269,7 +270,7 @@ export default function ViewInteractionPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-blue-600 mb-1">Date & Time</p>
-              <p className="text-base font-semibold text-blue-900">{interaction.dateTime}</p>
+              <p className="text-base font-semibold text-blue-900">{dateTimeText(interaction.dateTime)}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Duration</p>
@@ -294,7 +295,7 @@ export default function ViewInteractionPage() {
             <div>
               <h3 className="text-sm font-semibold text-yellow-900 mb-1">Follow-up Required</h3>
               <p className="text-sm text-yellow-800">
-                Scheduled for: <span className="font-semibold">{interaction.followUpDate}</span> | Assigned to: <span className="font-semibold">{interaction.assignedTo}</span>
+                Scheduled for: <span className="font-semibold">{dateText(interaction.followUpDate)}</span> | Assigned to: <span className="font-semibold">{interaction.assignedTo}</span>
               </p>
             </div>
             <Button
@@ -356,7 +357,7 @@ export default function ViewInteractionPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Date & Time</p>
-                  <p className="text-sm font-semibold text-gray-900">{interaction.dateTime}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateTimeText(interaction.dateTime)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Duration</p>
@@ -473,7 +474,7 @@ export default function ViewInteractionPage() {
                           <div>
                             <h4 className="text-sm font-semibold text-gray-900">{activity.subject}</h4>
                             <p className="text-sm text-gray-500 mt-1">
-                              by {activity.performedBy} " {activity.dateTime}
+                              by {activity.performedBy} • {dateTimeText(activity.dateTime)}
                             </p>
                           </div>
                           <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${outcomeColors[activity.outcome]}`}>

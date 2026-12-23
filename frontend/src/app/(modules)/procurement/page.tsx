@@ -487,33 +487,33 @@ export default function ProcurementDashboard() {
             <Link href="/procurement/purchase-orders/approval" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-blue-100 text-sm">POs Awaiting Approval</p>
+                  <p className="text-gray-600 text-sm">POs Awaiting Approval</p>
                   <p className="text-xl font-semibold mt-1">{stats.pendingApprovals}</p>
-                  <p className="text-xs text-blue-100 mt-1">Open the approval queue</p>
+                  <p className="text-xs text-gray-600 mt-1">Open the approval queue</p>
                 </div>
-                <Clock className="h-5 w-5 text-blue-200" />
+                <Clock className="h-5 w-5 text-gray-400" />
               </div>
             </Link>
 
             <Link href="/procurement/requisitions" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm">Requisitions Ready for PO</p>
+                  <p className="text-gray-600 text-sm">Requisitions Ready for PO</p>
                   <p className="text-xl font-semibold mt-1">{stats.requisitionsApproved}</p>
-                  <p className="text-xs text-green-100 mt-1">{stats.requisitionsPending} awaiting approval</p>
+                  <p className="text-xs text-gray-600 mt-1">{stats.requisitionsPending} awaiting approval</p>
                 </div>
-                <CheckCircle className="h-5 w-5 text-green-200" />
+                <CheckCircle className="h-5 w-5 text-gray-400" />
               </div>
             </Link>
 
             <Link href="/procurement/grn" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-purple-100 text-sm">Awaiting Receipt</p>
+                  <p className="text-gray-600 text-sm">Awaiting Receipt</p>
                   <p className="text-xl font-semibold mt-1">{stats.awaitingReceipt}</p>
-                  <p className="text-xs text-purple-100 mt-1">Approved or sent POs not fully received</p>
+                  <p className="text-xs text-gray-600 mt-1">Approved or sent POs not fully received</p>
                 </div>
-                <Package className="h-5 w-5 text-purple-200" />
+                <Package className="h-5 w-5 text-gray-400" />
               </div>
             </Link>
           </div>

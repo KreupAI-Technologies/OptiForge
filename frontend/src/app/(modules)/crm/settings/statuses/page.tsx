@@ -435,7 +435,7 @@ export default function CustomStatusesPage() {
                     className={`p-2 rounded-lg transition-colors ${
                       status.isActive
                         ? 'hover:bg-gray-100 text-green-600'
-                        : 'hover:bg-gray-100 text-gray-400'
+                        : 'hover:bg-gray-100 text-gray-700'
                     }`}
                     title={status.isActive ? 'Active' : 'Inactive'}
                   >

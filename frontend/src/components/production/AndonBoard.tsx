@@ -234,7 +234,7 @@ export function AndonBoard({
               </div>
             )}
             {warningAlerts.length > 0 && (
-              <div className="flex items-center gap-2 px-3 py-2 bg-yellow-600 rounded-lg">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 bg-white">
                 <AlertTriangle className="w-4 h-4" />
                 <span className="font-semibold">{warningAlerts.length} Warnings</span>
               </div>
@@ -284,13 +284,13 @@ export function AndonBoard({
         {/* Top Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-2">
           {/* OEE */}
-          <div className="bg-primary-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-blue-700 text-sm font-medium">Overall OEE</span>
-              <Activity className="w-4 h-4 text-blue-700" />
+              <span className="text-gray-600 text-sm font-medium">Overall OEE</span>
+              <Activity className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{Number(calculatedMetrics.totalOEE ?? 0).toFixed(1)}%</div>
-            <div className="flex items-center gap-1 mt-1 text-sm text-blue-700">
+            <div className="flex items-center gap-1 mt-1 text-sm text-gray-600">
               {calculatedMetrics.totalOEE >= 85 ? (
                 <><TrendingUp className="w-4 h-4" /> On Target</>
               ) : (
@@ -300,34 +300,34 @@ export function AndonBoard({
           </div>
 
           {/* Output */}
-          <div className="bg-green-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-green-700 text-sm font-medium">Output</span>
-              <Package className="w-4 h-4 text-green-700" />
+              <span className="text-gray-600 text-sm font-medium">Output</span>
+              <Package className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{(calculatedMetrics.totalOutput ?? 0).toLocaleString()}</div>
-            <div className="text-sm text-green-700 mt-1">
+            <div className="text-sm text-gray-600 mt-1">
               Target: {(calculatedMetrics.totalTarget ?? 0).toLocaleString()}
             </div>
           </div>
 
           {/* Active Lines */}
-          <div className="bg-primary-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-purple-700 text-sm font-medium">Active Lines</span>
-              <Factory className="w-4 h-4 text-purple-700" />
+              <span className="text-gray-600 text-sm font-medium">Active Lines</span>
+              <Factory className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{calculatedMetrics.activeLines}/{calculatedMetrics.totalLines}</div>
-            <div className="text-sm text-purple-700 mt-1">
+            <div className="text-sm text-gray-600 mt-1">
               {percentText(calculatedMetrics.activeLines, calculatedMetrics.totalLines, 0)}% Running
             </div>
           </div>
 
           {/* Availability */}
-          <div className="bg-primary-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-cyan-700 text-sm font-medium">Availability</span>
-              <Clock className="w-4 h-4 text-cyan-700" />
+              <span className="text-gray-600 text-sm font-medium">Availability</span>
+              <Clock className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{Number(calculatedMetrics.availability ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-cyan-50 rounded-full mt-2">
@@ -339,10 +339,10 @@ export function AndonBoard({
           </div>
 
           {/* Performance */}
-          <div className="bg-orange-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-orange-700 text-sm font-medium">Performance</span>
-              <Zap className="w-4 h-4 text-orange-700" />
+              <span className="text-gray-600 text-sm font-medium">Performance</span>
+              <Zap className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{Number(calculatedMetrics.performance ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-orange-50 rounded-full mt-2">
@@ -354,10 +354,10 @@ export function AndonBoard({
           </div>
 
           {/* Quality */}
-          <div className="bg-primary-600 rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-pink-700 text-sm font-medium">Quality</span>
-              <CheckCircle2 className="w-4 h-4 text-pink-700" />
+              <span className="text-gray-600 text-sm font-medium">Quality</span>
+              <CheckCircle2 className="w-4 h-4 text-gray-500" />
             </div>
             <div className="text-xl font-semibold">{Number(calculatedMetrics.qualityRate ?? 0).toFixed(1)}%</div>
             <div className="h-2 bg-pink-50 rounded-full mt-2">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -179,7 +180,7 @@ export default function InventoryTrackingPage() {
                                         <td className="text-gray-600">
                                             <div className="flex items-center gap-2">
                                                 <Clock className="w-3 h-3" />
-                                                {item.lastMovement}
+                                                {dateText(item.lastMovement)}
                                             </div>
                                         </td>
                                         <td className="text-center">

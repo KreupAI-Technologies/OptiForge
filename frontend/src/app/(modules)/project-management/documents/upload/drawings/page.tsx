@@ -251,7 +251,7 @@ export default function UploadDrawingsPage() {
               <Button
                 onClick={handleSubmit}
                 disabled={files.length === 0 || !project || !discipline || isUploading}
-                className="bg-blue-600 hover:bg-blue-700"
+                
               >
                 {isUploading ? 'Uploading...' : 'Submit Drawings'}
               </Button>

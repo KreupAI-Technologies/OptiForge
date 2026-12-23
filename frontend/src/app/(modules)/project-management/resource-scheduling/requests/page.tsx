@@ -137,7 +137,7 @@ export default function ResourceRequestsPage() {
                 <p className="text-sm text-gray-500">Request resources; approving one assigns a person and creates the allocation</p>
               </div>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => open({ kind: 'new' })}>
+            <Button onClick={() => open({ kind: 'new' })}>
               <Plus className="h-4 w-4 mr-2" />
               New Request
             </Button>
@@ -232,13 +232,13 @@ export default function ResourceRequestsPage() {
                         </Button>
                         <Button
                           variant="outline"
-                          className="flex-1 lg:flex-none text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                          className="flex-1 lg:flex-none text-red-600 hover:text-red-700 border-red-200"
                           onClick={() => open({ kind: 'reject', request })}
                         >
                           <X className="h-4 w-4 mr-2" />
                           Reject
                         </Button>
-                        <Button className="flex-1 lg:flex-none bg-green-600 hover:bg-green-700" onClick={() => open({ kind: 'approve', request })}>
+                        <Button className="flex-1 lg:flex-none" onClick={() => open({ kind: 'approve', request })}>
                           <Check className="h-4 w-4 mr-2" />
                           Approve
                         </Button>

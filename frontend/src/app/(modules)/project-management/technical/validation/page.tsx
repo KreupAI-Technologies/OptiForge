@@ -173,7 +173,7 @@ export default function BOMValidationPage() {
                 </CardContent>
                 <CardFooter className="pt-3">
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -240,7 +240,7 @@ export default function BOMValidationPage() {
                       <p className="text-xs text-gray-500 font-medium">Approved v1.0 • 2 Files</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="font-semibold text-blue-700 border-blue-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/drawings?projectId=${projectId}`)}>Review repository</Button>
+                  <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/drawings?projectId=${projectId}`)}>Review repository</Button>
                 </div>
 
                 <div className="group flex items-center justify-between p-3 border border-gray-100 rounded-lg bg-gray-50/50 hover:bg-purple-50/30 hover:ring-1 hover:ring-purple-100">
@@ -253,7 +253,7 @@ export default function BOMValidationPage() {
                       <p className="text-xs text-gray-500 font-medium">Verified list • 36 Items</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="font-semibold text-purple-700 border-purple-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/bom/accessories?projectId=${projectId}`)}>View items</Button>
+                  <Button variant="outline" size="sm" className="text-purple-700 border-purple-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/bom/accessories?projectId=${projectId}`)}>View items</Button>
                 </div>
 
                 <div className="group flex items-center justify-between p-3 border border-gray-100 rounded-lg bg-gray-50/50 hover:bg-amber-50/30 hover:ring-1 hover:ring-amber-100">
@@ -266,7 +266,7 @@ export default function BOMValidationPage() {
                       <p className="text-xs text-gray-500 font-medium">Material selection complete</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="font-semibold text-amber-700 border-amber-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/specs/shutters?projectId=${projectId}`)}>Edit specs</Button>
+                  <Button variant="outline" size="sm" className="text-amber-700 border-amber-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/specs/shutters?projectId=${projectId}`)}>Edit specs</Button>
                 </div>
               </CardContent>
             </Card>

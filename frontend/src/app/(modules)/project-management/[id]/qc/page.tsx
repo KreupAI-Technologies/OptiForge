@@ -81,7 +81,7 @@ export default function FinalQCPage() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Final Quality Audit</h1>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Final Quality Audit</h1>
                         <p className="text-xs text-gray-400 font-semibold mt-1">Phase 6.1-6.3 | Inspection & Rework Loop</p>
                     </div>
                 </div>
@@ -159,7 +159,7 @@ export default function FinalQCPage() {
                                 <div className="flex-shrink-0 text-gray-400">
                                     <CheckCircle2 className="h-4 w-4" />
                                 </div>
-                                <h3 className="text-sm font-semibold text-emerald-600 italic">Passed Inspection</h3>
+                                <h3 className="text-sm font-semibold text-emerald-600">Passed Inspection</h3>
                                 <p className="text-xs text-slate-400 font-semibold capitalize">Recorded as {lastNumber}. Ready for packaging.</p>
                                 <button onClick={startNew} className="text-xs font-semibold text-slate-300 underline">New inspection</button>
                             </div>
@@ -186,7 +186,7 @@ export default function FinalQCPage() {
                         )}
                     </div>
 
-                    <div className="bg-slate-900 rounded-lg p-3 text-white space-y-2 overflow-hidden relative">
+                    <div className="rounded-lg p-3 space-y-2 overflow-hidden relative border border-gray-200 bg-white">
                         <div className="text-xs font-semibold text-slate-500">Final QC History</div>
                         <div className="space-y-2">
                             {history.slice(0, 5).map((h) => (
@@ -197,12 +197,12 @@ export default function FinalQCPage() {
                             ))}
                             {history.length === 0 && <div className="text-xs font-semibold text-slate-500">No final inspections yet.</div>}
                             {history.length > 0 && (
-                                <div className="text-xs font-semibold text-slate-400 pt-2">
+                                <div className="text-xs font-semibold text-gray-500 pt-2">
                                     First-pass yield: {Math.round((history.filter((h) => h.overallStatus === 'Passed').length / history.length) * 100)}%
                                 </div>
                             )}
                         </div>
-                        <div className="absolute -bottom-4 -right-4 opacity-10">
+                        <div className="absolute -bottom-4 -right-4">
                             <RotateCcw className="w-5 h-5" />
                         </div>
                     </div>

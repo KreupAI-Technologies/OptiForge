@@ -402,21 +402,6 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Request Processing Timeline
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• <strong>Pending:</strong> Request submitted and awaiting HR approval (1-2 days)</li>
-          <li>• <strong>Approved:</strong> Request approved and certificate being prepared (1 day)</li>
-          <li>• <strong>Generated:</strong> Certificate ready for delivery</li>
-          <li>• <strong>Delivered:</strong> Certificate sent via email or available for physical collection</li>
-          <li>• Average processing time: 2-3 working days</li>
-          <li>• For urgent requests, contact HR department at hr@company.com</li>
-        </ul>
-      </div>
-
       {detailRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
           <div className="w-full max-w-lg rounded-lg bg-white p-3 max-h-[90vh] overflow-y-auto">

@@ -331,21 +331,6 @@ export default function AuditTrailPage() {
           <p className="text-gray-600">No activities match the selected filters</p>
         </div>
       )}
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Audit Trail Information
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• All document activities are logged with timestamp and user details</li>
-          <li>• IP addresses are recorded for security and compliance purposes</li>
-          <li>• Audit logs are retained for 7 years as per regulatory requirements</li>
-          <li>• Logs are tamper-proof and cannot be modified or deleted</li>
-          <li>• Export functionality available for compliance audits and reporting</li>
-          <li>• Sensitive actions (delete, verify, reject) require additional authorization</li>
-        </ul>
-      </div>
     </div>
   );
 }

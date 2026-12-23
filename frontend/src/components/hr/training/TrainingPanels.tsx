@@ -190,20 +190,20 @@ const statusTone = (s?: string | null) => {
     case 'active':
     case 'approved':
     case 'completed':
-      return 'bg-green-50 text-green-300';
+      return 'bg-green-50 text-green-700';
     case 'in_progress':
     case 'pending':
     case 'expiring':
     case 'notified':
-      return 'bg-yellow-50 text-yellow-300';
+      return 'bg-yellow-50 text-yellow-700';
     case 'scheduled':
     case 'waiting':
-      return 'bg-blue-50 text-blue-300';
+      return 'bg-blue-50 text-blue-700';
     case 'rejected':
     case 'failed':
     case 'expired':
     case 'cancelled':
-      return 'bg-red-50 text-red-300';
+      return 'bg-red-50 text-red-700';
     default:
       return 'bg-gray-100 text-gray-700';
   }
@@ -284,7 +284,7 @@ export function ProgramCatalog({
             return (
               <div key={p.id} className="bg-white rounded-lg p-3 border border-gray-200 flex flex-col">
                 <div className="flex items-start justify-between mb-2">
-                  <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-300">{p.category || 'General'}</span>
+                  <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">{p.category || 'General'}</span>
                   <Pill status={p.status} text={p.status === 'completed' ? 'closed' : p.status} />
                 </div>
                 <h4 className="text-gray-900 font-medium">{p.title}</h4>
@@ -1119,7 +1119,7 @@ export function CoursesPanel({
             <div key={c.id} className="bg-white rounded-lg overflow-hidden border border-gray-200">
               <div className="h-24 bg-primary-50 flex items-center justify-center"><Video className="h-4 w-4 text-gray-900 opacity-50" /></div>
               <div className="p-3">
-                <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-300">{c.category || 'General'}</span>
+                <span className="px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">{c.category || 'General'}</span>
                 <h4 className="text-gray-900 font-medium mt-2 mb-1">{c.title}</h4>
                 <p className="text-sm text-gray-600 line-clamp-2 mb-2">{c.description}</p>
                 <div className="flex items-center gap-3 text-xs text-gray-600 mb-2">

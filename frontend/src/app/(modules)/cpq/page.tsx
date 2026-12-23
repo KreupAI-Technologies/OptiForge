@@ -11,12 +11,7 @@ import {
   DollarSign,
   CheckCircle,
   Clock,
-  AlertCircle,
   Target,
-  Award,
-  BarChart3,
-  ArrowRight,
-  Zap,
 } from 'lucide-react'
 
 interface DashboardMetric {
@@ -163,26 +158,6 @@ export default function CPQDashboardPage() {
       default:
         return 'bg-gray-100 text-gray-700 border-gray-200'
     }
-  }
-
-  const getMetricColor = (color: string) => {
-    const colors: any = {
-      blue: 'bg-primary-50 border-blue-200',
-      green: 'bg-green-50 border-green-200',
-      purple: 'bg-primary-50 border-purple-200',
-      orange: 'bg-orange-50 border-orange-200'
-    }
-    return colors[color] || colors.blue
-  }
-
-  const getMetricIconColor = (color: string) => {
-    const colors: any = {
-      blue: 'text-blue-600',
-      green: 'text-green-600',
-      purple: 'text-purple-600',
-      orange: 'text-orange-600'
-    }
-    return colors[color] || colors.blue
   }
 
   const getActionColor = (color: string) => {

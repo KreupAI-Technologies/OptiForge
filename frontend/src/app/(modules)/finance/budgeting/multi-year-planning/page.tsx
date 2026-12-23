@@ -12,13 +12,11 @@ import {
   TrendingUp,
   Target,
   DollarSign,
-  BarChart3,
   Plus,
   Download,
   Edit,
   Copy,
   CheckCircle,
-  ArrowRight,
 } from 'lucide-react'
 
 interface YearlyBudget {
@@ -456,75 +454,6 @@ export default function MultiYearPlanningPage() {
                   })}
                 </tbody>
               </DataGrid>
-            </div>
-          </div>
-        </div>
-
-        {/* Key Assumptions */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-base font-semibold text-gray-900 mb-2">Key Planning Assumptions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-4 w-4 text-blue-600" />
-                <h3 className="font-semibold text-blue-900">Revenue Growth</h3>
-              </div>
-              <ul className="space-y-2 text-sm text-blue-800">
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Annual growth: 15%
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  New market expansion
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Product line diversification
-                </li>
-              </ul>
-            </div>
-
-            <div className="p-3 bg-purple-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <Target className="h-4 w-4 text-purple-600" />
-                <h3 className="font-semibold text-purple-900">Capital Investment</h3>
-              </div>
-              <ul className="space-y-2 text-sm text-purple-800">
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Technology upgrades
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Capacity expansion
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Infrastructure development
-                </li>
-              </ul>
-            </div>
-
-            <div className="p-3 bg-green-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <BarChart3 className="h-4 w-4 text-green-600" />
-                <h3 className="font-semibold text-green-900">Efficiency Targets</h3>
-              </div>
-              <ul className="space-y-2 text-sm text-green-800">
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Cost optimization: 5% annually
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Process automation
-                </li>
-                <li className="flex items-center gap-2">
-                  <ArrowRight className="h-4 w-4" />
-                  Margin improvement
-                </li>
-              </ul>
             </div>
           </div>
         </div>

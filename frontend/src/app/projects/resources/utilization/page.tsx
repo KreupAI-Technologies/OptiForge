@@ -401,36 +401,6 @@ export default function ResourceUtilizationPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-blue-600" />
-          Resource Utilization Guidelines
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Utilization Ranges:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li><span className="font-medium">0-60%:</span> Under-utilized - Can take more work</li>
-              <li><span className="font-medium">60-70%:</span> Good utilization with flexibility</li>
-              <li><span className="font-medium">70-85%:</span> Optimal range for productivity</li>
-              <li><span className="font-medium">85-95%:</span> At capacity - Monitor for burnout</li>
-              <li><span className="font-medium">&gt;95%:</span> Over-utilized - Reassign or reschedule</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Best Practices:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Balance billable and non-billable work</li>
-              <li>Track efficiency trends for performance reviews</li>
-              <li>Reassign work from over-utilized resources</li>
-              <li>Provide training to under-utilized resources</li>
-              <li>Monitor project count for optimal focus</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

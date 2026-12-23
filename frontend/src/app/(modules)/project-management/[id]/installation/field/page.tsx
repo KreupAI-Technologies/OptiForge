@@ -232,7 +232,7 @@ export default function FieldAgentInstallerUI() {
 
             <div className="flex items-center justify-between mb-2">
                 <div>
-                    <h1 className="text-xl font-semibold text-slate-900 leading-none italic">Installation Feed</h1>
+                    <h1 className="text-xl font-semibold text-slate-900 leading-none">Installation Feed</h1>
                     <p className="text-xs text-indigo-600 font-semibold mt-1 capitalize">
                         Field Terminal | {doneCount}/{tasks.length} tasks done
                     </p>
@@ -270,7 +270,7 @@ export default function FieldAgentInstallerUI() {
                         <div key={task.id} className="bg-white rounded-lg border border-gray-100 overflow-hidden group">
                             <div className="p-3 flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${task.status === 'done' ? 'bg-emerald-50 text-emerald-600' : task.status === 'blocked' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-400 group-hover:bg-indigo-50 group-hover:text-indigo-600'}`}>
+                                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${task.status === 'done' ? 'bg-emerald-50 text-emerald-600' : task.status === 'blocked' ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-700 group-hover:bg-indigo-50 group-hover:text-indigo-600'}`}>
                                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListTodo className="w-4 h-4" />}
                                     </div>
                                     <div>

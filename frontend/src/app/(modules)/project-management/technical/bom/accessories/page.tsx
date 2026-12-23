@@ -181,7 +181,7 @@ export default function AccessoriesBOMPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -212,7 +212,7 @@ export default function AccessoriesBOMPage() {
           <Button variant="outline" size="sm" onClick={() => router.push(window.location.pathname)}>
             Change Project
           </Button>
-          <Button onClick={handleNext} size="sm" className="bg-blue-600 hover:bg-blue-700">
+          <Button onClick={handleNext} size="sm" >
             Next: Shutter Specs <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
         </div>
@@ -375,7 +375,7 @@ export default function AccessoriesBOMPage() {
                     onChange={(e) => setNewItem({ ...newItem, notes: e.target.value })}
                   />
                 </div>
-                <Button className="w-full bg-purple-600 hover:bg-purple-700 py-6 font-semibold" onClick={handleAddItem}>
+                <Button className="w-full" onClick={handleAddItem}>
                   <Plus className="w-4 h-4 mr-2" />
                   Add to List
                 </Button>

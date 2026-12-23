@@ -24,7 +24,7 @@ export function HandoverGate({
     ];
 
     return (
-        <div className="bg-white rounded-lg border-2 border-slate-900 p-3 relative overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-3 opacity-5">
                 <ShieldCheck className="w-5 h-5" />
             </div>
@@ -32,7 +32,7 @@ export function HandoverGate({
             <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-2">
                     <div>
-                        <h2 className="text-base font-semibold text-slate-900 italic">Sales-to-Project Handover</h2>
+                        <h2 className="text-base font-semibold text-slate-900">Sales-to-Project Handover</h2>
                         <p className="text-xs text-slate-400 font-semibold">Mandatory Verification Gate | Phase 1.10</p>
                     </div>
                 </div>

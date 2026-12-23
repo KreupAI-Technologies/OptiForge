@@ -358,7 +358,6 @@ export default function DriverCompliancePage() {
                 <tr key={driver.id}>
                   <td>
                     <div className="font-medium text-gray-900">{driver.driverName}</div>
-                    <div className="text-gray-600">{driver.driverId}</div>
                     <div className="text-xs text-gray-500 mt-1">{driver.licenseNumber}</div>
                   </td>
                   <td>
@@ -445,63 +444,6 @@ export default function DriverCompliancePage() {
               ))}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Compliance Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <FileText className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Documentation</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track licenses, medical certificates, insurance, and training certifications for regulatory compliance.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Driving license with validity tracking</div>
-            <div>• Medical fitness certificates</div>
-            <div>• Insurance policy coverage</div>
-            <div>• Training and certification records</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Violations & Penalties</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor traffic violations, safety incidents, and penalties with severity-based tracking and resolution status.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Critical, major, and minor violations</div>
-            <div>• Penalty and fine tracking</div>
-            <div>• Resolution and appeal status</div>
-            <div>• Historical violation records</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Compliance Audits</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Regular compliance audits to ensure adherence to regulations with scoring and corrective action tracking.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Scheduled compliance audits</div>
-            <div>• Audit score and ratings</div>
-            <div>• Compliance vs non-compliance status</div>
-            <div>• Corrective action recommendations</div>
-          </div>
         </div>
       </div>
       <RecordDialogHost

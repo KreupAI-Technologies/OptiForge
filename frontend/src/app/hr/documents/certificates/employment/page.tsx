@@ -484,23 +484,6 @@ export default function EmploymentCertificatePage() {
           </div>
         ))}
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Employment Certificate Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• Employment certificates are processed within 2-3 working days</li>
-          <li>• Certificates confirm your current employment status with the company</li>
-          <li>• You can choose which details to include based on your requirement</li>
-          <li>• Salary information requires additional approval from Finance department</li>
-          <li>• Certificates are issued on company letterhead with authorized signature</li>
-          <li>• For physical copies, collect from HR department during office hours</li>
-          <li>• Email copies are digitally signed and password protected</li>
-          <li>• Maximum 3 requests per month allowed</li>
-        </ul>
-      </div>
     </div>
   );
 }

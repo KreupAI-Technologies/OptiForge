@@ -382,16 +382,6 @@ export default function DocumentTypeMasterPage() {
         <DataTable data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true }} emptyMessage="No document types found" />
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">Document Management</h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Mandatory and optional document classifications for employee lifecycle</li>
-          <li>✓ Validity period tracking with renewal reminders and expiry alerts</li>
-          <li>✓ File format restrictions and encryption for sensitive documents</li>
-          <li>✓ Verification workflows for compliance and authenticity checks</li>
-        </ul>
-      </div>
-
       {/* Add / Edit document type form modal */}
       <ModalWrapper
         isOpen={isFormOpen}

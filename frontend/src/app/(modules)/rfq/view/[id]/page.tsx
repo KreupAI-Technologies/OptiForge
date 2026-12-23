@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
@@ -461,11 +462,11 @@ export default function ViewRFQPage() {
                 <div className="flex items-center space-x-3 text-sm text-gray-500">
                   <span className="flex items-center">
                     <Calendar className="h-4 w-4 mr-1" />
-                    Issue Date: {rfq.issueDate}
+                    Issue Date: {dateText(rfq.issueDate)}
                   </span>
                   <span className="flex items-center">
                     <Clock className="h-4 w-4 mr-1" />
-                    Closing: {rfq.closingDate}
+                    Closing: {dateText(rfq.closingDate)}
                   </span>
                   <span className="flex items-center text-orange-600 font-semibold">
                     {rfq.daysRemaining} days remaining
@@ -591,7 +592,7 @@ export default function ViewRFQPage() {
                 <Clock className="h-4 w-4 text-gray-400" />
                 <p className="text-xs font-medium text-gray-600">Closing Date</p>
               </div>
-              <p className="text-xl font-semibold text-gray-900">{rfq.closingDate}</p>
+              <p className="text-xl font-semibold text-gray-900">{dateText(rfq.closingDate)}</p>
               <p className="text-xs text-gray-600 mt-1">{rfq.daysRemaining} days remaining</p>
             </div>
           </div>
@@ -727,11 +728,11 @@ export default function ViewRFQPage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Issue Date</p>
-                    <p className="text-sm text-gray-900">{rfq.issueDate}</p>
+                    <p className="text-sm text-gray-900">{dateText(rfq.issueDate)}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Closing Date</p>
-                    <p className="text-sm font-semibold text-orange-600">{rfq.closingDate}</p>
+                    <p className="text-sm font-semibold text-orange-600">{dateText(rfq.closingDate)}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Validity Period</p>
@@ -766,11 +767,11 @@ export default function ViewRFQPage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Created At</p>
-                    <p className="text-sm text-gray-900">{rfq.createdAt}</p>
+                    <p className="text-sm text-gray-900">{dateText(rfq.createdAt)}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Last Updated</p>
-                    <p className="text-sm text-gray-900">{rfq.updatedAt}</p>
+                    <p className="text-sm text-gray-900">{dateText(rfq.updatedAt)}</p>
                   </div>
                 </div>
               </div>
@@ -905,7 +906,7 @@ export default function ViewRFQPage() {
                       </div>
                       {vendor.submittedDate && (
                         <p className="text-xs text-green-600 font-semibold mt-2">
-                          Submitted: {vendor.submittedDate}
+                          Submitted: {dateText(vendor.submittedDate)}
                         </p>
                       )}
                     </div>
@@ -968,7 +969,7 @@ export default function ViewRFQPage() {
                     <div>
                       <h4 className="text-sm font-semibold text-gray-900">{vendor.vendorName}</h4>
                       <p className="text-sm text-gray-600">{vendor.contactPerson} • {vendor.email} • {vendor.phone}</p>
-                      <p className="text-xs text-gray-500 mt-1">Submitted: {vendor.submittedDate}</p>
+                      <p className="text-xs text-gray-500 mt-1">Submitted: {dateText(vendor.submittedDate)}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Total Quote</p>

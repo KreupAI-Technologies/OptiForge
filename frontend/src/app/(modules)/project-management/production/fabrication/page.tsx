@@ -166,7 +166,7 @@ export default function FabricationPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -255,7 +255,7 @@ export default function FabricationPage() {
                         </Button>
                       )}
                       {job.status === 'QC Ready' && (
-                        <Button variant="outline" disabled className="font-semibold">
+                        <Button variant="outline" disabled >
                           <CheckSquare className="mr-2 h-4 w-4" /> Awaiting QC
                         </Button>
                       )}

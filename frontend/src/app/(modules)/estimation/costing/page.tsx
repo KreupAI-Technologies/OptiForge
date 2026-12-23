@@ -9,6 +9,7 @@ import { costEstimateService } from '@/services/estimation-cost-estimate.service
 
 interface CostEstimation {
   id: string;
+  number: string;
   projectName: string;
   customerName: string;
   boqReference: string;
@@ -71,9 +72,10 @@ export default function CostingPage() {
           const finalPrice = Number(e.finalPrice ?? e.totalPrice ?? totalCost);
           return {
             id: String(e.id ?? e.estimateNumber ?? ''),
+            number: e.estimateNumber ?? '',
             projectName: e.title ?? e.projectName ?? e.estimateNumber ?? '',
             customerName: e.customerName ?? e.customer_name ?? '',
-            boqReference: e.boqId ?? e.boqReference ?? e.boq_id ?? '',
+            boqReference: e.boqReference ?? e.boqNumber ?? '',
             estimationDate: (e.estimateDate ?? e.createdAt ?? '').toString().split('T')[0] ?? '',
             deliveryDate: (e.validUntil ?? '').toString().split('T')[0] ?? '',
             totalCost,
@@ -254,7 +256,7 @@ export default function CostingPage() {
           <tbody>
             {filteredEstimations.map((est) => (
               <tr key={est.id}>
-                <td className="font-medium text-gray-900">{est.id}</td>
+                <td className="font-medium text-gray-900">{est.number}</td>
                 <td>
                   <div className="font-medium text-gray-900">{est.projectName}</div>
                   <div className="text-gray-500">By {est.createdBy}</div>

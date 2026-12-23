@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, AlertTriangle, TrendingUp, Eye } from 'lucide-react';
+import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, TrendingUp, Eye } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import apiClient from '@/lib/api-client';
 import { apiError } from '@/services/pm-planning.service';
@@ -425,36 +425,6 @@ export default function StatusReportsPage() {
               )}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-blue-600" />
-          Status Reporting Guidelines
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Report Types:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li><span className="font-medium">Weekly:</span> Progress, accomplishments, next steps</li>
-              <li><span className="font-medium">Monthly:</span> Status, metrics, trends</li>
-              <li><span className="font-medium">Milestone:</span> Key deliverable completion reports</li>
-              <li><span className="font-medium">Risk/Issue:</span> Critical items requiring attention</li>
-              <li><span className="font-medium">Executive:</span> High-level summaries for leadership</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Best Practices:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Submit reports on time (weekly by Friday)</li>
-              <li>Include clear status indicators (RAG)</li>
-              <li>Document key accomplishments and blockers</li>
-              <li>Review and approve reports within 2 days</li>
-              <li>Archive published reports for audit trail</li>
-            </ul>
-          </div>
         </div>
       </div>
       {showCreate && (

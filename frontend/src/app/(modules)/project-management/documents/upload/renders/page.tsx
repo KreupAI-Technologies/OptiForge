@@ -166,10 +166,10 @@ export default function UploadRendersPage() {
                     )}
 
                     <div className="absolute inset-0 bg-gray-950/40 flex items-center justify-center opacity-0 group-hover:opacity-100 gap-2">
-                      <Button variant="outline" size="sm" className="h-8 w-8 p-0 rounded-full" onClick={() => setPreviewFile(file)}>
+                      <Button variant="outline" size="sm" className="w-8 p-0" onClick={() => setPreviewFile(file)}>
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button variant="destructive" size="sm" className="h-8 w-8 p-0 rounded-full" onClick={() => removeFile(index)}>
+                      <Button variant="destructive" size="sm" className="w-8 p-0" onClick={() => removeFile(index)}>
                         <X className="w-4 h-4" />
                       </Button>
                     </div>
@@ -208,7 +208,7 @@ export default function UploadRendersPage() {
               <Button
                 onClick={handleSubmit}
                 disabled={files.length === 0 || !project || !viewType || isUploading}
-                className="bg-blue-600 hover:bg-blue-700"
+                
               >
                 {isUploading ? 'Uploading...' : 'Submit Renders'}
               </Button>

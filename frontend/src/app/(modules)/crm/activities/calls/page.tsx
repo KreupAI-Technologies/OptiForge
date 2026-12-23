@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
@@ -27,6 +28,7 @@ interface Call {
 }
 
 export default function CallsPage() {
+  const nameOf = useNames('crm');
   const [calls, setCalls] = useState<Call[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -387,7 +389,7 @@ export default function CallsPage() {
 
                   <div>
                     <div className="text-gray-600 text-sm mb-1">Related To</div>
-                    <div className="font-medium text-gray-900">{call.relatedTo}</div>
+                    <div className="font-medium text-gray-900">{nameOf(call.relatedTo)}</div>
                     <div className="text-xs text-gray-500">{call.relatedType}</div>
                   </div>
                 </div>

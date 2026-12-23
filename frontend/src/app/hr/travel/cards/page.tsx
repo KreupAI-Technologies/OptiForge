@@ -483,20 +483,6 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Corporate Card Management</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• All transactions are automatically captured and synced with expense system</li>
-          <li>• Monthly statements are generated on 1st of every month</li>
-          <li>• Payment due date is 15th of every month</li>
-          <li>• Cards can be temporarily blocked in case of loss or suspected fraud</li>
-          <li>• Credit limit utilization above 80% triggers automatic alerts</li>
-          <li>• Card renewal process starts 60 days before expiry</li>
-          <li>• Personal expenses on corporate cards must be reimbursed within 7 days</li>
-        </ul>
-      </div>
-
       {/* Card Details Modal */}
       {showDetailsModal && selectedCard && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

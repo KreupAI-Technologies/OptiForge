@@ -31,7 +31,7 @@ test.describe('Inventory Management', () => {
       });
 
       await navigateToModule(page, '/common-masters/item-master');
-      await expectPageTitle(page, 'Item Master');
+      await expectPageTitle(page, 'Item master');
       const search = page.getByPlaceholder('Search items...');
       await search.fill(item);
       await expect(page.locator('main').getByText(item).first()).toBeVisible();

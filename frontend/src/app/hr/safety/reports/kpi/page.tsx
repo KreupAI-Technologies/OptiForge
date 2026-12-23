@@ -416,7 +416,7 @@ export default function SafetyKPIsPage() {
         {/* KPI Trend Chart */}
         <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
                KPI Performance Trend
             </h3>
             <div className="flex gap-2 text-xs">
@@ -440,7 +440,7 @@ export default function SafetyKPIsPage() {
 
         {/* Department Scores */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Department Safety Scores
           </h3>
           <ResponsiveContainer width="100%" height={220}>
@@ -467,7 +467,7 @@ export default function SafetyKPIsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Leading Indicators */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Leading Indicators
           </h3>
           <div className="space-y-2">
@@ -492,7 +492,7 @@ export default function SafetyKPIsPage() {
 
         {/* Lagging Indicators */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Lagging Indicators
           </h3>
           <DataGrid emptyText={null}>

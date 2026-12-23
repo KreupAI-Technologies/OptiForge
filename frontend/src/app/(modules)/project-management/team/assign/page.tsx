@@ -305,7 +305,7 @@ export default function AssignSupervisorPage() {
                         <p className="font-semibold">{assignedSupervisor.activeProjects}</p>
                       </div>
                     </div>
-                    <Button variant="outline" className="w-full text-red-600 hover:text-red-700 hover:bg-red-50" disabled={assigning} onClick={handleRemove}>
+                    <Button variant="outline" className="w-full text-red-600 hover:text-red-700" disabled={assigning} onClick={handleRemove}>
                       Remove Assignment
                     </Button>
                   </div>

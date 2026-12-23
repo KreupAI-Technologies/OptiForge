@@ -321,39 +321,6 @@ export default function RecurringTransactionsPage() {
             </div>
           ))}
         </div>
-
-        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-          <h3 className="text-sm font-semibold mb-2">Recurring Transaction Features</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Flexible Scheduling</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Daily, weekly, monthly, quarterly, yearly</li>
-                <li>• Custom date ranges and end dates</li>
-                <li>• Skip weekends and holidays option</li>
-                <li>• Multi-year planning support</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Automation Options</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Auto-post or require manual approval</li>
-                <li>• Email notifications before posting</li>
-                <li>• Automatic reversal entries</li>
-                <li>• Batch processing capabilities</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Control & Audit</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Complete posting history log</li>
-                <li>• Pause/resume functionality</li>
-                <li>• Template versioning</li>
-                <li>• Audit trail for all changes</li>
-              </ul>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

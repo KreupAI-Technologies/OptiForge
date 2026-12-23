@@ -312,18 +312,6 @@ export default function LoadingPage() {
           <p className="text-gray-500">No loading bays found</p>
         </div>
       )}
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Loading Bay Operations:</h3>
-        <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li><strong>Available:</strong> Bay is empty and ready to receive next shipment</li>
-          <li><strong>Occupied:</strong> Vehicle assigned to bay, awaiting loading start</li>
-          <li><strong>Loading:</strong> Active loading operation in progress</li>
-          <li><strong>Maintenance:</strong> Bay under maintenance or repair, temporarily unavailable</li>
-          <li>Monitor loading progress in real-time to optimize bay utilization</li>
-          <li>Ensure proper weight distribution and secure cargo before dispatch</li>
-        </ul>
-      </div>
     </div>
   );
 }

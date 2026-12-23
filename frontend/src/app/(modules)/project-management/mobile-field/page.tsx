@@ -271,7 +271,7 @@ export default function MobileFieldViewPage() {
             {!isCheckedIn ? (
               <Button onClick={handleCheckIn} disabled={!isOnline || !!attendanceError}>Check In</Button>
             ) : (
-              <Button className="bg-red-500 hover:bg-red-600 text-white" onClick={handleCheckOut} disabled={!isOnline}>Check Out</Button>
+              <Button onClick={handleCheckOut} disabled={!isOnline}>Check Out</Button>
             )}
           </div>
           {!isCheckedIn ? (
@@ -358,13 +358,13 @@ export default function MobileFieldViewPage() {
               <Button
                 variant="destructive"
                 size="icon"
-                className="absolute top-2 right-2 rounded-full"
+                className="absolute top-2 right-2"
                 onClick={clearPhoto}
               >
                 <X className="h-4 w-4" />
               </Button>
               <div className="absolute bottom-0 left-0 right-0 p-3 bg-primary-900">
-                <Button className="w-full bg-white text-black hover:bg-gray-100" onClick={handleUploadPhoto} disabled={uploadingPhoto}>
+                <Button className="w-full bg-white text-black" onClick={handleUploadPhoto} disabled={uploadingPhoto}>
                   {uploadingPhoto ? 'Uploading…' : 'Upload Photo'}
                 </Button>
               </div>

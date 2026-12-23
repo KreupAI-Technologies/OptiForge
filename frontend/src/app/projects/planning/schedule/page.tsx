@@ -458,68 +458,6 @@ export default function ProjectSchedulePage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Guidelines Section */}
-      <div className="bg-white rounded-lg p-3 border border-gray-200">
-        <h2 className="text-base font-semibold text-gray-800 mb-2">Schedule Management Guidelines</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Critical Path Method (CPM)</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Critical Path:</span> Activities with zero total float that determine project duration</li>
-              <li><span className="font-medium">Total Float:</span> Amount of time an activity can be delayed without delaying project</li>
-              <li><span className="font-medium">Free Float:</span> Time an activity can be delayed without delaying any successor</li>
-              <li><span className="font-medium">Lag:</span> Delay between predecessor and successor activities</li>
-              <li><span className="font-medium">Lead:</span> Overlap between predecessor and successor activities</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Dependency Types</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Finish-to-Start (FS):</span> Successor starts after predecessor finishes</li>
-              <li><span className="font-medium">Start-to-Start (SS):</span> Successor starts when predecessor starts</li>
-              <li><span className="font-medium">Finish-to-Finish (FF):</span> Successor finishes when predecessor finishes</li>
-              <li><span className="font-medium">Start-to-Finish (SF):</span> Successor finishes when predecessor starts (rare)</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Schedule Baseline</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Approved version of schedule used for comparison</li>
-              <li>• Track variance between baseline and actual dates</li>
-              <li>• Update baseline only for approved changes</li>
-              <li>• Maintain schedule performance index (SPI)</li>
-              <li>• Document all baseline changes with justification</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Update progress weekly with actual dates</li>
-              <li>• Monitor critical path activities daily</li>
-              <li>• Perform schedule compression when needed</li>
-              <li>• Use resource leveling to optimize allocation</li>
-              <li>• Conduct what-if analysis for risks</li>
-              <li>• Maintain schedule buffer for uncertainties</li>
-              <li>• Review float trends to identify emerging issues</li>
-              <li>• Integrate schedule with cost and resource plans</li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-3 p-3 bg-purple-50 border border-purple-200 rounded-lg">
-          <h3 className="font-medium text-purple-800 mb-2">Critical Path Analysis</h3>
-          <p className="text-sm text-purple-700">
-            Activities on the critical path have zero float and directly impact project completion date. Any delay in critical path
-            activities will delay the entire project. Focus monitoring and resources on critical activities to ensure on-time delivery.
-            Non-critical activities have positive float and can be delayed without impacting project end date.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

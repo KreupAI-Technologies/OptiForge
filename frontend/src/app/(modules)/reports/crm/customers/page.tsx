@@ -86,7 +86,7 @@ export default function CustomerGrowthReport() {
                     </div>
                     <div className="flex items-center gap-3">
                         <span className="inline-flex items-center rounded-md border border-gray-200 px-3 py-2 font-semibold text-xs capitalize"><Calendar className="mr-2 h-4 w-4" /> New = last 90 days</span>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs capitalize" onClick={() => exportReport('Customer Growth', data)}>
+                        <Button className="text-xs capitalize" onClick={() => exportReport('Customer Growth', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Report
                         </Button>
                     </div>

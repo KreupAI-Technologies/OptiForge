@@ -69,7 +69,7 @@ export default function GoodsReceiptPage() {
                     <ArrowLeft className="w-4 h-4 text-slate-600" />
                 </button>
                 <div>
-                    <h1 className="text-xl font-semibold text-slate-900 leading-none italic">Goods Receipt (GRN)</h1>
+                    <h1 className="text-xl font-semibold text-slate-900 leading-none">Goods Receipt (GRN)</h1>
                     <p className="text-xs text-slate-400 font-semibold mt-1">Mobile Receiving Terminal</p>
                 </div>
             </div>
@@ -178,7 +178,7 @@ export default function GoodsReceiptPage() {
                     {step === 3 && (
                         <div className="text-center py-6 space-y-2 animate-in zoom-in-95 duration-500">
                             <div>
-                                <h2 className="text-base font-semibold text-slate-900 italic leading-none capitalize">{result?.status === 'rejected' ? 'Receipt Rejected at QC' : 'Receipt Posted'}</h2>
+                                <h2 className="text-base font-semibold text-slate-900 leading-none capitalize">{result?.status === 'rejected' ? 'Receipt Rejected at QC' : 'Receipt Posted'}</h2>
                                 <p className="text-xs text-slate-400 font-semibold mt-2 capitalize">GRN {result?.id.slice(0, 8)} for {poRef || 'PO'} · status {result?.status}</p>
                             </div>
                             <div className="bg-slate-50 p-3 rounded-lg border border-gray-100 max-w-xs mx-auto">

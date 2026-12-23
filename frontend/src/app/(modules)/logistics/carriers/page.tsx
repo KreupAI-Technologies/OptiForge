@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
@@ -604,7 +605,7 @@ export default function LogisticsCarriersPage() {
                   <td>
                     <div>
                       <div className="text-xs text-gray-900">{carrier.contract_type}</div>
-                      <div className="text-xs text-gray-500">Since {carrier.established_date}</div>
+                      <div className="text-xs text-gray-500">Since {dateText(carrier.established_date)}</div>
                     </div>
                   </td>
                   <td>

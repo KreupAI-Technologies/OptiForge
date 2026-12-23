@@ -665,21 +665,6 @@ export default function MachineMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Overall Equipment Effectiveness (OEE) Tracking
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ OEE = Availability × Performance × Quality (Target: 85%+)</li>
-          <li>✓ Preventive maintenance scheduled based on manufacturer recommendations</li>
-          <li>✓ Real-time capacity monitoring for production planning</li>
-          <li>✓ Downtime tracking for continuous improvement initiatives</li>
-          <li>✓ Safety inspections mandatory before operation of critical equipment</li>
-          <li>✓ Machine depreciation calculated using straight-line method</li>
-        </ul>
-      </div>
         </div>
       </div>
 

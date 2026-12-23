@@ -301,7 +301,7 @@ export default function NCRPage() {
                                 <FolderKanban className="w-4 h-4 mr-2" />
                                 Change Project
                             </Button>
-                            <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => setCreateOpen(true)}>
+                            <Button onClick={() => setCreateOpen(true)}>
                                 <Plus className="w-4 h-4 mr-2" />
                                 Create NCR
                             </Button>
@@ -483,7 +483,7 @@ export default function NCRPage() {
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={submitting}>Cancel</Button>
-                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleCreate} disabled={submitting}>
+                        <Button onClick={handleCreate} disabled={submitting}>
                             {submitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Create NCR
                         </Button>

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Search, Filter, Download, PlusCircle, Users, Clock, AlertTriangle, CheckCircle2, User, Briefcase } from 'lucide-react';
+import { Calendar, Search, Filter, Download, PlusCircle, Users, Clock, CheckCircle2, User, Briefcase } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { AllocationDialog } from '@/components/project-management/AllocationDialog';
@@ -469,36 +469,6 @@ export default function ResourceCalendarPage() {
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 bg-orange-600 rounded border-2 border-orange-700" />
             <span className="text-gray-700">Maintenance</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-blue-600" />
-          Resource Scheduling Guidelines
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-700">
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Best Practices:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Schedule resources based on skills and availability</li>
-              <li>Avoid back-to-back assignments without breaks</li>
-              <li>Consider travel time between locations</li>
-              <li>Plan for equipment and material availability</li>
-              <li>Maintain 70-85% utilization for optimal performance</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold text-gray-800 mb-2">Event Types:</h4>
-            <ul className="list-disc list-inside space-y-1">
-              <li>Task: Project work, installations, assembly</li>
-              <li>Meeting: Client meetings, reviews, presentations</li>
-              <li>Leave: Planned leave, sick leave, holidays</li>
-              <li>Training: Skill development, certifications</li>
-              <li>Maintenance: Equipment maintenance, facility upkeep</li>
-            </ul>
           </div>
         </div>
       </div>

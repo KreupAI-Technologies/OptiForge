@@ -98,10 +98,10 @@ export default function LeadAnalysisReport() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-semibold text-xs border-gray-200 capitalize" onClick={() => router.push('/reports/crm/leads/source')}>
+                        <Button variant="outline" className="text-xs border-gray-200 capitalize" onClick={() => router.push('/reports/crm/leads/source')}>
                             <Filter className="mr-2 h-4 w-4" /> Leads by Source
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white font-semibold text-xs capitalize" onClick={() => exportReport('Lead Analysis', data)}>
+                        <Button className="text-xs capitalize" onClick={() => exportReport('Lead Analysis', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Report
                         </Button>
                     </div>

@@ -31,7 +31,6 @@ import {
   Download,
   Filter,
   Gauge,
-  ShieldCheck,
   AlertCircle,
   Info,
 } from 'lucide-react';

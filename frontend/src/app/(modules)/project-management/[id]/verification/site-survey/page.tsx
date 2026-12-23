@@ -161,12 +161,11 @@ export default function SiteAssessmentPage() {
     return (
         <div className="w-full bg-slate-50 min-h-screen pb-3">
             {/* Mobile Header */}
-            <div className="bg-slate-900 p-3 sticky top-0 z-10 safe-top">
+            <div className="p-3 sticky top-0 z-10 safe-top border-b border-gray-200 bg-white">
                 <div className="flex items-center gap-3">
                     <Button variant="ghost" size="icon" onClick={() => router.back()}><ArrowLeft /></Button>
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 italic leading-none">Site Survey</h1>
-                        <p className="text-xs text-blue-700 font-semibold mt-1 capitalize">{id}</p>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Site Survey</h1>
                     </div>
                 </div>
             </div>

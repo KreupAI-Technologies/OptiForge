@@ -195,7 +195,7 @@ export default function TrialWallPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -295,14 +295,14 @@ export default function TrialWallPage() {
                               className="hidden"
                               onChange={(e) => handlePhotoChosen(job.id, e)}
                             />
-                            <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" disabled={uploadingId === job.id}
+                            <Button size="sm" variant="outline" className="text-xs" disabled={uploadingId === job.id}
                               onClick={() => fileInputRefs.current[job.id]?.click()}>
                               <Upload className="h-3 w-3 mr-1" /> {uploadingId === job.id ? 'Uploading…' : 'Photo'}
                             </Button>
                           </>
                         )}
                         {job.status !== 'Verified' && (
-                          <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" disabled={savingId === job.id}
+                          <Button size="sm" variant="outline" className="text-xs" disabled={savingId === job.id}
                             onClick={() => handleStatusChange(job.id, job.status === 'Pending' ? 'Assembled' : 'Verified')}>
                             {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Assemble' : 'Verify'}
                           </Button>

@@ -251,7 +251,7 @@ export default function PhotoDocumentationPage() {
                 multiple
                 accept="image/*"
               />
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleUploadClick}>
+              <Button onClick={handleUploadClick}>
                 <Upload className="w-4 h-4 mr-2" />
                 Upload Photos
               </Button>

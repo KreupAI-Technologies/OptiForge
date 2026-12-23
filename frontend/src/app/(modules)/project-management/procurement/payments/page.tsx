@@ -133,7 +133,7 @@ export default function PaymentProcessingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -241,7 +241,7 @@ export default function PaymentProcessingPage() {
                       </TableCell>
                       <TableCell className="text-right pr-6">
                         {['Due', 'Overdue', 'Partly paid'].includes(row.status) && (
-                          <Button size="sm" className="h-8 text-xs font-semibold bg-blue-600 hover:bg-blue-700" onClick={() => payInFinance(row)}>
+                          <Button size="sm" className="text-xs" onClick={() => payInFinance(row)}>
                             <CreditCard className="w-3 h-3 mr-1" />Record payment
                           </Button>
                         )}

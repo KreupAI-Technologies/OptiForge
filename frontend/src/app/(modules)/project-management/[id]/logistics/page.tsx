@@ -169,13 +169,13 @@ export default function DispatchControlPage() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Dispatch Control</h1>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Dispatch Control</h1>
                         <p className="text-xs text-gray-400 font-semibold mt-1">Phase 7.1-7.6 | loading & Transit Management</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <span className={`text-xs font-semibold uppercase px-1.5 py-0.5 rounded border ${status === 'IN_TRANSIT' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                            status === 'DELIVERED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-400 border-slate-100'
+                            status === 'DELIVERED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-700 border-slate-100'
                         }`}>
                         {status}
                     </span>
@@ -255,7 +255,7 @@ export default function DispatchControlPage() {
 
                 {/* Tracking & Timeline */}
                 <div className="space-y-2">
-                    <div className="bg-slate-900 rounded-lg p-3 text-white space-y-2 relative overflow-hidden">
+                    <div className="rounded-lg p-3 space-y-2 relative overflow-hidden border border-gray-200 bg-white">
                         <div className="text-xs font-semibold text-slate-500">Transit Tracker</div>
                         <div className="space-y-2 relative">
                             <div className="absolute left-4 top-2 bottom-2 w-0.5 bg-slate-800"></div>
@@ -295,7 +295,7 @@ export default function DispatchControlPage() {
                                 </div>
                             ))}
                         </div>
-                        <div className="absolute bottom-0 right-0 p-3 opacity-5">
+                        <div className="absolute bottom-0 right-0 p-3">
                             <Truck className="w-5 h-5" />
                         </div>
                     </div>

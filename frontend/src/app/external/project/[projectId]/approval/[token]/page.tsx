@@ -100,14 +100,14 @@ export default function ClientApprovalPortal() {
 
                         {/* Document Preview Card */}
                         <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
-                            <div className="bg-slate-900 p-3 text-white flex items-center justify-between">
+                            <div className="p-3 flex items-center justify-between border-b border-gray-200 bg-white">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex-shrink-0 text-gray-400">
+                                    <div className="flex-shrink-0 text-gray-500">
                                         <FileText className="h-4 w-4" />
                                     </div>
                                     <div>
                                         <div className="text-sm font-semibold italic">Kitchen_Layout_v3.dwg</div>
-                                        <div className="text-xs text-blue-300 font-semibold">Final Submittal for Production</div>
+                                        <div className="text-xs text-gray-600 font-semibold">Final Submittal for Production</div>
                                     </div>
                                 </div>
                                 <Button
@@ -148,7 +148,7 @@ export default function ClientApprovalPortal() {
                         <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-2">
                             <div className="flex flex-col items-center gap-2">
                                 <div className="text-xs font-semibold text-gray-400">Formal Authorization</div>
-                                <h2 className="text-base font-semibold text-gray-900 italic">Sign to Approve</h2>
+                                <h2 className="text-base font-semibold text-gray-900">Sign to Approve</h2>
                             </div>
 
                             <div className="border-4 border-dashed border-gray-100 rounded-lg h-48 bg-gray-50/50 flex flex-col items-center justify-center gap-3 group hover:border-blue-100 cursor-crosshair">
@@ -195,7 +195,7 @@ export default function ClientApprovalPortal() {
                     </div>
                 ) : (
                     <div className="bg-white rounded-lg border border-gray-100 p-3 text-center space-y-3 animate-in zoom-in-95 duration-500">
-                        <h2 className="text-base font-semibold text-gray-900 leading-none italic">Revisions Requested</h2>
+                        <h2 className="text-base font-semibold text-gray-900 leading-none">Revisions Requested</h2>
                         <div className="pt-3 max-w-md mx-auto">
                             <textarea
                                 placeholder="Tell us what needs to be changed..."

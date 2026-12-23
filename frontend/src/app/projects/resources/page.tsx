@@ -595,7 +595,7 @@ export default function ResourceAllocationPage() {
               )}
               {!isLoading && !loadError && list.map(r => (
                 <tr key={r.id}>
-                  <td className="text-gray-800">{r.name} <span className="text-gray-400">({r.id})</span></td>
+                  <td className="text-gray-800">{r.name}</td>
                   <td className="text-gray-700">{r.role}</td>
                   <td className="text-gray-700">{r.dept}</td>
                   <td>

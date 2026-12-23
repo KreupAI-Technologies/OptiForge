@@ -247,7 +247,7 @@ export default function SiteMeasurementsPage() {
                   <Plus className="w-4 h-4 mr-2" />
                   Add Room
                 </Button>
-                <Button className="bg-blue-600 hover:bg-blue-700" onClick={handleSave} disabled={loading || saving}>
+                <Button onClick={handleSave} disabled={loading || saving}>
                   <Save className="w-4 h-4 mr-2" />
                   {saving ? 'Saving...' : 'Save Measurements'}
                 </Button>
@@ -344,7 +344,7 @@ export default function SiteMeasurementsPage() {
                               </div>
                             </div>
                           ))}
-                          <Button variant="outline" size="sm" className="w-full border-dashed text-gray-500 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50" onClick={() => handleAddMeasurement(room.id)}>
+                          <Button variant="outline" size="sm" className="w-full border-dashed text-gray-500 hover:text-blue-600 hover:border-blue-300" onClick={() => handleAddMeasurement(room.id)}>
                             <Plus className="w-4 h-4 mr-2" />
                             Add Measurement
                           </Button>

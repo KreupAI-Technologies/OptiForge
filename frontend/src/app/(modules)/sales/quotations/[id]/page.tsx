@@ -122,7 +122,7 @@ export default function QuotationDetailPage() {
                         </Button>
                     )}
                     {status === 'accepted' && (
-                        <Button className="bg-blue-600 hover:bg-blue-700 font-semibold" disabled={acting} onClick={convert}>
+                        <Button disabled={acting} onClick={convert}>
                             Convert to Order
                         </Button>
                     )}

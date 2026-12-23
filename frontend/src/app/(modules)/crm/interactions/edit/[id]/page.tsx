@@ -211,7 +211,7 @@ export default function EditInteractionPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Edit Interaction</h1>
-                <p className="text-sm text-gray-600">Update interaction details - ID: {interactionId}</p>
+                <p className="text-sm text-gray-600">Update interaction details</p>
               </div>
             </div>
           </div>

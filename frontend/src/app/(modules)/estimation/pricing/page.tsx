@@ -269,7 +269,6 @@ export default function PricingPage() {
                       <div className="flex items-start space-x-3">
                         <div>
                           <div className="font-semibold text-gray-900">{pl.priceListName}</div>
-                          <div className="text-gray-500">{pl.id}</div>
                           <div className="text-xs text-gray-400 mt-0.5">{pl.description}</div>
                         </div>
                       </div>

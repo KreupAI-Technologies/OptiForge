@@ -267,7 +267,7 @@ export default function PaymentVerificationPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
+                                        <Button className="w-full" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -435,7 +435,7 @@ export default function PaymentVerificationPage() {
                                             <div className="flex gap-2 mt-3">
                                                 <Button
                                                     size="sm"
-                                                    className="bg-green-600 hover:bg-green-700"
+                                                    
                                                     disabled={actionId === ver.id}
                                                     onClick={() => handleVerify(ver.id)}
                                                 >
@@ -449,7 +449,7 @@ export default function PaymentVerificationPage() {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="border-red-300 text-red-700 hover:bg-red-50"
+                                                    className="border-red-300 text-red-700"
                                                     disabled={actionId === ver.id}
                                                     onClick={() => openRejectModal(ver.id)}
                                                 >

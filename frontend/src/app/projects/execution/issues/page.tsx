@@ -467,61 +467,6 @@ export default function IssueTrackingPage() {
           </div>
         )}
       </div>
-
-      {/* Guidelines Section */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h2 className="text-base font-semibold text-gray-800 mb-2">Issue Management Guidelines</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Severity Levels</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium text-red-700">Critical:</span> Work stoppage, safety risk, major contract breach</li>
-              <li><span className="font-medium text-orange-700">High:</span> Significant schedule/cost impact, quality issues</li>
-              <li><span className="font-medium text-yellow-700">Medium:</span> Moderate impact, requires attention within SLA</li>
-              <li><span className="font-medium text-green-700">Low:</span> Minor inconvenience, minimal impact on project</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Issue Categories</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Technical:</span> Design, engineering, technical problems</li>
-              <li><span className="font-medium">Resource:</span> Manpower, equipment, material shortages</li>
-              <li><span className="font-medium">Scope:</span> Scope creep, changes, unclear requirements</li>
-              <li><span className="font-medium">Schedule:</span> Delays, timeline conflicts, dependencies</li>
-              <li><span className="font-medium">Quality:</span> Defects, non-conformance, rework</li>
-              <li><span className="font-medium">Stakeholder:</span> Communication, approvals, client issues</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Status Workflow</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li><span className="font-medium">Open:</span> Newly logged, awaiting assignment or action</li>
-              <li><span className="font-medium">In Progress:</span> Actively being worked on, resolution in progress</li>
-              <li><span className="font-medium">On Hold:</span> Blocked or waiting for external dependency</li>
-              <li><span className="font-medium">Escalated:</span> Requires senior management intervention</li>
-              <li><span className="font-medium">Resolved:</span> Solution implemented, awaiting verification</li>
-              <li><span className="font-medium">Closed:</span> Verified and closed, no further action needed</li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-medium text-gray-700 mb-2">Best Practices</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>• Log issues immediately when identified</li>
-              <li>• Clearly describe impact and root cause</li>
-              <li>• Assign ownership and target resolution date</li>
-              <li>• Escalate critical issues within 24 hours</li>
-              <li>• Update status and resolution notes regularly</li>
-              <li>• Link issues to risks, changes, and lessons learned</li>
-              <li>• Track resolution time and analyze trends</li>
-              <li>• Conduct issue review in weekly project meetings</li>
-            </ul>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

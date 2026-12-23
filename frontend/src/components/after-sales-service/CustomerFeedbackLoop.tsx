@@ -428,13 +428,13 @@ export default function CustomerFeedbackLoop() {
             </Link>
           </div>
 
-          <div className="bg-slate-900 rounded-lg p-3 text-gray-900 overflow-hidden relative">
-            <h4 className="font-semibold text-slate-200 mb-2 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-yellow-700" />
+          <div className="rounded-lg p-3 overflow-hidden relative border border-gray-200 bg-white">
+            <h4 className="font-semibold text-gray-500 mb-2 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-gray-500" />
               Most Mentioned Words
             </h4>
             {keywords.length === 0 ? (
-              <p className="text-xs text-slate-400">Words from customer comments appear here.</p>
+              <p className="text-xs text-gray-500">Words from customer comments appear here.</p>
             ) : (
               <div className="flex flex-wrap gap-2 relative z-10">
                 {keywords.map(([word, count], idx) => (
@@ -454,7 +454,7 @@ export default function CustomerFeedbackLoop() {
                 ))}
               </div>
             )}
-            <TrendingUp className="absolute -right-6 -bottom-6 h-4 w-4 text-indigo-500 opacity-20 pointer-events-none" />
+            <TrendingUp className="absolute -right-6 -bottom-6 h-4 w-4 text-indigo-500 pointer-events-none" />
           </div>
 
           <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-100">

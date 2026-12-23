@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
-import { Upload, AlertCircle } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 
 const FOLDERS = [
@@ -93,20 +93,6 @@ export default function UploadRepositoryPage() {
             </p>
           )}
         </div>
-      </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Upload Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• Only authorized personnel can upload to the repository</li>
-          <li>• All documents must be properly categorized</li>
-          <li>• Ensure documents are virus-free before uploading</li>
-          <li>• Use clear, descriptive file names</li>
-          <li>• Add relevant tags and metadata for easy searching</li>
-        </ul>
       </div>
     </div>
   );

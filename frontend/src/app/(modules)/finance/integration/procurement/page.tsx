@@ -50,7 +50,7 @@ export default function ProcurementIntegrationPage() {
 
     return {
       id: String(r?.id ?? r?.invoiceNumber ?? ''),
-      poNumber: String(r?.poNumber ?? r?.invoiceNumber ?? r?.referenceNumber ?? r?.id ?? ''),
+      poNumber: String(r?.poNumber ?? r?.invoiceNumber ?? r?.referenceNumber ?? ''),
       supplier: String(r?.vendorName ?? r?.supplierName ?? r?.partyName ?? r?.vendor ?? '-'),
       orderDate: r?.invoiceDate ?? r?.date ?? r?.dueDate ?? '',
       items: Number(r?.itemCount ?? r?.lineItems?.length) || 0,
@@ -105,7 +105,6 @@ export default function ProcurementIntegrationPage() {
     totalReceived: syncData.reduce((s, p) => s + (Number(p.receivedAmount) || 0), 0),
     totalInvoiced: syncData.reduce((s, p) => s + (Number(p.invoicedAmount) || 0), 0),
     totalPaid: syncData.reduce((s, p) => s + (Number(p.paidAmount) || 0), 0),
-    lastSyncTime: new Date().toLocaleString('en-IN'),
   }
 
   const formatCurrency = (amount: number) => {
@@ -199,7 +198,6 @@ export default function ProcurementIntegrationPage() {
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="p-3 border-b border-gray-200">
             <h2 className="text-base font-semibold text-gray-900">Purchase Order Integration Status</h2>
-            <p className="text-sm text-gray-600 mt-1">Last sync: {integrationStats.lastSyncTime}</p>
           </div>
 
           <div className="overflow-x-auto">
@@ -280,48 +278,6 @@ export default function ProcurementIntegrationPage() {
                 ))}
               </tbody>
             </DataGrid>
-          </div>
-        </div>
-
-        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-          <h3 className="text-sm font-semibold mb-2">Three-Way Matching Process</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2 flex items-center gap-2">
-                <ShoppingCart className="h-4 w-4" />
-                Purchase Order
-              </h4>
-              <ul className="space-y-1 text-sm">
-                <li>• PO created in Procurement</li>
-                <li>• Commitment entry in Finance</li>
-                <li>• Budget check and reservation</li>
-                <li>• Approval workflow tracking</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2 flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                Goods Receipt
-              </h4>
-              <ul className="space-y-1 text-sm">
-                <li>• GRN recorded in Procurement</li>
-                <li>• Dr. Inventory | Cr. GR/IR Clearing</li>
-                <li>• Quality inspection status</li>
-                <li>• Automatic PO matching</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2 flex items-center gap-2">
-                <CreditCard className="h-4 w-4" />
-                Invoice & Payment
-              </h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Invoice matched to PO & GRN</li>
-                <li>• Dr. GR/IR Clearing | Cr. Accounts Payable</li>
-                <li>• Payment processing</li>
-                <li>• Dr. Accounts Payable | Cr. Bank</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>

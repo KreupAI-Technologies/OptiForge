@@ -281,9 +281,9 @@ export default function BOMManagementPage() {
                         <p className="text-xs text-indigo-700 font-semibold mt-1">{isLocked ? 'Verified and locked: lines can no longer change.' : 'Unlocked: verify and lock before raising a purchase requisition.'}</p>
                     </div>
                 </div>
-                <div className="bg-slate-900 p-3 rounded-lg flex items-center justify-between text-white">
+                <div className="p-3 rounded-lg flex items-center justify-between border border-gray-200 bg-white">
                     <div className="space-y-1">
-                        <div className="text-xs font-semibold text-slate-400">Procurement Status</div>
+                        <div className="text-xs font-semibold text-gray-500">Procurement Status</div>
                         <div className="text-xs font-semibold italic">{isLocked ? 'Ready for requisition' : 'Awaiting BOM lock'}</div>
                     </div>
                     <button

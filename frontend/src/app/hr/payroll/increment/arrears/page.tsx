@@ -265,7 +265,6 @@ export default function IncrementArrearsPage() {
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-1">Net Arrears</p>
                 <p className="text-xl font-semibold text-orange-600">{formatCurrency(arr.netArrears)}</p>
-                <p className="text-xs text-gray-500 mt-1">ID: {arr.id}</p>
               </div>
             </div>
 

@@ -164,7 +164,7 @@ export default function BendingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -239,17 +239,17 @@ export default function BendingPage() {
 
                   <div className="pt-2">
                     {job.status === 'Pending' && (
-                      <Button className="w-full bg-blue-600 hover:bg-blue-700 font-semibold" onClick={() => handleStatusChange(job.id, 'In Progress')}>
+                      <Button className="w-full" onClick={() => handleStatusChange(job.id, 'In Progress')}>
                         Start Bending
                       </Button>
                     )}
                     {job.status === 'In Progress' && (
-                      <Button className="w-full font-semibold" variant="outline" disabled={savingId === job.id} onClick={() => handleStatusChange(job.id, 'Completed')}>
+                      <Button className="w-full" variant="outline" disabled={savingId === job.id} onClick={() => handleStatusChange(job.id, 'Completed')}>
                         {savingId === job.id ? 'Logging…' : 'Mark Complete'}
                       </Button>
                     )}
                     {job.status === 'Completed' && (
-                      <Button className="w-full font-semibold" variant="outline" disabled>
+                      <Button className="w-full" variant="outline" disabled>
                         <CheckCircle className="mr-2 h-4 w-4 text-green-500" /> Completed
                       </Button>
                     )}

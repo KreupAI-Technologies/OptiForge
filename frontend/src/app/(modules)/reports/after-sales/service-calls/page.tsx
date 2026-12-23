@@ -116,7 +116,7 @@ export default function ServiceCallReport() {
                             {(data.byPriority ?? []).map((item, idx) => (
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
-                                        <Badge className={item.priority === 'Critical' ? 'bg-red-600' : item.priority === 'High' ? 'bg-orange-600' : item.priority === 'Medium' ? 'bg-blue-600' : 'bg-gray-600'}>{item.priority}</Badge>
+                                        <Badge className={item.priority === 'Critical' ? 'bg-red-100 text-red-800' : item.priority === 'High' ? 'bg-orange-100 text-orange-800' : item.priority === 'Medium' ? 'bg-blue-100 text-blue-800' : 'bg-gray-600'}>{item.priority}</Badge>
                                         <span className="text-sm"><span className="font-semibold">{item.count} calls</span><span className="text-gray-500 ml-2">({item.avgTime}hr avg)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">

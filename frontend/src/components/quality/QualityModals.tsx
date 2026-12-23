@@ -102,7 +102,6 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
         <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
             <h2 className="text-base font-semibold">Inspection Details</h2>
-            <p className="text-sm opacity-90">ID: {inspection.id}</p>
           </div>
           <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
             <X className="h-4 w-4" />
@@ -159,7 +158,6 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
                 <User className="h-4 w-4 text-blue-600 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-gray-900">{inspection.inspector}</p>
-                  <p className="text-xs text-gray-600">Inspector ID: {inspection.inspectorId}</p>
                 </div>
               </div>
             </div>
@@ -253,7 +251,6 @@ export const ViewInspectionModal: React.FC<ViewInspectionModalProps> = ({ isOpen
                 <MapPin className="h-4 w-4 text-gray-600 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-gray-900">{inspection.workCenter}</p>
-                  <p className="text-xs text-gray-600">Work Center ID: {inspection.workCenterId}</p>
                 </div>
               </div>
             </div>
@@ -806,7 +803,6 @@ export const ApproveInspectionModal: React.FC<ApproveInspectionModalProps> = ({
         <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
             <h2 className="text-base font-semibold">Approve Inspection</h2>
-            <p className="text-sm opacity-90">ID: {inspection.id}</p>
           </div>
           <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1">
             <X className="h-4 w-4" />

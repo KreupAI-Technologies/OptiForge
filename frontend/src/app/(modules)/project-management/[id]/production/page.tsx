@@ -114,7 +114,7 @@ export default function FactoryDashboard() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div className="flex items-center gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Factory Floor Control</h1>
+                        <h1 className="text-xl font-semibold text-gray-900 leading-none">Factory Floor Control</h1>
                         <p className="text-xs text-gray-400 font-semibold mt-1">Phase 5.5-5.10 | Real-Time OEE & Operations</p>
                     </div>
                 </div>
@@ -138,9 +138,9 @@ export default function FactoryDashboard() {
                             <div className="flex justify-between items-start">
                                 <div className="space-y-1">
                                     <div className="text-xs font-semibold text-slate-400 capitalize">{machine.type}</div>
-                                    <h3 className="text-sm font-semibold text-slate-900 italic">{machine.name}</h3>
+                                    <h3 className="text-sm font-semibold text-slate-900">{machine.name}</h3>
                                 </div>
-                                <div className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-semibold uppercase border ${machine.status === 'Running' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-400 border-slate-100'
+                                <div className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs font-semibold uppercase border ${machine.status === 'Running' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-700 border-slate-100'
                                     }`}>
                                     <div className={`w-1.5 h-1.5 rounded-full ${machine.status === 'Running' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`}></div>
                                     {machine.status}

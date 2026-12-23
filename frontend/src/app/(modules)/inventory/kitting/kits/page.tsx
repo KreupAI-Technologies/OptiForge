@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -233,7 +234,7 @@ export default function KitsPage() {
                   <td className="text-gray-900">
                     <div className="font-medium">{kit.kitName}</div>
                     <div className="text-xs text-gray-500">
-                      Created by {kit.createdBy} on {kit.createdDate}
+                      Created by {kit.createdBy} on {dateText(kit.createdDate)}
                     </div>
                   </td>
                   <td>
@@ -260,7 +261,7 @@ export default function KitsPage() {
                     {kit.lastAssembled ? (
                       <div className="flex items-center space-x-1">
                         <Calendar className="w-4 h-4 text-gray-400" />
-                        <span>{kit.lastAssembled}</span>
+                        <span>{dateText(kit.lastAssembled)}</span>
                       </div>
                     ) : (
                       <span className="text-gray-400">Never</span>

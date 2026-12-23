@@ -198,7 +198,6 @@ export default function EditDraftPage() {
             </button>
             <div>
               <h1 className="text-xl font-semibold text-gray-900">Edit Estimate Draft</h1>
-              <p className="text-sm text-gray-500 mt-1">Draft ID: {draftId}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">

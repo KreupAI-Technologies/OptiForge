@@ -960,7 +960,7 @@ export default function ShopfloorTerminalPage() {
           <div className="grid grid-cols-2 gap-2">
             <Button
               onClick={incrementGoodParts}
-             className="h-auto py-2 whitespace-normal flex-col">
+             className="h-auto whitespace-normal flex-col">
               <Plus />
               <div className="text-left">
                 <div className="text-xl font-semibold">Good Part</div>
@@ -971,7 +971,7 @@ export default function ShopfloorTerminalPage() {
             <Button
               variant="destructive"
               onClick={handleReject}
-             className="h-auto py-2 whitespace-normal flex-col">
+             className="h-auto whitespace-normal flex-col">
               <XCircle />
               <div className="text-left">
                 <div className="text-xl font-semibold">Reject</div>
@@ -983,7 +983,7 @@ export default function ShopfloorTerminalPage() {
           <div className="grid grid-cols-2 gap-2 mt-3">
             <Button
               onClick={handleRework}
-             className="h-auto py-2 whitespace-normal flex-col">
+             className="h-auto whitespace-normal flex-col">
               <RefreshCw />
               <div className="text-left">
                 <div className="text-xl font-semibold">Rework</div>
@@ -993,7 +993,7 @@ export default function ShopfloorTerminalPage() {
 
             <Button
               onClick={handleManualEntry}
-             className="h-auto py-2 whitespace-normal flex-col">
+             className="h-auto whitespace-normal flex-col">
               <BarChart3 />
               <div className="text-left">
                 <div className="text-xl font-semibold">Manual Entry</div>

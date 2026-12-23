@@ -350,7 +350,7 @@ export function FactoryFloor3D({
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold">3D Factory Floor View</h2>
-              <p className="text-sm text-slate-300">{floorId} | {machines.length} work centres</p>
+              <p className="text-sm text-gray-500">{floorId} | {machines.length} work centres</p>
             </div>
           </div>
 

@@ -242,7 +242,6 @@ export default function BOQTemplatesPage() {
                     <FileText className="h-4 w-4 text-blue-600" />
                     <h3 className="font-semibold text-gray-900">{template.name}</h3>
                   </div>
-                  <p className="text-sm text-gray-600 font-mono">{template.templateCode}</p>
                 </div>
                 <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(template.status)}`}>
                   {(template.status ?? '').toUpperCase()}

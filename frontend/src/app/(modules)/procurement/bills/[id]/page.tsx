@@ -183,7 +183,6 @@ export default function PurchaseBillDetailPage() {
                                 <h3 className="font-semibold mb-2">Vendor Details:</h3>
                                 <p className="font-medium">{bill.vendor.name}</p>
                                 <p className="text-sm text-gray-600">{bill.vendor.address}</p>
-                                <p className="text-sm text-gray-600">ID: {bill.vendor.id}</p>
                             </div>
 
                             <DataGrid className="mb-3">

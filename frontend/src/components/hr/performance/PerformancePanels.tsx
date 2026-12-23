@@ -101,9 +101,9 @@ function useAction() {
 
 const tone = (s?: string | null) => {
   const v = String(s ?? '').toLowerCase();
-  if (['completed', 'active', 'passed', 'achieved'].includes(v)) return 'bg-green-50 text-green-300';
-  if (['in_progress', 'self assessment', 'manager review', 'hr review', 'extended', 'draft'].includes(v)) return 'bg-yellow-50 text-yellow-300';
-  if (['failed', 'terminated', 'cancelled'].includes(v)) return 'bg-red-50 text-red-300';
+  if (['completed', 'active', 'passed', 'achieved'].includes(v)) return 'bg-green-50 text-green-700';
+  if (['in_progress', 'self assessment', 'manager review', 'hr review', 'extended', 'draft'].includes(v)) return 'bg-yellow-50 text-yellow-700';
+  if (['failed', 'terminated', 'cancelled'].includes(v)) return 'bg-red-50 text-red-700';
   return 'bg-gray-100 text-gray-700';
 };
 

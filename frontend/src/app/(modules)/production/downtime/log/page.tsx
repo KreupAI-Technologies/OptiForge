@@ -297,35 +297,6 @@ export default function DowntimeLogPage() {
             </div>
           </form>
         </div>
-
-        {/* Quick Tips */}
-        <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <h3 className="text-sm font-semibold text-blue-900 mb-2 flex items-center gap-2">
-            Quick Tips for Logging Downtime
-          </h3>
-          <ul className="space-y-2 text-sm text-blue-800">
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-semibold">•</span>
-              <span>Log the event as soon as it occurs for accurate time tracking</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-semibold">•</span>
-              <span>Provide detailed description including what failed, symptoms observed, and immediate actions</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-semibold">•</span>
-              <span>Select the correct severity based on production impact (Critical = complete stoppage)</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-semibold">•</span>
-              <span>Include all affected work orders to track production impact accurately</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-600 font-semibold">•</span>
-              <span>Update the event with end time once the issue is resolved</span>
-            </li>
-          </ul>
-        </div>
       </div>
 
       {/* Modal */}

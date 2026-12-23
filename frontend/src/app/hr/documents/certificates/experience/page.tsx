@@ -358,22 +358,6 @@ export default function ExperienceCertificatePage() {
           </div>
         ))}
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Experience Certificate Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• Experience certificates are typically processed within 3-5 working days</li>
-          <li>• Certificates will include your designation, employment period, and responsibilities</li>
-          <li>• For physical copies, collect from HR department during office hours</li>
-          <li>• Email copies will be sent to your registered email address</li>
-          <li>• Maximum 2 requests per month allowed</li>
-          <li>• Certificates are issued on company letterhead with authorized signature</li>
-          <li>• For urgent requests, please contact HR department directly</li>
-        </ul>
-      </div>
     </div>
   );
 }

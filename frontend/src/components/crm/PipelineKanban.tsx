@@ -560,7 +560,7 @@ export function PipelineKanban({
                                   Call
                                 </a>
                               ) : (
-                                <span title="No phone number for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-400 rounded cursor-not-allowed">
+                                <span title="No phone number for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-700 rounded cursor-not-allowed">
                                   <Phone className="w-3.5 h-3.5" />
                                   Call
                                 </span>
@@ -575,7 +575,7 @@ export function PipelineKanban({
                                   Email
                                 </a>
                               ) : (
-                                <span title="No email address for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-400 rounded cursor-not-allowed">
+                                <span title="No email address for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-700 rounded cursor-not-allowed">
                                   <Mail className="w-3.5 h-3.5" />
                                   Email
                                 </span>

@@ -77,7 +77,7 @@ const categoryConfig: Record<KPICategory, { name: string; icon: string; color: s
 
 const statusConfig: Record<KPIStatus, { name: string; color: string; bgColor: string }> = {
   exceeded: { name: 'Exceeded', color: 'text-green-700', bgColor: 'bg-green-600' },
-  on_track: { name: 'On Track', color: 'text-blue-700', bgColor: 'bg-blue-600' },
+  on_track: { name: 'On Track', color: 'text-blue-700', bgColor: 'bg-blue-100' },
   at_risk: { name: 'At Risk', color: 'text-yellow-700', bgColor: 'bg-yellow-600' },
   behind: { name: 'Behind', color: 'text-red-700', bgColor: 'bg-red-600' },
 };

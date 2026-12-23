@@ -414,19 +414,6 @@ export default function KPIMasterPage() {
         <DataTable data={filteredKPIs} columns={columns} />
       </div>
 
-      {/* Info Box */}
-      <div className="mt-3 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-emerald-900 mb-2">KPI Categories</h3>
-        <ul className="text-sm text-emerald-800 space-y-1">
-          <li>• <strong>Production:</strong> Metrics related to manufacturing output and cycle times</li>
-          <li>• <strong>Quality:</strong> Measures of product quality, defects, and customer satisfaction</li>
-          <li>• <strong>Safety:</strong> Safety incidents, compliance, and workplace hazard tracking</li>
-          <li>• <strong>Efficiency:</strong> Equipment effectiveness, downtime, and resource utilization</li>
-          <li>• <strong>Customer:</strong> Delivery performance, complaints, and service levels</li>
-          <li>• <strong>Financial:</strong> Cost metrics, profitability, and budget performance</li>
-        </ul>
-      </div>
-
       {/* Add / Edit KPI Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowModal(false)}>

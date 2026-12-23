@@ -256,7 +256,7 @@ export default function DailyProgressPage() {
                         </div>
 
                         <Button
-                            className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base font-semibold"
+                            className="w-full"
                             disabled={submitting}
                             onClick={handleSubmitReport}
                         >

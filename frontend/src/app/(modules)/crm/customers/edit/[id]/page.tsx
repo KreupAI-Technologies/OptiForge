@@ -630,7 +630,7 @@ export default function EditCustomerPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Edit Customer</h1>
-                <p className="text-sm text-gray-600">Update customer profile information - ID: {customerId}</p>
+                <p className="text-sm text-gray-600">Update customer profile information</p>
               </div>
             </div>
           </div>

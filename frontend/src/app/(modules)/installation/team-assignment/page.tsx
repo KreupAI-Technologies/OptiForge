@@ -216,7 +216,7 @@ function TeamAssignmentPageContent() {
                                     </CardContent>
                                     <CardFooter>
                                         <Button
-                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            className="w-full"
                                             onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
                                         >
                                             Select Project

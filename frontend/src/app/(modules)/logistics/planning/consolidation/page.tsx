@@ -395,60 +395,6 @@ export default function ConsolidationPlanningPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Consolidation Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Layers className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Consolidation Benefits</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Combine multiple shipments to the same destination to maximize vehicle utilization and reduce costs.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Reduced transportation costs per shipment</div>
-            <div>• Improved vehicle capacity utilization</div>
-            <div>• Lower carbon footprint per shipment</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Achieve significant cost savings by consolidating shipments and optimizing vehicle usage.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Single vehicle vs. multiple trips</div>
-            <div>• Shared fuel and toll costs</div>
-            <div>• Reduced labor and overhead</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Package className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Shipment Planning</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Plan consolidations based on destination, delivery dates, and shipment priorities.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Same destination grouping</div>
-            <div>• Compatible delivery windows</div>
-            <div>• Priority-based consolidation</div>
-          </div>
-        </div>
-      </div>
       {creating && (
         <ConsolidateDialog
           preselected={creating.ids}

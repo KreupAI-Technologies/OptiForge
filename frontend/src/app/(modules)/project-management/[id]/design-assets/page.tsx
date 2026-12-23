@@ -152,7 +152,6 @@ export default function DesignAssetGallery() {
             <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-gray-100">
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900 leading-none">Design Assets & Drawings</h1>
-                    <p className="text-xs text-gray-400 font-semibold mt-1">Project ID: {id}</p>
                 </div>
                 <div className="flex gap-2">
                     <div className="flex bg-gray-100 p-1 rounded-lg">

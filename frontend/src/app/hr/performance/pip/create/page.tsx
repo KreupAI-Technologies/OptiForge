@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, User, Calendar, Plus, Trash2 } from 'lucide-react';
+import { User, Calendar, Plus, Trash2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 

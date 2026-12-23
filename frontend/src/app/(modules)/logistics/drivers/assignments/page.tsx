@@ -15,7 +15,6 @@ import {
   MapPin,
   CheckCircle,
   AlertCircle,
-  TrendingUp,
   Phone,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
@@ -416,61 +415,6 @@ export default function DriverAssignmentsPage() {
               ))}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Driver Assignment Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <User className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Assignment Types</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Manage different types of driver-vehicle assignments based on operational needs.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Permanent: Long-term fixed assignments</div>
-            <div>• Temporary: Short-term contract assignments</div>
-            <div>• Relief: Backup driver assignments</div>
-            <div>• Shared: Multiple drivers per vehicle</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track driver performance with trip counts, distance covered, and revenue generated.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Total trips assigned and completed</div>
-            <div>• Distance covered and revenue</div>
-            <div>• Working hours and rest periods</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Clock className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Availability Management</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor driver availability, rest hours, and next available time for trip assignments.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time availability status</div>
-            <div>• Rest hour compliance tracking</div>
-            <div>• Next available time prediction</div>
-          </div>
         </div>
       </div>
       <RecordDialogHost

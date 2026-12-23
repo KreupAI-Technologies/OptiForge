@@ -411,25 +411,6 @@ export default function ReorderOptimizationPage() {
         )}
       </div>
 
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Reorder Point Calculation Formula:</h3>
-        <div className="text-sm text-blue-700 space-y-2">
-          <p className="font-mono bg-white px-3 py-2 rounded border border-blue-200">
-            ROP = (Average Daily Demand � Lead Time) + Safety Stock
-          </p>
-          <p className="font-mono bg-white px-3 py-2 rounded border border-blue-200">
-            Safety Stock = Z-Score � Demand Std Dev � Lead Time
-          </p>
-          <ul className="list-disc list-inside space-y-1 mt-3">
-            <li><strong>Service Level 95%:</strong> Z-Score = 1.65 (5% stockout risk)</li>
-            <li><strong>Service Level 99%:</strong> Z-Score = 2.33 (1% stockout risk)</li>
-            <li><strong>Variance:</strong> Difference between current and suggested ROP</li>
-            <li>Positive variance indicates ROP is too low, negative indicates too high</li>
-            <li>System analyzes 90 days of historical demand data for calculations</li>
-          </ul>
-        </div>
-      </div>
-
       {/* Critical Items View */}
       {reorderResult && reorderResult.summary.criticalItems > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-3">

@@ -525,20 +525,6 @@ export default function Page() {
       {/* Rates Table */}
       <DataTable data={filteredRates} columns={columns} />
 
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Per Diem Rate Guidelines</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Per diem rates cover daily expenses including accommodation, meals, incidentals, and local transport</li>
-          <li>• Domestic rates are categorized by city tier (Tier 1: Metro cities, Tier 2: Major cities, Tier 3: Others)</li>
-          <li>• International rates are set based on cost of living and company policy for each country</li>
-          <li>• Rates are effective from the specified date and can have an end date for temporary adjustments</li>
-          <li>• Currency should match the location (INR for domestic, local currency for international)</li>
-          <li>• Inactive rates are retained for historical reference and audit purposes</li>
-          <li>• Employees can claim actual expenses or per diem rates, whichever is lower (per policy)</li>
-        </ul>
-      </div>
-
       {/* Add/Edit Modal */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

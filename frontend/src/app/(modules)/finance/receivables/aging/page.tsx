@@ -400,56 +400,6 @@ export default function ARAgingPage() {
         ))}
       </div>
 
-      {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
-        <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          AR Aging Report Guidelines
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Aging Buckets</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Current (0-30 days): Within credit period</li>
-              <li>30-60 days: Slightly overdue, follow-up required</li>
-              <li>60-90 days: Significantly overdue, escalate</li>
-              <li>90-120 days: High-risk, legal notice consideration</li>
-              <li>Over 120 days: Bad debt provision required</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Collection Actions</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>0-30 days: Send payment reminder</li>
-              <li>30-60 days: Phone call + email escalation</li>
-              <li>60-90 days: Hold new orders, senior management involved</li>
-              <li>90-120 days: Legal notice, stop credit facility</li>
-              <li>Over 120 days: Legal action, write-off consideration</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Credit Management</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Monitor credit utilization (≤75% is healthy)</li>
-              <li>Review credit limits quarterly</li>
-              <li>Block orders if credit limit exceeded</li>
-              <li>Enforce credit days policy strictly</li>
-              <li>Maintain customer payment history</li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-gray-900 mb-2">Best Practices</h3>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Review AR aging report weekly</li>
-              <li>Follow up with customers before due date</li>
-              <li>Offer early payment discounts</li>
-              <li>Maintain good customer relationships</li>
-              <li>Provide easy payment options</li>
-              <li>Document all communication</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
       {/* Modals */}
       <StatementModal
         isOpen={isStatementModalOpen && !!selectedCustomer}

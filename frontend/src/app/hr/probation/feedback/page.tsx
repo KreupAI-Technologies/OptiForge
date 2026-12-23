@@ -463,22 +463,6 @@ export default function Page() {
                 />
               </div>
 
-              {/* Info Box */}
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <div className="flex gap-3">
-                  <AlertCircle className="h-4 w-4 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-blue-900">Feedback Request Guidelines</p>
-                    <ul className="text-xs text-blue-800 mt-2 space-y-1 list-disc list-inside">
-                      <li>The reviewer will receive an email notification with the feedback form</li>
-                      <li>They will be asked to rate the employee on multiple criteria</li>
-                      <li>Feedback should be constructive and specific</li>
-                      <li>All feedback is confidential and used for probation assessment only</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
               {/* Action Buttons */}
               <div className="flex gap-3 pt-3 border-t border-gray-200">
                 <Button

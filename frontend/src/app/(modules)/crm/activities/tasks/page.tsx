@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
@@ -27,6 +28,7 @@ interface Task {
 }
 
 export default function TasksPage() {
+  const nameOf = useNames('crm');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -418,7 +420,7 @@ export default function TasksPage() {
                   </div>
                   <div>
                     <div className="text-gray-600 mb-1">Related To</div>
-                    <div className="font-medium text-gray-900">{task.relatedTo}</div>
+                    <div className="font-medium text-gray-900">{nameOf(task.relatedTo)}</div>
                   </div>
                 </div>
               </div>

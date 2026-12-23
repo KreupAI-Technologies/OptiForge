@@ -386,23 +386,6 @@ export default function SalaryCertificatePage() {
           </div>
         ))}
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" />
-          Salary Certificate Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• Salary certificates are processed within 2-3 working days</li>
-          <li>• Certificates include CTC, gross salary, and net take-home pay</li>
-          <li>• Detailed breakup includes Basic, HRA, Special Allowance, and all deductions</li>
-          <li>• Certificates are issued on company letterhead with authorized signature</li>
-          <li>• For physical copies, collect from HR department during office hours</li>
-          <li>• Email copies are digitally signed and sent to registered email</li>
-          <li>• Maximum 3 requests per month allowed</li>
-          <li>• Salary details are current as per payroll records</li>
-        </ul>
-      </div>
     </div>
   );
 }

@@ -261,7 +261,7 @@ export default function SiteReadinessPage() {
                   </div>
                 )}
                 <Button
-                  className="w-full bg-green-600 hover:bg-green-700"
+                  className="w-full"
                   disabled={overall !== 'ready'}
                   onClick={() => router.push('/project-management/production')}
                 >

@@ -270,39 +270,6 @@ export default function AutomatedWorkflowsPage() {
             </div>
           ))}
         </div>
-
-        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-          <h3 className="text-sm font-semibold mb-2">Workflow Capabilities</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Triggers</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Time-based scheduling (cron expressions)</li>
-                <li>• Event-based (document creation, status changes)</li>
-                <li>• Conditional logic (amount thresholds, approvals)</li>
-                <li>• Manual execution on-demand</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Actions</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Create journal entries and post to GL</li>
-                <li>• Send email/SMS notifications</li>
-                <li>• Generate and export reports</li>
-                <li>• Update records and trigger approvals</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Monitoring</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Execution history and audit logs</li>
-                <li>• Success/failure tracking</li>
-                <li>• Error notifications and retry logic</li>
-                <li>• Performance metrics and analytics</li>
-              </ul>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

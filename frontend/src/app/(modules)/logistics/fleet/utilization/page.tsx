@@ -387,60 +387,6 @@ export default function FleetUtilizationPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Fleet Utilization Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Percent className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Utilization Analysis</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Track vehicle utilization percentage based on active days, idle days, and maintenance downtime.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Target: 80%+ utilization</div>
-            <div>• Active days vs total available days</div>
-            <div>• Load capacity utilization per trip</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Revenue & Profitability</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor revenue per kilometer, operating costs, and profit margins for each vehicle.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Revenue per km and per day</div>
-            <div>• Operating cost breakdown</div>
-            <div>• Target: 25%+ profit margin</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <TrendingUp className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Recommendations</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Get actionable recommendations to improve utilization, reduce idle time, and increase profitability.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Reduce idle and maintenance days</div>
-            <div>• Improve load capacity utilization</div>
-            <div>• Optimize route assignments</div>
-          </div>
-        </div>
-      </div>
       <RecordDialogHost
         state={dialog}
         setState={setDialog}

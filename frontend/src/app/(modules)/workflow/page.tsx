@@ -282,7 +282,7 @@ export default function WorkflowPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold mb-2">Workflow Designer</h3>
-                <p className="text-cyan-100">Create custom workflows with drag-and-drop interface</p>
+                <p className="text-gray-600">Create custom workflows with drag-and-drop interface</p>
               </div>
               <Settings className="w-5 h-5 opacity-50" />
             </div>
@@ -295,7 +295,7 @@ export default function WorkflowPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-semibold mb-2">Pending Approvals</h3>
-                <p className="text-purple-100">Review and approve workflow tasks assigned to you</p>
+                <p className="text-gray-600">Review and approve workflow tasks assigned to you</p>
               </div>
               <Users className="w-5 h-5 opacity-50" />
             </div>

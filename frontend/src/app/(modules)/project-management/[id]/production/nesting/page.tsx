@@ -126,7 +126,7 @@ export default function NestingGallery() {
                     <ArrowLeft className="w-4 h-4 text-slate-600" />
                 </button>
                 <div>
-                    <h1 className="text-xl font-semibold text-slate-900 leading-none italic">Manufacturing Assets</h1>
+                    <h1 className="text-xl font-semibold text-slate-900 leading-none">Manufacturing Assets</h1>
                     <p className="text-xs text-slate-400 font-semibold mt-1">Nesting & Fabrication Drawings | Phase 5.3</p>
                 </div>
             </div>
@@ -142,7 +142,7 @@ export default function NestingGallery() {
                 </div>
             )}
             {!isLoading && !loadError && visible.length === 0 && (
-                <div className="bg-slate-50 border border-gray-100 text-slate-400 rounded-lg p-3 text-center text-xs font-semibold">
+                <div className="bg-slate-50 border border-gray-100 text-slate-700 rounded-lg p-3 text-center text-xs font-semibold">
                     No manufacturing assets found
                 </div>
             )}
@@ -176,7 +176,7 @@ export default function NestingGallery() {
                                         <CheckCircle2 className="w-4 h-4" />
                                     </button>
                                 )}
-                                <button onClick={() => setHistoryOf(asset.name)} title="Revision history" className="w-10 h-10 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center hover:bg-slate-100">
+                                <button onClick={() => setHistoryOf(asset.name)} title="Revision history" className="w-10 h-10 bg-slate-50 text-slate-700 rounded-lg flex items-center justify-center hover:bg-slate-100">
                                     <History className="w-4 h-4" />
                                 </button>
                             </div>
@@ -188,7 +188,7 @@ export default function NestingGallery() {
             {/* Sync Alert */}
             <div className="p-3 rounded-lg flex items-center justify-between bg-white border border-gray-200 text-gray-900">
                 <div className="space-y-1">
-                    <h4 className="text-sm font-semibold italic">Nesting Programs</h4>
+                    <h4 className="text-sm font-semibold">Nesting Programs</h4>
                     <p className="text-xs text-gray-600 font-semibold">Upload the nesting / fabrication file exported from the nesting station. Same file name = next revision.</p>
                 </div>
                 <input ref={fileInput} type="file" className="hidden" onChange={(e) => upload(e.target.files)} />

@@ -112,10 +112,10 @@ function EmployeeDocumentsSection({
 }) {
   const getStatusColor = (status: DocumentStatus) => {
     switch (status) {
-      case DocumentStatus.VERIFIED: return 'bg-green-50 text-green-300';
-      case DocumentStatus.PENDING: return 'bg-yellow-50 text-yellow-300';
-      case DocumentStatus.REJECTED: return 'bg-red-50 text-red-300';
-      case DocumentStatus.EXPIRED: return 'bg-red-50 text-red-300';
+      case DocumentStatus.VERIFIED: return 'bg-green-50 text-green-700';
+      case DocumentStatus.PENDING: return 'bg-yellow-50 text-yellow-700';
+      case DocumentStatus.REJECTED: return 'bg-red-50 text-red-700';
+      case DocumentStatus.EXPIRED: return 'bg-red-50 text-red-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -271,9 +271,9 @@ function ComplianceDocumentsSection({
                   <td className="text-gray-700 capitalize">{doc.formType?.replace('_', ' ') || '-'}</td>
                   <td>
                     <span className={`px-2 py-1 rounded text-xs ${
-                      doc.status === 'acknowledged' ? 'bg-green-50 text-green-300' :
-                      doc.status === 'submitted' ? 'bg-blue-50 text-blue-300' :
-                      'bg-yellow-50 text-yellow-300'
+                      doc.status === 'acknowledged' ? 'bg-green-50 text-green-700' :
+                      doc.status === 'submitted' ? 'bg-blue-50 text-blue-700' :
+                      'bg-yellow-50 text-yellow-700'
                     }`}>
                       {doc.status}
                     </span>
@@ -341,8 +341,8 @@ function HRPoliciesSection({
                   <p className="text-sm text-gray-600">{policy.policyCode} | v{policy.version}</p>
                 </div>
                 <span className={`px-2 py-1 rounded text-xs ${
-                  policy.status === PolicyStatus.PUBLISHED ? 'bg-green-50 text-green-300' :
-                  policy.status === PolicyStatus.DRAFT ? 'bg-yellow-50 text-yellow-300' :
+                  policy.status === PolicyStatus.PUBLISHED ? 'bg-green-50 text-green-700' :
+                  policy.status === PolicyStatus.DRAFT ? 'bg-yellow-50 text-yellow-700' :
                   'bg-gray-100 text-gray-700'
                 }`}>
                   {policy.status}
@@ -489,10 +489,10 @@ function CertificateRequestsSection({
 
   const getStatusColor = (status: CertificateRequestStatus) => {
     switch (status) {
-      case CertificateRequestStatus.ISSUED: return 'bg-green-50 text-green-300';
-      case CertificateRequestStatus.APPROVED: return 'bg-blue-50 text-blue-300';
-      case CertificateRequestStatus.PENDING: return 'bg-yellow-50 text-yellow-300';
-      case CertificateRequestStatus.REJECTED: return 'bg-red-50 text-red-300';
+      case CertificateRequestStatus.ISSUED: return 'bg-green-50 text-green-700';
+      case CertificateRequestStatus.APPROVED: return 'bg-blue-50 text-blue-700';
+      case CertificateRequestStatus.PENDING: return 'bg-yellow-50 text-yellow-700';
+      case CertificateRequestStatus.REJECTED: return 'bg-red-50 text-red-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
@@ -612,10 +612,10 @@ function ComplianceTrackingSection({
 
   const getStatusColor = (complianceStatus: ComplianceStatus) => {
     switch (complianceStatus) {
-      case ComplianceStatus.MISSING: return 'bg-red-50 text-red-300';
-      case ComplianceStatus.EXPIRED: return 'bg-red-50 text-red-300';
-      case ComplianceStatus.EXPIRING_SOON: return 'bg-orange-50 text-orange-300';
-      case ComplianceStatus.COMPLIANT: return 'bg-green-50 text-green-300';
+      case ComplianceStatus.MISSING: return 'bg-red-50 text-red-700';
+      case ComplianceStatus.EXPIRED: return 'bg-red-50 text-red-700';
+      case ComplianceStatus.EXPIRING_SOON: return 'bg-orange-50 text-orange-700';
+      case ComplianceStatus.COMPLIANT: return 'bg-green-50 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };

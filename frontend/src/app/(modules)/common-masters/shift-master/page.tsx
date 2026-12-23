@@ -597,21 +597,6 @@ export default function ShiftMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      {/* Information Panel */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Shift Configuration for Kitchen Manufacturing
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ 3-shift production system (A, B, C) for 24x7 manufacturing operations</li>
-          <li>✓ Night shift allowances as per Factories Act 1948 requirements</li>
-          <li>✓ Flexible timing options for office staff to improve work-life balance</li>
-          <li>✓ Showroom shifts covering 7 days with rotational weekly offs</li>
-          <li>✓ Grace periods and half-day rules for attendance management</li>
-          <li>✓ Overtime multipliers (2x-3x) as per labor law compliance</li>
-        </ul>
-      </div>
         </div>
       </div>
 

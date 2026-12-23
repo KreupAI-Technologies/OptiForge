@@ -197,7 +197,7 @@ export default function SiteReadinessPortal() {
                         <ArrowLeft className="w-4 h-4" />
                     </button>
                     <div>
-                        <h1 className="text-xl font-semibold text-slate-900 leading-none italic">Site Readiness</h1>
+                        <h1 className="text-xl font-semibold text-slate-900 leading-none">Site Readiness</h1>
                         <p className="text-xs text-slate-400 font-semibold mt-1">Field Verification Portal | Phase 7.7</p>
                     </div>
                 </div>
@@ -266,7 +266,7 @@ export default function SiteReadinessPortal() {
                                         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : check.title.includes('Power') ? <Zap className="w-4 h-4" /> : <Home className="w-4 h-4" />}
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-semibold text-slate-900 italic capitalize">{check.title}</h3>
+                                        <h3 className="text-sm font-semibold text-slate-900 capitalize">{check.title}</h3>
                                         <span className={`text-xs font-semibold uppercase inline-block px-1.5 py-0.5 rounded mt-1 ${ready ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-100 text-amber-700 font-semibold'}`}>
                                             {STATUS_LABEL[check.status] ?? check.status}
                                         </span>

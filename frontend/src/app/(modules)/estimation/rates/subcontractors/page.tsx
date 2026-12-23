@@ -301,7 +301,6 @@ export default function SubcontractorsRatesPage() {
                   <td>
                     <div>
                       <p className="font-medium text-gray-900">{subcontractor.contractorName}</p>
-                      <p className="text-xs text-gray-600 mt-1">{subcontractor.contractorCode}</p>
                       <div className="flex flex-wrap gap-1 mt-2">
                         {subcontractor.specialization.slice(0, 2).map((spec, idx) => (
                           <span key={idx} className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">

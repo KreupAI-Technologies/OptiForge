@@ -168,7 +168,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         <Download className="w-4 h-4" />
                         Export Report
                     </Button>
-                    <Button className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setShowTxModal(true)}>
+                    <Button className="flex items-center gap-2" onClick={() => setShowTxModal(true)}>
                         <Plus className="w-4 h-4" />
                         Add Transaction
                     </Button>
@@ -230,7 +230,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                 Cancel
                             </Button>
                             <Button
-                                className="bg-blue-600 hover:bg-blue-700 text-white"
+                                
                                 onClick={handleSaveTransaction}
                                 disabled={savingTx || !txAmount || parseFloat(txAmount) <= 0}
                             >

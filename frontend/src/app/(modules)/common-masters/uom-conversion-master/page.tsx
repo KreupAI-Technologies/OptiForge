@@ -557,19 +557,6 @@ export default function UomconversionmasterPage() {
           emptyMessage="No UOM conversions found"
         />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          UOM Conversion Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ <strong>Reversible Conversions:</strong> Can convert in both directions (e.g., kg ↔ g)</li>
-          <li>✓ <strong>One-way Conversions:</strong> Fixed unit counts (e.g., Dozen → Pieces = 12)</li>
-          <li>✓ <strong>Precision:</strong> Maintain up to 6 decimal places for accurate calculations</li>
-          <li>✓ <strong>Usage Tracking:</strong> System tracks conversion usage for analytics</li>
-          <li>✓ <strong>Auto-conversion:</strong> Quantities automatically converted in transactions</li>
-        </ul>
-      </div>
     </div>
   );
 }

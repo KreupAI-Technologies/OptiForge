@@ -361,19 +361,6 @@ export default function InactiveEmployeesPage() {
       <div className="bg-white rounded-lg border overflow-hidden">
         <DataTable data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true, defaultSort: { column: 'tenure', direction: 'desc' } }} emptyMessage="No inactive employees found" />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Inactive Employee Management
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Complete records of all separated employees with clearance status tracking</li>
-          <li>✓ Separation type classification: resignation, termination, retirement, etc.</li>
-          <li>✓ Exit process tracking: exit interview, F&F settlement, asset return, document collection</li>
-          <li>✓ Rehire eligibility flag for future recruitment considerations</li>
-          <li>✓ Service tenure analytics for retention and turnover analysis</li>
-        </ul>
-      </div>
     </div>
   );
 }

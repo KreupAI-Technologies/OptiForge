@@ -300,18 +300,6 @@ export default function PayrollCalendarPage() {
         ))}
       </div>
 
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Payroll Processing Timeline</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• <strong>Day 25:</strong> Attendance cutoff - Last day for attendance marking</li>
-          <li>• <strong>Day 26:</strong> Attendance freeze - No changes allowed after this date</li>
-          <li>• <strong>Day 27:</strong> Salary processing - Payroll team processes salaries</li>
-          <li>• <strong>Day 28:</strong> Verification deadline - Finance team verifies calculations</li>
-          <li>• <strong>Day 29:</strong> Approval deadline - Management approves payroll</li>
-          <li>• <strong>Day 30/31:</strong> Disbursement - Salaries credited to employee accounts</li>
-        </ul>
-      </div>
-
       {showModal && (
         <CalendarEntryModal
           event={editingEvent}

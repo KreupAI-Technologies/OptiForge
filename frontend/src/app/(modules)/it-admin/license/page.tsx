@@ -90,7 +90,7 @@ export default function LicencePage() {
                 <span
                   key={m.code}
                   className={`px-2 py-1 rounded border text-xs ${
-                    m.included ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-50 text-gray-400 border-gray-200 line-through'
+                    m.included ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-50 text-gray-700 border-gray-200 line-through'
                   }`}
                 >
                   {m.name}

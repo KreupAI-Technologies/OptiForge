@@ -494,7 +494,7 @@ export default function OpenNCRsPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="border-green-300 text-green-700 hover:bg-green-50"
+                            className="border-green-300 text-green-700"
                             onClick={() => { setQuickCloseTarget(ncr); setClosureNotes(''); }}
                           >
                             <CheckCircle className="w-4 h-4 mr-1" />
@@ -503,7 +503,7 @@ export default function OpenNCRsPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                            className="border-blue-300 text-blue-700"
                             onClick={() => { setAssignTarget(ncr); setAssignStatus(ncr.status === NCRStatus.OPEN ? NCRStatus.UNDER_REVIEW : ncr.status); setAssignedTo((ncr as NCR & { assignedTo?: string }).assignedTo ?? ''); }}
                           >
                             <UserCheck className="w-4 h-4 mr-1" />
@@ -550,7 +550,7 @@ export default function OpenNCRsPage() {
                 Cancel
               </Button>
               <Button
-                className="bg-green-600 hover:bg-green-700"
+                
                 onClick={handleQuickClose}
                 disabled={closureSubmitting || !closureNotes.trim()}
               >
@@ -608,7 +608,7 @@ export default function OpenNCRsPage() {
                 Cancel
               </Button>
               <Button
-                className="bg-blue-600 hover:bg-blue-700"
+                
                 onClick={handleAssignUpdate}
                 disabled={assignSubmitting}
               >

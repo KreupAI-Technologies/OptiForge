@@ -363,18 +363,6 @@ export default function TravelAnalyticsPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Travel Expense Guidelines</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• All travel must be pre-approved by department head</li>
-          <li>• Flight bookings should be done minimum 15 days in advance for best rates</li>
-          <li>• Hotel expenses limited to ₹4,000 per night for metro cities</li>
-          <li>• Daily meal allowance: ₹1,500 for domestic travel</li>
-          <li>• Local transport reimbursed as per actuals with valid receipts</li>
-        </ul>
-      </div>
     </div>
   );
 }

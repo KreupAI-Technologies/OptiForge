@@ -193,10 +193,10 @@ function SkillMatrixSection({
   ).sort();
 
   const levelColor = (lvl: number) => {
-    if (lvl >= 4) return 'bg-green-50 text-green-300';
-    if (lvl === 3) return 'bg-blue-50 text-blue-300';
-    if (lvl === 2) return 'bg-yellow-50 text-yellow-300';
-    if (lvl >= 1) return 'bg-orange-50 text-orange-300';
+    if (lvl >= 4) return 'bg-green-50 text-green-700';
+    if (lvl === 3) return 'bg-blue-50 text-blue-700';
+    if (lvl === 2) return 'bg-yellow-50 text-yellow-700';
+    if (lvl >= 1) return 'bg-orange-50 text-orange-700';
     return 'bg-gray-100 text-gray-600';
   };
 
@@ -274,10 +274,10 @@ function SkillGapSection({
 }) {
   const priorityColor = (p?: string) => {
     switch ((p || '').toLowerCase()) {
-      case 'critical': return 'bg-red-50 text-red-300';
-      case 'high': return 'bg-orange-50 text-orange-300';
-      case 'medium': return 'bg-yellow-50 text-yellow-300';
-      case 'low': return 'bg-blue-50 text-blue-300';
+      case 'critical': return 'bg-red-50 text-red-700';
+      case 'high': return 'bg-orange-50 text-orange-700';
+      case 'medium': return 'bg-yellow-50 text-yellow-700';
+      case 'low': return 'bg-blue-50 text-blue-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };

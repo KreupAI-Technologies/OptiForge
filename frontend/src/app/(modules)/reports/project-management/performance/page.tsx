@@ -174,7 +174,7 @@ export default function ProjectPerformanceReport() {
                                         </span>
                                     </td>
                                     <td className="text-center">
-                                        <Badge className={proj.status === 'On Track' ? 'bg-green-600' : proj.status === 'Over Budget' ? 'bg-red-600' : 'bg-orange-600'}>
+                                        <Badge className={proj.status === 'On Track' ? 'bg-green-100 text-green-800' : proj.status === 'Over Budget' ? 'bg-red-100 text-red-800' : 'bg-orange-100 text-orange-800'}>
                                             {proj.status}
                                         </Badge>
                                     </td>

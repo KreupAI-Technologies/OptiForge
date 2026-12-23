@@ -391,19 +391,6 @@ export default function DepartmentsPage() {
         </div>
       )}
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Department Management
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Complete department directory with head, location, and employee count</li>
-          <li>✓ Budget utilization tracking with color-coded alerts</li>
-          <li>✓ Active and contract employee breakdown by department</li>
-          <li>✓ Average salary analytics for cost management</li>
-          <li>✓ Grid and table view modes for flexible data visualization</li>
-        </ul>
-      </div>
-
       <AddDepartmentModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

@@ -1,5 +1,6 @@
 'use client'
 
+import { dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -300,7 +301,7 @@ export default function EstimationSettingsTemplatesPage() {
               </div>
 
               <div className="text-xs text-gray-600 mb-2 space-y-1">
-                <p>Created by {template.createdBy} on {template.createdDate}</p>
+                <p>Created by {template.createdBy} on {dateText(template.createdDate)}</p>
                 <p>Last used: {template.lastUsed}</p>
               </div>
 

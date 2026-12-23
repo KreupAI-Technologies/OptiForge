@@ -584,23 +584,6 @@ export default function HSNSACMasterPage() {
           </div>
         </div>
       </div>
-
-      <div className="flex-none p-3 pt-3">
-        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-          <h3 className="font-semibold text-amber-900 mb-2 flex items-center gap-2">
-            HSN/SAC Code Management Guidelines
-          </h3>
-          <ul className="text-sm text-amber-800 space-y-1 ml-7">
-            <li>✓ <strong>HSN Codes:</strong> Harmonized System of Nomenclature for goods classification (6-8 digit codes)</li>
-            <li>✓ <strong>SAC Codes:</strong> Services Accounting Code for service classification (6 digit codes)</li>
-            <li>✓ <strong>GST Structure:</strong> CGST + SGST for intra-state, IGST for inter-state transactions</li>
-            <li>✓ <strong>Tax Slabs:</strong> 0%, 5%, 12%, 18%, 28% with additional cess on certain items</li>
-            <li>✓ <strong>Special Cases:</strong> Exempted goods/services, nil-rated items, reverse charge mechanism</li>
-            <li>✓ <strong>Compliance:</strong> Accurate HSN/SAC codes essential for GST filing and tax calculation</li>
-            <li>✓ <strong>Analytics:</strong> Track taxable turnover and tax collected for each HSN/SAC code</li>
-          </ul>
-        </div>
-      </div>
     </div>
   );
 }

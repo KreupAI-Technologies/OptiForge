@@ -167,7 +167,7 @@ export default function ShareDocumentsPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`/project-management/technical/share?projectId=${project.id}`)}
                   >
                     Select Project
@@ -291,7 +291,7 @@ export default function ShareDocumentsPage() {
                 </div>
 
                 <Button
-                  className="w-full bg-white text-blue-600 hover:bg-blue-50 font-semibold py-6 text-base"
+                  className="w-full bg-white text-blue-600"
                   onClick={handleShare}
                   disabled={isShared || sharing || selectedDocs.length === 0}
                 >

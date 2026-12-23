@@ -11,7 +11,6 @@ import {
   MAX_IMPORT_ROWS,
   ROWS_A_MINUTE,
   saveRows,
-  type CheckedRow,
   type Importer,
   type Outcome,
 } from './import-rows';

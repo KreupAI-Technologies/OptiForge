@@ -221,7 +221,7 @@ export default function POCreationPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -251,7 +251,7 @@ export default function POCreationPage() {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => router.push(window.location.pathname)}>Change Project</Button>
           <Button variant="outline" size="sm" onClick={handleDownloadDraft}><Download className="w-4 h-4 mr-2" />Draft</Button>
-          <Button onClick={handleCreatePO} disabled={submitting} size="sm" className="bg-blue-600 hover:bg-blue-700">
+          <Button onClick={handleCreatePO} disabled={submitting} size="sm" >
             <Send className="w-4 h-4 mr-2" />{submitting ? 'Sending...' : 'Send to Procurement'}
           </Button>
         </div>

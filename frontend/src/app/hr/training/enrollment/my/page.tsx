@@ -338,19 +338,6 @@ h2{font-size:26px;margin:24px 0}
           </div>
         </div>
       )}
-
-      {/* Info Box */}
-      <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-purple-900 mb-2">Training Participation Guidelines</h3>
-        <ul className="text-sm text-purple-800 space-y-1">
-          <li>• Maintain at least 80% attendance to be eligible for certification</li>
-          <li>• Complete all assignments and assessments within the deadline</li>
-          <li>• Actively participate in classroom discussions and activities</li>
-          <li>• For online trainings, ensure you complete all modules in sequence</li>
-          <li>• Contact your instructor or HR if you face any challenges</li>
-          <li>• Certificates are issued within 7 days of successful completion</li>
-        </ul>
-      </div>
     </div>
   );
 }

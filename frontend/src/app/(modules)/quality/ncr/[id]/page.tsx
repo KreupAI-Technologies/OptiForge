@@ -79,7 +79,7 @@ export default function NCRDetailPage() {
             <Button variant="outline" onClick={() => router.push(`/quality/capa/new?ncrId=${n.id}`)}>
               <Shield className="w-4 h-4 mr-1" /> Create CAPA
             </Button>
-            <Button className="bg-green-600 hover:bg-green-700" onClick={() => { setMode('close'); setText(''); }}>
+            <Button onClick={() => { setMode('close'); setText(''); }}>
               <CheckCircle className="w-4 h-4 mr-1" /> Close
             </Button>
             <Button variant="outline" className="text-red-600 border-red-300" onClick={() => { setMode('reject'); setText(''); }}>

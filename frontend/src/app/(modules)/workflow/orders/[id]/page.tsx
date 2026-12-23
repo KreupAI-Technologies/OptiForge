@@ -334,7 +334,6 @@ export default function WorkflowOrderDetailPage() {
                                     <User className="h-4 w-4 text-gray-400 mt-0.5" />
                                     <div>
                                         <p className="text-sm font-medium text-gray-900">{order.customerName}</p>
-                                        <p className="text-xs text-gray-500 mt-1">Customer ID: {order.customerId}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">

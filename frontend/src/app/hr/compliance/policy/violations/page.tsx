@@ -266,7 +266,7 @@ export default function Page() {
                     {(violation.status ?? '').replace('_', ' ').toUpperCase()}
                   </span>
                 </div>
-                <p className="text-sm text-gray-700 font-medium">{violation.employeeName} ({violation.employeeId})</p>
+                <p className="text-sm text-gray-700 font-medium">{violation.employeeName}</p>
                 <p className="text-xs text-gray-600">Department: {violation.department}</p>
               </div>
             </div>

@@ -369,7 +369,7 @@ export default function IncidentAnalyticsPage() {
         {/* Monthly Trend Chart */}
         <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+            <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
                Monthly Incident Trends
             </h3>
             <div className="flex gap-2 text-xs">
@@ -395,7 +395,7 @@ export default function IncidentAnalyticsPage() {
 
         {/* Incidents by Type */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Incidents by Type
           </h3>
           <ResponsiveContainer width="100%" height={200}>
@@ -431,7 +431,7 @@ export default function IncidentAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-2">
         {/* Incidents by Department */}
         <div className="lg:col-span-2 bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Incidents by Department
           </h3>
           <ResponsiveContainer width="100%" height={200}>
@@ -447,7 +447,7 @@ export default function IncidentAnalyticsPage() {
 
         {/* Incidents by Shift */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              By Shift
           </h3>
           <div className="space-y-2">
@@ -470,7 +470,7 @@ export default function IncidentAnalyticsPage() {
 
         {/* Root Causes */}
         <div className="bg-white rounded-lg border border-gray-100 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 mb-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-2 capitalize">
              Root Causes
           </h3>
           <div className="space-y-2">
@@ -487,7 +487,7 @@ export default function IncidentAnalyticsPage() {
       {/* Recent Incidents Table */}
       <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
         <div className="p-3 border-b border-gray-50 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-gray-900 italic flex items-center gap-2 capitalize">
+          <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
             <FileWarning className="w-4 h-4 text-orange-600" /> Recent Incidents
           </h3>
           <Link href="/hr/safety/incidents/tracking" className="text-xs font-semibold text-orange-600 hover:text-orange-700 transition-colors flex items-center gap-1 capitalize">

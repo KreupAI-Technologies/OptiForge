@@ -493,7 +493,6 @@ export default function CPQQuotesTemplatesPage() {
                       <Star className={`h-4 w-4 ${template.isFavorite ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500">{template.id}</p>
                 </div>
                 <span className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${getCategoryColor(template.category)}`}>
                   {template.category}
@@ -553,17 +552,6 @@ export default function CPQQuotesTemplatesPage() {
             </div>
           ))
         )}
-      </div>
-
-      {/* Template Info */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Quote Template Features:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
-          <li><strong>Pre-configured Sections:</strong> Standard sections like customer info, line items, terms & conditions</li>
-          <li><strong>Customizable Fields:</strong> Add or remove fields based on project requirements</li>
-          <li><strong>Pricing Rules:</strong> Templates can include pre-defined pricing rules and discounts</li>
-          <li><strong>Branding:</strong> Each template maintains consistent company branding and formatting</li>
-        </ul>
       </div>
 
       {/* Modals */}

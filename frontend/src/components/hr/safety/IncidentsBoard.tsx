@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { CheckCircle, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,

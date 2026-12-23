@@ -166,7 +166,7 @@ export default function StockCheckPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -209,7 +209,7 @@ export default function StockCheckPage() {
             </Button>
           )}
           {shortfallCount > 0 && (
-            <Button onClick={handleGeneratePR} size="sm" className="bg-orange-600 hover:bg-orange-700">
+            <Button onClick={handleGeneratePR} size="sm" >
               Generate PR for Shortfall
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>

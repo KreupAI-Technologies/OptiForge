@@ -288,18 +288,6 @@ export default function LeaveHistoryPage() {
           emptyMessage="No leave history found"
         />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2">
-          Leave History Tracking
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ Complete chronological history of all leave applications and their status</li>
-          <li>✓ Approval workflow tracking with approver details and timestamps</li>
-          <li>✓ Rejection reasons displayed for transparency and learning</li>
-          <li>✓ Export functionality for personal records and compliance</li>
-        </ul>
-      </div>
     </div>
   );
 }

@@ -208,7 +208,7 @@ export default function ScheduleSiteVisitPage() {
                     <Input id="contact" placeholder="Name & Phone" className="pl-9" value={booking.contactName} onChange={(e) => setBooking({ ...booking, contactName: e.target.value })} />
                   </div>
                 </div>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={handleBooking} disabled={saving}>{saving ? 'Booking...' : 'Confirm Booking'}</Button>
+                <Button className="w-full" onClick={handleBooking} disabled={saving}>{saving ? 'Booking...' : 'Confirm Booking'}</Button>
               </CardContent>
             </Card>
 

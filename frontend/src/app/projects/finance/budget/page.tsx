@@ -475,35 +475,6 @@ export default function ProjectBudgetPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Budget Categories</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 font-semibold">•</span>
-                <span><strong>Labor:</strong> Direct labor costs including project team salaries, wages, and benefits</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-green-600 font-semibold">•</span>
-                <span><strong>Materials:</strong> Raw materials, supplies, and consumables required for project execution</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-purple-600 font-semibold">•</span>
-                <span><strong>Equipment:</strong> Machinery, tools, and equipment purchases or rentals</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-orange-600 font-semibold">•</span>
-                <span><strong>Subcontractor:</strong> Third-party services and contractor costs</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-600 font-semibold">•</span>
-                <span><strong>Overhead:</strong> Indirect costs including project management, admin, utilities</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-yellow-600 font-semibold">•</span>
-                <span><strong>Contingency:</strong> Risk reserve for unforeseen events and changes (typically 10-20% of budget)</span>
-              </li>
-            </ul>
-          </div>
 
           <div>
             <h3 className="font-semibold text-gray-800 mb-2">Budget Status Indicators</h3>
@@ -523,36 +494,6 @@ export default function ProjectBudgetPage() {
               <li className="flex items-start gap-2">
                 <span className="text-yellow-600 font-semibold">•</span>
                 <span><strong>At Risk:</strong> Trending toward over-budget, requires monitoring and potential intervention</span>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-gray-800 mb-2">Key Budget Metrics</h3>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Budget Amount:</strong> Original approved budget for the work package</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Committed:</strong> Budget allocated to purchase orders, contracts, and commitments</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Actual Spent:</strong> Funds actually expended to date</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Forecast to Complete:</strong> Estimated remaining cost to finish the work</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>EAC (Estimate at Completion):</strong> Actual Spent + Forecast to Complete</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Variance:</strong> Budget Amount - EAC (positive = under budget, negative = over budget)</span>
               </li>
             </ul>
           </div>

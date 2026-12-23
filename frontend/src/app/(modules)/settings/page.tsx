@@ -153,7 +153,7 @@ export default function SettingsPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2">
                       <div className={`${category.color} w-12 h-12 rounded-lg flex items-center justify-center`}>
-                        <Icon className="w-4 h-4 text-white" />
+                        <Icon className="w-4 h-4 text-gray-900" />
                       </div>
                       <div>
                         <h3 className="text-sm font-semibold text-gray-900 mb-1 group-hover:text-blue-600">

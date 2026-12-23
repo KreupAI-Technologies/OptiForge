@@ -186,7 +186,7 @@ export default function BuffingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -283,7 +283,7 @@ export default function BuffingPage() {
                     <td className="text-right pr-6">
                       <div className="flex justify-end gap-2">
                         {job.status !== 'Completed' && (
-                          <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" disabled={savingId === job.id}
+                          <Button size="sm" variant="outline" className="text-xs" disabled={savingId === job.id}
                             onClick={() => handleStatusChange(job.id, job.status === 'Pending' ? 'In Progress' : 'Completed')}>
                             {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Start' : 'Complete'}
                           </Button>

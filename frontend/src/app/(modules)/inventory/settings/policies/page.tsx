@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -407,7 +408,7 @@ export default function InventoryPoliciesPage() {
                   <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      <span>{policy.lastModified}</span>
+                      <span>{dateText(policy.lastModified)}</span>
                     </div>
                   </td>
                   <td>
@@ -431,61 +432,6 @@ export default function InventoryPoliciesPage() {
               ))}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Policy Type Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Package className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Reorder Policies</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Define reorder points, quantities, min/max levels, and safety stock for automated replenishment.
-          </p>
-          <div className="text-xs text-gray-500">
-            <div>• Reorder Point = Lead Time Demand + Safety Stock</div>
-            <div>• Reorder Quantity = Economic Order Quantity (EOQ)</div>
-            <div>• Safety Stock = Z-score × σ × √Lead Time</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Valuation Methods</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Control how inventory costs are calculated and tracked in financial statements.
-          </p>
-          <div className="text-xs text-gray-500">
-            <div>• FIFO: First-In-First-Out</div>
-            <div>• LIFO: Last-In-First-Out</div>
-            <div>• Weighted Average: Average cost method</div>
-            <div>• Standard Cost: Predetermined costing</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Calendar className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cycle Count Rules</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            ABC classification-based counting frequency to maintain inventory accuracy.
-          </p>
-          <div className="text-xs text-gray-500">
-            <div>• Class A (High Value): Weekly/Daily counts</div>
-            <div>• Class B (Medium Value): Monthly counts</div>
-            <div>• Class C (Low Value): Quarterly counts</div>
-          </div>
         </div>
       </div>
       {dialog && (

@@ -284,7 +284,6 @@ export default function ExpiredDocumentsPage() {
                     {categoryLabels[doc.category]}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Document ID: {doc.id}</p>
               </div>
             </div>
 
@@ -356,21 +355,6 @@ export default function ExpiredDocumentsPage() {
           <p className="text-gray-600">All documents are current and valid</p>
         </div>
       )}
-
-      <div className="bg-red-50 border border-red-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-red-900 mb-2 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4" />
-          Expiry Severity Levels
-        </h3>
-        <ul className="text-sm text-red-800 space-y-1 ml-7">
-          <li>• <strong>Critical:</strong> Expired 90+ days - Statutory/compliance documents requiring immediate action</li>
-          <li>• <strong>High:</strong> Expired 60-89 days - Important documents affecting employee operations</li>
-          <li>• <strong>Medium:</strong> Expired 30-59 days - Documents that should be renewed soon</li>
-          <li>• Send immediate escalation for critical expired documents</li>
-          <li>• Weekly reminders for high severity expired documents</li>
-          <li>• Bi-weekly reminders for medium severity expired documents</li>
-        </ul>
-      </div>
 
       {/* Hidden file input for upload */}
       <input

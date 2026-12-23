@@ -154,7 +154,7 @@ export default function VendorTrackingPage() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+                    className="w-full"
                     onClick={() => router.push(`${window.location.pathname}?projectId=${project.id}`)}
                   >
                     Select Project
@@ -280,7 +280,7 @@ export default function VendorTrackingPage() {
                           {shipment.carrier}
                         </div>
                       </div>
-                      <Button size="sm" variant="outline" className="h-8 text-xs font-semibold" onClick={() => handleTrack(shipment)}>
+                      <Button size="sm" variant="outline" className="text-xs" onClick={() => handleTrack(shipment)}>
                         Refresh Status
                       </Button>
                     </div>

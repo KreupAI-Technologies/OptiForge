@@ -90,7 +90,7 @@ export default function MasterSchedulePage() {
                   </Button>
                 ))}
               </div>
-              <Button className="bg-blue-600 hover:bg-blue-700" onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
+              <Button onClick={() => router.push('/project-management/resource-scheduling/allocation')}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Allocation
               </Button>

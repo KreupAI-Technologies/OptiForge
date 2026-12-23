@@ -216,7 +216,7 @@ export default function DiscrepanciesPage() {
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-red-600 hover:bg-red-700">
+              <Button >
                 <Plus className="w-4 h-4 mr-2" />
                 Log New Issue
               </Button>
@@ -308,7 +308,6 @@ export default function DiscrepanciesPage() {
                           <h4 className="text-sm font-semibold text-gray-900">{issue.title}</h4>
                           <p className="text-sm text-gray-600 mt-1">{issue.description}</p>
                           <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
-                            <span>ID: {issue.id}</span>
                             <span>•</span>
                             <span>Reported: {issue.date}</span>
                             <span>•</span>

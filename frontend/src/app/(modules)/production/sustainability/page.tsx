@@ -113,7 +113,7 @@ export default function SustainabilityPage() {
             >
               <div className="text-left">
                 <p className="font-medium">{view.name}</p>
-                <p className={`text-xs ${currentView === view.id ? 'text-green-700' : 'text-gray-500'}`}>
+                <p className={`text-xs ${currentView === view.id ? 'text-white' : 'text-gray-500'}`}>
                   {view.description}
                 </p>
               </div>

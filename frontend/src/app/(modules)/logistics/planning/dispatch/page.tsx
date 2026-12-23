@@ -439,60 +439,6 @@ export default function DispatchManagementPage() {
           </DataGrid>
         </div>
       </div>
-
-      {/* Dispatch Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Send className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Dispatch Process</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Manage the complete dispatch lifecycle from scheduling to delivery confirmation.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Schedule dispatches with load assignments</div>
-            <div>• Track real-time vehicle locations</div>
-            <div>• Monitor delivery progress and ETAs</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Truck className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Vehicle & Driver Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor vehicle assignments, driver details, and real-time location updates.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Vehicle allocation and availability</div>
-            <div>• Driver contact information</div>
-            <div>• GPS tracking and route adherence</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <AlertCircle className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Exception Management</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Handle delays, route deviations, and delivery exceptions proactively.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time delay notifications</div>
-            <div>• Route deviation alerts</div>
-            <div>• Alternate route recommendations</div>
-          </div>
-        </div>
-      </div>
       <RecordDialogHost
         state={dialog}
         setState={setDialog}

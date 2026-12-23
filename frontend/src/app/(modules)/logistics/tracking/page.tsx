@@ -238,7 +238,7 @@ function LogisticsTracking() {
                       <span>{p.clientName || '-'}</span>
                       <Badge variant="outline" className="capitalize">{p.status}</Badge>
                     </div>
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => setProject(p)}>Select Project</Button>
+                    <Button className="w-full" onClick={() => setProject(p)}>Select Project</Button>
                   </CardContent>
                 </Card>
               ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
@@ -62,6 +63,7 @@ interface Allocation {
 }
 
 export default function ResourceAllocationPage() {
+  const nameOf = useNames();
  const [resources, setResources] = useState<Resource[]>([]);
  const [allocations, setAllocations] = useState<Allocation[]>([]);
  const [isLoading, setIsLoading] = useState(true);
@@ -657,7 +659,7 @@ export default function ResourceAllocationPage() {
           <div className="grid grid-cols-4 gap-2 mt-3">
            <div>
             <p className="text-xs text-gray-500">Project Phase</p>
-            <p className="text-sm font-medium text-gray-900">{allocation.projectPhase}</p>
+            <p className="text-sm font-medium text-gray-900">{nameOf(allocation.projectPhase) || '-'}</p>
            </div>
            <div>
             <p className="text-xs text-gray-500">Duration</p>

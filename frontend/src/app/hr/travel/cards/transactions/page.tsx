@@ -501,19 +501,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-
-      {/* Info Box */}
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Auto-Capture System</h3>
-        <ul className="text-sm text-blue-800 space-y-1">
-          <li>• Transactions are automatically synced from bank within 24 hours</li>
-          <li>• System attempts auto-matching with submitted expense reports</li>
-          <li>• Unmatched transactions require manual linking or classification</li>
-          <li>• Personal expenses must be reimbursed to company within 7 days</li>
-          <li>• GST details are automatically extracted when available</li>
-          <li>• Monthly reconciliation report generated on 1st of every month</li>
-        </ul>
-      </div>
     </div>
   );
 }

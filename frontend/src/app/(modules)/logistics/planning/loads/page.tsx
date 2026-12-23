@@ -61,7 +61,7 @@ export default function LoadPlanningPage() {
         const rows = await LogisticsService.getLoadPlans();
         const mapped: LoadDetails[] = (rows || []).map((row: any, index: number) => ({
           id: typeof row.id === 'number' ? row.id : index + 1,
-          loadId: row.loadId ?? row.loadNumber ?? String(row.id ?? ''),
+          loadId: row.loadNumber ?? row.loadId ?? '',
           loadName: row.loadName ?? row.loadType ?? '',
           vehicleType: row.vehicleType ?? row.loadType ?? '',
           origin: row.origin ?? '',
@@ -343,60 +343,6 @@ export default function LoadPlanningPage() {
               ))}
             </tbody>
           </DataGrid>
-        </div>
-      </div>
-
-      {/* Load Optimization Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Package className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Load Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Maximize vehicle capacity utilization by consolidating shipments efficiently.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Target: 90%+ utilization for efficiency</div>
-            <div>• Weight and volume constraints</div>
-            <div>• Consider route compatibility</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Truck className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Vehicle Selection</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Choose appropriate vehicle type based on cargo requirements and route conditions.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Match capacity to load requirements</div>
-            <div>• Special requirements (temp control, etc.)</div>
-            <div>• Cost optimization</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Special Requirements</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Handle cargo with specific handling, storage, or transport requirements.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Temperature controlled goods</div>
-            <div>• Fragile or hazardous materials</div>
-            <div>• Oversized items or special handling</div>
-          </div>
         </div>
       </div>
       <RecordDialogHost

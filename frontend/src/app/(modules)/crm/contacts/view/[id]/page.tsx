@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText, dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -430,11 +431,11 @@ export default function ViewContactPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Created</p>
-                  <p className="text-sm font-semibold text-gray-900">{contact.createdAt}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(contact.createdAt)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Last Contact</p>
-                  <p className="text-sm font-semibold text-gray-900">{contact.lastContact}</p>
+                  <p className="text-sm font-semibold text-gray-900">{dateText(contact.lastContact)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Birthday</p>
@@ -513,7 +514,7 @@ export default function ViewContactPage() {
                             <div>
                               <h4 className="text-sm font-semibold text-gray-900">{activity.title}</h4>
                               <p className="text-sm text-gray-500 mt-1">
-                                by {activity.performedBy} • {activity.timestamp}
+                                by {activity.performedBy} • {dateTimeText(activity.timestamp)}
                               </p>
                             </div>
                             {activity.metadata?.outcome && (

@@ -268,7 +268,6 @@ export default function RenewalRemindersPage() {
                     {categoryLabels[renewal.category]}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Renewal ID: {renewal.id}</p>
               </div>
             </div>
 
@@ -360,20 +359,6 @@ export default function RenewalRemindersPage() {
           <p className="text-gray-600">No documents require renewal in the selected timeframe</p>
         </div>
       )}
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Renewal Reminder Schedule
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>• <strong>Urgent (≤30 days):</strong> Weekly reminders sent automatically</li>
-          <li>• <strong>Soon (31-60 days):</strong> Bi-weekly reminders sent automatically</li>
-          <li>• <strong>Upcoming (61-90 days):</strong> Monthly advance notice sent</li>
-          <li>• First reminder sent at 90 days before expiry</li>
-          <li>• Escalation to manager if document not renewed within 15 days of expiry</li>
-          <li>• Employees can request early renewal at any time</li>
-        </ul>
-      </div>
 
       {/* View Document modal (shown when no URL is stored) */}
       {viewRenewal && (

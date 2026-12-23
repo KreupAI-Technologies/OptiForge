@@ -397,7 +397,7 @@ export default function ProgramCatalogPage() {
                   onClick={() => handleEnroll(program)}
                   className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${
                     program.enrolled >= program.capacity
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      ? 'bg-gray-100 text-gray-700 cursor-not-allowed'
                       : 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60'
                   }`}
                   disabled={program.enrolled >= program.capacity || enrollingId === program.id}
@@ -428,19 +428,6 @@ export default function ProgramCatalogPage() {
           <p className="text-gray-600">No programs found matching your criteria</p>
         </div>
       )}
-
-      {/* Info Box */}
-      <div className="mt-3 bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-indigo-900 mb-2">Training Program Information</h3>
-        <ul className="text-sm text-indigo-800 space-y-1">
-          <li>• Programs with certification provide official completion certificates</li>
-          <li>• Enrollment is subject to manager approval and seat availability</li>
-          <li>• Training costs may be fully or partially covered by the department budget</li>
-          <li>• Online programs offer flexible learning schedules</li>
-          <li>• Hybrid programs combine classroom and online learning</li>
-          <li>• Contact HR for custom training requests or group enrollments</li>
-        </ul>
-      </div>
     </div>
   );
 }

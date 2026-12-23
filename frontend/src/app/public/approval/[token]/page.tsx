@@ -85,7 +85,7 @@ export default function ClientApprovalPortal() {
                 <div className="bg-white rounded-[40px] border border-gray-100 overflow-hidden flex flex-col">
                     <div className="p-3 flex justify-between items-center border-b border-gray-200 bg-white">
                         <div>
-                            <h1 className="text-xl font-semibold italic capitalize">
+                            <h1 className="text-xl font-semibold capitalize">
                                 {type === 'handover' ? 'Final Handover' : 'Document Review'}
                             </h1>
                             <p className="text-xs text-slate-400 font-semibold mt-1 capitalize">{approvalData?.project?.name || 'Manufacturing Project'}</p>
@@ -100,7 +100,7 @@ export default function ClientApprovalPortal() {
                             <Eye className="h-4 w-4" />
                         </div>
                         <div className="space-y-2">
-                            <h3 className="text-sm font-semibold text-slate-900 italic capitalize">{asset.name}</h3>
+                            <h3 className="text-sm font-semibold text-slate-900 capitalize">{asset.name}</h3>
                             <div className="flex items-center justify-center gap-3">
                                 <span className="text-xs font-semibold text-slate-400 capitalize">{asset.ref}</span>
                                 <span className="w-1 h-1 bg-slate-200 rounded-full"></span>
@@ -140,7 +140,7 @@ export default function ClientApprovalPortal() {
                     {!isSigned ? (
                         <div className="bg-white rounded-[40px] p-3 border border-gray-100 space-y-3">
                             <div className="space-y-2">
-                                <h2 className="text-base font-semibold text-slate-900 leading-none italic">Confirm & Approve</h2>
+                                <h2 className="text-base font-semibold text-slate-900 leading-none">Confirm & Approve</h2>
                                 <p className="text-xs text-slate-500 font-semibold leading-relaxed capitalize">
                                     {type === 'handover'
                                         ? 'By signing, you accept the installation as complete and ready for billing.'
@@ -189,7 +189,7 @@ export default function ClientApprovalPortal() {
                     ) : (
                         <div className="rounded-[40px] p-3 text-center space-y-2 animate-in zoom-in-95 duration-500 bg-white border border-gray-200 text-gray-900">
                             <div className="space-y-2">
-                                <h1 className="text-xl font-semibold italic capitalize">
+                                <h1 className="text-xl font-semibold capitalize">
                                     {type === 'handover' ? 'HANDED OVER' : 'APPROVED'}
                                 </h1>
                                 <p className="text-xs font-semibold text-gray-600 capitalize">Reference: {asset.ref}</p>

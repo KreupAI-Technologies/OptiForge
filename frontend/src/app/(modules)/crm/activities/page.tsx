@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { dateTimeText, percentText } from '@/lib/date-text';
 import { useState, useEffect, useMemo } from 'react';
 import { Activity, CheckSquare, Phone, Mail, Users, Clock, Target, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
@@ -54,6 +55,7 @@ const activityStatConfig: Array<{ type: string; key: RecentActivity['type']; ico
 ];
 
 export default function ActivitiesPage() {
+  const nameOf = useNames('crm');
   const [activities, setActivities] = useState<RecentActivity[]>([]);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [timeFilter, setTimeFilter] = useState<'today' | 'week' | 'month'>('week');
@@ -388,7 +390,7 @@ export default function ActivitiesPage() {
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span>{activity.assignedTo}</span>
                           <span>•</span>
-                          <span>{activity.relatedTo}</span>
+                          <span>{nameOf(activity.relatedTo)}</span>
                           <span>•</span>
                           <span className={`font-medium ${getPriorityColor(activity.priority)}`}>
                             {(activity.priority ?? '').toUpperCase()} Priority

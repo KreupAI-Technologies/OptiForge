@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle, Search, Send, Star, UserCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle, Search, Send, Star } from 'lucide-react';
 import { HrPerformanceService, type GoalRecord, type ReviewRow } from '@/services/hr-performance.service';
 import { periodLabel } from '@/components/hr/performance/review-view';
 

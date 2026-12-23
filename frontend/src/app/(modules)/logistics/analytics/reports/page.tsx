@@ -15,7 +15,6 @@ import {
   DollarSign,
   Users,
   MapPin,
-  Share2,
 } from 'lucide-react';
 
 import { exportReport } from '@/lib/report-export';
@@ -392,63 +391,6 @@ export default function ReportsPage() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <FileText className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Automated Reporting</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Schedule reports to be automatically generated and distributed to stakeholders on a regular basis.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Daily, weekly, monthly schedules</div>
-            <div>• Automatic email distribution</div>
-            <div>• Multiple format support</div>
-            <div>• Custom recipient lists</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <BarChart3 className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Custom Analytics</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Create custom reports with specific metrics, filters, and visualizations tailored to your needs.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Custom data selection</div>
-            <div>• Advanced filtering options</div>
-            <div>• Multiple visualization types</div>
-            <div>• Export in various formats</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Share2 className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Report Sharing</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Share reports securely with team members, management, and external stakeholders with access controls.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Secure sharing links</div>
-            <div>• Role-based access control</div>
-            <div>• Email distribution lists</div>
-            <div>• Download permissions</div>
-          </div>
-        </div>
       </div>
     </div>
   );

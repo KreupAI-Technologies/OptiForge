@@ -723,20 +723,6 @@ export default function PriceListMasterPage() {
         />
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Price List Management Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ <strong>Multiple Pricing Strategies:</strong> Standard, promotional, seasonal, contract, wholesale, and retail price lists</li>
-          <li>✓ <strong>Customer Segmentation:</strong> Assign price lists to specific customer categories and territories</li>
-          <li>✓ <strong>Multi-Currency Support:</strong> Manage prices in multiple currencies with automatic exchange rate conversion</li>
-          <li>✓ <strong>Time-Based Validity:</strong> Configure validity periods for seasonal and promotional pricing</li>
-          <li>✓ <strong>Markup & Discount:</strong> Apply base markup and discount percentages at price list level</li>
-          <li>✓ <strong>Revenue Analytics:</strong> Track transactions and revenue generated from each price list</li>
-        </ul>
-      </div>
-
       {/* Details Modal */}
       {showDetailsModal && selectedPriceList && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

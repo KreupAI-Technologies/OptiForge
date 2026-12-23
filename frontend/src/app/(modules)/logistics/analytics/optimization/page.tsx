@@ -3,19 +3,16 @@
 import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import {
-  Zap,
   TrendingUp,
   MapPin,
   Truck,
   Package,
   DollarSign,
-  Target,
   Download,
   Play,
   RefreshCw,
   CheckCircle,
   AlertCircle,
-  BarChart3,
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';
@@ -746,63 +743,6 @@ export default function OptimizationAnalyticsPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Zap className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Optimization</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Machine learning algorithms analyze patterns and recommend optimal routes, loads, and resource allocation.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Real-time data analysis</div>
-            <div>• Pattern recognition</div>
-            <div>• Predictive optimization</div>
-            <div>• Continuous learning</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <Target className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Cost Reduction</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Identify and implement cost-saving opportunities across routes, loads, and resource utilization.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Route optimization savings</div>
-            <div>• Load consolidation benefits</div>
-            <div>• Resource utilization gains</div>
-            <div>• Fuel efficiency improvements</div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg p-3">
-          <div className="flex items-center space-x-3 mb-2">
-            <div className="flex-shrink-0 text-gray-400">
-              <BarChart3 className="h-4 w-4" />
-            </div>
-            <h3 className="font-semibold text-gray-900">Performance Tracking</h3>
-          </div>
-          <p className="text-sm text-gray-600 mb-2">
-            Monitor implementation status and measure actual savings against projected improvements.
-          </p>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div>• Implementation tracking</div>
-            <div>• Savings verification</div>
-            <div>• ROI measurement</div>
-            <div>• Continuous improvement</div>
           </div>
         </div>
       </div>

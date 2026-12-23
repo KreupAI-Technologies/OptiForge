@@ -285,7 +285,7 @@ export default function ProductionAnalyticsPage() {
           m.efficiency ?? (target > 0 ? (unitsProduced / target) * 100 : 0),
         );
         return {
-          operatorId: m.operatorId ?? m.employeeId ?? m.id ?? `OP-${idx + 1}`,
+          operatorId: m.operatorId ?? m.employeeCode ?? `OP-${idx + 1}`,
           operatorName: m.operatorName ?? m.employeeName ?? m.name ?? 'Unknown',
           shift: m.shift ?? m.shiftName ?? '-',
           unitsProduced,
@@ -471,7 +471,7 @@ export default function ProductionAnalyticsPage() {
         <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <Target className="w-5 h-5" />
-            <span className={`flex items-center gap-1 text-sm ${oeeMetrics.trend === 'up' ? 'text-green-200' : 'text-red-200'}`}>
+            <span className={`flex items-center gap-1 text-sm ${oeeMetrics.trend === 'up' ? 'text-green-700' : 'text-red-700'}`}>
               {oeeMetrics.trend === 'up' ? '↑' : '↓'} {Math.abs(oeeMetrics.oee - oeeMetrics.previousPeriod).toFixed(1)}%
             </span>
           </div>

@@ -96,7 +96,6 @@ export default function ProductionIntegrationPage() {
     pendingBatches: syncData.filter((b) => b.syncStatus === 'pending').length,
     failedBatches: syncData.filter((b) => b.syncStatus === 'failed').length,
     totalProductionValue: syncData.reduce((s, b) => s + (Number(b.totalCost) || 0), 0),
-    lastSyncTime: new Date().toLocaleString('en-IN'),
   }
 
   const formatCurrency = (amount: number) => {
@@ -169,7 +168,6 @@ export default function ProductionIntegrationPage() {
         <div className="bg-white rounded-lg border border-gray-200">
           <div className="p-3 border-b border-gray-200">
             <h2 className="text-base font-semibold text-gray-900">Production Batch Synchronization</h2>
-            <p className="text-sm text-gray-600 mt-1">Last sync: {integrationStats.lastSyncTime}</p>
           </div>
 
           <div className="overflow-x-auto">
@@ -238,30 +236,6 @@ export default function ProductionIntegrationPage() {
                 ))}
               </tbody>
             </DataGrid>
-          </div>
-        </div>
-
-        <div className="rounded-lg p-3 bg-white border border-gray-200 text-gray-900">
-          <h3 className="text-sm font-semibold mb-2">Integration Mapping</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Production Data Flow</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Material consumption → Raw material inventory reduction</li>
-                <li>• Labor hours → Work-in-progress allocation</li>
-                <li>• Overhead costs → Manufacturing overhead allocation</li>
-                <li>• Finished goods → Finished goods inventory increase</li>
-              </ul>
-            </div>
-            <div className="bg-gray-100 rounded-lg p-3">
-              <h4 className="font-semibold mb-2">Financial Journal Entries</h4>
-              <ul className="space-y-1 text-sm">
-                <li>• Dr. Work-in-Progress | Cr. Raw Materials</li>
-                <li>• Dr. Work-in-Progress | Cr. Wages Payable</li>
-                <li>• Dr. Work-in-Progress | Cr. Manufacturing Overhead</li>
-                <li>• Dr. Finished Goods | Cr. Work-in-Progress</li>
-              </ul>
-            </div>
           </div>
         </div>
       </div>

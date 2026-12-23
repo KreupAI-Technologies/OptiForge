@@ -565,20 +565,6 @@ export default function CustomerCategoryMasterPage() {
           emptyDescription="Try adjusting your search or filters to find what you're looking for."
         />
       </div>
-
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
-          Customer Category Guidelines
-        </h3>
-        <ul className="text-sm text-blue-800 space-y-1 ml-7">
-          <li>✓ <strong>Tiered Pricing:</strong> Platinum, Gold, Silver, Bronze tiers with progressive discount structures</li>
-          <li>✓ <strong>Credit Management:</strong> Category-wise credit limits and payment terms (Net 30, Net 45, Net 60)</li>
-          <li>✓ <strong>Price List Assignment:</strong> Default price lists auto-applied based on customer category</li>
-          <li>✓ <strong>Volume Discounts:</strong> Additional discounts for bulk purchases based on category eligibility</li>
-          <li>✓ <strong>Special Pricing:</strong> Contract-based special pricing for VIP and corporate categories</li>
-          <li>✓ <strong>Sales Analytics:</strong> Track sales, outstanding amounts, and average order values by category</li>
-        </ul>
-      </div>
         </div>
       </div>
     </div>

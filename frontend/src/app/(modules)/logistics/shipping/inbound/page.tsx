@@ -309,18 +309,6 @@ export default function InboundShippingPage() {
           </div>
         )}
       </div>
-
-      <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Inbound Shipping Process:</h3>
-        <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-          <li><strong>Scheduled:</strong> Shipment confirmed with supplier, awaiting dispatch</li>
-          <li><strong>In Transit:</strong> Goods en route to destination warehouse</li>
-          <li><strong>Arrived:</strong> Shipment reached warehouse, awaiting unloading</li>
-          <li><strong>Unloading:</strong> Goods being unloaded and inspected</li>
-          <li><strong>Completed:</strong> Goods received, inspected, and added to inventory</li>
-          <li><strong>Delayed:</strong> Shipment delayed beyond expected date - requires attention</li>
-        </ul>
-      </div>
     </div>
   );
 }
