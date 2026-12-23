@@ -73,6 +73,23 @@ export function asArray<T = any>(payload: any): T[] {
 // Field names: what the screens call a field, and where the API keeps it
 // ============================================================================
 
+const CONTACT: RecordShape = {
+  names: { company: 'customerName', companyName: 'customerName', title: 'position', type: 'contactType' },
+  bag: 'details',
+  extras: [
+    'salutation',
+    'fax',
+    'website',
+    'accountLink',
+    'reportsTo',
+    'birthday',
+    'assistant',
+    'assistantPhone',
+    'facebook',
+    'preferredContactMethod',
+  ],
+};
+
 const CONTRACT: RecordShape = {
   names: {
     value: 'contractValue',
@@ -135,6 +152,7 @@ function recordApi<T>(path: string, shape: RecordShape) {
   };
 }
 
+const contactRecords = recordApi<CrmContact>('/crm/contacts', CONTACT);
 const contractRecords = recordApi<CrmContract>('/crm/contracts', CONTRACT);
 const ticketRecords = recordApi<CrmSupportTicket>('/crm/tickets', TICKET);
 const opportunityRecords = recordApi<CrmOpportunity>('/crm/opportunities', OPPORTUNITY);
@@ -168,6 +186,8 @@ export interface CrmContact {
   lastContactDate?: string;
   notes?: string;
   tags: string[];
+  roles?: Array<{ id: string; role: string; department: string; isPrimary: boolean }> | null;
+  details?: Record<string, unknown> | null;
   companyId: string;
   isActive: boolean;
   createdAt: string;
@@ -502,15 +522,13 @@ export const crmService = {
   // ===========================
   contacts: {
     getAll: (filters?: { search?: string; status?: string; department?: string; customerId?: string }) =>
-      request<CrmContact[]>(`/crm/contacts${buildQueryParams(filters || {})}`),
+      contactRecords.list(filters),
 
-    getById: (id: string) => request<CrmContact>(`/crm/contacts/${id}`),
+    getById: (id: string) => contactRecords.getById(id),
 
-    create: (data: Partial<CrmContact>) =>
-      request<CrmContact>('/crm/contacts', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmContact>) => contactRecords.create(data),
 
-    update: (id: string, data: Partial<CrmContact>) =>
-      request<CrmContact>(`/crm/contacts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmContact>) => contactRecords.update(id, data),
 
     delete: (id: string) => request<void>(`/crm/contacts/${id}`, { method: 'DELETE' }),
 

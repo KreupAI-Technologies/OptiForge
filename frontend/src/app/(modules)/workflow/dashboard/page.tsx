@@ -329,14 +329,15 @@ export default function WorkflowDashboardPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-2">Workflow Pipeline</h2>
           <div className="flex items-center justify-between overflow-x-auto pb-2">
             {[
-              { status: 'order_confirmed', count: 5 },
-              { status: 'production_planning', count: 3 },
-              { status: 'in_production', count: 12 },
-              { status: 'quality_check', count: 5 },
-              { status: 'ready_for_dispatch', count: 8 },
-              { status: 'dispatched', count: 4 },
-              { status: 'delivered', count: 8 },
-            ].map((stage, index, arr) => {
+              'order_confirmed',
+              'production_planning',
+              'in_production',
+              'quality_check',
+              'ready_for_dispatch',
+              'dispatched',
+              'delivered',
+            ].map((status, index, arr) => {
+              const stage = { status, count: orders.filter((o) => o.status === status).length };
               const config = statusConfig[stage.status as OrderTrackingStatus];
               const Icon = config.icon;
               return (

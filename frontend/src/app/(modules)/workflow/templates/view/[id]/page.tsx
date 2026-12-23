@@ -188,9 +188,11 @@ export default function WorkflowTemplateViewPage({ params: paramsPromise }: { pa
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="text-sm font-semibold text-gray-900">{step.name}</h3>
-                          <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
-                            {String(step.type)}
-                          </span>
+                          {step.type && (
+                            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
+                              {String(step.type)}
+                            </span>
+                          )}
                         </div>
                         {step.description && (
                           <p className="text-sm text-gray-600 mb-1">{step.description}</p>

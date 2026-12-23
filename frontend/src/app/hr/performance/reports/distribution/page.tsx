@@ -1,37 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { PieChart, Info, Scale, Users, TrendingUp, AlertCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { PieChart, Info, Scale, Users, AlertCircle } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   ComposedChart, Line
 } from 'recharts';
 import { HrPagesService } from '@/services/hr-pages.service';
-
-interface RoleDistribution {
-  role: string;
-  avgScore: number;
-  employees: number;
-}
+import { ratingDistribution, reviewScore, type RatedReview } from '@/lib/rating-distribution';
 
 export default function PerformanceDistributionPage() {
-  const bellCurveData = [
-    { rating: '1 - Unsatisfactory', count: 5, fill: '#ef4444' },
-    { rating: '2 - Needs Improvement', count: 12, fill: '#f97316' },
-    { rating: '3 - Meets Expectations', count: 65, fill: '#8b5cf6' },
-    { rating: '4 - Exceeds Expectations', count: 28, fill: '#10b981' },
-    { rating: '5 - Outstanding', count: 10, fill: '#3b82f6' },
-  ];
-
-  const deptDistribution = [
-    { name: 'Engineering', low: 5, mid: 45, high: 20 },
-    { name: 'Sales', low: 8, mid: 35, high: 30 },
-    { name: 'Marketing', low: 4, mid: 25, high: 15 },
-    { name: 'Product', low: 3, mid: 30, high: 18 },
-    { name: 'HR', low: 2, mid: 15, high: 8 },
-  ];
-
-  const [roleDistribution, setRoleDistribution] = useState<RoleDistribution[]>([]);
+  const [reviews, setReviews] = useState<RatedReview[]>([]);
+  const { curve, departments, roles } = useMemo(() => ratingDistribution(reviews), [reviews]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -41,17 +21,28 @@ export default function PerformanceDistributionPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.performanceReviews()) as any[];
-        const mapped: RoleDistribution[] = (Array.isArray(raw) ? raw : []).map((r) => ({
-          role: r.role ?? r.roleLevel ?? r.designation ?? '',
-          avgScore: Number(r.avgScore ?? r.averageScore ?? r.rating ?? 0),
-          employees: Number(r.employees ?? r.employeeCount ?? r.count ?? 0),
-        }));
-        if (!cancelled) setRoleDistribution(mapped);
+        const [raw, employees] = await Promise.all([
+          HrPagesService.performanceReviews(),
+          HrPagesService.employees().catch(() => []),
+        ]);
+        const people = new Map((Array.isArray(employees) ? employees : []).map((e: any) => [e.id, e]));
+        const rated = (Array.isArray(raw) ? raw : []).flatMap((r: any): RatedReview[] => {
+          const score = reviewScore(r);
+          if (score == null) return [];
+          const person = people.get(r.employeeId);
+          return [
+            {
+              score,
+              department: r.department || person?.department?.name || 'Not set',
+              role: r.designation || person?.designation?.title || person?.designation?.name || 'Not set',
+            },
+          ];
+        });
+        if (!cancelled) setReviews(rated);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load distribution');
-          setRoleDistribution([]);
+          setReviews([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -81,6 +72,9 @@ export default function PerformanceDistributionPage() {
           Loading distribution…
         </div>
       )}
+      {!isLoading && !loadError && reviews.length === 0 && (
+        <p className="text-sm text-gray-500">No rated reviews yet.</p>
+      )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
@@ -103,7 +97,7 @@ export default function PerformanceDistributionPage() {
 
         <div className="h-96">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={bellCurveData}>
+            <ComposedChart data={curve}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
               <XAxis dataKey="rating" axisLine={false} tickLine={false} tick={{ fill: '#6b7280', fontSize: 12 }} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
@@ -127,7 +121,7 @@ export default function PerformanceDistributionPage() {
           </h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={deptDistribution} layout="vertical">
+              <BarChart data={departments} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f3f4f6" />
                 <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} />
                 <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fill: '#6b7280' }} width={100} />
@@ -154,11 +148,10 @@ export default function PerformanceDistributionPage() {
                   <th className="pb-3 font-medium">Role Level</th>
                   <th className="pb-3 font-medium">Employees</th>
                   <th className="pb-3 font-medium">Avg Score</th>
-                  <th className="pb-3 font-medium">Trend</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {roleDistribution.map((role) => (
+                {roles.map((role) => (
                   <tr key={role.role} className="text-sm">
                     <td className="py-3 font-medium text-gray-900">{role.role}</td>
                     <td className="py-3 text-gray-600">{role.employees}</td>
@@ -174,9 +167,6 @@ export default function PerformanceDistributionPage() {
                         </div>
                         <span className="font-medium text-gray-700">{role.avgScore}</span>
                       </div>
-                    </td>
-                    <td className="py-3">
-                      <TrendingUp className="h-4 w-4 text-green-500" />
                     </td>
                   </tr>
                 ))}

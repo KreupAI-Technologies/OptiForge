@@ -314,56 +314,43 @@ export default function ContactsPage() {
     });
   };
 
-  const handleUpdateRole = (contactId: string, newRole: ContactRole) => {
-    setContacts(contacts.map(c => {
-      if (c.id === contactId) {
-        // If contact has no roles, add the new role
-        if ((c.roles ?? []).length === 0) {
-          return {
-            ...c,
-            roles: [{ id: `r${Date.now()}`, role: newRole, department: c.department || 'Sales', isPrimary: true }]
-          };
-        }
-        // Update primary role
-        const updatedRoles = [...c.roles];
-        const primaryRoleIndex = updatedRoles.findIndex(r => r.isPrimary);
-        if (primaryRoleIndex !== -1) {
-          updatedRoles[primaryRoleIndex] = { ...updatedRoles[primaryRoleIndex], role: newRole };
-        }
-        return { ...c, roles: updatedRoles };
-      }
-      return c;
-    }));
-
-    setShowRoleDropdown(null);
-    addToast({
-      title: 'Role Updated',
-      message: 'Contact role updated successfully.',
-      variant: 'success'
-    });
+  const saveRoles = async (contactId: string, roles: ContactRoleData[], done: string) => {
+    try {
+      const saved = await ContactService.updateContact(contactId, { roles });
+      setContacts(prev => prev.map(c => (c.id === contactId ? { ...c, roles: saved.roles } : c)));
+      addToast({ title: 'Roles saved', message: done, variant: 'success' });
+      return true;
+    } catch (err) {
+      addToast({
+        title: 'Roles not saved',
+        message: err instanceof Error ? err.message : 'The contact could not be updated.',
+        variant: 'error'
+      });
+      return false;
+    }
   };
 
-  const handleAddRole = (contactId: string) => {
-    setContacts(contacts.map(c => {
-      if (c.id === contactId) {
-        const newRole: ContactRoleData = {
-          id: `r${Date.now()}`,
-          role: newRoleData.role,
-          department: newRoleData.department,
-          isPrimary: (c.roles ?? []).length === 0
-        };
-        return { ...c, roles: [...(c.roles ?? []), newRole] };
-      }
-      return c;
-    }));
+  const rolesOf = (contactId: string) => contacts.find(c => c.id === contactId)?.roles ?? [];
 
+  const handleUpdateRole = async (contactId: string, roleId: string, newRole: ContactRole) => {
+    setShowRoleDropdown(null);
+    await saveRoles(
+      contactId,
+      rolesOf(contactId).map(r => (r.id === roleId ? { ...r, role: newRole } : r)),
+      'Contact role updated.'
+    );
+  };
+
+  const handleAddRole = async (contactId: string) => {
+    const roles = rolesOf(contactId);
+    const saved = await saveRoles(
+      contactId,
+      [...roles, { id: `r${Date.now()}`, ...newRoleData, isPrimary: roles.length === 0 }],
+      'New role added to contact.'
+    );
+    if (!saved) return;
     setShowAddRoleDialog(null);
     setNewRoleData({ role: 'User', department: 'Sales' });
-    addToast({
-      title: 'Role Added',
-      message: 'New role added to contact.',
-      variant: 'success'
-    });
   };
 
   const handleSaveFilter = () => {
@@ -949,7 +936,7 @@ export default function ContactsPage() {
                                 {allRoles.map(role => (
                                   <button
                                     key={role}
-                                    onClick={() => handleUpdateRole(contact.id, role)}
+                                    onClick={() => handleUpdateRole(contact.id, roleData.id, role)}
                                     className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                                   >
                                     {role}

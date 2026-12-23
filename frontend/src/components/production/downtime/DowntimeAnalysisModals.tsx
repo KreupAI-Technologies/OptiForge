@@ -143,7 +143,6 @@ export interface QuickAnalysisData {
   summary: {
     totalDowntime: number
     totalEvents: number
-    availability: number
   }
   topEquipment: Array<{
     rank: number
@@ -1585,15 +1584,6 @@ export function QuickAnalysisModal({
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target className="h-5 w-5 text-green-600" />
-                    <span className="text-sm text-green-700">Availability</span>
-                  </div>
-                  <p className="text-2xl font-bold text-green-900">
-                    {Number(data.summary.availability ?? 0).toFixed(2)}%
-                  </p>
-                </div>
               </div>
             </div>
 

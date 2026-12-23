@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Mail, Plus, Send, Eye, Users, TrendingUp, Target, Calendar, Search, Filter, Edit, Copy, Trash2, Play, Pause } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService, asArray } from '@/services/crm.service';
+import { toast } from '@/hooks/use-toast';
 
 interface EmailCampaign {
   id: string;
@@ -111,10 +112,14 @@ export default function EmailCampaignsPage() {
     const id = campaignToDelete.id;
     try {
       await crmService.emailCampaigns.delete(id);
-    } catch {
-      // Ignore server error; remove from local list regardless
-    } finally {
       setCampaigns((prev) => prev.filter((c) => c.id !== id));
+    } catch (err) {
+      toast({
+        title: 'Campaign not deleted',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
       setShowDeleteDialog(false);
       setCampaignToDelete(null);
     }

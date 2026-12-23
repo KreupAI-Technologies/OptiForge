@@ -39,15 +39,16 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json();
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    throw new Error(`Request failed (${res.status})`);
+    const problem = await res.json().catch(() => null);
+    throw new Error([problem?.message].flat()[0] || `Request failed (${res.status})`);
   }
   return res.json();
 }
@@ -75,10 +76,18 @@ export class HrMovementsService {
   static async createTransferPromotion(
     payload: Partial<EmployeeMovement> & { companyId?: string },
   ): Promise<EmployeeMovement> {
-    return postJson<EmployeeMovement>('/hr/transfers-promotions', {
+    return sendJson<EmployeeMovement>('POST', '/hr/transfers-promotions', {
       companyId: payload.companyId || 'company-1',
       status: 'pending',
       ...payload,
     });
+  }
+
+  /** The server records the signed-in user as the one who decided. */
+  static async setStatus(
+    id: string,
+    status: EmployeeMovement['status'],
+  ): Promise<EmployeeMovement> {
+    return sendJson<EmployeeMovement>('PUT', `/hr/transfers-promotions/${id}`, { status });
   }
 }

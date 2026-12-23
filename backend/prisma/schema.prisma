@@ -1747,6 +1747,10 @@ model CrmContact {
   lastContactDate DateTime?
   notes           String?
   tags            String[]
+  /// [{ id, role, department, isPrimary }]: the contact's part in buying decisions
+  roles           Json?
+  /// Form fields without a column of their own (salutation, fax, birthday, ...)
+  details         Json?
 
   companyId String
 

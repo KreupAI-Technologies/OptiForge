@@ -5,6 +5,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Clock, TrendingDown, Activity, Wrench, Zap } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { analyseDowntime } from '@/lib/downtime-analysis';
 import { downtimeToApi } from '@/lib/downtime-record';
 import { exportToCsv } from '@/lib/export';
 import {
@@ -12,7 +13,7 @@ import {
   ResolveDowntimeModal, DeleteDowntimeModal,
   LogDowntimeData, DowntimeEvent as DowntimeEventModal, EditDowntimeData, ResolveDowntimeData
 } from '@/components/production/downtime/DowntimeEventModals';
-import { QuickAnalysisModal, QuickAnalysisData } from '@/components/production/downtime/DowntimeAnalysisModals';
+import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAnalysisModals';
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';
 
 interface DowntimeEvent {
@@ -661,29 +662,7 @@ export default function DowntimeDashboardPage() {
       <QuickAnalysisModal
         isOpen={isQuickAnalysisOpen}
         onClose={() => setIsQuickAnalysisOpen(false)}
-        data={{
-          period: 'Last 30 Days',
-          summary: {
-            totalDowntime: 58.5,
-            totalEvents: 32,
-            availability: 92.5,
-          },
-          topEquipment: [
-            { rank: 1, equipment: 'ASSY-LINE-01', downtimeHours: 18.5, eventCount: 6, severity: 'critical' },
-            { rank: 2, equipment: 'POLISH-01', downtimeHours: 12.8, eventCount: 4, severity: 'high' },
-            { rank: 3, equipment: 'CNC-CUT-01', downtimeHours: 8.2, eventCount: 2, severity: 'medium' },
-          ],
-          topCategories: [
-            { category: 'Breakdown', percentage: 48.7, hours: 28.5, count: 19 },
-            { category: 'Maintenance', percentage: 21.4, hours: 12.5, count: 8 },
-            { category: 'Changeover', percentage: 14.0, hours: 8.2, count: 12 },
-          ],
-          recommendations: [
-            { text: 'Schedule preventive maintenance for ASSY-LINE-01', priority: 'high' },
-            { text: 'Review breakdown patterns for recurring issues', priority: 'medium' },
-            { text: 'Optimize changeover procedures', priority: 'low' },
-          ],
-        }}
+        data={analyseDowntime(downtimeEvents)}
       />
 
       <ExportDowntimeDataModal

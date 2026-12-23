@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, FileText, Video, Users, GitMerge, Zap, Clock, Activity } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, FileText, Video, Users, Zap, Clock, Activity } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { AUTO_SEGMENTS, autoSegment } from '@/lib/customer-segments';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { CustomerImportDialog } from '@/components/crm/CustomerImportDialog';
 import { useRecordActivity, openTel } from '@/components/crm/use-record-activity';
@@ -86,7 +88,6 @@ const classificationColors = {
 const SEGMENTS = ['VIP', 'Enterprise', 'SMB', 'Startup', 'Individual'];
 const ACCOUNT_STATUSES = ['Active', 'Inactive', 'On Hold', 'Churned'];
 const REGIONS = ['North', 'South', 'East', 'West'];
-const ASSIGNED_USERS = ['Priya Patel', 'Amit Kumar', 'Rahul Verma', 'Sanjay Gupta'];
 
 interface SavedFilter {
   id: string;
@@ -201,8 +202,6 @@ export default function CustomersPage() {
   const [filterName, setFilterName] = useState('');
 
   // Customer Merge State
-  const [showMergeDialog, setShowMergeDialog] = useState(false);
-  const [primaryCustomerId, setPrimaryCustomerId] = useState<string>('');
 
   // Auto-Segmentation Rules State
   const [showSegmentationRulesDialog, setShowSegmentationRulesDialog] = useState(false);
@@ -339,33 +338,46 @@ export default function CustomersPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDeleteCustomer = async () => {
-    if (customerToDelete) {
-      try {
-        await crmService.customers.delete(customerToDelete.id);
-      } catch {
-        // proceed to remove from the list even if the API call fails
-      }
-      setCustomers(customers.filter((c) => c.id !== customerToDelete.id));
-      setShowDeleteDialog(false);
-      setCustomerToDelete(null);
+  /** Runs one save per customer and says how many worked; returns the ids that did. */
+  const saveEach = async (ids: string[], save: (id: string) => Promise<unknown>, title: string, done: string) => {
+    const results = await Promise.allSettled(ids.map((id) => save(id)));
+    const saved = ids.filter((_, i) => results[i].status === 'fulfilled');
+    const failure = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    if (saved.length) {
+      addToast({ title, message: `${saved.length} customer${saved.length > 1 ? 's' : ''} ${done}.`, variant: 'success' });
+    }
+    if (failure) {
       addToast({
-        title: 'Customer Deleted',
-        message: `${customerToDelete.customerName} has been successfully deleted.`,
-        variant: 'success'
+        title: `${ids.length - saved.length} of ${ids.length} not saved`,
+        message: failure.reason instanceof Error ? failure.reason.message : 'Please try again.',
+        variant: 'error',
       });
     }
+    return saved;
   };
 
-  // Get impact analysis for delete
-  const getDeleteImpactAnalysis = (customer: Customer) => {
-    return [
-      { label: 'Opportunities', count: 3 },
-      { label: 'Contacts', count: 5 },
-      { label: 'Activities', count: 12 },
-      { label: 'Orders', count: customer.totalOrders },
-      { label: 'Invoices', count: customer.totalOrders + 2 }
-    ];
+  const deleteCustomers = async (ids: string[]) => {
+    const deleted = await saveEach(ids, (id) => crmService.customers.delete(id), 'Customers deleted', 'deleted');
+    setCustomers((prev) => prev.filter((c) => !deleted.includes(c.id)));
+    setSelectedCustomers((prev) => prev.filter((id) => !deleted.includes(id)));
+  };
+
+  const updateCustomers = async (
+    ids: string[],
+    change: Partial<Pick<Customer, 'accountManager' | 'segment' | 'accountStatus'>>,
+    title: string,
+    done: string,
+  ) => {
+    const saved = await saveEach(ids, (id) => crmService.customers.update(id, change), title, done);
+    setCustomers((prev) => prev.map((c) => (saved.includes(c.id) ? { ...c, ...change } : c)));
+    return saved;
+  };
+
+  const confirmDeleteCustomer = async () => {
+    if (!customerToDelete) return;
+    await deleteCustomers([customerToDelete.id]);
+    setShowDeleteDialog(false);
+    setCustomerToDelete(null);
   };
 
   const handleViewCustomer = (customer: Customer) => {
@@ -394,81 +406,49 @@ export default function CustomersPage() {
   const isAllSelected = paginatedCustomers.length > 0 && paginatedCustomers.every(c => selectedCustomers.includes(c.id));
 
   const handleBulkDelete = async () => {
-    await Promise.all(
-      selectedCustomers.map((id) => crmService.customers.delete(id).catch(() => undefined)),
-    );
-    setCustomers(customers.filter(c => !selectedCustomers.includes(c.id)));
     setShowBulkDeleteDialog(false);
-    addToast({
-      title: 'Customers Deleted',
-      message: `${selectedCustomers.length} customers have been successfully deleted.`,
-      variant: 'success'
-    });
-    setSelectedCustomers([]);
+    await deleteCustomers(selectedCustomers);
   };
 
-  const handleBulkAssign = () => {
+  const handleBulkAssign = async () => {
     if (!bulkAssignUser) return;
-
-    setCustomers(customers.map(customer =>
-      selectedCustomers.includes(customer.id)
-        ? { ...customer, accountManager: bulkAssignUser }
-        : customer
-    ));
     setShowBulkAssignDialog(false);
-    addToast({
-      title: 'Customers Assigned',
-      message: `${selectedCustomers.length} customers assigned to ${bulkAssignUser}.`,
-      variant: 'success'
-    });
+    await updateCustomers(selectedCustomers, { accountManager: bulkAssignUser }, 'Customers assigned', `assigned to ${bulkAssignUser}`);
     setSelectedCustomers([]);
     setBulkAssignUser('');
   };
 
-  const handleBulkSegment = () => {
+  const handleBulkSegment = async () => {
     if (!bulkSegment) return;
-
-    setCustomers(customers.map(customer =>
-      selectedCustomers.includes(customer.id)
-        ? { ...customer, segment: bulkSegment as any }
-        : customer
-    ));
     setShowBulkSegmentDialog(false);
-    addToast({
-      title: 'Segment Updated',
-      message: `${selectedCustomers.length} customers updated to ${bulkSegment}.`,
-      variant: 'success'
-    });
+    await updateCustomers(selectedCustomers, { segment: bulkSegment as Customer['segment'] }, 'Segment updated', `moved to ${bulkSegment}`);
     setSelectedCustomers([]);
     setBulkSegment('');
   };
 
   // Inline Status/Segment Updates
-  const handleSegmentChange = (customerId: string, newSegment: string) => {
-    setCustomers(customers.map(customer =>
-      customer.id === customerId ? { ...customer, segment: newSegment as any } : customer
-    ));
+  const handleSegmentChange = async (customerId: string, newSegment: string) => {
     setSegmentDropdownOpen(null);
-    addToast({
-      title: 'Segment Updated',
-      message: `Customer segment updated to ${newSegment}.`,
-      variant: 'success'
-    });
+    await updateCustomers([customerId], { segment: newSegment as Customer['segment'] }, 'Segment updated', `moved to ${newSegment}`);
   };
 
-  const handleAccountStatusChange = (customerId: string, newStatus: string) => {
-    setCustomers(customers.map(customer =>
-      customer.id === customerId ? { ...customer, accountStatus: newStatus as any } : customer
-    ));
+  const handleAccountStatusChange = async (customerId: string, newStatus: string) => {
     setStatusDropdownOpen(null);
-    addToast({
-      title: 'Account Status Updated',
-      message: `Account status updated to ${newStatus}.`,
-      variant: 'success'
-    });
+    await updateCustomers([customerId], { accountStatus: newStatus as Customer['accountStatus'] }, 'Account status updated', `set to ${newStatus}`);
   };
 
-  // Export to CSV
+  const handleApplySegmentRules = async () => {
+    setShowSegmentationRulesDialog(false);
+    let matched = false;
+    for (const segment of AUTO_SEGMENTS) {
+      const ids = customers.filter((c) => autoSegment(c) === segment && c.segment !== segment).map((c) => c.id);
+      if (!ids.length) continue;
+      matched = true;
+      await updateCustomers(ids, { segment }, 'Segment updated', `moved to ${segment}`);
+    }
+    if (!matched) addToast({ title: 'Nothing to change', message: 'Every customer the rules cover is already in its segment.', variant: 'info' });
+  };
+
   const handleExportCSV = () => {
     const headers = ['Customer Name', 'Industry', 'Contact Person', 'Phone', 'Email', 'Segment', 'Account Status',
                     'Lifetime Value', 'Total Orders', 'Last Order', 'Account Manager', 'Region'];
@@ -599,20 +579,6 @@ export default function CustomersPage() {
     visitActivity.open('meeting', { subject: `Site visit: ${customer.customerName}` });
   };
 
-  // Customer Merge
-  const handleMergeCustomers = () => {
-    if (!primaryCustomerId) return;
-
-    addToast({
-      title: 'Customers Merged',
-      message: `Successfully merged ${selectedCustomers.length} customers.`,
-      variant: 'success'
-    });
-    setShowMergeDialog(false);
-    setPrimaryCustomerId('');
-    setSelectedCustomers([]);
-  };
-
   return (
     <div className="w-full min-h-screen px-3 py-2 ">
       {/* Stats with Add Button */}
@@ -725,15 +691,6 @@ export default function CustomersPage() {
               </span>
             </div>
             <div className="flex items-center space-x-2">
-              {selectedCustomers.length === 2 && (
-                <button
-                  onClick={() => setShowMergeDialog(true)}
-                  className="flex items-center space-x-1 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium"
-                >
-                  <GitMerge className="h-4 w-4" />
-                  <span>Merge Customers</span>
-                </button>
-              )}
               <button
                 onClick={() => setShowBulkAssignDialog(true)}
                 className="flex items-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
@@ -1165,7 +1122,6 @@ export default function CustomersPage() {
         message={`Are you sure you want to delete ${customerToDelete?.customerName}? This action cannot be undone.`}
         confirmLabel="Delete Customer"
         variant="danger"
-        impactAnalysis={customerToDelete ? getDeleteImpactAnalysis(customerToDelete) : undefined}
       />
 
       {/* Bulk Delete Dialog */}
@@ -1193,9 +1149,7 @@ export default function CustomersPage() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
             >
               <option value="">Select Account Manager...</option>
-              {ASSIGNED_USERS.map(user => (
-                <option key={user} value={user}>{user}</option>
-              ))}
+              <EmployeeOptions value={bulkAssignUser} />
             </select>
             <div className="flex items-center space-x-3">
               <button
@@ -1307,95 +1261,6 @@ export default function CustomersPage() {
         </div>
       )}
 
-      {/* Customer Merge Dialog */}
-      {showMergeDialog && selectedCustomers.length === 2 && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-3 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center space-x-2">
-                <GitMerge className="h-6 w-6 text-purple-600" />
-                <h3 className="text-lg font-semibold text-gray-900">Merge Customers</h3>
-              </div>
-              <button
-                onClick={() => {
-                  setShowMergeDialog(false);
-                  setPrimaryCustomerId('');
-                }}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="text-sm text-gray-600 mb-2">
-              Select which customer should be the primary record. Data from the secondary customer will be merged into the primary.
-            </p>
-
-            <div className="grid grid-cols-2 gap-2 mb-3">
-              {selectedCustomers.map(customerId => {
-                const customer = customers.find(c => c.id === customerId);
-                if (!customer) return null;
-
-                return (
-                  <div
-                    key={customer.id}
-                    onClick={() => setPrimaryCustomerId(customer.id)}
-                    className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                      primaryCustomerId === customer.id
-                        ? 'border-purple-600 bg-purple-50'
-                        : 'border-gray-300 hover:border-purple-300'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900">{customer.customerName}</h4>
-                        <p className="text-sm text-gray-600">{customer.contactPerson}</p>
-                      </div>
-                      {primaryCustomerId === customer.id && (
-                        <Check className="h-5 w-5 text-purple-600" />
-                      )}
-                    </div>
-                    <div className="space-y-1 text-sm text-gray-700">
-                      <p>Email: {customer.email}</p>
-                      <p>Phone: {customer.phone}</p>
-                      <p>Lifetime Value: {formatLakhsCrores(customer.lifetimeValue)}</p>
-                      <p>Total Orders: {customer.totalOrders}</p>
-                      <p>Created: {customer.createdAt}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-2">
-              <p className="text-sm text-yellow-900 font-medium mb-1">Warning:</p>
-              <p className="text-sm text-yellow-800">
-                This action cannot be undone. The secondary customer record will be deleted and all associated data will be transferred to the primary customer.
-              </p>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <button
-                onClick={() => {
-                  setShowMergeDialog(false);
-                  setPrimaryCustomerId('');
-                }}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleMergeCustomers}
-                disabled={!primaryCustomerId}
-                className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
-              >
-                Merge Customers
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Auto-Segmentation Rules Dialog */}
       {showSegmentationRulesDialog && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -1475,14 +1340,7 @@ export default function CustomersPage() {
                 Close
               </button>
               <button
-                onClick={() => {
-                  addToast({
-                    title: 'Rules Applied',
-                    message: 'Auto-segmentation rules have been applied to all customers.',
-                    variant: 'success'
-                  });
-                  setShowSegmentationRulesDialog(false);
-                }}
+                onClick={handleApplySegmentRules}
                 className="flex-1 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
               >
                 Apply Rules Now

@@ -35,7 +35,6 @@ export default function TransfersPromotionsPage() {
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [isNewRequestModalOpen, setIsNewRequestModalOpen] = useState(false);
-  const [isWorkflowModalOpen, setIsWorkflowModalOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<TransferPromotion | null>(null);
   const [transfersPromotions, setTransfersPromotions] = useState<TransferPromotion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +67,8 @@ export default function TransfersPromotionsPage() {
           reason: m.reason,
           salaryIncrement:
             m.salaryIncrement != null ? Number(m.salaryIncrement) : undefined,
-          status: m.status,
+          // Older rows say "completed" for a move that has taken effect.
+          status: (m.status as string) === 'completed' ? 'implemented' : m.status,
         }));
         setTransfersPromotions(rows);
       })
@@ -188,13 +188,10 @@ export default function TransfersPromotionsPage() {
     { id: 'actions', label: 'Actions',
       render: (_: any, row: TransferPromotion) => (
         <button
-          onClick={() => {
-            setSelectedRequest(row);
-            setIsWorkflowModalOpen(true);
-          }}
+          onClick={() => setSelectedRequest(row)}
           className="px-3 py-1.5 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors"
         >
-          View Workflow
+          View Status
         </button>
       )
     }
@@ -302,22 +299,11 @@ export default function TransfersPromotionsPage() {
       {/* Workflow Modal */}
       {selectedRequest && (
         <TransferPromotionWorkflowModal
-          isOpen={isWorkflowModalOpen}
-          onClose={() => {
-            setIsWorkflowModalOpen(false);
+          request={selectedRequest}
+          onClose={() => setSelectedRequest(null)}
+          onSaved={() => {
             setSelectedRequest(null);
-          }}
-          requestData={{
-            id: selectedRequest.id,
-            employeeCode: selectedRequest.employeeCode,
-            employeeName: selectedRequest.name,
-            type: selectedRequest.type,
-            fromDesignation: selectedRequest.fromDesignation,
-            toDesignation: selectedRequest.toDesignation,
-            fromDepartment: selectedRequest.fromDepartment,
-            toDepartment: selectedRequest.toDepartment,
-            effectiveDate: selectedRequest.effectiveDate,
-            salaryIncrement: selectedRequest.salaryIncrement
+            setReloadKey((k) => k + 1);
           }}
         />
       )}

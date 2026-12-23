@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EmployeeMovement } from '../entities/employee-movement.entity';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+import { actorOr, companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class EmployeeMovementService {
@@ -60,7 +60,10 @@ export class EmployeeMovementService {
 
   async update(id: string, data: Partial<EmployeeMovement>): Promise<EmployeeMovement> {
     const entity = await this.findOne(id);
+    const decided =
+      data.status !== entity.status && ['approved', 'rejected'].includes(data.status ?? '');
     Object.assign(entity, data);
+    if (decided) entity.approvedBy = actorOr(data.approvedBy);
     return this.repo.save(entity);
   }
 

@@ -2,6 +2,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /** [table, column, type]: more fields people filled in on a form and the save dropped. */
 const COLUMNS = [
+  ['crm_contacts', 'roles', 'jsonb'],
+  ['crm_contacts', 'details', 'jsonb'],
   ['crm_contracts', 'details', 'jsonb'],
   ['crm_support_tickets', 'relatedContract', 'text'],
   ['crm_pipeline_stages', 'rottenDays', 'integer'],
