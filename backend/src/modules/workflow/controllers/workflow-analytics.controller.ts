@@ -35,6 +35,19 @@ export class WorkflowAnalyticsController {
     };
   }
 
+  /** Totals, trend, approvers, delays and latest events of the approvals raised in the last N days. */
+  @Get('approval-report')
+  async getApprovalReport(@Query('days') days = '30') {
+    const span = Number(days);
+    if (!Number.isInteger(span) || span < 1 || span > 366) {
+      throw new BadRequestException('days must be a whole number from 1 to 366');
+    }
+    return {
+      success: true,
+      data: await this.analyticsService.getApprovalReport(span),
+    };
+  }
+
   @Get('sla/definitions')
   getSLADefinitions() {
     return {

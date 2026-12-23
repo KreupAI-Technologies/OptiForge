@@ -1,55 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PhaseTransition } from '../entities/phase-transition.entity';
 import { Defect } from '../entities/defect.entity';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 
 @Injectable()
 export class AnalyticsService {
   constructor(
-    @InjectRepository(PhaseTransition)
-    private transitionRepository: Repository<PhaseTransition>,
     @InjectRepository(Defect)
     private defectRepository: Repository<Defect>,
     @InjectRepository(WorkflowApproval)
     private approvalRepository: Repository<WorkflowApproval>,
   ) {}
-
-  /**
-   * Calculate average time spent in each phase
-   */
-  async getAveragePhaseDuration(projectId?: string): Promise<any[]> {
-    const query = this.transitionRepository
-      .createQueryBuilder('t')
-      .select('t.fromPhase', 'phase')
-      .addSelect('AVG(EXTRACT(EPOCH FROM (t.triggeredAt - prev.triggeredAt)))', 'duration')
-      .leftJoin(
-        PhaseTransition,
-        'prev',
-        'prev.projectId = t.projectId AND prev.toPhase = t.fromPhase',
-      )
-      .where('t.transitionType = :type', { type: 'manual' });
-
-    if (projectId) {
-      query.andWhere('t.projectId = :projectId', { projectId });
-    }
-
-    query.groupBy('t.fromPhase');
-
-    // Note: This is a simplified query. In a real scenario, we'd need more robust logic
-    // to handle multiple transitions, loops, etc.
-    // For now, let's return a mock implementation if the DB doesn't support complex joins yet
-    // or if we want to keep it simple.
-
-    // Mock implementation for demonstration
-    return [
-      { phase: 1, durationSeconds: 86400 * 2 }, // 2 days
-      { phase: 2, durationSeconds: 86400 * 5 }, // 5 days
-      { phase: 3, durationSeconds: 86400 * 3 }, // 3 days
-      { phase: 4, durationSeconds: 86400 * 10 }, // 10 days
-    ];
-  }
 
   /**
    * Get defect statistics

@@ -1,6 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import {
+    Clock,
+    AlertTriangle,
+    TrendingUp,
+    Download,
+    RefreshCw,
+    ChevronRight,
+} from 'lucide-react'
+import { useState } from 'react'
 import {
     BarChart,
     Bar,
@@ -11,136 +19,75 @@ import {
     Legend,
     ResponsiveContainer,
 } from 'recharts'
-import {
-    Clock,
-    AlertTriangle,
-    TrendingUp,
-    Download,
-    Filter,
-    RefreshCw,
-    ChevronRight,
-} from 'lucide-react'
-import { WorkflowService, WorkflowStatistics } from '@/services/workflow.service'
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs'
+import { useLoader } from '@/components/ui/LiveTabShell'
 import { exportReport } from '@/lib/report-export'
+import { approvalLabel, getApprovalReport, hoursText } from '@/services/approval-report.service'
 
-interface DelayAnalysis {
-    workflowName: string
-    phase: string
-    avgDelay: number
-    maxDelay: number
-    delayCount: number
-    commonReasons: string[]
-}
+const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const
 
 export default function DelayAnalysisPage() {
     const [viewingDelay, setViewingDelay] = useState<Record<string, unknown> | null>(null)
-    const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d')
-    const [isLoading, setIsLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-    const [delayData, setDelayData] = useState<DelayAnalysis[]>([])
-    const [selectedPhase, setSelectedPhase] = useState<string>('all')
+    const [timeRange, setTimeRange] = useState<keyof typeof RANGE_DAYS>('30d')
+    const [selectedStage, setSelectedStage] = useState<string>('all')
+    const { data: report, loading, error, retry } = useLoader(
+        () => getApprovalReport(RANGE_DAYS[timeRange]),
+        [timeRange],
+    )
 
-    useEffect(() => {
-        fetchDelayAnalysis()
-    }, [timeRange, selectedPhase])
-
-    const fetchDelayAnalysis = async () => {
-        setIsLoading(true)
-        setError(null)
-        try {
-            // Fetch workflow statistics to get baseline data
-            const statistics = await WorkflowService.getWorkflowStatistics()
-
-            // Calculate delay metrics based on statistics
-            // In a real implementation, this would come from a dedicated delay analytics API
-            const delayAnalysisData: DelayAnalysis[] = [
-                {
-                    workflowName: 'Quote Approval',
-                    phase: 'Sales',
-                    avgDelay: 12.5,
-                    maxDelay: 48.2,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.1),
-                    commonReasons: ['Approver unavailable', 'Missing pricing data', 'Complex quote'],
-                },
-                {
-                    workflowName: 'Purchase Order Approval',
-                    phase: 'Procurement',
-                    avgDelay: 8.3,
-                    maxDelay: 36.5,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.08),
-                    commonReasons: ['Budget review needed', 'Vendor verification', 'High workload'],
-                },
-                {
-                    workflowName: 'Design Approval',
-                    phase: 'Design',
-                    avgDelay: 18.7,
-                    maxDelay: 72.0,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.07),
-                    commonReasons: ['Design revisions', 'Engineering review', 'Customer feedback'],
-                },
-                {
-                    workflowName: 'NCR Approval',
-                    phase: 'Quality',
-                    avgDelay: 6.2,
-                    maxDelay: 24.5,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.06),
-                    commonReasons: ['Investigation required', 'Root cause analysis', 'Manager unavailable'],
-                },
-                {
-                    workflowName: 'Work Order Release',
-                    phase: 'Production',
-                    avgDelay: 4.5,
-                    maxDelay: 18.0,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.04),
-                    commonReasons: ['Material shortage', 'Machine breakdown', 'Priority changes'],
-                },
-                {
-                    workflowName: 'BOM Approval',
-                    phase: 'BOM',
-                    avgDelay: 7.8,
-                    maxDelay: 28.3,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.03),
-                    commonReasons: ['Engineering changes', 'Cost validation', 'Supplier issues'],
-                },
-                {
-                    workflowName: 'Shipment Authorization',
-                    phase: 'Logistics',
-                    avgDelay: 5.1,
-                    maxDelay: 20.0,
-                    delayCount: Math.floor(statistics.pendingInstances * 0.025),
-                    commonReasons: ['Payment issues', 'Documentation incomplete', 'Transport unavailable'],
-                },
-            ]
-            setDelayData(delayAnalysisData)
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to load delay analysis')
-            console.error('Error fetching delay analysis:', err)
-        } finally {
-            setIsLoading(false)
-        }
+    if (loading) {
+        return (
+            <div className="p-6 flex items-center justify-center min-h-screen">
+                <RefreshCw className="h-8 w-8 text-blue-500 animate-spin" />
+            </div>
+        )
     }
 
-    const filteredData =
-        selectedPhase === 'all'
-            ? delayData
-            : delayData.filter((d) => d.phase === selectedPhase)
+    if (error || !report) {
+        return (
+            <div className="p-6">
+                <div className="flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+                    <div>
+                        <p className="font-medium">Error loading delay analysis</p>
+                        <p className="text-sm">{error ?? 'No data was returned'}</p>
+                    </div>
+                    <button onClick={retry} className="inline-flex items-center gap-1 text-sm font-medium hover:underline">
+                        <RefreshCw className="h-4 w-4" />
+                        Retry
+                    </button>
+                </div>
+            </div>
+        )
+    }
 
-    const totalDelays = delayData.reduce((sum, d) => sum + (Number(d.delayCount) || 0), 0)
-    const avgDelayAcrossAll =
-        delayData.length > 0
-            ? delayData.reduce((sum, d) => sum + (Number(d.avgDelay) || 0), 0) / (delayData.length || 1)
-            : 0
-    const maxDelayAcrossAll = Math.max(...delayData.map((d) => d.maxDelay), 0)
+    const stages = ['all', ...Array.from(new Set(report.delays.map((d) => d.stage)))]
+    // A stage picked for another period may have no delays in this one.
+    const stage = stages.includes(selectedStage) ? selectedStage : 'all'
+    const delays = report.delays
+        .filter((d) => stage === 'all' || d.stage === stage)
+        .map((d) => ({ ...d, workflow: approvalLabel(d.approvalType), stageName: approvalLabel(d.stage) }))
 
-    const chartData = filteredData.map((d) => ({
-        name: d.workflowName,
-        avgDelay: d.avgDelay,
-        maxDelay: d.maxDelay,
-        count: d.delayCount,
+    const totalDelays = delays.reduce((sum, d) => sum + d.delayCount, 0)
+    const averageDelay = totalDelays
+        ? Math.round((delays.reduce((sum, d) => sum + d.averageDelayHours * d.delayCount, 0) / totalDelays) * 10) / 10
+        : null
+    const longestDelay = totalDelays ? Math.max(...delays.map((d) => d.maxDelayHours)) : null
+
+    const chartData = delays.map((d) => ({
+        name: `${d.workflow}: ${d.stageName}`,
+        averageDelay: d.averageDelayHours,
+        maxDelay: d.maxDelayHours,
     }))
 
-    const phases = ['all', ...Array.from(new Set(delayData.map((d) => d.phase)))]
+    const detailsOf = (d: (typeof delays)[number]) => ({
+        workflow: d.workflow,
+        stage: d.stageName,
+        lateSteps: d.delayCount,
+        stillWaiting: d.stillWaiting,
+        averageDelayHours: d.averageDelayHours,
+        longestDelayHours: d.maxDelayHours,
+        comments: d.comments.join(' | ') || null,
+    })
 
     return (
         <div className="p-6 space-y-3">
@@ -156,19 +103,19 @@ export default function DelayAnalysisPage() {
                 <div className="flex gap-3">
                     <select
                         value={timeRange}
-                        onChange={(e) => setTimeRange(e.target.value as any)}
+                        onChange={(e) => setTimeRange(e.target.value as keyof typeof RANGE_DAYS)}
                         className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                         <option value="7d">Last 7 days</option>
                         <option value="30d">Last 30 days</option>
                         <option value="90d">Last 90 days</option>
                     </select>
-                    <button onClick={() => exportReport('Delay Analysis', filteredData)} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+                    <button onClick={() => exportReport('Delay Analysis', delays.map(detailsOf))} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
                         <Download className="h-4 w-4" />
                         Export
                     </button>
                     <button
-                        onClick={fetchDelayAnalysis}
+                        onClick={retry}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
                     >
                         <RefreshCw className="h-4 w-4" />
@@ -182,9 +129,9 @@ export default function DelayAnalysisPage() {
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-sm text-gray-500">Total Delayed Approvals</p>
+                            <p className="text-sm text-gray-500">Late Approval Steps</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">{totalDelays}</p>
-                            <p className="text-sm text-gray-500 mt-1">Last {timeRange === '7d' ? '7' : timeRange === '30d' ? '30' : '90'} days</p>
+                            <p className="text-sm text-gray-500 mt-1">Approvals raised in the last {report.days} days</p>
                         </div>
                         <div className="p-3 bg-red-100 rounded-full">
                             <AlertTriangle className="h-8 w-8 text-red-600" />
@@ -197,9 +144,9 @@ export default function DelayAnalysisPage() {
                         <div>
                             <p className="text-sm text-gray-500">Average Delay Time</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">
-                                {avgDelayAcrossAll.toFixed(1)}h
+                                {hoursText(averageDelay)}
                             </p>
-                            <p className="text-sm text-gray-500 mt-1">Across all workflows</p>
+                            <p className="text-sm text-gray-500 mt-1">Past the deadline, per late step</p>
                         </div>
                         <div className="p-3 bg-orange-100 rounded-full">
                             <Clock className="h-8 w-8 text-orange-600" />
@@ -212,9 +159,9 @@ export default function DelayAnalysisPage() {
                         <div>
                             <p className="text-sm text-gray-500">Maximum Delay</p>
                             <p className="text-3xl font-bold text-gray-900 mt-2">
-                                {maxDelayAcrossAll.toFixed(1)}h
+                                {hoursText(longestDelay)}
                             </p>
-                            <p className="text-sm text-gray-500 mt-1">Longest delay recorded</p>
+                            <p className="text-sm text-gray-500 mt-1">Longest time past a deadline</p>
                         </div>
                         <div className="p-3 bg-red-100 rounded-full">
                             <TrendingUp className="h-8 w-8 text-red-600" />
@@ -223,20 +170,20 @@ export default function DelayAnalysisPage() {
                 </div>
             </div>
 
-            {/* Phase Filter */}
+            {/* Role filter */}
             <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-medium text-gray-700">Filter by Phase:</span>
-                    {phases.map((phase) => (
+                    <span className="text-sm font-medium text-gray-700">Filter by approver role:</span>
+                    {stages.map((option) => (
                         <button
-                            key={phase}
-                            onClick={() => setSelectedPhase(phase)}
-                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${selectedPhase === phase
+                            key={option}
+                            onClick={() => setSelectedStage(option)}
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${stage === option
                                     ? 'bg-blue-600 text-white'
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                 }`}
                         >
-                            {phase === 'all' ? 'All Phases' : phase}
+                            {option === 'all' ? 'All roles' : approvalLabel(option)}
                         </button>
                     ))}
                 </div>
@@ -247,14 +194,14 @@ export default function DelayAnalysisPage() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
                     Delay Comparison by Workflow
                 </h3>
-                <ResponsiveContainer width="100%" height={400}>
+                <ResponsiveContainer width="100%" height={460}>
                     <BarChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
+                        <XAxis dataKey="name" angle={-45} textAnchor="end" height={170} interval={0} tick={{ fontSize: 12 }} />
                         <YAxis label={{ value: 'Hours', angle: -90, position: 'insideLeft' }} />
                         <Tooltip />
-                        <Legend />
-                        <Bar dataKey="avgDelay" fill="#f59e0b" name="Avg Delay (h)" />
+                        <Legend verticalAlign="top" />
+                        <Bar dataKey="averageDelay" fill="#f59e0b" name="Avg Delay (h)" />
                         <Bar dataKey="maxDelay" fill="#ef4444" name="Max Delay (h)" />
                     </BarChart>
                 </ResponsiveContainer>
@@ -263,8 +210,8 @@ export default function DelayAnalysisPage() {
             {/* Detailed Delay Table */}
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                 <div className="p-6 border-b border-gray-200">
-                    <h3 className="text-lg font-semibold text-gray-900">Delay Details & Root Causes</h3>
-                    <p className="text-sm text-gray-500 mt-1">Detailed breakdown with common reasons</p>
+                    <h3 className="text-lg font-semibold text-gray-900">Delay Details</h3>
+                    <p className="text-sm text-gray-500 mt-1">Late steps by workflow and approver role, with what approvers wrote when they decided</p>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="min-w-full">
@@ -274,7 +221,7 @@ export default function DelayAnalysisPage() {
                                     Workflow
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Phase
+                                    Approver Role
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Delay Count
@@ -286,7 +233,7 @@ export default function DelayAnalysisPage() {
                                     Max Delay (h)
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Common Reasons
+                                    Approver Comments
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions
@@ -294,14 +241,21 @@ export default function DelayAnalysisPage() {
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {filteredData.map((delay, index) => (
-                                <tr key={index} className="hover:bg-gray-50">
+                            {delays.length === 0 && (
+                                <tr>
+                                    <td colSpan={7} className="px-3 py-6 text-center text-sm text-gray-500">
+                                        No approval step missed its deadline in this period.
+                                    </td>
+                                </tr>
+                            )}
+                            {delays.map((delay) => (
+                                <tr key={`${delay.approvalType}-${delay.stage}`} className="hover:bg-gray-50">
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">{delay.workflowName}</div>
+                                        <div className="text-sm font-medium text-gray-900">{delay.workflow}</div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                                            {delay.phase}
+                                            {delay.stageName}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
@@ -309,20 +263,24 @@ export default function DelayAnalysisPage() {
                                             <span className="text-sm font-semibold text-red-600">
                                                 {delay.delayCount}
                                             </span>
+                                            {delay.stillWaiting > 0 && (
+                                                <span className="ml-2 text-xs text-gray-500">{delay.stillWaiting} still waiting</span>
+                                            )}
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <span className="text-sm text-gray-900">{Number(delay.avgDelay ?? 0).toFixed(1)}</span>
+                                        <span className="text-sm text-gray-900">{delay.averageDelayHours}</span>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
                                         <span className="text-sm font-medium text-red-600">
-                                            {Number(delay.maxDelay ?? 0).toFixed(1)}
+                                            {delay.maxDelayHours}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2">
                                         <div className="text-sm text-gray-600 space-y-1">
-                                            {(delay.commonReasons ?? []).map((reason, idx) => (
-                                                <div key={idx} className="flex items-start gap-1">
+                                            {delay.comments.length === 0 && <span className="text-gray-400">None recorded</span>}
+                                            {delay.comments.map((reason) => (
+                                                <div key={reason} className="flex items-start gap-1">
                                                     <span className="text-gray-400">•</span>
                                                     <span>{reason}</span>
                                                 </div>
@@ -330,7 +288,7 @@ export default function DelayAnalysisPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <button onClick={() => setViewingDelay(delay as unknown as Record<string, unknown>)} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                                        <button onClick={() => setViewingDelay(detailsOf(delay))} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                                             View Details
                                             <ChevronRight className="h-4 w-4" />
                                         </button>
@@ -346,13 +304,13 @@ export default function DelayAnalysisPage() {
             <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-3 rounded-lg border border-blue-200">
                 <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <AlertTriangle className="h-5 w-5 text-blue-600" />
-                    Recommendations to Reduce Delays
+                    Ways to Reduce Delays
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div className="bg-white p-3 rounded-lg">
                         <h4 className="font-medium text-gray-900 mb-2">Automate Reminders</h4>
                         <p className="text-sm text-gray-600">
-                            Set up automatic email reminders 2 hours before SLA deadline to reduce "Approver unavailable" delays.
+                            Remind approvers before a deadline passes with a workflow automation rule.
                         </p>
                     </div>
                     <div className="bg-white p-3 rounded-lg">
@@ -364,7 +322,7 @@ export default function DelayAnalysisPage() {
                     <div className="bg-white p-3 rounded-lg">
                         <h4 className="font-medium text-gray-900 mb-2">Pre-Fill Data</h4>
                         <p className="text-sm text-gray-600">
-                            Implement data validation at submission to reduce "Missing information" delays.
+                            Ask for complete data when a request is raised, so approvers do not have to send it back.
                         </p>
                     </div>
                     <div className="bg-white p-3 rounded-lg">

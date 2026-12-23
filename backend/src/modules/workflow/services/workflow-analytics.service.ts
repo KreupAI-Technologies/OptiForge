@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, In, MoreThanOrEqual, Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
+import { ApprovalReport, approvalReport } from './approval-report';
+import { peopleNames } from './people-names';
 import { trackStep } from './sla.service';
 import { WorkflowDayKpi, WorkflowTypeKpi, workflowDayKpi, workflowTypeKpis } from './workflow-kpis';
 
@@ -68,7 +70,24 @@ export class WorkflowAnalyticsService {
   constructor(
     @InjectRepository(WorkflowApproval)
     private readonly approvalRepository: Repository<WorkflowApproval>,
+    private readonly dataSource?: DataSource,
   ) {}
+
+  /** What the admin workflow screens show: approvals of the last `days` days, and those open now. */
+  async getApprovalReport(days: number, now = new Date()): Promise<ApprovalReport> {
+    const approvals = await this.approvalRepository.find({
+      where: [
+        { createdAt: MoreThanOrEqual(new Date(now.getTime() - days * 24 * HOUR_MS)) },
+        { status: In(['pending', 'in_review']) },
+      ],
+      relations: ['steps'],
+    });
+    const people = approvals.flatMap((a) => [
+      a.createdBy,
+      ...(a.steps ?? []).map((s) => s.approverId),
+    ]);
+    return approvalReport(approvals, days, await peopleNames(this.dataSource, people), now);
+  }
 
   async getWorkflowMetrics(
     workflowType?: string,
@@ -104,7 +123,13 @@ export class WorkflowAnalyticsService {
       averageCompletionTime: avgCompletionTime,
       slaComplianceRate,
       bottlenecks: this.identifyBottlenecks(workflows),
-      approverPerformance: this.calculateApproverMetrics(workflows),
+      approverPerformance: this.calculateApproverMetrics(
+        workflows,
+        await peopleNames(
+          this.dataSource,
+          workflows.flatMap((wf) => wf.steps.map((s) => s.approverId)),
+        ),
+      ),
       ...this.kpis(workflows, now),
     };
   }
@@ -208,7 +233,10 @@ export class WorkflowAnalyticsService {
     return bottlenecks.sort((a, b) => b.backlogCount - a.backlogCount);
   }
 
-  private calculateApproverMetrics(workflows: WorkflowPerformance[]): ApproverMetrics[] {
+  private calculateApproverMetrics(
+    workflows: WorkflowPerformance[],
+    names: ReadonlyMap<string, string>,
+  ): ApproverMetrics[] {
     const approverStats = new Map<
       string,
       {
@@ -246,7 +274,7 @@ export class WorkflowAnalyticsService {
     approverStats.forEach((stats, approverId) => {
       metrics.push({
         approverId,
-        approverName: `User ${approverId}`, // In production, fetch from user service
+        approverName: names.get(approverId) ?? approverId,
         totalApprovals: stats.total,
         averageResponseTime: stats.total > 0 ? stats.totalTime / stats.total : 0,
         approvalRate: stats.total > 0 ? (stats.approved / stats.total) * 100 : 0,

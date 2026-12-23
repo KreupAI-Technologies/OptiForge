@@ -7,12 +7,6 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
-  @Get('phase-duration')
-  @ApiOperation({ summary: 'Get average duration per phase' })
-  async getPhaseDuration(@Query('projectId') projectId?: string) {
-    return this.analyticsService.getAveragePhaseDuration(projectId);
-  }
-
   @Get('defects')
   @ApiOperation({ summary: 'Get defect statistics' })
   async getDefectStats(@Query('projectId') projectId?: string) {
