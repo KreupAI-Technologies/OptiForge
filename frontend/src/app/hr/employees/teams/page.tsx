@@ -8,6 +8,7 @@ import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { CreateTeamModal } from '@/components/hr/CreateTeamModal';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { readable } from '@/lib/readable';
 
 interface TeamMember {
   id: string;
@@ -198,7 +199,7 @@ export default function TeamsPage() {
       render: (v: string, row: Team) => (
         <div>
           <div className="font-semibold text-gray-900">{v}</div>
-          <div className="text-xs text-gray-500">{row.name}</div>
+          <div className="text-xs text-gray-500">{readable(row.name)}</div>
         </div>
       )
     },
@@ -214,7 +215,7 @@ export default function TeamsPage() {
       render: (v: string, row: Team) => (
         <div>
           <div className="font-medium text-gray-900">{v}</div>
-          <div className="text-xs text-gray-500">{row.teamLeadId}</div>
+          <div className="text-xs text-gray-500">{readable(row.teamLeadId)}</div>
         </div>
       )
     },
@@ -471,7 +472,7 @@ export default function TeamsPage() {
               <div className="mb-2 pb-3 border-b border-gray-200">
                 <p className="text-xs text-gray-500 mb-1">Team Lead</p>
                 <p className="text-sm font-semibold text-gray-900">{team.teamLead}</p>
-                <p className="text-xs text-gray-500">{team.teamLeadId}</p>
+                <p className="text-xs text-gray-500">{readable(team.teamLeadId)}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mb-2">

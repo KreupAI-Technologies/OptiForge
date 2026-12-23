@@ -295,7 +295,7 @@ export function QualityControlDashboard({
               Quality Control Dashboard
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1" suppressHydrationWarning>
-              {productLine} | Last updated: {lastRefresh.toLocaleTimeString()}
+              {productLine} | Last updated: {lastRefresh.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
             </p>
           </div>
 
@@ -523,7 +523,7 @@ export function QualityControlDashboard({
                           </span>
                         </td>
                         <td className="text-gray-600 dark:text-gray-400">{result.inspector}</td>
-                        <td className="text-gray-600 dark:text-gray-400">{result.timestamp.toLocaleTimeString()}</td>
+                        <td className="text-gray-600 dark:text-gray-400">{result.timestamp.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>
                         <td className="text-gray-600 dark:text-gray-400">
                           {(result.defects ?? []).length > 0 ? (result.defects ?? []).join(', ') : '-'}
                         </td>

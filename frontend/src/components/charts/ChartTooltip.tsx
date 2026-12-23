@@ -229,7 +229,7 @@ export function CrosshairTooltip({
   const formattedX = formatXValue
     ? formatXValue(xValue)
     : xValue instanceof Date
-      ? xValue.toLocaleDateString()
+      ? xValue.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
       : String(xValue);
 
   const items: TooltipDataItem[] = series.map(s => ({

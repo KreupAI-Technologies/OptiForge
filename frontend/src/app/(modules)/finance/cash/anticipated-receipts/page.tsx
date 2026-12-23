@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, DollarSign, User, TrendingUp, X, Send } from 'lucide-react';
+import { readable } from '@/lib/readable';
 
 interface AnticipatedReceipt {
   id: string;
@@ -451,7 +452,7 @@ export default function AnticipatedReceiptsPage() {
                       <td>
                         <div>
                           <p className="font-medium text-gray-900">{receipt.customerName}</p>
-                          <p className="text-gray-500">{receipt.customerId}</p>
+                          <p className="text-gray-500">{readable(receipt.customerId)}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <User className="w-3 h-3 text-gray-400" />
                             <span className="text-xs text-gray-500">{receipt.contactPerson}</span>

@@ -247,7 +247,7 @@ export default function RealTimeMonitoringPage() {
   };
 
   const handleAlertClick = (alert: ProductionAlert) => {
-    setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString()})` });
+    setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })})` });
   };
 
 

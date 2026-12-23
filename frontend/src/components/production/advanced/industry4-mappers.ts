@@ -1190,7 +1190,7 @@ export function toEsgView(scores: any[], period: 'monthly' | 'quarterly' | 'year
     const d = date(s.periodEndDate);
     if (want === 'annual') return String(d.getFullYear());
     if (want === 'quarterly') return `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`;
-    return d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+    return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
   };
   const target = num(latest.benchmarks?.averageScore, 0);
   return {

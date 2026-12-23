@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, DollarSign, User, TrendingDown, AlertTriangle, Check, X } from 'lucide-react';
+import { readable } from '@/lib/readable';
 
 interface AnticipatedPayment {
   id: string;
@@ -444,7 +445,7 @@ export default function AnticipatedPaymentsPage() {
                       <td>
                         <div>
                           <p className="font-medium text-gray-900">{payment.vendorName}</p>
-                          <p className="text-gray-500">{payment.vendorId}</p>
+                          <p className="text-gray-500">{readable(payment.vendorId)}</p>
                           <div className="flex items-center gap-2 mt-1">
                             <User className="w-3 h-3 text-gray-400" />
                             <span className="text-xs text-gray-500">{payment.contactPerson}</span>

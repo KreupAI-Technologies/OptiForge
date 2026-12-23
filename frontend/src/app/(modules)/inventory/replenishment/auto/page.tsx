@@ -38,7 +38,7 @@ interface AutoReplenishmentLog {
   prNumber?: string;
 }
 
-const when = (v: unknown) => (v ? new Date(String(v)).toLocaleString() : '—');
+const when = (v: unknown) => (v ? new Date(String(v)).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
 /** One log row per item a run looked at. */
 function runLogs(runs: AutoReplenishmentRun[]): AutoReplenishmentLog[] {

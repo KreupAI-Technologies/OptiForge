@@ -78,7 +78,7 @@ export function PDFTemplate({
             <p className="mt-2 text-sm font-medium">Doc #: {documentNumber}</p>
           )}
           <p className="text-sm text-gray-600">
-            Date: {documentDate.toLocaleDateString()}
+            Date: {documentDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
           </p>
         </div>
       </header>
@@ -198,12 +198,12 @@ export function QuoteTemplate({
         <div className="text-right">
           <div className="mb-2">
             <h3 className="text-sm font-semibold text-gray-500 uppercase mb-1">Quote Date</h3>
-            <p>{quoteDate.toLocaleDateString()}</p>
+            <p>{quoteDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
           </div>
           {validUntil && (
             <div className="mb-2">
               <h3 className="text-sm font-semibold text-gray-500 uppercase mb-1">Valid Until</h3>
-              <p>{validUntil.toLocaleDateString()}</p>
+              <p>{validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             </div>
           )}
           {paymentTerms && (
@@ -387,11 +387,11 @@ export function InvoiceTemplate({
         <div className="text-right">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <span className="text-gray-500">Invoice Date:</span>
-            <span className="font-medium">{invoiceDate.toLocaleDateString()}</span>
+            <span className="font-medium">{invoiceDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
             {dueDate && (
               <>
                 <span className="text-gray-500">Due Date:</span>
-                <span className="font-medium">{dueDate.toLocaleDateString()}</span>
+                <span className="font-medium">{dueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
               </>
             )}
             {poNumber && (
@@ -579,7 +579,7 @@ export function POTemplate({
         <div className="text-right">
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
             <span className="text-gray-500">PO Date:</span>
-            <span className="font-medium text-gray-900">{poDate.toLocaleDateString()}</span>
+            <span className="font-medium text-gray-900">{poDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
             {prReference && (
               <>
                 <span className="text-gray-500">PR Ref:</span>
@@ -763,10 +763,10 @@ export function ReportTemplate({
         <div className="space-y-2 text-gray-600">
           {reportPeriod && (
             <p>
-              Report Period: {reportPeriod.from.toLocaleDateString()} - {reportPeriod.to.toLocaleDateString()}
+              Report Period: {reportPeriod.from.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} - {reportPeriod.to.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
             </p>
           )}
-          <p>Generated: {reportDate.toLocaleDateString()}</p>
+          <p>Generated: {reportDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
           {preparedBy && <p>Prepared by: {preparedBy}</p>}
           {preparedFor && <p>Prepared for: {preparedFor}</p>}
         </div>

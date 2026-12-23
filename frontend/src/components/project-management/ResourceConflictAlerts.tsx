@@ -327,7 +327,7 @@ export function ResourceConflictAlerts({
                       <div className="flex items-center gap-2 mt-1 text-sm text-gray-600 dark:text-gray-400">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5" />
-                          {conflict.period.start.toLocaleDateString()} - {conflict.period.end.toLocaleDateString()}
+                          {conflict.period.start.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} - {conflict.period.end.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />

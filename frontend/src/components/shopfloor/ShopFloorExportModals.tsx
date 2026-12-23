@@ -591,12 +591,12 @@ export function LogExportModal({
     if (!formData.dateFrom || !formData.dateTo) {
       return 'Select date range'
     }
-    const from = dateText(formData.dateFrom, 'en-US', {
+    const from = dateText(formData.dateFrom, 'en-GB', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     })
-    const to = dateText(formData.dateTo, 'en-US', {
+    const to = dateText(formData.dateTo, 'en-GB', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

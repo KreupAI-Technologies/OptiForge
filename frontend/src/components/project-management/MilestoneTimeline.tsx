@@ -191,7 +191,7 @@ export function MilestoneTimeline({
                 <div>
                   <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Next: {nextMilestone.name}</p>
                   <p className="text-xs text-blue-600 dark:text-blue-400">
-                    {daysUntilNext} days ({nextMilestone.date.toLocaleDateString()})
+                    {daysUntilNext} days ({nextMilestone.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })})
                   </p>
                 </div>
               </div>
@@ -299,7 +299,7 @@ export function MilestoneTimeline({
                           {milestone.name}
                         </p>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {milestone.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                          {milestone.date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                         </p>
                         <span className={`inline-flex items-center mt-1 px-1.5 py-0.5 rounded text-xs ${styles.light} ${styles.text}`}>
                           {milestone.status === 'completed' && <CheckCircle2 className="w-2.5 h-2.5 mr-0.5" />}
@@ -346,14 +346,14 @@ export function MilestoneTimeline({
                     <div>
                       <p className="text-xs text-gray-500">Target Date</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
-                        {milestone.date.toLocaleDateString()}
+                        {milestone.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                     {milestone.actualDate && (
                       <div>
                         <p className="text-xs text-gray-500">Actual Date</p>
                         <p className="text-sm font-medium text-gray-900 dark:text-white">
-                          {milestone.actualDate.toLocaleDateString()}
+                          {milestone.actualDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </p>
                       </div>
                     )}
@@ -495,7 +495,7 @@ export function MilestoneTimeline({
                     </div>
                     <div className="text-right flex-shrink-0 ml-4">
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
-                        {milestone.date.toLocaleDateString()}
+                        {milestone.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                       </p>
                       <span className={`inline-block mt-1 px-1.5 py-0.5 rounded text-xs font-medium ${styles.light} ${styles.text}`}>
                         {(milestone.status ?? '').replace('-', ' ')}

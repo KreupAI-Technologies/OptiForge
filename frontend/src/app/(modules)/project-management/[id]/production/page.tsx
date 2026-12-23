@@ -213,7 +213,7 @@ export default function FactoryDashboard() {
                                 const ok = !log.idleReason;
                                 return (
                                 <tr key={log.id} className="group">
-                                    <td className="font-semibold text-slate-400">{new Date(log.startTime || log.createdAt).toLocaleString()}</td>
+                                    <td className="font-semibold text-slate-400">{new Date(log.startTime || log.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                                     <td className="font-semibold text-slate-900">{machineName(log.machineId)}</td>
                                     <td className="font-semibold text-indigo-600">{op}</td>
                                     <td className="text-center font-semibold text-emerald-600 italic">+{log.yieldCount}</td>

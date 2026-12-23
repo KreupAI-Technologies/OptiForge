@@ -410,10 +410,10 @@ export default function ContractAmendmentsPage() {
                     <span className="text-xs font-medium">Term Change</span>
                   </div>
                   <div className="text-sm font-semibold text-purple-900">
-                    {dateText(amendment.originalEndDate, 'en-US', { month: 'short', year: 'numeric' })}
+                    {dateText(amendment.originalEndDate, 'en-GB', { month: 'short', year: 'numeric' })}
                   </div>
                   <div className="text-xs text-purple-700">
-                    → {dateText(amendment.newEndDate, 'en-US', { month: 'short', year: 'numeric' })}
+                    → {dateText(amendment.newEndDate, 'en-GB', { month: 'short', year: 'numeric' })}
                   </div>
                 </div>
               )}

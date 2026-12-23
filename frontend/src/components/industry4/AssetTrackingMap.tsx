@@ -454,7 +454,7 @@ function AssetDetailPanel({
               >
                 <span className="text-gray-700 ">{point.zone}</span>
                 <span className="text-gray-600">
-                  {point.timestamp.toLocaleTimeString()}
+                  {point.timestamp.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
             ))}
@@ -467,7 +467,7 @@ function AssetDetailPanel({
             <Clock className="w-3.5 h-3.5" />
             Last updated
           </span>
-          <span>{asset.lastUpdate.toLocaleTimeString()}</span>
+          <span>{asset.lastUpdate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       </div>
     </div>

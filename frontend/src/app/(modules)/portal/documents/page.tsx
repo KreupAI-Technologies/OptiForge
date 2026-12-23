@@ -21,7 +21,7 @@ function formatBytes(bytes: number): string {
 function formatDate(value?: string): string {
     if (!value) return '';
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: '2-digit' });
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: '2-digit' });
 }
 
 export default function PortalDocumentsPage() {

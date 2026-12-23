@@ -433,7 +433,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                 </td>
                 <td className="text-center">
                   {item.nextDelivery
-                    ? item.nextDelivery.toLocaleDateString()
+                    ? item.nextDelivery.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
                     : <span className="text-gray-400">Not scheduled</span>
                   }
                 </td>
@@ -492,7 +492,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
 
           <div className="flex justify-between items-center pt-3 border-t">
             <span className="text-xs text-gray-500">
-              Created: {alert.createdAt.toLocaleDateString()} {alert.createdAt.toLocaleTimeString()}
+              Created: {alert.createdAt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} {alert.createdAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
             </span>
             {!alert.acknowledged && onAcknowledgeAlert && (
               <Button

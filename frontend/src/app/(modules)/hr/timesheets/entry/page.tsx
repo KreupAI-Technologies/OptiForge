@@ -208,7 +208,7 @@ export default function TimesheetEntryPage() {
                             <ChevronLeft />
                         </Button>
                         <span className="text-gray-900 font-medium">
-                            Week of {weekDates[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {weekDates[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            Week of {weekDates[0].toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })} - {weekDates[6].toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <Button
                             variant="ghost"

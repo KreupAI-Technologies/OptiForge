@@ -12,6 +12,7 @@ import {
   SendInvoiceModal,
   VoidInvoiceModal,
 } from '@/components/finance/ar/InvoiceActionModals';
+import { readable } from '@/lib/readable';
 
 interface Invoice {
   id: string;
@@ -376,7 +377,7 @@ function InvoicesPageContent() {
                       </td>
                       <td>
                         <div className="text-gray-900">{invoice.customerName}</div>
-                        <div className="text-xs text-gray-600 font-mono mt-1">{invoice.customerCode}</div>
+                        <div className="text-xs text-gray-600 font-mono mt-1">{readable(invoice.customerCode)}</div>
                       </td>
                       <td className="text-gray-900">
                         {dateText(invoice.invoiceDate)}

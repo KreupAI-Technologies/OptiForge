@@ -116,7 +116,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
   };
 
   const formatDate = (date: Date): string => {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
   };
 
   const getDaysFromNow = (date: Date): number => {

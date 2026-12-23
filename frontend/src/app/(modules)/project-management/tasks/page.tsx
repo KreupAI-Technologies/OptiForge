@@ -17,6 +17,8 @@ import { CreateTaskModal } from '@/components/project-management/TasksModals';
 import { projectManagementService, Project, ProjectTask } from '@/services/ProjectManagementService';
 import { apiError, taskService } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';
+import { readable } from '@/lib/readable';
+import { useNames } from '@/lib/names';
 
 interface Task {
   projectId?: string;
@@ -43,6 +45,7 @@ type ViewMode = 'list' | 'board';
 type GroupBy = 'status' | 'priority' | 'assignee';
 
 export default function TasksListPage() {
+  const nameOf = useNames('work');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -263,7 +266,7 @@ export default function TasksListPage() {
                   <td>
                     <div className="flex flex-col">
                       <span className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{task.taskName}</span>
-                      <span className="text-xs text-gray-500">{task.taskNumber}</span>
+                      <span className="text-xs text-gray-500">{readable(task.taskNumber)}</span>
                     </div>
                   </td>
                   <td>
@@ -281,13 +284,13 @@ export default function TasksListPage() {
                       <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-semibold border border-blue-200">
                         {task.avatar}
                       </div>
-                      <span className="text-gray-700">{task.assignedTo}</span>
+                      <span className="text-gray-700">{nameOf(task.assignedTo) || '—'}</span>
                     </div>
                   </td>
                   <td>
                     <div className="flex flex-col">
                       <span className="text-gray-900 truncate max-w-[150px]" title={task.projectName}>{task.projectName}</span>
-                      <span className="text-xs text-gray-500">{task.projectNumber}</span>
+                      <span className="text-xs text-gray-500">{nameOf(task.projectNumber)}</span>
                     </div>
                   </td>
                   <td>

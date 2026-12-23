@@ -265,7 +265,7 @@ export default function AuditPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
-                  placeholder="Search by Log ID, User, Module, or Description..."
+                  placeholder="Search by User, Module, or Description..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
@@ -310,9 +310,6 @@ export default function AuditPage() {
               <thead className="sticky top-0">
                 <tr>
                   <th>
-                    Log ID
-                  </th>
-                  <th>
                     Timestamp
                   </th>
                   <th>
@@ -341,9 +338,6 @@ export default function AuditPage() {
               <tbody>
                 {filteredLogs.map((log) => (
                 <tr key={log.id}>
-                  <td className="font-medium text-gray-900">
-                    {log.id}
-                  </td>
                   <td className="text-gray-600">
                     {log.timestamp}
                   </td>
@@ -404,10 +398,6 @@ export default function AuditPage() {
               </Button>
             </div>
             <div className="p-3 grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1">Log ID</label>
-                <div className="bg-gray-50 rounded-lg p-2 text-sm font-mono text-gray-900">{detailRow.id}</div>
-              </div>
               <div>
                 <label className="block text-xs font-medium text-gray-500 mb-1">Timestamp</label>
                 <div className="bg-gray-50 rounded-lg p-2 text-sm text-gray-900">{detailRow.timestamp}</div>

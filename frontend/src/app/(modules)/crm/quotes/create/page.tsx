@@ -319,7 +319,7 @@ function CreateQuoteForm() {
                       className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                     />
                     <span className="text-sm text-gray-600">
-                      Valid until: {validUntil.toLocaleDateString()}
+                      Valid until: {validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
                 </div>
@@ -659,7 +659,7 @@ function CreateQuoteForm() {
                 <div className="pt-3 border-t border-gray-200 space-y-2 text-sm">
                   <div className="flex items-center gap-2 text-gray-600">
                     <Calendar className="w-4 h-4" />
-                    <span>Valid until: {validUntil.toLocaleDateString()}</span>
+                    <span>Valid until: {validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                   </div>
                   <div className="flex items-center gap-2 text-gray-600">
                     <FileText className="w-4 h-4" />
@@ -678,7 +678,7 @@ function CreateQuoteForm() {
               <div>
                 <h2 className="text-base font-semibold text-gray-900">{quoteName || 'Untitled quote'}</h2>
                 <p className="text-sm text-gray-500">
-                  {quoteNumber} · valid until {validUntil.toLocaleDateString()}
+                  {quoteNumber} · valid until {validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <Button variant="ghost" size="icon" type="button" onClick={() => setShowPreview(false)} aria-label="Close preview">

@@ -7,6 +7,7 @@ import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Search, Users, Star, Calendar, MapPin, CheckCircle, Award, BarChart3, Download, X, Clock, Wrench, Target } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/export';
+import { readable } from '@/lib/readable';
 
 interface Technician {
   id: string;
@@ -318,7 +319,7 @@ export default function TechniciansAnalyticsPage() {
               <div className="flex items-start justify-between mb-2">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{tech.name}</h3>
-                  <p className="text-xs text-gray-600">{tech.employeeId}</p>
+                  <p className="text-xs text-gray-600">{readable(tech.employeeId)}</p>
                 </div>
                 <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${getStatusColor(tech.status)}`}>
                   {(tech.status ?? '').charAt(0).toUpperCase() + (tech.status ?? '').slice(1).replace('-', ' ')}

@@ -374,7 +374,7 @@ export default function ProcurementCalendar() {
     })
   }
 
-  const monthYear = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const monthYear = currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
   const days = getDaysInMonth(currentMonth)
 
   const upcomingEvents = allEvents
@@ -421,7 +421,7 @@ export default function ProcurementCalendar() {
                 <div>
                   <label className="text-sm text-gray-500">Date & Time</label>
                   <p className="font-medium">
-                    {selectedEvent.date.toLocaleDateString()}{selectedEvent.time ? ` at ${selectedEvent.time}` : ''}
+                    {selectedEvent.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}{selectedEvent.time ? ` at ${selectedEvent.time}` : ''}
                   </p>
                 </div>
                 <div>
@@ -778,7 +778,7 @@ export default function ProcurementCalendar() {
                   <div className="flex-1">
                     <div className="font-medium text-sm">{event.title}</div>
                     <div className="text-xs text-gray-600 mt-1">
-                      {event.date.toLocaleDateString()} at {event.time}
+                      {event.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} at {event.time}
                     </div>
                   </div>
                 </div>

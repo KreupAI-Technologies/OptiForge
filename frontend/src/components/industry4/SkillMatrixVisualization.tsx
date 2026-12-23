@@ -398,7 +398,7 @@ export function SkillMatrixVisualization({
                   </div>
                   {cert.expiryDate && (
                     <p className="text-xs text-gray-600 mt-1">
-                      Expires: {cert.expiryDate.toLocaleDateString()}
+                      Expires: {cert.expiryDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </p>
                   )}
                 </div>

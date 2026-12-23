@@ -145,7 +145,7 @@ export function PeriodComparison({
   comparisonData,
   title,
   valueFormatter = (v: number) => v.toLocaleString(),
-  dateFormatter = (d: Date) => d.toLocaleDateString(),
+  dateFormatter = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
   onPeriodChange,
   showPercentChange = true,
   showOverlay: initialShowOverlay = true,

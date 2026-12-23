@@ -33,8 +33,8 @@ const CHARTS: Array<{ key: MetricKey; title: string; unit: string; note: string 
 function timeLabel(iso: string, hours: number): string {
   const d = new Date(iso);
   return hours > 24
-    ? d.toLocaleDateString(undefined, { weekday: 'short', hour: '2-digit' })
-    : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    ? d.toLocaleDateString('en-GB', { weekday: 'short', hour: '2-digit' })
+    : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
 
 function MetricChart({ data, hours, metric }: { data: PerformancePointDto[]; hours: number; metric: (typeof CHARTS)[number] }) {

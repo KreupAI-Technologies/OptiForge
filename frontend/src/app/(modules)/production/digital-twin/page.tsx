@@ -179,7 +179,7 @@ export default function DigitalTwinPage() {
         ['Status', <StatusBadge key="s" status={equipment.status} />],
         ['Runtime', `${equipment.totalRuntime} h`],
         ['MTBF', `${equipment.meanTimeBetweenFailures} h`],
-        ['Next maintenance', equipment.nextScheduledMaintenance.toLocaleDateString()],
+        ['Next maintenance', equipment.nextScheduledMaintenance.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })],
       ],
       maintenance: { code: equipment.id, name: equipment.name },
     });
@@ -190,7 +190,7 @@ export default function DigitalTwinPage() {
     raiseMaintenance(
       equipmentId,
       eq?.name ?? equipmentId,
-      `Predicted ${prediction.component} failure by ${prediction.predictedFailure.toLocaleDateString()} (${prediction.confidence}% confidence). ${prediction.recommendation}`,
+      `Predicted ${prediction.component} failure by ${prediction.predictedFailure.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} (${prediction.confidence}% confidence). ${prediction.recommendation}`,
       'preventive',
     );
   };

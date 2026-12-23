@@ -21,6 +21,8 @@ import {
 } from '@/components/production/downtime/DowntimeEventModals';
 import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAnalysisModals';
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';
+import { useNames } from '@/lib/names';
+import { readable } from '@/lib/readable';
 
 interface DowntimeEvent {
   id: string;
@@ -57,6 +59,7 @@ interface DowntimeSummary {
 }
 
 export default function DowntimeDashboardPage() {
+  const nameOf = useNames('production');
   const router = useRouter();
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
@@ -554,11 +557,11 @@ export default function DowntimeDashboardPage() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                       <div>
                         <p className="text-gray-500">Location</p>
-                        <p className="font-semibold text-gray-900">{event.location}</p>
+                        <p className="font-semibold text-gray-900">{readable(event.location)}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Start Time</p>
-                        <p className="font-semibold text-gray-900">{event.startTime}</p>
+                        <p className="font-semibold text-gray-900">{readable(event.startTime)}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Duration</p>
@@ -585,7 +588,7 @@ export default function DowntimeDashboardPage() {
                       {event.affectedWO.length > 0 && (
                         <div>
                           <p className="text-gray-500">Affected WOs</p>
-                          <p className="font-semibold text-gray-900">{event.affectedWO.join(', ')}</p>
+                          <p className="font-semibold text-gray-900">{event.affectedWO.map(nameOf).filter(Boolean).join(', ') || '—'}</p>
                         </div>
                       )}
                     </div>

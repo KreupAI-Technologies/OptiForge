@@ -222,7 +222,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
                   </div>
                   <div className="text-xs text-gray-500">
                     {label(String(r.type))}
-                    {r.recordDate ? ` · recorded ${r.recordDate.toLocaleDateString()}` : ''}
+                    {r.recordDate ? ` · recorded ${r.recordDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}
                   </div>
                 </div>
                 <span className="rounded px-2 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: STATUS_COLOR[r.status] }}>
@@ -362,7 +362,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
           <h2 className="text-base font-semibold text-gray-800">Capacity Flexibility</h2>
           <p className="text-sm text-gray-600">
             Latest recorded capacity per resource
-            {summary.lastRecorded ? `, last record ${summary.lastRecorded.toLocaleDateString()}` : ''}
+            {summary.lastRecorded ? `, last record ${summary.lastRecorded.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}
           </p>
         </div>
         <div className="flex gap-2">

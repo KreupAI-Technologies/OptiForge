@@ -443,7 +443,7 @@ export function WorkloadBalanceCharts({
                       </span>
                     </td>
                     <td className="text-center text-gray-900">
-                      {task.dueDate ? task.dueDate.toLocaleDateString() : '—'}
+                      {task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                     </td>
                     <td className="text-center">
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${task.status === 'completed' ? 'bg-green-600 text-white' :

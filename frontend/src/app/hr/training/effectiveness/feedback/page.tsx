@@ -26,6 +26,7 @@ import {
 } from 'recharts';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';
+import { readable } from '@/lib/readable';
 
 interface Review {
   id: number | string;
@@ -375,7 +376,7 @@ export default function FeedbackPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900">{review.employee}</h3>
-                    <p className="text-xs text-gray-500">{review.role} • {review.course}</p>
+                    <p className="text-xs text-gray-500">{[review.role, readable(review.course)].filter(Boolean).join(' • ')}</p>
                   </div>
                 </div>
                 <span className="text-xs text-gray-400">{review.date}</span>

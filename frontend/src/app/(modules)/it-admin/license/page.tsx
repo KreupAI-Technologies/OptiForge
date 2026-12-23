@@ -70,7 +70,7 @@ export default function LicencePage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-xs text-gray-500">Period</div>
               <div className="text-xl font-semibold text-gray-900">
-                {licence.validUntil ? `Until ${new Date(`${licence.validUntil}T00:00:00`).toLocaleDateString()}` : 'No end date'}
+                {licence.validUntil ? `Until ${new Date(`${licence.validUntil}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : 'No end date'}
               </div>
               <p className="text-xs text-gray-500 mt-2">
                 {licence.validUntil ? `${licence.graceDays} days of grace after the end date, then read-only.` : ''}

@@ -104,7 +104,7 @@ export default function ComplianceReportsPage() {
           setAuditHistory(breakdown.auditHistory);
           const upcoming = [...scheduled].sort((a, b) => (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? ''));
           setNextInspection(upcoming[0] ?? null);
-          setSyncedAt(new Date().toLocaleTimeString());
+          setSyncedAt(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
         }
       } catch (err) {
         if (!isCancelled()) {
@@ -357,7 +357,6 @@ export default function ComplianceReportsPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs text-gray-400 font-semibold">{deadline.id}</span>
                       <span className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded font-semibold">{deadline.framework}</span>
                     </div>
                     <p className="text-xs font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">{deadline.requirement}</p>
@@ -393,7 +392,6 @@ export default function ComplianceReportsPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs text-gray-400 font-semibold">{item.id}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded font-semibold ${item.severity === 'High' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700'
                         }`}>
                         {item.severity}

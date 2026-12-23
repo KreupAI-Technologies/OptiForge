@@ -19,7 +19,7 @@ function formatBytes(bytes: number): string {
 function formatDate(value?: string): string {
     if (!value) return '';
     const d = new Date(value);
-    return isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function inferType(name?: string, fileType?: string): string {

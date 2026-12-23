@@ -147,7 +147,7 @@ export default function OptimizationAnalyticsPage() {
       // Combine all data into a single CSV
       const csvSections = [
         'LOGISTICS OPTIMIZATION REPORT',
-        `Generated: ${new Date().toLocaleString()}`,
+        `Generated: ${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
         '',
         'SUMMARY',
         `Total Potential Savings,₹${totalSavings.toLocaleString()}`,

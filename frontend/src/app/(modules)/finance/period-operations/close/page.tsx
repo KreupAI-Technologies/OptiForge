@@ -277,7 +277,7 @@ export default function PeriodClosePage() {
                                                 </div>
                                             </div>
                                             <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
-                                                <span className="text-sm text-gray-500">Due: {dateText(task.dueDate, 'en-US', { month: 'short', day: 'numeric' })}</span>
+                                                <span className="text-sm text-gray-500">Due: {dateText(task.dueDate, 'en-GB', { month: 'short', day: 'numeric' })}</span>
                                                 <span className={`px-1.5 py-0.5 rounded text-xs font-medium uppercase ${getStatusColor(task.status)}`}>
                                                     {(task.status ?? '').replace('_', ' ')}
                                                 </span>

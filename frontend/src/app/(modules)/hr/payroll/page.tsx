@@ -17,6 +17,7 @@ import {
 import { PayrollService, SalarySlip } from '@/services/payroll.service'
 import { PayrollRunsService, apiError } from '@/services/payroll-runs.service'
 import { exportToCsv } from '@/lib/export'
+import { readable } from '@/lib/readable';
 
 interface PayrollRecord {
   id: string
@@ -298,9 +299,6 @@ export default function PayrollPage() {
             <thead>
               <tr>
                 <th>
-                  Payroll ID
-                </th>
-                <th>
                   Employee
                 </th>
                 <th>
@@ -336,11 +334,8 @@ export default function PayrollPage() {
 
                 return (
                   <tr key={record.id}>
-                    <td className="font-medium text-gray-900">
-                      {record.id}
-                    </td>
                     <td>
-                      <div className="font-medium text-gray-900">{record.employeeName}</div>
+                      <div className="font-medium text-gray-900">{readable(record.employeeName, '—')}</div>
                       <div className="text-gray-500">{record.employeeId}</div>
                     </td>
                     <td className="text-gray-900">

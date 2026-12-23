@@ -341,8 +341,8 @@ export default function MeetingsPage() {
                       {dateText(meeting.startTime)}
                     </div>
                     <div className="text-sm text-gray-600">
-                      {timeText(meeting.startTime, 'en-US', { hour: 'numeric', minute: '2-digit' })} -
-                      {timeText(meeting.endTime, 'en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(meeting.startTime, 'en-GB', { hour: 'numeric', minute: '2-digit' })} -
+                      {timeText(meeting.endTime, 'en-GB', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 

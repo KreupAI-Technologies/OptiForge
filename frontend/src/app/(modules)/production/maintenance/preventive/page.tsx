@@ -6,6 +6,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search, Plus, Edit, Trash2, PlayCircle } from 'lucide-react';
+import { readable } from '@/lib/readable';
 
 interface PreventiveMaintenance {
   id: string;
@@ -324,7 +325,6 @@ export default function PreventiveMaintenancePage() {
           <DataGrid search={false}>
             <thead>
               <tr>
-                <th>Task ID</th>
                 <th>Equipment</th>
                 <th>Task Type</th>
                 <th>Frequency</th>
@@ -342,10 +342,7 @@ export default function PreventiveMaintenancePage() {
               {filteredTasks.map((task) => (
                 <tr key={task.id}>
                   <td>
-                    <span className="font-medium text-gray-900">{task.id}</span>
-                  </td>
-                  <td>
-                    <div className="font-medium text-gray-900">{task.equipmentCode}</div>
+                    <div className="font-medium text-gray-900">{readable(task.equipmentCode)}</div>
                     <div className="text-gray-500">{task.equipmentName}</div>
                   </td>
                   <td>

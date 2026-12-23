@@ -188,7 +188,7 @@ export function StatCard({ label, value, hint }: { label: string; value: React.R
 export function fmtDate(value: unknown): string {
   if (!value) return '—';
   const d = new Date(String(value));
-  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function fmtNum(value: unknown, digits = 0): string {

@@ -193,7 +193,7 @@ export function AndonBoard({
 
   // Format time
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', {
+    return date.toLocaleTimeString('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -202,7 +202,7 @@ export function AndonBoard({
   };
 
   const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('en-GB', {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
@@ -245,8 +245,8 @@ export function AndonBoard({
           <div className="flex items-center gap-3">
             {showClock && (
               <div className="text-right">
-                <div className="text-xl font-mono font-semibold">{formatTime(currentTime)}</div>
-                <div className="text-sm text-gray-600">{formatDate(currentTime)}</div>
+                <div suppressHydrationWarning className="text-xl font-mono font-semibold">{formatTime(currentTime)}</div>
+                <div suppressHydrationWarning className="text-sm text-gray-600">{formatDate(currentTime)}</div>
               </div>
             )}
 
@@ -498,7 +498,7 @@ export function AndonBoard({
                     <div>
                       <p className="text-sm font-medium">{alert.message}</p>
                       <p className="text-xs text-gray-600">
-                        {alert.timestamp.toLocaleTimeString()} - {alert.type}
+                        {alert.timestamp.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} - {alert.type}
                       </p>
                     </div>
                   </div>
@@ -523,7 +523,7 @@ export function AndonBoard({
       <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between text-sm text-gray-600">
           <div suppressHydrationWarning>
-            Last updated: {lastRefresh.toLocaleTimeString()} • Auto-refresh: {refreshInterval / 1000}s
+            Last updated: <time suppressHydrationWarning>{lastRefresh.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time> • Auto-refresh: {refreshInterval / 1000}s
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2">

@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, AlertCircle, CheckCircle, Target } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { readable } from '@/lib/readable';
+import { useNames } from '@/lib/names';
 
 interface SkillLevel {
   level: number;
@@ -28,6 +30,7 @@ interface EmployeeSkill {
 }
 
 export default function SkillsMatrixPage() {
+  const nameOf = useNames('work');
   const router = useRouter();
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [skills, setSkills] = useState<SkillColumn[]>([]);
@@ -258,8 +261,8 @@ export default function SkillsMatrixPage() {
               <tr key={employee.employeeCode} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                 <td className="sticky left-0 bg-inherit">
                   <div>
-                    <div className="font-semibold text-gray-900">{employee.employeeName}</div>
-                    <div className="text-xs text-gray-500">{employee.employeeCode} • {employee.designation}</div>
+                    <div className="font-semibold text-gray-900">{nameOf(employee.employeeName) || '—'}</div>
+                    <div className="text-xs text-gray-500">{[readable(employee.employeeCode), nameOf(employee.designation)].filter(Boolean).join(' • ')}</div>
                   </div>
                 </td>
                 {skills.map(skill => {

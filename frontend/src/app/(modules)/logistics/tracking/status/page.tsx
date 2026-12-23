@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, CheckCircle, Clock, AlertTriangle, XCircle, Filter, TrendingUp, AlertCircle } from 'lucide-react';
 import { shipmentService } from '@/services/shipment.service';
+import { readable } from '@/lib/readable';
 
 interface ShipmentStatus {
   id: string;
@@ -346,7 +347,7 @@ export default function TrackingStatusPage() {
                       <span className="font-medium">Carrier:</span> {shipment.carrier}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
-                      Updated: {shipment.lastUpdate}
+                      Updated: {readable(shipment.lastUpdate)}
                     </p>
                   </td>
                 </tr>

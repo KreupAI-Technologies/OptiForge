@@ -483,7 +483,7 @@ const CapacityPlanningPage = () => {
       {/* Action Buttons */}
       <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 p-3">
         <div className="text-sm text-gray-600" suppressHydrationWarning>
-          Last updated: {new Date().toLocaleString()}
+          Last updated: {new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
         </div>
         <div className="flex items-center gap-3">
           <Button

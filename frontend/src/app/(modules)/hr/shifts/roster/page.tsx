@@ -122,7 +122,7 @@ export default function ShiftRosterPage() {
                             <ChevronLeft />
                         </Button>
                         <span className="text-gray-900 font-medium px-4 min-w-[200px] text-center">
-                            Week of {selectedWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            Week of {selectedWeek.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <Button
                             variant="ghost"

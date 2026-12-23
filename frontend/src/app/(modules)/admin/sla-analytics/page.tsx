@@ -82,7 +82,7 @@ export default function SLAAnalyticsPage() {
     const { summary: metrics, byType, approvers } = report
     const trendData = report.trend.map((t) => ({
         ...t,
-        date: dateText(t.to, undefined, { day: 'numeric', month: 'short' }),
+        date: dateText(t.to, 'en-GB', { day: 'numeric', month: 'short' }),
     }))
     const pieData = [
         { name: 'On Time', value: metrics.onTime, color: COLORS.onTime },

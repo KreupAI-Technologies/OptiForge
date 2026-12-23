@@ -438,7 +438,7 @@ function toItem(r: CardReconciliation): ReconciliationItem {
   return {
     id: r.id,
     period: r.period,
-    month: date ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : r.period,
+    month: date ? date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : r.period,
     year: y || new Date().getFullYear(),
     cardNumber: r.cardNumber,
     cardHolder: r.cardholderName || r.cardNumber,

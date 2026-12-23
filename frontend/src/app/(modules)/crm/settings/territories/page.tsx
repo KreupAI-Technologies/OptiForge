@@ -619,9 +619,9 @@ export default function TerritoriesPage() {
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   <span>Region: <strong className="text-gray-900">{territory.region}</strong></span>
                   <span>•</span>
-                  <span>Created: {dateText(territory.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                  <span>Created: {dateText(territory.createdAt, 'en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                   <span>•</span>
-                  <span>Last Modified: {dateText(territory.lastModified, 'en-US', { month: 'short', day: 'numeric' })}</span>
+                  <span>Last Modified: {dateText(territory.lastModified, 'en-GB', { month: 'short', day: 'numeric' })}</span>
                 </div>
               </div>
             </div>

@@ -69,7 +69,7 @@ function deriveMonthlyData(projects: Project[]): MonthlyData[] {
   const d = new Date(ref);
   if (Number.isNaN(d.getTime())) continue;
   const sortKey = d.getFullYear() * 12 + d.getMonth();
-  const month = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+  const month = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
   const revenue = p.budgetAllocated || 0;
   const cost = p.budgetSpent || 0;
   const existing = buckets.get(month) ?? { sortKey, month, revenue: 0, cost: 0, profit: 0, projectsCompleted: 0 };

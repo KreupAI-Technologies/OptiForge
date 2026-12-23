@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
+import { readable } from '@/lib/readable';
 
 interface MaintenanceHistory {
   id: string;
@@ -322,7 +323,6 @@ export default function MaintenanceHistoryPage() {
           <DataGrid search={false} emptyText={null}>
             <thead>
               <tr>
-                <th>ID</th>
                 <th>Equipment</th>
                 <th>Type</th>
                 <th>Start</th>
@@ -339,10 +339,7 @@ export default function MaintenanceHistoryPage() {
               {filteredHistory.map((record) => (
                 <tr key={record.id}>
                   <td>
-                    <span className="font-medium text-gray-900">{record.maintenanceId}</span>
-                  </td>
-                  <td>
-                    <div className="font-medium text-gray-900">{record.equipmentCode}</div>
+                    <div className="font-medium text-gray-900">{readable(record.equipmentCode)}</div>
                     <div className="text-gray-500">{record.equipmentName}</div>
                   </td>
                   <td>
@@ -351,10 +348,10 @@ export default function MaintenanceHistoryPage() {
                     </span>
                   </td>
                   <td>
-                    <span className="text-gray-900">{record.startDate}</span>
+                    <span className="text-gray-900">{readable(record.startDate)}</span>
                   </td>
                   <td>
-                    <span className="text-gray-900">{record.completionDate}</span>
+                    <span className="text-gray-900">{readable(record.completionDate)}</span>
                   </td>
                   <td>
                     <span className="text-gray-900">{record.duration}h</span>
@@ -396,7 +393,7 @@ export default function MaintenanceHistoryPage() {
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
           <div className="bg-white rounded-lg p-3 w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
-              <h2 className="text-base font-semibold text-gray-900">Maintenance Record - {selectedHistory.maintenanceId}</h2>
+              <h2 className="text-base font-semibold text-gray-900">Maintenance record</h2>
               <button
                 onClick={() => setSelectedHistory(null)}
                 className="text-gray-400 hover:text-gray-600"
@@ -408,7 +405,7 @@ export default function MaintenanceHistoryPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-sm font-medium text-gray-700">Equipment Code</label>
-                  <p className="text-gray-900">{selectedHistory.equipmentCode}</p>
+                  <p className="text-gray-900">{readable(selectedHistory.equipmentCode, '—')}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Equipment Name</label>
@@ -428,11 +425,11 @@ export default function MaintenanceHistoryPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Start Date/Time</label>
-                  <p className="text-gray-900">{selectedHistory.startDate}</p>
+                  <p className="text-gray-900">{readable(selectedHistory.startDate)}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Completion Date/Time</label>
-                  <p className="text-gray-900">{selectedHistory.completionDate}</p>
+                  <p className="text-gray-900">{readable(selectedHistory.completionDate)}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Duration</label>
@@ -454,7 +451,7 @@ export default function MaintenanceHistoryPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Next Scheduled</label>
-                  <p className="text-gray-900">{selectedHistory.nextScheduled}</p>
+                  <p className="text-gray-900">{readable(selectedHistory.nextScheduled)}</p>
                 </div>
               </div>
               <div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { applyPalette, isPaletteId, type PaletteId } from "@/lib/palette";
 import { ItAdminService } from "@/services/it-admin.service";
 
@@ -56,13 +57,19 @@ export function UserPreferenceProvider({ children }: { children: React.ReactNode
             // unreadable copy: the account's copy or the defaults apply
         }
         setReady(true);
-        if (window.location.pathname === "/login") return;
+    }, []);
+
+    // This provider outlives sign-in, so the account's copy is read again on leaving the login page.
+    // It replaces what an earlier user of this device had picked.
+    const signedOut = usePathname() === "/login";
+    useEffect(() => {
+        if (signedOut) return;
         ItAdminService.getMySetting(APPEARANCE_KEY)
-            .then((res) => setPreferences((p) => ({ ...p, ...parse(res?.value) })))
+            .then((res) => setPreferences({ ...DEFAULTS, ...parse(res?.value) }))
             .catch(() => {
                 // signed out or no company picked: this device's copy stands
             });
-    }, []);
+    }, [signedOut]);
 
     useEffect(() => {
         if (!ready) return;

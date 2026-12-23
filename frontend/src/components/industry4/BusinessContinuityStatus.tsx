@@ -336,7 +336,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               </div>
               <div className="text-right">
                 <div className="text-sm font-medium">{incident.duration}h duration</div>
-                <div className="text-xs text-gray-500">{incident.startTime.toLocaleDateString()}</div>
+                <div className="text-xs text-gray-500">{incident.startTime.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
               </div>
             </div>
           ))}
@@ -426,7 +426,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             </div>
 
             <div className="text-xs text-gray-500 mb-2">
-              <span className="font-medium">Last Tested:</span> {process.lastTested ? process.lastTested.toLocaleDateString() : 'never'}
+              <span className="font-medium">Last Tested:</span> {process.lastTested ? process.lastTested.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'never'}
             </div>
 
             {process.dependencies.length > 0 && (
@@ -485,7 +485,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                   <span className="font-medium">{incident.duration}h</span>
                 </td>
                 <td className="text-center">
-                  {incident.startTime.toLocaleDateString()}
+                  {incident.startTime.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </td>
                 <td className="text-center">
                   {incident.resolved ? (
@@ -542,7 +542,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                   <div>
                     <div className="font-medium text-sm">{process.name}</div>
                     <div className="text-xs text-gray-500">
-                      Last tested: {process.lastTested ? process.lastTested.toLocaleDateString() : 'never'}
+                      Last tested: {process.lastTested ? process.lastTested.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'never'}
                     </div>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                         <div className={`text-sm font-medium ${overdue ? 'text-red-600' : daysUntil != null && daysUntil < 14 ? 'text-amber-600' : 'text-gray-800'}`}>
                           {daysUntil == null ? 'Not scheduled' : overdue ? `${Math.abs(daysUntil)} days overdue` : `${daysUntil} days until next`}
                         </div>
-                        {nextDrill && <div className="text-xs text-gray-500">Next: {nextDrill.toLocaleDateString()}</div>}
+                        {nextDrill && <div className="text-xs text-gray-500">Next: {nextDrill.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div>}
                       </div>
                       {onScheduleDrill && (
                         <Button

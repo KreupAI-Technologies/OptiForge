@@ -422,7 +422,7 @@ export default function BatchLotMaster() {
                     <div className="text-xs">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3 text-gray-400" />
-                        <span>Mfg: {batch.manufacturingDate.toLocaleDateString()}</span>
+                        <span>Mfg: {batch.manufacturingDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                       </div>
                       {batch.expiryDate && (
                         <div className="mt-1">

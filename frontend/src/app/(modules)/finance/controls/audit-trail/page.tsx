@@ -7,6 +7,7 @@ import { User, Search, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';
+import { readable } from '@/lib/readable';
 
 interface AuditLog {
   id: string
@@ -162,7 +163,7 @@ export default function AuditTrailPage() {
               )}
               {shown.map((log) => (
                 <tr key={log.id}>
-                  <td className="text-gray-900">{log.timestamp}</td>
+                  <td className="text-gray-900">{readable(log.timestamp)}</td>
                   <td>
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />

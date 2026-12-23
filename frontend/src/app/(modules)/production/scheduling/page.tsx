@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Search, Filter, Download, Eye, Edit2, Play, Calendar, Clock, CheckCircle, AlertCircle } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
+import { useNames } from '@/lib/names';
 
 interface ProductionSchedule {
   id: string
@@ -27,6 +28,7 @@ interface ProductionSchedule {
 }
 
 const ProductionSchedulingPage = () => {
+  const nameOf = useNames('production');
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -107,7 +109,7 @@ const ProductionSchedulingPage = () => {
   const filteredSchedules = schedules.filter(schedule => {
     const matchesSearch =
       (schedule.schedule_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (schedule.work_order_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      nameOf(schedule.work_order_id).toLowerCase().includes(searchTerm.toLowerCase()) ||
       (schedule.product_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (schedule.product_code ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 
@@ -378,7 +380,7 @@ const ProductionSchedulingPage = () => {
                     <div className="font-medium text-gray-900">{schedule.schedule_id}</div>
                   </td>
                   <td>
-                    <div className="text-gray-900">{schedule.work_order_id}</div>
+                    <div className="text-gray-900">{nameOf(schedule.work_order_id) || '—'}</div>
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{schedule.product_name}</div>

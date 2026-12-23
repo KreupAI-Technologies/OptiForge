@@ -611,7 +611,7 @@ export default function EstimationAdvancedFeaturesPage() {
       if (!changed.length) return;
       try {
         await estimationAdvancedService.createWhatIf({
-          name: `Scenario ${new Date().toLocaleString()}`,
+          name: `Scenario ${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
           estimateId,
           baseValue: primaryEstimate ? Number(primaryEstimate.totalCost) || 0 : undefined,
           variables: vars.map((v) => ({

@@ -24,6 +24,7 @@ import {
   Award,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { readable } from '@/lib/readable';
 
 interface Vendor {
   recordId: string;
@@ -460,7 +461,7 @@ export default function VendorManagementPage() {
                       </div>
                       <div>
                         <h3 className="text-sm font-semibold text-gray-900">{vendor.vendorName}</h3>
-                        <p className="text-sm text-gray-500">{vendor.vendorId}</p>
+                        <p className="text-sm text-gray-500">{readable(vendor.vendorId)}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -582,7 +583,7 @@ export default function VendorManagementPage() {
                   <div className="flex justify-between items-start mb-2">
                     <div>
                       <h2 className="text-base font-semibold text-gray-900">{selectedVendor.vendorName}</h2>
-                      <p className="text-sm text-gray-500">{selectedVendor.vendorId}</p>
+                      <p className="text-sm text-gray-500">{readable(selectedVendor.vendorId)}</p>
                     </div>
                     <button
                       onClick={() => setSelectedVendor(null)}

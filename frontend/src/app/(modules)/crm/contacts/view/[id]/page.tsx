@@ -182,7 +182,7 @@ export default function ViewContactPage() {
     title: r.subject,
     description: r.description ?? '',
     performedBy: r.assignedTo || '—',
-    timestamp: new Date(r.scheduledAt ?? r.createdAt).toLocaleString(),
+    timestamp: new Date(r.scheduledAt ?? r.createdAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
     metadata: {
       outcome: r.outcome ?? undefined,
       duration: r.durationMinutes ? `${r.durationMinutes} min` : undefined,

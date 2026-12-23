@@ -133,7 +133,7 @@ export default function SalesForecastPage() {
             ))}
           </div>
           <span className="ml-auto text-sm text-gray-500" suppressHydrationWarning>
-            Last updated: {new Date().toLocaleString()}
+            Last updated: {new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
       </div>

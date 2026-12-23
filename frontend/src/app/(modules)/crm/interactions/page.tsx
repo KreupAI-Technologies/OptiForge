@@ -9,6 +9,7 @@ import { usePageVisitLogger } from '@/hooks/usePageVisitLogger';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { asArray, crmService } from '@/services/crm.service';
 import { lookup } from '@/lib/lookup';
+import { readable } from '@/lib/readable';
 
 interface Interaction {
   id: string;
@@ -297,7 +298,7 @@ export default function InteractionsPage() {
                   <td>
                     <div className="flex items-center space-x-2">
                       <Clock className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-900">{interaction.dateTime}</span>
+                      <span className="text-gray-900">{readable(interaction.dateTime)}</span>
                     </div>
                   </td>
                   <td>
@@ -312,7 +313,7 @@ export default function InteractionsPage() {
                   <td>
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-900">{interaction.contactPerson}</span>
+                      <span className="text-gray-900">{readable(interaction.contactPerson)}</span>
                     </div>
                   </td>
                   <td>

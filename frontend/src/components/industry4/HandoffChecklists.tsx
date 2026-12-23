@@ -268,7 +268,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
 
                       {item.isCompleted && (
                         <p className="text-xs text-gray-400 mt-1">
-                          Completed{item.completedBy ? ` by ${item.completedBy}` : ''}{item.completedAt ? ` at ${item.completedAt.toLocaleTimeString()}` : ''}
+                          Completed{item.completedBy ? ` by ${item.completedBy}` : ''}{item.completedAt ? ` at ${item.completedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
                         </p>
                       )}
 
@@ -422,7 +422,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
         ></textarea>
         <div className="flex items-center justify-between mt-2">
           <p className="text-xs text-gray-400">
-            From {handoff.outgoingOperator.name}{handoff.startedAt ? ` • started ${handoff.startedAt.toLocaleTimeString()}` : ''}
+            From {handoff.outgoingOperator.name}{handoff.startedAt ? ` • started ${handoff.startedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
           </p>
           {editable && onSaveNotes && (
             <Button
@@ -454,7 +454,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             >
               {handoffs.map(h => (
                 <option key={h.id} value={h.id}>
-                  {h.date.toLocaleDateString()} {h.outgoingShift} → {h.incomingShift}{h.area ? ` • ${h.area}` : ''} ({(h.status ?? '').replace('_', ' ')})
+                  {h.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} {h.outgoingShift} → {h.incomingShift}{h.area ? ` • ${h.area}` : ''} ({(h.status ?? '').replace('_', ' ')})
                 </option>
               ))}
             </select>
@@ -495,7 +495,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
           </div>
           <div className="text-right">
             <div className="text-sm text-gray-500">Handoff Date</div>
-            <div className="font-medium">{handoff.date.toLocaleDateString()}</div>
+            <div className="font-medium">{handoff.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</div>
           </div>
         </div>
       </div>

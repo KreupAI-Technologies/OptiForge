@@ -87,11 +87,11 @@ function formatTime(dateStr: string): string {
   if (minutes < 60) return `${minutes}m ago`;
   if (hours < 24) return `${hours}h ago`;
   if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function formatFullDate(dateStr: string): string {
-  return dateText(dateStr, 'en-US', {
+  return dateText(dateStr, 'en-GB', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -217,7 +217,7 @@ export default function NotificationHistoryPage() {
       } else if (date.toDateString() === yesterday.toDateString()) {
         key = 'Yesterday';
       } else {
-        key = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        key = date.toLocaleDateString('en-GB', { month: 'long', day: 'numeric', year: 'numeric' });
       }
 
       if (!groups[key]) groups[key] = [];

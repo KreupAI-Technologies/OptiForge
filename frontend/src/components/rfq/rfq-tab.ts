@@ -11,7 +11,7 @@ export const money = (n: number, currency = 'INR') =>
     Number.isFinite(n) ? n : 0,
   );
 
-export const when = (iso?: string) => (iso ? new Date(iso).toLocaleString() : '—');
+export const when = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
 export interface ItemBids {
   itemCode: string;

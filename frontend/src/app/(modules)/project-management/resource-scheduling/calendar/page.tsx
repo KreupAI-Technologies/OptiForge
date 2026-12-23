@@ -65,7 +65,7 @@ export default function MasterSchedulePage() {
 
   const move = (dir: number) => setFrom((f) => new Date(f.getTime() + dir * span * DAY));
   const end = dates[dates.length - 1];
-  const title = `${from.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const title = `${from.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -143,7 +143,7 @@ export default function MasterSchedulePage() {
             <div className="grid divide-x divide-gray-100" style={{ gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))` }}>
               {dates.map((d) => (
                 <div key={d.toISOString()} className="text-center py-2 bg-gray-50">
-                  <div className="text-xs text-gray-500 mb-1">{d.toLocaleDateString(undefined, { weekday: 'short' })}</div>
+                  <div className="text-xs text-gray-500 mb-1">{d.toLocaleDateString('en-GB', { weekday: 'short' })}</div>
                   <div className="text-sm font-medium text-gray-900">{d.getDate()}</div>
                 </div>
               ))}

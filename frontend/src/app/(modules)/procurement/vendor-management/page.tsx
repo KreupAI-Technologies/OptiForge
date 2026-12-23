@@ -187,7 +187,7 @@ const VendorManagementDashboard = () => {
             vendor_name: a.vendorName,
             activity_type: a.activityType,
             description: a.description,
-            date: at.toLocaleDateString(),
+            date: at.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
             time: at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             status: a.status,
           };

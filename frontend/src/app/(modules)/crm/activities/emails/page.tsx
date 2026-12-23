@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { Mail, Plus, Search, Send, Inbox, Clock, User, Eye, TrendingUp, BarChart3, Calendar, Edit, Trash2, FileText, Paperclip } from 'lucide-react';
+import { readable } from '@/lib/readable';
 
 interface Email {
   id: string;
@@ -388,13 +389,13 @@ export default function EmailsPage() {
                       {dateText(email.timestamp)}
                     </div>
                     <div className="text-xs text-gray-600">
-                      {timeText(email.timestamp, 'en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(email.timestamp, 'en-GB', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 
                   <div>
                     <div className="text-gray-600 text-sm mb-1">Related To</div>
-                    <div className="font-medium text-gray-900 text-sm">{email.relatedTo}</div>
+                    <div className="font-medium text-gray-900 text-sm">{readable(email.relatedTo, '—')}</div>
                     <div className="text-xs text-gray-500">{email.relatedType}</div>
                   </div>
                 </div>

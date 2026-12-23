@@ -139,7 +139,7 @@ export default function DailyProgressPage() {
                 <div className="flex items-center space-x-2">
                     <Badge variant="outline" className="h-8">
                         <Calendar className="mr-2 h-4 w-4" />
-                        {new Date().toLocaleDateString()}
+                        {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </Badge>
                 </div>
             </div>
@@ -303,7 +303,7 @@ export default function DailyProgressPage() {
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2">
                                                 <p className="font-semibold text-blue-900">
-                                                    {dateText(report.reportDate, undefined, {
+                                                    {dateText(report.reportDate, 'en-GB', {
                                                         weekday: 'short',
                                                         month: 'short',
                                                         day: 'numeric'

@@ -47,7 +47,7 @@ export const STATUS_RULE =
   'Progress = completed activities out of all activities not cancelled. At risk = an open activity is past its end date, or the target date passed with work open.';
 
 export const money = (n: number) => (n ? n.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '0');
-export const fmtDay = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString() : '—');
+export const fmtDay = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 
 const EMPTY_SUMMARY: DevelopmentSummary = { total: 0, active: 0, onTrack: 0, atRisk: 0, notStarted: 0, completed: 0, avgProgress: 0, budget: 0, spent: 0 };
 

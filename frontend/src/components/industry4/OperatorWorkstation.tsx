@@ -576,7 +576,7 @@ export function OperatorWorkstation({
         <div className="text-right">
           <p className="text-gray-600 text-sm">Current Time</p>
           <p className="text-gray-900 text-xl font-mono">
-            {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+            {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
       </div>

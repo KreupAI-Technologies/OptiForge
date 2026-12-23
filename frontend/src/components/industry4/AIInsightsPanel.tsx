@@ -299,7 +299,7 @@ function InsightCard({
           <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-xs text-gray-500">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              Updated {insight.lastUpdated.toLocaleTimeString()}
+              Updated {insight.lastUpdated.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
             </span>
             <span className="flex items-center gap-1">
               <Brain className="w-3.5 h-3.5" />

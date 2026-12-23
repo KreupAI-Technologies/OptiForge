@@ -151,13 +151,13 @@ export default function PhaseProgressPage() {
        {selectedPhase.startDate && (
         <div className="flex justify-between">
          <span className="text-gray-500 dark:text-gray-400">Start Date</span>
-         <span className="font-medium text-gray-900 dark:text-white">{selectedPhase.startDate.toLocaleDateString()}</span>
+         <span className="font-medium text-gray-900 dark:text-white">{selectedPhase.startDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
         </div>
        )}
        {selectedPhase.endDate && (
         <div className="flex justify-between">
          <span className="text-gray-500 dark:text-gray-400">End Date</span>
-         <span className="font-medium text-gray-900 dark:text-white">{selectedPhase.endDate.toLocaleDateString()}</span>
+         <span className="font-medium text-gray-900 dark:text-white">{selectedPhase.endDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
         </div>
        )}
        <div className="flex justify-between">

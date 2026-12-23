@@ -35,7 +35,7 @@ function fiscalStartLabel(value: string | null): string {
   if (!value) return 'Not set';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 export default function CompanySettingsPage() {

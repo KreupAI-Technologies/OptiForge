@@ -586,7 +586,7 @@ export default function CustomFieldsPage() {
                           <p className="text-xs text-gray-500">Last Used</p>
                           <p className="text-sm font-semibold text-gray-900">
                             {field.usage.lastUsed
-                              ? dateText(field.usage.lastUsed, 'en-US', {
+                              ? dateText(field.usage.lastUsed, 'en-GB', {
                                   month: 'short',
                                   day: 'numeric'
                                 })
