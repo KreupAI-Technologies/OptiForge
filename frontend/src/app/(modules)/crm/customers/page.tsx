@@ -201,8 +201,6 @@ export default function CustomersPage() {
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
   const [filterName, setFilterName] = useState('');
 
-  // Customer Merge State
-
   // Auto-Segmentation Rules State
   const [showSegmentationRulesDialog, setShowSegmentationRulesDialog] = useState(false);
 
@@ -310,7 +308,6 @@ export default function CustomersPage() {
     total: customers.length,
     active: customers.filter((c) => c.status === 'active').length,
     lifetimeValue: customers.reduce((sum, c) => sum + (Number(c.lifetimeValue) || 0), 0),
-    thisMonthRevenue: 4500000, // Mock data
   };
 
   // Format Indian currency
@@ -617,8 +614,8 @@ export default function CustomersPage() {
           <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-orange-600">This Month Revenue</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{formatLakhsCrores(stats.thisMonthRevenue)}</p>
+                <p className="text-sm font-medium text-orange-600">Average Lifetime Value</p>
+                <p className="text-2xl font-bold text-orange-900 mt-1">{formatLakhsCrores(stats.total ? stats.lifetimeValue / stats.total : 0)}</p>
               </div>
               <Calendar className="h-8 w-8 text-orange-600" />
             </div>

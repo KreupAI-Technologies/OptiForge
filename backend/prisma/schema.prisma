@@ -18530,6 +18530,7 @@ model PmSiteSurveys {
   drawings_count       Int
   issues               Json?
   recommendations      Json?
+  remarks              String?
   estimated_budget     Float
   completion_percent   Int
   created_at           DateTime @default(now())

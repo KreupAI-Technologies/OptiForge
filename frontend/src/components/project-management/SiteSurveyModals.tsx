@@ -1067,7 +1067,7 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, survey }: UpdateS
   const [formData, setFormData] = useState({
     status: survey?.status || 'Scheduled',
     completionPercent: survey?.completionPercent?.toString() || '0',
-    remarks: '',
+    remarks: survey?.remarks || '',
   });
 
   useEffect(() => {
@@ -1075,7 +1075,7 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, survey }: UpdateS
       setFormData({
         status: survey.status || 'Scheduled',
         completionPercent: survey.completionPercent?.toString() || '0',
-        remarks: '',
+        remarks: survey.remarks || '',
       });
     }
   }, [survey]);
@@ -1591,6 +1591,8 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
               </ul>
             </div>
           </div>
+
+          {survey.remarks && <p className="text-sm text-gray-700">Remarks: {survey.remarks}</p>}
 
           {/* Documentation */}
           <div className="grid grid-cols-3 gap-2 bg-purple-50 p-3 rounded-lg">

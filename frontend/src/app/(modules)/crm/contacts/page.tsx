@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Star, TrendingUp, ChevronLeft, ChevronRight, Download, Upload, Filter, Save, Check, UserPlus, List, X, Linkedin, Calendar, MapPin, Briefcase, Clock, FileSpreadsheet } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { dateText } from '@/lib/date-text';
 import { ContactService, Contact, ContactRole, Department, ContactRoleData } from '@/services/contact.service';
 import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
@@ -902,7 +903,7 @@ export default function ContactsPage() {
                     {contact.lastContactDate && (
                       <div className="flex items-center space-x-1 text-xs text-gray-500">
                         <Clock className="h-3 w-3 text-gray-400" />
-                        <span>Last: {contact.lastContactDate}</span>
+                        <span>Last: {dateText(contact.lastContactDate, 'en-IN')}</span>
                       </div>
                     )}
                   </div>

@@ -462,6 +462,7 @@ export default function ProjectDashboardPage() {
 
       <ViewAlertsModal
         isOpen={showAlertsModal}
+        projects={recentProjects}
         onClose={() => setShowAlertsModal(false)}
       />
 

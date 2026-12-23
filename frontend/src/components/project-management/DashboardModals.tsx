@@ -146,12 +146,16 @@ export function ExportDashboardModal({ isOpen, onClose, onExport }: any) {
 }
 
 // 6. View Alerts Modal (Red)
-export function ViewAlertsModal({ isOpen, onClose }: any) {
-  const alerts = [
-    { id: 1, type: 'warning', message: 'Project PRJ-001 is 15% over budget', time: '2 hours ago' },
-    { id: 2, type: 'danger', message: 'Task T-045 is overdue by 3 days', time: '5 hours ago' },
-    { id: 3, type: 'info', message: 'New milestone reached: Phase 1 Complete', time: '1 day ago' },
-  ];
+export function ViewAlertsModal({ isOpen, onClose, projects = [] }: any) {
+  const today = new Date().toISOString().slice(0, 10);
+  const alerts = projects.flatMap((p: any) => {
+    const found: Array<{ id: string; type: string; message: string }> = [];
+    if (p.budget > 0 && p.spent > p.budget)
+      found.push({ id: `${p.id}-budget`, type: 'warning', message: `${p.name} is ${Math.round((p.spent / p.budget - 1) * 100)}% over budget` });
+    if (p.dueDate && p.status !== 'Completed' && String(p.dueDate).slice(0, 10) < today)
+      found.push({ id: `${p.id}-due`, type: 'danger', message: `${p.name} was due on ${String(p.dueDate).slice(0, 10)}` });
+    return found;
+  });
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -162,10 +166,10 @@ export function ViewAlertsModal({ isOpen, onClose }: any) {
         </div>
         <div className="p-6 max-h-96 overflow-y-auto">
           <div className="space-y-3">
-            {alerts.map(alert => (
+            {alerts.length === 0 && <p className="text-sm text-gray-500">No project is over budget or past its due date.</p>}
+            {alerts.map((alert: any) => (
               <div key={alert.id} className={`p-4 rounded-lg border ${alert.type === 'warning' ? 'bg-yellow-50 border-yellow-200' : alert.type === 'danger' ? 'bg-red-50 border-red-200' : 'bg-blue-50 border-blue-200'}`}>
                 <p className="font-medium text-gray-900">{alert.message}</p>
-                <p className="text-xs text-gray-500 mt-1">{alert.time}</p>
               </div>
             ))}
           </div>

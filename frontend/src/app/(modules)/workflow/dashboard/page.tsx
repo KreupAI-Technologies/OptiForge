@@ -1,6 +1,6 @@
 'use client';
 
-import { dateText } from '@/lib/date-text';
+import { dateText, dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -128,10 +128,10 @@ export default function WorkflowDashboardPage() {
           progress: Number(o.progress ?? 0),
           events: events.map((e: any) => ({
             status: e.status ?? '',
-            timestamp: e.timestamp ?? '',
+            timestamp: e.timestamp ?? e.at ?? '',
             description: e.description ?? '',
           })),
-          workOrders: workOrders.map((w: any) => ({
+          workOrders: workOrders.map((w: any) => (typeof w === 'string' ? { workOrderNumber: w } : w)).map((w: any) => ({
             workOrderNumber: w.workOrderNumber ?? '',
             itemName: w.itemName ?? '',
             quantity: Number(w.quantity ?? 0),
@@ -206,6 +206,17 @@ export default function WorkflowDashboardPage() {
       year: 'numeric',
     });
   };
+
+  const recentEvents = orders
+    .flatMap((o) =>
+      (o.events ?? []).map((e) => ({
+        timestamp: e.timestamp,
+        message: `${o.orderNumber}: ${e.description || statusConfig[e.status as OrderTrackingStatus]?.label || e.status}`,
+      })),
+    )
+    .filter((e) => e.timestamp)
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+    .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -453,7 +464,8 @@ export default function WorkflowDashboardPage() {
                                 : 'bg-gray-100 text-gray-700'
                               }`}
                           >
-                            {wo.workOrderNumber}: {wo.itemName} ({wo.quantity})
+                            {wo.workOrderNumber}
+                            {wo.itemName && `: ${wo.itemName} (${wo.quantity})`}
                           </span>
                         ))}
                       </div>
@@ -479,28 +491,15 @@ export default function WorkflowDashboardPage() {
             Recent Workflow Events
           </h2>
           <div className="space-y-3">
-            {[
-              { time: '2 mins ago', message: 'Work Order WO-001 started production for Kitchen Cabinet A', type: 'info' },
-              { time: '15 mins ago', message: 'Order SO-2024-002 passed quality check', type: 'success' },
-              { time: '1 hour ago', message: 'Low stock alert: Plywood Sheet 18mm below reorder level', type: 'warning' },
-              { time: '2 hours ago', message: 'Order SO-2024-004 dispatched to Elite Kitchens', type: 'info' },
-              { time: '3 hours ago', message: 'New order SO-2024-005 confirmed from Modern Living', type: 'success' },
-            ].map((event, index) => (
+            {recentEvents.length === 0 && <p className="text-sm text-gray-500">No events recorded yet.</p>}
+            {recentEvents.map((event, index) => (
               <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                <div className={`mt-0.5 p-1 rounded-full ${event.type === 'success' ? 'bg-green-100' :
-                  event.type === 'warning' ? 'bg-yellow-100' : 'bg-blue-100'
-                  }`}>
-                  {event.type === 'success' ? (
-                    <CheckCircle className="h-3 w-3 text-green-600" />
-                  ) : event.type === 'warning' ? (
-                    <AlertTriangle className="h-3 w-3 text-yellow-600" />
-                  ) : (
-                    <Activity className="h-3 w-3 text-blue-600" />
-                  )}
+                <div className="mt-0.5 p-1 rounded-full bg-blue-100">
+                  <Activity className="h-3 w-3 text-blue-600" />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-gray-900">{event.message}</p>
-                  <p className="text-xs text-gray-500 mt-1">{event.time}</p>
+                  <p className="text-xs text-gray-500 mt-1">{dateTimeText(event.timestamp)}</p>
                 </div>
               </div>
             ))}

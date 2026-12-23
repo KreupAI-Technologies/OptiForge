@@ -28,6 +28,7 @@ const COLUMNS = [
   ['cost_centers', 'actualCost', 'numeric(15,2)'],
   ['cost_centers', 'employeeCount', 'integer'],
   ['cost_centers', 'openingDate', 'date'],
+  ['pm_site_surveys', 'remarks', 'text'],
   ['estimation_boq_templates', 'templateCode', 'character varying(50)'],
   ['estimation_resource_rates', 'leadTime', 'integer'],
   ['estimation_resource_rates', 'minimumOrderQty', 'numeric(15,4)'],

@@ -55,6 +55,7 @@ interface SiteSurvey {
  drawingsCount: number;
  issues: string[];
  recommendations: string[];
+ remarks?: string | null;
  estimatedBudget: number;
  completionPercent: number;
 }
@@ -240,7 +241,7 @@ export default function SiteSurveyPage() {
 
  const handleUpdateStatus = (data: any) => {
   updateSelectedSurvey(
-   { status: String(data?.status ?? '') as SiteSurvey['status'], completionPercent: data?.completionPercent != null ? Number(data.completionPercent) : selectedSurvey?.completionPercent },
+   { status: String(data?.status ?? '') as SiteSurvey['status'], completionPercent: data?.completionPercent != null ? Number(data.completionPercent) : selectedSurvey?.completionPercent, remarks: data?.remarks },
    'Status updated',
    () => { setShowStatusModal(false); setSelectedSurvey(null); }
   );
