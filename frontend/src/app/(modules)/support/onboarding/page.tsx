@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { buttonVariants, cardLink } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle, ArrowRight, Play, FileText, Users, Loader2, AlertCircle } from 'lucide-react';
@@ -114,7 +115,7 @@ export default function OnboardingPage() {
                             <Loader2 className="w-4 h-4 animate-spin" /> Loading onboarding tasks…
                         </div>
                     ) : error ? (
-                        <div className="flex items-center gap-2 text-sm text-red-600 bg-white rounded-lg p-3 border border-red-200">
+                        <div className="flex items-center gap-2 text-sm text-red-600 bg-white rounded-lg p-3 border border-gray-200">
                             <AlertCircle className="w-4 h-4" /> {error}
                         </div>
                     ) : tasks.length === 0 ? (
@@ -185,7 +186,7 @@ export default function OnboardingPage() {
                     <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <h3 className="font-semibold text-gray-900 mb-2">Helpful Resources</h3>
                         <div className="space-y-2">
-                            <Link href="/support/knowledge" className={buttonVariants({ variant: 'ghost' })}>
+                            <Link href="/support/knowledge" className={cn(cardLink, 'flex items-center gap-2 group')}>
                                 <div className="p-2 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200">
                                     <FileText className="w-4 h-4" />
                                 </div>
@@ -194,7 +195,7 @@ export default function OnboardingPage() {
                                     <p className="text-xs text-gray-500">Detailed guides & API docs</p>
                                 </div>
                             </Link>
-                            <Link href="/support/tickets" className={buttonVariants({ variant: 'ghost' })}>
+                            <Link href="/support/tickets" className={cn(cardLink, 'flex items-center gap-2 group')}>
                                 <div className="p-2 bg-green-100 text-green-600 rounded-lg group-hover:bg-green-200">
                                     <Users className="w-4 h-4" />
                                 </div>

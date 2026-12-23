@@ -194,63 +194,63 @@ export default function TargetsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Targets</p>
+              <p className="text-sm font-medium text-gray-600">Total Targets</p>
               <p className="text-xl font-semibold mt-1">{stats.totalTargets}</p>
             </div>
-            <Target className="h-5 w-5 text-blue-200" />
+            <Target className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Exceeded</p>
+              <p className="text-sm font-medium text-gray-600">Exceeded</p>
               <p className="text-xl font-semibold mt-1">{stats.exceeded}</p>
             </div>
-            <Trophy className="h-5 w-5 text-green-200" />
+            <Trophy className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-indigo-100">On Track</p>
+              <p className="text-sm font-medium text-gray-600">On Track</p>
               <p className="text-xl font-semibold mt-1">{stats.onTrack}</p>
             </div>
-            <TrendingUp className="h-5 w-5 text-indigo-200" />
+            <TrendingUp className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">At Risk</p>
+              <p className="text-sm font-medium text-gray-600">At Risk</p>
               <p className="text-xl font-semibold mt-1">{stats.atRisk}</p>
             </div>
-            <AlertCircle className="h-5 w-5 text-yellow-200" />
+            <AlertCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-red-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-100">Behind</p>
+              <p className="text-sm font-medium text-gray-600">Behind</p>
               <p className="text-xl font-semibold mt-1">{stats.behind}</p>
             </div>
-            <TrendingDown className="h-5 w-5 text-red-200" />
+            <TrendingDown className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Avg Progress</p>
+              <p className="text-sm font-medium text-gray-600">Avg Progress</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgProgress ?? 0).toFixed(0)}%</p>
             </div>
-            <Award className="h-5 w-5 text-purple-200" />
+            <Award className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

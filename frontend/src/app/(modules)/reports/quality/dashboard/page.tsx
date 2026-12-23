@@ -145,7 +145,7 @@ export default function QualityDashboardReport() {
                                 <p className="text-sm text-gray-400 text-center py-3">No inspection data available</p>
                             )}
                             {(data.byInspectionType ?? []).map((item, idx) => {
-                                const passRate = (item.passed / item.count) * 100;
+                                const passRate = (item.passed / (item.count || 1)) * 100;
                                 return (
                                     <div
                                         key={idx}

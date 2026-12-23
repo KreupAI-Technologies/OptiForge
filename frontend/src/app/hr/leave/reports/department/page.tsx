@@ -280,7 +280,7 @@ export default function DepartmentReportPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Calendar className="w-4 h-4" /> Total Leaves
           </div>
-          <div className="text-xl font-semibold text-blue-600">{(overallStats.totalLeaves ?? 0).toLocaleString()}</div>
+          <div className="text-xl font-semibold text-gray-900">{(overallStats.totalLeaves ?? 0).toLocaleString()}</div>
           <div className="text-xs text-gray-500 mt-1">days taken</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
@@ -292,7 +292,7 @@ export default function DepartmentReportPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <AlertCircle className="w-4 h-4" /> Pending
           </div>
-          <div className="text-xl font-semibold text-purple-600">{overallStats.totalPending}</div>
+          <div className="text-xl font-semibold text-gray-900">{overallStats.totalPending}</div>
           <div className="text-xs text-gray-500 mt-1">applications</div>
         </div>
       </div>

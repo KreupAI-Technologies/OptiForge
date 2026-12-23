@@ -371,7 +371,7 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
               <Shield className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xl font-semibold text-purple-600">{summary.avgRiskScore}</p>
+              <p className="text-xl font-semibold text-gray-900">{summary.avgRiskScore}</p>
               <p className="text-xs text-gray-500">Avg Risk Score</p>
             </div>
           </div>

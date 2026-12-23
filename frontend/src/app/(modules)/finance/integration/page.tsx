@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { buttonVariants, cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { Factory, ShoppingCart, ArrowRight, Plug } from 'lucide-react';
 
@@ -29,7 +30,7 @@ export default function IntegrationPage() {
               <Link
                 key={module.title}
                 href={module.href}
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'block group')}
               >
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
                   <module.icon className="w-4 h-4 text-blue-600" />

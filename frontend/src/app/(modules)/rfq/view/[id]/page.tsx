@@ -375,7 +375,7 @@ export default function ViewRFQPage() {
 
   const calculateScore = (vendor: VendorQuote) => {
     const lowestPrice = Math.min(...(rfq?.vendors ?? []).filter(v => v.status === 'submitted').map(v => v.totalAmount));
-    const priceScore = (lowestPrice / vendor.totalAmount) * (rfq?.evaluationCriteria.price ?? 0);
+    const priceScore = (lowestPrice / (vendor.totalAmount || 1)) * (rfq?.evaluationCriteria.price ?? 0);
 
     // Simplified scoring - in real system would be more complex
     const qualityScore = 25; // Assume 25 out of 30

@@ -154,47 +154,47 @@ export default function TermsSettingsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Templates</p>
+              <p className="text-sm font-medium text-gray-600">Total Templates</p>
               <p className="text-xl font-semibold mt-1">{stats.totalTemplates}</p>
-              <p className="text-xs text-blue-100 mt-1">Active + Draft</p>
+              <p className="text-xs text-gray-600 mt-1">Active + Draft</p>
             </div>
-            <FileText className="h-5 w-5 text-blue-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Active</p>
+              <p className="text-sm font-medium text-gray-600">Active</p>
               <p className="text-xl font-semibold mt-1">{stats.activeTemplates}</p>
-              <p className="text-xs text-green-100 mt-1">In use</p>
+              <p className="text-xs text-gray-600 mt-1">In use</p>
             </div>
-            <CheckCircle className="h-5 w-5 text-green-200" />
+            <CheckCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Draft</p>
+              <p className="text-sm font-medium text-gray-600">Draft</p>
               <p className="text-xl font-semibold mt-1">{stats.draftTemplates}</p>
-              <p className="text-xs text-yellow-100 mt-1">Pending review</p>
+              <p className="text-xs text-gray-600 mt-1">Pending review</p>
             </div>
-            <Clock className="h-5 w-5 text-yellow-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Usage</p>
+              <p className="text-sm font-medium text-gray-600">Total Usage</p>
               <p className="text-xl font-semibold mt-1">{((Number(stats.totalUsage) || 0) / 1000).toFixed(1)}K</p>
-              <p className="text-xs text-purple-100 mt-1">Times used</p>
+              <p className="text-xs text-gray-600 mt-1">Times used</p>
             </div>
-            <FileText className="h-5 w-5 text-purple-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

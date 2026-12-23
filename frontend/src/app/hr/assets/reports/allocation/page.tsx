@@ -155,7 +155,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Utilization</p>
-                <p className="text-xl font-semibold text-blue-600">{item.utilization}%</p>
+                <p className="text-xl font-semibold text-gray-900">{item.utilization}%</p>
               </div>
             </div>
 
@@ -185,15 +185,15 @@ export default function Page() {
               <div className="bg-gray-200 rounded-full h-3 overflow-hidden flex">
                 <div
                   className="bg-green-500"
-                  style={{ width: `${(item.allocated / item.total) * 100}%` }}
+                  style={{ width: `${(item.allocated / (item.total || 1)) * 100}%` }}
                 ></div>
                 <div
                   className="bg-yellow-500"
-                  style={{ width: `${(item.available / item.total) * 100}%` }}
+                  style={{ width: `${(item.available / (item.total || 1)) * 100}%` }}
                 ></div>
                 <div
                   className="bg-orange-500"
-                  style={{ width: `${(item.maintenance / item.total) * 100}%` }}
+                  style={{ width: `${(item.maintenance / (item.total || 1)) * 100}%` }}
                 ></div>
               </div>
             </div>

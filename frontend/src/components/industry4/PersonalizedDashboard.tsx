@@ -189,7 +189,7 @@ function WidgetContent({ type }: { type: string }) {
     case 'quality-score':
       return (
         <div className="flex flex-col items-center justify-center h-full">
-          <div className="text-xl font-semibold text-blue-600">{pctText(f.qualityRate)}</div>
+          <div className="text-xl font-semibold text-gray-900">{pctText(f.qualityRate)}</div>
           <p className="text-sm text-gray-500 mt-1">Good units / units produced</p>
         </div>
       );

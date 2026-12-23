@@ -272,7 +272,7 @@ export default function FinishMaster() {
 
       <div className="mb-2 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold mb-2">Finish Master</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Finish Master</h1>
           <p className="text-gray-600">Manage surface treatments, coatings, and finishing options</p>
         </div>
         <Button
@@ -319,7 +319,7 @@ export default function FinishMaster() {
             <span className="text-sm text-gray-600 font-medium">Categories</span>
             <Package className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.categories}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.categories}</div>
           <div className="text-xs text-purple-600 mt-1">Different types</div>
         </div>
 
@@ -377,7 +377,7 @@ export default function FinishMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false} emptyText={null}>
+          <DataGrid importer="finishes" search={false} emptyText={null}>
             <thead>
               <tr>
                 <th>
@@ -716,7 +716,7 @@ export default function FinishMaster() {
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {/* Basic Information */}
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   Basic Information
                 </h3>
@@ -741,7 +741,7 @@ export default function FinishMaster() {
               </div>
 
               {/* Properties */}
-              <div className="bg-white rounded-lg p-3 border border-green-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
                   Properties & Resistance
                 </h3>
@@ -768,7 +768,7 @@ export default function FinishMaster() {
               </div>
 
               {/* Available Colors */}
-              <div className="bg-white rounded-lg p-3 border border-purple-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
                   Available Colors
                 </h3>
@@ -782,7 +782,7 @@ export default function FinishMaster() {
               </div>
 
               {/* Application Details */}
-              <div className="bg-white rounded-lg p-3 border border-orange-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
                   Application Details
                 </h3>
@@ -811,20 +811,20 @@ export default function FinishMaster() {
               </div>
 
               {/* Drying Time */}
-              <div className="bg-white rounded-lg p-3 border border-yellow-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-yellow-900 mb-2 flex items-center gap-2">
                   Drying Time
                 </h3>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Touch Dry</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.touch}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Recoat Time</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.recoat}</div>
                   </div>
-                  <div className="bg-white rounded-lg p-3 border border-yellow-200">
+                  <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-yellow-600 font-medium mb-1">Full Cure</div>
                     <div className="text-sm font-semibold text-gray-900">{selectedFinishForDetails.dryingTime.fullCure}</div>
                   </div>
@@ -869,7 +869,7 @@ export default function FinishMaster() {
 
               {/* Certifications */}
               {(selectedFinishForDetails.certifications ?? []).length > 0 && (
-                <div className="bg-white rounded-lg p-3 border border-blue-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4" />
                     Certifications
@@ -971,14 +971,14 @@ export default function FinishMaster() {
               </div>
 
               {/* Category Distribution */}
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   Category Distribution
                 </h3>
                 <div className="space-y-2">
                   {Array.from(new Set(finishes.map(f => f.category))).map((category) => {
                     const count = finishes.filter(f => f.category === category).length;
-                    const percentage = (count / stats.total) * 100;
+                    const percentage = (count / (stats.total || 1)) * 100;
                     return (
                       <div key={category}>
                         <div className="flex items-center justify-between text-sm mb-1">

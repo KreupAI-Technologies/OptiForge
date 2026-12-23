@@ -45,9 +45,9 @@ export default function ResponseScoring({ rfqs, reload }: RfqTabProps) {
   return (
     <div className="space-y-3">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           Response Scoring
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Score each received quote from 0 to 100; the score is saved on the quote</p>
       </div>
       {error && <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}

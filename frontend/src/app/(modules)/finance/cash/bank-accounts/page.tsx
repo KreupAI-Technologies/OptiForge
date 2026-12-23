@@ -254,7 +254,7 @@ export default function BankAccountsPage() {
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
-        <DataGrid search={false}>
+        <DataGrid importer="bank-accounts" search={false}>
           <thead className="text-gray-600">
             <tr>
               <th>Account</th>

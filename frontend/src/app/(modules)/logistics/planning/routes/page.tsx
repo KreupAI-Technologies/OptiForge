@@ -591,7 +591,7 @@ export default function RoutePlanningPage() {
             <h3 className="font-semibold text-gray-900">Route Optimization</h3>
           </div>
           <p className="text-sm text-gray-600 mb-2">
-            Use AI-powered route planning to minimize distance, fuel costs, and delivery time.
+            Use route planning to minimize distance, fuel costs, and delivery time.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
             <div>• Primary routes for regular shipments</div>

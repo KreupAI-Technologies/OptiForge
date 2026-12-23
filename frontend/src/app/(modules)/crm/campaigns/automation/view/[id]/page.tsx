@@ -155,25 +155,25 @@ export default function AutomationViewPage({ params: paramsPromise }: { params: 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <Users className="w-5 h-5 opacity-80 mb-2" />
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <Users className="w-5 h-5 mb-2" />
               <div className="text-xl font-semibold mb-1">{(automation.activeContacts ?? 0).toLocaleString()}</div>
-              <div className="text-purple-100">In Progress</div>
+              <div className="text-gray-600">In Progress</div>
             </div>
-            <div className="bg-green-600 rounded-lg p-3 text-white">
-              <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <CheckCircle className="w-5 h-5 mb-2" />
               <div className="text-xl font-semibold mb-1">{(automation.completedContacts ?? 0).toLocaleString()}</div>
-              <div className="text-green-100">Completed</div>
+              <div className="text-gray-600">Completed</div>
             </div>
-            <div className="bg-orange-600 rounded-lg p-3 text-white">
-              <Target className="w-5 h-5 opacity-80 mb-2" />
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <Target className="w-5 h-5 mb-2" />
               <div className="text-xl font-semibold mb-1">{Number(automation.conversionRate ?? 0).toFixed(1)}%</div>
-              <div className="text-orange-100">Conversion Rate</div>
+              <div className="text-gray-600">Conversion Rate</div>
             </div>
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <Workflow className="w-5 h-5 opacity-80 mb-2" />
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <Workflow className="w-5 h-5 mb-2" />
               <div className="text-xl font-semibold mb-1">{automation.avgCompletionTime || '—'}</div>
-              <div className="text-blue-100">Avg Completion Time</div>
+              <div className="text-gray-600">Avg Completion Time</div>
             </div>
           </div>
 

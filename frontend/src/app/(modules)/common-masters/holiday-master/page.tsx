@@ -420,7 +420,7 @@ export default function HolidayMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Upcoming</div>
-            <div className="text-xl font-semibold text-pink-600">{stats.upcoming}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.upcoming}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">National</div>
@@ -428,7 +428,7 @@ export default function HolidayMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Festivals</div>
-            <div className="text-xl font-semibold text-purple-600">{stats.festival}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.festival}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Mandatory</div>
@@ -535,6 +535,7 @@ export default function HolidayMasterPage() {
           {/* Data Table */}
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="holidays"
               data={filteredData}
               columns={columns}
               pagination={{

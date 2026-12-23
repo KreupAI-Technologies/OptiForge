@@ -9,8 +9,11 @@ import {
   checkRows,
   matchHeadings,
   MAX_IMPORT_ROWS,
+  ROWS_A_MINUTE,
+  saveRows,
   type CheckedRow,
   type Importer,
+  type Outcome,
 } from './import-rows';
 
 interface ImportDialogProps {
@@ -23,11 +26,6 @@ interface Sheet {
   name: string;
   headings: string[];
   rows: Record<string, unknown>[];
-}
-
-interface Outcome {
-  row: CheckedRow;
-  error?: string;
 }
 
 const PREVIEW_ROWS = 50;
@@ -103,18 +101,8 @@ export function ImportDialog({ importer: importerName, onClose }: ImportDialogPr
 
   const save = async () => {
     if (!importer) return;
-    const results: Outcome[] = [];
     setProgress(0);
-    for (const row of good) {
-      try {
-        await importer.create(row.record);
-        results.push({ row });
-      } catch (e) {
-        results.push({ row, error: errorText(e) });
-      }
-      setProgress(results.length);
-    }
-    setOutcomes(results);
+    setOutcomes(await saveRows(importer, good, setProgress));
   };
 
   const downloadFailed = () => {
@@ -240,8 +228,12 @@ export function ImportDialog({ importer: importerName, onClose }: ImportDialogPr
           {sheet && !outcomes && (
             <p className="mr-auto text-xs text-gray-600" aria-live="polite">
               {saving
-                ? `Saving ${progress} of ${good.length}`
-                : `${good.length} ready${checked.length > good.length ? `, ${checked.length - good.length} will be skipped` : ''}`}
+                ? `Saving ${progress} of ${good.length}. Keep this window open.`
+                : `${good.length} ready${checked.length > good.length ? `, ${checked.length - good.length} will be skipped` : ''}${
+                    importer?.createMany || good.length <= ROWS_A_MINUTE
+                      ? ''
+                      : `, takes about ${Math.ceil(good.length / ROWS_A_MINUTE)} minutes`
+                  }`}
             </p>
           )}
           {failed.length > 0 && (
@@ -267,11 +259,4 @@ export function ImportDialog({ importer: importerName, onClose }: ImportDialogPr
       </DialogContent>
     </Dialog>
   );
-}
-
-function errorText(e: unknown): string {
-  const body = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
-  if (Array.isArray(body)) return body.join('. ');
-  if (typeof body === 'string') return body;
-  return e instanceof Error ? e.message : 'Not saved';
 }

@@ -182,7 +182,7 @@ export default function TrackingExceptionsPage() {
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900">
-            <AlertTriangle className="h-5 w-5 text-orange-600" /> Tracking Exceptions
+            Tracking Exceptions
           </h1>
           <p className="text-gray-500">Delays, silent GPS and incidents on the road: acknowledge, escalate and resolve</p>
         </div>

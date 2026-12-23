@@ -149,7 +149,7 @@ export default function ProductionAdvancedFeaturesPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Avg OEE</p>
-                    <p className="text-xl font-semibold text-purple-600">{kpis.avgOee != null ? `${kpis.avgOee}%` : '—'}</p>
+                    <p className="text-xl font-semibold text-gray-900">{kpis.avgOee != null ? `${kpis.avgOee}%` : '—'}</p>
                   </div>
                   <Gauge className="h-4 w-4 text-purple-500" />
                 </div>

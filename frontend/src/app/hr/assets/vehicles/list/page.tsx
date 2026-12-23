@@ -321,7 +321,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 font-medium mb-1">Purchase Value</p>
-                  <p className="text-xl font-semibold text-blue-600">₹{((Number(vehicle.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{((Number(vehicle.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
                 </div>
               </div>
 

@@ -1197,7 +1197,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mb-2">
-                <span className="text-xl font-semibold text-blue-600">{money(selectedProduct.price)}</span>
+                <span className="text-xl font-semibold text-gray-900">{money(selectedProduct.price)}</span>
                 <span className="text-gray-500">{selectedProduct.unit}</span>
               </div>
 

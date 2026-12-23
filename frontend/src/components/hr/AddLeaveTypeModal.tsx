@@ -68,8 +68,6 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
     onClose();
   };
 
-  const leaveIcons = ['', '', '', '', '⚰️', '', '', '', '', ''];
-
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
@@ -132,28 +130,6 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                   placeholder="Brief description of this leave type..."
                   className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
                 />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Icon
-                </label>
-                <div className="grid grid-cols-10 gap-2">
-                  {leaveIcons.map((icon) => (
-                    <button
-                      key={icon}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, icon })}
-                      className={`text-xl p-2 rounded-lg border-2 ${
-                        formData.icon === icon
-                          ? 'border-green-500 bg-green-50'
-                          : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                    >
-                      {icon}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           </div>

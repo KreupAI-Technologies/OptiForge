@@ -490,8 +490,8 @@ export default function ProductionSchedulingViewPage() {
     const barStart = startDate.getTime() - scheduleStart.getTime();
     const barDuration = endDate.getTime() - startDate.getTime();
 
-    const left = (barStart / totalDuration) * 100;
-    const width = (barDuration / totalDuration) * 100;
+    const left = (barStart / (totalDuration || 1)) * 100;
+    const width = (barDuration / (totalDuration || 1)) * 100;
 
     return { left: `${Math.max(0, left)}%`, width: `${Math.min(100 - left, width)}%` };
   };

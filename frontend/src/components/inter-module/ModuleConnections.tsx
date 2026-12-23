@@ -1,6 +1,7 @@
 'use client'
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState } from 'react'
 import { Link2, ExternalLink, ArrowRight, FileText, Package, CreditCard, Wrench, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -215,10 +216,10 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
         {connections.map((connection, idx) => (
           <div key={idx} className="border border-gray-200 rounded-lg overflow-hidden">
             {/* Section Header */}
-            <Button
-              variant="outline"
+            <button
+              type="button"
               onClick={() => setExpandedSection(expandedSection === connection.label ? null : connection.label)}
-              className="w-full justify-between"
+              className={cn(cardLink, 'w-full flex items-center justify-between')}
             >
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-900">{connection.label}</span>
@@ -231,7 +232,7 @@ export function ModuleConnectionPanel({ title, icon, connections, onCreateNew }:
                   expandedSection === connection.label ? 'rotate-90' : ''
                 }`}
               />
-            </Button>
+            </button>
 
             {/* Section Content */}
             {expandedSection === connection.label && (
@@ -399,7 +400,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
   return (
     <div className="space-y-2">
       {/* Credit Summary */}
-      <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+      <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
         <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="text-xs text-purple-600 font-medium">Credit Limit</div>

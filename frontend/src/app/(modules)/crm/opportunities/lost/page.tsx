@@ -264,7 +264,7 @@ export default function LostOpportunitiesPage() {
                     <div
                       className="bg-red-500 h-2 rounded-full"
                       style={{
-                        width: `${(count / opportunities.length) * 100}%`,
+                        width: `${(count / (opportunities.length || 1)) * 100}%`,
                       }}
                     ></div>
                   </div>
@@ -348,7 +348,7 @@ export default function LostOpportunitiesPage() {
         {filteredOpportunities.map((opp) => (
           <div
             key={opp.id}
-            className="bg-white rounded-lg border-2 border-red-200 p-3"
+            className="bg-white rounded-lg border-2 border-gray-200 p-3"
           >
             <div className="flex items-start justify-between">
               {/* Left Side */}

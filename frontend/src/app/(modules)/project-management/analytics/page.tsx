@@ -98,8 +98,8 @@ function deriveResourceUtilization(rows: any[]): ResourceUtilization[] {
   buckets.set(dept, b);
  }
  return Array.from(buckets.entries()).map(([department, b]) => {
-  const utilization = Math.round(b.util / b.count);
-  const efficiency = Math.round(b.eff / b.count);
+  const utilization = Math.round(b.util / (b.count || 1));
+  const efficiency = Math.round(b.eff / (b.count || 1));
   return {
    department,
    allocated: utilization,
@@ -419,7 +419,7 @@ export default function ProjectAnalyticsPage() {
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
      <div>
       <h1 className="text-xl font-semibold text-gray-900">Project Analytics</h1>
-      <p className="text-sm text-gray-600 mt-1">Comprehensive insights into project performance</p>
+      <p className="text-sm text-gray-600 mt-1">Insights into project performance</p>
      </div>
      <div className="flex flex-wrap gap-2">
       <Button

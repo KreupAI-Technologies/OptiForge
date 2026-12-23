@@ -499,7 +499,7 @@ const InventoryWarehousePage = () => {
         {/* Table */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-24rem)]">
-            <DataGrid search={false}>
+            <DataGrid importer="stock-warehouses" search={false}>
               <thead>
                 <tr>
                   <th>

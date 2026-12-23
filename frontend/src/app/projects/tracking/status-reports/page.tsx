@@ -429,7 +429,7 @@ export default function StatusReportsPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-blue-600" />
           Status Reporting Guidelines
@@ -439,7 +439,7 @@ export default function StatusReportsPage() {
             <h4 className="font-semibold text-gray-800 mb-2">Report Types:</h4>
             <ul className="list-disc list-inside space-y-1">
               <li><span className="font-medium">Weekly:</span> Progress, accomplishments, next steps</li>
-              <li><span className="font-medium">Monthly:</span> Comprehensive status, metrics, trends</li>
+              <li><span className="font-medium">Monthly:</span> Status, metrics, trends</li>
               <li><span className="font-medium">Milestone:</span> Key deliverable completion reports</li>
               <li><span className="font-medium">Risk/Issue:</span> Critical items requiring attention</li>
               <li><span className="font-medium">Executive:</span> High-level summaries for leadership</li>

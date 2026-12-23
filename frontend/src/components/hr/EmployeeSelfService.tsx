@@ -537,7 +537,7 @@ export default function EmployeeSelfService() {
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     {(leave.balances ?? []).map((b) => (
-                      <div key={b.leaveTypeId} className="bg-white rounded-lg p-3 border border-blue-200 text-sm">
+                      <div key={b.leaveTypeId} className="bg-white rounded-lg p-3 border border-gray-200 text-sm">
                         <div className="flex items-center justify-between mb-2">
                           <h4 className="font-semibold text-gray-900">{b.leaveType}</h4>
                           <Calendar className="w-4 h-4 text-blue-600" />

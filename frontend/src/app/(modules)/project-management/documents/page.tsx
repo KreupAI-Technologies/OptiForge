@@ -170,28 +170,6 @@ export default function DocumentsPage() {
     }
   };
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'Drawing':
-        return '';
-      case 'Specification':
-        return '';
-      case 'Report':
-        return '';
-      case 'Certificate':
-        return '';
-      case 'Manual':
-        return '';
-      case 'Contract':
-        return '';
-      case 'Invoice':
-        return '';
-      case 'Photo':
-        return '';
-      default:
-        return '';
-    }
-  };
 
   const getAccessLevelColor = (level: string) => {
     switch (level) {
@@ -509,7 +487,7 @@ export default function DocumentsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Pending Review</p>
-                <p className="text-xl font-semibold text-blue-600">{stats.pending}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
               </div>
               <FileText className="h-5 w-5 text-blue-600" />
             </div>
@@ -527,7 +505,7 @@ export default function DocumentsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Size</p>
-                <p className="text-xl font-semibold text-purple-600">{stats.totalSize} MB</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.totalSize} MB</p>
               </div>
               <Folder className="h-5 w-5 text-purple-600" />
             </div>
@@ -710,7 +688,6 @@ export default function DocumentsPage() {
                       </td>
                       <td>
                         <div className="flex items-center space-x-3">
-                          <span className="text-xl">{getTypeIcon(doc.documentType)}</span>
                           <div>
                             <div className="font-medium text-gray-900">{doc.documentName}</div>
                             <div className="text-xs text-gray-500">{doc.documentNumber}</div>
@@ -867,7 +844,6 @@ export default function DocumentsPage() {
                     />
                   </div>
                   <div className="flex flex-col items-center text-center">
-                    <span className="text-xl mb-3">{getTypeIcon(doc.documentType)}</span>
                     <h3 className="text-sm font-medium text-gray-900 line-clamp-2 mb-2">{doc.documentName}</h3>
                     <p className="text-xs text-gray-500 mb-2">{doc.documentNumber}</p>
                     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium mb-2 ${getStatusColor(doc.status)}`}>

@@ -410,7 +410,7 @@ export default function ProjectsListPage() {
             <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-lg border border-gray-200 relative z-10">
                 {/* Search */}
                 <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                     <input
                         type="text"
                         placeholder="Search projects..."
@@ -462,7 +462,7 @@ export default function ProjectsListPage() {
                 <div className="flex items-center gap-1.5 ml-auto">
                     <button
                         onClick={() => setScope(scope === 'active' ? 'archived' : 'active')}
-                        className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-sm rounded-lg transition-colors ${scope === 'archived' ? 'bg-gray-800 text-white border-gray-800' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+                        className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-sm rounded-lg transition-colors ${scope === 'archived' ? 'bg-white text-gray-900 border-gray-200' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}
                         title="Show archived projects"
                     >
                         <Archive className="w-4 h-4" />
@@ -526,7 +526,7 @@ export default function ProjectsListPage() {
                             <p className="text-xs font-semibold text-gray-500">Total Projects</p>
                             <p className="text-xl font-semibold text-gray-900 leading-none mt-1">{stats.total}</p>
                         </div>
-                        <div className="flex-shrink-0 text-gray-400">
+                        <div className="flex-shrink-0 text-gray-600">
                             <FolderKanban className="h-4 w-4" />
                         </div>
                     </div>
@@ -536,9 +536,9 @@ export default function ProjectsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-xs font-semibold text-gray-500">In Progress</p>
-                            <p className="text-xl font-semibold text-blue-900 leading-none mt-1">{stats.inProgress}</p>
+                            <p className="text-xl font-semibold text-gray-900 leading-none mt-1">{stats.inProgress}</p>
                         </div>
-                        <div className="flex-shrink-0 text-gray-400">
+                        <div className="flex-shrink-0 text-gray-600">
                             <Clock className="h-4 w-4" />
                         </div>
                     </div>
@@ -551,7 +551,7 @@ export default function ProjectsListPage() {
                             <p className="text-xs font-semibold text-gray-500">Total Budget</p>
                             <p className="text-xl font-semibold text-emerald-700 leading-none mt-1">{formatCurrency(stats.totalBudget)}</p>
                         </div>
-                        <div className="flex-shrink-0 text-gray-400">
+                        <div className="flex-shrink-0 text-gray-600">
                             <DollarSign className="h-4 w-4" />
                         </div>
                     </div>
@@ -565,7 +565,7 @@ export default function ProjectsListPage() {
                                 {percentOf(stats.completed, stats.total)}%
                             </p>
                         </div>
-                        <div className="flex-shrink-0 text-gray-400">
+                        <div className="flex-shrink-0 text-gray-600">
                             <CheckCircle className="h-4 w-4" />
                         </div>
                     </div>
@@ -625,7 +625,7 @@ export default function ProjectsListPage() {
                                             <div>
                                                 <div className="font-semibold text-gray-900 leading-tight truncate max-w-[200px]">{project.projectName}</div>
                                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                                    <span className="text-xs font-semibold text-gray-400">{project.projectNumber}</span>
+                                                    <span className="text-xs font-semibold text-gray-600">{project.projectNumber}</span>
                                                     <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${getPriorityColor(project.priority)}`}>{project.priority}</span>
                                                 </div>
                                             </div>
@@ -637,7 +637,7 @@ export default function ProjectsListPage() {
                                     </td>
                                     <td>
                                         <div className="text-xs font-semibold text-gray-700">{formatDate(project.startDate)}</div>
-                                        <div className="text-xs text-gray-400 font-semibold capitalize">to {formatDate(project.endDate)}</div>
+                                        <div className="text-xs text-gray-600 font-semibold capitalize">to {formatDate(project.endDate)}</div>
                                         {project.awardDate && (
                                             <div className="mt-1 text-xs text-blue-600 font-semibold bg-blue-50 px-1.5 py-0.5 rounded-sm inline-block">
                                                 Awarded: {formatDate(project.awardDate)}
@@ -767,7 +767,7 @@ export default function ProjectsListPage() {
                             ))}
                             {!loading && filteredProjects.length === 0 && (
                                 <tr>
-                                    <td colSpan={9} className="text-center font-semibold text-gray-400">No projects found.</td>
+                                    <td colSpan={9} className="text-center font-semibold text-gray-600">No projects found.</td>
                                 </tr>
                             )}
                         </tbody>

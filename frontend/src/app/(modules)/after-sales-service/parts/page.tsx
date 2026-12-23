@@ -366,7 +366,7 @@ export default function SparePartsCatalog() {
           ))}
         </div>
 
-        <div className="bg-slate-900 rounded-lg p-3 text-white overflow-hidden relative">
+        <div className="rounded-lg p-3 overflow-hidden relative border border-gray-200 bg-white">
           <div className="relative z-10 max-w-2xl space-y-2">
             <h2 className="text-base font-semibold leading-tight">Consolidated Parts Management</h2>
             <p className="text-slate-400 text-base">
@@ -394,7 +394,7 @@ export default function SparePartsCatalog() {
               </Link>
             </div>
           </div>
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-full opacity-10 pointer-events-none">
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-full pointer-events-none">
             <Package className="w-full h-full" />
           </div>
         </div>

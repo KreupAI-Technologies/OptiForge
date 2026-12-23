@@ -239,12 +239,12 @@ export default function InstallationPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-purple-100 text-sm font-medium">Total Installations</p>
+                <p className="text-gray-600 text-sm font-medium">Total Installations</p>
                 <p className="text-xl font-semibold mt-2">{totalInstallations}</p>
-                <p className="text-purple-100 text-xs mt-1">Scheduled & completed</p>
+                <p className="text-gray-600 text-xs mt-1">Scheduled & completed</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Wrench className="h-4 w-4" />
@@ -252,12 +252,12 @@ export default function InstallationPage() {
             </div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-yellow-100 text-sm font-medium">In Progress</p>
+                <p className="text-gray-600 text-sm font-medium">In Progress</p>
                 <p className="text-xl font-semibold mt-2">{inProgress}</p>
-                <p className="text-yellow-100 text-xs mt-1">Currently installing</p>
+                <p className="text-gray-600 text-xs mt-1">Currently installing</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Clock className="h-4 w-4" />
@@ -265,12 +265,12 @@ export default function InstallationPage() {
             </div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-green-100 text-sm font-medium">Completed</p>
+                <p className="text-gray-600 text-sm font-medium">Completed</p>
                 <p className="text-xl font-semibold mt-2">{completed}</p>
-                <p className="text-green-100 text-xs mt-1">Successfully finished</p>
+                <p className="text-gray-600 text-xs mt-1">Successfully finished</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <CheckCircle className="h-4 w-4" />
@@ -278,12 +278,12 @@ export default function InstallationPage() {
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-blue-100 text-sm font-medium">Avg Rating</p>
+                <p className="text-gray-600 text-sm font-medium">Avg Rating</p>
                 <p className="text-xl font-semibold mt-2">{avgRating.toFixed(1)}</p>
-                <p className="text-blue-100 text-xs mt-1">Customer satisfaction</p>
+                <p className="text-gray-600 text-xs mt-1">Customer satisfaction</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <CheckCircle className="h-4 w-4" />

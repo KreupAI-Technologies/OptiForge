@@ -219,28 +219,28 @@ export default function ProposalsPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <FileText className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalProposals}</div>
-            <div className="text-blue-100">Total Proposals</div>
+            <div className="text-gray-600">Total Proposals</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
-            <div className="text-green-100">Total Value</div>
+            <div className="text-gray-600">Total Value</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.accepted}</div>
-            <div className="text-purple-100">Accepted</div>
+            <div className="text-gray-600">Accepted</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgProbability}%</div>
-            <div className="text-orange-100">Avg Probability</div>
+            <div className="text-gray-600">Avg Probability</div>
           </div>
         </div>
 

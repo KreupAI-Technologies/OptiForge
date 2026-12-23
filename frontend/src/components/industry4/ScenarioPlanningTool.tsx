@@ -123,7 +123,7 @@ const disruptionTemplates: Record<DisruptionType, { name: string; description: s
   equipment_breakdown: {
     name: 'Equipment Breakdown',
     description: 'Critical machinery failure or malfunction',
-    icon: '⚙️',
+    icon: '',
     defaultParameters: [
       { name: 'Affected Machines', type: 'count', value: 2, min: 1, max: 10, unit: 'machines' },
       { name: 'Capacity Loss', type: 'percentage', value: 35, min: 10, max: 100, unit: '%' },
@@ -271,7 +271,6 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
               onClick={() => handleCreateScenario(type)}
               className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:border-blue-500"
             >
-              <div className="text-xl mb-2">{template.icon}</div>
               <div className="font-medium text-sm text-gray-800">{template.name}</div>
               <div className="text-xs text-gray-500 mt-1">{template.description}</div>
             </button>
@@ -299,7 +298,6 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
             >
               <div className="flex justify-between items-start">
                 <div className="flex items-start gap-3">
-                  <div className="text-xl">{disruptionTemplates[scenario.disruptionType].icon}</div>
                   <div>
                     <h4 className="font-semibold text-gray-800">{scenario.name}</h4>
                     <p className="text-sm text-gray-600 mt-1">{scenario.description}</p>
@@ -376,7 +374,6 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
           >
             ← Back
           </button>
-          <div className="text-xl">{template.icon}</div>
           <div>
             <h3 className="font-semibold text-gray-800">{template.name} Scenario</h3>
             <p className="text-sm text-gray-600">{template.description}</p>
@@ -519,7 +516,6 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
             >
               ← Back
             </button>
-            <div className="text-xl">{template.icon}</div>
             <div>
               <h3 className="font-semibold text-gray-800">{selectedScenario.name}</h3>
               <p className="text-sm text-gray-600">{selectedScenario.description}</p>

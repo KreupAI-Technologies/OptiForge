@@ -260,7 +260,7 @@ const AdvancedPayroll: React.FC = () => {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">Advanced Payroll</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Advanced Payroll</h1>
             <p className="text-gray-600 mt-1">Payroll runs, statutory deductions and returns from live payroll data</p>
           </div>
           <Button

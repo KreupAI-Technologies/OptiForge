@@ -17,7 +17,7 @@ export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any)
           <div className="flex items-center space-x-3">
             <div><h2 className="text-base font-semibold text-gray-900">Schedule Commissioning Activity</h2><p className="text-gray-600 text-sm">Plan system commissioning and testing</p></div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg"><X className="h-4 w-4" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose}><X /></Button>
         </div>
         <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
           <div className="grid grid-cols-2 gap-2">
@@ -180,7 +180,7 @@ export function UploadDocumentsModal({ isOpen, onClose, onUpload, activity }: an
           <h2 className="text-base font-semibold text-gray-900">Upload Documents</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 space-y-2">
-          <div className="border-2 border-dashed rounded-lg p-3 text-center"><Upload className="h-5 w-5 text-gray-400 mb-3" /><p className="text-sm text-gray-600">Test reports, certificates, photos</p><Button onClick={() => setFiles(['doc1.pdf', 'doc2.pdf'])} className="mt-3">Select Files</Button></div>
+          <div className="border-2 border-dashed rounded-lg p-3 text-center"><Upload className="h-4 w-4 text-gray-600 mb-3" /><p className="text-sm text-gray-600">Test reports, certificates, photos</p><Button onClick={() => setFiles(['doc1.pdf', 'doc2.pdf'])} className="mt-3">Select Files</Button></div>
           {files.length > 0 && <div className="space-y-2">{files.map((f, i) => <div key={i} className="bg-gray-50 p-3 rounded-lg text-sm">{f}</div>)}</div>}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => onUpload({ files })}>Upload</Button></div>
@@ -339,8 +339,8 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: any) 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-md">
-        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-base font-semibold text-white">Add Dependencies</h2><button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
+        <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-base font-semibold text-gray-900">Add Dependencies</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 space-y-2">
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Dependency Activity</label><input type="text" value={dependency} onChange={(e) => setDependency(e.target.value)} placeholder="COM-2025-XXX" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
@@ -357,8 +357,8 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: any) {
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-base font-semibold text-white">{activity.activityNumber} - {activity.equipmentSystem}</h2><button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
+        <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-base font-semibold text-gray-900">{activity.activityNumber} - {activity.equipmentSystem}</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 overflow-y-auto max-h-[calc(90vh-120px)] space-y-2">
           <div className="grid grid-cols-4 gap-2">

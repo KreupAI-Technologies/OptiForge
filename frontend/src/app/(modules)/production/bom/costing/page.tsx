@@ -191,10 +191,10 @@ export default function BOMCostingPage() {
     setIsExportOpen(false);
   };
 
-  const materialPercent = (costSummary.totalMaterialCost / costSummary.totalManufacturingCost) * 100;
-  const laborPercent = (costSummary.totalLaborCost / costSummary.totalManufacturingCost) * 100;
-  const overheadPercent = (costSummary.totalOverheadCost / costSummary.totalManufacturingCost) * 100;
-  const subcontractPercent = (costSummary.totalSubcontractCost / costSummary.totalManufacturingCost) * 100;
+  const materialPercent = (costSummary.totalMaterialCost / (costSummary.totalManufacturingCost || 1)) * 100;
+  const laborPercent = (costSummary.totalLaborCost / (costSummary.totalManufacturingCost || 1)) * 100;
+  const overheadPercent = (costSummary.totalOverheadCost / (costSummary.totalManufacturingCost || 1)) * 100;
+  const subcontractPercent = (costSummary.totalSubcontractCost / (costSummary.totalManufacturingCost || 1)) * 100;
 
   return (
     <div className="p-3">

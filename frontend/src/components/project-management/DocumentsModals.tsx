@@ -108,7 +108,7 @@ export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: 
           {/* Main Preview Area */}
           <div className="flex-1 bg-gray-100 overflow-y-auto p-3 flex items-center justify-center">
             <div className="bg-white w-full max-w-[800px] aspect-[1/1.41] flex flex-col items-center justify-center rounded-lg border border-gray-200 p-3 text-center">
-              <FileSearch className="w-5 h-5 text-gray-200 mb-3" />
+              <FileSearch className="w-4 h-4 text-gray-700 mb-3" />
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachment Preview</h3>
               <p className="text-gray-500 max-w-sm">{fileUrl ? `Open ${doc.documentName || doc.name} in a new tab to view it, or download the original file.` : 'No file has been uploaded for this document yet.'}</p>
               <div className="mt-3 flex gap-3">
@@ -121,7 +121,7 @@ export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: 
           {/* Metadata Sidebar */}
           <div className="w-72 bg-white border-l border-gray-200 p-3 flex flex-col gap-3 overflow-y-auto">
             <div>
-              <h4 className="text-xs font-semibold text-gray-400 mb-2">Document Details</h4>
+              <h4 className="text-sm font-semibold text-gray-600 mb-2">Document Details</h4>
               <div className="space-y-2">
                 <div className="flex justify-between items-start">
                   <span className="text-xs text-gray-500">Category</span>
@@ -143,7 +143,7 @@ export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: 
             </div>
 
             <div className="pt-3 border-t border-gray-100">
-              <h4 className="text-xs font-semibold text-gray-400 mb-2">Compliance</h4>
+              <h4 className="text-sm font-semibold text-gray-600 mb-2">Compliance</h4>
               <div className="flex items-center gap-2 bg-green-50 p-3 rounded-lg border border-green-100">
                 <CheckCircle2 className="w-4 h-4 text-green-600" />
                 <span className="text-xs font-semibold text-green-800 capitalize">{doc.accessLevel || 'Internal'} · {doc.status || 'Draft'}</span>
@@ -172,5 +172,5 @@ export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: 
 
 export function ViewDetailsModal({ isOpen, onClose, doc }: any) {
   if (!isOpen || !doc) return null;
-  return (<div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg w-full max-w-3xl"><div className="bg-gray-600 px-3 py-2 flex justify-between items-center"><h2 className="text-base font-semibold text-white">Document Details</h2><button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button></div><div className="p-3"><dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">{([['Number', doc.documentNumber], ['Name', doc.documentName || doc.name], ['Type', doc.documentType], ['Category', doc.category], ['Project', doc.projectName], ['Version', doc.version], ['Status', doc.status], ['Access', doc.accessLevel], ['Folder', doc.folder], ['Uploaded', [doc.uploadDate, doc.uploadedBy].filter(Boolean).join(' by ')], ['Approved', [doc.approvalDate, doc.approvedBy].filter(Boolean).join(' by ')], ['Size', doc.fileSize], ['Tags', Array.isArray(doc.tags) ? (doc.tags ?? []).join(', ') : doc.tags], ['Description', doc.description]] as Array<[string, unknown]>).map(([k, v]) => (<div key={k}><dt className="text-gray-500">{k}</dt><dd className="font-medium text-gray-900">{v ? String(v) : '-'}</dd></div>))}</dl></div><div className="bg-gray-50 px-3 py-2 flex justify-end border-t"><Button variant="outline" onClick={onClose}>Close</Button></div></div></div>);
+  return (<div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg w-full max-w-3xl"><div className="bg-gray-200 px-3 py-2 flex justify-between items-center"><h2 className="text-base font-semibold text-gray-900">Document Details</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button></div><div className="p-3"><dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">{([['Number', doc.documentNumber], ['Name', doc.documentName || doc.name], ['Type', doc.documentType], ['Category', doc.category], ['Project', doc.projectName], ['Version', doc.version], ['Status', doc.status], ['Access', doc.accessLevel], ['Folder', doc.folder], ['Uploaded', [doc.uploadDate, doc.uploadedBy].filter(Boolean).join(' by ')], ['Approved', [doc.approvalDate, doc.approvedBy].filter(Boolean).join(' by ')], ['Size', doc.fileSize], ['Tags', Array.isArray(doc.tags) ? (doc.tags ?? []).join(', ') : doc.tags], ['Description', doc.description]] as Array<[string, unknown]>).map(([k, v]) => (<div key={k}><dt className="text-gray-500">{k}</dt><dd className="font-medium text-gray-900">{v ? String(v) : '-'}</dd></div>))}</dl></div><div className="bg-gray-50 px-3 py-2 flex justify-end border-t"><Button variant="outline" onClick={onClose}>Close</Button></div></div></div>);
 }

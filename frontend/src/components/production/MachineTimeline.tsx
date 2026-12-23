@@ -123,8 +123,8 @@ export function MachineTimeline({
     const endMinutes = (event.endTime.getTime() - dayStart.getTime()) / (1000 * 60);
     const totalMinutes = totalHours * 60;
 
-    const left = (startMinutes / totalMinutes) * 100;
-    const width = ((endMinutes - startMinutes) / totalMinutes) * 100;
+    const left = (startMinutes / (totalMinutes || 1)) * 100;
+    const width = ((endMinutes - startMinutes) / (totalMinutes || 1)) * 100;
 
     return {
       left: `${Math.max(0, left)}%`,
@@ -157,7 +157,7 @@ export function MachineTimeline({
       }, 0);
 
     const totalMinutes = totalHours * 60;
-    return (productionMinutes / totalMinutes) * 100;
+    return (productionMinutes / (totalMinutes || 1)) * 100;
   };
 
   // Navigate dates

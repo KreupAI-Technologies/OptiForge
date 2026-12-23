@@ -386,7 +386,7 @@ export default function Page() {
                     <p className="text-sm font-semibold text-pink-700">{percentOf(esiReturn.coveredEmployees, esiReturn.totalEmployees)}%</p>
                   </div>
                   <div className="bg-pink-200 rounded-full h-2 mt-2">
-                    <div className="bg-pink-600 rounded-full h-2" style={{ width: `${(esiReturn.coveredEmployees / esiReturn.totalEmployees) * 100}%` }}></div>
+                    <div className="bg-pink-600 rounded-full h-2" style={{ width: `${(esiReturn.coveredEmployees / (esiReturn.totalEmployees || 1)) * 100}%` }}></div>
                   </div>
                 </div>
 

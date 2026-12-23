@@ -320,7 +320,7 @@ export default function WIPAccountingPage() {
                         <span className="text-gray-700">Overhead Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.costIncurred.overhead)}</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-primary-600 rounded-lg text-white">
+                      <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
                         <span className="font-semibold">Total Cost Incurred</span>
                         <span className="text-xl font-semibold">{formatCurrency(item.costIncurred.total)}</span>
                       </div>
@@ -346,7 +346,7 @@ export default function WIPAccountingPage() {
                         <span className="text-gray-700">Overhead Cost</span>
                         <span className="font-semibold text-gray-900">{formatCurrency(item.estimatedCost.overhead)}</span>
                       </div>
-                      <div className="flex items-center justify-between p-3 bg-primary-600 rounded-lg text-white">
+                      <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
                         <span className="font-semibold">Estimated Total</span>
                         <span className="text-xl font-semibold">{formatCurrency(item.estimatedCost.total)}</span>
                       </div>
@@ -389,11 +389,11 @@ export default function WIPAccountingPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Total WIP Value (Cost Incurred):</span>
-                <span className="text-xl font-semibold text-blue-600">{formatCurrency(totalWIPValue)}</span>
+                <span className="text-xl font-semibold text-gray-900">{formatCurrency(totalWIPValue)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">Total Estimated Cost:</span>
-                <span className="text-xl font-semibold text-purple-600">{formatCurrency(totalEstimatedCost)}</span>
+                <span className="text-xl font-semibold text-gray-900">{formatCurrency(totalEstimatedCost)}</span>
               </div>
             </div>
             <div className="space-y-2">

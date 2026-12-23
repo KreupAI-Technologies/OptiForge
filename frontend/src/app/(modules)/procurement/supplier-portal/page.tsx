@@ -1286,7 +1286,7 @@ export default function SupplierPortal() {
       {/* Recent activity with this supplier */}
       {showRealTimeMonitoring && supplierId && (
         <div className="w-full px-3 py-2">
-          <div className="bg-white rounded-lg p-3 border border-indigo-200 mb-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 mb-2">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                 This Week
@@ -1365,7 +1365,7 @@ export default function SupplierPortal() {
       {/* Things that need attention, from the supplier's records */}
       {showNextSteps && (perf?.nextSteps ?? []).length > 0 && (
         <div className="w-full px-3 pb-3">
-          <div className="bg-white rounded-lg p-3 border border-amber-200 mb-2">
+          <div className="bg-white rounded-lg p-3 border border-gray-200 mb-2">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 text-amber-600" />

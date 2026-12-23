@@ -373,7 +373,7 @@ export default function CRMAnalyticsPage() {
             <div className="space-y-2">
               {segments.length === 0 && <p className="text-sm text-gray-500">No customers yet.</p>}
               {segments.map((segment) => (
-                <div key={segment.segment} className="p-3 bg-white rounded-lg border border-blue-100">
+                <div key={segment.segment} className="p-3 bg-white rounded-lg border border-gray-200">
                   <div className="flex justify-between items-start mb-2">
                     <div>
                       <h3 className="font-semibold text-gray-900">{segment.segment}</h3>

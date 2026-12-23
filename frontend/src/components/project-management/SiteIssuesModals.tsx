@@ -51,9 +51,9 @@ export function ReportIssueModal({ isOpen, onClose, onReport }: ReportIssueModal
               <p className="text-gray-600 text-sm">Document and track site issues</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -276,9 +276,9 @@ export function EditIssueModal({ isOpen, onClose, onEdit, issue }: EditIssueModa
               <p className="text-gray-600 text-sm">{issue.issueNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -438,9 +438,9 @@ export function AssignIssueModal({ isOpen, onClose, onAssign, issue }: AssignIss
               <p className="text-gray-600 text-sm">{issue.issueNumber} - {issue.issueTitle}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -576,9 +576,9 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, issue }: UpdateSt
               <p className="text-gray-600 text-sm">{issue.issueNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -631,7 +631,7 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, issue }: UpdateSt
             {formData.status === 'Reopened' && (
               <div className="bg-red-50 border border-red-200 p-3 rounded-lg">
                 <p className="text-sm text-red-800">
-                  ⚠ Reopening this issue requires clear explanation of why the previous resolution was inadequate.
+                  Reopening this issue requires clear explanation of why the previous resolution was inadequate.
                 </p>
               </div>
             )}
@@ -697,9 +697,9 @@ export function AddRootCauseModal({ isOpen, onClose, onAdd, issue }: AddRootCaus
               <p className="text-gray-600 text-sm">Analyze and document the root cause</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -824,9 +824,9 @@ export function AddSolutionModal({ isOpen, onClose, onAdd, issue }: AddSolutionM
               <p className="text-gray-600 text-sm">Document the proposed corrective action</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -965,9 +965,9 @@ export function AddResolutionModal({ isOpen, onClose, onAdd, issue }: AddResolut
               <p className="text-gray-600 text-sm">Record how the issue was resolved</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1109,9 +1109,9 @@ export function AddPreventiveMeasuresModal({ isOpen, onClose, onAdd, issue }: Ad
               <p className="text-gray-600 text-sm">Define actions to prevent recurrence</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1250,16 +1250,16 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, issue }: Upl
               <p className="text-gray-600 text-sm">{issue.issueNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
         <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           <div className="space-y-3">
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-amber-500 transition-colors cursor-pointer">
-              <Upload className="h-5 w-5 text-gray-400 mb-3" />
+              <Upload className="h-4 w-4 text-gray-600 mb-3" />
               <p className="text-sm font-medium text-gray-900 mb-1">Click to upload or drag and drop</p>
               <p className="text-xs text-gray-500">PNG, JPG, PDF, DOC (max 10MB each)</p>
               <input
@@ -1285,7 +1285,7 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, issue }: Upl
                   {selectedFiles.map((file, index) => (
                     <div key={index} className="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
                       <div className="flex items-center space-x-3">
-                        <FileText className="h-4 w-4 text-gray-400" />
+                        <FileText className="h-4 w-4 text-gray-600" />
                         <span className="text-sm text-gray-900">{file.name}</span>
                         <span className="text-xs text-gray-500">{(file.size / 1024).toFixed(0)} KB</span>
                       </div>
@@ -1372,9 +1372,9 @@ export function AddCommentsModal({ isOpen, onClose, onAdd, issue }: AddCommentsM
               <p className="text-gray-600 text-sm">{issue.issueNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1478,9 +1478,9 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, issue }: Gene
               <p className="text-gray-600 text-sm">Create detailed issue documentation</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1641,16 +1641,16 @@ export function ViewFullDetailsModal({ isOpen, onClose, issue }: ViewFullDetails
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
+        <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
           <div className="flex items-center space-x-3">
             <div>
-              <h2 className="text-base font-semibold text-white">{issue.issueNumber}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{issue.issueNumber}</h2>
               <p className="text-slate-200 text-sm">{issue.issueTitle}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}

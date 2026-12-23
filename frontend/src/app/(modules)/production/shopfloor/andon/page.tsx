@@ -54,26 +54,26 @@ export default function AndonBoardPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen ">
       {/* Minimal Header - Andon typically runs fullscreen */}
-      <div className="bg-gray-800 border-b border-gray-700 px-3 py-2 print:hidden">
+      <div className="bg-white border-b border-gray-200 px-3 py-2 print:hidden">
         <div className="flex items-center justify-between">
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-gray-400 hover:text-white"
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
           >
             <ArrowLeft className="h-4 w-4" />
             <span className="text-sm">Exit Andon</span>
           </button>
-          <p className="text-sm text-gray-400">Press F11 for fullscreen mode</p>
+          <p className="text-sm text-gray-600">Press F11 for fullscreen mode</p>
         </div>
       </div>
 
       {loading && (
-        <div className="px-3 py-2 text-sm text-gray-300">Loading andon lines…</div>
+        <div className="px-3 py-2 text-sm text-gray-700">Loading andon lines…</div>
       )}
       {error && !loading && (
-        <div className="px-3 py-2 text-sm text-red-400">{error}</div>
+        <div className="px-3 py-2 text-sm text-red-700">{error}</div>
       )}
 
       {/* Andon Board Component */}

@@ -494,7 +494,7 @@ export default function QualityInspectionPage() {
            <span className="text-red-600 font-medium">✗ {inspection.failed}</span>
            <span className="text-gray-400 font-medium">- {inspection.notApplicable}</span>
            {inspection.pending > 0 && (
-            <span className="text-blue-600 font-medium">⏳ {inspection.pending}</span>
+            <span className="text-blue-600 font-medium">{inspection.pending}</span>
            )}
           </div>
          </td>

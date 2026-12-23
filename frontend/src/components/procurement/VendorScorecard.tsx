@@ -77,7 +77,7 @@ export function VendorScorecard({ vendorId }: Props) {
                 <div className="flex items-center justify-between mb-2">
                     <div className="text-purple-500 font-semibold">$</div>
                 </div>
-                <p className="text-xl font-semibold text-indigo-600">88.5%</p>
+                <p className="text-xl font-semibold text-gray-900">88.5%</p>
                 <p className="text-sm text-gray-500 mt-1 font-semibold">Price Competitiveness</p>
                 <div className="mt-2 text-xs text-gray-400">
                     Vs Market Benchmark

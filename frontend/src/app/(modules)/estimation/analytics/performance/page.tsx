@@ -422,7 +422,7 @@ export default function EstimationAnalyticsPerformancePage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <div className="text-gray-900">₹{(category.value / category.count / 100000).toFixed(1)}L</div>
+                    <div className="text-gray-900">₹{(category.value / (category.count || 1) / 100000).toFixed(1)}L</div>
                   </td>
                   <td className="text-center">
                     <div className="flex items-center justify-center gap-1">

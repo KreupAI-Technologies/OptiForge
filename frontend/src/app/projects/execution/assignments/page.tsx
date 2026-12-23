@@ -1,6 +1,7 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
+import { loadNames, type NameOf } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
@@ -33,7 +34,7 @@ type Assignment = {
 const ALLOWED_STATUSES: Assignment['status'][] = ['assigned', 'in-progress', 'completed', 'on-hold', 'reassigned'];
 const ALLOWED_PRIORITIES: Assignment['priority'][] = ['critical', 'high', 'medium', 'low'];
 
-function mapAssignment(a: any, index: number): Assignment {
+function mapAssignment(a: any, index: number, nameOf: NameOf): Assignment {
   const rawStatus = ({ active: 'in-progress', cancelled: 'on-hold' } as Record<string, string>)[String(a?.status ?? '').toLowerCase()] ?? String(a?.status ?? '').toLowerCase();
   const status = (ALLOWED_STATUSES.includes(rawStatus as Assignment['status'])
     ? rawStatus
@@ -45,10 +46,10 @@ function mapAssignment(a: any, index: number): Assignment {
 
   return {
     id: String(a?.id ?? a?.resourceId ?? a?.userId ?? index),
-    assignmentNumber: String(a?.assignmentNumber ?? a?.code ?? a?.id ?? `ASG-${index + 1}`),
-    taskCode: String(a?.taskCode ?? a?.taskId ?? ''),
+    assignmentNumber: String(a?.assignmentNumber ?? a?.code ?? `ASG-${index + 1}`),
+    taskCode: String(a?.taskCode ?? ''),
     taskName: String(a?.taskName ?? a?.task ?? a?.projectPhase ?? ''),
-    projectCode: String(a?.projectCode ?? a?.projectId ?? ''),
+    projectCode: nameOf(a?.projectCode ?? a?.projectId),
     projectName: String(a?.projectName ?? a?.project ?? ''),
     resourceName: String(a?.resourceName ?? a?.assignee ?? a?.userName ?? ''),
     resourceRole: String(a?.resourceRole ?? a?.role ?? ''),
@@ -86,7 +87,8 @@ export default function TaskAssignmentsPage() {
       try {
         // Assignments are resource allocations (who is booked on which project/task).
         const raw = await pmPlanningService.listAllocations();
-        const mapped = Array.isArray(raw) ? raw.map((a: any, i: number) => mapAssignment(a, i)) : [];
+        const nameOf = await loadNames();
+        const mapped = Array.isArray(raw) ? raw.map((a: any, i: number) => mapAssignment(a, i, nameOf)) : [];
         if (!cancelled) setAssignments(mapped);
       } catch (e) {
         if (!cancelled) {
@@ -415,7 +417,7 @@ export default function TaskAssignmentsPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-blue-600" />
           Resource Assignment Guidelines

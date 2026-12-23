@@ -175,25 +175,25 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Requests</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Requests</p>
           <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Pending</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Pending</p>
           <p className="text-xl font-semibold">{stats.pending}</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Approved</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Approved</p>
           <p className="text-xl font-semibold">{stats.approved}</p>
         </div>
-        <div className="bg-red-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Rejected</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Rejected</p>
           <p className="text-xl font-semibold">{stats.rejected}</p>
         </div>
         {currentUserRole && (
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <p className="text-sm opacity-90">My Pending</p>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <p className="text-sm">My Pending</p>
             <p className="text-xl font-semibold">{stats.myPending}</p>
           </div>
         )}

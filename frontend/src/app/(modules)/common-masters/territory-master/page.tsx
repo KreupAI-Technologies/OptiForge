@@ -483,7 +483,7 @@ export default function TerritoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Customers</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalCustomers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalCustomers}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Active Customers</div>
@@ -493,7 +493,7 @@ export default function TerritoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-xl font-semibold text-purple-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -591,6 +591,7 @@ export default function TerritoryMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="territories"
           data={filteredData}
           columns={columns}
           pagination={{

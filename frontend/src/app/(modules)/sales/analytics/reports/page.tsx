@@ -178,47 +178,47 @@ export default function ReportsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Ready Reports</p>
+              <p className="text-sm font-medium text-gray-600">Ready Reports</p>
               <p className="text-xl font-semibold mt-1">{stats.totalReports}</p>
-              <p className="text-xs text-blue-100 mt-1">Available to download</p>
+              <p className="text-xs text-gray-600 mt-1">Available to download</p>
             </div>
-            <FileText className="h-5 w-5 text-blue-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Generating</p>
+              <p className="text-sm font-medium text-gray-600">Generating</p>
               <p className="text-xl font-semibold mt-1">{stats.generatingReports}</p>
-              <p className="text-xs text-yellow-100 mt-1">In progress</p>
+              <p className="text-xs text-gray-600 mt-1">In progress</p>
             </div>
-            <TrendingUp className="h-5 w-5 text-yellow-200" />
+            <TrendingUp className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Scheduled</p>
+              <p className="text-sm font-medium text-gray-600">Scheduled</p>
               <p className="text-xl font-semibold mt-1">{stats.scheduledReports}</p>
-              <p className="text-xs text-purple-100 mt-1">Auto-generate</p>
+              <p className="text-xs text-gray-600 mt-1">Auto-generate</p>
             </div>
-            <Calendar className="h-5 w-5 text-purple-200" />
+            <Calendar className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">This Month</p>
+              <p className="text-sm font-medium text-gray-600">This Month</p>
               <p className="text-xl font-semibold mt-1">{stats.thisMonth}</p>
-              <p className="text-xs text-green-100 mt-1">October reports</p>
+              <p className="text-xs text-gray-600 mt-1">October reports</p>
             </div>
-            <FileText className="h-5 w-5 text-green-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

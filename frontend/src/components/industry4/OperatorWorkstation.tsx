@@ -69,7 +69,7 @@ const DEFAULT_QUALITY_CHECKS: QualityCheck[] = [
 
 const SETUP_TASKS = [
   { id: 1, task: 'Load raw materials', icon: '' },
-  { id: 2, task: 'Verify machine settings', icon: '⚙️' },
+  { id: 2, task: 'Verify machine settings', icon: '' },
   { id: 3, task: 'Check tooling condition', icon: '' },
   { id: 4, task: 'Review work instructions', icon: '' },
   { id: 5, task: 'Perform first piece inspection', icon: '' },
@@ -229,22 +229,22 @@ export function OperatorWorkstation({
       case 'in_progress': return 'bg-green-600';
       case 'paused': return 'bg-yellow-600';
       case 'completed': return 'bg-blue-600';
-      default: return 'bg-gray-600';
+      default: return 'bg-gray-200';
     }
   };
 
   const renderProductionMode = () => (
     <div className="space-y-3">
       {/* Job Status Card */}
-      <div className="bg-gray-800 rounded-lg p-3">
+      <div className="bg-white rounded-lg p-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <p className="text-gray-400 text-base">Current Job</p>
-            <p className="text-xl font-semibold text-white">{job.workOrderId}</p>
-            <p className="text-xl text-gray-300">{job.productName}</p>
+            <p className="text-gray-600 text-base">Current Job</p>
+            <p className="text-xl font-semibold text-gray-900">{job.workOrderId}</p>
+            <p className="text-xl text-gray-700">{job.productName}</p>
           </div>
           <div className={`px-3 py-2 rounded-lg ${getStatusColor(job.status)}`}>
-            <p className="text-white text-xl font-semibold capitalize">
+            <p className="text-gray-900 text-xl font-semibold capitalize">
               {(job.status ?? '').replace('_', ' ')}
             </p>
           </div>
@@ -253,33 +253,33 @@ export function OperatorWorkstation({
         {/* Progress */}
         <div className="mb-2">
           <div className="flex justify-between text-base mb-2">
-            <span className="text-gray-400">Progress</span>
-            <span className="text-white font-semibold">{job.completedQuantity} / {job.targetQuantity}</span>
+            <span className="text-gray-600">Progress</span>
+            <span className="text-gray-900 font-semibold">{job.completedQuantity} / {job.targetQuantity}</span>
           </div>
-          <div className="h-6 bg-gray-700 rounded-full overflow-hidden">
+          <div className="h-6 bg-gray-100 rounded-full overflow-hidden">
             <div
               className="h-full bg-green-600 rounded-full"
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
           <div className="flex justify-between mt-2">
-            <span className="text-xl font-semibold text-green-400">{progress}%</span>
-            <span className="text-gray-400">Scrap: <span className="text-red-400 font-semibold">{job.scrapQuantity}</span></span>
+            <span className="text-xl font-semibold text-green-700">{progress}%</span>
+            <span className="text-gray-600">Scrap: <span className="text-red-700 font-semibold">{job.scrapQuantity}</span></span>
           </div>
         </div>
 
         {/* Timer */}
-        <div className="flex items-center justify-between bg-gray-700 rounded-lg p-3">
+        <div className="flex items-center justify-between bg-gray-100 rounded-lg p-3">
           <div className="flex items-center gap-3">
-            <span className="text-xl">⏱️</span>
+            
             <div>
-              <p className="text-gray-400">Elapsed Time</p>
-              <p className="text-xl font-mono font-semibold text-white">{elapsedTime}</p>
+              <p className="text-gray-600">Elapsed Time</p>
+              <p className="text-xl font-mono font-semibold text-gray-900">{elapsedTime}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-gray-400">Machine</p>
-            <p className="text-xl text-white">{job.machineName}</p>
+            <p className="text-gray-600">Machine</p>
+            <p className="text-xl text-gray-900">{job.machineName}</p>
           </div>
         </div>
       </div>
@@ -303,14 +303,14 @@ export function OperatorWorkstation({
               onClick={() => setShowConfirmDialog('pause')}
               className="bg-yellow-600 hover:bg-yellow-700 text-white text-xl font-semibold py-8 rounded-lg transition-colors"
             >
-              <span className="text-xl mb-2 block">⏸️</span>
+              
               PAUSE
             </button>
             <button
               onClick={() => setShowConfirmDialog('complete')}
               className="bg-blue-600 hover:bg-blue-700 text-white text-xl font-semibold py-8 rounded-lg transition-colors"
             >
-              <span className="text-xl mb-2 block">✅</span>
+              
               COMPLETE
             </button>
           </>
@@ -329,7 +329,7 @@ export function OperatorWorkstation({
               onClick={() => setShowConfirmDialog('complete')}
               className="bg-blue-600 hover:bg-blue-700 text-white text-xl font-semibold py-8 rounded-lg transition-colors"
             >
-              <span className="text-xl mb-2 block">✅</span>
+              
               COMPLETE
             </button>
           </>
@@ -338,15 +338,15 @@ export function OperatorWorkstation({
 
       {/* Count Entry */}
       {job.status === 'in_progress' && (
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-sm font-semibold text-white mb-2">Log Production Count</h3>
+        <div className="bg-white rounded-lg p-3">
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Log Production Count</h3>
           <div className="grid grid-cols-2 gap-2 mb-2">
             <div>
-              <label className="text-gray-400 block mb-2">Good Parts</label>
+              <label className="text-gray-600 block mb-2">Good Parts</label>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setCountInput(prev => ({ ...prev, good: Math.max(0, prev.good - 1) }))}
-                  className="w-16 h-16 bg-gray-700 text-white text-xl rounded-lg hover:bg-gray-600"
+                  className="w-16 h-16 bg-gray-100 text-gray-900 text-xl rounded-lg hover:bg-gray-200"
                 >
                   -
                 </button>
@@ -354,7 +354,7 @@ export function OperatorWorkstation({
                   type="number"
                   value={countInput.good}
                   onChange={e => setCountInput(prev => ({ ...prev, good: Math.max(0, parseInt(e.target.value) || 0) }))}
-                  className="h-8 flex-1 bg-gray-700 text-center rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 flex-1 text-center rounded border border-gray-300 px-2 text-sm"
                 />
                 <button
                   onClick={() => setCountInput(prev => ({ ...prev, good: prev.good + 1 }))}
@@ -365,11 +365,11 @@ export function OperatorWorkstation({
               </div>
             </div>
             <div>
-              <label className="text-gray-400 block mb-2">Scrap</label>
+              <label className="text-gray-600 block mb-2">Scrap</label>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setCountInput(prev => ({ ...prev, scrap: Math.max(0, prev.scrap - 1) }))}
-                  className="w-16 h-16 bg-gray-700 text-white text-xl rounded-lg hover:bg-gray-600"
+                  className="w-16 h-16 bg-gray-100 text-gray-900 text-xl rounded-lg hover:bg-gray-200"
                 >
                   -
                 </button>
@@ -377,7 +377,7 @@ export function OperatorWorkstation({
                   type="number"
                   value={countInput.scrap}
                   onChange={e => setCountInput(prev => ({ ...prev, scrap: Math.max(0, parseInt(e.target.value) || 0) }))}
-                  className="h-8 flex-1 bg-gray-700 text-center rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 flex-1 text-center rounded border border-gray-300 px-2 text-sm"
                 />
                 <button
                   onClick={() => setCountInput(prev => ({ ...prev, scrap: prev.scrap + 1 }))}
@@ -391,7 +391,7 @@ export function OperatorWorkstation({
           <button
             onClick={handleQuantitySubmit}
             disabled={countInput.good === 0 && countInput.scrap === 0}
-            className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
+            className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
           >
             SUBMIT COUNT
           </button>
@@ -402,23 +402,23 @@ export function OperatorWorkstation({
 
   const renderQualityMode = () => (
     <div className="space-y-2">
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Quality Checks</h3>
-        <p className="text-gray-400 mb-2">Complete all required quality checks for the current job</p>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Quality Checks</h3>
+        <p className="text-gray-600 mb-2">Complete all required quality checks for the current job</p>
 
         <div className="space-y-2">
           {qualityChecks.map(check => (
-            <div key={check.id} className="bg-gray-700 rounded-lg p-3">
+            <div key={check.id} className="bg-gray-100 rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
                 <div>
-                  <p className="text-white text-xl font-medium">{check.name}</p>
-                  <p className="text-gray-400">{check.specification}</p>
+                  <p className="text-gray-900 text-xl font-medium">{check.name}</p>
+                  <p className="text-gray-600">{check.specification}</p>
                 </div>
                 {check.result === 'pass' && (
-                  <span className="text-xl">✅</span>
+                  <span className="text-xl"></span>
                 )}
                 {check.result === 'fail' && (
-                  <span className="text-xl">❌</span>
+                  <span className="text-xl"></span>
                 )}
               </div>
 
@@ -445,7 +445,7 @@ export function OperatorWorkstation({
         <button
           onClick={submitQualityChecks}
           disabled={qualityChecks.some(c => c.result === 'pending')}
-          className="w-full mt-3 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
+          className="w-full mt-3 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
         >
           SUBMIT ALL CHECKS
         </button>
@@ -455,9 +455,9 @@ export function OperatorWorkstation({
 
   const renderMaintenanceMode = () => (
     <div className="space-y-3">
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Request Maintenance</h3>
-        <p className="text-gray-400 mb-2">Select issue type and describe the problem</p>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Request Maintenance</h3>
+        <p className="text-gray-600 mb-2">Select issue type and describe the problem</p>
 
         <div className="grid grid-cols-2 gap-2 mb-2">
           <button
@@ -495,12 +495,12 @@ export function OperatorWorkstation({
         </div>
 
         <div>
-          <label className="text-gray-400 block mb-2">Additional Notes</label>
+          <label className="text-gray-600 block mb-2">Additional Notes</label>
           <textarea
             value={maintenanceNote}
             onChange={e => setMaintenanceNote(e.target.value)}
             placeholder="Describe the issue..."
-            className="py-1.5 w-full bg-gray-700 resize-none rounded border border-gray-300 px-2 text-sm"
+            className="py-1.5 w-full bg-gray-100 resize-none rounded border border-gray-300 px-2 text-sm"
           />
         </div>
       </div>
@@ -509,15 +509,15 @@ export function OperatorWorkstation({
 
   const renderSetupMode = () => (
     <div className="space-y-3">
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Job Setup</h3>
-        <p className="text-gray-400 mb-2">Complete setup checklist before starting production</p>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Job Setup</h3>
+        <p className="text-gray-600 mb-2">Complete setup checklist before starting production</p>
 
         <div className="space-y-2">
           {SETUP_TASKS.map(item => (
             <label
               key={item.id}
-              className="flex items-center gap-2 p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors"
+              className="flex items-center gap-2 p-3 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors"
             >
               <input
                 type="checkbox"
@@ -529,8 +529,7 @@ export function OperatorWorkstation({
                 })}
                 className="w-8 h-8 rounded-lg accent-green-600"
               />
-              <span className="text-xl">{item.icon}</span>
-              <span className="text-white text-xl">{item.task}</span>
+              <span className="text-gray-900 text-xl">{item.task}</span>
             </label>
           ))}
         </div>
@@ -541,7 +540,7 @@ export function OperatorWorkstation({
             setMode('production');
           }}
           disabled={busy || !hasJob || job.status !== 'not_started' || setupDone.size < SETUP_TASKS.length}
-          className="w-full mt-3 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
+          className="w-full mt-3 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-200 disabled:cursor-not-allowed text-white text-xl font-semibold rounded-lg transition-colors"
         >
           SETUP COMPLETE — START JOB
         </button>
@@ -550,56 +549,55 @@ export function OperatorWorkstation({
   );
 
   return (
-    <div className={`bg-gray-900 min-h-screen ${className}`}>
+    <div className={`min-h-screen ${className}`}>
       {/* Header */}
-      <div className="bg-gray-800 px-3 py-2 flex items-center justify-between">
+      <div className="bg-white px-3 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center text-xl">
             
           </div>
           <div>
-            <p className="text-white text-xl font-semibold">{operatorName}</p>
+            <p className="text-gray-900 text-xl font-semibold">{operatorName}</p>
             {workstations.length > 0 ? (
               <select
                 value={selectedWorkstationId ?? ''}
                 onChange={e => onSelectWorkstation?.(e.target.value)}
-                className="bg-gray-700 text-gray-200 rounded px-2 py-1 mt-1"
+                className="bg-gray-100 text-gray-700 rounded px-2 py-1 mt-1"
               >
                 {workstations.map(w => (
                   <option key={w.id} value={w.id}>{w.label}</option>
                 ))}
               </select>
             ) : (
-              <p className="text-gray-400">No workstations set up</p>
+              <p className="text-gray-600">No workstations set up</p>
             )}
           </div>
         </div>
         <div className="text-right">
-          <p className="text-gray-400 text-sm">Current Time</p>
-          <p className="text-white text-xl font-mono">
+          <p className="text-gray-600 text-sm">Current Time</p>
+          <p className="text-gray-900 text-xl font-mono">
             {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
       </div>
 
       {/* Mode Tabs */}
-      <div className="bg-gray-800 border-t border-gray-700 px-3 py-2">
+      <div className="bg-white border-t border-gray-200 px-3 py-2">
         <div className="grid grid-cols-4 gap-2">
           {[
             { id: 'production', label: 'Production', icon: '' },
-            { id: 'quality', label: 'Quality', icon: '✅' },
+            { id: 'quality', label: 'Quality', icon: '' },
             { id: 'maintenance', label: 'Maintenance', icon: '' },
-            { id: 'setup', label: 'Setup', icon: '⚙️' },
+            { id: 'setup', label: 'Setup', icon: '' },
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setMode(tab.id as WorkstationMode)}
               className={`py-3 rounded-lg font-semibold text-base transition-colors ${mode === tab.id
                   ? 'bg-blue-600 text-white'
-                  : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
             >
-              <span className="text-xl mr-2">{tab.icon}</span>
               {tab.label}
             </button>
           ))}
@@ -609,7 +607,7 @@ export function OperatorWorkstation({
       {/* Content */}
       <div className="p-3">
         {feedback && (
-          <div className={`mb-2 rounded-lg px-3 py-2 text-base ${feedback.ok ? 'bg-green-900 text-green-200' : 'bg-red-900 text-red-200'}`}>
+          <div className={`mb-2 rounded-lg px-3 py-2 text-base ${feedback.ok ? 'bg-green-50 text-green-200' : 'bg-red-50 text-red-200'}`}>
             {feedback.text}
           </div>
         )}
@@ -620,7 +618,7 @@ export function OperatorWorkstation({
       </div>
 
       {/* Quick Actions Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 px-3 py-2">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-3 py-2">
         <div className="grid grid-cols-4 gap-2">
           <button
             onClick={() => setShowConfirmDialog('emergency')}
@@ -656,28 +654,28 @@ export function OperatorWorkstation({
       {/* Confirmation Dialog */}
       {showConfirmDialog && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-gray-800 rounded-lg p-3 w-full max-w-md">
-            <h3 className="text-sm font-semibold text-white mb-2">Confirm Action</h3>
+          <div className="bg-white rounded-lg p-3 w-full max-w-md">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Confirm Action</h3>
 
             {showConfirmDialog === 'start' && (
-              <p className="text-gray-300 text-base mb-2">Are you sure you want to start this job?</p>
+              <p className="text-gray-700 text-base mb-2">Are you sure you want to start this job?</p>
             )}
             {showConfirmDialog === 'pause' && (
-              <p className="text-gray-300 text-base mb-2">Are you sure you want to pause this job?</p>
+              <p className="text-gray-700 text-base mb-2">Are you sure you want to pause this job?</p>
             )}
             {showConfirmDialog === 'complete' && (
-              <p className="text-gray-300 text-base mb-2">Are you sure you want to complete this job?</p>
+              <p className="text-gray-700 text-base mb-2">Are you sure you want to complete this job?</p>
             )}
             {showConfirmDialog === 'emergency' && (
-              <p className="text-gray-300 text-base mb-2">Raise an emergency stop: an urgent maintenance request and an alert to the supervisors?</p>
+              <p className="text-gray-700 text-base mb-2">Raise an emergency stop: an urgent maintenance request and an alert to the supervisors?</p>
             )}
             {showConfirmDialog.startsWith('maintenance') && (
               <>
-                <p className="text-gray-300 text-base mb-2">
+                <p className="text-gray-700 text-base mb-2">
                   Submit {showConfirmDialog.split('-')[1].toUpperCase()} maintenance request?
                 </p>
                 {maintenanceNote && (
-                  <p className="text-gray-400 text-sm mb-2 p-3 bg-gray-700 rounded-lg">{maintenanceNote}</p>
+                  <p className="text-gray-600 text-sm mb-2 p-3 bg-gray-100 rounded-lg">{maintenanceNote}</p>
                 )}
               </>
             )}
@@ -685,7 +683,7 @@ export function OperatorWorkstation({
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setShowConfirmDialog(null)}
-                className="py-4 bg-gray-700 hover:bg-gray-600 text-white text-xl font-semibold rounded-lg transition-colors"
+                className="py-4 bg-gray-100 hover:bg-gray-200 text-gray-900 text-xl font-semibold rounded-lg transition-colors"
               >
                 CANCEL
               </button>

@@ -176,7 +176,7 @@ export default function DriverPerformancePage() {
   };
 
   const totalDrivers = performanceData.length;
-  const avgPerformanceScore = performanceData.reduce((sum, d) => sum + (Number(d.performanceScore) || 0), 0) / totalDrivers;
+  const avgPerformanceScore = performanceData.reduce((sum, d) => sum + (Number(d.performanceScore) || 0), 0) / (totalDrivers || 1);
   const excellentDrivers = performanceData.filter(d => d.performanceRating === 'excellent').length;
   const probationDrivers = performanceData.filter(d => d.status === 'probation').length;
 
@@ -213,7 +213,7 @@ export default function DriverPerformancePage() {
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Driver Performance</span>
           </h1>
-          <p className="text-gray-600 mt-1">Comprehensive driver performance metrics and KPIs</p>
+          <p className="text-gray-600 mt-1">Driver performance metrics and KPIs</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button onClick={() => exportReport('Driver Performance', sortedData)}>
@@ -434,7 +434,7 @@ export default function DriverPerformancePage() {
             <h3 className="font-semibold text-gray-900">Performance Metrics</h3>
           </div>
           <p className="text-sm text-gray-600 mb-2">
-            Comprehensive KPIs including trip completion, on-time delivery, safety, and customer satisfaction.
+            KPIs including trip completion, on-time delivery, safety, and customer satisfaction.
           </p>
           <div className="text-xs text-gray-500 space-y-1">
             <div>• Trip completion and on-time percentage</div>

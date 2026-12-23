@@ -1,5 +1,6 @@
 'use client';
 
+import { loadNames } from '@/lib/names';
 import { DataGrid } from '@/components/data-grid';
 import { useEffect, useMemo, useState } from 'react';
 import { Star, AlertCircle, Loader2, Search } from 'lucide-react';
@@ -61,13 +62,14 @@ export default function ReviewRatingPage() {
       setLoadError(null);
       try {
         const raw = (await HrPagesService.performanceReviews<any[]>()) as any[];
+        const nameOf = await loadNames();
         const mapped: ReviewRating[] = (raw ?? []).map((r, i) => ({
           id: String(r?.id ?? `${i}`),
           reviewCode: r?.reviewNumber ?? r?.reviewCode ?? '—',
           employeeName: r?.employeeName ?? r?.employee?.fullName ?? 'Unknown',
           employeeCode: r?.employeeCode ?? String(r?.employeeId ?? ''),
-          department: r?.department ?? r?.departmentName ?? '—',
-          designation: r?.designation ?? '—',
+          department: nameOf(r?.department ?? r?.departmentName) || '—',
+          designation: nameOf(r?.designation) || '—',
           status: String(r?.status ?? 'not_started'),
           selfRating: numOrNull(r?.selfRating),
           managerRating: numOrNull(r?.managerRating),
@@ -136,7 +138,7 @@ export default function ReviewRatingPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Avg. Final Rating</p>
-            <p className="text-xl font-semibold text-blue-600">{stats.avg > 0 ? Number(stats.avg ?? 0).toFixed(1) : '—'}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.avg > 0 ? Number(stats.avg ?? 0).toFixed(1) : '—'}</p>
           </div>
         </div>
       )}

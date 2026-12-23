@@ -227,7 +227,7 @@ export default function FlightBookingPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-xl font-semibold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
         </div>
       </div>
 
@@ -285,7 +285,7 @@ export default function FlightBookingPage() {
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-xl font-semibold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xl font-semibold text-gray-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                 <div className="text-xs text-gray-600">Fare: ₹{(booking.fare ?? 0).toLocaleString('en-IN')} + Tax: ₹{(booking.taxes ?? 0).toLocaleString('en-IN')}</div>
               </div>
             </div>

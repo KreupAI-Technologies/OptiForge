@@ -184,7 +184,7 @@ export function buildSlipReport(kind: SlipReportKind, slips: SalarySlip[]): Buil
           { key: 'net', label: 'Net paid', money: true },
         ],
         rows: [...by.values()]
-          .map((d) => ({ ...d, ctc: r2(d.gross + d.employer), avg: r2((d.gross + d.employer) / d.headcount) }))
+          .map((d) => ({ ...d, ctc: r2(d.gross + d.employer), avg: r2((d.gross + d.employer) / (d.headcount || 1)) }))
           .sort((a, b) => b.ctc - a.ctc),
       };
     }

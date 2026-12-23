@@ -237,10 +237,10 @@ export default function ProjectHealthScoring() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Real-Time Project Health Scoring
-            </h2>
-            <p className="text-gray-600 mt-1">AI-powered health monitoring with predictive analytics</p>
+            </h1>
+            <p className="text-gray-600 mt-1">Health monitoring with predictive analytics</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-sm text-gray-600" suppressHydrationWarning>

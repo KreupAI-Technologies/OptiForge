@@ -232,7 +232,7 @@ export default function PartsReturnsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Refund Amount</p>
-              <p className="text-xl font-semibold text-purple-600 mt-2">{formatCurrency(totalRefundAmount)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-2">{formatCurrency(totalRefundAmount)}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <DollarSign className="h-4 w-4" />

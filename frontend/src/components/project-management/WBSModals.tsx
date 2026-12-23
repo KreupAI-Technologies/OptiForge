@@ -73,9 +73,9 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
               )}
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -264,9 +264,9 @@ export function EditWBSItemModal({ isOpen, onClose, item, onUpdate }: any) {
             <Edit className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Edit Work Package</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-green-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3 space-y-2">
           <div>
@@ -311,9 +311,9 @@ export function MoveWBSItemModal({ isOpen, onClose, item, onMove, nodes = [] }: 
             <Move className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Move Work Package</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Moving: <span className="font-medium">{item?.name}</span></p>
@@ -354,9 +354,9 @@ export function DecomposeTaskModal({ isOpen, onClose, task, onDecompose }: any) 
             <GitBranch className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Decompose into Subtasks</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-orange-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3 space-y-2">
           <p className="text-sm text-gray-600">Breaking down: <span className="font-medium">{task?.name}</span></p>
@@ -400,9 +400,9 @@ export function WBSDetailsModal({ isOpen, onClose, item }: any) {
             <Eye className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Work Package Details</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           <div className="grid grid-cols-2 gap-2">
@@ -473,9 +473,9 @@ export function AssignResourcesModal({ isOpen, onClose, item, onAssign, people =
             <Users className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Assign Resources</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-teal-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Assigning to: <span className="font-medium">{item?.name}</span></p>
@@ -522,9 +522,9 @@ export function TrackProgressModal({ isOpen, onClose, item, onUpdate }: any) {
             <TrendingUp className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Track Progress</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-yellow-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3 space-y-2">
           <div>
@@ -565,9 +565,9 @@ export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate, nodes = 
             <GitBranch className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Manage Dependencies</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-pink-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3">
           <p className="text-sm text-gray-600 mb-2">Setting dependencies for: <span className="font-medium">{item?.name}</span></p>
@@ -603,14 +603,14 @@ export function ExportWBSModal({ isOpen, onClose, onExport }: any) {
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg max-w-2xl w-full">
-        <div className="bg-gray-600 p-3 flex items-center justify-between">
+        <div className="bg-gray-200 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Download className="w-4 h-4 text-white" />
-            <h2 className="text-base font-semibold text-white">Export WBS</h2>
+            <Download className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">Export WBS</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-gray-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3 space-y-2">
           <div>
@@ -657,9 +657,9 @@ export function ImportWBSTemplateModal({ isOpen, onClose, onImport, templates = 
             <Upload className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Import WBS Template</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-red-700 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
         <div className="p-3 space-y-2">
           {(templates as Array<{ id: string; name: string; packages: number }>).map((template) => (

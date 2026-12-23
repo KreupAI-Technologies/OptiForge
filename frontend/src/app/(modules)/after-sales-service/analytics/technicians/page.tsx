@@ -595,7 +595,7 @@ export default function TechniciansAnalyticsPage() {
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
                         className="bg-green-600 h-3 rounded-full"
-                        style={{ width: `${(selectedTechnician.ftfCount / selectedTechnician.totalServices) * 100}%` }}
+                        style={{ width: `${(selectedTechnician.ftfCount / (selectedTechnician.totalServices || 1)) * 100}%` }}
                       ></div>
                     </div>
                   </div>

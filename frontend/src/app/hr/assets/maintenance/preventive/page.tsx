@@ -352,7 +352,7 @@ export default function Page() {
           const daysUntil = getDaysUntilMaintenance(schedule.nextMaintenanceDate);
           const completedItems = (schedule.checklist ?? []).filter(item => item.completed).length;
           const totalItems = (schedule.checklist ?? []).length;
-          const completionPercent = (completedItems / totalItems) * 100;
+          const completionPercent = (completedItems / (totalItems || 1)) * 100;
 
           return (
             <div key={schedule.id} className="bg-white rounded-lg border border-gray-200 p-3">

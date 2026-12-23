@@ -219,52 +219,52 @@ export default function TasksPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckSquare className="w-5 h-5 opacity-80" />
+              <CheckSquare className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.total}</div>
-            <div className="text-blue-100">Total Tasks</div>
+            <div className="text-gray-600">Total Tasks</div>
           </div>
 
-          <div className="bg-gray-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-5 h-5 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.todo}</div>
-            <div className="text-gray-100">To Do</div>
+            <div className="text-gray-600">To Do</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-5 h-5 opacity-80" />
+              <AlertCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.inProgress}</div>
-            <div className="text-yellow-100">In Progress</div>
+            <div className="text-gray-600">In Progress</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.completed}</div>
-            <div className="text-green-100">Completed</div>
+            <div className="text-gray-600">Completed</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <XCircle className="w-5 h-5 opacity-80" />
+              <XCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.overdue}</div>
-            <div className="text-red-100">Overdue</div>
+            <div className="text-gray-600">Overdue</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckSquare className="w-5 h-5 opacity-80" />
+              <CheckSquare className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.completionRate ?? 0).toFixed(0)}%</div>
-            <div className="text-purple-100">Completion</div>
+            <div className="text-gray-600">Completion</div>
           </div>
         </div>
 
@@ -451,7 +451,7 @@ export default function TasksPage() {
 
             {task.completedDate && (
               <div className="pt-3 border-t border-gray-100 text-sm text-gray-600">
-                ✅ Completed on {dateTimeText(task.completedDate)}
+                Completed on {dateTimeText(task.completedDate)}
               </div>
             )}
           </div>

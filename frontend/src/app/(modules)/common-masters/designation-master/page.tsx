@@ -362,15 +362,15 @@ export default function DesignationMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Departments</div>
-          <div className="text-xl font-semibold text-blue-600">{departments.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{departments.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Levels</div>
-          <div className="text-xl font-semibold text-purple-600">{levels.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{levels.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Grades</div>
-          <div className="text-xl font-semibold text-indigo-600">{grades.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{grades.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Headcount</div>
@@ -489,6 +489,7 @@ export default function DesignationMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="designations"
           data={filteredData}
           columns={columns}
           pagination={{

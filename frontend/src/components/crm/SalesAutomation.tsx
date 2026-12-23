@@ -125,9 +125,9 @@ export default function SalesAutomation() {
     <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-base font-semibold text-gray-900 flex items-center">
+        <h1 className="text-xl font-semibold text-gray-900">
           Sales Automation & Workflows
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Automated lead routing, email sequences, deal progression, and approval workflows</p>
       </div>
 
@@ -243,7 +243,7 @@ export default function SalesAutomation() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 text-sm text-gray-600 mb-2">
-                  <span>✅ {rule.executionCount} executions</span>
+                  <span>{rule.executionCount} executions</span>
                   <span>{rule.successRate}% success</span>
                   <span>{rule.lastRun}</span>
                 </div>
@@ -370,7 +370,7 @@ export default function SalesAutomation() {
             { role: 'VP Sales', discount: '25%+', auto: false }
           ].map((step, index, arr) => (
             <React.Fragment key={index}>
-              <div className="flex-1 bg-white border border-red-200 rounded-lg p-3 text-center">
+              <div className="flex-1 bg-white border border-gray-200 rounded-lg p-3 text-center">
                 <p className="text-sm font-semibold text-red-900">{step.role}</p>
                 <p className="text-xs text-red-600 mt-1">{step.discount}</p>
                 {step.auto && (

@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -36,7 +37,7 @@ const reportCategories: ReportCategory[] = [
   {
     id: 'financial',
     name: 'Financial Reports',
-    description: 'Comprehensive financial analysis, P&L, balance sheets, and cash flow reports',
+    description: 'Financial analysis, P&L, balance sheets, and cash flow reports',
     icon: DollarSign,
     color: 'bg-green-500',
     href: '/reports/financial',
@@ -150,7 +151,7 @@ export default function ReportsPage() {
             <div>
               <h1 className="text-xl font-semibold text-gray-900 mb-2">Reports & Analytics</h1>
               <p className="text-gray-600">
-                Generate comprehensive reports and analyze your business data
+                Generate reports and analyze your business data
               </p>
             </div>
             <div className="flex gap-3">
@@ -188,7 +189,7 @@ export default function ReportsPage() {
                 <Link
                   key={report.name}
                   href={report.href}
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'block')}
                 >
                   <div className={`w-10 h-10 rounded-lg ${report.color} flex items-center justify-center mb-2`}>
                     <Icon className="w-4 h-4" />

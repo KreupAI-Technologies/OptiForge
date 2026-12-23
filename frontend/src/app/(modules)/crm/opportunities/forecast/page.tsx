@@ -364,7 +364,7 @@ export default function SalesForecastPage() {
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-600">Team Avg Win Rate</p>
-            <p className="text-xl font-semibold text-blue-900">{Number(teamStats.avgWinRate ?? 0).toFixed(0)}%</p>
+            <p className="text-xl font-semibold text-gray-900">{Number(teamStats.avgWinRate ?? 0).toFixed(0)}%</p>
           </div>
         </div>
         <div className="overflow-x-auto">

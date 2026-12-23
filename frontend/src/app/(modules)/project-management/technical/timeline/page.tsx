@@ -162,7 +162,7 @@ export default function DrawingTimelinePage() {
         </div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-6">
+          <div className="flex flex-col items-center justify-center py-3">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
             <p className="mt-3 text-gray-500">Loading projects...</p>
           </div>
@@ -226,7 +226,7 @@ export default function DrawingTimelinePage() {
       </div>
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-6">
+        <div className="flex flex-col items-center justify-center py-3">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
           <p className="mt-3 text-gray-500">Loading calculator...</p>
         </div>
@@ -260,7 +260,7 @@ export default function DrawingTimelinePage() {
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Assigned Drafters</Label>
                     <div className="relative">
-                      <Users className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Users className="absolute left-3 top-3 h-4 w-4 text-gray-600" />
                       <Input
                         type="number"
                         min="1"
@@ -275,7 +275,7 @@ export default function DrawingTimelinePage() {
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Timeline Start Date</Label>
                     <div className="relative">
-                      <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                      <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-600" />
                       <Input
                         type="date"
                         className="pl-9 h-11"
@@ -301,33 +301,33 @@ export default function DrawingTimelinePage() {
           </div>
 
           <div className="space-y-2">
-            <Card className="border-none bg-gray-900 text-white">
+            <Card className="border-none bg-white text-gray-900">
               <CardHeader className="pb-2">
-                <CardTitle className="text-white flex items-center gap-2 text-base">
-                  <Calculator className="w-4 h-4 text-blue-400" />
+                <CardTitle className="text-gray-900 flex items-center gap-2 text-base">
+                  <Calculator className="w-4 h-4 text-blue-700" />
                   Estimation Result
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 pt-3">
-                <div className="space-y-1 text-center py-3 bg-white/5 rounded-lg border border-white/10">
+                <div className="space-y-1 text-center py-2 bg-gray-50 rounded-lg border border-gray-200">
                   <p className="text-xs text-slate-400 font-semibold">Planned Duration</p>
-                  <p className="text-xl font-semibold text-white">{estimatedDays} <span className="text-base font-normal text-slate-400 italic">Days</span></p>
+                  <p className="text-xl font-semibold text-gray-900">{estimatedDays} <span className="text-base font-normal text-slate-400 italic">Days</span></p>
                 </div>
 
                 <div className="space-y-2 px-2">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                     <div className="flex items-center gap-2 text-slate-300">
                       <Calendar className="w-4 h-4" />
                       <span className="text-sm italic">Start:</span>
                     </div>
-                    <span className="font-mono text-blue-300">{startDate}</span>
+                    <span className="font-mono text-blue-700">{startDate}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-slate-300">
                       <Clock className="w-4 h-4" />
-                      <span className="text-sm italic font-semibold text-blue-400">Target End:</span>
+                      <span className="text-sm italic font-semibold text-blue-700">Target End:</span>
                     </div>
-                    <span className="text-xl font-semibold text-green-400 underline decoration-green-500/30 underline-offset-4">{completionDate}</span>
+                    <span className="text-xl font-semibold text-green-700 underline decoration-green-500/30 underline-offset-4">{completionDate}</span>
                   </div>
                 </div>
 
@@ -352,8 +352,8 @@ export default function DrawingTimelinePage() {
             </Card>
 
             {isConfirmed && (
-              <div className="p-3 rounded-lg border border-green-100 bg-green-50/50 flex flex-col items-center text-center space-y-2">
-                <div className="flex-shrink-0 text-gray-400">
+              <div className="p-3 rounded-lg border border-green-100 bg-green-50 flex flex-col items-center text-center space-y-2">
+                <div className="flex-shrink-0 text-gray-600">
                   <CheckCircle className="h-4 w-4" />
                 </div>
                 <div>

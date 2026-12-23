@@ -347,25 +347,25 @@ export default function Page() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Txns</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.totalTransactions}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalTransactions}</p>
             </div>
             <CreditCard className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-semibold text-indigo-600">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <Calendar className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked</p>
@@ -374,7 +374,7 @@ export default function Page() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Unmatched</p>
@@ -383,16 +383,16 @@ export default function Page() {
             <AlertTriangle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Personal</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.personal}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.personal}</p>
             </div>
             <XCircle className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Disputed</p>
@@ -401,11 +401,11 @@ export default function Page() {
             <AlertTriangle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked Amt</p>
-              <p className="text-xl font-semibold text-teal-600">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <CheckCircle className="h-5 w-5 text-teal-400" />
           </div>

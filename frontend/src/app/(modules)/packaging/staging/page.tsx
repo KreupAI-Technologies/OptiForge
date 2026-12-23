@@ -300,7 +300,7 @@ export default function DispatchStagingPage() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="text-sm text-purple-600">Shipped</p>
-                                        <p className="text-xl font-semibold text-purple-900">{stats.shipped}</p>
+                                        <p className="text-xl font-semibold text-gray-900">{stats.shipped}</p>
                                     </div>
                                     <Truck className="w-5 h-5 text-purple-600" />
                                 </div>

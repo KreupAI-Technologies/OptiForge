@@ -185,7 +185,7 @@ export default function QualityDashboard() {
                         <Activity className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-blue-600">{stats.activeCAPAs}</div>
+                        <div className="text-xl font-semibold text-gray-900">{stats.activeCAPAs}</div>
                         <p className="text-xs text-gray-500 mt-1">In progress</p>
                         <Link href="/quality/capa?status=active" className="text-xs text-blue-600 hover:underline mt-2 inline-block">
                             View CAPAs →
@@ -210,7 +210,7 @@ export default function QualityDashboard() {
                         <ClipboardCheck className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-purple-600">{stats.complianceRate}%</div>
+                        <div className="text-xl font-semibold text-gray-900">{stats.complianceRate}%</div>
                         <p className="text-xs text-gray-500 mt-1">Verified CAPAs judged effective</p>
                     </CardContent>
                 </Card>

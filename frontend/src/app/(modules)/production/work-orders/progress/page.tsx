@@ -361,7 +361,7 @@ export default function InProgressWorkOrdersPage() {
                   <div className="bg-gray-50 rounded-lg p-3 col-span-2">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                      <span className="text-xl font-semibold text-blue-900">{order.completionPercentage}%</span>
+                      <span className="text-xl font-semibold text-gray-900">{order.completionPercentage}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
                       <div

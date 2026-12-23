@@ -302,7 +302,7 @@ export default function ReworkLoopPage() {
                                 <CardTitle className="text-sm font-medium text-muted-foreground">In Rework</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-xl font-semibold text-blue-600">
+                                <div className="text-xl font-semibold text-gray-900">
                                     {reworkItems.filter(i => i.status === 'In Rework').length}
                                 </div>
                             </CardContent>

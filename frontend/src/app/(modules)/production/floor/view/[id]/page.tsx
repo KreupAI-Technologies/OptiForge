@@ -633,50 +633,50 @@ export default function ProductionFloorViewPage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-blue-100">Active Work Orders</p>
+                <p className="text-sm text-gray-600">Active Work Orders</p>
                 <p className="text-xl font-semibold">{floorData.activeWorkOrders}</p>
               </div>
-              <ClipboardList className="w-5 h-5 text-blue-200" />
+              <ClipboardList className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-green-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-green-100">Output Today</p>
+                <p className="text-sm text-gray-600">Output Today</p>
                 <p className="text-xl font-semibold">{floorData.outputToday}</p>
-                <p className="text-xs text-green-100">
+                <p className="text-xs text-gray-600">
                   Target: {floorData.outputTarget} ({percentText(floorData.outputToday, floorData.outputTarget, 1)}%)
                 </p>
               </div>
-              <Target className="w-5 h-5 text-green-200" />
+              <Target className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-purple-100">OEE %</p>
+                <p className="text-sm text-gray-600">OEE %</p>
                 <p className="text-xl font-semibold">{floorData.oee}%</p>
-                <div className="text-xs text-purple-100 mt-1">
+                <div className="text-xs text-gray-600 mt-1">
                   <div>A: {floorData.availability}% | P: {floorData.performance}%</div>
                   <div>Q: {floorData.quality}%</div>
                 </div>
               </div>
-              <Gauge className="w-5 h-5 text-purple-200" />
+              <Gauge className="w-5 h-5 text-gray-400" />
             </div>
           </div>
-          <div className="bg-red-600 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-red-100">Downtime Hours</p>
+                <p className="text-sm text-gray-600">Downtime Hours</p>
                 <p className="text-xl font-semibold">{floorData.downtimeHours}</p>
-                <p className="text-xs text-red-100">
+                <p className="text-xs text-gray-600">
                   Planned: {floorData.plannedDowntime}h | Unplanned: {floorData.unplannedDowntime}h
                 </p>
               </div>
-              <AlertTriangle className="w-5 h-5 text-red-200" />
+              <AlertTriangle className="w-5 h-5 text-gray-400" />
             </div>
           </div>
         </div>
@@ -1380,7 +1380,7 @@ export default function ProductionFloorViewPage() {
                           (floorData.materialConsumption ?? []).reduce(
                             (sum, mat) => sum + mat.scrapPercent,
                             0
-                          ) / (floorData.materialConsumption ?? []).length
+                          ) / ((floorData.materialConsumption ?? []).length || 1)
                         ).toFixed(1)}
                         %
                       </p>

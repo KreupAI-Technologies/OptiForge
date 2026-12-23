@@ -168,12 +168,12 @@ export default function PriceListsPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-indigo-100 text-sm font-medium">Total Products</p>
+                <p className="text-gray-600 text-sm font-medium">Total Products</p>
                 <p className="text-xl font-semibold mt-2">{totalProducts}</p>
-                <p className="text-indigo-100 text-xs mt-1">In price list</p>
+                <p className="text-gray-600 text-xs mt-1">In price list</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Package className="h-4 w-4" />
@@ -181,12 +181,12 @@ export default function PriceListsPage() {
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-blue-100 text-sm font-medium">Average Price</p>
+                <p className="text-gray-600 text-sm font-medium">Average Price</p>
                 <p className="text-xl font-semibold mt-2">₹{(avgPrice / 1000).toFixed(1)}K</p>
-                <p className="text-blue-100 text-xs mt-1">Across all products</p>
+                <p className="text-gray-600 text-xs mt-1">Across all products</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <IndianRupee className="h-4 w-4" />
@@ -194,12 +194,12 @@ export default function PriceListsPage() {
             </div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-green-100 text-sm font-medium">Price Increases</p>
+                <p className="text-gray-600 text-sm font-medium">Price Increases</p>
                 <p className="text-xl font-semibold mt-2">{priceIncreases}</p>
-                <p className="text-green-100 text-xs mt-1">Products</p>
+                <p className="text-gray-600 text-xs mt-1">Products</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <TrendingUp className="h-4 w-4" />
@@ -207,12 +207,12 @@ export default function PriceListsPage() {
             </div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-red-100 text-sm font-medium">Price Decreases</p>
+                <p className="text-gray-600 text-sm font-medium">Price Decreases</p>
                 <p className="text-xl font-semibold mt-2">{priceDecreases}</p>
-                <p className="text-red-100 text-xs mt-1">Products</p>
+                <p className="text-gray-600 text-xs mt-1">Products</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <TrendingDown className="h-4 w-4" />

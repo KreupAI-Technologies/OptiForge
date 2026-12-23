@@ -1,6 +1,7 @@
 'use client';
 
 import { dateText } from '@/lib/date-text';
+import { loadNames } from '@/lib/names';
 import { useEffect, useState, useMemo } from 'react';
 import { DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -47,6 +48,7 @@ export default function ProjectBudgetPage() {
         const data = await projectManagementService.listProjectBudgets();
         if (cancelled) return;
         const list = Array.isArray(data) ? data : [];
+        const nameOf = await loadNames();
         const mapped: BudgetItem[] = list.map((r: Record<string, unknown>) => {
           const budgetAmount = Number(r.budgetAllocated ?? r.budgetAmount ?? 0);
           const committedAmount = Number(r.committedAmount ?? 0);
@@ -55,7 +57,7 @@ export default function ProjectBudgetPage() {
           const variance = Number(r.variance ?? 0);
           return {
             id: String(r.id ?? ''),
-            projectCode: String(r.projectCode ?? r.projectId ?? ''),
+            projectCode: nameOf(r.projectCode ?? r.projectId),
             projectName: String(r.projectName ?? ''),
             category: BUDGET_CATEGORIES.includes(r.category as BudgetItem['category'])
               ? (r.category as BudgetItem['category'])

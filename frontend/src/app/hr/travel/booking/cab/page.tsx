@@ -243,7 +243,7 @@ export default function CabBookingPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Completed</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.completed}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.completed}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Cancelled</div>
@@ -251,7 +251,7 @@ export default function CabBookingPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-xl font-semibold text-blue-600">₹{((Number(stats.totalSpent) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 1000).toFixed(1)}K</div>
         </div>
       </div>
 
@@ -309,7 +309,7 @@ export default function CabBookingPage() {
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-xl font-semibold text-blue-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xl font-semibold text-gray-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                 <div className="text-xs text-gray-600">{booking.distance}km • {booking.duration}</div>
               </div>
             </div>

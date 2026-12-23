@@ -312,16 +312,16 @@ export default function TeamsPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Teams</p>
-              <p className="text-xl font-semibold text-indigo-600">{stats.totalTeams}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalTeams}</p>
             </div>
             <Users className="w-5 h-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Members</p>
@@ -330,20 +330,20 @@ export default function TeamsPage() {
             <UserPlus className="w-5 h-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Projects</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.activeProjects}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.activeProjects}</p>
             </div>
             <Target className="w-5 h-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Performance</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.avgPerformance}%</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.avgPerformance}%</p>
             </div>
             <Award className="w-5 h-5 text-purple-400" />
           </div>
@@ -454,7 +454,7 @@ export default function TeamsPage() {
           {filteredData.map((team) => (
             <div
               key={team.id}
-              className="bg-white border-2 border-indigo-200 rounded-lg p-3 cursor-pointer"
+              className="bg-white border-2 border-gray-200 rounded-lg p-3 cursor-pointer"
               onClick={() => setSelectedTeam(team)}
             >
               <div className="flex items-start justify-between mb-2">
@@ -477,14 +477,14 @@ export default function TeamsPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div>
                   <p className="text-xs text-gray-500">Members</p>
-                  <p className="text-xl font-semibold text-indigo-600 flex items-center gap-1">
+                  <p className="text-xl font-semibold text-gray-900 flex items-center gap-1">
                     <Users className="w-4 h-4" />
                     {team.memberCount}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Active Projects</p>
-                  <p className="text-xl font-semibold text-blue-600 flex items-center gap-1">
+                  <p className="text-xl font-semibold text-gray-900 flex items-center gap-1">
                     <Target className="w-4 h-4" />
                     {team.activeProjects}
                   </p>

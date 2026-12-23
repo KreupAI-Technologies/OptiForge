@@ -90,7 +90,7 @@ export default function ResourceSchedulingPage() {
   };
 
   const totalResources = resources.length;
-  const avgUtilization = resources.reduce((sum, r) => sum + (Number(r.utilizationPercent) || 0), 0) / totalResources;
+  const avgUtilization = resources.reduce((sum, r) => sum + (Number(r.utilizationPercent) || 0), 0) / (totalResources || 1);
   const overloaded = resources.filter(r => r.status === 'overloaded').length;
 
   return (

@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Folder, FolderTree, DollarSign, Upload, List, ChevronRight, ChevronDown } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface Category {
@@ -50,18 +49,6 @@ const icons = ['cabinet', 'base-cabinet', 'wall-cabinet', 'hardware', 'hinge', '
 
 export default function CategoryMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
-  const handleBulkImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('item-categories', rows);
-      await loadCategories();
-      window.alert(`Category import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
-    }
-  };
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -366,10 +353,6 @@ export default function CategoryMaster() {
             <p className="text-gray-600">Manage product and item categories in hierarchical structure</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleBulkImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={() => handleAddCategory()}
             >
@@ -464,7 +447,7 @@ export default function CategoryMaster() {
       ) : (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false}>
+            <DataGrid importer="item-categories" search={false}>
               <thead>
                 <tr>
                   <th>Category</th>

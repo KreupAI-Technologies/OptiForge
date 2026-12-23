@@ -134,8 +134,8 @@ export default function CPQAnalyticsDiscountsPage() {
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Discount Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive discount patterns and impact analysis</p>
+          <h1 className="text-xl font-semibold text-gray-900">Discount Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Discount patterns and impact analysis</p>
         </div>
         <div className="flex items-center gap-3">
           <select

@@ -124,7 +124,7 @@ export default function FeedbackPage() {
     });
     return Array.from(groups.entries())
       .sort((a, b) => a[1].order - b[1].order)
-      .map(([month, g]) => ({ month, overall: Number((g.sum / g.count).toFixed(2)) }));
+      .map(([month, g]) => ({ month, overall: Number((g.sum / (g.count || 1)).toFixed(2)) }));
   }, [reviews]);
 
   const handleExportReport = () => {

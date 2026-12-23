@@ -390,7 +390,7 @@ export default function StockMovementAddPage() {
                     variant="ghost"
                     type="button"
                     onClick={() => setShowItemSearch(true)}
-                    className="w-full"
+                    className="w-full h-auto py-2 whitespace-normal text-left"
                   >
                     <div className="flex items-center justify-center gap-2 text-blue-600">
                       <Search className="w-4 h-4" />
@@ -623,7 +623,7 @@ export default function StockMovementAddPage() {
 
             {/* Summary */}
             {formData.itemCode && formData.quantity > 0 && (
-              <div className="bg-white p-3 rounded-lg border border-blue-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-start gap-3">
                   <Info className="w-4 h-4 text-blue-600 mt-1 flex-shrink-0" />
                   <div className="flex-1">

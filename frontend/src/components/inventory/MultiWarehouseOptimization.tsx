@@ -200,7 +200,7 @@ export default function MultiWarehouseOptimization() {
         )}
         <div className="space-y-2">
           {recommendations.map((rec) => (
-            <div key={rec.key} className="bg-white rounded-lg p-3 border border-purple-200">
+            <div key={rec.key} className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 flex-1">
                   <MapPin className="w-4 h-4 text-purple-600" />

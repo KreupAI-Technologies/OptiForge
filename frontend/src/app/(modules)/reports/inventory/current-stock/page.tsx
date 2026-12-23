@@ -63,7 +63,7 @@ export default function CurrentStockReport() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Items in Stock</p>
-          <p className="text-xl font-semibold text-blue-600">{loading ? '—' : rows.length}</p>
+          <p className="text-xl font-semibold text-gray-900">{loading ? '—' : rows.length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Below Reorder Level</p>

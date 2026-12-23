@@ -143,15 +143,15 @@ const roleConfigs: RoleConfig[] = [
 const quickActions: QuickAction[] = [
   // Operator actions
   { id: 'start-job', label: 'Start Job', icon: '▶️', action: 'startJob', color: 'green', roles: ['operator', 'supervisor'] },
-  { id: 'pause-job', label: 'Pause Job', icon: '⏸️', action: 'pauseJob', color: 'yellow', roles: ['operator', 'supervisor'] },
-  { id: 'complete-job', label: 'Complete Job', icon: '✅', action: 'completeJob', color: 'blue', roles: ['operator', 'supervisor'] },
-  { id: 'log-defect', label: 'Log Defect', icon: '⚠️', action: 'logDefect', color: 'red', roles: ['operator', 'supervisor', 'manager'] },
+  { id: 'pause-job', label: 'Pause Job', icon: '', action: 'pauseJob', color: 'yellow', roles: ['operator', 'supervisor'] },
+  { id: 'complete-job', label: 'Complete Job', icon: '', action: 'completeJob', color: 'blue', roles: ['operator', 'supervisor'] },
+  { id: 'log-defect', label: 'Log Defect', icon: '', action: 'logDefect', color: 'red', roles: ['operator', 'supervisor', 'manager'] },
   { id: 'request-material', label: 'Request Material', icon: '', action: 'requestMaterial', color: 'purple', roles: ['operator', 'supervisor'] },
   { id: 'call-maintenance', label: 'Call Maintenance', icon: '', action: 'callMaintenance', color: 'orange', roles: ['operator', 'supervisor'] },
 
   // Supervisor actions
   { id: 'assign-work', label: 'Assign Work', icon: '', action: 'assignWork', color: 'green', roles: ['supervisor', 'manager'] },
-  { id: 'approve-time', label: 'Approve Time', icon: '⏰', action: 'approveTime', color: 'blue', roles: ['supervisor', 'manager'] },
+  { id: 'approve-time', label: 'Approve Time', icon: '', action: 'approveTime', color: 'blue', roles: ['supervisor', 'manager'] },
   { id: 'shift-report', label: 'Shift Report', icon: '', action: 'shiftReport', color: 'purple', roles: ['supervisor', 'manager'] },
 
   // Manager actions
@@ -214,22 +214,22 @@ export function RoleBasedViews({
   };
 
   const toneClass = (tone?: RoleMetricTile['tone']) =>
-    tone === 'good' ? 'text-green-400' : tone === 'warn' ? 'text-yellow-400' : tone === 'bad' ? 'text-red-400' : 'text-white';
+    tone === 'good' ? 'text-green-700' : tone === 'warn' ? 'text-yellow-700' : tone === 'bad' ? 'text-red-700' : 'text-gray-900';
 
   const renderDashboardContent = () => {
     const dashboard = dashboards[selectedRole];
     if (loading && !dashboard) {
-      return <div className="bg-gray-800 rounded-lg p-3 text-gray-400">Loading…</div>;
+      return <div className="bg-white rounded-lg p-3 text-gray-600">Loading…</div>;
     }
     if (!dashboard || (dashboard.tiles ?? []).length === 0) {
-      return <div className="bg-gray-800 rounded-lg p-3 text-gray-400">No figures available for this role yet.</div>;
+      return <div className="bg-white rounded-lg p-3 text-gray-600">No figures available for this role yet.</div>;
     }
     return (
       <div className="space-y-2">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {(dashboard.tiles ?? []).map(tile => (
-            <div key={tile.label} className="bg-gray-800 rounded-lg p-3">
-              <p className="text-sm text-gray-400">{tile.label}</p>
+            <div key={tile.label} className="bg-white rounded-lg p-3">
+              <p className="text-sm text-gray-600">{tile.label}</p>
               <p className={`text-xl font-semibold ${toneClass(tile.tone)}`}>{tile.value}</p>
               {tile.hint && <p className="text-xs text-gray-500 mt-1">{tile.hint}</p>}
             </div>
@@ -238,16 +238,16 @@ export function RoleBasedViews({
         {(dashboard.lists ?? []).length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             {(dashboard.lists ?? []).map(list => (
-              <div key={list.title} className="bg-gray-800 rounded-lg p-3">
-                <h3 className="text-sm font-semibold text-white mb-2">{list.title}</h3>
+              <div key={list.title} className="bg-white rounded-lg p-3">
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">{list.title}</h3>
                 {(list.items ?? []).length === 0 ? (
                   <p className="text-sm text-gray-500">{list.emptyText ?? 'Nothing to show.'}</p>
                 ) : (
                   <ul className="space-y-2">
                     {(list.items ?? []).map((item, i) => (
-                      <li key={i} className="flex justify-between gap-3 p-2 bg-gray-700 rounded">
-                        <span className="text-gray-300 truncate">{item.label}</span>
-                        <span className="text-white font-medium whitespace-nowrap">{item.value}</span>
+                      <li key={i} className="flex justify-between gap-3 p-2 bg-gray-100 rounded">
+                        <span className="text-gray-700 truncate">{item.label}</span>
+                        <span className="text-gray-900 font-medium whitespace-nowrap">{item.value}</span>
                       </li>
                     ))}
                   </ul>
@@ -261,7 +261,7 @@ export function RoleBasedViews({
   };
 
   return (
-    <div className={`bg-gray-900 rounded-lg p-3 ${className}`}>
+    <div className={`bg-white rounded-lg p-3 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
@@ -269,35 +269,33 @@ export function RoleBasedViews({
             <Button
               variant="ghost"
               onClick={() => setShowRoleSelector(!showRoleSelector)}
-            >
-              <span className="text-xl">{currentRoleConfig.icon}</span>
+             className="h-auto py-2 whitespace-normal text-left">
               <div className="text-left">
-                <p className="text-white font-semibold">{userName}</p>
-                <p className="text-sm text-gray-400">{currentRoleConfig.name} View</p>
+                <p className="text-gray-900 font-semibold">{userName}</p>
+                <p className="text-sm text-gray-600">{currentRoleConfig.name} View</p>
               </div>
-              <svg className="w-5 h-5 text-gray-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 text-gray-600 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </Button>
 
             {/* Role Selector Dropdown */}
             {showRoleSelector && (
-              <div className="absolute top-full left-0 mt-2 w-64 bg-gray-800 rounded-lg shadow-xl border border-gray-700 z-50">
+              <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-lg shadow-xl border border-gray-200 z-50">
                 {roleConfigs.map(role => (
                   <button
                     key={role.id}
                     onClick={() => handleRoleChange(role.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-700 transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                      selectedRole === role.id ? 'bg-gray-700' : ''
+                    className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-100 transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                      selectedRole === role.id ? 'bg-gray-100' : ''
                     }`}
                   >
-                    <span className="text-xl">{role.icon}</span>
                     <div className="text-left">
-                      <p className="text-white font-medium">{role.name}</p>
-                      <p className="text-xs text-gray-400">{role.description}</p>
+                      <p className="text-gray-900 font-medium">{role.name}</p>
+                      <p className="text-xs text-gray-600">{role.description}</p>
                     </div>
                     {selectedRole === role.id && (
-                      <svg className="w-5 h-5 text-green-400 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-5 h-5 text-green-700 ml-auto" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     )}
@@ -307,17 +305,17 @@ export function RoleBasedViews({
             )}
           </div>
 
-          <div className="h-8 w-px bg-gray-700" />
+          <div className="h-8 w-px bg-gray-100" />
 
           <div>
-            <p className="text-sm text-gray-400">Dashboard optimized for</p>
-            <p className="text-white font-medium">{currentRoleConfig.description}</p>
+            <p className="text-sm text-gray-600">Dashboard optimized for</p>
+            <p className="text-gray-900 font-medium">{currentRoleConfig.description}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-400">Last updated:</span>
-          <span className="text-white">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+          <span className="text-sm text-gray-600">Last updated:</span>
+          <span className="text-gray-900">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
           <Button
             variant="ghost"
             onClick={onRefresh}
@@ -325,7 +323,7 @@ export function RoleBasedViews({
             title="Refresh"
             className="ml-4"
           >
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </Button>
@@ -334,15 +332,14 @@ export function RoleBasedViews({
 
       {/* Quick Actions */}
       <div className="mb-2">
-        <h3 className="text-sm font-medium text-gray-400 mb-2">Quick Actions</h3>
+        <h3 className="text-sm font-medium text-gray-600 mb-2">Quick Actions</h3>
         <div className="flex flex-wrap gap-2">
           {availableActions.map(action => (
             <button
               key={action.id}
               onClick={() => handleActionClick(action)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-white font-medium transition-colors ${getColorClass(action.color)}`}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-gray-900 font-medium transition-colors ${getColorClass(action.color)}`}
             >
-              <span>{action.icon}</span>
               <span>{action.label}</span>
             </button>
           ))}
@@ -353,18 +350,18 @@ export function RoleBasedViews({
       {renderDashboardContent()}
 
       {/* Role Features Footer */}
-      <div className="mt-3 pt-3 border-t border-gray-800">
+      <div className="mt-3 pt-3 border-t border-gray-200">
         <div className="flex items-start justify-between">
           <div>
-            <h4 className="text-sm font-medium text-gray-400 mb-2">Available Features</h4>
+            <h4 className="text-sm font-medium text-gray-600 mb-2">Available Features</h4>
             <div className="flex flex-wrap gap-2">
               {currentRoleConfig.features.slice(0, 4).map((feature, i) => (
-                <span key={i} className="px-2 py-1 bg-gray-800 rounded text-xs text-gray-300">
+                <span key={i} className="px-2 py-1 bg-white rounded text-xs text-gray-700">
                   {feature}
                 </span>
               ))}
               {(currentRoleConfig.features ?? []).length > 4 && (
-                <span className="px-2 py-1 bg-gray-700 rounded text-xs text-gray-400">
+                <span className="px-2 py-1 bg-gray-100 rounded text-xs text-gray-600">
                   +{(currentRoleConfig.features ?? []).length - 4} more
                 </span>
               )}
@@ -372,7 +369,7 @@ export function RoleBasedViews({
           </div>
           {(currentRoleConfig.restrictions ?? []).length > 0 && (
             <div className="text-right">
-              <h4 className="text-sm font-medium text-gray-400 mb-2">Restrictions</h4>
+              <h4 className="text-sm font-medium text-gray-600 mb-2">Restrictions</h4>
               <p className="text-xs text-gray-500">{currentRoleConfig.restrictions[0]}</p>
             </div>
           )}

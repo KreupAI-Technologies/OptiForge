@@ -225,7 +225,7 @@ const CategoryManagement: React.FC = () => {
       <div className="mb-2">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-base font-semibold mb-2">Category Management System</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Category Management System</h1>
             <p className="text-gray-600">Strategic management of procurement categories</p>
           </div>
           <div className="flex space-x-2">

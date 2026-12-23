@@ -217,7 +217,7 @@ export default function SiteReadinessPortal() {
             </div>
 
             {/* Overall Status Card */}
-            <div className="bg-slate-900 rounded-lg p-3 text-white relative overflow-hidden">
+            <div className="rounded-lg p-3 relative overflow-hidden border border-gray-200 bg-white">
                 <div className="flex justify-between items-center relative z-10">
                     <div className="space-y-1">
                         <div className="text-xs font-semibold text-slate-400">Global Site Status</div>
@@ -232,7 +232,7 @@ export default function SiteReadinessPortal() {
                 <p className="text-xs text-slate-400 font-semibold mt-3 relative z-10">
                     Dispatch [Phase 7.1] is locked until 100% readiness is achieved.
                 </p>
-                <div className="absolute top-0 right-0 p-3 opacity-5">
+                <div className="absolute top-0 right-0 p-3">
                     <ShieldCheck className="w-5 h-5" />
                 </div>
             </div>

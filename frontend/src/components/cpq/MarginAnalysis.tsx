@@ -173,12 +173,12 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats Dashboard */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Quotes</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Quotes</p>
           <p className="text-xl font-semibold">{stats.totalQuotes}</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Avg Margin</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Avg Margin</p>
           <p className="text-xl font-semibold">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
           <div className="flex items-center mt-1">
             {stats.avgMargin >= targetMargin ? (
@@ -189,16 +189,16 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
             <span className="text-xs">Target: {targetMargin}%</span>
           </div>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Revenue</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Revenue</p>
           <p className="text-xl font-semibold">${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Margin</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Margin</p>
           <p className="text-xl font-semibold">${((Number(stats.totalMargin) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Healthy/Critical</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Healthy/Critical</p>
           <p className="text-xl font-semibold">
             {stats.healthyQuotes}/{stats.criticalQuotes}
           </p>

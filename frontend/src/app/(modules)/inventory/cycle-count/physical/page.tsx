@@ -271,7 +271,7 @@ export default function PhysicalCountPage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="h-4 w-4 text-gray-400" />
             <span className="text-xl font-semibold text-gray-900">
-              {((countedItems - varianceItems) / countedItems * 100 || 0).toFixed(0)}%
+              {((countedItems - varianceItems) / (countedItems || 1) * 100 || 0).toFixed(0)}%
             </span>
           </div>
           <div className="text-sm font-medium text-gray-600">Accuracy Rate</div>

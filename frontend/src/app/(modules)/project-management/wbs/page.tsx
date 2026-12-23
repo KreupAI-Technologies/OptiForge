@@ -480,7 +480,7 @@ export default function WBSPage() {
       <Clock className="w-4 h-4 text-blue-600" />
       <p className="text-sm text-gray-600">In Progress</p>
      </div>
-     <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
      <p className="text-xs text-gray-500 mt-1">{pct(stats.inProgress)}% of work packages</p>
     </div>
 

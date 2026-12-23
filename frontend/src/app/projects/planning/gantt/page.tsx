@@ -50,7 +50,7 @@ function toGanttTask(t: any, idx: number): GanttTask {
 
   return {
     id: String(t?.id ?? t?.taskId ?? t?.taskCode ?? idx),
-    taskCode: String(t?.taskCode ?? t?.code ?? t?.id ?? ''),
+    taskCode: String(t?.taskCode ?? t?.code ?? ''),
     taskName: String(t?.taskName ?? t?.name ?? t?.title ?? 'Untitled Task'),
     projectCode: String(t?.projectCode ?? t?.project?.code ?? ''),
     projectName: String(t?.projectName ?? t?.project?.name ?? ''),
@@ -177,8 +177,8 @@ export default function GanttChartPage() {
     const width = Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 
     return {
-      left: `${(startOffset / totalDays) * 100}%`,
-      width: `${(width / totalDays) * 100}%`
+      left: `${(startOffset / (totalDays || 1)) * 100}%`,
+      width: `${(width / (totalDays || 1)) * 100}%`
     };
   };
 
@@ -357,7 +357,7 @@ export default function GanttChartPage() {
                       )}
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      {task.taskCode} • {task.assignee} • {task.duration}d
+                      {[task.taskCode, task.assignee, `${task.duration}d`].filter(Boolean).join(' • ')}
                     </div>
                   </div>
                 ))}
@@ -496,7 +496,7 @@ export default function GanttChartPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-blue-600" />
           Gantt Chart Guidelines

@@ -141,7 +141,7 @@ export function ViewVersionModal({ isOpen, onClose, version, onCompare, onCreate
           </div>
 
           {/* Changes Made */}
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Changes Made in This Version</h3>
             <ul className="space-y-2">
               {(version.changes ?? []).map((change, idx) => (

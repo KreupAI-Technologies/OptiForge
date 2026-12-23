@@ -106,9 +106,9 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
               {editData ? 'Edit Requisition' : 'Submit New Requisition'}
             </h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-blue-700 p-2 rounded-lg transition">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -370,7 +370,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                         type="text"
                         value={`$${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}`}
                         readOnly
-                        className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
 
@@ -402,7 +402,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
               Attachments
             </h3>
             <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-blue-400 transition cursor-pointer">
-              <Upload className="w-5 h-5 text-gray-400 mb-2" />
+              <Upload className="w-4 h-4 text-gray-600 mb-2" />
               <p className="text-sm text-gray-600 mb-1">Click to upload or drag and drop</p>
               <p className="text-xs text-gray-500">Quotes, specifications, or supporting documents</p>
             </div>
@@ -516,12 +516,12 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
         {/* Header */}
         <div className={` ${config.gradient} p-3 flex items-center justify-between sticky top-0 z-10`}>
           <div className="flex items-center gap-3">
-            <HeaderIcon className="w-4 h-4 text-white" />
-            <h2 className="text-base font-semibold text-white">{config.title}</h2>
+            <HeaderIcon className="w-4 h-4 text-gray-900" />
+            <h2 className="text-base font-semibold text-gray-900">{config.title}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white hover:bg-opacity-20 p-2 rounded-lg transition">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -734,7 +734,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
           </Button>
           <button
             onClick={handleSubmit}
-            className={`px-6 py-2 text-white rounded-lg transition flex items-center gap-2 ${
+            className={`px-6 py-2 text-gray-900 rounded-lg transition flex items-center gap-2 ${
               action === 'approve' ? 'bg-green-600 hover:bg-green-700' :
               action === 'reject' ? 'bg-red-600 hover:bg-red-700' :
               'bg-yellow-600 hover:bg-yellow-700'
@@ -826,9 +826,9 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
             <ShoppingCart className="w-4 h-4 text-gray-900" />
             <h2 className="text-base font-semibold text-gray-900">Convert to Purchase Order</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-purple-700 p-2 rounded-lg transition">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1090,7 +1090,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
               )}
               <div className="border-t pt-2 flex items-center justify-between">
                 <span className="font-semibold text-gray-900">Total Amount</span>
-                <span className="text-xl font-semibold text-purple-600">${Number(totals.total ?? 0).toFixed(2)}</span>
+                <span className="text-xl font-semibold text-gray-900">${Number(totals.total ?? 0).toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1161,9 +1161,9 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
               <p className="text-gray-600 text-sm mt-1">{requisition?.id} - {requisition?.title}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-700 p-2 rounded-lg transition">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Content */}
@@ -1278,7 +1278,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
                         {event.note && (
                           <div className="mt-3 p-3 bg-white rounded border border-gray-200">
                             <p className="text-sm text-gray-700 flex items-start gap-2">
-                              <MessageSquare className="w-4 h-4 mt-0.5 text-gray-400" />
+                              <MessageSquare className="w-4 h-4 mt-0.5 text-gray-600" />
                               {event.note}
                             </p>
                           </div>

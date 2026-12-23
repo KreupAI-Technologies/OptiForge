@@ -123,28 +123,28 @@ export default function MyBalancePage() {
 
     const getBalanceColor = (available: number, max: number) => {
         const ratio = available / max;
-        if (ratio >= 0.5) return 'text-green-400';
-        if (ratio >= 0.25) return 'text-yellow-400';
-        return 'text-red-400';
+        if (ratio >= 0.5) return 'text-green-700';
+        if (ratio >= 0.25) return 'text-yellow-700';
+        return 'text-red-700';
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             My Leave Balance
                         </h1>
-                        <p className="text-gray-400 mt-1">View your leave balances and transactions</p>
+                        <p className="text-gray-600 mt-1">View your leave balances and transactions</p>
                     </div>
                     <div className="flex gap-2">
                         <select
                             value={employeeId}
                             onChange={(e) => setEmployeeId(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             {employees.length === 0 && <option value="">No balances</option>}
                             {employees.map((e) => (
@@ -154,7 +154,7 @@ export default function MyBalancePage() {
                         <select
                             value={selectedYear}
                             onChange={(e) => setSelectedYear(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             {[0, 1, 2].map((d) => new Date().getFullYear() + 1 - d).map((y) => (
                                 <option key={y} value={String(y)}>{y}</option>
@@ -164,35 +164,35 @@ export default function MyBalancePage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                        <p className="text-green-400 text-sm">Total Available</p>
-                        <p className="text-xl font-semibold text-white">{totalAvailable} days</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Available</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalAvailable} days</p>
                     </div>
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-                        <p className="text-blue-400 text-sm">Total Used</p>
-                        <p className="text-xl font-semibold text-white">{totalUsed} days</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Used</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalUsed} days</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
-                        <p className="text-yellow-400 text-sm">Pending Approval</p>
-                        <p className="text-xl font-semibold text-white">{totalPending} days</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Pending Approval</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalPending} days</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
-                        <p className="text-purple-400 text-sm">Last Updated</p>
-                        <p className="text-xl font-semibold text-white">{loadedAt ? loadedAt.toLocaleString() : '—'}</p>
-                        <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1 text-xs text-purple-400 mt-1 hover:text-purple-300">
-                            <RefreshCw className="w-3 h-3" /> Refresh
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Last Updated</p>
+                        <p className="text-xl font-semibold text-gray-900">{loadedAt ? loadedAt.toLocaleString() : '—'}</p>
+                        <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1 text-xs text-gray-600 mt-1 hover:text-gray-600">
+                            <RefreshCw className="h-4 w-4 text-gray-400" /> Refresh
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg border border-gray-700">
-                    <div className="flex border-b border-gray-700">
+                <div className="bg-white rounded-lg border border-gray-200">
+                    <div className="flex border-b border-gray-200">
                         <button
                             onClick={() => setActiveTab('balances')}
                             className={`flex-1 px-6 py-3 text-sm font-medium transition-colors ${
                                 activeTab === 'balances'
-                                    ? 'text-green-400 border-b-2 border-green-400'
-                                    : 'text-gray-400 hover:text-white'
+                                    ? 'text-green-700 border-b-2 border-green-400'
+                                    : 'text-gray-600 hover:text-gray-900'
                             }`}
                         >
                             Leave Balances
@@ -201,8 +201,8 @@ export default function MyBalancePage() {
                             onClick={() => setActiveTab('transactions')}
                             className={`flex-1 px-6 py-3 text-sm font-medium transition-colors ${
                                 activeTab === 'transactions'
-                                    ? 'text-green-400 border-b-2 border-green-400'
-                                    : 'text-gray-400 hover:text-white'
+                                    ? 'text-green-700 border-b-2 border-green-400'
+                                    : 'text-gray-600 hover:text-gray-900'
                             }`}
                         >
                             Transactions
@@ -226,24 +226,24 @@ export default function MyBalancePage() {
                                     </thead>
                                     <tbody>
                                         {leaveBalances.map((balance) => (
-                                            <tr key={balance.code} className="hover:bg-gray-700/30">
+                                            <tr key={balance.code}>
                                                 <td>
                                                     <div className="flex items-center gap-2">
-                                                        <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-xs font-mono">
+                                                        <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-mono">
                                                             {balance.code}
                                                         </span>
-                                                        <span className="text-white font-medium">{balance.type}</span>
+                                                        <span className="text-gray-900 font-medium">{balance.type}</span>
                                                     </div>
                                                 </td>
-                                                <td className="text-center text-gray-300">{balance.openingBalance}</td>
+                                                <td className="text-center text-gray-700">{balance.openingBalance}</td>
                                                 <td className="text-center">
-                                                    <span className="text-green-400">+{balance.accrued}</span>
+                                                    <span className="text-green-700">+{balance.accrued}</span>
                                                 </td>
                                                 <td className="text-center">
-                                                    <span className="text-red-400">-{balance.used}</span>
+                                                    <span className="text-red-700">-{balance.used}</span>
                                                 </td>
                                                 <td className="text-center">
-                                                    <span className="text-yellow-400">{balance.pending}</span>
+                                                    <span className="text-yellow-700">{balance.pending}</span>
                                                 </td>
                                                 <td className="text-center">
                                                     <span className={`text-xl font-semibold ${getBalanceColor(balance.available, balance.maxAccumulation)}`}>
@@ -263,28 +263,28 @@ export default function MyBalancePage() {
                         <div className="p-3">
                             <div className="space-y-2">
                                 {transactions.map((tx) => (
-                                    <div key={tx.id} className="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg">
+                                    <div key={tx.id} className="flex items-center justify-between p-3 bg-gray-100 rounded-lg">
                                         <div className="flex items-center gap-3">
                                             <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                                                tx.credit > 0 ? 'bg-green-500/20' : 'bg-red-500/20'
+                                                tx.credit > 0 ? 'bg-green-50' : 'bg-red-50'
                                             }`}>
                                                 {tx.credit > 0 ? (
-                                                    <TrendingUp className="w-4 h-4 text-green-400" />
+                                                    <TrendingUp className="w-4 h-4 text-green-700" />
                                                 ) : (
-                                                    <TrendingDown className="w-4 h-4 text-red-400" />
+                                                    <TrendingDown className="w-4 h-4 text-red-700" />
                                                 )}
                                             </div>
                                             <div>
-                                                <p className="text-white font-medium">{tx.description}</p>
-                                                <div className="flex items-center gap-2 text-xs text-gray-400">
+                                                <p className="text-gray-900 font-medium">{tx.description}</p>
+                                                <div className="flex items-center gap-2 text-xs text-gray-600">
                                                     <span>{dateText(tx.date)}</span>
                                                     <span>•</span>
                                                     <span>{tx.leaveType}</span>
                                                     <span className={`px-1.5 py-0.5 rounded ${
-                                                        tx.type === 'Accrual' ? 'bg-green-500/20 text-green-400' :
-                                                        tx.type === 'Used' ? 'bg-red-500/20 text-red-400' :
-                                                        tx.type === 'Pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                                                        'bg-blue-500/20 text-blue-400'
+                                                        tx.type === 'Accrual' ? 'bg-green-50 text-green-700' :
+                                                        tx.type === 'Used' ? 'bg-red-50 text-red-700' :
+                                                        tx.type === 'Pending' ? 'bg-yellow-50 text-yellow-700' :
+                                                        'bg-blue-50 text-blue-700'
                                                     }`}>
                                                         {tx.type}
                                                     </span>
@@ -293,9 +293,9 @@ export default function MyBalancePage() {
                                         </div>
                                         <div className="text-right">
                                             {tx.credit > 0 ? (
-                                                <p className="text-green-400 font-medium">+{tx.credit} days</p>
+                                                <p className="text-green-700 font-medium">+{tx.credit} days</p>
                                             ) : (
-                                                <p className="text-red-400 font-medium">-{tx.debit} days</p>
+                                                <p className="text-red-700 font-medium">-{tx.debit} days</p>
                                             )}
                                             <p className="text-xs text-gray-500">Balance: {tx.balance}</p>
                                         </div>
@@ -306,12 +306,12 @@ export default function MyBalancePage() {
                     )}
                 </div>
 
-                <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <div className="flex items-start gap-3">
-                        <Info className="w-4 h-4 text-blue-400 mt-0.5" />
+                        <Info className="w-4 h-4 text-blue-700 mt-0.5" />
                         <div>
-                            <p className="text-blue-400 font-medium">Leave Accrual Information</p>
-                            <p className="text-sm text-gray-400 mt-1">
+                            <p className="text-blue-700 font-medium">Leave Accrual Information</p>
+                            <p className="text-sm text-gray-600 mt-1">
                                 Annual leaves accrue at 1.75 days per month. Unused annual leaves up to 5 days can be carried forward to the next year. Sick leaves and casual leaves do not carry forward.
                             </p>
                         </div>

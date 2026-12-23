@@ -634,7 +634,7 @@ function CreateQuoteForm() {
                 <div className="pt-3 border-t-2 border-gray-300">
                   <div className="flex justify-between items-center">
                     <span className="text-base font-semibold text-gray-900">Grand Total</span>
-                    <span className="text-xl font-semibold text-blue-600">
+                    <span className="text-xl font-semibold text-gray-900">
                       ${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>

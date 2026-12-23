@@ -394,7 +394,7 @@ export default function SmartAnalyticsPage() {
             Smart Analytics & AI
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 ml-13">
-            Machine learning predictions, anomaly detection, and intelligent recommendations
+            Machine learning predictions, anomaly detection, and recommendations
           </p>
         </div>
 

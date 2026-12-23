@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
@@ -750,15 +751,15 @@ export default function AddPurchaseOrderPage() {
           {!showPreview ? (
             <div className="space-y-2">
               {/* Quick Create Options */}
-              <div className="bg-white rounded-lg border border-blue-200 p-3">
+              <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   Quick Create Options
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <Button
-                    variant="outline"
+                  <button
+                    type="button"
                     onClick={handleLoadFromRequisition}
-                  >
+                   className={cn(cardLink, 'flex items-center')}>
                     <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
                       <FileText className="h-4 w-4 text-blue-600" />
                     </div>
@@ -766,12 +767,12 @@ export default function AddPurchaseOrderPage() {
                       <p className="text-sm font-semibold text-gray-900">From Requisition</p>
                       <p className="text-xs text-gray-500">Load items from PR</p>
                     </div>
-                  </Button>
+                  </button>
 
-                  <Button
-                    variant="outline"
+                  <button
+                    type="button"
                     onClick={handleLoadFromRFQ}
-                  >
+                   className={cn(cardLink, 'flex items-center')}>
                     <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center">
                       <Tag className="h-4 w-4 text-purple-600" />
                     </div>
@@ -779,12 +780,12 @@ export default function AddPurchaseOrderPage() {
                       <p className="text-sm font-semibold text-gray-900">From RFQ</p>
                       <p className="text-xs text-gray-500">Load vendor & prices</p>
                     </div>
-                  </Button>
+                  </button>
 
-                  <Button
-                    variant="outline"
+                  <button
+                    type="button"
                     onClick={handleBulkImport}
-                  >
+                   className={cn(cardLink, 'flex items-center')}>
                     <div className="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center">
                       <FileSpreadsheet className="h-4 w-4 text-green-600" />
                     </div>
@@ -792,7 +793,7 @@ export default function AddPurchaseOrderPage() {
                       <p className="text-sm font-semibold text-gray-900">Bulk Import</p>
                       <p className="text-xs text-gray-500">Import from Excel/CSV</p>
                     </div>
-                  </Button>
+                  </button>
                 </div>
               </div>
 
@@ -1312,7 +1313,7 @@ export default function AddPurchaseOrderPage() {
                     <div className="border-t border-gray-300 pt-3 mt-3">
                       <div className="flex justify-between">
                         <span className="text-base font-semibold text-gray-900">Grand Total:</span>
-                        <span className="text-xl font-semibold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </div>
@@ -1395,7 +1396,7 @@ export default function AddPurchaseOrderPage() {
               </div>
 
               {/* Approval Workflow */}
-              <div className="bg-white rounded-lg border border-yellow-200 p-3">
+              <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
                   <CheckSquare className="h-4 w-4 mr-2 text-orange-600" />
                   Approval Workflow
@@ -1413,7 +1414,7 @@ export default function AddPurchaseOrderPage() {
                   </div>
 
                   {formData.approvalRequired && (
-                    <div className="bg-white rounded-lg p-3 border border-yellow-300">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                       <div className="flex items-start space-x-3">
                         <AlertCircle className="h-4 w-4 text-yellow-600 mt-0.5" />
                         <div className="text-sm text-gray-700">
@@ -1467,7 +1468,7 @@ export default function AddPurchaseOrderPage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-center mb-2">
                 <h2 className="text-base font-semibold text-gray-900 mb-2">PURCHASE ORDER</h2>
-                <p className="text-xl text-blue-600 font-semibold">{poNumber}</p>
+                <p className="text-xl text-gray-900 font-semibold">{poNumber}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mb-2">

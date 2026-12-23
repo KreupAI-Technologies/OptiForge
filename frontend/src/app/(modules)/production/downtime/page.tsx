@@ -601,7 +601,7 @@ export default function DowntimeDashboardPage() {
       <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2">
         <button
           onClick={handleLogDowntime}
-          className="p-4 bg-white border-2 border-red-200 rounded-lg hover:bg-red-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-red-50 transition-colors text-left"
         >
           <Clock className="w-4 h-4 text-red-600 mb-2" />
           <p className="font-semibold text-gray-900">Downtime Log</p>
@@ -609,7 +609,7 @@ export default function DowntimeDashboardPage() {
         </button>
         <button
           onClick={handleQuickAnalysis}
-          className="p-4 bg-white border-2 border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
         >
           <Activity className="w-4 h-4 text-blue-600 mb-2" />
           <p className="font-semibold text-gray-900">Downtime Analysis</p>
@@ -617,7 +617,7 @@ export default function DowntimeDashboardPage() {
         </button>
         <button
           onClick={() => router.push('/production/downtime/rca')}
-          className="p-4 bg-white border-2 border-purple-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
         >
           <AlertTriangle className="w-4 h-4 text-purple-600 mb-2" />
           <p className="font-semibold text-gray-900">Root Cause Analysis</p>

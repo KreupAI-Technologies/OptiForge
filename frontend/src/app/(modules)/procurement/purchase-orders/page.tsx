@@ -444,7 +444,7 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Active</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.active}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.active}</p>
             </div>
             <Send className="h-5 w-5 text-blue-400" />
           </div>
@@ -464,7 +464,7 @@ export default function PurchaseOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total Value</p>
-              <p className="text-xl font-semibold text-indigo-600">
+              <p className="text-xl font-semibold text-gray-900">
                 ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
               </p>
             </div>
@@ -526,12 +526,12 @@ export default function PurchaseOrdersPage() {
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="Accessories">🔧 Accessories</option>
-              <option value="Fittings">🔩 Fittings</option>
-              <option value="Raw Materials">📦 Raw Materials</option>
-              <option value="Equipment">⚙️ Equipment</option>
-              <option value="Consumables">🛒 Consumables</option>
-              <option value="Other">📋 Other</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Fittings">Fittings</option>
+              <option value="Raw Materials">Raw Materials</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Consumables">Consumables</option>
+              <option value="Other">Other</option>
             </select>
 
             <select

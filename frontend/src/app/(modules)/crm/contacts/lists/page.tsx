@@ -328,52 +328,52 @@ export default function ContactListsPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <List className="w-5 h-5 opacity-80" />
+              <List className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalLists}</div>
-            <div className="text-purple-100">Active Lists</div>
+            <div className="text-gray-600">Active Lists</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{((Number(stats.totalContacts) || 0) / 1000).toFixed(1)}K</div>
-            <div className="text-blue-100">Total Contacts</div>
+            <div className="text-gray-600">Total Contacts</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Mail className="w-5 h-5 opacity-80" />
+              <Mail className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{((Number(stats.totalEmailsSent) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-green-100">Emails Sent</div>
+            <div className="text-gray-600">Emails Sent</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5 opacity-80" />
+              <Target className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
-            <div className="text-orange-100">Avg Open Rate</div>
+            <div className="text-gray-600">Avg Open Rate</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
-            <div className="text-teal-100">Avg Click Rate</div>
+            <div className="text-gray-600">Avg Click Rate</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <XCircle className="w-5 h-5 opacity-80" />
+              <XCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgUnsubscribeRate ?? 0).toFixed(1)}%</div>
-            <div className="text-red-100">Avg Unsub Rate</div>
+            <div className="text-gray-600">Avg Unsub Rate</div>
           </div>
         </div>
 

@@ -161,34 +161,34 @@ export default function EmailCampaignsPage() {
       <div className="mb-3">
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Mail className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Mail className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalCampaigns}</div>
-            <div className="text-blue-100">Total Campaigns</div>
+            <div className="text-gray-600">Total Campaigns</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <Send className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Send className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{((Number(stats.totalSent) || 0) / 1000).toFixed(1)}K</div>
-            <div className="text-green-100">Emails Sent</div>
+            <div className="text-gray-600">Emails Sent</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Eye className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Eye className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
-            <div className="text-purple-100">Avg Open Rate</div>
+            <div className="text-gray-600">Avg Open Rate</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <Target className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
-            <div className="text-orange-100">Avg Click Rate</div>
+            <div className="text-gray-600">Avg Click Rate</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <Users className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Users className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalUnsubscribed}</div>
-            <div className="text-red-100">Unsubscribed</div>
+            <div className="text-gray-600">Unsubscribed</div>
           </div>
         </div>
 

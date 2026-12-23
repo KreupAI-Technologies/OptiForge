@@ -334,7 +334,7 @@ const ProcurementCompliance: React.FC<ProcurementComplianceProps> = () => {
           <div className="flex items-center space-x-3">
             <Shield className="h-5 w-5" />
             <div>
-              <h2 className="text-base font-semibold">Procurement Compliance Management</h2>
+              <h1 className="text-xl font-semibold text-gray-900">Procurement Compliance Management</h1>
               <p className="text-gray-600">Ensure regulatory compliance and policy adherence</p>
             </div>
           </div>

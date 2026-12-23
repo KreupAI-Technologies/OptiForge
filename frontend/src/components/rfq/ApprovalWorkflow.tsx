@@ -14,9 +14,9 @@ export default function ApprovalWorkflow({ rfqs }: RfqTabProps) {
   return (
     <div className="space-y-2">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           RFQ Pipeline and Awards
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Where each RFQ is, and who awarded which vendor</p>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-5">

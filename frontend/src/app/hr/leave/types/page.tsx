@@ -356,19 +356,19 @@ export default function LeaveTypesPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Encashable</div>
-          <div className="text-xl font-semibold text-purple-600">
+          <div className="text-xl font-semibold text-gray-900">
             {leaveTypes.filter(lt => lt.encashable).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Carry Forward</div>
-          <div className="text-xl font-semibold text-blue-600">
+          <div className="text-xl font-semibold text-gray-900">
             {leaveTypes.filter(lt => lt.carryForward).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Active Types</div>
-          <div className="text-xl font-semibold text-indigo-600">
+          <div className="text-xl font-semibold text-gray-900">
             {leaveTypes.filter(lt => lt.isActive).length}
           </div>
         </div>

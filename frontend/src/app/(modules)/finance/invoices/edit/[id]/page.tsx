@@ -669,7 +669,7 @@ export default function EditInvoicePage() {
               </div>
 
               {/* Totals */}
-              <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+              <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
                 <div className="max-w-md ml-auto space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700">Subtotal:</span>
@@ -720,7 +720,7 @@ export default function EditInvoicePage() {
                   <div className="border-t-2 border-blue-300 pt-3 mt-3">
                     <div className="flex justify-between items-center">
                       <span className="text-base font-semibold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-semibold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

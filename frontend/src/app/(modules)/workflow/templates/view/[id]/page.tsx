@@ -110,7 +110,7 @@ export default function WorkflowTemplateViewPage({ params: paramsPromise }: { pa
               </div>
               <div className="bg-white p-3 rounded-lg border border-gray-100">
                 <p className="text-xs font-semibold text-gray-400">Instances</p>
-                <p className="text-xl font-semibold text-purple-600 mt-1 flex items-center gap-2">
+                <p className="text-xl font-semibold text-gray-900 mt-1 flex items-center gap-2">
                   <Activity className="w-4 h-4" />
                   {Number(template.instanceCount ?? 0)}
                 </p>

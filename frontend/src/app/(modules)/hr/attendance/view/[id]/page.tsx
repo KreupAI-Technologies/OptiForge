@@ -128,25 +128,25 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-green-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="text-xl font-semibold">{s.presentDays}</div>
-          <div className="text-green-100 text-sm">Present days</div>
+          <div className="text-gray-600 text-sm">Present days</div>
         </div>
-        <div className="bg-red-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="text-xl font-semibold">{s.absentDays}</div>
-          <div className="text-red-100 text-sm">Absent days</div>
+          <div className="text-gray-600 text-sm">Absent days</div>
         </div>
-        <div className="bg-blue-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="text-xl font-semibold">{pct(s.attendancePct)}</div>
-          <div className="text-blue-100 text-sm">Attendance rate</div>
+          <div className="text-gray-600 text-sm">Attendance rate</div>
         </div>
-        <div className="bg-purple-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="text-xl font-semibold">{s.totalHours}</div>
-          <div className="text-purple-100 text-sm">Hours worked</div>
+          <div className="text-gray-600 text-sm">Hours worked</div>
         </div>
-        <div className="bg-orange-500 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="text-xl font-semibold">{s.overtimeHours}</div>
-          <div className="text-orange-100 text-sm">Overtime hours</div>
+          <div className="text-gray-600 text-sm">Overtime hours</div>
         </div>
       </div>
 
@@ -255,7 +255,7 @@ export default function ViewAttendancePage({ params: paramsPromise }: { params: 
               </div>
               <div className="p-3 border border-gray-200 rounded-lg">
                 <h4 className="font-semibold text-gray-900 mb-2">Attendance rate</h4>
-                <div className="text-xl font-semibold text-blue-600 mb-2">{pct(s.attendancePct)}</div>
+                <div className="text-xl font-semibold text-gray-900 mb-2">{pct(s.attendancePct)}</div>
                 <div className="w-full bg-gray-200 rounded-full h-3">
                   <div className="bg-blue-600 h-3 rounded-full" style={{ width: `${Math.min(s.attendancePct ?? 0, 100)}%` }} />
                 </div>

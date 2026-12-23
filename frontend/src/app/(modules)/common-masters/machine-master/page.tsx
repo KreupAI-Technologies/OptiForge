@@ -512,7 +512,7 @@ export default function MachineMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">In Maintenance</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.maintenance}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.maintenance}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -528,7 +528,7 @@ export default function MachineMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Utilization</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.avgUtilization}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgUtilization}%</div>
         </div>
       </div>
 
@@ -650,6 +650,7 @@ export default function MachineMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="machines"
           data={filteredData}
           columns={columns}
           pagination={{

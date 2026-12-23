@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { buttonVariants, cardLink } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { HelpCircle, BookOpen, MessageCircle, Search, FileText, Loader2, AlertCircle } from 'lucide-react';
@@ -95,13 +96,13 @@ export default function HelpPage() {
 
                 {/* Quick Actions */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                    <Link href="/documentation" className={buttonVariants({ variant: 'outline' })}>
+                    <Link href="/documentation" className={cn(cardLink, 'block text-center')}>
                         <BookOpen />
                         <h3 className="font-semibold text-gray-900 mb-2">Documentation</h3>
                         <p className="text-sm text-gray-600">Complete system documentation and user guides</p>
                     </Link>
 
-                    <Link href="/support/incidents" className={buttonVariants({ variant: 'outline' })}>
+                    <Link href="/support/incidents" className={cn(cardLink, 'block text-center')}>
                         <MessageCircle />
                         <h3 className="font-semibold text-gray-900 mb-2">Contact Support</h3>
                         <p className="text-sm text-gray-600">Get help from our support team</p>

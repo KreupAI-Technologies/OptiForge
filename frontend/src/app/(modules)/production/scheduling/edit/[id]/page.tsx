@@ -954,7 +954,7 @@ const ProductionSchedulingEditPage = () => {
                     (scheduleData.workCenters ?? []).reduce(
                       (sum, wc) => sum + wc.utilization,
                       0
-                    ) / (scheduleData.workCenters ?? []).length
+                    ) / ((scheduleData.workCenters ?? []).length || 1)
                   )}
                   %
                 </span>

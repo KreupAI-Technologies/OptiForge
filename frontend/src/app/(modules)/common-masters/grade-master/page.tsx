@@ -364,13 +364,13 @@ export default function GradeMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Categories</div>
-            <div className="text-xl font-semibold text-purple-600">{stats.categories}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.categories}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Users className="w-4 h-4" /> Designations
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalPositions}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalPositions}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

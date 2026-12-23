@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExternalLink, DollarSign, Search, AlertCircle } from 'lucide-react';
@@ -108,10 +109,10 @@ export default function ExternalTrainingPage() {
           </h1>
           <p className="text-gray-500 mt-1">Manage external vendors and training budget.</p>
         </div>
-        <Button
-          variant="outline"
+        <button
+          type="button"
           onClick={() => router.push('/hr/training/budget/tracking')}
-        >
+         className={cn(cardLink, 'flex items-center gap-2')}>
           <div className="p-2 bg-green-100 rounded-full">
             <DollarSign className="h-4 w-4 text-green-700" />
           </div>
@@ -119,7 +120,7 @@ export default function ExternalTrainingPage() {
             <p className="text-xs text-green-600 font-medium">Training Budget</p>
             <p className="text-sm font-semibold text-green-800">View budget tracking →</p>
           </div>
-        </Button>
+        </button>
       </div>
 
       {submitMessage && (

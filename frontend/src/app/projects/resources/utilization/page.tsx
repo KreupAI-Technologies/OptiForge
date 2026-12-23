@@ -403,7 +403,7 @@ export default function ResourceUtilizationPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h3 className="text-sm font-semibold text-gray-800 mb-2 flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 text-blue-600" />
           Resource Utilization Guidelines

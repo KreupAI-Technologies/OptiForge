@@ -13,8 +13,9 @@
 
 'use client'
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
@@ -660,10 +661,10 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Root Causes Section */}
             <div className="border border-gray-200 rounded-lg">
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => toggleSection('rootCauses')}
-                className="w-full justify-between"
+                className={cn(cardLink, 'w-full flex items-center justify-between')}
               >
                 <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Root Causes ({(investigation.rootCauses ?? []).length})
@@ -673,7 +674,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.rootCauses ? 'rotate-90' : ''
                   }`}
                 />
-              </Button>
+              </button>
               {expandedSections.rootCauses && (
                 <div className="p-3">
                   {(investigation.rootCauses ?? []).length === 0 ? (
@@ -716,10 +717,10 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Corrective Actions Section */}
             <div className="border border-gray-200 rounded-lg">
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => toggleSection('correctiveActions')}
-                className="w-full justify-between"
+                className={cn(cardLink, 'w-full flex items-center justify-between')}
               >
                 <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Corrective Actions ({(investigation.correctiveActions ?? []).length})
@@ -729,7 +730,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.correctiveActions ? 'rotate-90' : ''
                   }`}
                 />
-              </Button>
+              </button>
               {expandedSections.correctiveActions && (
                 <div className="p-3">
                   {(investigation.correctiveActions ?? []).length === 0 ? (
@@ -774,10 +775,10 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
             {/* Preventive Actions Section */}
             <div className="border border-gray-200 rounded-lg">
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => toggleSection('preventiveActions')}
-                className="w-full justify-between"
+                className={cn(cardLink, 'w-full flex items-center justify-between')}
               >
                 <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                   Preventive Actions ({(investigation.preventiveActions ?? []).length})
@@ -787,7 +788,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                     expandedSections.preventiveActions ? 'rotate-90' : ''
                   }`}
                 />
-              </Button>
+              </button>
               {expandedSections.preventiveActions && (
                 <div className="p-3">
                   {(investigation.preventiveActions ?? []).length === 0 ? (
@@ -903,10 +904,10 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
             {/* Verification Section */}
             {investigation.status === 'completed' && (
               <div className="border border-gray-200 rounded-lg">
-                <Button
-                  variant="outline"
+                <button
+                  type="button"
                   onClick={() => toggleSection('verification')}
-                  className="w-full justify-between"
+                  className={cn(cardLink, 'w-full flex items-center justify-between')}
                 >
                   <h3 className="text-sm font-semibold text-gray-800 flex items-center">
                     Verification & Closure
@@ -916,7 +917,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
                       expandedSections.verification ? 'rotate-90' : ''
                     }`}
                   />
-                </Button>
+                </button>
                 {expandedSections.verification && (
                   <div className="p-3 space-y-2">
                     <div className="grid grid-cols-2 gap-2">

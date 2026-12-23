@@ -298,7 +298,7 @@ export default function WorkflowDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Ready to Ship</p>
-                <p className="text-xl font-semibold text-teal-600">{metrics.readyToShip}</p>
+                <p className="text-xl font-semibold text-gray-900">{metrics.readyToShip}</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Package className="h-4 w-4" />

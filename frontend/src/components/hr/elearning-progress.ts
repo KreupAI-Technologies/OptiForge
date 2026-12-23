@@ -93,7 +93,7 @@ export function summariseElearning(
       name: course?.title ?? course?.code ?? 'Unknown course',
       enrolled: rows.length,
       completed: rows.filter(isCompleted).length,
-      avgProgress: Math.round(rows.reduce((s, r) => s + Number(r.progressPct ?? 0), 0) / rows.length),
+      avgProgress: Math.round(rows.reduce((s, r) => s + Number(r.progressPct ?? 0), 0) / (rows.length || 1)),
       hours: Math.round((rows.reduce((s, r) => s + Number(r.timeSpentMinutes ?? 0), 0) / 60) * 10) / 10,
       certification: Boolean(course?.certification),
     };

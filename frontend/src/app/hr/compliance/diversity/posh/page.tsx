@@ -372,7 +372,7 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-red-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2 mb-2">
           <AlertCircle className="h-4 w-4 text-red-600" />
           <h2 className="text-base font-semibold text-red-900">Annual Compliance Checklist (POSH Act 2013)</h2>

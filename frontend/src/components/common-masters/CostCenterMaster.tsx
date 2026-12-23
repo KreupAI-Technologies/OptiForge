@@ -354,7 +354,7 @@ export default function CostCenterMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Cost Center Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Cost Center Master</h1>
         <p className="text-gray-600">Manage cost allocation centers and budgets</p>
       </div>
 
@@ -432,7 +432,7 @@ export default function CostCenterMaster() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <DataGrid search={false} emptyText={null}>
+              <DataGrid importer="cost-centers" search={false} emptyText={null}>
                 <thead>
                   <tr>
                     <th>

@@ -644,7 +644,7 @@ export const ViewDowntimeDetailsModal: React.FC<
 
             {/* Equipment & Location */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="p-3 bg-white rounded-lg border border-blue-200">
+              <div className="p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
                   <Zap className="w-4 h-4 text-blue-600" />
                   <h3 className="font-semibold text-gray-900">Equipment</h3>
@@ -654,7 +654,7 @@ export const ViewDowntimeDetailsModal: React.FC<
                 </p>
               </div>
 
-              <div className="p-3 bg-white rounded-lg border border-purple-200">
+              <div className="p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center space-x-2 mb-2">
                   <MapPin className="w-4 h-4 text-purple-600" />
                   <h3 className="font-semibold text-gray-900">Location</h3>
@@ -1358,7 +1358,7 @@ export const ResolveDowntimeModal: React.FC<ResolveDowntimeModalProps> = ({
           {/* Form */}
           <form className="p-3 space-y-2">
             {/* Summary Section */}
-            <div className="p-3 bg-white border border-green-200 rounded-lg">
+            <div className="p-3 bg-white border border-gray-200 rounded-lg">
               <h3 className="font-semibold text-gray-900 mb-2">
                 Event Summary
               </h3>

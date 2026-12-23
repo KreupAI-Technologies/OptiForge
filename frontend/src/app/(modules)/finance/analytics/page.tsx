@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { TrendingUp, BarChart3, Target, ArrowRight, RefreshCw } from 'lucide-react';
@@ -111,7 +112,7 @@ export default function FinancialAnalyticsPage() {
                 <Link
                   key={module.title}
                   href={module.href}
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'block group')}
                 >
                   <div className={`w-12 h-12 bg-${module.color}-100 rounded-lg flex items-center justify-center mb-2`}>
                     <module.icon className={`w-6 h-6 text-${module.color}-600`} />

@@ -89,7 +89,7 @@ export default function ProjectClosureDashboard() {
                 <div className="flex items-center gap-3">
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900 leading-none italic">Project Finalization</h1>
-                        <p className="text-xs text-gray-400 font-semibold mt-1">Phase 8.18-8.20 | Closure & Handover Portal</p>
+                        <p className="text-xs text-gray-600 font-semibold mt-1">Phase 8.18-8.20 | Closure & Handover Portal</p>
                     </div>
                 </div>
                 {!isSigned ? (
@@ -110,11 +110,11 @@ export default function ProjectClosureDashboard() {
                 <div className="space-y-2">
                     <div className="bg-white rounded-lg border border-gray-100 overflow-hidden">
                         <div className="p-3 bg-slate-50 border-b border-gray-100">
-                            <h2 className="text-xs font-semibold text-slate-500">Final Verification Checklist</h2>
+                            <h2 className="text-base font-semibold text-slate-500">Final Verification Checklist</h2>
                         </div>
                         <div className="p-3 space-y-2">
                             {isLoading && (
-                                <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold py-3 justify-center capitalize">
+                                <div className="flex items-center gap-2 text-slate-400 text-xs font-semibold py-2 justify-center capitalize">
                                     <Loader2 className="w-4 h-4 animate-spin" /> Loading...
                                 </div>
                             )}
@@ -145,7 +145,7 @@ export default function ProjectClosureDashboard() {
                         </div>
                     </div>
 
-                    <div className="bg-slate-900 rounded-lg p-3 text-white relative overflow-hidden">
+                    <div className="bg-slate-900 rounded-lg p-3 text-gray-900 relative overflow-hidden">
                         <div className="flex items-center justify-between relative z-10">
                             <div className="space-y-1">
                                 <h3 className="text-sm font-semibold italic">Handover Certificate</h3>
@@ -164,9 +164,9 @@ export default function ProjectClosureDashboard() {
                         <button
                             onClick={initiate}
                             disabled={busy || !!cert || !state?.handoverReady}
-                            className="w-full mt-3 relative z-10 text-center py-8 border border-dashed border-slate-700 rounded-lg bg-white/5 group hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="w-full mt-3 relative z-10 text-center py-8 border border-dashed border-slate-700 rounded-lg bg-gray-50 group hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            <FileSignature className="w-5 h-5 mx-auto text-slate-500 group-hover:text-white transition-colors" />
+                            <FileSignature className="w-4 h-4 mx-auto text-slate-500 group-hover:text-gray-900 transition-colors" />
                             <p className="text-xs font-semibold text-slate-500 mt-3 group-hover:text-slate-300 capitalize">
                                 {cert ? 'Sign-off initialized' : 'Click to Initialize Sign-off'}
                             </p>
@@ -178,7 +178,7 @@ export default function ProjectClosureDashboard() {
                 <div className="space-y-3">
                     {!isSigned ? (
                         <div className="bg-white rounded-lg border-2 border-slate-950 p-3 relative">
-                            <div className="absolute -top-3 left-6 px-3 bg-slate-900 text-white text-xs font-semibold">Action Required</div>
+                            <div className="absolute -top-3 left-6 px-3 bg-slate-900 text-gray-900 text-xs font-semibold">Action Required</div>
                             <h2 className="text-base font-semibold text-slate-900 leading-tight italic">Client Acceptance & Handover</h2>
                             <p className="text-xs text-slate-500 font-semibold mt-3 leading-relaxed">
                                 By signing this document, the client agrees that all deliverables are met, installation is verified, and the project is officially closed.
@@ -196,7 +196,7 @@ export default function ProjectClosureDashboard() {
                                 <button
                                     onClick={sign}
                                     disabled={busy || !state?.handoverReady}
-                                    className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-4 bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 mt-3 capitalize"
+                                    className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-4 bg-slate-900 text-gray-900 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 mt-3 capitalize"
                                 >
                                     <FileSignature className="w-4 h-4" /> Generate Final Sign-off
                                 </button>
@@ -205,7 +205,7 @@ export default function ProjectClosureDashboard() {
                     ) : (
                         <div className="rounded-lg p-3 text-center space-y-2 animate-in zoom-in-95 duration-500 bg-white border border-gray-200 text-gray-900">
                             <div className="space-y-2">
-                                <h1 className="text-xl font-semibold italic">SUCCESS!</h1>
+                                <h1 className="text-xl font-semibold italic">Project closed</h1>
                                 <p className="text-xs font-semibold text-gray-600">Project Officially Closed</p>
                             </div>
                             <div className="pt-3 space-y-2">
@@ -222,7 +222,7 @@ export default function ProjectClosureDashboard() {
                     )}
 
                     <div className="bg-white rounded-lg border border-gray-100 p-3">
-                        <h4 className="text-xs font-semibold text-slate-400 mb-2">Closure Summary</h4>
+                        <h4 className="text-sm font-semibold text-slate-400 mb-2">Closure Summary</h4>
                         <div className="grid grid-cols-2 gap-2">
                             <div>
                                 <div className="text-xs font-semibold text-slate-400">Open Items</div>

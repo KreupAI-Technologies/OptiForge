@@ -88,7 +88,7 @@ export default function LeaveReport() {
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Approved</p><p className="text-xl font-semibold text-green-600">{data.approved}</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Pending</p><p className="text-xl font-semibold text-orange-600">{data.pending}</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Rejected</p><p className="text-xl font-semibold text-red-600">{data.rejected}</p></CardContent></Card>
-                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Approval Rate</p><p className="text-xl font-semibold text-blue-600">{data.approvalRate}%</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Approval Rate</p><p className="text-xl font-semibold text-gray-900">{data.approvalRate}%</p></CardContent></Card>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 mb-2">
@@ -103,7 +103,7 @@ export default function LeaveReport() {
                                         <span className="text-sm"><span className="font-semibold">{item.count} requests</span><span className="text-gray-500 ml-2">({item.days} days)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalRequests) * 100}%` }} />
+                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalRequests || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}
@@ -120,7 +120,7 @@ export default function LeaveReport() {
                                     <span className="font-medium">{dept.dept}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-24 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${(dept.requests / data.totalRequests) * 100}%` }} />
+                                            <div className="bg-purple-600 h-2 rounded-full" style={{ width: `${(dept.requests / (data.totalRequests || 1)) * 100}%` }} />
                                         </div>
                                         <span className="text-sm font-semibold w-16 text-right">{dept.requests} ({dept.days}d)</span>
                                     </div>

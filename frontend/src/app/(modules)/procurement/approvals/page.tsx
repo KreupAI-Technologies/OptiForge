@@ -342,7 +342,7 @@ export default function ApprovalsPage() {
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="h-5 w-5 text-purple-500" />
           </div>
-          <p className="text-xl font-semibold text-purple-600">{stats.escalatedCount}</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.escalatedCount}</p>
           <p className="text-sm text-gray-500 mt-1">Escalated</p>
         </div>
       </div>
@@ -527,7 +527,7 @@ export default function ApprovalsPage() {
                         <div className="w-full bg-gray-200 rounded-full h-2">
                           <div
                             className="bg-blue-600 h-2 rounded-full"
-                            style={{ width: `${(request.approvalLevel / request.totalLevels) * 100}%` }}
+                            style={{ width: `${(request.approvalLevel / (request.totalLevels || 1)) * 100}%` }}
                           />
                         </div>
                       </div>

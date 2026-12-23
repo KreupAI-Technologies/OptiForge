@@ -88,8 +88,8 @@ export default function MonthlyAttendancePage() {
 
   const stats = useMemo(() => {
     const totalEmployees = rows.length;
-    const avgAttendance = rows.reduce((sum, a) => sum + (Number(a.attendancePercentage) || 0), 0) / totalEmployees;
-    const avgPunctuality = rows.reduce((sum, a) => sum + (Number(a.punctualityScore) || 0), 0) / totalEmployees;
+    const avgAttendance = rows.reduce((sum, a) => sum + (Number(a.attendancePercentage) || 0), 0) / (totalEmployees || 1);
+    const avgPunctuality = rows.reduce((sum, a) => sum + (Number(a.punctualityScore) || 0), 0) / (totalEmployees || 1);
     const perfectAttendance = rows.filter(a => a.attendancePercentage === 100 && a.lateMarks === 0).length;
     const poorAttendance = rows.filter(a => a.attendancePercentage < 90).length;
     return { totalEmployees, avgAttendance, avgPunctuality, perfectAttendance, poorAttendance };
@@ -189,7 +189,7 @@ export default function MonthlyAttendancePage() {
           <div className="font-semibold text-blue-600">{v}h</div>
           <div className="text-xs text-gray-500">of {row.expectedHours}h</div>
           <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-            <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / row.expectedHours) * 100}%` }}></div>
+            <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / (row.expectedHours || 1)) * 100}%` }}></div>
           </div>
         </div>
       )
@@ -219,23 +219,23 @@ export default function MonthlyAttendancePage() {
           Monthly Attendance
         </h1>
         <p className="text-gray-600 mt-2">
-          Comprehensive monthly attendance summary and analytics
+          Monthly attendance summary and analytics
         </p>
         {loadError && <div className="text-sm text-red-600 mt-1">{loadError}</div>}
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-xl font-semibold text-indigo-600">{stats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalEmployees}</p>
             </div>
             <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
@@ -244,26 +244,26 @@ export default function MonthlyAttendancePage() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-xl font-semibold text-blue-600">{Number(stats.avgPunctuality ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-gray-900">{Number(stats.avgPunctuality ?? 0).toFixed(1)}%</p>
             </div>
             <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Perfect Attendance</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.perfectAttendance}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.perfectAttendance}</p>
               <p className="text-xs text-gray-500 mt-1">No absents or lates</p>
             </div>
             <TrendingUp className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Poor Attendance</p>

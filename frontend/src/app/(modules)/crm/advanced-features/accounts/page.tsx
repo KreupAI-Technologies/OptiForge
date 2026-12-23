@@ -23,7 +23,7 @@ export default function AccountContactManagementPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-base font-semibold text-gray-900 mb-2">Account & Contact Management</h2>
           <p className="text-gray-600 mb-2">
-            Comprehensive account and contact management with relationship hierarchies, org charts, and interaction history.
+            Account and contact management with relationship hierarchies, org charts, and interaction history.
           </p>
           <AccountContactManagement />
         </div>

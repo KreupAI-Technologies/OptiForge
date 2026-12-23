@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -129,7 +130,7 @@ export default function SettingsPage() {
               <Link
                 key={setting.name}
                 href={setting.href}
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'block text-center')}
               >
                 <h3 className="font-medium text-gray-900">{setting.name}</h3>
               </Link>
@@ -147,7 +148,7 @@ export default function SettingsPage() {
                 <Link
                   key={category.id}
                   href={category.href}
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'block group')}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2">

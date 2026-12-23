@@ -191,7 +191,7 @@ export default function ExpenseSummaryPage() {
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
             Expense Summary
           </h1>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive expense analytics and trends</p>
+          <p className="text-sm text-gray-600 mt-1">Expense analytics and trends</p>
         </div>
         <Button
           onClick={handleExportToExcel}

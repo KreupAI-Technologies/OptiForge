@@ -202,60 +202,60 @@ export default function CallsPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Phone className="w-5 h-5 opacity-80" />
+              <Phone className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.total}</div>
-            <div className="text-blue-100">Total Calls</div>
+            <div className="text-gray-600">Total Calls</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.completed}</div>
-            <div className="text-green-100">Completed</div>
+            <div className="text-gray-600">Completed</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Calendar className="w-5 h-5 opacity-80" />
+              <Calendar className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.scheduled}</div>
-            <div className="text-purple-100">Scheduled</div>
+            <div className="text-gray-600">Scheduled</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <PhoneMissed className="w-5 h-5 opacity-80" />
+              <PhoneMissed className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.missed}</div>
-            <div className="text-red-100">Missed</div>
+            <div className="text-gray-600">Missed</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-5 h-5 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalMinutes}m</div>
-            <div className="text-orange-100">Total Minutes</div>
+            <div className="text-gray-600">Total Minutes</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgDuration ?? 0).toFixed(0)}m</div>
-            <div className="text-teal-100">Avg Duration</div>
+            <div className="text-gray-600">Avg Duration</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-5 h-5 opacity-80" />
+              <BarChart3 className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.positiveOutcome}</div>
-            <div className="text-pink-100">Positive</div>
+            <div className="text-gray-600">Positive</div>
           </div>
         </div>
 

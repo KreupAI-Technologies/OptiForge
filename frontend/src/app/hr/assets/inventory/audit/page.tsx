@@ -295,7 +295,7 @@ export default function Page() {
                 <p className="text-xs text-gray-500 font-medium mb-1">Progress</p>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 bg-gray-200 rounded-full h-2">
-                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(audit.verified / audit.totalAssets) * 100}%` }}></div>
+                    <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${(audit.verified / (audit.totalAssets || 1)) * 100}%` }}></div>
                   </div>
                   <span className="text-sm font-semibold text-gray-900">{percentOf(audit.verified, audit.totalAssets)}%</span>
                 </div>

@@ -253,44 +253,44 @@ export default function ActivitiesPage() {
 
         {/* Overall Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Activity className="w-5 h-5 opacity-80" />
+              <Activity className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalStats.totalActivities}</div>
-            <div className="text-blue-100">Total Activities</div>
+            <div className="text-gray-600">Total Activities</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalStats.totalCompleted}</div>
-            <div className="text-green-100">Completed</div>
+            <div className="text-gray-600">Completed</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-5 h-5 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalStats.totalPending}</div>
-            <div className="text-yellow-100">Pending</div>
+            <div className="text-gray-600">Pending</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-5 h-5 opacity-80" />
+              <AlertCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalStats.totalOverdue}</div>
-            <div className="text-red-100">Overdue</div>
+            <div className="text-gray-600">Overdue</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5 opacity-80" />
+              <Target className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(totalStats.completionRate ?? 0).toFixed(1)}%</div>
-            <div className="text-purple-100">Completion Rate</div>
+            <div className="text-gray-600">Completion Rate</div>
           </div>
         </div>
 
@@ -445,7 +445,7 @@ export default function ActivitiesPage() {
                     <div className="w-full bg-gray-200 rounded-full h-1.5">
                       <div
                         className="bg-blue-600 h-1.5 rounded-full"
-                        style={{ width: `${(member.tasksCompleted / member.tasksTotal) * 100}%` }}
+                        style={{ width: `${(member.tasksCompleted / (member.tasksTotal || 1)) * 100}%` }}
                       ></div>
                     </div>
                   </div>

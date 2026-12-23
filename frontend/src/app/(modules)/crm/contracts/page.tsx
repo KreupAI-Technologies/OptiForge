@@ -193,40 +193,40 @@ export default function ContractsPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <FileText className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalContracts}</div>
-            <div className="text-blue-100 text-sm">Total Contracts</div>
+            <div className="text-gray-600 text-sm">Total Contracts</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.activeContracts}</div>
-            <div className="text-green-100 text-sm">Active</div>
+            <div className="text-gray-600 text-sm">Active</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
-            <div className="text-purple-100 text-sm">Total Value</div>
+            <div className="text-gray-600 text-sm">Total Value</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.recurringRevenue) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-teal-100 text-sm">MRR/ARR</div>
+            <div className="text-gray-600 text-sm">MRR/ARR</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <RefreshCw className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <RefreshCw className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.pendingRenewal}</div>
-            <div className="text-yellow-100 text-sm">Pending Renewal</div>
+            <div className="text-gray-600 text-sm">Pending Renewal</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.outstanding) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-red-100 text-sm">Outstanding</div>
+            <div className="text-gray-600 text-sm">Outstanding</div>
           </div>
         </div>
 
@@ -478,7 +478,7 @@ export default function ContractsPage() {
 
               {/* Timeline */}
               {contract.status === 'active' && (
-                <div className="bg-white rounded-lg p-3 border border-blue-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between text-xs mb-2">
                     <span className="text-gray-600">Contract Progress</span>
                     <span className="font-medium text-gray-900">

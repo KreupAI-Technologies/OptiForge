@@ -112,9 +112,9 @@ export default function AccountContactManagement() {
     <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-base font-semibold text-gray-900 flex items-center">
+        <h1 className="text-xl font-semibold text-gray-900">
           Account & Contact Management
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Hierarchical account relationships with decision-maker mapping and buying committee tracking</p>
       </div>
 

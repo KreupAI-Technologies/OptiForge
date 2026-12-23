@@ -1,5 +1,6 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -162,10 +163,10 @@ export default function SiteAssessmentPage() {
             {/* Mobile Header */}
             <div className="bg-slate-900 p-3 sticky top-0 z-10 safe-top">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => router.back()} className="text-white hover:bg-white/10 p-2 rounded-lg"><ArrowLeft className="w-4 h-4" /></button>
+                    <Button variant="ghost" size="icon" onClick={() => router.back()}><ArrowLeft /></Button>
                     <div>
-                        <h1 className="text-xl font-semibold text-white italic leading-none">Site Survey</h1>
-                        <p className="text-xs text-blue-300 font-semibold mt-1 capitalize">{id}</p>
+                        <h1 className="text-xl font-semibold text-gray-900 italic leading-none">Site Survey</h1>
+                        <p className="text-xs text-blue-700 font-semibold mt-1 capitalize">{id}</p>
                     </div>
                 </div>
             </div>
@@ -189,14 +190,14 @@ export default function SiteAssessmentPage() {
                 {/* Meta Info */}
                 <div className="bg-white p-3 rounded-lg border border-gray-100 grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                        <label className="text-xs font-semibold text-gray-400 block">Engineer</label>
+                        <label className="text-xs font-semibold text-gray-600 block">Engineer</label>
                         <div className="flex items-center gap-2">
                             <User className="w-3.5 h-3.5 text-blue-500" />
                             <span className="text-xs font-semibold text-gray-700">{survey?.performedBy || 'You (on save)'}</span>
                         </div>
                     </div>
                     <div className="space-y-1">
-                        <label className="text-xs font-semibold text-gray-400 block">Survey Date</label>
+                        <label className="text-xs font-semibold text-gray-600 block">Survey Date</label>
                         <div className="flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-blue-500" />
                             <span className="text-xs font-semibold text-gray-700">{survey?.date ? dateText(survey.date) : 'Today'}</span>
@@ -239,7 +240,7 @@ export default function SiteAssessmentPage() {
                                             onChange={(e) => setDimensions((d) => d.map((f, i) => (i === idx ? { ...f, value: e.target.value } : f)))}
                                             className="h-8 w-full bg-slate-50 rounded border border-gray-300 px-2 text-sm"
                                         />
-                                        <span className="absolute top-2 left-4 text-xs font-semibold text-gray-400 capitalize">{field.label}</span>
+                                        <span className="absolute top-2 left-4 text-xs font-semibold text-gray-600 capitalize">{field.label}</span>
                                     </div>
                                 ))}
                             </div>
@@ -252,9 +253,9 @@ export default function SiteAssessmentPage() {
                         <div className="bg-white rounded-lg border border-gray-100 p-3">
                             <h3 className="text-sm font-semibold text-slate-800 mb-2">Plumbing Points</h3>
                             <div className="space-y-2">
-                                {points.length === 0 && <p className="text-xs font-semibold text-gray-400 text-center">No plumbing points recorded.</p>}
+                                {points.length === 0 && <p className="text-xs font-semibold text-gray-600 text-center">No plumbing points recorded.</p>}
                                 {points.map((pt, i) => (
-                                    <div key={i} className="p-3 bg-blue-50/50 border border-blue-100 rounded-lg flex items-center justify-between">
+                                    <div key={i} className="p-3 bg-blue-50 border border-blue-100 rounded-lg flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold text-xs">P{i + 1}</div>
                                             <div>
@@ -262,10 +263,10 @@ export default function SiteAssessmentPage() {
                                                 <div className="text-xs text-gray-500 mt-0.5">{pt.location}</div>
                                             </div>
                                         </div>
-                                        <button onClick={() => setPoints((p) => p.filter((_, j) => j !== i))} disabled={readOnly} title="Remove" className="disabled:opacity-30"><Trash2 className="w-4 h-4 text-gray-300" /></button>
+                                        <button onClick={() => setPoints((p) => p.filter((_, j) => j !== i))} disabled={readOnly} title="Remove" className="disabled:opacity-30"><Trash2 className="w-4 h-4 text-gray-700" /></button>
                                     </div>
                                 ))}
-                                <button onClick={addPoint} disabled={readOnly} className="disabled:opacity-40 w-full py-4 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold text-gray-400 hover:border-blue-300 hover:text-blue-500 capitalize">
+                                <button onClick={addPoint} disabled={readOnly} className="disabled:opacity-40 w-full py-4 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center gap-2 text-xs font-semibold text-gray-600 hover:border-blue-300 hover:text-blue-500 capitalize">
                                     <Plus className="w-4 h-4" />
                                     Add Plumbing Point
                                 </button>
@@ -282,7 +283,7 @@ export default function SiteAssessmentPage() {
                             disabled={readOnly || saving}
                             className="aspect-square bg-slate-200 rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2 text-gray-500 hover:bg-slate-300 disabled:opacity-50"
                         >
-                            <Camera className="w-5 h-5" />
+                            <Camera className="w-4 h-4" />
                             <span className="text-xs font-semibold capitalize">{saving ? 'Uploading…' : 'Take Photo'}</span>
                         </button>
                         {photoIds.map((pid, i) => (
@@ -293,7 +294,7 @@ export default function SiteAssessmentPage() {
                                         <button onClick={() => removePhoto(pid)} title="Remove photo" className="p-1.5 bg-white rounded-lg text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
                                     </div>
                                 )}
-                                <div className="absolute bottom-1.5 left-1.5 right-1.5 p-1.5 bg-black/60 rounded-lg text-xs font-semibold text-white text-center truncate capitalize">
+                                <div className="absolute bottom-1.5 left-1.5 right-1.5 p-1.5 bg-gray-50 rounded-lg text-xs font-semibold text-gray-900 text-center truncate capitalize">
                                     Photo {i + 1}
                                 </div>
                             </div>

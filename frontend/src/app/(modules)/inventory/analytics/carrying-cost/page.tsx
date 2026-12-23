@@ -265,7 +265,7 @@ export default function CarryingCostPage() {
             <h3 className="text-sm font-semibold text-gray-900">Storage Cost</h3>
             <Warehouse className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-xl font-semibold text-blue-600 mb-2">
+          <div className="text-xl font-semibold text-gray-900 mb-2">
             ₹{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Warehouse space, utilities, handling</div>
@@ -287,7 +287,7 @@ export default function CarryingCostPage() {
             <h3 className="text-sm font-semibold text-gray-900">Insurance Cost</h3>
             <Package className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600 mb-2">
+          <div className="text-xl font-semibold text-gray-900 mb-2">
             ₹{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Coverage for inventory risks</div>

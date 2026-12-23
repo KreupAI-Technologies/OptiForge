@@ -214,7 +214,7 @@ export default function DriverMaster() {
 
       {/* Header */}
       <div className="mb-2">
-        <h2 className="text-base font-semibold text-gray-900 mb-2">Driver Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Driver Master</h1>
         <p className="text-gray-600">Manage driver personnel database and information</p>
       </div>
 
@@ -274,13 +274,13 @@ export default function DriverMaster() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Trips</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.totalTrips}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalTrips}</p>
             </div>
             <TrendingUp className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border-2 border-red-200 p-3">
+        <div className="bg-white rounded-lg border-2 border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expiring Soon</p>

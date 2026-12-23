@@ -134,10 +134,10 @@ export default function ActivityManagementTracking() {
     <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-base font-semibold text-gray-900 flex items-center">
+        <h1 className="text-xl font-semibold text-gray-900">
           Activity Management & Tracking
-        </h2>
-        <p className="text-gray-600 mt-1">Email tracking, call logging, meeting scheduling with comprehensive activity timeline</p>
+        </h1>
+        <p className="text-gray-600 mt-1">Email tracking, call logging, meeting scheduling with activity timeline</p>
       </div>
 
       <CrmDataState

@@ -187,28 +187,28 @@ export default function CampaignTemplatesPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Layout className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Layout className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalTemplates}</div>
-            <div className="text-blue-100">Total Templates</div>
+            <div className="text-gray-600">Total Templates</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <Star className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Star className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.favorites}</div>
-            <div className="text-yellow-100">Favorites</div>
+            <div className="text-gray-600">Favorites</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Send className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Send className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalUsage}</div>
-            <div className="text-purple-100">Total Uses</div>
+            <div className="text-gray-600">Total Uses</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <Mail className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Mail className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgUsage}</div>
-            <div className="text-green-100">Avg Uses</div>
+            <div className="text-gray-600">Avg Uses</div>
           </div>
         </div>
 

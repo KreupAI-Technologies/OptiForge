@@ -536,7 +536,7 @@ export default function AddLeavePage() {
                     <span className={`text-sm font-semibold ${
                       totalDays <= leaveBalance ? 'text-green-600' : 'text-red-600'
                     }`}>
-                      {totalDays <= leaveBalance ? '✓ Within balance' : '⚠ Exceeds balance'}
+                      {totalDays <= leaveBalance ? '✓ Within balance' : 'Exceeds balance'}
                     </span>
                   )}
                 </div>

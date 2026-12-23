@@ -66,7 +66,7 @@ export default function ChangePasswordPage() {
         <div className="min-h-screen flex items-center justify-center bg-gray-50 py-6 px-3">
             <div className="max-w-md w-full space-y-3">
                 <div>
-                    <h2 className="mt-3 text-center text-base font-semibold text-gray-900">Change your password</h2>
+                    <h1 className="text-xl font-semibold text-gray-900">Change your password</h1>
                     <p className="mt-2 text-center text-sm text-gray-600">
                         You need to set a new password before continuing. Use at least 8 characters with upper and
                         lower case letters, a number and a symbol.

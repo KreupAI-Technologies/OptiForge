@@ -210,60 +210,60 @@ export default function EmailsPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Mail className="w-5 h-5 opacity-80" />
+              <Mail className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.total}</div>
-            <div className="text-blue-100">Total Emails</div>
+            <div className="text-gray-600">Total Emails</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Send className="w-5 h-5 opacity-80" />
+              <Send className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.sent}</div>
-            <div className="text-green-100">Sent</div>
+            <div className="text-gray-600">Sent</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Inbox className="w-5 h-5 opacity-80" />
+              <Inbox className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.received}</div>
-            <div className="text-purple-100">Received</div>
+            <div className="text-gray-600">Received</div>
           </div>
 
-          <div className="bg-gray-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-5 h-5 opacity-80" />
+              <FileText className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.draft}</div>
-            <div className="text-gray-100">Drafts</div>
+            <div className="text-gray-600">Drafts</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Eye className="w-5 h-5 opacity-80" />
+              <Eye className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.opened}</div>
-            <div className="text-orange-100">Opened</div>
+            <div className="text-gray-600">Opened</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-5 h-5 opacity-80" />
+              <BarChart3 className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalOpens}</div>
-            <div className="text-teal-100">Total Opens</div>
+            <div className="text-gray-600">Total Opens</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalClicks}</div>
-            <div className="text-pink-100">Total Clicks</div>
+            <div className="text-gray-600">Total Clicks</div>
           </div>
         </div>
 

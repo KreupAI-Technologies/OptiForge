@@ -140,7 +140,7 @@ export default function FinanceAdvancedFeaturesPage() {
         <div className="mb-2 flex-shrink-0">
           <h1 className="text-xl font-semibold text-gray-900 mb-1">Finance Advanced Features</h1>
           <p className="text-sm text-gray-600">
-            Enterprise-grade financial management tools for comprehensive accounting, compliance, and treasury operations
+            Financial management tools for accounting, compliance, and treasury operations
           </p>
           {isLoading && (
             <div className="mt-2 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">

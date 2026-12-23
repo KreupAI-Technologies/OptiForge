@@ -293,7 +293,7 @@ export default function BillingPage() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Sent</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-blue-600">
+                        <div className="text-xl font-semibold text-gray-900">
                             {billingEntries.filter(e => e.status === 'Sent').length}
                         </div>
                     </CardContent>

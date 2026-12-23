@@ -150,7 +150,7 @@ export default function Page() {
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="text-center">
-                  <p className="text-xl font-semibold text-teal-600">{overallCoverage}%</p>
+                  <p className="text-xl font-semibold text-gray-900">{overallCoverage}%</p>
                   <p className="text-xs text-gray-600">Coverage</p>
                 </div>
               </div>

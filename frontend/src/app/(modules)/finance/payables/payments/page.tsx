@@ -152,12 +152,12 @@ export default function PaymentsPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Draft: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
-      'Pending Approval': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
-      Approved: 'bg-blue-500/20 text-blue-400 border-blue-500/50',
-      Processed: 'bg-green-500/20 text-green-400 border-green-500/50',
-      Failed: 'bg-red-500/20 text-red-400 border-red-500/50',
-      Cancelled: 'bg-gray-500/20 text-gray-400 border-gray-500/50'
+      Draft: 'bg-gray-500/20 text-gray-600 border-gray-500/50',
+      'Pending Approval': 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      Approved: 'bg-blue-50 text-blue-700 border-blue-200',
+      Processed: 'bg-green-50 text-green-700 border-green-200',
+      Failed: 'bg-red-50 text-red-700 border-red-200',
+      Cancelled: 'bg-gray-500/20 text-gray-600 border-gray-500/50'
     };
     const icons = {
       Draft: Clock,
@@ -179,11 +179,11 @@ export default function PaymentsPage() {
 
   const getMethodBadge = (method: string) => {
     const colors = {
-      'Bank Transfer': 'bg-blue-500/20 text-blue-400',
-      'Cheque': 'bg-purple-500/20 text-purple-400',
-      'Cash': 'bg-green-500/20 text-green-400',
-      'Credit Card': 'bg-orange-500/20 text-orange-400',
-      'UPI': 'bg-cyan-500/20 text-cyan-400'
+      'Bank Transfer': 'bg-blue-50 text-blue-700',
+      'Cheque': 'bg-purple-50 text-purple-700',
+      'Cash': 'bg-green-50 text-green-700',
+      'Credit Card': 'bg-orange-50 text-orange-700',
+      'UPI': 'bg-cyan-50 text-cyan-700'
     };
 
     return (
@@ -194,22 +194,22 @@ export default function PaymentsPage() {
   };
 
   return (
-    <div className="p-3 bg-gray-900">
+    <div className="p-3 bg-white">
       <div className="w-full h-full px-3 space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-200">Loading payments…</div>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading payments…</div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{loadError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {actionError && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{actionError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
         )}
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-white mb-2">Payments</h1>
-            <p className="text-gray-400">Manage vendor payments and disbursements</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Payments</h1>
+            <p className="text-gray-600">Manage vendor payments and disbursements</p>
           </div>
           <div className="flex gap-3">
             <Link href="/finance/payments/add?type=made" className={buttonVariants({ variant: 'destructive' })}>
@@ -221,71 +221,71 @@ export default function PaymentsPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CreditCard className="w-5 h-5 opacity-80" />
+              <CreditCard className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalPayments}</div>
-            <div className="text-blue-100 text-sm">Total Payments</div>
-            <div className="mt-2 text-xs text-blue-100">This period</div>
+            <div className="text-blue-700 text-sm">Total Payments</div>
+            <div className="mt-2 text-xs text-blue-700">This period</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalAmount)}</div>
-            <div className="text-purple-100 text-sm">Total Amount</div>
-            <div className="mt-2 text-xs text-purple-100">Gross payment value</div>
+            <div className="text-purple-700 text-sm">Total Amount</div>
+            <div className="mt-2 text-xs text-purple-700">Gross payment value</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalProcessed)}</div>
-            <div className="text-green-100 text-sm">Processed Payments</div>
-            <div className="mt-2 text-xs text-green-100">
+            <div className="text-green-700 text-sm">Processed Payments</div>
+            <div className="mt-2 text-xs text-green-700">
               {payments.filter(p => p.status === 'Processed').length} transactions
             </div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertTriangle className="w-5 h-5 opacity-80" />
+              <AlertTriangle className="w-4 h-4" />
               <Clock className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{pendingApproval}</div>
-            <div className="text-yellow-100 text-sm">Pending Approval</div>
-            <div className="mt-2 text-xs text-yellow-100">Awaiting action</div>
+            <div className="text-yellow-700 text-sm">Pending Approval</div>
+            <div className="mt-2 text-xs text-yellow-700">Awaiting action</div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by payment number, vendor, or invoice..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Draft">Draft</option>
@@ -298,11 +298,11 @@ export default function PaymentsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Methods</option>
                 <option value="Bank Transfer">Bank Transfer</option>
@@ -314,11 +314,11 @@ export default function PaymentsPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gray-400" />
+              <Calendar className="w-4 h-4 text-gray-600" />
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Time</option>
                 <option value="this-month">This Month</option>
@@ -330,7 +330,7 @@ export default function PaymentsPage() {
         </div>
 
         {/* Payments Table */}
-        <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <DataGrid search={false} emptyText={null}>
               <thead>
@@ -348,37 +348,37 @@ export default function PaymentsPage() {
               </thead>
               <tbody>
                 {filteredPayments.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-gray-800/50">
+                  <tr key={payment.id}>
                     <td>
-                      <div className="font-medium text-white font-mono">{payment.paymentNumber}</div>
+                      <div className="font-medium text-gray-900 font-mono">{payment.paymentNumber}</div>
                       {payment.invoiceNumber && (
-                        <div className="text-xs text-gray-400 mt-1">Ref: {payment.invoiceNumber}</div>
+                        <div className="text-xs text-gray-600 mt-1">Ref: {payment.invoiceNumber}</div>
                       )}
                     </td>
                     <td>
-                      <div className="text-white">{payment.vendorName}</div>
-                      <div className="text-xs text-gray-400 font-mono mt-1">{payment.vendorCode}</div>
+                      <div className="text-gray-900">{payment.vendorName}</div>
+                      <div className="text-xs text-gray-600 font-mono mt-1">{payment.vendorCode}</div>
                     </td>
-                    <td className="text-white">
+                    <td className="text-gray-900">
                       {dateText(payment.paymentDate)}
                     </td>
                     <td>
                       {getMethodBadge(payment.paymentMethod)}
-                      <div className="text-xs text-gray-400 mt-1">{payment.bankAccount}</div>
+                      <div className="text-xs text-gray-600 mt-1">{payment.bankAccount}</div>
                     </td>
-                    <td className="text-right text-white font-medium">
+                    <td className="text-right text-gray-900 font-medium">
                       {formatCurrency(payment.amount)}
                     </td>
-                    <td className="text-right text-orange-400 font-medium">
+                    <td className="text-right text-orange-700 font-medium">
                       {payment.tdsDeducted > 0 ? formatCurrency(payment.tdsDeducted) : '-'}
                     </td>
-                    <td className="text-right text-green-400 font-medium">
+                    <td className="text-right text-green-700 font-medium">
                       {formatCurrency(payment.netPayment)}
                     </td>
                     <td className="text-center">
                       {getStatusBadge(payment.status)}
                       {payment.processedDate && (
-                        <div className="text-xs text-gray-400 mt-1">
+                        <div className="text-xs text-gray-600 mt-1">
                           {dateText(payment.processedDate)}
                         </div>
                       )}
@@ -415,9 +415,9 @@ export default function PaymentsPage() {
           </div>
 
           {filteredPayments.length === 0 && (
-            <div className="text-center py-6">
-              <CreditCard className="w-5 h-5 text-gray-600 mb-2" />
-              <p className="text-gray-400 text-base">No payments found</p>
+            <div className="text-center py-3">
+              <CreditCard className="w-4 h-4 text-gray-600 mb-2" />
+              <p className="text-gray-600 text-base">No payments found</p>
               <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
             </div>
           )}
@@ -425,8 +425,8 @@ export default function PaymentsPage() {
 
         {/* Pagination */}
         {filteredPayments.length > 0 && (
-          <div className="flex items-center justify-between bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-            <div className="text-gray-400 text-sm">
+          <div className="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
+            <div className="text-gray-600 text-sm">
               Showing {filteredPayments.length} of {payments.length} payments
             </div>
           </div>
@@ -435,66 +435,66 @@ export default function PaymentsPage() {
         {/* Payment Details Modal (from already-fetched row data) */}
         {viewPayment && (
           <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50" onClick={() => setViewPayment(null)}>
-            <div className="bg-gray-800 border border-gray-700 rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-white border border-gray-200 rounded-lg max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h2 className="text-base font-semibold text-white font-mono">{viewPayment.paymentNumber}</h2>
-                    <p className="text-sm text-gray-400 mt-1">{viewPayment.vendorName}</p>
+                    <h2 className="text-base font-semibold text-gray-900 font-mono">{viewPayment.paymentNumber}</h2>
+                    <p className="text-sm text-gray-600 mt-1">{viewPayment.vendorName}</p>
                   </div>
-                  <button onClick={() => setViewPayment(null)} className="text-gray-400 hover:text-white text-xl">✕</button>
+                  <button onClick={() => setViewPayment(null)} className="text-gray-600 hover:text-gray-900 text-xl">✕</button>
                 </div>
                 <div className="mb-2">{getStatusBadge(viewPayment.status)}</div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <p className="text-gray-400 mb-1">Vendor Code</p>
-                    <p className="text-white font-mono">{viewPayment.vendorCode || '-'}</p>
+                    <p className="text-gray-600 mb-1">Vendor Code</p>
+                    <p className="text-gray-900 font-mono">{viewPayment.vendorCode || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Payment Date</p>
-                    <p className="text-white">{viewPayment.paymentDate || '-'}</p>
+                    <p className="text-gray-600 mb-1">Payment Date</p>
+                    <p className="text-gray-900">{viewPayment.paymentDate || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Method</p>
-                    <p className="text-white">{viewPayment.paymentMethod}</p>
+                    <p className="text-gray-600 mb-1">Method</p>
+                    <p className="text-gray-900">{viewPayment.paymentMethod}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Bank Account</p>
-                    <p className="text-white">{viewPayment.bankAccount || '-'}</p>
+                    <p className="text-gray-600 mb-1">Bank Account</p>
+                    <p className="text-gray-900">{viewPayment.bankAccount || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Reference</p>
-                    <p className="text-white">{viewPayment.referenceNumber || '-'}</p>
+                    <p className="text-gray-600 mb-1">Reference</p>
+                    <p className="text-gray-900">{viewPayment.referenceNumber || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Invoice</p>
-                    <p className="text-white">{viewPayment.invoiceNumber || '-'}</p>
+                    <p className="text-gray-600 mb-1">Invoice</p>
+                    <p className="text-gray-900">{viewPayment.invoiceNumber || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Amount</p>
-                    <p className="text-white font-medium">{formatCurrency(viewPayment.amount)}</p>
+                    <p className="text-gray-600 mb-1">Amount</p>
+                    <p className="text-gray-900 font-medium">{formatCurrency(viewPayment.amount)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">TDS Deducted</p>
-                    <p className="text-orange-400 font-medium">{formatCurrency(viewPayment.tdsDeducted)}</p>
+                    <p className="text-gray-600 mb-1">TDS Deducted</p>
+                    <p className="text-orange-700 font-medium">{formatCurrency(viewPayment.tdsDeducted)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Net Payment</p>
-                    <p className="text-green-400 font-medium">{formatCurrency(viewPayment.netPayment)}</p>
+                    <p className="text-gray-600 mb-1">Net Payment</p>
+                    <p className="text-green-700 font-medium">{formatCurrency(viewPayment.netPayment)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-400 mb-1">Created By</p>
-                    <p className="text-white">{viewPayment.createdBy || '-'}</p>
+                    <p className="text-gray-600 mb-1">Created By</p>
+                    <p className="text-gray-900">{viewPayment.createdBy || '-'}</p>
                   </div>
                 </div>
                 {viewPayment.description && (
-                  <div className="mt-3 pt-3 border-t border-gray-700 text-sm">
-                    <p className="text-gray-400 mb-1">Description</p>
-                    <p className="text-white">{viewPayment.description}</p>
+                  <div className="mt-3 pt-3 border-t border-gray-200 text-sm">
+                    <p className="text-gray-600 mb-1">Description</p>
+                    <p className="text-gray-900">{viewPayment.description}</p>
                   </div>
                 )}
                 {viewPayment.status === 'Pending Approval' && (
-                  <div className="mt-3 pt-3 border-t border-gray-700">
+                  <div className="mt-3 pt-3 border-t border-gray-200">
                     <Button
                       onClick={() => { handleApprove(viewPayment); setViewPayment(null); }}
                       disabled={approvingId === viewPayment.id}

@@ -108,7 +108,7 @@ export default function WorkflowAdvancedFeaturesPage() {
             Workflow Automation - Advanced Features
           </h1>
           <p className="text-gray-600 mt-2">
-            Enterprise-grade workflow orchestration, monitoring, and management capabilities
+            Workflow orchestration, monitoring, and management capabilities
           </p>
 
           {/* Live Workflow/Automation KPIs */}

@@ -316,7 +316,7 @@ export function ActivityQuickEntry({
         <div className="absolute inset-0 bg-green-500/90 flex items-center justify-center z-20">
           <div className="text-center text-white">
             <Check className="w-5 h-5 mb-2" />
-            <p className="font-medium">Activity Logged!</p>
+            <p className="font-medium">Activity logged</p>
           </div>
         </div>
       )}

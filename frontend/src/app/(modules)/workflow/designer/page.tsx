@@ -1,6 +1,7 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, cardLink } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -269,19 +270,19 @@ export default function WorkflowDesignerPage() {
                 {nodeTypes.map((node) => {
                   const Icon = node.icon;
                   return (
-                    <Button
-                      variant="outline"
+                    <button
+                      type="button"
                       key={node.id}
                       onClick={() => addStep(node.id, node.name)}
                       disabled={!saved}
                       title={saved ? `Add a ${node.name} step` : 'Select a workflow first'}
-                      className="w-full"
+                      className={cn(cardLink, 'w-full flex items-center gap-2')}
                     >
                       <div className={`${node.color} w-8 h-8 rounded flex items-center justify-center`}>
                         <Icon className="w-4 h-4 text-white" />
                       </div>
                       <span className="text-sm font-medium text-gray-900">{node.name}</span>
-                    </Button>
+                    </button>
                   );
                 })}
               </div>

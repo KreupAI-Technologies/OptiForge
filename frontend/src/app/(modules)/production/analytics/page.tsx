@@ -391,7 +391,7 @@ export default function ProductionAnalyticsPage() {
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
             Production Analytics
           </h1>
-          <p className="text-gray-600 mt-1">Comprehensive production metrics and KPI dashboard</p>
+          <p className="text-gray-600 mt-1">Production metrics and KPI dashboard</p>
         </div>
         <div className="flex gap-3">
           <Button
@@ -468,51 +468,51 @@ export default function ProductionAnalyticsPage() {
 
       {/* OEE Metrics Cards */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-5 h-5 opacity-80" />
+            <Target className="w-5 h-5" />
             <span className={`flex items-center gap-1 text-sm ${oeeMetrics.trend === 'up' ? 'text-green-200' : 'text-red-200'}`}>
               {oeeMetrics.trend === 'up' ? '↑' : '↓'} {Math.abs(oeeMetrics.oee - oeeMetrics.previousPeriod).toFixed(1)}%
             </span>
           </div>
           <div className="text-xl font-semibold mb-1">{oeeMetrics.oee}%</div>
-          <div className="text-blue-100">Overall OEE</div>
+          <div className="text-gray-600">Overall OEE</div>
           <div className="mt-3 pt-3 border-t border-blue-400 text-sm">
             Previous: {oeeMetrics.previousPeriod}%
           </div>
         </div>
 
-        <div className="bg-green-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Zap className="w-5 h-5 opacity-80" />
-            <span className="text-sm text-green-200">World Class: 85%+</span>
+            <Zap className="w-5 h-5" />
+            <span className="text-sm text-gray-600">World Class: 85%+</span>
           </div>
           <div className="text-xl font-semibold mb-1">{oeeMetrics.availability}%</div>
-          <div className="text-green-100">Availability</div>
+          <div className="text-gray-600">Availability</div>
           <div className="mt-3 pt-3 border-t border-green-400 text-sm">
             Uptime vs Planned Time
           </div>
         </div>
 
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Activity className="w-5 h-5 opacity-80" />
-            <span className="text-sm text-purple-200">World Class: 95%+</span>
+            <Activity className="w-5 h-5" />
+            <span className="text-sm text-gray-600">World Class: 95%+</span>
           </div>
           <div className="text-xl font-semibold mb-1">{oeeMetrics.performance}%</div>
-          <div className="text-purple-100">Performance</div>
+          <div className="text-gray-600">Performance</div>
           <div className="mt-3 pt-3 border-t border-purple-400 text-sm">
             Actual vs Ideal Cycle Time
           </div>
         </div>
 
-        <div className="bg-orange-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Award className="w-5 h-5 opacity-80" />
-            <span className="text-sm text-orange-200">World Class: 99%+</span>
+            <Award className="w-5 h-5" />
+            <span className="text-sm text-gray-600">World Class: 99%+</span>
           </div>
           <div className="text-xl font-semibold mb-1">{oeeMetrics.quality}%</div>
-          <div className="text-orange-100">Quality Rate</div>
+          <div className="text-gray-600">Quality Rate</div>
           <div className="mt-3 pt-3 border-t border-orange-400 text-sm">
             Good Parts / Total Parts
           </div>

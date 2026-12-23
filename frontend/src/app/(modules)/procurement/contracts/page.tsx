@@ -596,7 +596,7 @@ export default function ContractsPage() {
           <div className="flex items-center justify-between mb-2">
             <DollarSign className="h-5 w-5 text-purple-500" />
           </div>
-          <p className="text-xl font-semibold text-purple-600">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+          <p className="text-xl font-semibold text-gray-900">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
           <p className="text-sm text-gray-500 mt-1">Total Value</p>
         </div>
 
@@ -604,7 +604,7 @@ export default function ContractsPage() {
           <div className="flex items-center justify-between mb-2">
             <Shield className="h-5 w-5 text-blue-500" />
           </div>
-          <p className="text-xl font-semibold text-blue-600">{stats.avgCompliance}%</p>
+          <p className="text-xl font-semibold text-gray-900">{stats.avgCompliance}%</p>
           <p className="text-sm text-gray-500 mt-1">Compliance</p>
         </div>
 

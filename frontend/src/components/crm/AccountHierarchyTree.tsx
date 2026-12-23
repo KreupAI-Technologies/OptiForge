@@ -391,30 +391,30 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
     <div className={`${className}`}>
       {/* Summary Stats */}
       <div className="grid grid-cols-5 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <Building2 className="w-4 h-4 mb-2 opacity-80" />
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Building2 className="w-4 h-4 mb-2" />
           <p className="text-xl font-semibold">{stats.entities}</p>
-          <p className="text-sm text-purple-100">Total Entities</p>
+          <p className="text-sm text-gray-600">Total Entities</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <Users className="w-4 h-4 mb-2 opacity-80" />
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Users className="w-4 h-4 mb-2" />
           <p className="text-xl font-semibold">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</p>
-          <p className="text-sm text-blue-100">Employees</p>
+          <p className="text-sm text-gray-600">Employees</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <DollarSign className="w-4 h-4 mb-2 opacity-80" />
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <DollarSign className="w-4 h-4 mb-2" />
           <p className="text-xl font-semibold">${(stats.revenue / 1000000000).toFixed(1)}B</p>
-          <p className="text-sm text-green-100">Total Revenue</p>
+          <p className="text-sm text-gray-600">Total Revenue</p>
         </div>
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
-          <DollarSign className="w-4 h-4 mb-2 opacity-80" />
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <DollarSign className="w-4 h-4 mb-2" />
           <p className="text-xl font-semibold">${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M</p>
-          <p className="text-sm text-orange-100">Account Value</p>
+          <p className="text-sm text-gray-600">Account Value</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <Package className="w-4 h-4 mb-2 opacity-80" />
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <Package className="w-4 h-4 mb-2" />
           <p className="text-xl font-semibold">{stats.contracts}</p>
-          <p className="text-sm text-pink-100">Active Contracts</p>
+          <p className="text-sm text-gray-600">Active Contracts</p>
         </div>
       </div>
 

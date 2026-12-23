@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Building2, GitMerge, ArrowRight, RefreshCw } from 'lucide-react';
@@ -92,29 +93,29 @@ export default function ConsolidationPage() {
               </div>
             )}
             {stats && !loading && !error && (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 rounded-lg border border-blue-200 bg-white p-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 rounded-lg border border-gray-200 bg-white p-3">
                 <div>
                   <p className="text-xs font-medium text-gray-500">GL Accounts</p>
-                  <p className="text-xl font-semibold text-blue-700">{numberFormat.format(stats.accountCount)}</p>
+                  <p className="text-xl font-semibold text-gray-900">{numberFormat.format(stats.accountCount)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500">Intercompany Txns</p>
-                  <p className="text-xl font-semibold text-blue-700">{numberFormat.format(stats.intercompanyTxnCount)}</p>
+                  <p className="text-xl font-semibold text-gray-900">{numberFormat.format(stats.intercompanyTxnCount)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500">Open Receivable</p>
-                  <p className="text-xl font-semibold text-blue-700">{numberFormat.format(stats.totalReceivable)}</p>
+                  <p className="text-xl font-semibold text-gray-900">{numberFormat.format(stats.totalReceivable)}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500">Open Payable</p>
-                  <p className="text-xl font-semibold text-blue-700">{numberFormat.format(stats.totalPayable)}</p>
+                  <p className="text-xl font-semibold text-gray-900">{numberFormat.format(stats.totalPayable)}</p>
                 </div>
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {modules.map((module) => (
                 <Link key={module.title} href={module.href}
-                  className={buttonVariants({ variant: 'outline' })}>
+                  className={cn(cardLink, 'block group')}>
                   <div className="flex items-center justify-between mb-2">
                     <div className={`w-12 h-12 bg-${module.color}-100 rounded-lg flex items-center justify-center`}>
                       <module.icon className={`w-6 h-6 text-${module.color}-600`} />

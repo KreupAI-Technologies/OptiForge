@@ -266,7 +266,7 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
                     {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Request ID: {request.id} • {request.purpose}</p>
+                <p className="text-sm text-gray-600">{request.purpose}</p>
               </div>
             </div>
 

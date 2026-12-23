@@ -73,7 +73,7 @@ export default function StockAgingReport() {
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-xl font-semibold text-blue-600">${((Number(data.totalValue) || 0) / 1000000).toFixed(2)}M</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-xl font-semibold text-gray-900">${((Number(data.totalValue) || 0) / 1000000).toFixed(2)}M</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-xl font-semibold text-orange-600">${((Number(data.slowMoving) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.slowMoving, data.totalValue, 0)}% of total</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Obsolete</p><p className="text-xl font-semibold text-red-600">${((Number(data.obsolete) || 0) / 1000).toFixed(0)}K</p><p className="text-xs text-gray-500 mt-1">{percentText(data.obsolete, data.totalValue, 0)}% of total</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Risk Level</p><p className="text-xl font-semibold text-orange-600">Medium</p></CardContent></Card>
@@ -94,7 +94,7 @@ export default function StockAgingReport() {
                                     <span className="text-sm"><span className="font-semibold">${((Number(bucket.value) || 0) / 1000).toFixed(0)}K</span><span className="text-gray-500 ml-2">({bucket.count} items)</span></span>
                                 </div>
                                 <div className="w-full bg-gray-200 rounded-full h-3">
-                                    <div className={`h-3 rounded-full ${idx === 0 ? 'bg-green-600' : idx === 1 ? 'bg-blue-600' : idx === 2 ? 'bg-orange-600' : idx === 3 ? 'bg-red-500' : 'bg-red-700'}`} style={{ width: `${(bucket.value / data.totalValue) * 100}%` }} />
+                                    <div className={`h-3 rounded-full ${idx === 0 ? 'bg-green-600' : idx === 1 ? 'bg-blue-600' : idx === 2 ? 'bg-orange-600' : idx === 3 ? 'bg-red-500' : 'bg-red-700'}`} style={{ width: `${(bucket.value / (data.totalValue || 1)) * 100}%` }} />
                                 </div>
                             </div>
                         ))}

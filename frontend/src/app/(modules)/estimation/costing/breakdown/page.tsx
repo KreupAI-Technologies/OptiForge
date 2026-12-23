@@ -109,9 +109,9 @@ export default function CostBreakdownPage() {
   const totalOverheadCost = costBreakdowns.reduce((sum, c) => sum + (c.overheadCost * c.unitsProduced), 0)
   const grandTotalCost = totalMaterialCost + totalLaborCost + totalOverheadCost
 
-  const avgMaterialPercent = (totalMaterialCost / grandTotalCost) * 100
-  const avgLaborPercent = (totalLaborCost / grandTotalCost) * 100
-  const avgOverheadPercent = (totalOverheadCost / grandTotalCost) * 100
+  const avgMaterialPercent = (totalMaterialCost / (grandTotalCost || 1)) * 100
+  const avgLaborPercent = (totalLaborCost / (grandTotalCost || 1)) * 100
+  const avgOverheadPercent = (totalOverheadCost / (grandTotalCost || 1)) * 100
 
   const costComponents: CostComponent[] = [
     { component: 'Material Costs', amount: totalMaterialCost, percent: avgMaterialPercent, items: costBreakdowns.length },

@@ -294,7 +294,7 @@ const VendorManagementDashboard = () => {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h1 className="text-xl font-semibold text-gray-900">Vendor Management</h1>
-              <p className="text-sm text-gray-600 mt-1">Comprehensive vendor analytics and performance tracking</p>
+              <p className="text-sm text-gray-600 mt-1">Vendor analytics and performance tracking</p>
             </div>
             <div className="flex items-center gap-3">
               <Button

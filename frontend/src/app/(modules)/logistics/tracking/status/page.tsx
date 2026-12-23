@@ -183,44 +183,44 @@ export default function TrackingStatusPage() {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-5 h-5 opacity-80" />
+            <Package className="w-5 h-5" />
             <span className="text-xl font-semibold">{statusStats.total}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Total Shipments</p>
+          <p className="text-sm font-medium">Total Shipments</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-5 h-5 opacity-80" />
+            <CheckCircle className="w-5 h-5" />
             <span className="text-xl font-semibold">{statusStats.delivered}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Delivered</p>
+          <p className="text-sm font-medium">Delivered</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-5 h-5 opacity-80" />
+            <Truck className="w-5 h-5" />
             <span className="text-xl font-semibold">{statusStats.inTransit}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">In Transit</p>
+          <p className="text-sm font-medium">In Transit</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-5 h-5 opacity-80" />
+            <TrendingUp className="w-5 h-5" />
             <span className="text-xl font-semibold">{statusStats.outForDelivery}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Out for Delivery</p>
+          <p className="text-sm font-medium">Out for Delivery</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-5 h-5 opacity-80" />
+            <AlertTriangle className="w-5 h-5" />
             <span className="text-xl font-semibold">{statusStats.delayed + statusStats.failed}</span>
           </div>
-          <p className="text-sm font-medium opacity-90">Issues</p>
+          <p className="text-sm font-medium">Issues</p>
         </div>
       </div>
 

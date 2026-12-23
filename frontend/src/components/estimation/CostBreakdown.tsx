@@ -145,7 +145,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 mb-1">{data.estimateName}</h2>
+            <h1 className="text-xl font-semibold text-gray-900">{data.estimateName}</h1>
             <p className="text-sm text-gray-600">
               Estimate ID: {data.estimateId} • Updated by {data.updatedBy} on{' '}
               {dateTimeText(data.lastUpdated)}
@@ -171,20 +171,20 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
 
         {/* Cost Summary Cards */}
         <div className="grid grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <p className="text-sm opacity-90 mb-1">Total Direct Cost</p>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <p className="text-sm mb-1">Total Direct Cost</p>
             <p className="text-xl font-semibold">${(data.totalCost ?? 0).toLocaleString()}</p>
           </div>
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <p className="text-sm opacity-90 mb-1">Contingency ({data.contingency}%)</p>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <p className="text-sm mb-1">Contingency ({data.contingency}%)</p>
             <p className="text-xl font-semibold">${(data.contingencyAmount ?? 0).toLocaleString()}</p>
           </div>
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <p className="text-sm opacity-90 mb-1">Target Margin ({data.targetMargin}%)</p>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <p className="text-sm mb-1">Target Margin ({data.targetMargin}%)</p>
             <p className="text-xl font-semibold">${marginAmount.toLocaleString()}</p>
           </div>
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <p className="text-sm opacity-90 mb-1">Suggested Price</p>
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <p className="text-sm mb-1">Suggested Price</p>
             <p className="text-xl font-semibold">${finalPrice.toLocaleString()}</p>
           </div>
         </div>
@@ -320,7 +320,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                   <Button
                     variant="ghost"
                     onClick={() => toggleCategory(summary.category)}
-                    className="w-full justify-between"
+                    className="w-full justify-between h-auto py-2 whitespace-normal text-left"
                   >
                     <div className="flex items-center space-x-3">
                       <div className={`p-2 rounded-lg ${config.bg}`}>

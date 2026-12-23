@@ -108,16 +108,6 @@ export default function PreventiveMaintenancePage() {
     }
   };
 
-  const getTaskTypeIcon = (type: string) => {
-    switch (type) {
-      case 'inspection': return '';
-      case 'lubrication': return '';
-      case 'calibration': return '⚙️';
-      case 'replacement': return '';
-      case 'cleaning': return '';
-      default: return '';
-    }
-  };
 
   const handleStartTask = async (task: PreventiveMaintenance) => {
     if (!confirm(`Start preventive maintenance task ${task.id} for ${task.equipmentName}?`)) return;
@@ -258,7 +248,7 @@ export default function PreventiveMaintenancePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Scheduled</p>
-              <p className="text-xl font-semibold text-blue-600">{scheduled}</p>
+              <p className="text-xl font-semibold text-gray-900">{scheduled}</p>
             </div>
             <Clock className="w-5 h-5 text-blue-600" />
           </div>
@@ -360,7 +350,7 @@ export default function PreventiveMaintenancePage() {
                   </td>
                   <td>
                     <span className="text-gray-900">
-                      {getTaskTypeIcon(task.taskType)} {task.taskType}
+                      {task.taskType}
                     </span>
                   </td>
                   <td>

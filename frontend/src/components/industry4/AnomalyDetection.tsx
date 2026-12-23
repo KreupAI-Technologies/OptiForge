@@ -527,7 +527,7 @@ export function AnomalyDetection({
           {filteredAnomalies.length === 0 && (
             <div className="text-center py-6 text-gray-500">
               <CheckCircle className="w-5 h-5 mb-3 text-green-400" />
-              <p className="font-medium">All Clear!</p>
+              <p className="font-medium">No anomalies</p>
               <p className="text-sm">No anomalies detected</p>
             </div>
           )}

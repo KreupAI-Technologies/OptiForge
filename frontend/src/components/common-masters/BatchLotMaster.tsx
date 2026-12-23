@@ -295,7 +295,7 @@ export default function BatchLotMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Batch/Lot Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Batch/Lot Master</h1>
         <p className="text-gray-600">Manage production batches and lot traceability</p>
       </div>
 

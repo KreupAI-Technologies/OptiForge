@@ -137,9 +137,9 @@ export default function SalesPipelineManagement() {
     <div className="space-y-2">
       {/* Header */}
       <div>
-        <h2 className="text-base font-semibold text-gray-900 flex items-center">
+        <h1 className="text-xl font-semibold text-gray-900">
           Visual Sales Pipeline Management
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Drag-and-drop pipeline with weighted forecasting and deal velocity tracking</p>
       </div>
 
@@ -351,7 +351,7 @@ export default function SalesPipelineManagement() {
 
       {/* Won and Lost Deals */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-        <div className="bg-white rounded-lg p-3 border border-green-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <h3 className="text-sm font-semibold text-green-900 mb-2 flex items-center">
             Recently Won Deals
           </h3>
@@ -373,7 +373,7 @@ export default function SalesPipelineManagement() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border border-red-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <h3 className="text-sm font-semibold text-red-900 mb-2 flex items-center">
             Recently Lost Deals
           </h3>

@@ -149,24 +149,24 @@ export const PricingVersionControl: React.FC<PricingVersionControlProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats Bar */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Versions</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Versions</p>
           <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Active</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Active</p>
           <p className="text-xl font-semibold">{stats.active}</p>
         </div>
-        <div className="bg-gray-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Draft</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Draft</p>
           <p className="text-xl font-semibold">{stats.draft}</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Scheduled</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Scheduled</p>
           <p className="text-xl font-semibold">{stats.scheduled}</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Archived</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Archived</p>
           <p className="text-xl font-semibold">{stats.archived}</p>
         </div>
       </div>

@@ -133,7 +133,7 @@ export default function DealStagesPage() {
     totalValue: stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
     avgConversion: Math.round(
       stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.conversionRate) || 0), 0) /
-      stages.filter(s => s.probability > 0 && s.probability < 100).length
+      (stages.filter(s => s.probability > 0 && s.probability < 100).length || 1)
     ),
   };
 
@@ -156,28 +156,28 @@ export default function DealStagesPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Target className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalStages}</div>
-            <div className="text-blue-100">Active Stages</div>
+            <div className="text-gray-600">Active Stages</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalDeals}</div>
-            <div className="text-purple-100">Total Deals</div>
+            <div className="text-gray-600">Total Deals</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
-            <div className="text-green-100">Pipeline Value</div>
+            <div className="text-gray-600">Pipeline Value</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgConversion}%</div>
-            <div className="text-orange-100">Avg Conversion</div>
+            <div className="text-gray-600">Avg Conversion</div>
           </div>
         </div>
 

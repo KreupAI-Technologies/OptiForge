@@ -135,7 +135,7 @@ export default function PerformanceTrendsPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Avg. Rating</p>
-            <p className="text-xl font-semibold text-blue-600">{overall.avg > 0 ? Number(overall.avg ?? 0).toFixed(1) : '—'}</p>
+            <p className="text-xl font-semibold text-gray-900">{overall.avg > 0 ? Number(overall.avg ?? 0).toFixed(1) : '—'}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Reviews Scored</p>
@@ -143,7 +143,7 @@ export default function PerformanceTrendsPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Goals Tracked</p>
-            <p className="text-xl font-semibold text-purple-600">{overall.totalGoals}</p>
+            <p className="text-xl font-semibold text-gray-900">{overall.totalGoals}</p>
           </div>
         </div>
       )}

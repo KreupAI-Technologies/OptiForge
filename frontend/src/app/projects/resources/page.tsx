@@ -1,7 +1,8 @@
 "use client";
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from "react";
 import { projectManagementService, type ResourceWorkload } from "@/services/ProjectManagementService";
 import {
@@ -67,7 +68,7 @@ export default function ResourceAllocationPage() {
       const mapped: Res[] = raw.map((r: any) => ({
         id: r.id ?? r.userId ?? r.resourceId ?? '',
         userId: r.userId ?? r.id ?? '',
-        name: personOf.get(r.userId)?.name ?? r.resourceName ?? r.userName ?? r.name ?? r.userId ?? 'Unknown',
+        name: personOf.get(r.userId)?.name ?? r.resourceName ?? r.userName ?? r.name ?? 'Unknown',
         role: r.role ?? personOf.get(r.userId)?.designation ?? '-',
         dept: personOf.get(r.userId)?.department ?? r.department ?? r.dept ?? '-',
         utilization: Number(r.utilization ?? r.allocationPercentage ?? r.allocation ?? 0),
@@ -533,7 +534,7 @@ export default function ResourceAllocationPage() {
 
       {/* Overview cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-        <a href="/projects/resources/utilization" className={buttonVariants({ variant: 'outline' })}>
+        <a href="/projects/resources/utilization" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Utilization</p>
@@ -543,7 +544,7 @@ export default function ResourceAllocationPage() {
           </div>
           <p className="text-xs text-gray-500 mt-1">Average booking of people on live projects</p>
         </a>
-        <a href="/projects/resources/team" className={buttonVariants({ variant: 'outline' })}>
+        <a href="/projects/resources/team" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On project teams</p>
@@ -553,7 +554,7 @@ export default function ResourceAllocationPage() {
           </div>
           <p className="text-xs text-gray-500 mt-1">Across {stats.departments} department{stats.departments === 1 ? '' : 's'}</p>
         </a>
-        <a href="/projects/resources/calendar" className={buttonVariants({ variant: 'outline' })}>
+        <a href="/projects/resources/calendar" className={cn(cardLink, 'block')}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Live assignments</p>

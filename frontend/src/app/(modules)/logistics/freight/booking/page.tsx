@@ -210,7 +210,7 @@ export default function FreightBookingPage() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 mb-0.5">Freight charges</p>
-                <p className="text-xl font-semibold text-indigo-600">
+                <p className="text-xl font-semibold text-gray-900">
                   {b.currency} {b.freight.toLocaleString()}
                 </p>
               </div>

@@ -197,22 +197,22 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 border border-purple-100">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center space-x-2 mb-1">
                 <Target className="h-4 w-4 text-purple-600" />
                 <span className="text-xs text-gray-600">Conversion Probability</span>
               </div>
-              <p className="text-xl font-semibold text-purple-900">
+              <p className="text-xl font-semibold text-gray-900">
                 {score.prediction.conversionProbability}%
               </p>
             </div>
 
-            <div className="bg-white rounded-lg p-3 border border-blue-100">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center space-x-2 mb-1">
                 <AlertCircle className="h-4 w-4 text-blue-600" />
                 <span className="text-xs text-gray-600">Est. Time to Convert</span>
               </div>
-              <p className="text-xl font-semibold text-blue-900">{score.prediction.timeToConvert} days</p>
+              <p className="text-xl font-semibold text-gray-900">{score.prediction.timeToConvert} days</p>
             </div>
           </div>
 

@@ -824,7 +824,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
               </div>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
-              This report provides a comprehensive overview of project performance metrics for the selected period.
+              This report provides a overview of project performance metrics for the selected period.
               Key highlights include project status distribution, budget utilization, resource allocation efficiency,
               and quality compliance rates. All data presented is based on real-time project management system data.
             </p>
@@ -1785,7 +1785,7 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Reports by Type</h3>
             <div className="space-y-2">
               {Object.entries(byType).map(([type, count]) => {
-                const percentage = (count / totalReports) * 100;
+                const percentage = (count / (totalReports || 1)) * 100;
                 return (
                   <div key={type}>
                     <div className="flex justify-between text-sm mb-1">

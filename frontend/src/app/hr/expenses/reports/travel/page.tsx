@@ -313,7 +313,7 @@ export default function TravelAnalyticsPage() {
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold text-gray-900">₹{((Number(dest.totalCost) || 0) / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-gray-500">₹{Math.round(dest.totalCost / dest.count / 1000)}k avg</p>
+                <p className="text-xs text-gray-500">₹{Math.round(dest.totalCost / (dest.count || 1) / 1000)}k avg</p>
               </div>
             </div>
           ))}

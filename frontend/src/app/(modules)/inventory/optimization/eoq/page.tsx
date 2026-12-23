@@ -193,25 +193,25 @@ const EOQPage = () => {
                 <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-2 auto-rows-min">
 
                     {/* Main EOQ Card */}
-                    <div className="bg-primary-600 rounded-lg p-3 text-white md:col-span-2">
+                    <div className="rounded-lg p-3 md:col-span-2 border border-gray-200 bg-white">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-blue-100 font-medium">Optimal Order Quantity (EOQ)</p>
-                                <div className="text-xl font-semibold mt-2">{eoq.toLocaleString()} <span className="text-xl font-medium opacity-80">units</span></div>
+                                <p className="text-gray-600 font-medium">Optimal Order Quantity (EOQ)</p>
+                                <div className="text-xl font-semibold mt-2">{eoq.toLocaleString()} <span className="text-xl font-medium">units</span></div>
                             </div>
-                            <Package className="w-5 h-5 text-blue-300 opacity-50" />
+                            <Package className="w-5 h-5 text-gray-400" />
                         </div>
                         <div className="mt-3 pt-3 border-t border-blue-500/50 flex flex-wrap gap-3">
                             <div>
-                                <p className="text-blue-200 text-sm">Total Annual Cost</p>
+                                <p className="text-gray-600 text-sm">Total Annual Cost</p>
                                 <p className="text-xl font-semibold">${totalCost.toLocaleString()}</p>
                             </div>
                             <div>
-                                <p className="text-blue-200 text-sm">Holding Cost</p>
+                                <p className="text-gray-600 text-sm">Holding Cost</p>
                                 <p className="text-xl font-semibold">${(Math.round((eoq / 2) * holdingCost)).toLocaleString()}</p>
                             </div>
                             <div>
-                                <p className="text-blue-200 text-sm">Ordering Cost</p>
+                                <p className="text-gray-600 text-sm">Ordering Cost</p>
                                 <p className="text-xl font-semibold">${(Math.round(annualOrders * orderCost)).toLocaleString()}</p>
                             </div>
                         </div>

@@ -465,7 +465,7 @@ export default function CreateInvoicePage() {
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex items-center justify-between">
                     <span className="text-base font-semibold text-gray-900">Total:</span>
-                    <span className="text-xl font-semibold text-blue-600">₹{total.toFixed(2)}</span>
+                    <span className="text-xl font-semibold text-gray-900">₹{total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

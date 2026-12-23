@@ -139,7 +139,7 @@ function SubscriptionForm({ licence, onSaved }: { licence: LicenceDto; onSaved: 
   };
 
   return (
-    <div className="bg-white rounded-lg border border-purple-200 p-3 space-y-3">
+    <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
       <div>
         <h2 className="text-base font-semibold text-gray-800">Set subscription (system administrators)</h2>
         <p className="text-xs text-gray-500">

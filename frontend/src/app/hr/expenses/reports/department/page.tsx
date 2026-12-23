@@ -341,7 +341,7 @@ export default function DepartmentExpensesPage() {
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
                 className="bg-blue-500 h-3 rounded-full"
-                style={{ width: `${(totals.travelExpenses / totals.totalExpenses) * 100}%` }}
+                style={{ width: `${(totals.travelExpenses / (totals.totalExpenses || 1)) * 100}%` }}
               />
             </div>
           </div>
@@ -354,7 +354,7 @@ export default function DepartmentExpensesPage() {
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
                 className="bg-purple-500 h-3 rounded-full"
-                style={{ width: `${(totals.accommodationExpenses / totals.totalExpenses) * 100}%` }}
+                style={{ width: `${(totals.accommodationExpenses / (totals.totalExpenses || 1)) * 100}%` }}
               />
             </div>
           </div>
@@ -367,7 +367,7 @@ export default function DepartmentExpensesPage() {
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
                 className="bg-orange-500 h-3 rounded-full"
-                style={{ width: `${(totals.suppliesExpenses / totals.totalExpenses) * 100}%` }}
+                style={{ width: `${(totals.suppliesExpenses / (totals.totalExpenses || 1)) * 100}%` }}
               />
             </div>
           </div>
@@ -380,7 +380,7 @@ export default function DepartmentExpensesPage() {
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
                 className="bg-indigo-500 h-3 rounded-full"
-                style={{ width: `${(totals.communicationExpenses / totals.totalExpenses) * 100}%` }}
+                style={{ width: `${(totals.communicationExpenses / (totals.totalExpenses || 1)) * 100}%` }}
               />
             </div>
           </div>
@@ -393,7 +393,7 @@ export default function DepartmentExpensesPage() {
             <div className="w-full bg-gray-200 rounded-full h-3">
               <div
                 className="bg-green-500 h-3 rounded-full"
-                style={{ width: `${(totals.mealsExpenses / totals.totalExpenses) * 100}%` }}
+                style={{ width: `${(totals.mealsExpenses / (totals.totalExpenses || 1)) * 100}%` }}
               />
             </div>
           </div>

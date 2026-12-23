@@ -272,15 +272,15 @@ export default function RevenueAnalyticsPage() {
               Pipeline Summary
             </h2>
             <div className="space-y-2">
-              <div className="p-3 bg-white rounded-lg border border-blue-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Pipeline Value</span>
                 <span className="font-semibold text-gray-900">${(pipelineValue / 1000000).toFixed(2)}M</span>
               </div>
-              <div className="p-3 bg-white rounded-lg border border-teal-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Weighted Pipeline</span>
                 <span className="font-semibold text-gray-900">${(weightedPipeline / 1000000).toFixed(2)}M</span>
               </div>
-              <div className="p-3 bg-white rounded-lg border border-green-100 flex items-center justify-between">
+              <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Won Revenue</span>
                 <span className="font-semibold text-gray-900">${(wonRevenue / 1000000).toFixed(2)}M</span>
               </div>

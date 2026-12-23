@@ -200,47 +200,47 @@ export default function PromotionsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Active Promotions</p>
+              <p className="text-sm font-medium text-gray-600">Active Promotions</p>
               <p className="text-xl font-semibold mt-1">{stats.activePromotions}</p>
-              <p className="text-xs text-green-100 mt-1">Currently running</p>
+              <p className="text-xs text-gray-600 mt-1">Currently running</p>
             </div>
-            <Megaphone className="h-5 w-5 text-green-200" />
+            <Megaphone className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-purple-100 mt-1">From promotions</p>
+              <p className="text-xs text-gray-600 mt-1">From promotions</p>
             </div>
-            <TrendingUp className="h-5 w-5 text-purple-200" />
+            <TrendingUp className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Claims</p>
+              <p className="text-sm font-medium text-gray-600">Total Claims</p>
               <p className="text-xl font-semibold mt-1">{stats.totalClaims}</p>
-              <p className="text-xs text-blue-100 mt-1">Customers reached</p>
+              <p className="text-xs text-gray-600 mt-1">Customers reached</p>
             </div>
-            <Users className="h-5 w-5 text-blue-200" />
+            <Users className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Scheduled</p>
+              <p className="text-sm font-medium text-gray-600">Scheduled</p>
               <p className="text-xl font-semibold mt-1">{stats.scheduledPromotions}</p>
-              <p className="text-xs text-orange-100 mt-1">Upcoming campaigns</p>
+              <p className="text-xs text-gray-600 mt-1">Upcoming campaigns</p>
             </div>
-            <Calendar className="h-5 w-5 text-orange-200" />
+            <Calendar className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
@@ -372,7 +372,7 @@ export default function PromotionsPage() {
                         : 'bg-yellow-500'
                     }`}
                     style={{
-                      width: `${Math.min((promo.claimedCount / promo.targetCount) * 100, 100)}%`
+                      width: `${Math.min((promo.claimedCount / (promo.targetCount || 1)) * 100, 100)}%`
                     }}
                   />
                 </div>

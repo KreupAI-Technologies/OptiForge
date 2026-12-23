@@ -553,7 +553,7 @@ export default function TroubleshootingPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-gray-500">Loading guides…</div>
         )}
         {loadError && !isLoading && (
-          <div className="bg-white rounded-lg border border-red-200 p-3 text-center">
+          <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
             <p className="text-red-700 font-medium mb-2">{loadError}</p>
             <Button onClick={load}>Retry</Button>
           </div>

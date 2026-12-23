@@ -3,7 +3,7 @@
 const ACRONYMS = new Set([
   'crm', 'hr', 'rfq', 'rfp', 'cpq', 'boq', 'bom', 'grn', 'po', 'pr', 'it', 'mrp', 'mes', 'oee', 'gst',
   'tds', 'ncr', 'capa', 'wbs', 'mep', 'ta', 'kpi', 'sla', 'sso', 'api', 'ap', 'ar', 'gl', 'uom', 'hsn', 'amc',
-  'esi', 'pf', 'ctc', 'ot', 'spc', 'iot', 'evm', 'qc', 'rma', 'abc', 'ppe', 'eway', 'pt', 'lwf', 'fnf',
+  'esi', 'pf', 'ctc', 'ot', 'spc', 'iot', 'evm', 'qc', 'rma', 'abc', 'ppe', 'eway', 'pt', 'lwf', 'fnf', 'ocr', 'id', 'qr', 'plc', 'nc', 'fai', 'ppap', 'esg', 'okr', 'pip', 'vat', 'tcs', 'pan', 'cnc', 'fmea', 'npd', 'coa', 'rfid',
 ]);
 
 const RECORD_ID = /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27,}|c[a-z0-9]{20,})$/i;

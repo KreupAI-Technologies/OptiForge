@@ -913,17 +913,17 @@ export default function SupportReports() {
           Quick Report Actions
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <button onClick={exportAll} disabled={busyId === 'export-all'} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50">
+          <button onClick={exportAll} disabled={busyId === 'export-all'} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50">
             {busyId === 'export-all' ? <Loader2 className="h-4 w-4 text-blue-600 mb-2 animate-spin" /> : <Download className="h-4 w-4 text-blue-600 mb-2" />}
             <div className="font-semibold text-blue-900">Export All Data</div>
             <div className="text-xs text-blue-700">Every ticket with its timings, as CSV</div>
           </button>
-          <button onClick={() => { setActiveTab('scheduled'); setShowSchedForm(true) }} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+          <button onClick={() => { setActiveTab('scheduled'); setShowSchedForm(true) }} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
             <Calendar className="h-4 w-4 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Schedule Report</div>
             <div className="text-xs text-blue-700">Set up automated delivery</div>
           </button>
-          <button onClick={() => setEditing('new')} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+          <button onClick={() => setEditing('new')} className="bg-white border border-gray-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
             <FileText className="h-4 w-4 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Save Template</div>
             <div className="text-xs text-blue-700">Create reusable report</div>

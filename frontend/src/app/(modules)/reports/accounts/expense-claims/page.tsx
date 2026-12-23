@@ -126,7 +126,7 @@ export default function ExpenseClaimsReport() {
                                         <span className="text-sm"><span className="font-semibold">{item.count} claims</span><span className="text-gray-500 ml-2">(${((Number(item.amount) || 0) / 1000).toFixed(0)}K)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalClaims) * 100}%` }} />
+                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalClaims || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}
@@ -143,7 +143,7 @@ export default function ExpenseClaimsReport() {
                                     <span className="font-medium">{item.category}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-24 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-green-600 h-2 rounded-full" style={{ width: `${(item.amount / data.totalAmount) * 100}%` }} />
+                                            <div className="bg-green-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalAmount || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-16 text-right">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
                                     </div>

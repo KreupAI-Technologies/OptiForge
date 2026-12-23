@@ -246,7 +246,7 @@ export default function LoadingDispatchPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-blue-600">Loading</p>
-                                <p className="text-xl font-semibold text-blue-900">{stats.loading}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.loading}</p>
                             </div>
                             <Truck className="w-5 h-5 text-blue-600" />
                         </div>
@@ -255,7 +255,7 @@ export default function LoadingDispatchPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-purple-600">Dispatched</p>
-                                <p className="text-xl font-semibold text-purple-900">{stats.dispatched}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.dispatched}</p>
                             </div>
                             <CheckCircle className="w-5 h-5 text-purple-600" />
                         </div>
@@ -282,7 +282,7 @@ export default function LoadingDispatchPage() {
                     {filteredJobs.map((job) => {
                         const checkedCount = (job.checklist ?? []).filter((c) => c.checked).length;
                         const totalChecks = (job.checklist ?? []).length;
-                        const progress = (checkedCount / totalChecks) * 100;
+                        const progress = (checkedCount / (totalChecks || 1)) * 100;
 
                         return (
                             <div key={job.id} className="bg-white rounded-lg border p-3 transition">

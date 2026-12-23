@@ -266,35 +266,35 @@ export default function ViewTerritoryPage() {
 
         {/* Performance Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Accounts</p>
+                <p className="text-gray-600 text-sm">Accounts</p>
                 <p className="text-xl font-semibold mt-1">{territory.performance.accounts}</p>
                 <div className="flex items-center gap-1 mt-2">
                   <ArrowUpRight className="w-4 h-4" />
                   <span className="text-sm font-medium">+{territory.growth.accountsChange} this quarter</span>
                 </div>
               </div>
-              <Building2 className="w-5 h-5 text-white/30" />
+              <Building2 className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Active Opportunities</p>
+                <p className="text-gray-600 text-sm">Active Opportunities</p>
                 <p className="text-xl font-semibold mt-1">{territory.performance.activeOpportunities}</p>
-                <p className="text-white/70 text-sm mt-2">In pipeline</p>
+                <p className="text-gray-600 text-sm mt-2">In pipeline</p>
               </div>
-              <Activity className="w-5 h-5 text-white/30" />
+              <Activity className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Revenue</p>
+                <p className="text-gray-600 text-sm">Revenue</p>
                 <p className="text-xl font-semibold mt-1">
                   ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(1)}M
                 </p>
@@ -303,14 +303,14 @@ export default function ViewTerritoryPage() {
                   <span className="text-sm font-medium">+{territory.growth.revenueChange}% growth</span>
                 </div>
               </div>
-              <DollarSign className="w-5 h-5 text-white/30" />
+              <DollarSign className="w-5 h-5 text-gray-400" />
             </div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-white/80 text-sm">Win Rate</p>
+                <p className="text-gray-600 text-sm">Win Rate</p>
                 <p className="text-xl font-semibold mt-1">{territory.performance.winRate}%</p>
                 {territory.performance.winRate >= 70 && (
                   <div className="flex items-center gap-1 mt-2">
@@ -319,7 +319,7 @@ export default function ViewTerritoryPage() {
                   </div>
                 )}
               </div>
-              <Award className="w-5 h-5 text-white/30" />
+              <Award className="w-5 h-5 text-gray-400" />
             </div>
           </div>
         </div>
@@ -504,7 +504,7 @@ export default function ViewTerritoryPage() {
               <h2 className="text-base font-semibold text-gray-900 mb-2">Territory Owner</h2>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-primary-800">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-gray-900">
                     {territory.assignedTo.avatar}
                   </div>
                   <div>

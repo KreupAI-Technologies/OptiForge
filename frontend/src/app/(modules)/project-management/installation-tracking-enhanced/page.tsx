@@ -793,7 +793,7 @@ export default function InstallationTrackingEnhancedPage() {
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
                                             className="h-full bg-orange-500"
-                                            style={{ width: `${(safetyProgress / (formData.safetyChecklist ?? []).length) * 100}%` }}
+                                            style={{ width: `${(safetyProgress / ((formData.safetyChecklist ?? []).length || 1)) * 100}%` }}
                                         />
                                     </div>
                                 </div>
@@ -834,7 +834,7 @@ export default function InstallationTrackingEnhancedPage() {
                                     <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
                                         <div
                                             className="h-full bg-green-500"
-                                            style={{ width: `${(qualityProgress / (formData.qualityChecklist ?? []).length) * 100}%` }}
+                                            style={{ width: `${(qualityProgress / ((formData.qualityChecklist ?? []).length || 1)) * 100}%` }}
                                         />
                                     </div>
                                 </div>

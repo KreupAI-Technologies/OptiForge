@@ -211,7 +211,7 @@ function PhaseCard({ phase, isExpanded, onToggle, onStatusChange, readOnly }: Ph
             <Button
                 variant="ghost"
                 onClick={onToggle}
-                className="w-full justify-between"
+                className="w-full justify-between h-auto py-2 whitespace-normal text-left"
             >
                 <div className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 font-semibold text-sm">

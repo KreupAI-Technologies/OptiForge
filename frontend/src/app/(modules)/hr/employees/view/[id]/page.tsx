@@ -1,5 +1,6 @@
 'use client';
 import { DataGrid } from '@/components/data-grid';
+import { loadNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { dateText, percentOf, timeText } from '@/lib/date-text';
 import { use } from 'react';
@@ -140,6 +141,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           INTERN: 'intern', TEMPORARY: 'contract',
         };
         const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
+        const nameOf = await loadNames();
         const mappedEmployee: Employee = {
           id: String(e.id ?? params.id),
           employeeId: e.employeeCode ?? '',
@@ -157,8 +159,8 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           state: e.state ?? '',
           pincode: e.postalCode ?? e.pincode ?? '',
           country: e.country ?? '',
-          department: e.departmentName ?? (e.departmentId ? String(e.departmentId) : ''),
-          position: e.designation ?? (e.designationId ? String(e.designationId) : ''),
+          department: e.departmentName ?? nameOf(e.departmentId),
+          position: e.designation ?? nameOf(e.designationId),
           employmentType: empTypeMap[String(e.employmentType ?? '')] ?? 'full_time',
           status: empStatusMap[String(e.status ?? '')] ?? 'active',
           joinDate: e.dateOfJoining ? new Date(e.dateOfJoining).toISOString().slice(0, 10) : (e.joiningDate ?? ''),
@@ -430,32 +432,32 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
 
         {/* Stats Cards */}
         <div className="grid grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Calendar className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Calendar className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">
               {Math.floor((new Date().getTime() - new Date(employee.joinDate).getTime()) / (1000 * 60 * 60 * 24 * 365))}y
             </div>
-            <div className="text-blue-100 text-sm">Tenure</div>
+            <div className="text-gray-600 text-sm">Tenure</div>
           </div>
-          <div className="bg-green-600 p-3 rounded-lg text-white">
-            <TrendingUp className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{Number(employee.performanceRating ?? 0).toFixed(1)}</div>
-            <div className="text-green-100 text-sm">Performance Rating</div>
+            <div className="text-gray-600 text-sm">Performance Rating</div>
           </div>
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Clock className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Clock className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{employee.leaveBalance}</div>
-            <div className="text-purple-100 text-sm">Leave Balance</div>
+            <div className="text-gray-600 text-sm">Leave Balance</div>
           </div>
-          <div className="bg-orange-600 p-3 rounded-lg text-white">
-            <DollarSign className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">₹{((Number(employee.salary) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-orange-100 text-sm">Monthly Salary</div>
+            <div className="text-gray-600 text-sm">Monthly Salary</div>
           </div>
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Target className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{percentOf(employee.totalLeave - employee.usedLeave, employee.totalLeave)}%</div>
-            <div className="text-indigo-100 text-sm">Attendance Rate</div>
+            <div className="text-gray-600 text-sm">Attendance Rate</div>
           </div>
         </div>
 
@@ -863,7 +865,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 <EmployeeDocuments employeeId={params.id} />
 
                 {/* Skill Matrix */}
-                <div className="p-3 bg-white rounded-lg border border-indigo-200">
+                <div className="p-3 bg-white rounded-lg border border-gray-200">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <Target className="w-4 h-4 text-indigo-600" />
                     Skill Matrix & Competency Levels
@@ -901,7 +903,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 </div>
 
                 {/* Career Progression Timeline */}
-                <div className="p-3 bg-white rounded-lg border border-purple-200">
+                <div className="p-3 bg-white rounded-lg border border-gray-200">
                   <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-purple-600" />
                     Career Progression Timeline

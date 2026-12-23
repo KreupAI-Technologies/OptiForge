@@ -202,7 +202,7 @@ export default function ProductionOperationsPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-blue-600">In Progress</p>
-                                <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                             </div>
                             <Play className="w-5 h-5 text-blue-600" />
                         </div>
@@ -236,12 +236,12 @@ export default function ProductionOperationsPage() {
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Operations</option>
-                            <option value="Laser Cutting">🔹 Laser Cutting</option>
-                            <option value="Logo Etching">💜 Logo Etching</option>
-                            <option value="Bending">🔧 Bending</option>
-                            <option value="Fabrication">📦 Fabrication</option>
-                            <option value="Welding">🔥 Welding</option>
-                            <option value="Finishing">✨ Finishing</option>
+                            <option value="Laser Cutting">Laser Cutting</option>
+                            <option value="Logo Etching">Logo Etching</option>
+                            <option value="Bending">Bending</option>
+                            <option value="Fabrication">Fabrication</option>
+                            <option value="Welding">Welding</option>
+                            <option value="Finishing">Finishing</option>
                         </select>
                         <select
                             value={filterStatus}
@@ -351,7 +351,7 @@ export default function ProductionOperationsPage() {
                                         {op.operationType === 'Logo Etching' && (
                                             <div className="bg-purple-50 border border-purple-300 rounded p-2 text-sm text-purple-900 mt-2 flex items-start gap-2">
                                                 <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                                                <span><strong>CRITICAL:</strong> Logo etching MUST be completed before bending operations!</span>
+                                                <span><strong>CRITICAL:</strong> Complete logo etching before bending.</span>
                                             </div>
                                         )}
                                     </div>

@@ -195,7 +195,7 @@ export default function PackingDashboard() {
             </div>
 
             {/* Packaging Progress Analytics */}
-            <div className="bg-slate-900 rounded-lg p-3 text-white relative overflow-hidden">
+            <div className="rounded-lg p-3 relative overflow-hidden border border-gray-200 bg-white">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 relative z-10">
                     <div className="space-y-2">
                         <h2 className="text-base font-semibold italic leading-none">Project Dispatch Readiness</h2>
@@ -212,7 +212,7 @@ export default function PackingDashboard() {
                         </div>
                     </div>
                 </div>
-                <div className="absolute top-0 right-0 p-3 opacity-5">
+                <div className="absolute top-0 right-0 p-3">
                     <Package className="w-5 h-5" />
                 </div>
             </div>

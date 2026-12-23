@@ -142,8 +142,8 @@ export default function CPQAnalyticsQuotesPage() {
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Quote Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive insights into quote performance and trends</p>
+          <h1 className="text-xl font-semibold text-gray-900">Quote Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Insights into quote performance and trends</p>
         </div>
         <div className="flex items-center gap-3">
           <select
@@ -406,7 +406,7 @@ export default function CPQAnalyticsQuotesPage() {
         </div>
 
         {/* Key Insights */}
-        <div className="bg-white rounded-lg border border-purple-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-semibold text-purple-900">Key Insights</h3>
@@ -416,7 +416,7 @@ export default function CPQAnalyticsQuotesPage() {
           </div>
           <div className="space-y-2">
             {insights.map((i) => (
-              <div key={i.title} className="bg-white rounded-lg p-3 border border-purple-200">
+              <div key={i.title} className="bg-white rounded-lg p-3 border border-gray-200">
                 <p className="text-sm font-semibold text-gray-900 mb-1">{i.title}</p>
                 <p className="text-xs text-gray-600">{i.text}</p>
               </div>

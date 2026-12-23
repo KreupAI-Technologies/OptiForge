@@ -263,15 +263,15 @@ export default function TDSManagementPage() {
   const getSectionBadge = (section: string) => {
     const sectionCode = section.split(' ')[0];
     const colors: { [key: string]: string } = {
-      '192': 'bg-purple-500/20 text-purple-400',
-      '194C': 'bg-blue-500/20 text-blue-400',
-      '194J': 'bg-green-500/20 text-green-400',
-      '194I': 'bg-orange-500/20 text-orange-400',
-      '194H': 'bg-cyan-500/20 text-cyan-400'
+      '192': 'bg-purple-50 text-purple-700',
+      '194C': 'bg-blue-50 text-blue-700',
+      '194J': 'bg-green-50 text-green-700',
+      '194I': 'bg-orange-50 text-orange-700',
+      '194H': 'bg-cyan-50 text-cyan-700'
     };
 
     return (
-      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[sectionCode] || 'bg-gray-500/20 text-gray-400'}`}>
+      <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${colors[sectionCode] || 'bg-gray-500/20 text-gray-600'}`}>
         {section}
       </span>
     );
@@ -279,11 +279,11 @@ export default function TDSManagementPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Draft: 'bg-gray-500/20 text-gray-400',
-      'Ready to File': 'bg-yellow-500/20 text-yellow-400',
-      Filed: 'bg-green-500/20 text-green-400',
-      Overdue: 'bg-red-500/20 text-red-400',
-      Paid: 'bg-green-500/20 text-green-400'
+      Draft: 'bg-gray-500/20 text-gray-600',
+      'Ready to File': 'bg-yellow-50 text-yellow-700',
+      Filed: 'bg-green-50 text-green-700',
+      Overdue: 'bg-red-50 text-red-700',
+      Paid: 'bg-green-50 text-green-700'
     };
     const icons = {
       Draft: Clock,
@@ -558,19 +558,19 @@ export default function TDSManagementPage() {
   };
 
   return (
-    <div className="p-3 bg-gray-900">
+    <div className="p-3 bg-white">
       <div className="w-full space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-200">Loading TDS transactions…</div>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading TDS transactions…</div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{loadError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {actionMessage && (
           <div
             className={`rounded-lg border px-3 py-2 text-sm ${actionMessage.type === 'success'
-              ? 'border-green-400/30 bg-green-500/10 text-green-200'
-              : 'border-red-400/30 bg-red-500/10 text-red-200'
+              ? 'border-green-200 bg-green-50 text-green-700'
+              : 'border-red-200 bg-red-50 text-red-700'
               }`}
           >
             {actionMessage.text}
@@ -579,8 +579,8 @@ export default function TDSManagementPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-white mb-2">TDS Management</h1>
-            <p className="text-gray-400">Manage TDS deductions and returns</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">TDS Management</h1>
+            <p className="text-gray-600">Manage TDS deductions and returns</p>
           </div>
           <div className="flex gap-3">
             <Button
@@ -609,55 +609,55 @@ export default function TDSManagementPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingDown className="w-5 h-5 opacity-80" />
+              <TrendingDown className="w-4 h-4" />
               <FileText className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalTDSDeducted)}</div>
-            <div className="text-purple-100 text-sm">Total TDS Deducted</div>
-            <div className="mt-2 text-xs text-purple-100">For {quarterFilter}</div>
+            <div className="text-purple-700 text-sm">Total TDS Deducted</div>
+            <div className="mt-2 text-xs text-purple-700">For {quarterFilter}</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-4 h-4" />
               <Calendar className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalDeposited)}</div>
-            <div className="text-green-100 text-sm">TDS Deposited</div>
-            <div className="mt-2 text-xs text-green-100">
+            <div className="text-green-700 text-sm">TDS Deposited</div>
+            <div className="mt-2 text-xs text-green-700">
               {percentText(totalDeposited, totalTDSDeducted, 0)}% of total
             </div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertCircle className="w-5 h-5 opacity-80" />
+              <AlertCircle className="w-4 h-4" />
               <Clock className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(pendingDeposit)}</div>
-            <div className="text-orange-100 text-sm">Pending Deposit</div>
-            <div className="mt-2 text-xs text-orange-100">To be paid</div>
+            <div className="text-orange-700 text-sm">Pending Deposit</div>
+            <div className="mt-2 text-xs text-orange-700">To be paid</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-4 h-4" />
               <FileText className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{deducteeCount}</div>
-            <div className="text-blue-100 text-sm">Deductees</div>
-            <div className="mt-2 text-xs text-blue-100">Unique PANs</div>
+            <div className="text-blue-700 text-sm">Deductees</div>
+            <div className="mt-2 text-xs text-blue-700">Unique PANs</div>
           </div>
         </div>
 
         {/* TDS Section Configuration (tax masters, taxType=TDS) */}
-        <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-700">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-purple-400" />
-              <h2 className="text-base font-semibold text-white">TDS Section Configuration</h2>
+              <FileText className="w-4 h-4 text-purple-700" />
+              <h2 className="text-base font-semibold text-gray-900">TDS Section Configuration</h2>
             </div>
             <Button
               size="sm"
@@ -668,7 +668,7 @@ export default function TDSManagementPage() {
             </Button>
           </div>
           {configError && (
-            <div className="px-3 py-2 text-sm text-red-300 bg-red-500/10 border-b border-red-400/30">{configError}</div>
+            <div className="px-3 py-2 text-sm text-red-700 bg-red-50 border-b border-red-200">{configError}</div>
           )}
           <div className="overflow-x-auto">
             <DataGrid search={false}>
@@ -685,27 +685,27 @@ export default function TDSManagementPage() {
               <tbody>
                 {configLoading ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-gray-400">Loading configuration…</td>
+                    <td colSpan={6} className="text-center text-gray-600">Loading configuration…</td>
                   </tr>
                 ) : sectionConfigs.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center text-gray-400">No TDS sections configured yet.</td>
+                    <td colSpan={6} className="text-center text-gray-600">No TDS sections configured yet.</td>
                   </tr>
                 ) : (
                   sectionConfigs.map((cfg) => (
-                    <tr key={cfg.id} className="hover:bg-gray-800/50">
+                    <tr key={cfg.id}>
                       <td>{getSectionBadge(cfg.sectionCode)}</td>
-                      <td className="text-white">{cfg.description}</td>
-                      <td className="text-right text-white">{cfg.rate}</td>
-                      <td className="text-right text-white">{formatCurrency(cfg.threshold)}</td>
+                      <td className="text-gray-900">{cfg.description}</td>
+                      <td className="text-right text-gray-900">{cfg.rate}</td>
+                      <td className="text-right text-gray-900">{formatCurrency(cfg.threshold)}</td>
                       <td className="text-center">
                         {cfg.isActive ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 rounded text-xs">
                             <CheckCircle className="w-3 h-3" />
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-500/20 text-gray-400 rounded text-xs">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-gray-500/20 text-gray-600 rounded text-xs">
                             Inactive
                           </span>
                         )}
@@ -741,14 +741,14 @@ export default function TDSManagementPage() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
-          <div className="flex border-b border-gray-700">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="flex border-b border-gray-200">
             <button
               onClick={() => setActiveTab('transactions')}
               className={`flex-1 px-3 py-2 font-medium transition-colors ${
                 activeTab === 'transactions'
                   ? 'bg-purple-600 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
               }`}
             >
               <div className="flex items-center justify-center gap-2">
@@ -761,7 +761,7 @@ export default function TDSManagementPage() {
               className={`flex-1 px-3 py-2 font-medium transition-colors ${
                 activeTab === 'returns'
                   ? 'bg-purple-600 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
               }`}
             >
               <div className="flex items-center justify-center gap-2">
@@ -774,7 +774,7 @@ export default function TDSManagementPage() {
               className={`flex-1 px-3 py-2 font-medium transition-colors ${
                 activeTab === 'challans'
                   ? 'bg-purple-600 text-white'
-                  : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
               }`}
             >
               <div className="flex items-center justify-center gap-2">
@@ -788,27 +788,27 @@ export default function TDSManagementPage() {
           {activeTab === 'transactions' && (
             <>
               {/* Filters */}
-              <div className="p-3 border-b border-gray-700">
+              <div className="p-3 border-b border-gray-200">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex-1 min-w-[300px]">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                       <input
                         type="text"
                         placeholder="Search by payment ref, deductee, or PAN..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                        className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-gray-400" />
+                    <Filter className="w-4 h-4 text-gray-600" />
                     <select
                       value={sectionFilter}
                       onChange={(e) => setSectionFilter(e.target.value)}
-                      className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="all">All Sections</option>
                       <option value="192">192 - Salaries</option>
@@ -820,11 +820,11 @@ export default function TDSManagementPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-gray-400" />
+                    <Calendar className="w-4 h-4 text-gray-600" />
                     <select
                       value={quarterFilter}
                       onChange={(e) => setQuarterFilter(e.target.value)}
-                      className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                      className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="Q4-2024-25">Q4 FY 2024-25</option>
                       <option value="Q3-2024-25">Q3 FY 2024-25</option>
@@ -854,35 +854,35 @@ export default function TDSManagementPage() {
                   </thead>
                   <tbody>
                     {filteredTransactions.map((txn) => (
-                      <tr key={txn.id} className="hover:bg-gray-800/50">
-                        <td className="text-white">
+                      <tr key={txn.id}>
+                        <td className="text-gray-900">
                           {dateText(txn.date)}
                         </td>
                         <td>
-                          <div className="font-medium text-white">{txn.paymentRef}</div>
+                          <div className="font-medium text-gray-900">{txn.paymentRef}</div>
                         </td>
                         <td>
-                          <div className="text-white">{txn.deductee}</div>
-                          <div className="text-xs text-gray-400 font-mono">{txn.pan}</div>
+                          <div className="text-gray-900">{txn.deductee}</div>
+                          <div className="text-xs text-gray-600 font-mono">{txn.pan}</div>
                         </td>
                         <td>
                           {getSectionBadge(txn.section)}
-                          <div className="text-xs text-gray-400 mt-1">{txn.tdsRate}%</div>
+                          <div className="text-xs text-gray-600 mt-1">{txn.tdsRate}%</div>
                         </td>
-                        <td className="text-right text-white font-medium">
+                        <td className="text-right text-gray-900 font-medium">
                           {formatCurrency(txn.grossAmount)}
                         </td>
-                        <td className="text-right text-purple-400 font-medium">
+                        <td className="text-right text-purple-700 font-medium">
                           {formatCurrency(txn.tdsAmount)}
                         </td>
-                        <td className="text-right text-white font-medium">
+                        <td className="text-right text-gray-900 font-medium">
                           {formatCurrency(txn.netPayment)}
                         </td>
                         <td className="text-center">
                           {txn.challanNumber ? (
                             <div>
-                              <div className="text-white text-xs font-mono">{txn.challanNumber}</div>
-                              <div className="text-xs text-gray-400">{txn.challanDate}</div>
+                              <div className="text-gray-900 text-xs font-mono">{txn.challanNumber}</div>
+                              <div className="text-xs text-gray-600">{txn.challanDate}</div>
                             </div>
                           ) : (
                             <span className="text-gray-500 text-xs">Not deposited</span>
@@ -890,12 +890,12 @@ export default function TDSManagementPage() {
                         </td>
                         <td className="text-center">
                           {txn.deposited ? (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-green-50 text-green-700 rounded text-xs">
                               <CheckCircle className="w-3 h-3" />
                               Deposited
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-500/20 text-orange-400 rounded text-xs">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-50 text-orange-700 rounded text-xs">
                               <Clock className="w-3 h-3" />
                               Pending
                             </span>
@@ -949,29 +949,29 @@ export default function TDSManagementPage() {
                 </thead>
                 <tbody>
                   {tdsReturns.map((ret) => (
-                    <tr key={ret.id} className="hover:bg-gray-800/50">
+                    <tr key={ret.id}>
                       <td>
-                        <div className="font-medium text-white">{ret.formType}</div>
+                        <div className="font-medium text-gray-900">{ret.formType}</div>
                         {ret.acknowledgementNumber && (
-                          <div className="text-xs text-gray-400 font-mono mt-1">ACK: {ret.acknowledgementNumber}</div>
+                          <div className="text-xs text-gray-600 font-mono mt-1">ACK: {ret.acknowledgementNumber}</div>
                         )}
                       </td>
-                      <td className="text-white">{ret.quarter}</td>
+                      <td className="text-gray-900">{ret.quarter}</td>
                       <td>
-                        <div className="text-white">{dateText(ret.dueDate)}</div>
+                        <div className="text-gray-900">{dateText(ret.dueDate)}</div>
                         {ret.filedDate && (
-                          <div className="text-xs text-green-400 mt-1">
+                          <div className="text-xs text-green-700 mt-1">
                             Filed: {dateText(ret.filedDate)}
                           </div>
                         )}
                       </td>
-                      <td className="text-right text-purple-400 font-medium">
+                      <td className="text-right text-purple-700 font-medium">
                         {formatCurrency(ret.totalDeductions)}
                       </td>
-                      <td className="text-right text-green-400 font-medium">
+                      <td className="text-right text-green-700 font-medium">
                         {formatCurrency(ret.totalDeposited)}
                       </td>
-                      <td className="text-center text-white font-medium">
+                      <td className="text-center text-gray-900 font-medium">
                         {ret.deducteeCount}
                       </td>
                       <td className="text-center">
@@ -1034,16 +1034,16 @@ export default function TDSManagementPage() {
                 </thead>
                 <tbody>
                   {challans.map((challan) => (
-                    <tr key={challan.id} className="hover:bg-gray-800/50">
-                      <td className="text-white font-mono">{challan.challanNumber}</td>
-                      <td className="text-white">
+                    <tr key={challan.id}>
+                      <td className="text-gray-900 font-mono">{challan.challanNumber}</td>
+                      <td className="text-gray-900">
                         {dateText(challan.date)}
                       </td>
-                      <td className="text-white">{challan.section}</td>
-                      <td className="text-right text-purple-400 font-medium">
+                      <td className="text-gray-900">{challan.section}</td>
+                      <td className="text-right text-purple-700 font-medium">
                         {formatCurrency(challan.amount)}
                       </td>
-                      <td className="text-white">{challan.bankName}</td>
+                      <td className="text-gray-900">{challan.bankName}</td>
                       <td className="text-center">
                         {getStatusBadge(challan.status)}
                       </td>
@@ -1081,9 +1081,9 @@ export default function TDSManagementPage() {
       {/* Add / Edit TDS Section Configuration modal */}
       {isConfigModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-md bg-gray-800 border border-gray-700 rounded-lg">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-700">
-              <h3 className="text-sm font-semibold text-white">
+          <div className="w-full max-w-md bg-white border border-gray-200 rounded-lg">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900">
                 {editingId ? 'Edit TDS Section' : 'Add TDS Section'}
               </h3>
               <Button
@@ -1097,58 +1097,58 @@ export default function TDSManagementPage() {
             </div>
             <form onSubmit={handleSubmitConfig} className="p-3 space-y-3">
               {formError && (
-                <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{formError}</div>
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>
               )}
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Section Code *</label>
+                <label className="block text-sm text-gray-700 mb-1">Section Code *</label>
                 <input
                   type="text"
                   value={configForm.sectionCode}
                   onChange={(e) => setConfigForm({ ...configForm, sectionCode: e.target.value })}
                   placeholder="e.g. 194C, 194J, 194I, 192"
-                  className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Description</label>
+                <label className="block text-sm text-gray-700 mb-1">Description</label>
                 <input
                   type="text"
                   value={configForm.description}
                   onChange={(e) => setConfigForm({ ...configForm, description: e.target.value })}
                   placeholder="e.g. Payment to contractors"
-                  className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Rate (%)</label>
+                  <label className="block text-sm text-gray-700 mb-1">Rate (%)</label>
                   <input
                     type="number"
                     step="0.01"
                     value={configForm.rate}
                     onChange={(e) => setConfigForm({ ...configForm, rate: e.target.value })}
                     placeholder="e.g. 2"
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Threshold</label>
+                  <label className="block text-sm text-gray-700 mb-1">Threshold</label>
                   <input
                     type="number"
                     step="1"
                     value={configForm.threshold}
                     onChange={(e) => setConfigForm({ ...configForm, threshold: e.target.value })}
                     placeholder="e.g. 30000"
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
                   checked={configForm.isActive}
                   onChange={(e) => setConfigForm({ ...configForm, isActive: e.target.checked })}
-                  className="rounded border-gray-600 bg-gray-700 text-purple-600"
+                  className="rounded border-gray-300 bg-gray-100 text-purple-600"
                 />
                 Active
               </label>
@@ -1176,14 +1176,14 @@ export default function TDSManagementPage() {
       {/* View TDS Transaction Modal */}
       {viewTxn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-              <h3 className="text-sm font-semibold text-white">TDS Transaction — {viewTxn.paymentRef}</h3>
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">TDS Transaction — {viewTxn.paymentRef}</h3>
               <Button variant="ghost" size="icon" onClick={() => setViewTxn(null)} title="Close">
                 <X />
               </Button>
             </div>
-            <div className="px-3 py-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Date', viewTxn.date],
                 ['Deductee', viewTxn.deductee],
@@ -1199,12 +1199,12 @@ export default function TDSManagementPage() {
                 ['Status', viewTxn.deposited ? 'Deposited' : 'Pending Deposit'],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-3 py-2">
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
               <Button variant="outline" onClick={() => setViewTxn(null)}>Close</Button>
             </div>
           </div>
@@ -1214,14 +1214,14 @@ export default function TDSManagementPage() {
       {/* View TDS Return Modal */}
       {viewReturn && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-              <h3 className="text-sm font-semibold text-white">{viewReturn.formType} — {viewReturn.quarter}</h3>
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">{viewReturn.formType} — {viewReturn.quarter}</h3>
               <Button variant="ghost" size="icon" onClick={() => setViewReturn(null)} title="Close">
                 <X />
               </Button>
             </div>
-            <div className="px-3 py-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Due Date', viewReturn.dueDate],
                 ['Status', viewReturn.status],
@@ -1235,12 +1235,12 @@ export default function TDSManagementPage() {
                   : `Pending: ${formatCurrency(viewReturn.totalDeductions - viewReturn.totalDeposited)}`],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-3 py-2">
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
               <Button variant="outline" onClick={() => setViewReturn(null)}>Close</Button>
             </div>
           </div>
@@ -1250,14 +1250,14 @@ export default function TDSManagementPage() {
       {/* View Challan Modal */}
       {viewChallan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-              <h3 className="text-sm font-semibold text-white">Challan — {viewChallan.challanNumber}</h3>
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h3 className="text-sm font-semibold text-gray-900">Challan — {viewChallan.challanNumber}</h3>
               <Button variant="ghost" size="icon" onClick={() => setViewChallan(null)} title="Close">
                 <X />
               </Button>
             </div>
-            <div className="px-3 py-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {[
                 ['Date', viewChallan.date],
                 ['Amount', formatCurrency(Number(viewChallan.amount ?? 0))],
@@ -1266,12 +1266,12 @@ export default function TDSManagementPage() {
                 ['Status', viewChallan.status],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <div className="text-gray-400">{label}</div>
-                  <div className="font-medium text-white">{value}</div>
+                  <div className="text-gray-600">{label}</div>
+                  <div className="font-medium text-gray-900">{value}</div>
                 </div>
               ))}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-3 py-2">
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
               <Button variant="outline" onClick={() => setViewChallan(null)}>Close</Button>
             </div>
           </div>

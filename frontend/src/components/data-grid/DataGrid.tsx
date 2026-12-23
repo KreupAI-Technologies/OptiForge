@@ -387,7 +387,13 @@ function ListGrid({
               cloneElement(
                 r.el,
                 { key: r.key },
-                visible.map((c) => cloneElement(r.cells[c.index], { key: c.id })),
+                visible.map((c) => {
+                  const cell = r.cells[c.index];
+                  return cloneElement(cell, {
+                    key: c.id,
+                    className: c.role === 'data' && r.unbroken(c.index) ? cn(cell.props.className, 'of-nowrap') : cell.props.className,
+                  });
+                }),
               ),
               ...r.details.map((d, i) => wideRow(d, `${r.key}-detail-${i}`)),
             ])}

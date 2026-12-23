@@ -143,8 +143,8 @@ export default function CPQAnalyticsProductsPage() {
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Product Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive product mix, bundling, and profitability analysis</p>
+          <h1 className="text-xl font-semibold text-gray-900">Product Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Product mix, bundling, and profitability analysis</p>
         </div>
         <div className="flex items-center gap-3">
           <select

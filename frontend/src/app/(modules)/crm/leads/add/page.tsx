@@ -436,7 +436,7 @@ export default function AddLeadPage() {
           </Button>
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Create New Lead</h1>
-            <p className="text-sm text-gray-600">Fill in the comprehensive lead information</p>
+            <p className="text-sm text-gray-600">Fill in the lead information</p>
           </div>
         </div>
       </div>

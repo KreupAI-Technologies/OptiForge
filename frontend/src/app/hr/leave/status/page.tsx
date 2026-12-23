@@ -151,7 +151,6 @@ export default function LeaveStatusPage() {
       sortable: true,
       render: (value, row) => (
         <div className="flex items-center gap-2">
-          <span className="text-xl">{row.leaveTypeIcon}</span>
           <div>
             <div className="font-medium text-gray-900">{value}</div>
             <div className="text-xs text-gray-500 font-mono">{row.leaveTypeCode}</div>
@@ -546,7 +545,6 @@ export default function LeaveStatusPage() {
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Leave Type</div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">{selectedTransaction.leaveTypeIcon}</span>
                       <span className="text-sm font-medium">{selectedTransaction.leaveTypeName}</span>
                     </div>
                   </div>

@@ -172,7 +172,7 @@ export default function AutomatedWorkflowsPage() {
               <TrendingUp className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Executions</span>
             </div>
-            <p className="text-xl font-semibold text-blue-600">{(stats.totalExecutions ?? 0).toLocaleString('en-IN')}</p>
+            <p className="text-xl font-semibold text-gray-900">{(stats.totalExecutions ?? 0).toLocaleString('en-IN')}</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -180,7 +180,7 @@ export default function AutomatedWorkflowsPage() {
               <CheckCircle className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Success Rate</span>
             </div>
-            <p className="text-xl font-semibold text-purple-600">{stats.averageSuccessRate}%</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.averageSuccessRate}%</p>
           </div>
         </div>
 

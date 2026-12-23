@@ -337,7 +337,7 @@ function ToolPrepPageContent() {
                         <CardTitle className="text-sm font-medium text-muted-foreground">Selected for Job</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-blue-600">
+                        <div className="text-xl font-semibold text-gray-900">
                             {selectedTools.length}
                         </div>
                         <p className="text-xs text-muted-foreground">{onSiteCount} already issued to this site</p>

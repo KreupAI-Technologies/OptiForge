@@ -237,11 +237,11 @@ export default function TeamCalendarPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Leaves This Month</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.thisMonth}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.thisMonth}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Upcoming (Next 7 Days)</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.upcoming}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.upcoming}</div>
         </div>
       </div>
 
@@ -324,7 +324,7 @@ export default function TeamCalendarPage() {
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">Everyone is available today!</p>
+            <p className="text-gray-500 text-sm">Everyone is available today</p>
           )}
         </div>
 

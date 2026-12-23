@@ -143,7 +143,7 @@ export function energyView(rows: EnergyRecord[], today: string) {
     co2e30: r1(recent(rows, today, 30).reduce((s, r) => s + n(r.efficiencyMetrics?.carbonEquivalent), 0)),
     byType: groupSum(recent(rows, today, 30), (r) => `${r.energyType} (${r.consumptionUnit || 'kWh'})`, (r) => n(r.consumptionAmount)),
     zones,
-    hourly: [...hourly.entries()].sort((a, b) => a[0] - b[0]).map(([hour, xs]) => ({ hour, kwh: r1(xs.reduce((a, b) => a + b, 0) / xs.length) })),
+    hourly: [...hourly.entries()].sort((a, b) => a[0] - b[0]).map(([hour, xs]) => ({ hour, kwh: r1(xs.reduce((a, b) => a + b, 0) / (xs.length || 1)) })),
     trend: months(today).map((m) => {
       const xs = rows.filter((r) => ymd(r.recordDate).startsWith(m.key));
       const k = kwh.filter((r) => ymd(r.recordDate).startsWith(m.key));

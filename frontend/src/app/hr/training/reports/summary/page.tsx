@@ -186,7 +186,7 @@ export default function TrainingSummaryPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Training Summary Report
         </h1>
-        <p className="text-gray-600 mt-2">Comprehensive overview of organizational training activities</p>
+        <p className="text-gray-600 mt-2">Overview of organizational training activities</p>
       </div>
 
       {isLoading && (
@@ -222,7 +222,7 @@ export default function TrainingSummaryPage() {
 
       {/* Overall Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-emerald-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees Trained</p>
@@ -231,7 +231,7 @@ export default function TrainingSummaryPage() {
             <Users className="h-5 w-5 text-emerald-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Programs Completed</p>
@@ -240,20 +240,20 @@ export default function TrainingSummaryPage() {
             <BookOpen className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">In Progress</p>
-              <p className="text-xl font-semibold text-blue-600">{overallStats.totalProgramsInProgress}</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.totalProgramsInProgress}</p>
             </div>
             <TrendingUp className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Completion</p>
-              <p className="text-xl font-semibold text-purple-600">{overallStats.avgCompletion}%</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.avgCompletion}%</p>
             </div>
             <BarChart3 className="h-5 w-5 text-purple-400" />
           </div>
@@ -262,7 +262,7 @@ export default function TrainingSummaryPage() {
 
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Training Hours</p>
@@ -271,7 +271,7 @@ export default function TrainingSummaryPage() {
             <Clock className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Certifications Earned</p>
@@ -280,21 +280,21 @@ export default function TrainingSummaryPage() {
             <Award className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Budget Utilized</p>
-              <p className="text-xl font-semibold text-indigo-600">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
               <p className="text-xs text-gray-500">of ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <IndianRupee className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Hours/Employee</p>
-              <p className="text-xl font-semibold text-teal-600">
+              <p className="text-xl font-semibold text-gray-900">
                 {avgHoursPerEmployee}h
               </p>
             </div>
@@ -389,7 +389,7 @@ export default function TrainingSummaryPage() {
       <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-emerald-900 mb-2">Key Insights & Recommendations</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div className="bg-white rounded-lg p-3 border border-emerald-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h4 className="font-semibold text-gray-900 mb-2">✓ Strengths</h4>
             <ul className="text-sm text-gray-700 space-y-1">
               <li>• Safety & Compliance dept has highest completion rate (92%)</li>
@@ -398,8 +398,8 @@ export default function TrainingSummaryPage() {
               <li>• Budget utilization is on track at {budgetUtilPct}%</li>
             </ul>
           </div>
-          <div className="bg-white rounded-lg p-3 border border-orange-200">
-            <h4 className="font-semibold text-gray-900 mb-2">⚠ Areas for Improvement</h4>
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
+            <h4 className="font-semibold text-gray-900 mb-2">Areas for Improvement</h4>
             <ul className="text-sm text-gray-700 space-y-1">
               <li>• Warehouse & Logistics has lowest completion rate (78%)</li>
               <li>• {overallStats.totalProgramsInProgress} programs still in progress</li>

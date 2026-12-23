@@ -1055,7 +1055,7 @@ export default function EditPurchaseOrderPage() {
                   <div className="border-t border-gray-300 pt-3 mt-3">
                     <div className="flex justify-between">
                       <span className="text-base font-semibold text-gray-900">Grand Total:</span>
-                      <span className="text-xl font-semibold text-blue-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

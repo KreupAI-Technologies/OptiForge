@@ -217,7 +217,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('general')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <FileText className="w-4 h-4 text-blue-600" />
@@ -267,7 +267,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('earned')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>
@@ -318,7 +318,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('casual')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>
@@ -367,7 +367,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('sick')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>
@@ -416,7 +416,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('maternity')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>
@@ -475,10 +475,10 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('comp')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
-              <span className="text-xl">⏰</span>
+              
               <h2 className="text-base font-semibold text-gray-900">Compensatory Off (CH)</h2>
             </div>
             {expandedSection === 'comp' ? (
@@ -524,7 +524,7 @@ export default function LeavePoliciesPage() {
           <Button
             variant="ghost"
             onClick={() => toggleSection('festival')}
-            className="w-full justify-between"
+            className="w-full justify-between h-auto py-2 whitespace-normal text-left"
           >
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>

@@ -1,6 +1,7 @@
 'use client';
 
 import { dateText, percentText } from '@/lib/date-text';
+import { loadNames } from '@/lib/names';
 import { useState, useMemo, useEffect } from 'react';
 import { ListTodo, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -54,6 +55,7 @@ export default function TaskManagementPage() {
         const data = await projectManagementService.listProjectTasks();
         if (cancelled) return;
         const list = Array.isArray(data) ? data : [];
+        const nameOf = await loadNames();
         const mapped: Task[] = list.map((r: any) => {
           const rawStatus = String(r.status ?? '').replace(/_/g, '-');
           const status: Task['status'] = TASK_STATUSES.includes(rawStatus as Task['status'])
@@ -69,13 +71,13 @@ export default function TaskManagementPage() {
           const actualHours = Number(r.actualHours ?? 0);
           return {
             id: String(r.id ?? ''),
-            taskNumber: String(r.taskNumber ?? r.id ?? ''),
+            taskNumber: nameOf(r.taskNumber ?? r.id),
             taskName: String(r.name ?? ''),
-            projectCode: String(r.projectCode ?? r.projectId ?? ''),
+            projectCode: nameOf(r.projectCode ?? r.projectId),
             projectName: String(r.projectName ?? ''),
             phase: String(r.phase ?? ''),
             workPackage: String(r.workPackage ?? ''),
-            assignedTo: String(assigned[0] ?? r.assignedToName ?? ''),
+            assignedTo: nameOf(assigned[0] ?? r.assignedToName),
             assignedBy: String(r.assignedBy ?? ''),
             department: String(r.department ?? ''),
             priority,

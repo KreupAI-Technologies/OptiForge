@@ -202,7 +202,7 @@ export default function QuotationDetailPage() {
                                     <div className="w-64 border-t border-gray-200 my-2 pt-2">
                                         <div className="flex justify-between items-center">
                                             <span className="text-base font-semibold text-gray-900">Grand Total</span>
-                                            <span className="text-xl font-semibold text-blue-600">
+                                            <span className="text-xl font-semibold text-gray-900">
                                                 {currencySymbol}{(quote.totalAmount ?? 0).toLocaleString()}
                                             </span>
                                         </div>

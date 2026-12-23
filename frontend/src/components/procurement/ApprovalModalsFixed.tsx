@@ -1,7 +1,8 @@
 'use client'
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState } from 'react'
 import {
   X,
@@ -120,7 +121,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
 
         <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Request Summary */}
-          <div className="bg-white rounded-lg p-3 border border-green-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-green-900 mb-2 flex items-center gap-2">
               Request Summary
             </h3>
@@ -315,7 +316,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
 
         <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Request Summary */}
-          <div className="bg-white rounded-lg p-3 border border-red-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-red-900 mb-2 flex items-center gap-2">
               Request Summary
             </h3>
@@ -1145,7 +1146,7 @@ export function ExportApprovalsModal({ isOpen, onClose, rows = [] }: ExportModal
           </p>
 
           <div className="grid grid-cols-1 gap-2">
-            <Button variant="outline" onClick={printReport} className="justify-between">
+            <button type="button" onClick={printReport} className={cn(cardLink, 'flex items-center justify-between group')}>
               <div className="flex items-center gap-3">
                 <div className="bg-red-100 p-2 rounded text-red-600">
                   <FileText className="w-4 h-4" />
@@ -1156,9 +1157,9 @@ export function ExportApprovalsModal({ isOpen, onClose, rows = [] }: ExportModal
                 </div>
               </div>
               <Download />
-            </Button>
+            </button>
 
-            <Button variant="outline" onClick={exportCsv} disabled={rows.length === 0} className="justify-between">
+            <button type="button" onClick={exportCsv} disabled={rows.length === 0} className={cn(cardLink, 'flex items-center justify-between group')}>
               <div className="flex items-center gap-3">
                 <div className="bg-green-100 p-2 rounded text-green-600">
                   <FileText className="w-4 h-4" />
@@ -1169,7 +1170,7 @@ export function ExportApprovalsModal({ isOpen, onClose, rows = [] }: ExportModal
                 </div>
               </div>
               <Download />
-            </Button>
+            </button>
           </div>
         </div>
       </div>

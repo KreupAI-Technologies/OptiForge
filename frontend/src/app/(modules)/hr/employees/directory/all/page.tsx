@@ -106,25 +106,25 @@ export default function EmployeeDirectoryPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Active': return 'bg-green-500/20 text-green-400';
-            case 'Inactive': return 'bg-red-500/20 text-red-400';
-            case 'On Leave': return 'bg-yellow-500/20 text-yellow-400';
-            case 'Probation': return 'bg-blue-500/20 text-blue-400';
-            default: return 'bg-gray-500/20 text-gray-400';
+            case 'Active': return 'bg-green-50 text-green-700';
+            case 'Inactive': return 'bg-red-50 text-red-700';
+            case 'On Leave': return 'bg-yellow-50 text-yellow-700';
+            case 'Probation': return 'bg-blue-50 text-blue-700';
+            default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-3">
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Employee Directory
                         </h1>
-                        <p className="text-gray-400 mt-1">Manage your workforce, view profiles, and track status.</p>
+                        <p className="text-gray-600 mt-1">Manage your workforce, view profiles, and track status.</p>
                     </div>
                     <div className="flex gap-3">
                         <Button variant="outline" onClick={() => exportToCsv('employees', filteredEmployees as unknown as Record<string, unknown>[])}>
@@ -139,23 +139,23 @@ export default function EmployeeDirectoryPage() {
                 </div>
 
                 {/* Filters */}
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search by name, ID, or email..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             <option value="Human Resources">Human Resources</option>
@@ -166,7 +166,7 @@ export default function EmployeeDirectoryPage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Active">Active</option>
@@ -178,13 +178,13 @@ export default function EmployeeDirectoryPage() {
                 </div>
 
                 {loading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">
+                    <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         <Loader2 className="w-4 h-4 animate-spin" />
                         Loading employees…
                     </div>
                 )}
                 {error && !loading && (
-                    <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                    <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         <AlertCircle className="w-4 h-4" />
                         {error}
                     </div>
@@ -193,7 +193,7 @@ export default function EmployeeDirectoryPage() {
                 {/* Employee Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                     {filteredEmployees.map((employee) => (
-                        <div key={employee.id} className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden hover:border-gray-600 group">
+                        <div key={employee.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:border-gray-300 group">
                             <div className="p-3">
                                 <div className="flex justify-between items-start mb-2">
                                     <div className="flex items-center gap-2">
@@ -201,39 +201,39 @@ export default function EmployeeDirectoryPage() {
                                             {(employee.name ?? '').charAt(0)}
                                         </div>
                                         <div>
-                                            <h3 className="text-sm font-semibold text-white group-hover:text-blue-400 transition-colors">{employee.name}</h3>
-                                            <p className="text-sm text-gray-400">{employee.designation}</p>
+                                            <h3 className="text-sm font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">{employee.name}</h3>
+                                            <p className="text-sm text-gray-600">{employee.designation}</p>
                                         </div>
                                     </div>
-                                    <Link href={`/hr/employees/view/${employee.id}`} aria-label={`Open ${employee.name}`} className="text-gray-400 hover:text-white">
+                                    <Link href={`/hr/employees/view/${employee.id}`} aria-label={`Open ${employee.name}`} className="text-gray-600 hover:text-gray-900">
                                         <MoreVertical className="w-4 h-4" />
                                     </Link>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <div className="flex items-center gap-3 text-sm text-gray-300">
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
                                         <Briefcase className="w-4 h-4 text-gray-500" />
                                         {employee.department}
                                     </div>
-                                    <div className="flex items-center gap-3 text-sm text-gray-300">
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
                                         <Mail className="w-4 h-4 text-gray-500" />
                                         {employee.email}
                                     </div>
-                                    <div className="flex items-center gap-3 text-sm text-gray-300">
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
                                         <Phone className="w-4 h-4 text-gray-500" />
                                         {employee.phone}
                                     </div>
-                                    <div className="flex items-center gap-3 text-sm text-gray-300">
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
                                         <MapPin className="w-4 h-4 text-gray-500" />
                                         {employee.location}
                                     </div>
-                                    <div className="flex items-center gap-3 text-sm text-gray-300">
+                                    <div className="flex items-center gap-3 text-sm text-gray-700">
                                         <Calendar className="w-4 h-4 text-gray-500" />
                                         Joined: {dateText(employee.joiningDate)}
                                     </div>
                                 </div>
 
-                                <div className="mt-3 flex items-center justify-between pt-3 border-t border-gray-700">
+                                <div className="mt-3 flex items-center justify-between pt-3 border-t border-gray-200">
                                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(employee.status)}`}>
                                         {employee.status}
                                     </span>
@@ -247,9 +247,9 @@ export default function EmployeeDirectoryPage() {
                 </div>
 
                 {!loading && !error && filteredEmployees.length === 0 && (
-                    <div className="text-center py-6">
-                        <UserX className="w-5 h-5 text-gray-600 mb-2" />
-                        <p className="text-gray-400 text-base">No employees found</p>
+                    <div className="text-center py-3">
+                        <UserX className="w-4 h-4 text-gray-600 mb-2" />
+                        <p className="text-gray-600 text-base">No employees found</p>
                         <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
                     </div>
                 )}

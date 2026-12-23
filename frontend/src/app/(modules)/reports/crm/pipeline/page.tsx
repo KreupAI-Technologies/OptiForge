@@ -79,7 +79,7 @@ export default function PipelineAnalysisReport() {
                         <div>
                             <h1 className="text-xl font-semibold text-gray-900 leading-none">Pipeline Analysis</h1>
                             <p className="text-gray-500 text-xs font-semibold mt-1">
-                                Comprehensive forecast and sales funnel velocity mapping
+                                Forecast and sales funnel velocity mapping
                             </p>
                         </div>
                     </div>
@@ -249,7 +249,7 @@ export default function PipelineAnalysisReport() {
                 </div>
 
                 {/* Velocity Insights Panel */}
-                <div className="bg-gray-900 rounded-lg p-3 text-white flex items-center gap-3">
+                <div className="rounded-lg p-3 flex items-center gap-3 border border-gray-200 bg-white">
                     <div className="flex-shrink-0 text-gray-400">
                         <TrendingUp className="h-4 w-4" />
                     </div>

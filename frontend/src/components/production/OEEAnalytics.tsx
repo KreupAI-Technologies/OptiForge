@@ -61,7 +61,7 @@ export default function OEEAnalytics() {
         <div className="flex items-center gap-3">
           <BarChart3 className="h-5 w-5" />
           <div>
-            <h2 className="text-base font-semibold">OEE Analytics</h2>
+            <h1 className="text-xl font-semibold text-gray-900">OEE Analytics</h1>
             <p className="text-gray-600">Availability × performance × quality</p>
           </div>
         </div>

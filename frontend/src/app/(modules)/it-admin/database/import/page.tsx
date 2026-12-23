@@ -296,7 +296,7 @@ export default function DatabaseImportPage() {
       )}
 
       {rowErrors.length > 0 && (
-        <div className="bg-white rounded-lg border border-red-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-base font-semibold text-red-800 mb-2">Fix these rows, then check the file again</h2>
           <ul className="space-y-1 text-xs max-h-80 overflow-y-auto">
             {rowErrors.map((e) => (

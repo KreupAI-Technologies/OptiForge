@@ -408,7 +408,7 @@ export default function PlantMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Plant/Factory Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Plant/Factory Master</h1>
         <p className="text-gray-600">Manage manufacturing facilities and plants</p>
       </div>
 
@@ -464,7 +464,7 @@ export default function PlantMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false}>
+          <DataGrid importer="plants" search={false}>
             <thead>
               <tr>
                 <th>

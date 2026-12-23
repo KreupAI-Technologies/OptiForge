@@ -448,7 +448,7 @@ export default function CustomerCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Customers</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalCustomers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalCustomers}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -462,11 +462,11 @@ export default function CustomerCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Discount</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.avgDiscount}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgDiscount}%</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Order Value</div>
-          <div className="text-xl font-semibold text-teal-600">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
         </div>
       </div>
 
@@ -550,6 +550,7 @@ export default function CustomerCategoryMasterPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="customer-categories"
           data={filteredData}
           columns={columns}
           pagination={{

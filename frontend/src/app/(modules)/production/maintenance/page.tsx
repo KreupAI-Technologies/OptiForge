@@ -209,7 +209,7 @@ export default function MaintenanceDashboardPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Operational</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{operational}/{totalEquipment}</p>
-              <p className="text-xs text-gray-600 mt-1">{((operational/totalEquipment)*100).toFixed(0)}% uptime</p>
+              <p className="text-xs text-gray-600 mt-1">{((operational/(totalEquipment || 1))*100).toFixed(0)}% uptime</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <CheckCircle className="h-4 w-4" />
@@ -373,7 +373,7 @@ export default function MaintenanceDashboardPage() {
       <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-2">
         <button
           onClick={() => router.push('/production/maintenance/preventive')}
-          className="p-4 bg-white border-2 border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-blue-50 transition-colors text-left"
         >
           <Calendar className="w-4 h-4 text-blue-600 mb-2" />
           <p className="font-semibold text-gray-900">Preventive Schedule</p>
@@ -381,7 +381,7 @@ export default function MaintenanceDashboardPage() {
         </button>
         <button
           onClick={() => router.push('/production/maintenance/requests')}
-          className="p-4 bg-white border-2 border-orange-200 rounded-lg hover:bg-orange-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-orange-50 transition-colors text-left"
         >
           <Wrench className="w-4 h-4 text-orange-600 mb-2" />
           <p className="font-semibold text-gray-900">Maintenance Requests</p>
@@ -389,7 +389,7 @@ export default function MaintenanceDashboardPage() {
         </button>
         <button
           onClick={() => router.push('/production/maintenance/history')}
-          className="p-4 bg-white border-2 border-green-200 rounded-lg hover:bg-green-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-green-50 transition-colors text-left"
         >
           <Clock className="w-4 h-4 text-green-600 mb-2" />
           <p className="font-semibold text-gray-900">Maintenance History</p>
@@ -397,7 +397,7 @@ export default function MaintenanceDashboardPage() {
         </button>
         <button
           onClick={() => router.push('/production/maintenance/spares')}
-          className="p-4 bg-white border-2 border-purple-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
+          className="p-4 bg-white border-2 border-gray-200 rounded-lg hover:bg-purple-50 transition-colors text-left"
         >
           <Package className="w-4 h-4 text-purple-600 mb-2" />
           <p className="font-semibold text-gray-900">Spare Parts</p>

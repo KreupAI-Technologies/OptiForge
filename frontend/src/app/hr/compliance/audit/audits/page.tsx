@@ -144,7 +144,6 @@ export default function Page() {
       <div className="mb-2 flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <ClipboardCheck className="h-4 w-4 text-indigo-600" />
             Compliance Audits Management
           </h1>
           <p className="text-sm text-gray-600 mt-1">Schedule, track, and manage compliance audits</p>

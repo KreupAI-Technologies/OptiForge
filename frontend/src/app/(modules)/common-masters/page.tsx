@@ -219,40 +219,40 @@ export default function CommonMastersPage() {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <FileText className="w-5 h-5 opacity-80" />
+                  <FileText className="w-5 h-5" />
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{totalMasters}</div>
-                <div className="text-blue-100 text-sm">Total Master Types</div>
+                <div className="text-gray-600 text-sm">Total Master Types</div>
               </div>
 
-              <div className="bg-green-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <CheckCircle className="w-5 h-5 opacity-80" />
+                  <CheckCircle className="w-5 h-5" />
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{totalActive}</div>
-                <div className="text-green-100 text-sm">Active Masters</div>
+                <div className="text-gray-600 text-sm">Active Masters</div>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-5 h-5 opacity-80" />
+                  <Clock className="w-5 h-5" />
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{recentlyUpdated}</div>
-                <div className="text-purple-100 text-sm">Recently Updated</div>
+                <div className="text-gray-600 text-sm">Recently Updated</div>
               </div>
 
-              <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Database className="w-5 h-5 opacity-80" />
+                  <Database className="w-5 h-5" />
                   <TrendingUp className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">8</div>
-                <div className="text-orange-100 text-sm">Categories</div>
+                <div className="text-gray-600 text-sm">Categories</div>
               </div>
             </div>
 
@@ -354,7 +354,7 @@ export default function CommonMastersPage() {
                     <Factory className="h-4 w-4" />
                   </div>
                   <h3 className="font-semibold text-sm mb-2 text-gray-900">Integration Ready</h3>
-                  <p className="text-sm text-gray-600">Seamless integration with all ERP modules for real-time data synchronization</p>
+                  <p className="text-sm text-gray-600">Integration with all ERP modules</p>
                 </div>
               </div>
             </div>

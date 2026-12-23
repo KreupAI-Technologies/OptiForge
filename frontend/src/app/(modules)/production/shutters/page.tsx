@@ -239,9 +239,9 @@ export default function ShutterTrackerPage() {
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Types</option>
-                            <option value="Glass">🔹 Glass</option>
-                            <option value="Wood">🌳 Wood</option>
-                            <option value="Steel">🔧 Steel</option>
+                            <option value="Glass">Glass</option>
+                            <option value="Wood">Wood</option>
+                            <option value="Steel">Steel</option>
                         </select>
                         <select
                             value={filterStatus}

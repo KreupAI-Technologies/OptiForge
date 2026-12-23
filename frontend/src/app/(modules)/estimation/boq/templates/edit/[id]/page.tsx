@@ -432,7 +432,7 @@ export default function EditBOQTemplate() {
                     <div className="text-base font-semibold text-gray-900">
                       Total Estimated Value ({items.length} items)
                     </div>
-                    <div className="text-xl font-semibold text-blue-600">
+                    <div className="text-xl font-semibold text-gray-900">
                       ₹{calculateTotal().toLocaleString()}
                     </div>
                   </div>
@@ -466,7 +466,7 @@ export default function EditBOQTemplate() {
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Times Used</p>
-                    <p className="text-xl font-semibold text-blue-600">{usageCount}</p>
+                    <p className="text-xl font-semibold text-gray-900">{usageCount}</p>
                   </div>
                   <div className="pt-3 border-t border-gray-200">
                     <p className="text-sm text-gray-500 mb-1">Total Items</p>

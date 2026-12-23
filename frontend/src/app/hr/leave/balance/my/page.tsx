@@ -208,7 +208,6 @@ export default function MyLeaveBalancePage() {
               {/* Header */}
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">{leave.leaveTypeIcon}</span>
                   <div>
                     <h3 className="font-semibold text-gray-900">{leave.leaveTypeName}</h3>
                     <p className="text-xs text-gray-500 font-mono">{leave.leaveTypeCode}</p>

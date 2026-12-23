@@ -348,7 +348,7 @@ export default function WorkCenterMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Work Center Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Work Center Master</h1>
         <p className="text-gray-600">Manage production work centers and resources</p>
       </div>
 
@@ -407,7 +407,7 @@ export default function WorkCenterMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false} emptyText={null}>
+          <DataGrid importer="work-centers" search={false} emptyText={null}>
             <thead>
               <tr>
                 <th>

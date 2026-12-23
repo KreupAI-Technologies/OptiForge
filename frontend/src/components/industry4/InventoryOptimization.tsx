@@ -194,7 +194,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <Boxes className="w-5 h-5 text-purple-500" />
             <div>
-              <p className="text-xl font-semibold text-purple-600">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
               <p className="text-xs text-gray-500">Excess Value</p>
             </div>
           </div>
@@ -385,7 +385,7 @@ function SuggestionCard({
           <div className="text-right">
             {suggestion.suggestedQuantity > 0 ? (
               <>
-                <p className="text-xl font-semibold text-blue-600">{suggestion.suggestedQuantity}</p>
+                <p className="text-xl font-semibold text-gray-900">{suggestion.suggestedQuantity}</p>
                 <p className="text-xs text-gray-500">Suggested Qty</p>
                 <p className="text-sm font-medium mt-1">
                   ${(suggestion.suggestedQuantity * suggestion.unitCost).toLocaleString()}

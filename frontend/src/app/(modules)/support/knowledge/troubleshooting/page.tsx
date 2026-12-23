@@ -403,7 +403,7 @@ export default function Troubleshooting() {
                     </div>
                     <ol className="space-y-2">
                       {(article.steps ?? []).map((step, idx) => (
-                        <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-green-200">
+                        <li key={idx} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-gray-200">
                           <span className="flex-shrink-0 w-6 h-6 bg-green-100 text-green-800 rounded-full flex items-center justify-center text-sm font-semibold">{idx + 1}</span>
                           <p className="text-sm text-gray-700 pt-0.5">{step}</p>
                         </li>
@@ -420,7 +420,7 @@ export default function Troubleshooting() {
                     </div>
                     <ul className="space-y-2">
                       {(article.causes ?? []).map((cause, idx) => (
-                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-orange-200">
+                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-gray-200">
                           <span className="text-orange-600 mt-0.5">•</span>
                           <p className="text-sm text-gray-700">{cause}</p>
                         </li>
@@ -437,7 +437,7 @@ export default function Troubleshooting() {
                     </div>
                     <ul className="space-y-2">
                       {(article.prevention ?? []).map((tip, idx) => (
-                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-blue-200">
+                        <li key={idx} className="flex items-start gap-2 bg-white rounded-lg p-3 border border-gray-200">
                           <CheckCircle className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
                           <p className="text-sm text-gray-700">{tip}</p>
                         </li>

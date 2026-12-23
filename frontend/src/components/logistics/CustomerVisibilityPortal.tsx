@@ -121,7 +121,7 @@ export default function CustomerVisibilityPortal() {
           {shown.length === 0 && <p className="text-sm text-gray-500">No shipments to show.</p>}
           <div className="space-y-2">
             {shown.map((shipment) => (
-              <div key={shipment.id} className="bg-white rounded-lg p-3 border border-purple-200">
+              <div key={shipment.id} className="bg-white rounded-lg p-3 border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <Package className="w-4 h-4 text-purple-600" />

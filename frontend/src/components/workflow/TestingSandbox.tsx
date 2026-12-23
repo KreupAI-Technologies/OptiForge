@@ -142,9 +142,9 @@ export default function TestingSandbox() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Testing Sandbox
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Run sample data through branching rules before they go live</p>
           </div>
           <div className="flex items-center gap-3">

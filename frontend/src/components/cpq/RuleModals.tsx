@@ -406,7 +406,7 @@ export const RuleModal: React.FC<RuleModalProps> = ({
             </div>
 
             {/* Preview */}
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Rule Preview</h3>
               <div className="bg-white rounded-lg p-3 border border-gray-300 space-y-2">
                 <div>
@@ -490,13 +490,13 @@ export const ViewRuleModal: React.FC<ViewRuleModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {/* Rule Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <GitBranch className="h-5 w-5 text-blue-600 mb-2" />
               <p className="text-sm text-blue-600">Type</p>
               <p className="text-base font-semibold text-blue-900 capitalize">{rule.type}</p>
             </div>
 
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <AlertCircle className="h-5 w-5 text-purple-600 mb-2" />
               <p className="text-sm text-purple-600">Priority</p>
               <p className="text-base font-semibold text-purple-900">{getPriorityLabel(rule.priority)}</p>
@@ -549,7 +549,7 @@ export const ViewRuleModal: React.FC<ViewRuleModalProps> = ({
           </div>
 
           {/* Usage Statistics */}
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Usage Statistics</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between">

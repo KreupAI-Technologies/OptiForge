@@ -283,7 +283,7 @@ function InstallationProgressPageContent() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-purple-600">In Progress</p>
-                                <p className="text-xl font-semibold text-purple-900">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                             </div>
                             <Clock className="w-5 h-5 text-purple-600" />
                         </div>
@@ -332,7 +332,7 @@ function InstallationProgressPageContent() {
                         const progressArray = Object.values(prog.progress);
                         const completedSteps = progressArray.filter(Boolean).length;
                         const totalSteps = progressArray.length;
-                        const percentage = (completedSteps / totalSteps) * 100;
+                        const percentage = (completedSteps / (totalSteps || 1)) * 100;
 
                         return (
                             <div key={prog.id} className="bg-white rounded-lg border p-3 transition">

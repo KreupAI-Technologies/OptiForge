@@ -597,7 +597,7 @@ export default function CampaignEditPage() {
               <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                  <p className="text-xl font-semibold text-blue-600">${(existingCampaign?.spent ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">${(existingCampaign?.spent ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>

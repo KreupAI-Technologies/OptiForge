@@ -655,7 +655,7 @@ export default function UploadBOQEnhancedPage() {
                     <p className="text-sm text-gray-500">Validated Items</p>
                   </div>
                   <div className="bg-white rounded-lg p-3 border">
-                    <p className="text-xl font-semibold text-blue-600">{formatCurrency(totals.totalAmount)}</p>
+                    <p className="text-xl font-semibold text-gray-900">{formatCurrency(totals.totalAmount)}</p>
                     <p className="text-sm text-gray-500">Total Value</p>
                   </div>
                 </div>

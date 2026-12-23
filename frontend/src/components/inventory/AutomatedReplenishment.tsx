@@ -112,7 +112,7 @@ export default function AutomatedReplenishment() {
         {!loading && suggestions.length === 0 && <p className="text-sm text-gray-600">No item is at or below its reorder point.</p>}
         <div className="space-y-2">
           {suggestions.map((s) => (
-            <div key={s.id} className="bg-white rounded-lg p-3 border border-blue-200">
+            <div key={s.id} className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-3">
                   <RefreshCw className="w-4 h-4 text-blue-600" />
@@ -138,8 +138,8 @@ export default function AutomatedReplenishment() {
                   <p className="text-xs text-gray-600 mb-1">Reorder Point</p>
                   <p className="text-xl font-semibold text-orange-600">{s.reorderPoint}</p>
                 </div>
-                <div className="bg-primary-600 rounded-lg p-3 text-white">
-                  <p className="text-xs opacity-90 mb-1">Recommended Order</p>
+                <div className="rounded-lg p-3 border border-gray-200 bg-white">
+                  <p className="text-xs mb-1">Recommended Order</p>
                   <p className="text-xl font-semibold">{s.suggestedQuantity}</p>
                 </div>
               </div>

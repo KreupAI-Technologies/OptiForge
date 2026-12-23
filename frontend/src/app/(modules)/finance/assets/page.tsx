@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -298,7 +299,7 @@ export default function AssetsManagementPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 <Link
                   href="/finance/assets/fixed-assets"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
                     <Package className="h-4 w-4 text-blue-600" />
@@ -312,7 +313,7 @@ export default function AssetsManagementPage() {
 
                 <Link
                   href="/finance/assets/depreciation"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
                     <TrendingDown className="h-4 w-4 text-orange-600" />
@@ -326,7 +327,7 @@ export default function AssetsManagementPage() {
 
                 <Link
                   href="/finance/assets/asset-disposal"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
                     <XCircle className="h-4 w-4 text-red-600" />

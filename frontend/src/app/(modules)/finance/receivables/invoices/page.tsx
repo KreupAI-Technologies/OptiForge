@@ -159,15 +159,15 @@ function InvoicesPageContent() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Draft: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
-      Sent: 'bg-blue-500/20 text-blue-400 border-blue-500/50',
-      'Partially Paid': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
-      Paid: 'bg-green-500/20 text-green-400 border-green-500/50',
-      Overdue: 'bg-red-500/20 text-red-400 border-red-500/50',
-      Cancelled: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
-      Void: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
-      Submitted: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/50',
-      Approved: 'bg-teal-500/20 text-teal-300 border-teal-500/50'
+      Draft: 'bg-gray-500/20 text-gray-600 border-gray-500/50',
+      Sent: 'bg-blue-50 text-blue-700 border-blue-200',
+      'Partially Paid': 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      Paid: 'bg-green-50 text-green-700 border-green-200',
+      Overdue: 'bg-red-50 text-red-700 border-red-200',
+      Cancelled: 'bg-gray-500/20 text-gray-600 border-gray-500/50',
+      Void: 'bg-gray-500/20 text-gray-600 border-gray-500/50',
+      Submitted: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      Approved: 'bg-teal-50 text-teal-700 border-teal-200'
     };
     const icons = {
       Draft: Clock,
@@ -223,22 +223,22 @@ function InvoicesPageContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 p-3">
+    <div className="min-h-screen  p-3">
       <div className="space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-200">Loading invoices…</div>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading invoices…</div>
         )}
         {notice && (
-          <div className="rounded-lg border border-green-400/30 bg-green-500/10 px-3 py-2 text-sm text-green-200">{notice}</div>
+          <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{loadError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-white mb-2">Sales Invoices</h1>
-            <p className="text-gray-400">Manage customer invoices and receivables</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Sales Invoices</h1>
+            <p className="text-gray-600">Manage customer invoices and receivables</p>
           </div>
           <div className="flex gap-3">
             <Button
@@ -252,71 +252,71 @@ function InvoicesPageContent() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-5 h-5 opacity-80" />
+              <FileText className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalInvoices}</div>
-            <div className="text-blue-100 text-sm">Total Invoices</div>
-            <div className="mt-2 text-xs text-blue-100">This period</div>
+            <div className="text-blue-700 text-sm">Total Invoices</div>
+            <div className="mt-2 text-xs text-blue-700">This period</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue)}</div>
-            <div className="text-green-100 text-sm">Total Revenue</div>
-            <div className="mt-2 text-xs text-green-100">Invoiced amount</div>
+            <div className="text-green-700 text-sm">Total Revenue</div>
+            <div className="mt-2 text-xs text-green-700">Invoiced amount</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <AlertTriangle className="w-5 h-5 opacity-80" />
+              <AlertTriangle className="w-4 h-4" />
               <Clock className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutstanding)}</div>
-            <div className="text-orange-100 text-sm">Outstanding Amount</div>
-            <div className="mt-2 text-xs text-orange-100">
+            <div className="text-orange-700 text-sm">Outstanding Amount</div>
+            <div className="mt-2 text-xs text-orange-700">
               {percentText(totalOutstanding, totalRevenue, 0)}% of revenue
             </div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <XCircle className="w-5 h-5 opacity-80" />
+              <XCircle className="w-4 h-4" />
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{overdueCount}</div>
-            <div className="text-red-100 text-sm">Overdue Invoices</div>
-            <div className="mt-2 text-xs text-red-100">Requires follow-up</div>
+            <div className="text-red-700 text-sm">Overdue Invoices</div>
+            <div className="mt-2 text-xs text-red-700">Requires follow-up</div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by invoice number or customer..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Draft">Draft</option>
@@ -329,11 +329,11 @@ function InvoicesPageContent() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gray-400" />
+              <Calendar className="w-4 h-4 text-gray-600" />
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Time</option>
                 <option value="this-month">This Month</option>
@@ -345,7 +345,7 @@ function InvoicesPageContent() {
         </div>
 
         {/* Invoices Table */}
-        <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <DataGrid search={false} emptyText={null}>
               <thead>
@@ -364,21 +364,21 @@ function InvoicesPageContent() {
               <tbody>
                 {filteredInvoices.map((invoice) => {
                   const daysUntilDue = getDaysUntilDue(invoice.dueDate);
-                  const isDueColor = daysUntilDue < 0 ? 'text-red-400' : daysUntilDue <= 7 ? 'text-orange-400' : 'text-gray-400';
+                  const isDueColor = daysUntilDue < 0 ? 'text-red-700' : daysUntilDue <= 7 ? 'text-orange-700' : 'text-gray-600';
 
                   return (
-                    <tr key={invoice.id} className="hover:bg-gray-800/50">
+                    <tr key={invoice.id}>
                       <td>
-                        <div className="font-medium text-white font-mono">{invoice.invoiceNumber}</div>
-                        <div className="text-xs text-gray-400 mt-1">
+                        <div className="font-medium text-gray-900 font-mono">{invoice.invoiceNumber}</div>
+                        <div className="text-xs text-gray-600 mt-1">
                           {(invoice.items ?? []).length} item{(invoice.items ?? []).length > 1 ? 's' : ''}
                         </div>
                       </td>
                       <td>
-                        <div className="text-white">{invoice.customerName}</div>
-                        <div className="text-xs text-gray-400 font-mono mt-1">{invoice.customerCode}</div>
+                        <div className="text-gray-900">{invoice.customerName}</div>
+                        <div className="text-xs text-gray-600 font-mono mt-1">{invoice.customerCode}</div>
                       </td>
-                      <td className="text-white">
+                      <td className="text-gray-900">
                         {dateText(invoice.invoiceDate)}
                       </td>
                       <td>
@@ -391,14 +391,14 @@ function InvoicesPageContent() {
                            `${daysUntilDue} days left`}
                         </div>
                       </td>
-                      <td className="text-right text-white font-medium">
+                      <td className="text-right text-gray-900 font-medium">
                         {formatCurrency(invoice.totalAmount)}
                       </td>
-                      <td className="text-right text-green-400 font-medium">
+                      <td className="text-right text-green-700 font-medium">
                         {formatCurrency(invoice.paidAmount)}
                       </td>
                       <td className="text-right">
-                        <span className={`font-medium ${invoice.balanceAmount > 0 ? 'text-orange-400' : 'text-gray-600'}`}>
+                        <span className={`font-medium ${invoice.balanceAmount > 0 ? 'text-orange-700' : 'text-gray-600'}`}>
                           {formatCurrency(invoice.balanceAmount)}
                         </span>
                       </td>
@@ -480,9 +480,9 @@ function InvoicesPageContent() {
           </div>
 
           {filteredInvoices.length === 0 && (
-            <div className="text-center py-6">
-              <FileText className="w-5 h-5 text-gray-600 mb-2" />
-              <p className="text-gray-400 text-base">No invoices found</p>
+            <div className="text-center py-3">
+              <FileText className="w-4 h-4 text-gray-600 mb-2" />
+              <p className="text-gray-600 text-base">No invoices found</p>
               <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
             </div>
           )}
@@ -490,8 +490,8 @@ function InvoicesPageContent() {
 
         {/* Pagination */}
         {filteredInvoices.length > 0 && (
-          <div className="flex items-center justify-between bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-            <div className="text-gray-400 text-sm">
+          <div className="flex items-center justify-between bg-white rounded-lg p-3 border border-gray-200">
+            <div className="text-gray-600 text-sm">
               Showing {filteredInvoices.length} of {invoices.length} invoices
             </div>
           </div>

@@ -1,6 +1,7 @@
 'use client'
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, cardLink } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
@@ -283,7 +284,7 @@ export default function CashManagementDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
                 <Link
                   href="/finance/cash/bank-accounts"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
                     <Building2 className="h-4 w-4 text-blue-600" />
@@ -297,7 +298,7 @@ export default function CashManagementDashboard() {
 
                 <Link
                   href="/finance/cash/bank-reconciliation"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
                     <GitCompare className="h-4 w-4 text-purple-600" />
@@ -311,7 +312,7 @@ export default function CashManagementDashboard() {
 
                 <Link
                   href="/finance/cash/cash-flow-forecast"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-cyan-100 rounded-lg flex items-center justify-center group-hover:bg-cyan-200 transition-colors">
                     <TrendingUp className="h-4 w-4 text-cyan-600" />
@@ -325,7 +326,7 @@ export default function CashManagementDashboard() {
 
                 <Link
                   href="/finance/cash/anticipated-receipts"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
                     <ArrowDownCircle className="h-4 w-4 text-green-600" />
@@ -339,7 +340,7 @@ export default function CashManagementDashboard() {
 
                 <Link
                   href="/finance/cash/anticipated-payments"
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'group flex items-center gap-2')}
                 >
                   <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center group-hover:bg-orange-200 transition-colors">
                     <ArrowUpCircle className="h-4 w-4 text-orange-600" />

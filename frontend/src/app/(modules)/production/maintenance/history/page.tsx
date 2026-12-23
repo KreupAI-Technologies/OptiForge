@@ -266,7 +266,7 @@ export default function MaintenanceHistoryPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Duration</p>
-              <p className="text-xl font-semibold text-blue-600">{avgDuration.toFixed(1)}h</p>
+              <p className="text-xl font-semibold text-gray-900">{avgDuration.toFixed(1)}h</p>
             </div>
             <Clock className="w-5 h-5 text-blue-600" />
           </div>

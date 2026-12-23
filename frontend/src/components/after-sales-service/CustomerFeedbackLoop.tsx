@@ -196,7 +196,7 @@ export default function CustomerFeedbackLoop() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-6 text-slate-500">
+      <div className="flex items-center justify-center py-3 text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading customer feedback…
       </div>
     );
@@ -217,7 +217,7 @@ export default function CustomerFeedbackLoop() {
       <div className="bg-white rounded-lg border border-slate-200 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 relative overflow-hidden">
         <div className="relative z-10 flex items-center gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Customer Voice Hub</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Customer Voice Hub</h1>
             <div className="flex items-center gap-3 text-slate-500 mt-1 font-semibold text-sm">
               <span className="flex items-center gap-1.5">
                 <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" /> {csat === null ? '—' : csat.toFixed(1)} Avg Rating
@@ -236,7 +236,7 @@ export default function CustomerFeedbackLoop() {
             Export Insights
           </Button>
         </div>
-        <Sparkles className="absolute -right-6 -top-6 h-5 w-5 text-slate-50 pointer-events-none" />
+        <Sparkles className="absolute -right-6 -top-6 h-4 w-4 text-slate-50 pointer-events-none" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
@@ -248,7 +248,7 @@ export default function CustomerFeedbackLoop() {
         ].map((stat) => (
           <div key={stat.label} className="bg-white p-3 rounded-lg border border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex-shrink-0 text-gray-400">
+              <div className="flex-shrink-0 text-gray-600">
                 <stat.icon className="h-4 w-4" />
               </div>
               <span className="text-xs font-semibold text-slate-400 capitalize">{stat.note}</span>
@@ -334,7 +334,7 @@ export default function CustomerFeedbackLoop() {
                           {rev.kind === 'Rating' ? (
                             <div className="flex gap-0.5 mb-2">
                               {[...Array(5)].map((_, i) => (
-                                <Star key={i} className={`h-3 w-3 ${i < rev.score ? 'text-yellow-400 fill-yellow-400' : 'text-slate-200'}`} />
+                                <Star key={i} className={`h-3 w-3 ${i < rev.score ? 'text-yellow-700 fill-yellow-400' : 'text-slate-200'}`} />
                               ))}
                             </div>
                           ) : (
@@ -428,9 +428,9 @@ export default function CustomerFeedbackLoop() {
             </Link>
           </div>
 
-          <div className="bg-slate-900 rounded-lg p-3 text-white overflow-hidden relative">
+          <div className="bg-slate-900 rounded-lg p-3 text-gray-900 overflow-hidden relative">
             <h4 className="font-semibold text-slate-200 mb-2 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-yellow-400" />
+              <Sparkles className="h-4 w-4 text-yellow-700" />
               Most Mentioned Words
             </h4>
             {keywords.length === 0 ? (
@@ -446,7 +446,7 @@ export default function CustomerFeedbackLoop() {
                       setShown(PAGE);
                     }}
                     className={`px-3 py-1.5 rounded-full font-semibold ${
-                      idx === 0 ? 'text-xl bg-white/20 text-white' : idx < 3 ? 'text-sm bg-white/10 text-slate-300' : 'text-xs bg-white/5 text-slate-400'
+                      idx === 0 ? 'text-xl bg-gray-50 text-gray-900' : idx < 3 ? 'text-sm bg-gray-50 text-slate-300' : 'text-xs bg-gray-50 text-slate-400'
                     }`}
                   >
                     {word}
@@ -454,7 +454,7 @@ export default function CustomerFeedbackLoop() {
                 ))}
               </div>
             )}
-            <TrendingUp className="absolute -right-6 -bottom-6 h-5 w-5 text-indigo-500 opacity-20 pointer-events-none" />
+            <TrendingUp className="absolute -right-6 -bottom-6 h-4 w-4 text-indigo-500 opacity-20 pointer-events-none" />
           </div>
 
           <div className="bg-indigo-50 rounded-lg p-3 border border-indigo-100">

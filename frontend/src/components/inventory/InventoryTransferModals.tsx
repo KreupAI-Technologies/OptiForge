@@ -1816,12 +1816,12 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center border-b border-gray-200 bg-white">
           <div className="flex items-center space-x-3">
             <Clock className="w-4 h-4" />
             <h2 className="text-base font-semibold">Transfer History</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
+          <button onClick={onClose} className="text-gray-600 hover:text-gray-200">
             <X className="w-4 h-4" />
           </button>
         </div>

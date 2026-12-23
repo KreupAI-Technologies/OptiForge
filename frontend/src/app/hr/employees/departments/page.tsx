@@ -288,7 +288,7 @@ export default function DepartmentsPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Employees</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalEmployees}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalEmployees}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Active Employees</div>
@@ -300,7 +300,7 @@ export default function DepartmentsPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Budget Util</div>
-          <div className="text-xl font-semibold text-purple-600">{Number(stats.avgBudgetUtil ?? 0).toFixed(0)}%</div>
+          <div className="text-xl font-semibold text-gray-900">{Number(stats.avgBudgetUtil ?? 0).toFixed(0)}%</div>
         </div>
       </div>
 
@@ -345,7 +345,7 @@ export default function DepartmentsPage() {
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {filteredData.map(dept => (
-            <div key={dept.id} className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+            <div key={dept.id} className="bg-white border-2 border-gray-200 rounded-lg p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
                   <div className="flex-shrink-0 text-gray-400">
@@ -373,7 +373,7 @@ export default function DepartmentsPage() {
               <div className="grid grid-cols-2 gap-2 pt-3 border-t">
                 <div>
                   <div className="text-xs text-gray-600">Employees</div>
-                  <div className="text-xl font-semibold text-blue-600">{dept.employeeCount}</div>
+                  <div className="text-xl font-semibold text-gray-900">{dept.employeeCount}</div>
                 </div>
                 <div>
                   <div className="text-xs text-gray-600">Budget Util</div>

@@ -289,7 +289,6 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
             >
               <td>
                 <div className="flex items-center gap-2">
-                  <span>{getMilestoneTypeIcon(milestone.type)}</span>
                   <span className="font-medium">{milestone.name}</span>
                 </div>
               </td>
@@ -376,7 +375,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               {/* Today marker */}
               <div
                 className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
-                style={{ left: `${(todayPosition / totalDays) * 100}%` }}
+                style={{ left: `${(todayPosition / (totalDays || 1)) * 100}%` }}
               >
                 <div className="absolute -top-1 left-1/2 -translate-x-1/2 text-xs text-red-500 font-medium bg-white px-1">
                   Today
@@ -388,12 +387,11 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
           {/* Milestones */}
           {filteredMilestones.map(milestone => {
             const milestoneDay = Math.ceil((milestone.plannedDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-            const position = (milestoneDay / totalDays) * 100;
+            const position = (milestoneDay / (totalDays || 1)) * 100;
 
             return (
               <div key={milestone.id} className="flex border-b hover:bg-gray-50">
                 <div className="w-48 flex-shrink-0 p-3 flex items-center gap-2">
-                  <span>{getMilestoneTypeIcon(milestone.type)}</span>
                   <span className="text-sm truncate">{milestone.name}</span>
                 </div>
                 <div className="flex-1 relative py-2">
@@ -465,7 +463,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
           </div>
           <div className="flex items-center gap-3">
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{project.overallProgress}%</div>
+              <div className="text-xl font-semibold text-gray-900">{project.overallProgress}%</div>
               <div className="text-xs text-gray-500">Overall Progress</div>
             </div>
             <div className="text-center">
@@ -518,7 +516,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               backgroundColor: filterType === type ? getMilestoneTypeColor(type) : undefined
             }}
           >
-            {getMilestoneTypeIcon(type)} {type.charAt(0).toUpperCase() + type.slice(1)}
+            {type.charAt(0).toUpperCase() + type.slice(1)}
           </button>
         ))}
       </div>
@@ -538,7 +536,7 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
                   className="w-12 h-12 rounded-full flex items-center justify-center text-xl"
                   style={{ backgroundColor: `${getMilestoneTypeColor(selectedMilestone.type)}20` }}
                 >
-                  {getMilestoneTypeIcon(selectedMilestone.type)}
+                  
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800">{selectedMilestone.name}</h3>

@@ -366,13 +366,13 @@ export default function AddPerformancePage() {
         )}
 
         {/* Overall Rating Card */}
-        <div className="bg-amber-600 rounded-lg p-3 text-white mb-2">
+        <div className="rounded-lg p-3 mb-2 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 mb-1">Overall Rating (Auto-calculated)</p>
+              <p className="text-gray-600 mb-1">Overall Rating (Auto-calculated)</p>
               <p className="text-xl font-semibold">{overallRating > 0 ? overallRating.toFixed(1) : '0.0'}/5.0</p>
             </div>
-            <Star className="w-5 h-5 opacity-50" />
+            <Star className="w-5 h-5" />
           </div>
         </div>
 

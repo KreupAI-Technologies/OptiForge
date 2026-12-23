@@ -194,34 +194,34 @@ export default function CampaignAutomationPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Workflow className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Workflow className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalAutomations}</div>
-            <div className="text-blue-100">Total Workflows</div>
+            <div className="text-gray-600">Total Workflows</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <Play className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Play className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.active}</div>
-            <div className="text-green-100">Active</div>
+            <div className="text-gray-600">Active</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Users className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Users className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{(stats.activeContacts ?? 0).toLocaleString()}</div>
-            <div className="text-purple-100">In Progress</div>
+            <div className="text-gray-600">In Progress</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{((Number(stats.completedContacts) || 0) / 1000).toFixed(1)}K</div>
-            <div className="text-orange-100">Completed</div>
+            <div className="text-gray-600">Completed</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <Target className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
-            <div className="text-teal-100">Avg Conversion</div>
+            <div className="text-gray-600">Avg Conversion</div>
           </div>
         </div>
 

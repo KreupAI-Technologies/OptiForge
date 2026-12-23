@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { timeText } from '@/lib/date-text';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -400,7 +401,7 @@ export default function FinanceDashboard() {
       {layout.quickActions && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 print:hidden">
           {quickActions.map((a) => (
-            <Link key={a.href} href={a.href} className={buttonVariants({ variant: 'outline' })}>
+            <Link key={a.href} href={a.href} className={cn(cardLink, 'block')}>
               <a.icon />
               <div>
                 <div className="font-medium text-gray-900">{a.label}</div>

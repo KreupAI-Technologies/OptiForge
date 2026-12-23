@@ -23,7 +23,7 @@ export default function ActivityManagementTrackingPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-base font-semibold text-gray-900 mb-2">Activity Management & Tracking</h2>
           <p className="text-gray-600 mb-2">
-            Track all customer interactions including calls, emails, meetings, and tasks with comprehensive activity logging.
+            Track all customer interactions including calls, emails, meetings, and tasks with activity logging.
           </p>
           <ActivityManagementTracking />
         </div>

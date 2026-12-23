@@ -424,7 +424,7 @@ export function VarianceAnalysisModal({ isOpen, onClose, consumption }: Variance
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
-                  <p className="text-xl font-semibold text-blue-600">{consumption.plannedQty} {consumption.unit}</p>
+                  <p className="text-xl font-semibold text-gray-900">{consumption.plannedQty} {consumption.unit}</p>
                   <p className="text-xs text-gray-600">Planned</p>
                 </div>
                 <div>

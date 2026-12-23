@@ -717,7 +717,7 @@ export default function OTSettingsPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <Clock className="h-4 w-4" />
@@ -730,33 +730,33 @@ export default function OTSettingsPage() {
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a single day</p>
                 </div>
 
-                <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <Calendar className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Per Week</p>
-                      <p className="text-xl font-semibold text-blue-700">{otRules.maxOTHoursPerWeek} hrs</p>
+                      <p className="text-xl font-semibold text-gray-900">{otRules.maxOTHoursPerWeek} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a week</p>
                 </div>
 
-                <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <Calendar className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Per Month</p>
-                      <p className="text-xl font-semibold text-indigo-700">{otRules.maxOTHoursPerMonth} hrs</p>
+                      <p className="text-xl font-semibold text-gray-900">{otRules.maxOTHoursPerMonth} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Maximum overtime hours allowed in a month</p>
                 </div>
 
-                <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <CheckCircle className="h-4 w-4" />
@@ -769,20 +769,20 @@ export default function OTSettingsPage() {
                   <p className="text-xs text-gray-500">OT requests below this are auto-approved</p>
                 </div>
 
-                <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <AlertCircle className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-600">Minimum OT</p>
-                      <p className="text-xl font-semibold text-purple-700">{otRules.minOTHours} hrs</p>
+                      <p className="text-xl font-semibold text-gray-900">{otRules.minOTHours} hrs</p>
                     </div>
                   </div>
                   <p className="text-xs text-gray-500">Minimum hours required to qualify for OT</p>
                 </div>
 
-                <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+                <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="flex-shrink-0 text-gray-400">
                       <Clock className="h-4 w-4" />

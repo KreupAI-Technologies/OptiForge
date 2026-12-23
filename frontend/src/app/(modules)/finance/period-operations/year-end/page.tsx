@@ -76,7 +76,7 @@ export default function YearEndPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {procedures.map((proc, idx) => {
-            const progress = (proc.completed / proc.total) * 100
+            const progress = (proc.completed / (proc.total || 1)) * 100
             return (
               <div key={idx} className="bg-white rounded-lg border border-gray-200 p-3">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">{proc.category}</h3>

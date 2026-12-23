@@ -290,7 +290,7 @@ export default function DelayAnalysisPage() {
             </div>
 
             {/* Recommendations */}
-            <div className="bg-white p-3 rounded-lg border border-blue-200">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 text-blue-600" />
                     Ways to Reduce Delays

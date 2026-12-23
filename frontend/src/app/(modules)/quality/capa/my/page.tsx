@@ -358,7 +358,7 @@ export default function MyCAPAsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-600">In Progress</p>
-                    <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                   </div>
                   <PlayCircle className="w-5 h-5 text-blue-600" />
                 </div>
@@ -385,7 +385,7 @@ export default function MyCAPAsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-purple-600">Preventive</p>
-                    <p className="text-xl font-semibold text-purple-900">{stats.preventive}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.preventive}</p>
                   </div>
                   <Shield className="w-5 h-5 text-purple-600" />
                 </div>

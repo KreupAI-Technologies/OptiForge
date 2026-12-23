@@ -380,9 +380,9 @@ export function ViewFullDetailsModal({ isOpen, onClose, acceptance }: any) {
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
-        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
-          <div><h2 className="text-base font-semibold text-white">{acceptance.acceptanceNumber}</h2><p className="text-sm text-slate-200">{acceptance.projectName}</p></div>
-          <button onClick={onClose} className="text-white hover:text-gray-200"><X className="h-4 w-4" /></button>
+        <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
+          <div><h2 className="text-base font-semibold text-gray-900">{acceptance.acceptanceNumber}</h2><p className="text-sm text-slate-200">{acceptance.projectName}</p></div>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-700"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)]">
           <div className="grid grid-cols-3 gap-2 mb-2">

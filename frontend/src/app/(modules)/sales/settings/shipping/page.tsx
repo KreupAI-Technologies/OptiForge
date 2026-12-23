@@ -353,47 +353,47 @@ export default function ShippingSettingsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Shipping Methods</p>
+              <p className="text-sm font-medium text-gray-600">Shipping Methods</p>
               <p className="text-xl font-semibold mt-1">{stats.totalMethods}</p>
-              <p className="text-xs text-blue-100 mt-1">Active options</p>
+              <p className="text-xs text-gray-600 mt-1">Active options</p>
             </div>
-            <Truck className="h-5 w-5 text-blue-200" />
+            <Truck className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Avg Delivery</p>
+              <p className="text-sm font-medium text-gray-600">Avg Delivery</p>
               <p className="text-xl font-semibold mt-1">{stats.avgDeliveryDays}</p>
-              <p className="text-xs text-green-100 mt-1">Days average</p>
+              <p className="text-xs text-gray-600 mt-1">Days average</p>
             </div>
-            <Clock className="h-5 w-5 text-green-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Free Shipping</p>
+              <p className="text-sm font-medium text-gray-600">Free Shipping</p>
               <p className="text-xl font-semibold mt-1">{stats.withFreeShipping}</p>
-              <p className="text-xs text-purple-100 mt-1">Options available</p>
+              <p className="text-xs text-gray-600 mt-1">Options available</p>
             </div>
-            <DollarSign className="h-5 w-5 text-purple-200" />
+            <DollarSign className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Total Shipments</p>
+              <p className="text-sm font-medium text-gray-600">Total Shipments</p>
               <p className="text-xl font-semibold mt-1">{((Number(stats.totalShipments) || 0) / 1000).toFixed(1)}K</p>
-              <p className="text-xs text-orange-100 mt-1">Delivered orders</p>
+              <p className="text-xs text-gray-600 mt-1">Delivered orders</p>
             </div>
-            <Package className="h-5 w-5 text-orange-200" />
+            <Package className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
@@ -477,7 +477,7 @@ export default function ShippingSettingsPage() {
 
               {/* Free Shipping Threshold */}
               {method.freeShippingThreshold && (
-                <div className="mb-2 p-3 bg-white rounded-lg border border-green-200">
+                <div className="mb-2 p-3 bg-white rounded-lg border border-gray-200">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-green-700 mb-1 font-medium">Free Shipping Above</p>

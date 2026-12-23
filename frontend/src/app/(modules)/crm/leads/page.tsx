@@ -1342,7 +1342,7 @@ export default function LeadsPage() {
             <div className="flex-1 overflow-y-auto p-3">
               {/* Status and Value Banner */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-                <div className="bg-white rounded-lg p-3 border border-green-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs font-medium text-green-600 mb-1">Status</p>
                   <span className={`inline-block px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[selectedLead.status]}`}>
                     {(selectedLead.status ?? '').charAt(0).toUpperCase() + (selectedLead.status ?? '').slice(1)}
@@ -1352,11 +1352,11 @@ export default function LeadsPage() {
                   <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
                   <p className="text-xl font-semibold text-gray-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
                 </div>
-                <div className="bg-white rounded-lg p-3 border border-purple-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
                   <p className="text-base font-semibold text-purple-900">{selectedLead.source}</p>
                 </div>
-                <div className="bg-white rounded-lg p-3 border border-orange-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs font-medium text-orange-600 mb-1">Assigned To</p>
                   <p className="text-base font-semibold text-orange-900">{selectedLead.assignedTo}</p>
                 </div>

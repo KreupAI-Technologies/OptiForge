@@ -1,7 +1,8 @@
 'use client'
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import React, { useState } from 'react'
 import {
   X,
@@ -954,7 +955,7 @@ export function CategoryTrendModal({
                             ${(month.cost ?? 0).toLocaleString()}
                           </td>
                           <td className="text-gray-900">
-                            ${(month.cost / month.count).toLocaleString()}
+                            ${(month.cost / (month.count || 1)).toLocaleString()}
                           </td>
                         </tr>
                       ))}
@@ -1090,10 +1091,10 @@ export function PeriodComparisonModal({
           <div className="flex-1 overflow-y-auto p-3">
             {/* Configuration Section */}
             <div className="mb-3">
-              <Button
-                variant="outline"
+              <button
+                type="button"
                 onClick={() => setIsConfigOpen(!isConfigOpen)}
-                className="justify-between w-full"
+                className={cn(cardLink, 'flex items-center justify-between w-full')}
               >
                 <div className="flex items-center gap-2">
                   <Settings className="h-4 w-4 text-gray-600" />
@@ -1104,7 +1105,7 @@ export function PeriodComparisonModal({
                 ) : (
                   <ChevronDown className="h-4 w-4 text-gray-600" />
                 )}
-              </Button>
+              </button>
 
               {isConfigOpen && (
                 <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
@@ -1380,7 +1381,7 @@ export function PeriodComparisonModal({
                             (c) => c.category === cat.category
                           )
                           const variance = period2Cat
-                            ? ((period2Cat.totalHours - cat.totalHours) / cat.totalHours) * 100
+                            ? ((period2Cat.totalHours - cat.totalHours) / (cat.totalHours || 1)) * 100
                             : 0
 
                           return (

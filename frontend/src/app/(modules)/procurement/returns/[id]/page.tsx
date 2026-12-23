@@ -284,7 +284,7 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
       )}
 
       {panel && (
-        <div className="bg-white rounded-lg border border-indigo-100 p-3 space-y-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 space-y-3">
           {panel === 'approve' && (
             <>
               <h2 className="font-semibold">Approve the return</h2>

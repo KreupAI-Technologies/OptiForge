@@ -84,7 +84,6 @@ export default function CreatePIPPage() {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5 text-purple-600" />
             Create PIP
           </h1>
           <p className="text-gray-500 mt-1">Initiate a formal Performance Improvement Plan.</p>

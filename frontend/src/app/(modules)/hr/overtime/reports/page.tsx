@@ -103,16 +103,16 @@ export default function OvertimeReportsPage() {
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
-                {isLoading && (<div className="mb-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Overtime Reports
                         </h1>
-                        <p className="text-gray-400 mt-1">Analyze overtime trends and costs</p>
+                        <p className="text-gray-600 mt-1">Analyze overtime trends and costs</p>
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={() => window.print()}>
@@ -123,43 +123,43 @@ export default function OvertimeReportsPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    <div className="bg-orange-500/10 border border-orange-500/30 rounded-lg p-3">
-                        <p className="text-orange-400 text-sm">Total OT Hours</p>
-                        <p className="text-xl font-semibold text-white">{totalStats.totalHours}h</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total OT Hours</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalStats.totalHours}h</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                        <p className="text-green-400 text-sm">Paid Hours</p>
-                        <p className="text-xl font-semibold text-white">{totalStats.paidHours}h</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Paid Hours</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalStats.paidHours}h</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
-                        <p className="text-purple-400 text-sm">Comp-Off Hours</p>
-                        <p className="text-xl font-semibold text-white">{totalStats.compOffHours}h</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Comp-Off Hours</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalStats.compOffHours}h</p>
                     </div>
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 flex items-center gap-3">
-                        <DollarSign className="w-5 h-5 text-blue-400" />
+                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
+                        <DollarSign className="h-4 w-4 text-gray-400" />
                         <div>
-                            <p className="text-blue-400 text-sm">Total Cost</p>
-                            <p className="text-xl font-semibold text-white">{formatCurrency(totalStats.totalCost)}</p>
+                            <p className="text-gray-600 text-sm">Total Cost</p>
+                            <p className="text-xl font-semibold text-gray-900">{formatCurrency(totalStats.totalCost)}</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-gray-400" />
+                        <Calendar className="w-4 h-4 text-gray-600" />
                         <input
                             type="month"
                             value={selectedMonth}
                             onChange={(e) => setSelectedMonth(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             {departments.map(dept => (
@@ -170,13 +170,13 @@ export default function OvertimeReportsPage() {
                     <div className="flex items-center gap-2 ml-auto">
                         <button
                             onClick={() => setReportType('employee')}
-                            className={`px-4 py-2 rounded-lg text-sm ${reportType === 'employee' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                            className={`px-4 py-2 rounded-lg text-sm ${reportType === 'employee' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
                         >
                             By Employee
                         </button>
                         <button
                             onClick={() => setReportType('department')}
-                            className={`px-4 py-2 rounded-lg text-sm ${reportType === 'department' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                            className={`px-4 py-2 rounded-lg text-sm ${reportType === 'department' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
                         >
                             By Department
                         </button>
@@ -184,7 +184,7 @@ export default function OvertimeReportsPage() {
                 </div>
 
                 {reportType === 'employee' ? (
-                    <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+                    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                         <DataGrid>
                             <thead>
                                 <tr>
@@ -198,41 +198,41 @@ export default function OvertimeReportsPage() {
                             </thead>
                             <tbody>
                                 {filteredReports.map((report) => (
-                                    <tr key={report.id} className="hover:bg-gray-700/30">
+                                    <tr key={report.id}>
                                         <td>
                                             <div className="flex items-center gap-3">
                                                 <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                                                     {(report.employeeName ?? '').charAt(0)}
                                                 </div>
                                                 <div>
-                                                    <p className="text-white font-medium">{report.employeeName}</p>
-                                                    <p className="text-xs text-gray-400">{report.employeeId}</p>
+                                                    <p className="text-gray-900 font-medium">{report.employeeName}</p>
+                                                    <p className="text-xs text-gray-600">{report.employeeId}</p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="text-gray-300">{report.department}</td>
+                                        <td className="text-gray-700">{report.department}</td>
                                         <td className="text-center">
-                                            <span className="text-orange-400 font-medium">{report.totalHours}h</span>
+                                            <span className="text-orange-700 font-medium">{report.totalHours}h</span>
                                         </td>
                                         <td className="text-center">
-                                            <span className="text-green-400 font-medium">{report.paidHours}h</span>
+                                            <span className="text-green-700 font-medium">{report.paidHours}h</span>
                                         </td>
                                         <td className="text-center">
-                                            <span className="text-purple-400 font-medium">{report.compOffHours}h</span>
+                                            <span className="text-purple-700 font-medium">{report.compOffHours}h</span>
                                         </td>
                                         <td className="text-right">
-                                            <span className="text-blue-400 font-medium">{formatCurrency(report.totalAmount)}</span>
+                                            <span className="text-blue-700 font-medium">{formatCurrency(report.totalAmount)}</span>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                             <tfoot>
-                                <tr className="bg-gray-700/30">
-                                    <td colSpan={2} className="text-white font-medium">Total</td>
-                                    <td className="text-center text-orange-400 font-semibold">{totalStats.totalHours}h</td>
-                                    <td className="text-center text-green-400 font-semibold">{totalStats.paidHours}h</td>
-                                    <td className="text-center text-purple-400 font-semibold">{totalStats.compOffHours}h</td>
-                                    <td className="text-right text-blue-400 font-semibold">{formatCurrency(totalStats.totalCost)}</td>
+                                <tr className="bg-gray-100">
+                                    <td colSpan={2} className="text-gray-900 font-medium">Total</td>
+                                    <td className="text-center text-orange-700 font-semibold">{totalStats.totalHours}h</td>
+                                    <td className="text-center text-green-700 font-semibold">{totalStats.paidHours}h</td>
+                                    <td className="text-center text-purple-700 font-semibold">{totalStats.compOffHours}h</td>
+                                    <td className="text-right text-blue-700 font-semibold">{formatCurrency(totalStats.totalCost)}</td>
                                 </tr>
                             </tfoot>
                         </DataGrid>
@@ -240,33 +240,33 @@ export default function OvertimeReportsPage() {
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                         {departmentSummaries.map((dept) => (
-                            <div key={dept.department} className="bg-gray-800 rounded-lg border border-gray-700 p-3 hover:border-blue-500/50">
+                            <div key={dept.department} className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-200">
                                 <div className="flex justify-between items-start mb-2">
-                                    <h3 className="text-sm font-semibold text-white">{dept.department}</h3>
-                                    <span className="text-xl font-semibold text-orange-400">{dept.totalHours}h</span>
+                                    <h3 className="text-sm font-semibold text-gray-900">{dept.department}</h3>
+                                    <span className="text-xl font-semibold text-orange-700">{dept.totalHours}h</span>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2">
-                                    <div className="p-3 bg-gray-700/30 rounded-lg">
+                                    <div className="p-3 bg-gray-100 rounded-lg">
                                         <div className="flex items-center gap-2 mb-1">
                                             <Users className="w-4 h-4 text-gray-500" />
-                                            <span className="text-sm text-gray-400">Employees</span>
+                                            <span className="text-sm text-gray-600">Employees</span>
                                         </div>
-                                        <p className="text-xl font-semibold text-white">{dept.totalEmployees}</p>
+                                        <p className="text-xl font-semibold text-gray-900">{dept.totalEmployees}</p>
                                     </div>
-                                    <div className="p-3 bg-gray-700/30 rounded-lg">
+                                    <div className="p-3 bg-gray-100 rounded-lg">
                                         <div className="flex items-center gap-2 mb-1">
                                             <Clock className="w-4 h-4 text-gray-500" />
-                                            <span className="text-sm text-gray-400">Avg Hours/Employee</span>
+                                            <span className="text-sm text-gray-600">Avg Hours/Employee</span>
                                         </div>
-                                        <p className="text-xl font-semibold text-white">{Number(dept.avgHoursPerEmployee ?? 0).toFixed(1)}h</p>
+                                        <p className="text-xl font-semibold text-gray-900">{Number(dept.avgHoursPerEmployee ?? 0).toFixed(1)}h</p>
                                     </div>
-                                    <div className="col-span-2 p-3 bg-blue-500/10 rounded-lg">
+                                    <div className="col-span-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
                                         <div className="flex items-center gap-2 mb-1">
-                                            <DollarSign className="w-4 h-4 text-blue-400" />
-                                            <span className="text-sm text-blue-400">Total Cost</span>
+                                            <DollarSign className="h-4 w-4 text-gray-400" />
+                                            <span className="text-sm text-gray-600">Total Cost</span>
                                         </div>
-                                        <p className="text-xl font-semibold text-white">{formatCurrency(dept.totalCost)}</p>
+                                        <p className="text-xl font-semibold text-gray-900">{formatCurrency(dept.totalCost)}</p>
                                     </div>
                                 </div>
                             </div>

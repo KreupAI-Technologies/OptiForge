@@ -163,11 +163,11 @@ export default function CostCentersPage() {
 
   const getTypeBadge = (type: string) => {
     const colors = {
-      Production: 'bg-blue-500/20 text-blue-400',
-      Service: 'bg-green-500/20 text-green-400',
-      Administrative: 'bg-purple-500/20 text-purple-400',
-      Sales: 'bg-orange-500/20 text-orange-400',
-      'R&D': 'bg-cyan-500/20 text-cyan-400'
+      Production: 'bg-blue-50 text-blue-700',
+      Service: 'bg-green-50 text-green-700',
+      Administrative: 'bg-purple-50 text-purple-700',
+      Sales: 'bg-orange-50 text-orange-700',
+      'R&D': 'bg-cyan-50 text-cyan-700'
     };
 
     return (
@@ -179,8 +179,8 @@ export default function CostCentersPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      Active: 'bg-green-500/20 text-green-400 border-green-500/50',
-      Inactive: 'bg-gray-500/20 text-gray-400 border-gray-500/50'
+      Active: 'bg-green-50 text-green-700 border-green-200',
+      Inactive: 'bg-gray-500/20 text-gray-600 border-gray-500/50'
     };
     const icons = {
       Active: CheckCircle,
@@ -199,7 +199,7 @@ export default function CostCentersPage() {
   const getVarianceIndicator = (variance: number, percent: number) => {
     const isFavorable = variance >= 0;
     return (
-      <div className={`flex flex-col ${isFavorable ? 'text-green-400' : 'text-red-400'}`}>
+      <div className={`flex flex-col ${isFavorable ? 'text-green-700' : 'text-red-700'}`}>
         <div className="font-medium">
           {isFavorable ? '+' : ''}{formatCurrency(variance)}
         </div>
@@ -384,19 +384,19 @@ export default function CostCentersPage() {
   };
 
   return (
-    <div className="p-3 bg-gray-900">
+    <div className="p-3 bg-white">
       <div className="w-full space-y-2">
         {isLoading && (
-          <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-200">Loading cost centers…</div>
+          <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading cost centers…</div>
         )}
         {loadError && !isLoading && (
-          <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{loadError}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
         )}
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-white mb-2">Cost Centers</h1>
-            <p className="text-gray-400">Manage and monitor departmental cost centers</p>
+            <h1 className="text-xl font-semibold text-gray-900 mb-2">Cost Centers</h1>
+            <p className="text-gray-600">Manage and monitor departmental cost centers</p>
           </div>
           <Button
             onClick={handleAddCostCenter}
@@ -408,85 +408,85 @@ export default function CostCentersPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5 opacity-80" />
+              <Target className="w-4 h-4" />
               <Building className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{costCenters.length}</div>
-            <div className="text-blue-100 text-sm">Total Cost Centers</div>
-            <div className="mt-2 text-xs text-blue-100">{costCenters.filter(cc => cc.status === 'Active').length} active</div>
+            <div className="text-blue-700 text-sm">Total Cost Centers</div>
+            <div className="mt-2 text-xs text-blue-700">{costCenters.filter(cc => cc.status === 'Active').length} active</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalBudget)}</div>
-            <div className="text-purple-100 text-sm">Total Budget</div>
-            <div className="mt-2 text-xs text-purple-100">Allocated amount</div>
+            <div className="text-purple-700 text-sm">Total Budget</div>
+            <div className="mt-2 text-xs text-purple-700">Allocated amount</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-5 h-5 opacity-80" />
+              <BarChart3 className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalActual)}</div>
-            <div className="text-orange-100 text-sm">Total Spent</div>
-            <div className="mt-2 text-xs text-orange-100">
+            <div className="text-orange-700 text-sm">Total Spent</div>
+            <div className="mt-2 text-xs text-orange-700">
               {percentText(totalActual, totalBudget, 1)}% utilized
             </div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">
               {totalVariance >= 0 ? '+' : ''}{formatCurrency(totalVariance)}
             </div>
-            <div className="text-green-100 text-sm">Overall Variance</div>
-            <div className="mt-2 text-xs text-green-100">
+            <div className="text-green-700 text-sm">Overall Variance</div>
+            <div className="mt-2 text-xs text-green-700">
               {totalVariance >= 0 ? 'Under' : 'Over'} budget
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalEmployees}</div>
-            <div className="text-cyan-100 text-sm">Total Employees</div>
-            <div className="mt-2 text-xs text-cyan-100">Across all centers</div>
+            <div className="text-cyan-700 text-sm">Total Employees</div>
+            <div className="mt-2 text-xs text-cyan-700">Across all centers</div>
           </div>
         </div>
 
         {/* Filters */}
-        <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex-1 min-w-[300px]">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search by name, code, or manager..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
                 <option value="Production">Production</option>
@@ -498,11 +498,11 @@ export default function CostCentersPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
                 <option value="Operations">Operations</option>
@@ -515,11 +515,11 @@ export default function CostCentersPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-gray-400" />
+              <Filter className="w-4 h-4 text-gray-600" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Status</option>
                 <option value="Active">Active</option>
@@ -539,7 +539,7 @@ export default function CostCentersPage() {
         </div>
 
         {/* Cost Centers Table */}
-        <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="overflow-x-auto">
             <DataGrid search={false} emptyText={null}>
               <thead>
@@ -561,11 +561,11 @@ export default function CostCentersPage() {
                   const utilizationPercent = cc.budgetAllocated ? (cc.actualCost / cc.budgetAllocated) * 100 : 0;
 
                   return (
-                    <tr key={cc.id} className="hover:bg-gray-800/50">
+                    <tr key={cc.id}>
                       <td>
                         <div>
-                          <div className="font-medium text-white">{cc.name}</div>
-                          <div className="text-gray-400 font-mono">{cc.code}</div>
+                          <div className="font-medium text-gray-900">{cc.name}</div>
+                          <div className="text-gray-600 font-mono">{cc.code}</div>
                           <div className="text-xs text-gray-500 mt-1">{cc.department}</div>
                         </div>
                       </td>
@@ -575,16 +575,16 @@ export default function CostCentersPage() {
                       <td>
                         <div className="flex items-center gap-2">
                           <div>
-                            <div className="text-white">{cc.manager}</div>
-                            <div className="text-xs text-gray-400">Manager</div>
+                            <div className="text-gray-900">{cc.manager}</div>
+                            <div className="text-xs text-gray-600">Manager</div>
                           </div>
                         </div>
                       </td>
-                      <td className="text-right text-white font-medium">
+                      <td className="text-right text-gray-900 font-medium">
                         {formatCurrency(cc.budgetAllocated)}
                       </td>
                       <td className="text-right">
-                        <div className={`font-medium ${cc.variance < 0 ? 'text-orange-400' : 'text-green-400'}`}>
+                        <div className={`font-medium ${cc.variance < 0 ? 'text-orange-700' : 'text-green-700'}`}>
                           {formatCurrency(cc.actualCost)}
                         </div>
                       </td>
@@ -593,13 +593,13 @@ export default function CostCentersPage() {
                       </td>
                       <td>
                         <div className="flex flex-col items-center">
-                          <span className={`font-medium mb-1 ${utilizationPercent > 100 ? 'text-red-400' :
-                              utilizationPercent > 90 ? 'text-orange-400' :
-                                'text-green-400'
+                          <span className={`font-medium mb-1 ${utilizationPercent > 100 ? 'text-red-700' :
+                              utilizationPercent > 90 ? 'text-orange-700' :
+                                'text-green-700'
                             }`}>
                             {utilizationPercent.toFixed(1)}%
                           </span>
-                          <div className="w-full bg-gray-700 rounded-full h-2">
+                          <div className="w-full bg-gray-100 rounded-full h-2">
                             <div
                               className={`h-2 rounded-full ${utilizationPercent > 100 ? 'bg-red-500' :
                                   utilizationPercent > 90 ? 'bg-orange-500' :
@@ -612,8 +612,8 @@ export default function CostCentersPage() {
                       </td>
                       <td className="text-center">
                         <div className="flex items-center justify-center gap-1">
-                          <Users className="w-4 h-4 text-gray-400" />
-                          <span className="text-white font-medium">{cc.employeeCount}</span>
+                          <Users className="w-4 h-4 text-gray-600" />
+                          <span className="text-gray-900 font-medium">{cc.employeeCount}</span>
                         </div>
                       </td>
                       <td className="text-center">
@@ -667,9 +667,9 @@ export default function CostCentersPage() {
           </div>
 
           {filteredCostCenters.length === 0 && (
-            <div className="text-center py-6">
-              <Building className="w-5 h-5 text-gray-600 mb-2" />
-              <p className="text-gray-400 text-base">No cost centers found</p>
+            <div className="text-center py-3">
+              <Building className="w-4 h-4 text-gray-600 mb-2" />
+              <p className="text-gray-600 text-base">No cost centers found</p>
               <p className="text-gray-500 text-sm mt-2">Try adjusting your search or filters</p>
             </div>
           )}
@@ -680,9 +680,9 @@ export default function CostCentersPage() {
       {/* Create / Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-              <h2 className="text-base font-semibold text-white">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h2 className="text-base font-semibold text-gray-900">
                 {editingId ? 'Edit Cost Center' : 'Add Cost Center'}
               </h2>
               <Button
@@ -696,60 +696,60 @@ export default function CostCentersPage() {
               </Button>
             </div>
 
-            <div className="px-3 py-3 space-y-3">
+            <div className="px-3 py-2 space-y-3">
               {formError && (
-                <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                   {formError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Code</label>
+                  <label className="block text-sm text-gray-700 mb-1">Code</label>
                   <input
                     type="text"
                     value={form.code}
                     onChange={(e) => handleFormChange('code', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g. CC-001"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Name *</label>
+                  <label className="block text-sm text-gray-700 mb-1">Name *</label>
                   <input
                     type="text"
                     value={form.name}
                     onChange={(e) => handleFormChange('name', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Cost center name"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Department</label>
+                  <label className="block text-sm text-gray-700 mb-1">Department</label>
                   <input
                     type="text"
                     value={form.department}
                     onChange={(e) => handleFormChange('department', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="e.g. Operations"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Manager</label>
+                  <label className="block text-sm text-gray-700 mb-1">Manager</label>
                   <input
                     type="text"
                     value={form.manager}
                     onChange={(e) => handleFormChange('manager', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="Manager name"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Type</label>
+                  <label className="block text-sm text-gray-700 mb-1">Type</label>
                   <select
                     value={form.type}
                     onChange={(e) => handleFormChange('type', e.target.value)}
-                    className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Production">Production</option>
                     <option value="Service">Service</option>
@@ -759,70 +759,70 @@ export default function CostCentersPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Status</label>
+                  <label className="block text-sm text-gray-700 mb-1">Status</label>
                   <select
                     value={form.status}
                     onChange={(e) => handleFormChange('status', e.target.value)}
-                    className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Budget Allocated</label>
+                  <label className="block text-sm text-gray-700 mb-1">Budget Allocated</label>
                   <input
                     type="number"
                     value={form.budgetAllocated}
                     onChange={(e) => handleFormChange('budgetAllocated', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="0"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Actual Cost</label>
+                  <label className="block text-sm text-gray-700 mb-1">Actual Cost</label>
                   <input
                     type="number"
                     value={form.actualCost}
                     onChange={(e) => handleFormChange('actualCost', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="0"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Employee Count</label>
+                  <label className="block text-sm text-gray-700 mb-1">Employee Count</label>
                   <input
                     type="number"
                     value={form.employeeCount}
                     onChange={(e) => handleFormChange('employeeCount', e.target.value)}
-                    className="h-8 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                     placeholder="0"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-gray-300 mb-1">Opening Date</label>
+                  <label className="block text-sm text-gray-700 mb-1">Opening Date</label>
                   <input
                     type="date"
                     value={form.openingDate}
                     onChange={(e) => handleFormChange('openingDate', e.target.value)}
-                    className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm text-gray-300 mb-1">Description</label>
+                <label className="block text-sm text-gray-700 mb-1">Description</label>
                 <textarea
                   value={form.description}
                   onChange={(e) => handleFormChange('description', e.target.value)}
                   rows={3}
-                  className="py-1.5 w-full bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                  className="py-1.5 w-full bg-gray-100 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                   placeholder="Optional description"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-gray-700 px-3 py-2">
+            <div className="flex items-center justify-end gap-2 border-t border-gray-200 px-3 py-2">
               <Button
                 variant="outline"
                 onClick={closeModal}
@@ -859,14 +859,14 @@ export default function CostCentersPage() {
       {/* Detail Modal (from already-fetched data) */}
       {detailCenter && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-            <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-              <h2 className="text-base font-semibold text-white">{detailCenter.name} — Details</h2>
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+            <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+              <h2 className="text-base font-semibold text-gray-900">{detailCenter.name} — Details</h2>
               <Button variant="ghost" size="icon" onClick={() => setDetailCenter(null)} title="Close">
                 <X />
               </Button>
             </div>
-            <div className="px-3 py-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="px-3 py-2 grid grid-cols-2 gap-2 text-sm">
               {(() => {
                 const utilization = detailCenter.budgetAllocated ? (detailCenter.actualCost / detailCenter.budgetAllocated) * 100 : 0;
                 const allocation = totalBudget ? (detailCenter.budgetAllocated / totalBudget) * 100 : 0;
@@ -885,19 +885,19 @@ export default function CostCentersPage() {
                   ['Budget Allocation', `${allocation.toFixed(1)}% of total`],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <div className="text-gray-400">{label}</div>
-                    <div className="font-medium text-white">{value}</div>
+                    <div className="text-gray-600">{label}</div>
+                    <div className="font-medium text-gray-900">{value}</div>
                   </div>
                 ));
               })()}
               {detailCenter.description && (
                 <div className="col-span-2">
-                  <div className="text-gray-400">Description</div>
-                  <div className="font-medium text-white">{detailCenter.description}</div>
+                  <div className="text-gray-600">Description</div>
+                  <div className="font-medium text-gray-900">{detailCenter.description}</div>
                 </div>
               )}
             </div>
-            <div className="flex justify-end border-t border-gray-700 px-3 py-2">
+            <div className="flex justify-end border-t border-gray-200 px-3 py-2">
               <Button variant="outline" onClick={() => setDetailCenter(null)}>Close</Button>
             </div>
           </div>
@@ -915,14 +915,14 @@ export default function CostCentersPage() {
         const health = utilization > 100 ? 'Over Budget' : utilization > 90 ? 'Critical' : 'Healthy';
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-700 bg-gray-800">
-              <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-                <h2 className="text-base font-semibold text-white">{c.name} — Analytics</h2>
+            <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-gray-200 bg-white">
+              <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+                <h2 className="text-base font-semibold text-gray-900">{c.name} — Analytics</h2>
                 <Button variant="ghost" size="icon" onClick={() => setAnalyticsCenter(null)} title="Close">
                   <X />
                 </Button>
               </div>
-              <div className="px-3 py-3 space-y-2 text-sm">
+              <div className="px-3 py-2 space-y-2 text-sm">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   {[
                     ['Budget Utilization', `${utilization.toFixed(1)}%`],
@@ -932,18 +932,18 @@ export default function CostCentersPage() {
                     ['Remaining Budget', formatCurrency(remainingBudget)],
                     ['Budget Runway', `${runwayMonths} months`],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-lg bg-gray-700/50 px-3 py-2">
-                      <div className="text-gray-400 text-xs">{label}</div>
-                      <div className="font-semibold text-white">{value}</div>
+                    <div key={label} className="rounded-lg bg-gray-100 px-3 py-2">
+                      <div className="text-gray-600 text-xs">{label}</div>
+                      <div className="font-semibold text-gray-900">{value}</div>
                     </div>
                   ))}
                 </div>
-                <div className="w-full bg-gray-700 rounded-full h-2">
+                <div className="w-full bg-gray-100 rounded-full h-2">
                   <div className={`h-2 rounded-full ${utilization > 100 ? 'bg-red-500' : utilization > 90 ? 'bg-yellow-500' : 'bg-green-500'}`}
                     style={{ width: `${Math.min(100, utilization).toFixed(1)}%` }} />
                 </div>
               </div>
-              <div className="flex justify-end border-t border-gray-700 px-3 py-2">
+              <div className="flex justify-end border-t border-gray-200 px-3 py-2">
                 <Button variant="outline" onClick={() => setAnalyticsCenter(null)}>Close</Button>
               </div>
             </div>

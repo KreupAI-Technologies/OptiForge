@@ -334,7 +334,7 @@ export default function WarehouseLocationsPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
         <div className="overflow-x-auto">
-          <DataGrid search={false} emptyText={null}>
+          <DataGrid importer="stock-locations" search={false} emptyText={null}>
             <thead>
               <tr>
                 {['Location Code', 'Warehouse', 'Zone/Aisle', 'Rack/Shelf/Bin', 'Type', 'Capacity', 'Used', 'Utilization', 'Items', 'Status', 'Actions'].map((h) => (

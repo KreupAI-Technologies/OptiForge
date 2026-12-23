@@ -135,10 +135,10 @@ export default function LeadScoringQualification() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-900 flex items-center">
-            AI-Powered Lead Scoring & Qualification
-          </h2>
-          <p className="text-gray-600 mt-1">Intelligent lead prioritization with behavioral, demographic, and firmographic scoring</p>
+          <h1 className="text-xl font-semibold text-gray-900">
+            Lead Scoring & Qualification
+          </h1>
+          <p className="text-gray-600 mt-1">Lead prioritization with behavioral, demographic, and firmographic scoring</p>
         </div>
         <div className="flex items-center space-x-2">
           <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
@@ -483,7 +483,7 @@ export default function LeadScoringQualification() {
         <div className="flex items-start space-x-3">
           <AlertCircle className="h-4 w-4 text-blue-600 mt-0.5" />
           <div>
-            <h4 className="font-semibold text-blue-900 mb-1">AI-Powered Lead Scoring</h4>
+            <h4 className="font-semibold text-blue-900 mb-1">Lead Scoring</h4>
             <p className="text-sm text-blue-800">
               Scores are calculated in real-time using behavioral engagement (email opens, website visits), demographic data (job title, industry),
               and firmographic factors (company size, revenue). Leads with scores ≥80 and high engagement are auto-qualified for sales follow-up.

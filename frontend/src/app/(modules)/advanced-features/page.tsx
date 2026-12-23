@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Brain, ScanText, Wifi, ArrowRight, Activity, Cpu, FileText, Loader2, AlertCircle } from 'lucide-react';
@@ -43,7 +44,7 @@ export default function AdvancedFeaturesPage() {
     const features = [
         {
             title: 'AI Insights',
-            description: 'Predictive analytics and intelligent forecasting for your business operations.',
+            description: 'Predictive analytics and forecasting for your business operations.',
             icon: Brain,
             color: 'bg-purple-100 text-purple-600',
             href: '/advanced-features/ai-insights',
@@ -71,7 +72,7 @@ export default function AdvancedFeaturesPage() {
         <div className="p-3">
             <div className="mb-2">
                 <h1 className="text-xl font-semibold text-gray-900">Advanced Features</h1>
-                <p className="text-gray-600 mt-2">Next-generation capabilities for your manufacturing operations</p>
+                <p className="text-gray-600 mt-2">Capabilities for your manufacturing operations</p>
             </div>
 
             {/* Live cross-module summary */}
@@ -106,7 +107,7 @@ export default function AdvancedFeaturesPage() {
                     <Link
                         key={feature.title}
                         href={feature.href}
-                        className={buttonVariants({ variant: 'outline' })}
+                        className={cn(cardLink, 'block group')}
                     >
                         <div className="flex items-start justify-between mb-2">
                             <div className={`p-3 rounded-lg ${feature.color}`}>

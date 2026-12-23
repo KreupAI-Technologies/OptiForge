@@ -114,7 +114,7 @@ function AnimatedWorkItem({
   stationCount: number;
   containerWidth: number;
 }) {
-  const stationWidth = containerWidth / stationCount;
+  const stationWidth = containerWidth / (stationCount || 1);
   const basePosition = item.currentStation * stationWidth;
   const progressOffset = (item.progress / 100) * stationWidth;
   const position = basePosition + progressOffset - 20; // Center the item

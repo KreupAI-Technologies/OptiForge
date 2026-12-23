@@ -78,7 +78,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600 mb-1">Average Accuracy</p>
-          <p className="text-xl font-semibold text-blue-600">{Number(metrics.averageAccuracy ?? 0).toFixed(1)}%</p>
+          <p className="text-xl font-semibold text-gray-900">{Number(metrics.averageAccuracy ?? 0).toFixed(1)}%</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-600 mb-1">On Budget</p>

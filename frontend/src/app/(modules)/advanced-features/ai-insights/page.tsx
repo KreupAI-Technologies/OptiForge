@@ -64,7 +64,7 @@ export default function AIInsightsPage() {
                     </Link>
                     <div>
                         <h1 className="text-xl font-semibold text-gray-900">AI Insights</h1>
-                        <p className="text-gray-600 mt-1">Predictive analytics and intelligent forecasting</p>
+                        <p className="text-gray-600 mt-1">Predictive analytics and forecasting</p>
                     </div>
                 </div>
                 <div className="flex gap-3">

@@ -198,12 +198,12 @@ export default function SparePartsIntegration() {
     <div className="space-y-2">
       <div className="bg-white rounded-lg border border-slate-200 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 relative overflow-hidden">
         <div className="relative z-10">
-          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+          <h1 className="text-xl font-semibold text-gray-900">
             <div className="flex-shrink-0 text-gray-400">
               <Package className="h-4 w-4" />
             </div>
             Spare Parts Inventory
-          </h2>
+          </h1>
           <p className="text-slate-500 mt-2 text-base">Service parts catalogue stock and open requisitions</p>
         </div>
         <Button

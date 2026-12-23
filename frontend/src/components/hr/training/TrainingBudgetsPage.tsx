@@ -30,11 +30,11 @@ export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtit
   const used = budgets.reduce((s, b) => s + num(b.utilizedAmount), 0);
 
   return (
-    <div className="min-h-screen bg-gray-900 p-3 space-y-2">
+    <div className="min-h-screen  p-3 space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold text-white">{title}</h1>
-          <p className="text-gray-400">{subtitle}</p>
+          <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+          <p className="text-gray-600">{subtitle}</p>
         </div>
         <Button
           variant="outline"
@@ -55,20 +55,20 @@ export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtit
           Export
         </Button>
       </div>
-      {error && <div className="rounded-lg border border-red-900 bg-red-900/30 px-3 py-2 text-sm text-red-300">{error}</div>}
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       <div className="grid grid-cols-3 gap-2">
         {[
-          ['Allocated', allocated, 'text-blue-400'],
-          ['Used', used, 'text-yellow-400'],
-          ['Remaining', allocated - used, 'text-green-400'],
+          ['Allocated', allocated, 'text-blue-700'],
+          ['Used', used, 'text-yellow-700'],
+          ['Remaining', allocated - used, 'text-green-700'],
         ].map(([k, v, tone]) => (
-          <div key={k as string} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
-            <p className="text-sm text-gray-400">{k}</p>
+          <div key={k as string} className="bg-white rounded-lg p-3 border border-gray-200">
+            <p className="text-sm text-gray-600">{k}</p>
             <p className={`text-xl font-semibold ${tone}`}>₹{(v as number).toLocaleString('en-IN')}</p>
           </div>
         ))}
       </div>
-      {loading ? <p className="text-sm text-gray-400">Loading…</p> : <BudgetPanel budgets={budgets} onChanged={load} />}
+      {loading ? <p className="text-sm text-gray-600">Loading…</p> : <BudgetPanel budgets={budgets} onChanged={load} />}
     </div>
   );
 }

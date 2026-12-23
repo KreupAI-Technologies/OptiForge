@@ -366,7 +366,7 @@ export default function ABCAnalysisPage() {
       <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">ABC Classification Guidelines:</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-blue-700">
-          <div className="bg-white p-3 rounded border border-red-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold text-red-700 mb-2">Class A (Top 20%)</h4>
             <ul className="space-y-1 list-disc list-inside text-xs">
               <li>~70-80% of annual value</li>
@@ -377,7 +377,7 @@ export default function ABCAnalysisPage() {
               <li>JIT or low safety stock</li>
             </ul>
           </div>
-          <div className="bg-white p-3 rounded border border-yellow-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold text-yellow-700 mb-2">Class B (Next 30%)</h4>
             <ul className="space-y-1 list-disc list-inside text-xs">
               <li>~15-25% of annual value</li>
@@ -388,7 +388,7 @@ export default function ABCAnalysisPage() {
               <li>Moderate safety stock</li>
             </ul>
           </div>
-          <div className="bg-white p-3 rounded border border-green-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold text-green-700 mb-2">Class C (Bottom 50%)</h4>
             <ul className="space-y-1 list-disc list-inside text-xs">
               <li>~5% of annual value</li>

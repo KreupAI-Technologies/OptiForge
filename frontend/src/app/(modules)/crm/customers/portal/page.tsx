@@ -296,52 +296,52 @@ export default function CustomerPortalPage() {
       <div className="mb-2">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalUsers}</div>
-            <div className="text-blue-100">Total Users</div>
+            <div className="text-gray-600">Total Users</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.activeUsers}</div>
-            <div className="text-green-100">Active Users</div>
+            <div className="text-gray-600">Active Users</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-5 h-5 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.pendingUsers}</div>
-            <div className="text-yellow-100">Pending</div>
+            <div className="text-gray-600">Pending</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Activity className="w-5 h-5 opacity-80" />
+              <Activity className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalLogins}</div>
-            <div className="text-purple-100">Total Logins</div>
+            <div className="text-gray-600">Total Logins</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-5 h-5 opacity-80" />
+              <BarChart3 className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.avgLoginsPerUser}</div>
-            <div className="text-orange-100">Avg Logins/User</div>
+            <div className="text-gray-600">Avg Logins/User</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Shield className="w-5 h-5 opacity-80" />
+              <Shield className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.enabledFeatures}/{features.length}</div>
-            <div className="text-teal-100">Features Enabled</div>
+            <div className="text-gray-600">Features Enabled</div>
           </div>
         </div>
 

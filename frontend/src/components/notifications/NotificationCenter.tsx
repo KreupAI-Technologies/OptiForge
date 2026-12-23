@@ -480,7 +480,7 @@ export default function NotificationCenter() {
                 <div className="py-6 text-center">
                   <BellOff className="w-5 h-5 text-gray-300 mb-3" />
                   <p className="text-gray-500 font-medium">No notifications</p>
-                  <p className="text-sm text-gray-400">You're all caught up!</p>
+                  <p className="text-sm text-gray-400">No new notifications</p>
                 </div>
               ) : (
                 filteredNotifications.slice(0, 10).map(notification => (

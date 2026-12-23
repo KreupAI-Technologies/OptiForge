@@ -266,7 +266,7 @@ export function ProductionSimulation({
     const dailyOverhead = (dailyLaborCost + dailyMaterialCost) * (p.overheadRate / 100);
     const totalCost = (dailyLaborCost + dailyMaterialCost + dailyOverhead) * daysInPeriod;
 
-    const unitCost = totalCost / totalOutput;
+    const unitCost = totalCost / (totalOutput || 1);
     const sellingPrice = unitCost * 1.3; // 30% margin
     const profit = (sellingPrice - unitCost) * Math.min(totalOutput, p.demandForecast);
 
@@ -611,7 +611,7 @@ export function ProductionSimulation({
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-green-600">Production is optimized!</p>
+                    <p className="text-sm text-green-600">No bottlenecks found</p>
                   )}
                 </div>
               </div>

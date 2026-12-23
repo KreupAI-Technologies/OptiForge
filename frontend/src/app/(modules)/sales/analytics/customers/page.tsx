@@ -178,58 +178,58 @@ export default function CustomersAnalyticsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Customers</p>
+              <p className="text-sm font-medium text-gray-600">Total Customers</p>
               <p className="text-xl font-semibold mt-1">{stats.totalCustomers}</p>
-              <p className="text-xs text-blue-100 mt-1">Active accounts</p>
+              <p className="text-xs text-gray-600 mt-1">Active accounts</p>
             </div>
-            <Users className="h-5 w-5 text-blue-200" />
+            <Users className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-100 mt-1">From selected</p>
+              <p className="text-xs text-gray-600 mt-1">From selected</p>
             </div>
-            <DollarSign className="h-5 w-5 text-green-200" />
+            <DollarSign className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Avg LTV</p>
+              <p className="text-sm font-medium text-gray-600">Avg LTV</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.avgLifetimeValue) || 0) / 100000).toFixed(1)}L</p>
-              <p className="text-xs text-purple-100 mt-1">Lifetime value</p>
+              <p className="text-xs text-gray-600 mt-1">Lifetime value</p>
             </div>
-            <Award className="h-5 w-5 text-purple-200" />
+            <Award className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Avg Satisfaction</p>
+              <p className="text-sm font-medium text-gray-600">Avg Satisfaction</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgSatisfaction ?? 0).toFixed(1)}</p>
-              <p className="text-xs text-yellow-100 mt-1">Out of 5.0</p>
+              <p className="text-xs text-gray-600 mt-1">Out of 5.0</p>
             </div>
-            <Star className="h-5 w-5 text-yellow-200" />
+            <Star className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-pink-100">Reorder Rate</p>
+              <p className="text-sm font-medium text-gray-600">Reorder Rate</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgReorderRate ?? 0).toFixed(0)}%</p>
-              <p className="text-xs text-pink-100 mt-1">Avg repeat rate</p>
+              <p className="text-xs text-gray-600 mt-1">Avg repeat rate</p>
             </div>
-            <ShoppingCart className="h-5 w-5 text-pink-200" />
+            <ShoppingCart className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
@@ -322,7 +322,7 @@ export default function CustomersAnalyticsPage() {
               </div>
 
               {/* Lifetime Value */}
-              <div className="mb-2 p-3 bg-white rounded-lg border border-orange-200">
+              <div className="mb-2 p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-orange-700 mb-1">Lifetime Value</p>

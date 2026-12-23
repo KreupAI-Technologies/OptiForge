@@ -88,7 +88,7 @@ export default function Page() {
         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Diversity Metrics Dashboard
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Comprehensive workforce diversity analytics and insights</p>
+        <p className="text-sm text-gray-600 mt-1">Workforce diversity analytics</p>
       </div>
 
       {loading && (

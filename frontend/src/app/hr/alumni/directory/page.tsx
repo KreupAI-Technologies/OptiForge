@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Search, MapPin, Briefcase, Calendar, Mail, Phone, Linkedin, Award, Building2, Users, TrendingUp, Download, Filter, X, Eye, MessageCircle, UserCheck, AlertCircle } from 'lucide-react';
@@ -411,7 +411,7 @@ export default function Page() {
               {/* Profile Header */}
               <div className="mb-2 flex items-start justify-between">
                 <div className="flex items-start gap-2">
-                  <div className="h-24 w-24 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-primary-800">
+                  <div className="h-24 w-24 rounded-full flex items-center justify-center text-xl font-semibold bg-primary-100 text-gray-900">
                     {(selectedMember.name ?? '').split(' ').map(n => n[0]).join('')}
                   </div>
                   <div>
@@ -440,7 +440,7 @@ export default function Page() {
               <div className="mb-2 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <a
                   href={`mailto:${selectedMember.email}`}
-                  className={buttonVariants({ variant: 'ghost' })}
+                  className={cn(cardLink, 'flex items-center gap-2')}
                 >
                   <Mail />
                   <div>
@@ -450,7 +450,7 @@ export default function Page() {
                 </a>
                 <a
                   href={`tel:${selectedMember.phone}`}
-                  className={buttonVariants({ variant: 'ghost' })}
+                  className={cn(cardLink, 'flex items-center gap-2')}
                 >
                   <Phone />
                   <div>
@@ -463,7 +463,7 @@ export default function Page() {
                     href={selectedMember.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={buttonVariants({ variant: 'outline' })}
+                    className={cn(cardLink, 'flex items-center gap-2')}
                   >
                     <Linkedin />
                     <div>

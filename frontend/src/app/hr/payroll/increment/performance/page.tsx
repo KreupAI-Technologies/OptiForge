@@ -142,7 +142,7 @@ export default function PerformanceIncrementPage() {
         {loadError && <div className="text-sm text-red-600">{loadError}</div>}
       </div>
 
-      <div className="bg-white rounded-lg border border-purple-200 p-3 mb-2">
+      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
             <h2 className="text-base font-semibold text-gray-900">Q3 2025-26 (Oct-Dec 2025)</h2>

@@ -48,9 +48,9 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
               <p className="text-gray-600 text-sm">Create new equipment installation task</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -249,9 +249,9 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3">
@@ -383,9 +383,9 @@ export function UpdateProgressModal({ isOpen, onClose, onUpdate, activity }: Upd
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -487,14 +487,14 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, activity }: Uploa
               <p className="text-gray-600 text-sm">{activity.activityNumber} - Current: {activity.photos} photos</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
-            <Upload className="w-5 h-5 text-gray-400 mb-2" />
+            <Upload className="w-4 h-4 text-gray-600 mb-2" />
             <p className="text-sm text-gray-600 mb-2">
               Drag and drop photos here, or click to select files
             </p>
@@ -587,9 +587,9 @@ export function MarkSafetyChecklistModal({ isOpen, onClose, onMark, activity }: 
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -689,9 +689,9 @@ export function MarkQualityCheckpointModal({ isOpen, onClose, onMark, activity }
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -824,9 +824,9 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -950,9 +950,9 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, activity }: Updat
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1040,9 +1040,9 @@ export function AssignTeamModal({ isOpen, onClose, onAssign, activity }: AssignT
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1149,9 +1149,9 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1274,9 +1274,9 @@ export function UpdateMaterialsModal({ isOpen, onClose, onUpdate, activity }: Up
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1409,9 +1409,9 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
               <p className="text-gray-600 text-sm">{activity.activityNumber}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1519,12 +1519,12 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Generate Installation Report</h2>
-              <p className="text-gray-600 text-sm">Create comprehensive activity reports</p>
+              <p className="text-gray-600 text-sm">Create activity reports</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1670,9 +1670,9 @@ export function ExportDataModal({ isOpen, onClose, onExport }: ExportDataModalPr
               <p className="text-gray-600 text-sm">Export activities to file</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 space-y-3">
@@ -1781,16 +1781,16 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-gray-600 px-3 py-2 flex items-center justify-between">
+        <div className="bg-gray-200 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div>
-              <h2 className="text-base font-semibold text-white">{activity.activityNumber}</h2>
+              <h2 className="text-base font-semibold text-gray-900">{activity.activityNumber}</h2>
               <p className="text-slate-200 text-sm">{activity.equipmentItem}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-2">

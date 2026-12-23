@@ -384,7 +384,7 @@ export function SmartRecommendations({
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold">Smart Recommendations</h2>
-              <p className="text-sm text-gray-600">AI-powered optimization suggestions</p>
+              <p className="text-sm text-gray-600">Optimization suggestions</p>
             </div>
           </div>
 

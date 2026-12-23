@@ -82,7 +82,7 @@ export default function ReportsPage() {
       reportName: 'Monthly Logistics Spend Report',
       reportType: 'Financial',
       category: 'Spend',
-      description: 'Comprehensive monthly spend analysis across all logistics categories',
+      description: 'Monthly spend analysis across all logistics categories',
       frequency: 'monthly',
       format: 'Excel',
       status: 'available',},
@@ -118,7 +118,7 @@ export default function ReportsPage() {
       reportName: 'Quarterly Logistics KPI Dashboard',
       reportType: 'KPI',
       category: 'Analytics',
-      description: 'Comprehensive quarterly review of all logistics KPIs and trends',
+      description: 'Quarterly review of all logistics KPIs and trends',
       frequency: 'quarterly',
       format: 'PDF',
       status: 'available',},
@@ -172,7 +172,7 @@ export default function ReportsPage() {
       reportName: 'Executive Logistics Summary',
       reportType: 'Executive',
       category: 'Management',
-      description: 'High-level executive summary of key logistics metrics and insights',
+      description: 'High-level executive summary of key logistics metrics',
       frequency: 'monthly',
       format: 'PDF',
       status: 'available',},
@@ -268,7 +268,7 @@ export default function ReportsPage() {
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Logistics Reports</span>
           </h1>
-          <p className="text-gray-600 mt-1">Scheduled and on-demand reports for comprehensive logistics analysis</p>
+          <p className="text-gray-600 mt-1">Scheduled and on-demand reports for logistics analysis</p>
         </div>
         <div className="flex items-center space-x-3">
           <Button onClick={() => router.push('/reports/custom?new=1')}>

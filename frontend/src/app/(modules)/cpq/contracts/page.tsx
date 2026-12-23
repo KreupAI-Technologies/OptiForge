@@ -61,7 +61,7 @@ export default function CPQContractsPage() {
     <div className="p-3">
       <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Contracts</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Contracts</h1>
           <p className="text-sm text-gray-600 mt-1">Manage contract lifecycle from generation to execution</p>
         </div>
         <Link

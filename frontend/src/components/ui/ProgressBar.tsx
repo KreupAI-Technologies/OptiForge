@@ -145,7 +145,7 @@ export const MultiProgressBar: React.FC<MultiProgressBarProps> = ({
     <div className={`w-full ${className}`}>
       <div className={`w-full ${sizeClasses[size]} bg-gray-200 rounded-full overflow-hidden flex`}>
         {segments.map((segment, index) => {
-          const percentage = (segment.value / total) * 100
+          const percentage = (segment.value / (total || 1)) * 100
 
           return (
             <div

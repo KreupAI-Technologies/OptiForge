@@ -170,14 +170,14 @@ export default function TimesheetEntryPage() {
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Timesheet Entry
                         </h1>
-                        <p className="text-gray-400 mt-1">Log your daily work hours</p>
+                        <p className="text-gray-600 mt-1">Log your daily work hours</p>
                     </div>
                     <div className="flex gap-2">
                         <Button
@@ -194,11 +194,11 @@ export default function TimesheetEntryPage() {
                     </div>
                 </div>
 
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
-                {notice && (<div className="rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2 text-sm text-green-300">{notice}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+                {notice && (<div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>)}
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="flex items-center justify-between mb-2">
                         <Button
                             variant="ghost"
@@ -207,7 +207,7 @@ export default function TimesheetEntryPage() {
                         >
                             <ChevronLeft />
                         </Button>
-                        <span className="text-white font-medium">
+                        <span className="text-gray-900 font-medium">
                             Week of {weekDates[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - {weekDates[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <Button
@@ -220,23 +220,23 @@ export default function TimesheetEntryPage() {
                     </div>
 
                     <div className="grid grid-cols-8 gap-2">
-                        <div className="p-3 text-center text-gray-400 font-medium">Day</div>
+                        <div className="p-3 text-center text-gray-600 font-medium">Day</div>
                         {weekDays.map((day, index) => (
                             <div
                                 key={day}
-                                className={`p-3 text-center rounded-lg ${weekDates[index].toDateString() === new Date().toDateString() ? 'bg-blue-500/20 border border-blue-500/30' : 'bg-gray-700/30'}`}
+                                className={`p-3 text-center rounded-lg ${weekDates[index].toDateString() === new Date().toDateString() ? 'bg-blue-50 border border-blue-200' : 'bg-gray-100'}`}
                             >
-                                <p className="text-gray-400 text-sm">{day}</p>
-                                <p className="text-white font-medium">{weekDates[index].getDate()}</p>
+                                <p className="text-gray-600 text-sm">{day}</p>
+                                <p className="text-gray-900 font-medium">{weekDates[index].getDate()}</p>
                             </div>
                         ))}
-                        <div className="p-3 text-center text-gray-400 font-medium">Hours</div>
+                        <div className="p-3 text-center text-gray-600 font-medium">Hours</div>
                         {weekDates.map((date, index) => {
                             const total = getDailyTotal(date);
                             return (
                                 <div
                                     key={index}
-                                    className={`p-3 text-center rounded-lg ${total >= 8 ? 'text-green-400' : total > 0 ? 'text-yellow-400' : 'text-gray-500'}`}
+                                    className={`p-3 text-center rounded-lg ${total >= 8 ? 'text-green-700' : total > 0 ? 'text-yellow-700' : 'text-gray-500'}`}
                                 >
                                     <span className="font-semibold">{total}h</span>
                                 </div>
@@ -246,23 +246,23 @@ export default function TimesheetEntryPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-                        <p className="text-blue-400 text-sm">Total Entries</p>
-                        <p className="text-xl font-semibold text-white">{entries.length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Entries</p>
+                        <p className="text-xl font-semibold text-gray-900">{entries.length}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                        <p className="text-green-400 text-sm">Weekly Hours</p>
-                        <p className="text-xl font-semibold text-white">{weeklyTotal}h</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Weekly Hours</p>
+                        <p className="text-xl font-semibold text-gray-900">{weeklyTotal}h</p>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
-                        <p className="text-purple-400 text-sm">Status</p>
-                        <p className="text-xl font-semibold text-white capitalize">{sheet ? sheet.status : 'Draft'}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Status</p>
+                        <p className="text-xl font-semibold text-gray-900 capitalize">{sheet ? sheet.status : 'Draft'}</p>
                     </div>
                 </div>
 
                 <div className="space-y-3">
                     {entries.map((entry) => (
-                        <div key={entry.id} className="bg-gray-800 rounded-lg border border-gray-700 p-3 hover:border-gray-600">
+                        <div key={entry.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:border-gray-300">
                             <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
                                 <div>
                                     <label className="text-xs text-gray-500 mb-1 block">Date</label>
@@ -272,7 +272,7 @@ export default function TimesheetEntryPage() {
                                             type="date"
                                             value={entry.date}
                                             onChange={(e) => updateEntry(entry.id, 'date', e.target.value)}
-                                            className="h-8 flex-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         />
                                     </div>
                                 </div>
@@ -284,7 +284,7 @@ export default function TimesheetEntryPage() {
                                         <select
                                             value={entry.project}
                                             onChange={(e) => updateEntry(entry.id, 'project', e.target.value)}
-                                            className="h-8 flex-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         >
                                             <option value="">Select Project</option>
                                             {projects.map(p => (
@@ -301,7 +301,7 @@ export default function TimesheetEntryPage() {
                                         <select
                                             value={entry.task}
                                             onChange={(e) => updateEntry(entry.id, 'task', e.target.value)}
-                                            className="h-8 flex-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         >
                                             <option value="">Select Task</option>
                                             {tasks.map(t => (
@@ -322,7 +322,7 @@ export default function TimesheetEntryPage() {
                                             step="0.5"
                                             value={entry.hours}
                                             onChange={(e) => updateEntry(entry.id, 'hours', parseFloat(e.target.value) || 0)}
-                                            className="h-8 flex-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         />
                                     </div>
                                 </div>
@@ -336,7 +336,7 @@ export default function TimesheetEntryPage() {
                                             value={entry.description}
                                             onChange={(e) => updateEntry(entry.id, 'description', e.target.value)}
                                             placeholder="What did you work on?"
-                                            className="h-8 flex-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                            className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         />
                                         <Button
                                             variant="ghost"
@@ -354,9 +354,9 @@ export default function TimesheetEntryPage() {
                 </div>
 
                 {entries.length === 0 && (
-                    <div className="bg-gray-800/50 rounded-lg border border-gray-700 p-3 text-center">
-                        <ClipboardList className="w-5 h-5 text-gray-600 mx-auto mb-3" />
-                        <p className="text-gray-400 text-base">No timesheet entries for this week</p>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+                        <ClipboardList className="w-4 h-4 text-gray-600 mx-auto mb-3" />
+                        <p className="text-gray-600 text-base">No timesheet entries for this week</p>
                         <Button
                             onClick={addEntry}
                             className="mt-3 mx-auto"

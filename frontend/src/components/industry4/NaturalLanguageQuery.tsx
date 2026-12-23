@@ -122,7 +122,7 @@ function ResultCard({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {Array.isArray(result.data) && (result.data ?? []).map((item, index) => (
               <div key={index} className="p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-center">
-                <p className="text-xl font-semibold text-indigo-600">{Object.values(item)[1]}</p>
+                <p className="text-xl font-semibold text-gray-900">{Object.values(item)[1]}</p>
                 <p className="text-sm text-gray-500">{Object.values(item)[0]}</p>
               </div>
             ))}

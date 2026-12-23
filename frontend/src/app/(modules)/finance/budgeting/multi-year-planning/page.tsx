@@ -254,7 +254,7 @@ export default function MultiYearPlanningPage() {
           <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
         )}
         {copyFrom != null && (
-          <div className="rounded-lg border border-purple-200 bg-white p-3 flex flex-wrap items-end gap-3">
+          <div className="rounded-lg border border-gray-200 bg-white p-3 flex flex-wrap items-end gap-3">
             <div className="text-sm text-gray-700 font-medium">Copy {copyFrom} budgets as drafts into</div>
             <label className="text-xs text-gray-600">Target year
               <input type="number" value={copyTo} onChange={(e) => setCopyTo(e.target.value)} className="h-8 block mt-1 w-28 rounded border border-gray-300 px-2 text-sm" />

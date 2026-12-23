@@ -265,7 +265,7 @@ export default function ChangeRequestsPage() {
           <p className="text-gray-600 text-xs font-medium">Rejected</p>
           <p className="text-xl font-semibold text-gray-900 mt-1">{stats.rejectedCount}</p>
         </div>
-        <div className="bg-white rounded-lg p-3 border border-orange-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <p className="text-orange-600 text-xs font-medium">Cost Impact</p>
           <p className="text-base font-semibold text-orange-900 mt-1">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
         </div>

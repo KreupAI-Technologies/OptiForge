@@ -98,7 +98,7 @@ export const QueueManager: React.FC<QueueManagerProps> = ({
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Assigned</p>
-            <p className="text-xl font-semibold text-blue-600 mt-1">{stats.assigned}</p>
+            <p className="text-xl font-semibold text-gray-900 mt-1">{stats.assigned}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-sm text-gray-600">Avg Wait Time</p>

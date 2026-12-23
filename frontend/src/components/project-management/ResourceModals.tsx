@@ -1437,7 +1437,7 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
 
         {/* Body */}
         <div className="p-3 space-y-3">
-          <div className="bg-white rounded-lg p-3 border border-pink-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="font-semibold text-gray-900 mb-2">Skill Level Guide</h3>
             <div className="grid grid-cols-5 gap-2 text-sm">
               <div className="flex items-center gap-2">
@@ -1920,7 +1920,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
           </div>
 
           {/* Leave Balance */}
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="font-semibold text-gray-900 mb-2">Leave Balance</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
@@ -1990,14 +1990,14 @@ export function ResourceHistoryModal({ isOpen, onClose, resource, allocations = 
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-gray-600 text-white px-3 py-2 flex items-center justify-between rounded-t-lg">
+        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg border-b border-gray-200 bg-white">
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold">Resource History</h2>
-              <p className="text-slate-100 text-sm">{resource.name} - Past Project Assignments</p>
+              <p className="text-gray-600 text-sm">{resource.name} - Past Project Assignments</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
+          <button onClick={onClose} className="text-gray-600 hover:bg-gray-100 p-2 rounded-lg transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>

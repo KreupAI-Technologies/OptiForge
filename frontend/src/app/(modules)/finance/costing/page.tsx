@@ -232,7 +232,7 @@ export default function JobCostingListPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Profit Margin</p>
-              <p className="text-xl font-semibold text-purple-900 mt-1">
+              <p className="text-xl font-semibold text-gray-900 mt-1">
                 {Number(stats.avgProfitMargin ?? 0).toFixed(1)}%
               </p>
             </div>

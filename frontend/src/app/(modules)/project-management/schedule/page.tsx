@@ -148,8 +148,8 @@ export default function ScheduleGanttPage() {
   const duration = Math.ceil((taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24));
 
   return {
-   left: `${(startOffset / totalDays) * 100}%`,
-   width: `${(duration / totalDays) * 100}%`,
+   left: `${(startOffset / (totalDays || 1)) * 100}%`,
+   width: `${(duration / (totalDays || 1)) * 100}%`,
   };
  };
 
@@ -180,7 +180,7 @@ export default function ScheduleGanttPage() {
  const today = new Date();
  const todayOffset = Math.ceil((today.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
  const totalDays = Math.ceil((projectEnd.getTime() - projectStart.getTime()) / (1000 * 60 * 60 * 24));
- const todayPosition = `${(todayOffset / totalDays) * 100}%`;
+ const todayPosition = `${(todayOffset / (totalDays || 1)) * 100}%`;
 
  // Modal handlers
  const handleAddMilestone = (milestone: any) => {
@@ -589,13 +589,13 @@ export default function ScheduleGanttPage() {
     </div>
     <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">In Progress</p>
-     <p className="text-xl font-semibold text-blue-900 mt-1">
+     <p className="text-xl font-semibold text-gray-900 mt-1">
       {tasks.filter(t => t.status === 'In Progress').length}
      </p>
     </div>
     <div className="bg-white rounded-lg border border-gray-200 p-3">
      <p className="text-sm text-gray-600">Overall Progress</p>
-     <p className="text-xl font-semibold text-purple-900 mt-1">
+     <p className="text-xl font-semibold text-gray-900 mt-1">
       {Math.round(tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (tasks.length || 1))}%
      </p>
     </div>

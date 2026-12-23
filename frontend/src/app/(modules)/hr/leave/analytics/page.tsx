@@ -97,22 +97,22 @@ export default function LeaveAnalyticsPage() {
     const maxRequests = weekdayPatterns.length ? Math.max(...weekdayPatterns.map(p => p.requests), 1) : 1;
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Leave Analytics
                         </h1>
-                        <p className="text-gray-400 mt-1">Advanced insights and patterns</p>
+                        <p className="text-gray-600 mt-1">Advanced insights and patterns</p>
                     </div>
                     <div className="flex gap-2">
                         <select
                             value={selectedPeriod}
                             onChange={(e) => setSelectedPeriod(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="month">This Month</option>
                             <option value="quarter">This Quarter</option>
@@ -132,11 +132,11 @@ export default function LeaveAnalyticsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                     {metrics.map((metric) => (
-                        <div key={metric.label} className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                            <p className="text-gray-400 text-sm">{metric.label}</p>
+                        <div key={metric.label} className="bg-white rounded-lg p-3 border border-gray-200">
+                            <p className="text-gray-600 text-sm">{metric.label}</p>
                             <div className="flex items-end justify-between mt-2">
-                                <p className="text-xl font-semibold text-white">{metric.value}</p>
-                                <div className={`flex items-center gap-1 ${metric.trend === 'up' ? 'text-green-400' : 'text-red-400'}`}>
+                                <p className="text-xl font-semibold text-gray-900">{metric.value}</p>
+                                <div className={`flex items-center gap-1 ${metric.trend === 'up' ? 'text-green-700' : 'text-red-700'}`}>
                                     {metric.trend === 'up' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
                                     <span className="text-sm">{Math.abs(metric.change)}%</span>
                                 </div>
@@ -146,20 +146,20 @@ export default function LeaveAnalyticsPage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                        <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
+                        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                             Leave Requests by Day of Week
                         </h3>
                         <div className="space-y-2">
                             {weekdayPatterns.map((pattern) => (
                                 <div key={pattern.day} className="flex items-center gap-3">
-                                    <span className="w-24 text-sm text-gray-400">{pattern.day}</span>
-                                    <div className="flex-1 h-8 bg-gray-700 rounded overflow-hidden relative">
+                                    <span className="w-24 text-sm text-gray-600">{pattern.day}</span>
+                                    <div className="flex-1 h-8 bg-gray-100 rounded overflow-hidden relative">
                                         <div
                                             className={`h-full ${pattern.requests > 100 ? 'bg-orange-500' : 'bg-cyan-500'} rounded`}
                                             style={{ width: `${(pattern.requests / maxRequests) * 100}%` }}
                                         ></div>
-                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-white">
+                                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-900">
                                             {pattern.requests}
                                         </span>
                                     </div>
@@ -169,18 +169,18 @@ export default function LeaveAnalyticsPage() {
                         <p className="text-xs text-gray-500 mt-3">* Orange indicates above-average request volume</p>
                     </div>
 
-                    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                        <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
+                        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                             Top Leave Reasons
                         </h3>
                         <div className="space-y-2">
                             {topLeaveReasons.map((reason) => (
                                 <div key={reason.reason}>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-300">{reason.reason}</span>
-                                        <span className="text-white font-medium">{reason.percentage}%</span>
+                                        <span className="text-gray-700">{reason.reason}</span>
+                                        <span className="text-gray-900 font-medium">{reason.percentage}%</span>
                                     </div>
-                                    <div className="w-full h-2 bg-gray-700 rounded-full overflow-hidden">
+                                    <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                                         <div
                                             className="h-full bg-primary-600 rounded-full"
                                             style={{ width: `${reason.percentage}%` }}
@@ -192,8 +192,8 @@ export default function LeaveAnalyticsPage() {
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                    <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                         Monthly Trend
                     </h3>
                     <div className="flex items-end justify-between h-40 gap-2">
@@ -203,7 +203,7 @@ export default function LeaveAnalyticsPage() {
                             return (
                                 <div key={month.month} className="flex-1 flex flex-col items-center">
                                     <div className="w-full flex flex-col items-center justify-end h-32">
-                                        <span className="text-xs text-gray-400 mb-1">{month.value}</span>
+                                        <span className="text-xs text-gray-600 mb-1">{month.value}</span>
                                         <div
                                             className="w-full bg-primary-600 rounded-t"
                                             style={{ height: `${height}%` }}
@@ -216,9 +216,9 @@ export default function LeaveAnalyticsPage() {
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-                    <h3 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-gray-400" />
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-gray-600" />
                         Key Insights
                     </h3>
                     <div className="space-y-2">
@@ -226,19 +226,19 @@ export default function LeaveAnalyticsPage() {
                             <div
                                 key={index}
                                 className={`p-3 rounded-lg border ${
-                                    insight.type === 'warning' ? 'bg-yellow-500/10 border-yellow-500/30' :
-                                    insight.type === 'success' ? 'bg-green-500/10 border-green-500/30' :
-                                    'bg-blue-500/10 border-blue-500/30'
+                                    insight.type === 'warning' ? 'bg-yellow-50 border-yellow-200' :
+                                    insight.type === 'success' ? 'bg-green-50 border-green-200' :
+                                    'bg-blue-50 border-blue-200'
                                 }`}
                             >
                                 <p className={`font-medium ${
-                                    insight.type === 'warning' ? 'text-yellow-400' :
-                                    insight.type === 'success' ? 'text-green-400' :
-                                    'text-blue-400'
+                                    insight.type === 'warning' ? 'text-yellow-700' :
+                                    insight.type === 'success' ? 'text-green-700' :
+                                    'text-blue-700'
                                 }`}>
                                     {insight.title}
                                 </p>
-                                <p className="text-sm text-gray-400 mt-1">{insight.description}</p>
+                                <p className="text-sm text-gray-600 mt-1">{insight.description}</p>
                             </div>
                         ))}
                     </div>

@@ -77,7 +77,7 @@ function ARAgingBucketDetailContent() {
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Amount</p>
-                        <p className="text-xl font-semibold text-blue-600">₹{(invoicesData.reduce((s, i) => s + (Number(i.amount) || 0), 0) / 100000).toFixed(2)}L</p>
+                        <p className="text-xl font-semibold text-gray-900">₹{(invoicesData.reduce((s, i) => s + (Number(i.amount) || 0), 0) / 100000).toFixed(2)}L</p>
                     </CardContent>
                 </Card>
                 <Card>

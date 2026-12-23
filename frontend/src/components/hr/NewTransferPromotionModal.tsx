@@ -403,7 +403,7 @@ export function NewTransferPromotionModal({ isOpen, onClose, onSubmit }: NewTran
           </div>
 
           {/* Summary Card */}
-          <div className="mb-2 bg-white rounded-lg p-3 border border-green-200">
+          <div className="mb-2 bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-green-900 mb-2">Request Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
               <div>

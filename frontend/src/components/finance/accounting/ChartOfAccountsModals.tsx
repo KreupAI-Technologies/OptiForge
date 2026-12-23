@@ -295,7 +295,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
                 type="text"
                 value={formData.code}
                 disabled
-                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <p className="text-xs text-gray-500 mt-1">Account code cannot be changed</p>
             </div>
@@ -314,7 +314,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
                 type="text"
                 value={formData.type}
                 disabled
-                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>
@@ -323,7 +323,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
                 type="text"
                 value={`₹${(formData.balance ?? 0).toLocaleString('en-IN')}`}
                 disabled
-                className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div className="col-span-2">
@@ -513,8 +513,8 @@ export function ToggleAccountStatusModal({ isOpen, onClose, onConfirm, account, 
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-md">
         <div className={` ${isDeactivating ? 'bg-orange-600' : 'bg-green-600'} px-3 py-2 flex justify-between items-center`}>
-          <h2 className="text-base font-semibold text-white">{isDeactivating ? 'Deactivate' : 'Activate'} Account</h2>
-          <button onClick={onClose} className="text-white hover:text-gray-200"><X className="h-4 w-4" /></button>
+          <h2 className="text-base font-semibold text-gray-900">{isDeactivating ? 'Deactivate' : 'Activate'} Account</h2>
+          <button onClick={onClose} className="text-gray-900 hover:text-gray-700"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3">
           <div className={`flex items-start gap-3 p-3 ${isDeactivating ? 'bg-orange-50 border-orange-200' : 'bg-green-50 border-green-200'} border rounded-lg mb-2`}>
@@ -560,7 +560,7 @@ export function ToggleAccountStatusModal({ isOpen, onClose, onConfirm, account, 
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <button
             onClick={() => { console.log(`${isDeactivating ? 'Deactivate' : 'Activate'} Account:`, account); onConfirm(); }}
-            className={`px-4 py-2 ${isDeactivating ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'} text-white rounded-lg`}
+            className={`px-4 py-2 ${isDeactivating ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'} text-gray-900 rounded-lg`}
           >
             {isDeactivating ? 'Deactivate Account' : 'Activate Account'}
           </button>

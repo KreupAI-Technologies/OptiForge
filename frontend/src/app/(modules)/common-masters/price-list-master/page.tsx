@@ -594,12 +594,12 @@ export default function PriceListMasterPage() {
         </button>
         <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
           <div className="text-sm text-gray-600 mb-1">Total Items</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalItems}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalItems}</div>
           <div className="text-xs text-blue-600 mt-1">Item prices across all lists</div>
         </div>
         <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
           <div className="text-sm text-gray-600 mb-1">Ending in 30 days</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.expiring}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.expiring}</div>
           <div className="text-xs text-purple-600 mt-1">Lists whose validity ends soon</div>
         </div>
         <div className="bg-white rounded-lg border-2 border-gray-200 p-3 text-left">
@@ -786,7 +786,7 @@ export default function PriceListMasterPage() {
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {/* Basic Information */}
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
                   Basic Information
                 </h3>
@@ -808,7 +808,7 @@ export default function PriceListMasterPage() {
               </div>
 
               {/* Validity Period */}
-              <div className="bg-white rounded-lg p-3 border border-purple-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
                   Validity Period
                 </h3>
@@ -883,7 +883,7 @@ export default function PriceListMasterPage() {
               </div>
 
               {/* Applicable To */}
-              <div className="bg-white rounded-lg p-3 border border-orange-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="font-semibold text-orange-900 mb-2 flex items-center gap-2">
                   Applicable To
                 </h3>
@@ -1166,7 +1166,7 @@ function PriceItemsPanel({ row, showAll = false }: { row: PriceRow; showAll?: bo
         </div>
       </div>
       {shown.length ? (
-        <DataGrid search={false} emptyText={null}>
+        <DataGrid importer="price-lists" search={false} emptyText={null}>
           <thead>
             <tr className="text-gray-600">
               <th>Item</th>

@@ -208,7 +208,6 @@ export default function Page() {
     <div className="p-3">
       <div className="mb-2">
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-          <UserCheck className="h-5 w-5 text-purple-600" />
           Probation Management Dashboard
         </h1>
         <p className="text-gray-600 mt-2">Track and manage employee probation periods</p>
@@ -228,25 +227,25 @@ export default function Page() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On Probation</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.totalOnProbation}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalOnProbation}</p>
             </div>
             <Users className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Ongoing</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.ongoing}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.ongoing}</p>
             </div>
             <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Due Soon</p>
@@ -255,7 +254,7 @@ export default function Page() {
             <AlertCircle className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Extended</p>
@@ -264,7 +263,7 @@ export default function Page() {
             <AlertCircle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Past End Date</p>
@@ -273,16 +272,16 @@ export default function Page() {
             <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Rating</p>
-              <p className="text-xl font-semibold text-indigo-600">{stats.avgRating}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.avgRating}</p>
             </div>
             <TrendingUp className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending Reviews</p>

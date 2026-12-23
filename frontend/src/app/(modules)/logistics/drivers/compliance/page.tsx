@@ -228,7 +228,6 @@ export default function DriverCompliancePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-            <ShieldCheck className="w-5 h-5 text-blue-600" />
             <span>Driver Compliance</span>
           </h1>
           <p className="text-gray-600 mt-1">Monitor regulatory compliance and certification status</p>
@@ -253,7 +252,7 @@ export default function DriverCompliancePage() {
             <span className="text-xl font-semibold text-gray-900">{compliantDrivers}/{totalDrivers}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Compliant Drivers</div>
-          <div className="text-xs text-gray-600 mt-1">{((compliantDrivers/totalDrivers)*100).toFixed(1)}% Compliance Rate</div>
+          <div className="text-xs text-gray-600 mt-1">{((compliantDrivers/(totalDrivers || 1))*100).toFixed(1)}% Compliance Rate</div>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

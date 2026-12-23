@@ -135,16 +135,6 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
     }
   };
 
-  const getDocumentIcon = (type: CustomerDocument['type']): string => {
-    switch (type) {
-      case 'drawing': return '';
-      case 'spec': return '';
-      case 'report': return '';
-      case 'certificate': return '';
-      case 'photo': return '';
-      case 'invoice': return '';
-    }
-  };
 
   const formatDate = (date: Date): string => {
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -176,7 +166,7 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-500 mb-1">Order Progress</div>
-          <div className="text-xl font-semibold text-blue-600">{order.progress}%</div>
+          <div className="text-xl font-semibold text-gray-900">{order.progress}%</div>
           <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
             <div className="h-full bg-blue-600 rounded-full" style={{ width: `${order.progress}%` }}></div>
           </div>
@@ -184,7 +174,6 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-500 mb-1">Current Phase</div>
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-xl">{getPhaseIcon(order.currentPhase)}</span>
             <span className="text-base font-semibold capitalize">{order.currentPhase}</span>
           </div>
         </div>
@@ -431,7 +420,6 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
                 <tr key={doc.id} className="border-t">
                   <td>
                     <div className="flex items-center gap-2">
-                      <span className="text-xl">{getDocumentIcon(doc.type)}</span>
                       <span className="font-medium">{doc.name}</span>
                     </div>
                   </td>
@@ -485,11 +473,11 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
                 update.type === 'delay' ? 'bg-red-100' :
                 'bg-blue-100'
               }`}>
-                {update.type === 'approval_request' && '⏳'}
+                {update.type === 'approval_request' && ''}
                 {update.type === 'milestone' && ''}
                 {update.type === 'document' && ''}
                 {update.type === 'progress' && ''}
-                {update.type === 'delay' && '⚠️'}
+                {update.type === 'delay' && ''}
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -603,7 +591,6 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId
               {(selectedMilestone.documents ?? []).map(doc => (
                 <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{getDocumentIcon(doc.type)}</span>
                     <div>
                       <div className="font-medium text-sm">{doc.name}</div>
                       <div className="text-xs text-gray-500">{doc.size != null ? formatFileSize(doc.size) : ''}</div>

@@ -60,7 +60,7 @@ export default function ShopFloorControl() {
         <div className="flex items-center gap-3">
           <Monitor className="h-5 w-5" />
           <div>
-            <h2 className="text-base font-semibold">Shop Floor Control</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Shop Floor Control</h1>
             <p className="text-gray-600">Live operations by work centre</p>
           </div>
         </div>

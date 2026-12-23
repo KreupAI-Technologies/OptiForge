@@ -379,7 +379,6 @@ export default function DeliveryConfirmationPage() {
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
                     <h1 className="text-xl font-semibold flex items-center gap-2">
-                        <PackageCheck className="h-5 w-5 text-orange-600" />
                         7.8 Delivery Confirmation
                     </h1>
                     <p className="text-muted-foreground">

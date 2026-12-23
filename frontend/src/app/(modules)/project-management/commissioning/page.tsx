@@ -3,6 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
+import { useNames } from '@/lib/names';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
 import { PlayCircle, CheckCircle, Clock, AlertCircle, Calendar, FileText, Users, Eye, Plus, Edit, Settings, ClipboardList, MessageSquare, Upload, RefreshCw, Award, UserPlus, Download, CalendarClock } from 'lucide-react';
@@ -50,6 +51,7 @@ interface ChecklistItem {
 }
 
 export default function CommissioningPage() {
+ const nameOf = useNames();
  const [searchQuery, setSearchQuery] = useState('');
  const [filterStatus, setFilterStatus] = useState<string>('all');
  const [filterProject, setFilterProject] = useState<string>('all');
@@ -264,7 +266,7 @@ export default function CommissioningPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-xl font-semibold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
       </div>
       <Clock className="h-5 w-5 text-blue-600" />
      </div>
@@ -291,7 +293,7 @@ export default function CommissioningPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Certificates</p>
-       <p className="text-xl font-semibold text-purple-600">{stats.certificatesIssued}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.certificatesIssued}</p>
       </div>
       <FileText className="h-5 w-5 text-purple-600" />
      </div>
@@ -300,7 +302,7 @@ export default function CommissioningPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Progress</p>
-       <p className="text-xl font-semibold text-indigo-600">{stats.avgProgress}%</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.avgProgress}%</p>
       </div>
       <Users className="h-5 w-5 text-indigo-600" />
      </div>
@@ -345,7 +347,7 @@ export default function CommissioningPage() {
        <option value="all">All Projects</option>
        {uniqueProjects.map((project) => (
         <option key={project} value={project}>
-         {project}
+         {nameOf(project)}
         </option>
        ))}
       </select>
@@ -393,7 +395,7 @@ export default function CommissioningPage() {
           </div>
          </td>
          <td>
-          <div className="text-gray-900">{activity.projectId}</div>
+          <div className="text-gray-900">{nameOf(activity.projectId)}</div>
           <div className="text-xs text-gray-500">{activity.projectName}</div>
          </td>
          <td>

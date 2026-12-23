@@ -120,7 +120,7 @@ export default function ComparisonToolsPage() {
                 <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-2 rounded-lg">{notice}</div>
             )}
             {error && (
-                <div className="bg-white rounded-lg border border-rose-200 p-3 flex items-center justify-between">
+                <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-rose-700">
                         <AlertTriangle className="w-4 h-4" />
                         <span className="text-xs font-semibold">{error}</span>

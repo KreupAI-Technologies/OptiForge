@@ -159,7 +159,7 @@ export default function PolicyManagement() {
               <FileText className="w-4 h-4 text-blue-600" />
               <p className="text-sm font-medium text-gray-700">Total Policies</p>
             </div>
-            <p className="text-xl font-semibold text-blue-600">{policies.length}</p>
+            <p className="text-xl font-semibold text-gray-900">{policies.length}</p>
           </div>
 
           <div className="bg-white rounded-lg p-3 border border-gray-200">
@@ -183,7 +183,7 @@ export default function PolicyManagement() {
               <Users className="w-4 h-4 text-purple-600" />
               <p className="text-sm font-medium text-gray-700">Requires Action</p>
             </div>
-            <p className="text-xl font-semibold text-purple-600">
+            <p className="text-xl font-semibold text-gray-900">
               {policies.filter(p => p.requiresAcknowledgment && p.acknowledgedCount !== p.totalEmployees).length}
             </p>
           </div>

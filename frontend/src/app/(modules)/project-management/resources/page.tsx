@@ -444,7 +444,7 @@ export default function ResourcesListPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Utilization</p>
-       <p className="text-xl font-semibold text-blue-900 mt-1">{stats.avgUtilization}%</p>
+       <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgUtilization}%</p>
       </div>
       <div className="flex-shrink-0 text-gray-400">
        <TrendingUp className="h-4 w-4" />
@@ -456,7 +456,7 @@ export default function ResourcesListPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Efficiency</p>
-       <p className="text-xl font-semibold text-purple-900 mt-1">{stats.avgEfficiency}%</p>
+       <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgEfficiency}%</p>
       </div>
       <div className="flex-shrink-0 text-gray-400">
        <TrendingUp className="h-4 w-4" />
@@ -517,7 +517,7 @@ export default function ResourcesListPage() {
        <div className="flex items-start justify-between">
         <div className="flex items-start gap-2 flex-1">
          {/* Avatar */}
-         <div className="w-14 h-14 rounded-lg flex items-center justify-center flex-shrink-0 text-xl font-semibold bg-primary-100 text-primary-800">
+         <div className="w-14 h-14 rounded-lg flex items-center justify-center flex-shrink-0 text-xl font-semibold bg-primary-100 text-gray-900">
           {(resource.name ?? '').split(' ').map(n => n[0]).join('')}
          </div>
 

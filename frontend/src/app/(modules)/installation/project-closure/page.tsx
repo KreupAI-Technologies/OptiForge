@@ -226,7 +226,7 @@ function ProjectClosurePageContent() {
             {closed ? (
                 <Card className="bg-green-50 border-green-200">
                     <CardContent className="pt-3 text-center py-12">
-                        <h2 className="text-base font-semibold text-green-800 mb-2">Project Successfully Closed!</h2>
+                        <h2 className="text-base font-semibold text-green-800 mb-2">Project closed</h2>
                         <p className="text-green-700 max-w-md mb-2">
                             Thank you for your hard work. The project {selectedProject.name} has been marked completed.
                         </p>

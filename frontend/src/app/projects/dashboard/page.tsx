@@ -585,7 +585,7 @@ export default function ProjectsDashboardPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-teal-600 font-semibold">•</span>
-                <span><strong>Monthly Reporting:</strong> Generate comprehensive reports for stakeholders</span>
+                <span><strong>Monthly Reporting:</strong> Generate reports for stakeholders</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-teal-600 font-semibold">•</span>

@@ -446,7 +446,7 @@ export default function ToolMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Precision Tools</div>
-            <div className="text-xl font-semibold text-purple-600">{stats.precisionInstruments}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.precisionInstruments}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Value</div>
@@ -554,6 +554,7 @@ export default function ToolMasterPage() {
           {/* Data Table */}
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="tools"
               data={filteredData}
               columns={columns}
               pagination={{

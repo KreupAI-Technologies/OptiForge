@@ -103,7 +103,7 @@ export default function RouteOptimization() {
             {routes.map((route) => {
               const res = results[route.id];
               return (
-                <div key={route.id} className="bg-white rounded-lg p-3 border border-green-200">
+                <div key={route.id} className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
                       <Navigation className="w-4 h-4 text-green-600" />

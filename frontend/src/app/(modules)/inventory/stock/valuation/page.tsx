@@ -90,7 +90,7 @@ export default function StockValuationPage() {
   const totalItems = categoryData.reduce((sum, cat) => sum + (Number(cat.items) || 0), 0);
   const totalQuantity = categoryData.reduce((sum, cat) => sum + (Number(cat.quantity) || 0), 0);
 
-  const varianceFromFIFO = ((totalValuation - categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0)) / totalValuation * 100).toFixed(2);
+  const varianceFromFIFO = ((totalValuation - categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0)) / (totalValuation || 1) * 100).toFixed(2);
 
   // Handler function
   const handleValuationGenerate = async (config: any) => {
@@ -264,7 +264,7 @@ export default function StockValuationPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValuation / totalQuantity).toFixed(0)}</span>
+            <span className="text-xl font-semibold text-gray-900">₹{(totalValuation / (totalQuantity || 1)).toFixed(0)}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Avg. Unit Value</div>
           <div className="text-xs text-gray-600 mt-1">Across All Stock</div>

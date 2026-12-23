@@ -226,7 +226,7 @@ export default function OpportunityDetailPage() {
               </div>
               <div className="text-xl font-semibold text-gray-900 mt-1">{opportunity.probability}%</div>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-purple-600 font-medium flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 Stage
@@ -235,14 +235,14 @@ export default function OpportunityDetailPage() {
                 {(opportunity.stage ?? '').replace('_', ' ').charAt(0).toUpperCase() + opportunity.stage.slice(1)}
               </div>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-orange-600 font-medium flex items-center gap-1">
                 <Calendar className="w-3 h-3" />
                 Close Date
               </div>
               <div className="text-base font-semibold text-orange-900 mt-1">{opportunity.expectedCloseDate}</div>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-teal-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="text-sm text-teal-600 font-medium flex items-center gap-1">
                 <User className="w-3 h-3" />
                 Owner

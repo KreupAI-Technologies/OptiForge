@@ -244,7 +244,7 @@ export default function CustomerGrowthReport() {
                 </div>
 
                 {/* Growth Summary Panel */}
-                <div className="bg-gray-900 text-white rounded-lg p-3 flex items-center justify-between overflow-hidden relative">
+                <div className="rounded-lg p-3 flex items-center justify-between overflow-hidden relative border border-gray-200 bg-white">
                     <div className="relative z-10">
                         <h4 className="text-sm font-semibold text-orange-500 mb-1">Growth Forecast</h4>
                         <p className="text-xl font-semibold italic">Sustained expansion at {data.growthRate}% annually</p>
@@ -256,7 +256,7 @@ export default function CustomerGrowthReport() {
                         </Button>
                     </div>
                     <div className="absolute right-0 bottom-0 top-0 w-1/3 bg-orange-600 pointer-events-none"></div>
-                    <TrendingUp className="w-5 h-5 text-white/5 absolute -right-4 -bottom-4" />
+                    <TrendingUp className="w-5 h-5 text-gray-400 absolute -right-4 -bottom-4" />
                 </div>
             </div>
         </div>

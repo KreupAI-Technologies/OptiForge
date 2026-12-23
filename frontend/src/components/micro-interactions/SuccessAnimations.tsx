@@ -292,7 +292,7 @@ export function SuccessBurst({
   if (!animating) return null;
 
   const particles = Array.from({ length: particleCount }).map((_, i) => {
-    const angle = (i / particleCount) * 360;
+    const angle = (i / (particleCount || 1)) * 360;
     const color = colors[i % colors.length];
     const delay = Math.random() * 100;
     const distance = size * 0.4 + Math.random() * size * 0.2;

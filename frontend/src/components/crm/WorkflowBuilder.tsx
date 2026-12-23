@@ -265,7 +265,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               <h3 className="text-sm font-semibold text-gray-900">When this happens</h3>
             </div>
 
-            <div className="ml-12 bg-white rounded-lg border-2 border-blue-200 p-3">
+            <div className="ml-12 bg-white rounded-lg border-2 border-gray-200 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   {React.createElement(getTriggerIcon(workflow.trigger.type), {

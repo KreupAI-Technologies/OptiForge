@@ -627,7 +627,7 @@ export default function AddOpportunityPage() {
                       <div className="flex justify-end pt-2">
                         <div className="text-right">
                           <p className="text-sm font-medium text-gray-600">Grand Total</p>
-                          <p className="text-xl font-semibold text-blue-900">
+                          <p className="text-xl font-semibold text-gray-900">
                             ${(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
                           </p>
                         </div>

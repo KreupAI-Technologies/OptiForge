@@ -120,7 +120,7 @@ export default function ServiceCallReport() {
                                         <span className="text-sm"><span className="font-semibold">{item.count} calls</span><span className="text-gray-500 ml-2">({item.avgTime}hr avg)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalCalls) * 100}%` }} />
+                                        <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalCalls || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}
@@ -137,7 +137,7 @@ export default function ServiceCallReport() {
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-32 bg-gray-200 rounded-full h-2">
-                                            <div className={`h-2 rounded-full ${item.status === 'Resolved' ? 'bg-green-600' : item.status === 'In Progress' ? 'bg-blue-600' : 'bg-gray-600'}`} style={{ width: `${(item.count / data.totalCalls) * 100}%` }} />
+                                            <div className={`h-2 rounded-full ${item.status === 'Resolved' ? 'bg-green-600' : item.status === 'In Progress' ? 'bg-blue-600' : 'bg-gray-600'}`} style={{ width: `${(item.count / (data.totalCalls || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-12 text-right">{item.count}</span>
                                     </div>

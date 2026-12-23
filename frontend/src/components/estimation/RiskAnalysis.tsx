@@ -130,24 +130,24 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Risks</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Risks</p>
           <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-red-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Open Risks</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Open Risks</p>
           <p className="text-xl font-semibold">{stats.open}</p>
         </div>
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Critical/High</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Critical/High</p>
           <p className="text-xl font-semibold">{stats.critical + stats.high}</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Cost Impact</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Cost Impact</p>
           <p className="text-xl font-semibold">${((Number(stats.totalCostImpact) || 0) / 1000).toFixed(0)}K</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Contingency</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Contingency</p>
           <p className="text-xl font-semibold">${(totalContingency / 1000).toFixed(0)}K</p>
         </div>
       </div>

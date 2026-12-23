@@ -119,7 +119,7 @@ export default function LoadPlanningPage() {
 
   const totalLoads = loads.length;
   const readyLoads = loads.filter(l => l.status === 'ready' || l.status === 'loaded').length;
-  const avgUtilization = (loads.reduce((sum, l) => sum + (Number(l.loadUtilization) || 0), 0) / totalLoads).toFixed(1);
+  const avgUtilization = (loads.reduce((sum, l) => sum + (Number(l.loadUtilization) || 0), 0) / (totalLoads || 1)).toFixed(1);
   const totalShipments = loads.reduce((sum, l) => sum + (Number(l.shipments) || 0), 0);
 
   const filteredLoads = loads.filter(load => {

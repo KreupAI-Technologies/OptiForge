@@ -307,7 +307,7 @@ function FinalInspectionPageContent() {
                     <CardContent className="space-y-2">
                         <div className="text-center">
                             <div className="text-xl font-semibold text-green-600 mb-2">
-                                {Math.round((points.filter(p => p.status === 'Pass').length / points.length) * 100)}%
+                                {Math.round((points.filter(p => p.status === 'Pass').length / (points.length || 1)) * 100)}%
                             </div>
                             <div className="text-sm text-muted-foreground">Completion Rate</div>
                         </div>

@@ -401,7 +401,7 @@ export default function ARAgingPage() {
       </div>
 
       {/* Guidelines */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
           AR Aging Report Guidelines
         </h2>

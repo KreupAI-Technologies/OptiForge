@@ -152,7 +152,7 @@ export default function ResilienceDashboardPage() {
 
   const tabs: { id: ResilienceTab; label: string; icon: string }[] = [
     { id: 'overview', label: 'Overview', icon: '' },
-    { id: 'supply-risk', label: 'Supply Chain Risk', icon: '⚠️' },
+    { id: 'supply-risk', label: 'Supply Chain Risk', icon: '' },
     { id: 'scenarios', label: 'Scenario Planning', icon: '' },
     { id: 'capacity', label: 'Capacity Flexibility', icon: '' },
     { id: 'continuity', label: 'Business Continuity', icon: '' },
@@ -167,44 +167,44 @@ export default function ResilienceDashboardPage() {
       )}
       {/* Hero Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-blue-100 text-sm">Resilience Score</p>
+              <p className="text-gray-600 text-sm">Resilience Score</p>
               <p className="text-xl font-semibold mt-1">{stats.resilienceScore}%</p>
-              <p className="text-blue-100 text-xs mt-2">Composite risk &amp; continuity index</p>
+              <p className="text-gray-600 text-xs mt-2">Composite risk &amp; continuity index</p>
             </div>
-            <div className="text-xl opacity-80"></div>
+            <div className="text-xl"></div>
           </div>
         </div>
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-amber-100 text-sm">Active Risk Alerts</p>
+              <p className="text-gray-600 text-sm">Active Risk Alerts</p>
               <p className="text-xl font-semibold mt-1">{stats.activeRiskAlerts}</p>
-              <p className="text-amber-100 text-xs mt-2">{stats.criticalRisks} critical, {stats.highRisks} high</p>
+              <p className="text-gray-600 text-xs mt-2">{stats.criticalRisks} critical, {stats.highRisks} high</p>
             </div>
-            <div className="text-xl opacity-80">⚠️</div>
+            
           </div>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-green-100 text-sm">Capacity Utilization</p>
+              <p className="text-gray-600 text-sm">Capacity Utilization</p>
               <p className="text-xl font-semibold mt-1">{stats.capacityUtilization}%</p>
-              <p className="text-green-100 text-xs mt-2">Across monitored resources</p>
+              <p className="text-gray-600 text-xs mt-2">Across monitored resources</p>
             </div>
-            <div className="text-xl opacity-80"></div>
+            <div className="text-xl"></div>
           </div>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-purple-100 text-sm">BCP Health</p>
+              <p className="text-gray-600 text-sm">BCP Health</p>
               <p className="text-xl font-semibold mt-1">{stats.bcpHealth}%</p>
-              <p className="text-purple-100 text-xs mt-2">{stats.healthyProcesses}/{stats.totalProcesses} processes healthy</p>
+              <p className="text-gray-600 text-xs mt-2">{stats.healthyProcesses}/{stats.totalProcesses} processes healthy</p>
             </div>
-            <div className="text-xl opacity-80">✓</div>
+            <div className="text-xl">✓</div>
           </div>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function ResilienceDashboardPage() {
           onClick={() => setActiveTab('supply-risk')}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-12 h-12 rounded-lg flex items-center justify-center text-xl px-3 py-2 bg-white border border-gray-200">⚠️</div>
+            
             <div>
               <h3 className="font-semibold text-gray-800">Supply Chain Risk Dashboard</h3>
               <p className="text-sm text-gray-500">Monitor supplier vulnerabilities and buffer stocks</p>
@@ -232,7 +232,7 @@ export default function ResilienceDashboardPage() {
               <div className="text-xs text-gray-500">Critical</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{stats.activeRiskAlerts}</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.activeRiskAlerts}</div>
               <div className="text-xs text-gray-500">Alerts</div>
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function ResilienceDashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{stats.scenarioCount}</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.scenarioCount}</div>
               <div className="text-xs text-gray-500">Scenarios</div>
             </div>
             <div className="text-center">
@@ -259,7 +259,7 @@ export default function ResilienceDashboardPage() {
               <div className="text-xs text-gray-500">Analyzed</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-semibold text-purple-600">{Math.max(0, stats.scenarioCount - stats.scenariosAnalyzed)}</div>
+              <div className="text-xl font-semibold text-gray-900">{Math.max(0, stats.scenarioCount - stats.scenariosAnalyzed)}</div>
               <div className="text-xs text-gray-500">Pending</div>
             </div>
           </div>
@@ -313,7 +313,7 @@ export default function ResilienceDashboardPage() {
               <div className="text-xs text-gray-500">Critical</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{stats.drillsYTD}</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.drillsYTD}</div>
               <div className="text-xs text-gray-500">Drills YTD</div>
             </div>
           </div>
@@ -437,7 +437,6 @@ export default function ResilienceDashboardPage() {
                   : 'text-gray-600 hover:text-gray-800'
               }`}
             >
-              <span>{tab.icon}</span>
               {tab.label}
               {activeTab === tab.id && (
                 <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>

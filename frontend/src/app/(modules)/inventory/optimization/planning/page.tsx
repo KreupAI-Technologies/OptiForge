@@ -338,7 +338,7 @@ export default function PlanningOptimizationPage() {
       <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Inventory Planning Process:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
-          <div className="bg-white p-3 rounded border border-blue-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold mb-2">Calculation:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li>Projected Stock = Current + Planned Receipts - Forecast Demand</li>
@@ -347,7 +347,7 @@ export default function PlanningOptimizationPage() {
               <li>Expected Date = Order Date + Lead Time</li>
             </ul>
           </div>
-          <div className="bg-white p-3 rounded border border-blue-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold mb-2">Actions:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li><strong>Critical:</strong> Projected &lt; 0, order immediately</li>

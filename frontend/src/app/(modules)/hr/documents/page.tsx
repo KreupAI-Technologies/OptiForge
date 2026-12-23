@@ -63,7 +63,7 @@ type TrackingSubTab = 'missing' | 'expired' | 'reminders';
 // ============================================================================
 
 function DocumentDashboard({ stats }: { stats: DocumentDashboardStats | null }) {
-  if (!stats) return <div className="text-center py-6 text-gray-500">Loading dashboard...</div>;
+  if (!stats) return <div className="text-center py-3 text-gray-500">Loading dashboard...</div>;
 
   const statCards = [
     { label: 'Total Documents', value: stats.totalDocuments, icon: FileText, color: 'blue' },
@@ -79,12 +79,12 @@ function DocumentDashboard({ stats }: { stats: DocumentDashboardStats | null }) 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
       {statCards.map((stat, index) => (
-        <div key={index} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+        <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <stat.icon className={`h-5 w-5 text-${stat.color}-400`} />
-            <span className="text-xl font-semibold text-white">{stat.value}</span>
+            <span className="text-xl font-semibold text-gray-900">{stat.value}</span>
           </div>
-          <p className="text-sm text-gray-400">{stat.label}</p>
+          <p className="text-sm text-gray-600">{stat.label}</p>
         </div>
       ))}
     </div>
@@ -112,11 +112,11 @@ function EmployeeDocumentsSection({
 }) {
   const getStatusColor = (status: DocumentStatus) => {
     switch (status) {
-      case DocumentStatus.VERIFIED: return 'bg-green-900 text-green-300';
-      case DocumentStatus.PENDING: return 'bg-yellow-900 text-yellow-300';
-      case DocumentStatus.REJECTED: return 'bg-red-900 text-red-300';
-      case DocumentStatus.EXPIRED: return 'bg-red-900 text-red-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case DocumentStatus.VERIFIED: return 'bg-green-50 text-green-300';
+      case DocumentStatus.PENDING: return 'bg-yellow-50 text-yellow-300';
+      case DocumentStatus.REJECTED: return 'bg-red-50 text-red-300';
+      case DocumentStatus.EXPIRED: return 'bg-red-50 text-red-300';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
@@ -125,7 +125,7 @@ function EmployeeDocumentsSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white capitalize">{category} Documents</h3>
+        <h3 className="text-sm font-semibold text-gray-900 capitalize">{category} Documents</h3>
         <Button
           onClick={onUpload}
         >
@@ -134,7 +134,7 @@ function EmployeeDocumentsSection({
         </Button>
       </div>
 
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataGrid search={false}>
           <thead>
             <tr>
@@ -158,29 +158,29 @@ function EmployeeDocumentsSection({
               filteredDocs.map((doc) => (
                 <tr key={doc.id} className="hover:bg-gray-750">
                   <td>
-                    <span className="text-blue-400 font-mono">{doc.documentNumber}</span>
+                    <span className="text-blue-700 font-mono">{doc.documentNumber}</span>
                   </td>
                   <td>
                     <div>
-                      <p className="text-white">{doc.employeeName}</p>
+                      <p className="text-gray-900">{doc.employeeName}</p>
                       <p className="text-xs text-gray-500">{doc.employeeCode}</p>
                     </div>
                   </td>
-                  <td className="text-white">{doc.documentName}</td>
-                  <td className="text-gray-300 capitalize">{(doc.documentType ?? '').replace('_', ' ')}</td>
+                  <td className="text-gray-900">{doc.documentName}</td>
+                  <td className="text-gray-700 capitalize">{(doc.documentType ?? '').replace('_', ' ')}</td>
                   <td>
                     <span className={`px-2 py-1 rounded text-xs ${getStatusColor(doc.status)}`}>
                       {doc.status}
                     </span>
                   </td>
-                  <td className="text-gray-300">
+                  <td className="text-gray-700">
                     {doc.expiryDate || '-'}
                   </td>
                   <td>
                     <div className="flex gap-2">
                       <button
                         onClick={() => onView(doc)}
-                        className="text-blue-400 hover:text-blue-300"
+                        className="text-blue-700 hover:text-blue-700"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -188,13 +188,13 @@ function EmployeeDocumentsSection({
                         <>
                           <button
                             onClick={() => onVerify(doc)}
-                            className="text-green-400 hover:text-green-300"
+                            className="text-green-700 hover:text-green-700"
                           >
                             <CheckCircle className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => onReject(doc)}
-                            className="text-red-400 hover:text-red-300"
+                            className="text-red-700 hover:text-red-700"
                           >
                             <XCircle className="h-4 w-4" />
                           </button>
@@ -232,7 +232,7 @@ function ComplianceDocumentsSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white capitalize">{category.replace('_', ' ')}</h3>
+        <h3 className="text-sm font-semibold text-gray-900 capitalize">{category.replace('_', ' ')}</h3>
         <Button
           onClick={onAdd}
         >
@@ -241,7 +241,7 @@ function ComplianceDocumentsSection({
         </Button>
       </div>
 
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataGrid search={false}>
           <thead>
             <tr>
@@ -264,16 +264,16 @@ function ComplianceDocumentsSection({
               filteredDocs.map((doc) => (
                 <tr key={doc.id} className="hover:bg-gray-750">
                   <td>
-                    <span className="text-blue-400 font-mono">{doc.documentCode}</span>
+                    <span className="text-blue-700 font-mono">{doc.documentCode}</span>
                   </td>
-                  <td className="text-white">{doc.documentName}</td>
-                  <td className="text-gray-300">{doc.employeeName || 'N/A'}</td>
-                  <td className="text-gray-300 capitalize">{doc.formType?.replace('_', ' ') || '-'}</td>
+                  <td className="text-gray-900">{doc.documentName}</td>
+                  <td className="text-gray-700">{doc.employeeName || 'N/A'}</td>
+                  <td className="text-gray-700 capitalize">{doc.formType?.replace('_', ' ') || '-'}</td>
                   <td>
                     <span className={`px-2 py-1 rounded text-xs ${
-                      doc.status === 'acknowledged' ? 'bg-green-900 text-green-300' :
-                      doc.status === 'submitted' ? 'bg-blue-900 text-blue-300' :
-                      'bg-yellow-900 text-yellow-300'
+                      doc.status === 'acknowledged' ? 'bg-green-50 text-green-300' :
+                      doc.status === 'submitted' ? 'bg-blue-50 text-blue-300' :
+                      'bg-yellow-50 text-yellow-300'
                     }`}>
                       {doc.status}
                     </span>
@@ -281,7 +281,7 @@ function ComplianceDocumentsSection({
                   <td>
                     <button
                       onClick={() => onView(doc)}
-                      className="text-blue-400 hover:text-blue-300"
+                      className="text-blue-700 hover:text-blue-700"
                     >
                       View
                     </button>
@@ -318,7 +318,7 @@ function HRPoliciesSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white capitalize">{category.replace('_', ' ')}</h3>
+        <h3 className="text-sm font-semibold text-gray-900 capitalize">{category.replace('_', ' ')}</h3>
         <Button
           onClick={onAdd}
         >
@@ -329,34 +329,34 @@ function HRPoliciesSection({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {filteredPolicies.length === 0 ? (
-          <div className="col-span-2 text-center py-6 text-gray-500">
+          <div className="col-span-2 text-center py-3 text-gray-500">
             No policies found in this category
           </div>
         ) : (
           filteredPolicies.map((policy) => (
-            <div key={policy.id} className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+            <div key={policy.id} className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-start justify-between mb-2">
                 <div>
-                  <h4 className="text-white font-medium">{policy.policyName}</h4>
-                  <p className="text-sm text-gray-400">{policy.policyCode} | v{policy.version}</p>
+                  <h4 className="text-gray-900 font-medium">{policy.policyName}</h4>
+                  <p className="text-sm text-gray-600">{policy.policyCode} | v{policy.version}</p>
                 </div>
                 <span className={`px-2 py-1 rounded text-xs ${
-                  policy.status === PolicyStatus.PUBLISHED ? 'bg-green-900 text-green-300' :
-                  policy.status === PolicyStatus.DRAFT ? 'bg-yellow-900 text-yellow-300' :
-                  'bg-gray-700 text-gray-300'
+                  policy.status === PolicyStatus.PUBLISHED ? 'bg-green-50 text-green-300' :
+                  policy.status === PolicyStatus.DRAFT ? 'bg-yellow-50 text-yellow-300' :
+                  'bg-gray-100 text-gray-700'
                 }`}>
                   {policy.status}
                 </span>
               </div>
               {policy.summary && (
-                <p className="text-sm text-gray-400 mb-2 line-clamp-2">{policy.summary}</p>
+                <p className="text-sm text-gray-600 mb-2 line-clamp-2">{policy.summary}</p>
               )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-500">
                   Effective: {policy.effectiveFrom}
                 </span>
                 {policy.requiresAcknowledgment && (
-                  <span className="text-blue-400">
+                  <span className="text-blue-700">
                     {policy.acknowledgmentCount} acknowledged
                   </span>
                 )}
@@ -406,16 +406,16 @@ function DocumentRepositorySection({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">Document Repository</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Document Repository</h3>
         <div className="flex gap-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search documents..."
-              className="h-8 pl-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+              className="h-8 pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
           <Button
@@ -432,15 +432,15 @@ function DocumentRepositorySection({
           <div
             key={doc.id}
             onClick={() => onOpen(doc)}
-            className="bg-gray-800 rounded-lg p-3 border border-gray-700 hover:border-gray-600 cursor-pointer"
+            className="bg-white rounded-lg p-3 border border-gray-200 hover:border-gray-300 cursor-pointer"
           >
             <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 text-gray-400">
+              <div className="flex-shrink-0 text-gray-600">
                 <FileText className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-white font-medium truncate">{doc.documentName}</h4>
-                <p className="text-sm text-gray-400 truncate">{doc.fileName}</p>
+                <h4 className="text-gray-900 font-medium truncate">{doc.documentName}</h4>
+                <p className="text-sm text-gray-600 truncate">{doc.fileName}</p>
                 <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
                   <span>{doc.fileSize ? `${doc.fileSize} KB` : ''}</span>
                   <span>|</span>
@@ -450,7 +450,7 @@ function DocumentRepositorySection({
             </div>
             <div className="mt-3 flex flex-wrap gap-1">
               {doc.tags.slice(0, 3).map((tag, index) => (
-                <span key={index} className="px-2 py-0.5 bg-gray-700 text-gray-400 rounded text-xs">
+                <span key={index} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
                   {tag}
                 </span>
               ))}
@@ -489,18 +489,18 @@ function CertificateRequestsSection({
 
   const getStatusColor = (status: CertificateRequestStatus) => {
     switch (status) {
-      case CertificateRequestStatus.ISSUED: return 'bg-green-900 text-green-300';
-      case CertificateRequestStatus.APPROVED: return 'bg-blue-900 text-blue-300';
-      case CertificateRequestStatus.PENDING: return 'bg-yellow-900 text-yellow-300';
-      case CertificateRequestStatus.REJECTED: return 'bg-red-900 text-red-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case CertificateRequestStatus.ISSUED: return 'bg-green-50 text-green-300';
+      case CertificateRequestStatus.APPROVED: return 'bg-blue-50 text-blue-300';
+      case CertificateRequestStatus.PENDING: return 'bg-yellow-50 text-yellow-300';
+      case CertificateRequestStatus.REJECTED: return 'bg-red-50 text-red-300';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">
+        <h3 className="text-sm font-semibold text-gray-900">
           {type ? type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'All Certificate Requests'}
         </h3>
         <Button
@@ -511,7 +511,7 @@ function CertificateRequestsSection({
         </Button>
       </div>
 
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataGrid search={false} emptyText={null}>
           <thead>
             <tr>
@@ -528,21 +528,21 @@ function CertificateRequestsSection({
             {filteredRequests.map((request) => (
               <tr key={request.id} className="hover:bg-gray-750">
                 <td>
-                  <span className="text-blue-400 font-mono">{request.requestNumber}</span>
+                  <span className="text-blue-700 font-mono">{request.requestNumber}</span>
                 </td>
                 <td>
                   <div>
-                    <p className="text-white">{request.employeeName}</p>
+                    <p className="text-gray-900">{request.employeeName}</p>
                     <p className="text-xs text-gray-500">{request.department}</p>
                   </div>
                 </td>
-                <td className="text-gray-300 capitalize">
+                <td className="text-gray-700 capitalize">
                   {(request.certificateType ?? '').replace('_', ' ')}
                 </td>
-                <td className="text-gray-300 truncate max-w-xs">
+                <td className="text-gray-700 truncate max-w-xs">
                   {request.purpose || '-'}
                 </td>
-                <td className="text-gray-300">{request.requestDate}</td>
+                <td className="text-gray-700">{request.requestDate}</td>
                 <td>
                   <span className={`px-2 py-1 rounded text-xs ${getStatusColor(request.status)}`}>
                     {(request.status ?? '').replace('_', ' ')}
@@ -554,13 +554,13 @@ function CertificateRequestsSection({
                       <>
                         <button
                           onClick={() => onApprove(request)}
-                          className="text-green-400 hover:text-green-300"
+                          className="text-green-700 hover:text-green-700"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => onReject(request)}
-                          className="text-red-400 hover:text-red-300"
+                          className="text-red-700 hover:text-red-700"
                         >
                           Reject
                         </button>
@@ -569,14 +569,14 @@ function CertificateRequestsSection({
                     {request.status === CertificateRequestStatus.ISSUED && request.documentUrl && (
                       <button
                         onClick={() => onDownload(request)}
-                        className="text-blue-400 hover:text-blue-300"
+                        className="text-blue-700 hover:text-blue-700"
                       >
                         <Download className="h-4 w-4" />
                       </button>
                     )}
                     <button
                       onClick={() => onView(request)}
-                      className="text-blue-400 hover:text-blue-300"
+                      className="text-blue-700 hover:text-blue-700"
                     >
                       View
                     </button>
@@ -612,18 +612,18 @@ function ComplianceTrackingSection({
 
   const getStatusColor = (complianceStatus: ComplianceStatus) => {
     switch (complianceStatus) {
-      case ComplianceStatus.MISSING: return 'bg-red-900 text-red-300';
-      case ComplianceStatus.EXPIRED: return 'bg-red-900 text-red-300';
-      case ComplianceStatus.EXPIRING_SOON: return 'bg-orange-900 text-orange-300';
-      case ComplianceStatus.COMPLIANT: return 'bg-green-900 text-green-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case ComplianceStatus.MISSING: return 'bg-red-50 text-red-300';
+      case ComplianceStatus.EXPIRED: return 'bg-red-50 text-red-300';
+      case ComplianceStatus.EXPIRING_SOON: return 'bg-orange-50 text-orange-300';
+      case ComplianceStatus.COMPLIANT: return 'bg-green-50 text-green-300';
+      default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-white capitalize">
+        <h3 className="text-sm font-semibold text-gray-900 capitalize">
           {status === ComplianceStatus.EXPIRING_SOON ? 'Renewal Reminders' : `${status} Documents`}
         </h3>
         <Button
@@ -635,7 +635,7 @@ function ComplianceTrackingSection({
         </Button>
       </div>
 
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataGrid search={false}>
           <thead>
             <tr>
@@ -660,21 +660,21 @@ function ComplianceTrackingSection({
               filteredTracking.map((item) => (
                 <tr key={item.id} className="hover:bg-gray-750">
                   <td>
-                    <span className="text-blue-400 font-mono">{item.trackingCode}</span>
+                    <span className="text-blue-700 font-mono">{item.trackingCode}</span>
                   </td>
                   <td>
                     <div>
-                      <p className="text-white">{item.employeeName}</p>
+                      <p className="text-gray-900">{item.employeeName}</p>
                       <p className="text-xs text-gray-500">{item.department}</p>
                     </div>
                   </td>
-                  <td className="text-white">{item.documentName}</td>
-                  <td className="text-gray-300 capitalize">{item.documentCategory}</td>
-                  <td className="text-gray-300">
+                  <td className="text-gray-900">{item.documentName}</td>
+                  <td className="text-gray-700 capitalize">{item.documentCategory}</td>
+                  <td className="text-gray-700">
                     {item.expiryDate || item.dueDate || '-'}
                   </td>
                   <td>
-                    <span className="text-gray-300">{item.remindersSent} sent</span>
+                    <span className="text-gray-700">{item.remindersSent} sent</span>
                   </td>
                   <td>
                     <span className={`px-2 py-1 rounded text-xs ${getStatusColor(item.complianceStatus)}`}>
@@ -685,13 +685,13 @@ function ComplianceTrackingSection({
                     <div className="flex gap-2">
                       <button
                         onClick={() => onRemind(item)}
-                        className="text-blue-400 hover:text-blue-300"
+                        className="text-blue-700 hover:text-blue-700"
                       >
                         <Bell className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => onResolve(item)}
-                        className="text-green-400 hover:text-green-300"
+                        className="text-green-700 hover:text-green-700"
                       >
                         <CheckCircle className="h-4 w-4" />
                       </button>
@@ -777,7 +777,7 @@ function UploadDocumentsSection() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <h3 className="text-sm font-semibold text-white">Upload Documents</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Upload Documents</h3>
         <div className="flex items-center gap-2">
           <input
             type="text"
@@ -785,7 +785,7 @@ function UploadDocumentsSection() {
             value={employeeId}
             onChange={(e) => setEmployeeId(e.target.value)}
             onBlur={() => load(employeeId)}
-            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           />
           <input
             ref={fileInputRef}
@@ -805,12 +805,12 @@ function UploadDocumentsSection() {
       </div>
 
       {error && (
-        <div className="bg-red-900/40 border border-red-700 text-red-300 rounded-lg px-3 py-2 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm">
           {error}
         </div>
       )}
 
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataGrid search={false}>
           <thead>
             <tr>
@@ -839,10 +839,10 @@ function UploadDocumentsSection() {
             ) : (
               attachments.map((a) => (
                 <tr key={a.id} className="hover:bg-gray-750">
-                  <td className="text-white">{a.fileName}</td>
-                  <td className="text-gray-300">{a.mimeType}</td>
-                  <td className="text-gray-300">{(a.size / 1024).toFixed(0)} KB</td>
-                  <td className="text-gray-300">
+                  <td className="text-gray-900">{a.fileName}</td>
+                  <td className="text-gray-700">{a.mimeType}</td>
+                  <td className="text-gray-700">{(a.size / 1024).toFixed(0)} KB</td>
+                  <td className="text-gray-700">
                     {a.createdAt ? dateTimeText(a.createdAt) : '-'}
                   </td>
                   <td>
@@ -851,13 +851,13 @@ function UploadDocumentsSection() {
                         href={AttachmentsService.downloadUrl(a.id)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-400 hover:text-blue-300"
+                        className="text-blue-700 hover:text-blue-700"
                       >
                         <Download className="h-4 w-4" />
                       </a>
                       <button
                         onClick={() => handleDelete(a.id)}
-                        className="text-red-400 hover:text-red-300"
+                        className="text-red-700 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1311,13 +1311,13 @@ export default function DocumentManagementPage() {
   };
 
   return (
-    <div className="p-3 bg-gray-900">
+    <div className="p-3 bg-white">
       <div className="max-w-7xl mx-auto space-y-2">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-white">Document Management</h1>
-            <p className="text-gray-400">Manage employee documents, policies, and compliance</p>
+            <h1 className="text-xl font-semibold text-gray-900">Document Management</h1>
+            <p className="text-gray-600">Manage employee documents, policies, and compliance</p>
           </div>
           <div className="flex gap-2">
             <Button
@@ -1337,7 +1337,7 @@ export default function DocumentManagementPage() {
         </div>
 
         {actionError && (
-          <div className="bg-red-900/40 border border-red-700 text-red-300 rounded-lg px-3 py-2 text-sm">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-sm">
             {actionError}
           </div>
         )}
@@ -1346,7 +1346,7 @@ export default function DocumentManagementPage() {
         <DocumentDashboard stats={dashboardStats} />
 
         {/* Main Tabs */}
-        <div className="border-b border-gray-700 overflow-x-auto">
+        <div className="border-b border-gray-200 overflow-x-auto">
           <div className="flex gap-1 min-w-max">
             {mainTabs.map((tab) => (
               <button
@@ -1354,8 +1354,8 @@ export default function DocumentManagementPage() {
                 onClick={() => setMainTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                   mainTab === tab.id
-                    ? 'border-blue-500 text-blue-400'
-                    : 'border-transparent text-gray-400 hover:text-gray-300'
+                    ? 'border-blue-500 text-blue-700'
+                    : 'border-transparent text-gray-600 hover:text-gray-700'
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
@@ -1374,7 +1374,7 @@ export default function DocumentManagementPage() {
               className={`px-3 py-2 text-sm rounded-lg transition-colors ${
                 getCurrentSubTab() === tab.id
                   ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-300'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-700'
               }`}
             >
               {tab.label}

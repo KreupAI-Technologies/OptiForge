@@ -17,9 +17,9 @@ export default function BidComparison({ rfqs }: RfqTabProps) {
     <div className="space-y-3">
       <div className="bg-white p-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+          <h1 className="text-xl font-semibold text-gray-900">
             Bid Comparison
-          </h2>
+          </h1>
           <p className="text-gray-600 mt-1">Lowest price and fastest delivery per line</p>
         </div>
         {quoted.length > 0 && (

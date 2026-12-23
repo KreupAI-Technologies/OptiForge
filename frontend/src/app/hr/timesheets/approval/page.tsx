@@ -232,7 +232,6 @@ export default function TimesheetApprovalPage() {
       )}
       <div className="mb-2">
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-          <CheckCircle className="h-5 w-5 text-blue-600" />
           Timesheet Approval
         </h1>
         <p className="text-gray-600 mt-2">Review and approve team timesheets</p>
@@ -240,7 +239,7 @@ export default function TimesheetApprovalPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Pending Approval</p>
@@ -249,7 +248,7 @@ export default function TimesheetApprovalPage() {
             <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Approved This Week</p>
@@ -258,16 +257,16 @@ export default function TimesheetApprovalPage() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Hours</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.totalHours}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalHours}</p>
             </div>
             <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Overtime Hours</p>

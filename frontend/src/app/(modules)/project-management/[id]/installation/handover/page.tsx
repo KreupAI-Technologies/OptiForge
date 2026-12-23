@@ -116,7 +116,7 @@ export default function ProjectClosureDashboard() {
         <div className="flex-1 space-y-2 p-3 pt-3 bg-slate-50/50 min-h-screen">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-base font-semibold">Project Closure & Handover</h2>
+                    <h1 className="text-xl font-semibold text-gray-900">Project Closure & Handover</h1>
                     <p className="text-muted-foreground">
                         Final gates to transition from Installation to Completed state.
                     </p>
@@ -143,8 +143,8 @@ export default function ProjectClosureDashboard() {
                     </CardHeader>
                     <CardContent className="space-y-2">
                         {gates.map((gate, i) => (
-                            <div key={i} className={`flex items-start gap-3 p-3 rounded-lg border-2 ${gate.status === 'cleared' ? 'bg-emerald-50/50 border-emerald-100' : 'bg-white border-gray-100'}`}>
-                                <div className={`p-2 rounded-lg ${gate.status === 'cleared' ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-gray-400'}`}>
+                            <div key={i} className={`flex items-start gap-3 p-3 rounded-lg border-2 ${gate.status === 'cleared' ? 'bg-emerald-50 border-emerald-100' : 'bg-white border-gray-100'}`}>
+                                <div className={`p-2 rounded-lg ${gate.status === 'cleared' ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-100 text-gray-600'}`}>
                                     <gate.icon className="h-4 w-4" />
                                 </div>
                                 <div className="flex-1">
@@ -154,7 +154,7 @@ export default function ProjectClosureDashboard() {
                                 {gate.status === 'cleared' ? (
                                     <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                                 ) : (
-                                    <XCircle className="h-4 w-4 text-rose-300" />
+                                    <XCircle className="h-4 w-4 text-rose-700" />
                                 )}
                             </div>
                         ))}
@@ -162,7 +162,7 @@ export default function ProjectClosureDashboard() {
                 </Card>
 
                 {/* Handover Action */}
-                <Card className="bg-slate-900 text-white">
+                <Card className="bg-slate-900 text-gray-900">
                     <CardHeader>
                         <CardTitle className="text-xl">Handover Protocol</CardTitle>
                         <CardDescription className="text-slate-400 font-medium">Issue final acceptance certificate.</CardDescription>
@@ -170,7 +170,7 @@ export default function ProjectClosureDashboard() {
                     <CardContent className="space-y-2">
                         {!certificate ? (
                             <div className="space-y-2">
-                                <div className="p-3 bg-white/5 rounded-lg border border-white/10 text-sm italic">
+                                <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 text-sm italic">
                                     Clicking initiate will generate a secure public link for the client to review and sign the project handover.
                                 </div>
                                 <Button
@@ -181,7 +181,7 @@ export default function ProjectClosureDashboard() {
                                     {generating ? 'Processing Gateway...' : 'Initiate Handover'}
                                 </Button>
                                 {!status?.handoverReady && (
-                                    <p className="text-xs text-rose-400 font-semibold text-center flex items-center justify-center gap-1 capitalize">
+                                    <p className="text-xs text-rose-700 font-semibold text-center flex items-center justify-center gap-1 capitalize">
                                         <AlertTriangle className="h-3 w-3" /> Readiness Gate Blocks Initiation
                                     </p>
                                 )}
@@ -191,13 +191,13 @@ export default function ProjectClosureDashboard() {
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between text-xs font-semibold text-slate-400 capitalize">
                                         <span>Status</span>
-                                        <span className={certificate.status === 'signed' ? 'text-emerald-400' : 'text-amber-400'}>
+                                        <span className={certificate.status === 'signed' ? 'text-emerald-700' : 'text-amber-700'}>
                                             {certificate.status}
                                         </span>
                                     </div>
-                                    <div className="p-3 bg-white/10 rounded-lg border border-white/20 space-y-2">
+                                    <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
                                         <div className="flex items-center gap-3">
-                                            <div className="flex-shrink-0 text-gray-400">
+                                            <div className="flex-shrink-0 text-gray-600">
                                                 <FileText className="h-4 w-4" />
                                             </div>
                                             <div>
@@ -207,7 +207,7 @@ export default function ProjectClosureDashboard() {
                                         </div>
 
                                         {certificate.status === 'signed' ? (
-                                            <Button variant="outline" className="w-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white" onClick={() => openUrl(certificate.certificateUrl)}>
+                                            <Button variant="outline" className="w-full border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-500 hover:text-gray-900" onClick={() => openUrl(certificate.certificateUrl)}>
                                                 <Download className="mr-2 h-4 w-4" /> View Final Signed PDF
                                             </Button>
                                         ) : (
@@ -220,9 +220,9 @@ export default function ProjectClosureDashboard() {
                                         )}
                                     </div>
                                 </div>
-                                <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center gap-3">
-                                    <CheckSquare className="h-5 w-5 text-indigo-400" />
-                                    <p className="text-xs font-medium leading-relaxed italic text-indigo-100 opacity-80">
+                                <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center gap-3">
+                                    <CheckSquare className="h-4 w-4 text-indigo-700" />
+                                    <p className="text-xs font-medium leading-relaxed italic text-indigo-700 opacity-80">
                                         Handover Protocol v3.0: 256-bit AES encryption & Digital Signature verification active.
                                     </p>
                                 </div>

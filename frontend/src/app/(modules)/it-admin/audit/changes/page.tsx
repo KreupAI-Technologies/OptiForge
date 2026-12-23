@@ -242,7 +242,7 @@ const SystemChangesAuditPage = () => {
             <span className="text-sm text-gray-600">User Changes</span>
             <User className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.userChanges}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.userChanges}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">

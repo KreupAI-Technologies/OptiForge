@@ -347,7 +347,7 @@ export default function HumanCentricPage() {
     { id: 'role-based', name: 'Role-Based Views', icon: '', description: 'Pre-configured interfaces' },
     { id: 'workstation', name: 'Operator Workstation', icon: '', description: 'Shop floor interface' },
     { id: 'skills', name: 'Skill Matrix', icon: '', description: 'Skills gap analysis' },
-    { id: 'workload', name: 'Workload Balance', icon: '⚖️', description: 'Team distribution' },
+    { id: 'workload', name: 'Workload Balance', icon: '', description: 'Team distribution' },
     { id: 'ergonomics', name: 'Ergonomic Alerts', icon: '', description: 'Wellness & breaks' },
   ];
 
@@ -400,7 +400,7 @@ export default function HumanCentricPage() {
           <>
             <NoticeBar notice={workloadRunner.notice} onClose={() => workloadRunner.setNotice(null)} />
             {(shopFloor.error || workCenters.error) && (
-              <div className="mb-2 rounded-lg border border-red-700 bg-red-900/20 p-3 text-sm text-red-300">
+              <div className="mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                 {shopFloor.error || workCenters.error}
               </div>
             )}
@@ -442,24 +442,24 @@ export default function HumanCentricPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-950">
+    <div className="min-h-screen ">
       {/* Header */}
-      <div className="bg-gray-900 border-b border-gray-800 px-3 py-2">
+      <div className="bg-white border-b border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
               <span className="text-xl"></span>
               <div>
-                <h1 className="text-xl font-semibold text-white">Human-Centric Design</h1>
-                <p className="text-gray-400">Industry 5.0 - People-focused manufacturing interfaces</p>
+                <h1 className="text-xl font-semibold text-gray-900">Human-Centric Design</h1>
+                <p className="text-gray-600">Industry 5.0 - People-focused manufacturing interfaces</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <div className="text-right">
-              <p className="text-sm text-gray-400">Feature Category</p>
-              <p className="text-white font-medium">Industry 5.0 - Human-Centric</p>
+              <p className="text-sm text-gray-600">Feature Category</p>
+              <p className="text-gray-900 font-medium">Industry 5.0 - Human-Centric</p>
             </div>
             <div className="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
               <span className="text-xl"></span>
@@ -469,7 +469,7 @@ export default function HumanCentricPage() {
       </div>
 
       {/* View Selector */}
-      <div className="bg-gray-900/50 border-b border-gray-800 px-3 py-2">
+      <div className="bg-gray-50 border-b border-gray-200 px-3 py-2">
         <div className="flex gap-2 overflow-x-auto pb-2">
           {views.map(view => (
             <button
@@ -478,13 +478,12 @@ export default function HumanCentricPage() {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium whitespace-nowrap ${
                 currentView === view.id
                   ? 'bg-green-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+                  : 'bg-white text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }`}
             >
-              <span className="text-xl">{view.icon}</span>
               <div className="text-left">
                 <p className="font-medium">{view.name}</p>
-                <p className={`text-xs ${currentView === view.id ? 'text-green-200' : 'text-gray-500'}`}>
+                <p className={`text-xs ${currentView === view.id ? 'text-green-700' : 'text-gray-500'}`}>
                   {view.description}
                 </p>
               </div>
@@ -496,19 +495,19 @@ export default function HumanCentricPage() {
       {/* Main Content */}
       <div className="p-3">
         {/* Live Skill Matrix Records */}
-        <div className="mb-2 bg-gray-900/50 border border-gray-800 rounded-lg p-3">
+        <div className="mb-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-sm font-semibold text-white">Live Skill Matrix Records</h3>
+            <h3 className="text-sm font-semibold text-gray-900">Live Skill Matrix Records</h3>
             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
           </div>
           {smLoading && (
-            <p className="text-sm text-gray-400">Loading skill matrix records…</p>
+            <p className="text-sm text-gray-600">Loading skill matrix records…</p>
           )}
           {smError && !smLoading && (
-            <p className="text-sm text-red-400">{smError}</p>
+            <p className="text-sm text-red-700">{smError}</p>
           )}
           {!smLoading && !smError && skillMatrices.length === 0 && (
-            <p className="text-sm text-gray-400">No skill matrix records</p>
+            <p className="text-sm text-gray-600">No skill matrix records</p>
           )}
           {!smLoading && !smError && skillMatrices.length > 0 && (
             <div className="overflow-x-auto">
@@ -524,10 +523,10 @@ export default function HumanCentricPage() {
                 <tbody>
                   {skillMatrices.map((m: any, i: number) => (
                     <tr key={m.id ?? i}>
-                      <td className="pr-4 text-white">{m.employeeName ?? m.name ?? m.id ?? '—'}</td>
-                      <td className="pr-4 text-gray-400">{m.skillName ?? m.skill ?? '—'}</td>
-                      <td className="pr-4 text-gray-400">{m.level ?? m.proficiency ?? '—'}</td>
-                      <td className="pr-4 text-gray-400">{m.department ?? '—'}</td>
+                      <td className="pr-4 text-gray-900">{m.employeeName ?? m.name ?? m.id ?? '—'}</td>
+                      <td className="pr-4 text-gray-600">{m.skillName ?? m.skill ?? '—'}</td>
+                      <td className="pr-4 text-gray-600">{m.level ?? m.proficiency ?? '—'}</td>
+                      <td className="pr-4 text-gray-600">{m.department ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -546,7 +545,7 @@ export default function HumanCentricPage() {
               <h3 className="text-sm font-semibold text-gray-900 mb-1">
                 {views.find(v => v.id === currentView)?.name}
               </h3>
-              <p className="text-gray-400 text-sm">
+              <p className="text-gray-600 text-sm">
                 {currentView === 'personalized' &&
                   'Drag-and-drop widget customization allows each user to arrange their dashboard according to their preferences and role. Save custom layouts and quickly access the metrics that matter most to you.'}
                 {currentView === 'role-based' &&
@@ -562,7 +561,7 @@ export default function HumanCentricPage() {
               </p>
             </div>
             <div className="flex-shrink-0">
-              <span className="px-1.5 py-0.5 bg-green-600/20 text-green-400 text-xs font-medium rounded">
+              <span className="px-1.5 py-0.5 bg-green-50 text-green-700 text-xs font-medium rounded">
                 Industry 5.0
               </span>
             </div>
@@ -570,24 +569,24 @@ export default function HumanCentricPage() {
         </div>
 
         {/* Content Area */}
-        <div className={currentView === 'workstation' ? '' : 'bg-gray-900/30 rounded-lg'}>
+        <div className={currentView === 'workstation' ? '' : 'bg-gray-50 rounded-lg'}>
           {renderContent()}
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 px-3 py-2">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-3 py-2">
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-3">
-            <span className="text-gray-400">
-              <span className="text-green-400 font-medium">6</span> Human-Centric Components
+            <span className="text-gray-600">
+              <span className="text-green-700 font-medium">6</span> Human-Centric Components
             </span>
-            <span className="text-gray-400">
-              <span className="text-blue-400 font-medium">Industry 5.0</span> - Sustainable & People-First
+            <span className="text-gray-600">
+              <span className="text-blue-700 font-medium">Industry 5.0</span> - Sustainable & People-First
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-2 text-gray-400">
+            <span className="flex items-center gap-2 text-gray-600">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
               All Systems Operational
             </span>

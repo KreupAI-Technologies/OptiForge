@@ -275,7 +275,7 @@ export function WorkflowQuickActions({
                 <Button
                   variant="ghost"
                   onClick={() => togglePhase(phase.id)}
-                  className="w-full"
+                  className="w-full h-auto py-2 whitespace-normal text-left"
                 >
                   <div className={`w-10 h-10 rounded-lg ${colors.bg} text-white flex items-center justify-center`}>
                     {showPhaseNumbers ? (

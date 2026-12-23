@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants, cardLink } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Search, ChevronRight, Download, Loader2, AlertCircle } from 'lucide-react';
@@ -80,7 +80,7 @@ export default function DocumentationPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                     <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <h3 className="font-semibold text-gray-900 mb-2">Categories</h3>
-                        <p className="text-xl font-semibold text-blue-600 mb-2">{loading ? '—' : grouped.length}</p>
+                        <p className="text-xl font-semibold text-gray-900 mb-2">{loading ? '—' : grouped.length}</p>
                         <p className="text-sm text-gray-600">Topic areas covered</p>
                     </div>
 
@@ -122,7 +122,7 @@ export default function DocumentationPage() {
                                         <Link
                                             key={doc.id}
                                             href={`/documentation/${doc.slug}`}
-                                            className={cn(buttonVariants({ variant: 'ghost' }), 'justify-between')}
+                                            className={cn(cardLink, 'flex items-center justify-between')}
                                         >
                                             <div className="flex items-center gap-3 min-w-0">
                                                 <FileText className="w-4 h-4 text-blue-600 shrink-0" />

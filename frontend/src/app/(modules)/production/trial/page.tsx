@@ -188,7 +188,7 @@ export default function TrialInstallationPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-blue-600">In Progress</p>
-                                <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                             </div>
                             <TrendingUp className="w-5 h-5 text-blue-600" />
                         </div>

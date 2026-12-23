@@ -432,13 +432,13 @@ export default function BankMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Available</div>
-          <div className="text-xl font-semibold text-blue-600">₹{((Number(stats.totalAvailableBalance) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalAvailableBalance) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Deposits
           </div>
-          <div className="text-xl font-semibold text-purple-600">₹{((Number(stats.totalDeposits) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalDeposits) || 0) / 10000000).toFixed(1)}Cr</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Withdrawals</div>

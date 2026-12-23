@@ -381,7 +381,7 @@ export default function SupplierRelationshipManagement() {
 
       {/* Supplier Health Dashboard */}
       {showHealthDashboard && (
-        <div className="bg-white rounded-lg p-3 border border-teal-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-3">
               <div>
@@ -483,7 +483,7 @@ export default function SupplierRelationshipManagement() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xl font-semibold text-blue-600">{scoreText(supplier.performanceScore)}</div>
+                    <div className="text-xl font-semibold text-gray-900">{scoreText(supplier.performanceScore)}</div>
                     <div className="text-xs text-gray-600">Evaluated {supplier.lastReview ?? '—'}</div>
                   </div>
                 </div>

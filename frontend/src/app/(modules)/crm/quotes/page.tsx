@@ -250,52 +250,52 @@ export default function QuotesPage() {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <FileText className="w-5 h-5 opacity-80" />
+              <FileText className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalQuotes}</div>
-            <div className="text-blue-100">Total Quotes</div>
+            <div className="text-gray-600">Total Quotes</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
-            <div className="text-green-100">Total Value</div>
+            <div className="text-gray-600">Total Value</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Send className="w-5 h-5 opacity-80" />
+              <Send className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.sent}</div>
-            <div className="text-purple-100">Sent</div>
+            <div className="text-gray-600">Sent</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.accepted}</div>
-            <div className="text-teal-100">Accepted</div>
+            <div className="text-gray-600">Accepted</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.acceptanceRate ?? 0).toFixed(0)}%</div>
-            <div className="text-orange-100">Acceptance Rate</div>
+            <div className="text-gray-600">Acceptance Rate</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-pink-100">Avg Deal Size</div>
+            <div className="text-gray-600">Avg Deal Size</div>
           </div>
         </div>
 

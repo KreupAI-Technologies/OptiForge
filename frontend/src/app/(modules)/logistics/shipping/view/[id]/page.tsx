@@ -172,44 +172,44 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
       {/* Quick Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-5 h-5 opacity-80" />
+            <Package className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{shipment.numberOfPackages}</div>
-          <div className="text-blue-100 text-sm">Packages</div>
+          <div className="text-gray-600 text-sm">Packages</div>
         </div>
 
-        <div className="bg-green-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-5 h-5 opacity-80" />
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{shipment.totalWeight}</div>
-          <div className="text-green-100 text-sm">Total Weight ({shipment.weightUnit})</div>
+          <div className="text-gray-600 text-sm">Total Weight ({shipment.weightUnit})</div>
         </div>
 
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-5 h-5 opacity-80" />
+            <Package className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{shipment.totalVolume}</div>
-          <div className="text-purple-100 text-sm">Volume ({shipment.volumeUnit})</div>
+          <div className="text-gray-600 text-sm">Volume ({shipment.volumeUnit})</div>
         </div>
 
-        <div className="bg-orange-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-5 h-5 opacity-80" />
+            <DollarSign className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">₹{((Number(shipment.totalCharges) || 0) / 1000).toFixed(1)}K</div>
-          <div className="text-orange-100 text-sm">Total Charges</div>
+          <div className="text-gray-600 text-sm">Total Charges</div>
         </div>
 
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-5 h-5 opacity-80" />
+            <Truck className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{(shipment.items ?? []).length}</div>
-          <div className="text-indigo-100 text-sm">Line Items</div>
+          <div className="text-gray-600 text-sm">Line Items</div>
         </div>
       </div>
 

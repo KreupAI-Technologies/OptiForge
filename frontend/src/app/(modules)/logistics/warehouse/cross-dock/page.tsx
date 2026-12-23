@@ -157,76 +157,76 @@ export default function CrossDockPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.total}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Ops</p>
+          <p className="text-xs font-medium">Total Ops</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-4 h-4 opacity-80" />
+            <Truck className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.receiving}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Receiving</p>
+          <p className="text-xs font-medium">Receiving</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <ArrowRight className="w-4 h-4 opacity-80" />
+            <ArrowRight className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.sorting}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Sorting</p>
+          <p className="text-xs font-medium">Sorting</p>
         </div>
 
-        <div className="bg-amber-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.staging}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Staging</p>
+          <p className="text-xs font-medium">Staging</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-4 h-4 opacity-80" />
+            <TrendingUp className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.loading}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Loading</p>
+          <p className="text-xs font-medium">Loading</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-4 h-4 opacity-80" />
+            <CheckCircle className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.completed}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Completed</p>
+          <p className="text-xs font-medium">Completed</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.delayed}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Delayed</p>
+          <p className="text-xs font-medium">Delayed</p>
         </div>
 
-        <div className="bg-orange-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.avgDwellTime}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Dwell (min)</p>
+          <p className="text-xs font-medium">Avg Dwell (min)</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">{crossDockStats.totalItems}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Items</p>
+          <p className="text-xs font-medium">Total Items</p>
         </div>
       </div>
 

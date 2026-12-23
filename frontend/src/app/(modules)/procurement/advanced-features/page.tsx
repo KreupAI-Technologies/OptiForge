@@ -236,7 +236,7 @@ export default function AdvancedFeaturesPage() {
         {
             id: 'delegation',
             title: 'Approval Delegation',
-            description: 'Set up out-of-office delegation for seamless approval continuity',
+            description: 'Set up out-of-office delegation for approval continuity',
             icon: <Users className="h-4 w-4 text-green-600" />,
             stats: [
                 { label: 'Active Delegations', value: '5' },
@@ -436,7 +436,7 @@ export default function AdvancedFeaturesPage() {
                     <div className="flex items-center gap-3 mb-2">
                         <div>
                             <h1 className="text-xl font-semibold text-gray-900">Advanced Procurement Features</h1>
-                            <p className="text-gray-600">Enterprise-grade procurement capabilities</p>
+                            <p className="text-gray-600">Procurement capabilities</p>
                         </div>
                     </div>
                 </div>

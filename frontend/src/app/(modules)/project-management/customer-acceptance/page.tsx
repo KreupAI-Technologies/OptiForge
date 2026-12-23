@@ -387,7 +387,7 @@ export default function CustomerAcceptancePage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Pending</p>
-       <p className="text-xl font-semibold text-blue-600">{stats.pending}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
       </div>
       <Clock className="h-5 w-5 text-blue-600" />
      </div>
@@ -503,7 +503,7 @@ export default function CustomerAcceptancePage() {
          <div className="flex-1 bg-gray-200 rounded-full h-2">
           <div
            className="bg-green-600 h-2 rounded-full"
-           style={{ width: `${(acceptance.criteriaMet / acceptance.totalCriteria) * 100}%` }}
+           style={{ width: `${(acceptance.criteriaMet / (acceptance.totalCriteria || 1)) * 100}%` }}
           ></div>
          </div>
          <span className="text-sm font-semibold text-gray-900">
@@ -517,7 +517,7 @@ export default function CustomerAcceptancePage() {
          <div className="flex-1 bg-gray-200 rounded-full h-2">
           <div
            className="bg-blue-600 h-2 rounded-full"
-           style={{ width: `${(acceptance.docsSubmitted / acceptance.totalDocuments) * 100}%` }}
+           style={{ width: `${(acceptance.docsSubmitted / (acceptance.totalDocuments || 1)) * 100}%` }}
           ></div>
          </div>
          <span className="text-sm font-semibold text-gray-900">

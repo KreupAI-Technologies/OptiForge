@@ -424,8 +424,8 @@ export default function UomconversionmasterPage() {
           <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">⚖️ Weight</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.weight}</div>
+          <div className="text-sm text-gray-600 mb-1">Weight</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.weight}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Length</div>
@@ -433,7 +433,7 @@ export default function UomconversionmasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Volume</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.volume}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.volume}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Reversible</div>
@@ -441,12 +441,12 @@ export default function UomconversionmasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Usage</div>
-          <div className="text-xl font-semibold text-teal-600">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</div>
+          <div className="text-xl font-semibold text-gray-900">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</div>
         </div>
       </div>
 
       {selectedConversion && (
-        <div className="bg-white border border-blue-200 rounded-lg p-3">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold text-blue-900 flex items-center gap-2">
               Quick Conversion Calculator

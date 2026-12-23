@@ -385,7 +385,7 @@ export const menuItems: MenuItem[] = [
         href: '/crm/advanced-features',
         description: 'Enterprise AI & Automation',
         subItems: [
-          { id: 'ai-lead-scoring', name: 'AI Lead Scoring', href: '/crm/advanced-features/ai-scoring', description: 'AI-powered lead scoring' },
+          { id: 'ai-lead-scoring', name: 'AI Lead Scoring', href: '/crm/advanced-features/ai-scoring', description: 'Lead scoring' },
           { id: 'lead-scoring-qualification', name: 'Lead Scoring & Qualification', href: '/crm/advanced-features/lead-scoring', description: 'Enterprise qualification framework' },
           { id: 'account-hierarchy', name: 'Account Hierarchy', href: '/crm/advanced-features/account-hierarchy', description: 'Visual org charts' },
           { id: 'account-contact-mgmt', name: 'Account & Contact Management', href: '/crm/advanced-features/accounts', description: 'Hierarchical account management' },
@@ -481,10 +481,10 @@ export const menuItems: MenuItem[] = [
         subItems: [
           { id: 'general-ledger-advanced', name: 'General Ledger & Journals', href: '/finance/advanced-features#general-ledger', description: 'Advanced GL operations' },
           { id: 'multi-entity-consolidation', name: 'Multi-Entity Consolidation', href: '/finance/advanced-features#consolidation', description: 'Group consolidation' },
-          { id: 'finance-audit-trail', name: 'Advanced Audit Trail', href: '/finance/advanced-features#audit-trail', description: 'Comprehensive audit logs' },
+          { id: 'finance-audit-trail', name: 'Advanced Audit Trail', href: '/finance/advanced-features#audit-trail', description: 'Audit logs' },
           { id: 'compliance-automation', name: 'Compliance Automation', href: '/finance/advanced-features#compliance', description: 'Automated compliance' },
           { id: 'treasury-management', name: 'Treasury Management', href: '/finance/advanced-features#treasury', description: 'Cash & investments' },
-          { id: 'predictive-forecasting', name: 'Predictive Cash Forecasting', href: '/finance/advanced-features#cash-forecast', description: 'AI-powered forecasts' },
+          { id: 'predictive-forecasting', name: 'Predictive Cash Forecasting', href: '/finance/advanced-features#cash-forecast', description: 'Forecasts' },
           { id: 'financial-controls-advanced', name: 'Financial Controls & SOD', href: '/finance/controls', description: 'Internal controls' },
           { id: 'all-advanced-features', name: '→ View All Features', href: '/finance/advanced-features', description: 'Complete feature showcase' },
         ],
@@ -1139,7 +1139,7 @@ export const menuItems: MenuItem[] = [
         id: 'smart-analytics',
         name: 'Smart Analytics & AI',
         href: '#',
-        description: 'AI-powered insights',
+        description: 'Insights',
         subItems: [
           { id: 'smart-analytics-dashboard', name: 'Analytics Dashboard', href: '/production/smart-analytics', description: 'AI insights overview' },
           { id: 'ai-insights', name: 'AI Insights Panel', href: '/production/smart-analytics?view=ai-insights', description: 'ML predictions' },
@@ -1731,7 +1731,7 @@ export const menuItems: MenuItem[] = [
         id: 'projects-advanced-features',
         name: 'Advanced Features',
         href: '#',
-        description: 'Enterprise-grade capabilities',
+        description: 'Capabilities',
         subItems: [
           { id: 'project-health', name: 'Project Health Scoring', href: '/projects/advanced-features#health', description: 'Real-time health monitoring' },
           { id: 'dependencies', name: 'Cross-Project Dependencies', href: '/projects/advanced-features#dependencies', description: 'Dependency tracking' },
@@ -3046,7 +3046,7 @@ export const menuItems: MenuItem[] = [
         description: 'TMS-grade capabilities',
         subItems: [
           { id: 'live-telematics', name: 'Live Telematics', href: '/logistics/advanced-features#telematics', description: 'Real-time GPS tracking' },
-          { id: 'route-opt', name: 'Route Optimization', href: '/logistics/advanced-features#routing', description: 'AI-powered routing' },
+          { id: 'route-opt', name: 'Route Optimization', href: '/logistics/advanced-features#routing', description: 'Routing' },
           { id: 'carrier-mgmt', name: 'Carrier Management', href: '/logistics/advanced-features#carriers', description: 'Carrier performance' },
           { id: 'exception-handling', name: 'Exception Handling', href: '/logistics/advanced-features#exceptions', description: 'Shipment exceptions' },
           { id: 'dock-sched', name: 'Dock Scheduling', href: '/logistics/advanced-features#dock', description: 'Dock appointments' },

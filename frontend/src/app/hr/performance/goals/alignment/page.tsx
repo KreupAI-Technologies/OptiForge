@@ -115,11 +115,11 @@ export default function GoalAlignmentPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Aligned (Cascaded)</p>
-            <p className="text-xl font-semibold text-purple-600">{alignedCount}</p>
+            <p className="text-xl font-semibold text-gray-900">{alignedCount}</p>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <p className="text-xs text-gray-500">Top-Level Goals</p>
-            <p className="text-xl font-semibold text-indigo-600">{(alignment.roots ?? []).length}</p>
+            <p className="text-xl font-semibold text-gray-900">{(alignment.roots ?? []).length}</p>
           </div>
         </div>
       )}

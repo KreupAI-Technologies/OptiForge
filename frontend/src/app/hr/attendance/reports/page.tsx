@@ -135,7 +135,7 @@ export default function AttendanceReportsPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Attendance Reports & Analytics
         </h1>
-        <p className="text-gray-600 mt-2">Comprehensive attendance analytics and insights</p>
+        <p className="text-gray-600 mt-2">Attendance analytics</p>
         {loadError && <div className="text-sm text-red-600 mt-1">{loadError}</div>}
       </div>
 
@@ -191,16 +191,16 @@ export default function AttendanceReportsPage() {
 
       {/* Overall Stats */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-xl font-semibold text-indigo-600">{overallStats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.totalEmployees}</p>
             </div>
             <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Attendance</p>
@@ -210,16 +210,16 @@ export default function AttendanceReportsPage() {
             <TrendingUp className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Punctuality</p>
-              <p className="text-xl font-semibold text-blue-600">{Number(overallStats.avgPunctualityRate ?? 0).toFixed(1)}%</p>
+              <p className="text-xl font-semibold text-gray-900">{Number(overallStats.avgPunctualityRate ?? 0).toFixed(1)}%</p>
             </div>
             <CheckCircle className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Late Arrivals</p>
@@ -229,7 +229,7 @@ export default function AttendanceReportsPage() {
             <Clock className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Absences</p>

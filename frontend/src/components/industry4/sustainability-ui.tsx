@@ -12,9 +12,9 @@ export const label = (s: string) => s.replace(/_/g, ' ').replace(/\b\w/g, (c) =>
 
 export function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
+    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="font-semibold text-white">{title}</h3>
+        <h3 className="font-semibold text-gray-900">{title}</h3>
         {action}
       </div>
       {children}
@@ -22,10 +22,10 @@ export function Panel({ title, children, action }: { title: string; children: Re
   );
 }
 
-export function Stat({ title, value, hint, tone = 'text-white' }: { title: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string }) {
+export function Stat({ title, value, hint, tone = 'text-gray-900' }: { title: string; value: React.ReactNode; hint?: React.ReactNode; tone?: string }) {
   return (
-    <div className="rounded-lg bg-gray-800 p-3">
-      <p className="text-xs text-gray-400">{title}</p>
+    <div className="rounded-lg bg-white p-3">
+      <p className="text-xs text-gray-600">{title}</p>
       <p className={`mt-1 text-xl font-semibold ${tone}`}>{value}</p>
       {hint !== undefined && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
     </div>
@@ -35,7 +35,7 @@ export function Stat({ title, value, hint, tone = 'text-white' }: { title: strin
 export function Change({ value, goodWhenDown = true }: { value: number | null; goodWhenDown?: boolean }) {
   if (value === null) return <span>no prior 30 days</span>;
   const good = goodWhenDown ? value <= 0 : value >= 0;
-  return <span className={good ? 'text-green-400' : 'text-red-400'}>{value > 0 ? '+' : ''}{value}% vs prior 30 days</span>;
+  return <span className={good ? 'text-green-700' : 'text-red-700'}>{value > 0 ? '+' : ''}{value}% vs prior 30 days</span>;
 }
 
 export function BarList({ rows, unit, empty = 'Nothing recorded.' }: { rows: Array<{ name: string; value: number; share?: number; note?: React.ReactNode }>; unit?: string; empty?: string }) {
@@ -46,10 +46,10 @@ export function BarList({ rows, unit, empty = 'Nothing recorded.' }: { rows: Arr
       {rows.map((r) => (
         <div key={r.name}>
           <div className="flex justify-between text-sm">
-            <span className="text-gray-300">{label(r.name)} {r.note}</span>
-            <span className="text-gray-400">{fmt(r.value, 1)}{unit ? ` ${unit}` : ''}{r.share !== undefined ? ` · ${r.share}%` : ''}</span>
+            <span className="text-gray-700">{label(r.name)} {r.note}</span>
+            <span className="text-gray-600">{fmt(r.value, 1)}{unit ? ` ${unit}` : ''}{r.share !== undefined ? ` · ${r.share}%` : ''}</span>
           </div>
-          <div className="mt-1 h-2 rounded bg-gray-800">
+          <div className="mt-1 h-2 rounded bg-white">
             <div className="h-2 rounded bg-emerald-500" style={{ width: `${(r.value / max) * 100}%` }} />
           </div>
         </div>
@@ -114,17 +114,17 @@ export function RecordForm({ title, fields, onSubmit }: { title: string; fields:
       </Button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-          <div className="w-full max-w-lg rounded-lg border border-gray-700 bg-gray-900 text-white">
-            <div className="flex items-center justify-between border-b border-gray-800 p-3">
+          <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white text-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 p-3">
               <h3 className="font-semibold">{title}</h3>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X className="h-4 w-4" /></button>
             </div>
             <div className="grid grid-cols-2 gap-3 p-3 text-sm">
               {fields.map((f) => (
                 <label key={f.key} className={f.type === 'text' ? 'col-span-2' : ''}>
-                  <span className="text-gray-400">{f.label}{f.required ? ' *' : ''}</span>
+                  <span className="text-gray-600">{f.label}{f.required ? ' *' : ''}</span>
                   {f.type === 'select' ? (
-                    <select value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="h-8 mt-1 w-full bg-gray-800 rounded border border-gray-300 px-2 text-sm">
+                    <select value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                       {f.options?.map((o) => <option key={o} value={o}>{label(o)}</option>)}
                     </select>
                   ) : (
@@ -133,14 +133,14 @@ export function RecordForm({ title, fields, onSubmit }: { title: string; fields:
                       step={f.type === 'number' ? 'any' : undefined}
                       value={v[f.key]}
                       onChange={(e) => setV({ ...v, [f.key]: e.target.value })}
-                      className="h-8 mt-1 w-full bg-gray-800 rounded border border-gray-300 px-2 text-sm"
+                      className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                     />
                   )}
                 </label>
               ))}
-              {error && <p className="col-span-2 rounded bg-red-950 p-2 text-red-300">{error}</p>}
+              {error && <p className="col-span-2 rounded bg-red-50 p-2 text-red-300">{error}</p>}
             </div>
-            <div className="flex justify-end gap-2 border-t border-gray-800 p-3">
+            <div className="flex justify-end gap-2 border-t border-gray-200 p-3">
               <Button variant="outline" size="sm" type="button" onClick={() => setOpen(false)}>Cancel</Button>
               <button type="button" disabled={!valid || busy} onClick={submit} className="inline-flex items-center gap-2 rounded bg-emerald-600 px-3 py-1.5 text-sm font-medium disabled:opacity-50">
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save

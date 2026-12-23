@@ -118,7 +118,7 @@ export default function ShippingPerformanceReport() {
                                     <span className="font-medium">{item.status}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-32 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / data.totalShipments) * 100}%` }} />
+                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalShipments || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-12 text-right">{item.count}</span>
                                     </div>

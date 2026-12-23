@@ -166,28 +166,28 @@ export default function ContractTemplatesPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <FileText className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalTemplates}</div>
-            <div className="text-blue-100">Total Templates</div>
+            <div className="text-gray-600">Total Templates</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <Star className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Star className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.favorites}</div>
-            <div className="text-yellow-100">Favorites</div>
+            <div className="text-gray-600">Favorites</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalUsage}</div>
-            <div className="text-purple-100">Total Uses</div>
+            <div className="text-gray-600">Total Uses</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.avgValue) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-green-100">Avg Value</div>
+            <div className="text-gray-600">Avg Value</div>
           </div>
         </div>
 

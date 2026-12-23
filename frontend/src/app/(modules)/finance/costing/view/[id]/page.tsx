@@ -188,7 +188,7 @@ export default function JobCostingViewPage({ params: paramsPromise }: { params: 
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-600">Profit Margin</p>
-                  <p className="text-xl font-semibold text-purple-900 mt-1">{costing.profitMargin}%</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{costing.profitMargin}%</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
                   <TrendingUp className="h-4 w-4" />

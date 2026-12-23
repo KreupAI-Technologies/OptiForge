@@ -130,7 +130,6 @@ export default function PIPReviewPage() {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-purple-600" />
             PIP Review
           </h1>
           <p className="text-gray-500 mt-1">Review and finalize Performance Improvement Plan outcomes.</p>

@@ -484,7 +484,7 @@ export default function AnalyticsPage() {
           <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Statistics</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">98.5%</div>
+              <div className="text-xl font-semibold text-gray-900">98.5%</div>
               <div className="text-gray-600 mt-1">System Uptime</div>
             </div>
             <div className="text-center">
@@ -492,7 +492,7 @@ export default function AnalyticsPage() {
               <div className="text-gray-600 mt-1">Avg Response Time</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-semibold text-purple-600">$8.5M</div>
+              <div className="text-xl font-semibold text-gray-900">$8.5M</div>
               <div className="text-gray-600 mt-1">Annual Revenue</div>
             </div>
             <div className="text-center">

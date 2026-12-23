@@ -157,7 +157,6 @@ export default function ComplianceReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <FileCheck className="h-5 w-5 text-orange-600" />
             Compliance Reports & Regulatory Tracking
           </h1>
           <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
@@ -231,7 +230,7 @@ export default function ComplianceReportsPage() {
           <p className="text-xs text-gray-400 mt-3 font-semibold">of {complianceStats.totalRequirements} requirements</p>
         </div>
 
-        <div className="bg-white p-3 rounded-lg border border-red-100">
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold text-red-400">Non-Compliant</p>
@@ -244,18 +243,18 @@ export default function ComplianceReportsPage() {
           <p className="text-xs text-red-600 mt-3 font-semibold">Action Required</p>
         </div>
 
-        <div className="bg-gray-900 p-3 rounded-lg text-white relative overflow-hidden">
+        <div className="p-3 rounded-lg relative overflow-hidden border border-gray-200 bg-white">
           <div className="relative z-10 flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold text-gray-500">Upcoming Deadlines</p>
-              <p className="text-xl font-semibold text-white mt-1 italic leading-none">{complianceStats.upcomingDeadlines}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1 italic leading-none">{complianceStats.upcomingDeadlines}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Calendar className="h-4 w-4" />
             </div>
           </div>
           <p className="text-xs text-orange-500 mt-3 font-semibold">Next 60 days</p>
-          <FileCheck className="absolute -bottom-4 -right-4 w-5 h-5 text-white opacity-5" />
+          <FileCheck className="absolute -bottom-4 -right-4 w-5 h-5 text-gray-400" />
         </div>
       </div>
 

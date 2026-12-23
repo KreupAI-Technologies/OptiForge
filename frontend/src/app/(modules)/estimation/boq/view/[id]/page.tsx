@@ -296,15 +296,15 @@ export default function ViewBOQPage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Estimated Value</p>
               <p className="text-xl font-semibold text-gray-900">₹{((Number(boq.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Total Items</p>
               <p className="text-base font-semibold text-purple-900">{boq.totalItems} Items</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Client</p>
               <p className="text-base font-semibold text-green-900">{boq.clientName}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Duration</p>
               <p className="text-base font-semibold text-orange-900">{boq.projectDuration}</p>
             </div>
@@ -453,7 +453,7 @@ export default function ViewBOQPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
-                  <p className="text-xl font-semibold text-blue-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Currency</p>

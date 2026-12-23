@@ -24,7 +24,6 @@ export default function Page() {
     <div className="p-3">
       <div className="mb-2">
         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-teal-600" />
           Succession Risk Assessment
         </h1>
         <p className="text-sm text-gray-600 mt-1">

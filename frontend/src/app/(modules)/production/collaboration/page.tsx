@@ -125,44 +125,44 @@ export default function CollaborationDashboardPage() {
     <div className="space-y-2">
       {/* Hero Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-blue-100 text-sm">Team Online</p>
+              <p className="text-gray-600 text-sm">Team Online</p>
               <p className="text-xl font-semibold mt-1">{stats.teamOnline}</p>
-              <p className="text-blue-100 text-xs mt-2">of {stats.teamTotal} team members</p>
+              <p className="text-gray-600 text-xs mt-2">of {stats.teamTotal} team members</p>
             </div>
-            <div className="text-xl opacity-80"></div>
+            <div className="text-xl"></div>
           </div>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-green-100 text-sm">Active Conversations</p>
+              <p className="text-gray-600 text-sm">Active Conversations</p>
               <p className="text-xl font-semibold mt-1">{stats.activeConversations}</p>
-              <p className="text-green-100 text-xs mt-2">{stats.unreadMessages} unread messages</p>
+              <p className="text-gray-600 text-xs mt-2">{stats.unreadMessages} unread messages</p>
             </div>
-            <div className="text-xl opacity-80"></div>
+            <div className="text-xl"></div>
           </div>
         </div>
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-amber-100 text-sm">Pending Handoffs</p>
+              <p className="text-gray-600 text-sm">Pending Handoffs</p>
               <p className="text-xl font-semibold mt-1">{stats.pendingHandoffs}</p>
-              <p className="text-amber-100 text-xs mt-2">Awaiting acknowledgement</p>
+              <p className="text-gray-600 text-xs mt-2">Awaiting acknowledgement</p>
             </div>
-            <div className="text-xl opacity-80"></div>
+            <div className="text-xl"></div>
           </div>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex justify-between items-start">
             <div>
-              <p className="text-purple-100 text-sm">Customer Approvals</p>
+              <p className="text-gray-600 text-sm">Customer Approvals</p>
               <p className="text-xl font-semibold mt-1">{stats.customerApprovals}</p>
-              <p className="text-purple-100 text-xs mt-2">Awaiting response</p>
+              <p className="text-gray-600 text-xs mt-2">Awaiting response</p>
             </div>
-            <div className="text-xl opacity-80">✓</div>
+            <div className="text-xl">✓</div>
           </div>
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function CollaborationDashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{projects.length}</div>
+              <div className="text-xl font-semibold text-gray-900">{projects.length}</div>
               <div className="text-xs text-gray-500">Projects</div>
             </div>
             <div className="text-center">
@@ -288,7 +288,7 @@ export default function CollaborationDashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pt-3 border-t">
             <div className="text-center">
-              <div className="text-xl font-semibold text-blue-600">{orders.filter((o) => o.status === 'active').length}</div>
+              <div className="text-xl font-semibold text-gray-900">{orders.filter((o) => o.status === 'active').length}</div>
               <div className="text-xs text-gray-500">Active Orders</div>
             </div>
             <div className="text-center">
@@ -354,7 +354,6 @@ export default function CollaborationDashboardPage() {
                   : 'text-gray-600 hover:text-gray-800'
               }`}
             >
-              <span>{tab.icon}</span>
               {tab.label}
               {activeTab === tab.id && (
                 <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>

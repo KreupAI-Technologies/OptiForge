@@ -845,7 +845,7 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
                 <div className="mt-3 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                   <p className="text-sm text-red-700">
-                    <strong>High variance detected!</strong> Please recount and add notes explaining the discrepancy.
+                    <strong>High variance</strong> Please recount and add notes explaining the discrepancy.
                   </p>
                 </div>
               )}

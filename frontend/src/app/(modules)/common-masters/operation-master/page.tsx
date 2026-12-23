@@ -341,7 +341,7 @@ export default function OperationMasterPage() {
       render: (value, row) => (
         <div>
           <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getRiskColor(value)}`}>
-            {value === 'high' || value === 'critical' ? '⚠ ' : ''}{value}
+            {value === 'high' || value === 'critical' ? '' : ''}{value}
           </span>
           {(row.safetyGear ?? []).length > 0 && (
             <div className="text-xs text-gray-500 mt-1">{(row.safetyGear ?? []).length} safety items</div>
@@ -468,7 +468,7 @@ export default function OperationMasterPage() {
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Manufacturing</div>
-              <div className="text-xl font-semibold text-blue-600">{stats.manufacturing}</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.manufacturing}</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -480,7 +480,7 @@ export default function OperationMasterPage() {
               <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                 <Clock className="w-3 h-3" /> Avg Cycle
               </div>
-              <div className="text-xl font-semibold text-purple-600">{stats.avgCycleTime}m</div>
+              <div className="text-xl font-semibold text-gray-900">{stats.avgCycleTime}m</div>
             </div>
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="text-sm text-gray-600 mb-1">Avg Defect</div>
@@ -591,6 +591,7 @@ export default function OperationMasterPage() {
           {/* Data Table */}
           <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <DataTable
+          importer="operations"
               data={filteredData}
               columns={columns}
               pagination={{

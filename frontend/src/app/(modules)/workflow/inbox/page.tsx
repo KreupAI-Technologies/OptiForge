@@ -261,11 +261,11 @@ export default function TaskInbox() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-blue-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-blue-600">Pending</p>
-                                <p className="text-xl font-semibold text-blue-600 mt-1 italic">{counts.pending}</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{counts.pending}</p>
                             </div>
                             <div className="flex-shrink-0 text-gray-400">
                                 <Clock className="h-4 w-4" />
@@ -273,7 +273,7 @@ export default function TaskInbox() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-yellow-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-yellow-600">In Progress</p>
@@ -285,7 +285,7 @@ export default function TaskInbox() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-red-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-red-600">Overdue</p>
@@ -297,11 +297,11 @@ export default function TaskInbox() {
                         </div>
                     </div>
 
-                    <div className="bg-gray-900 p-3 rounded-lg text-white">
+                    <div className="p-3 rounded-lg border border-gray-200 bg-white">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-gray-400">Critical</p>
-                                <p className="text-xl font-semibold text-white mt-1 italic">{counts.critical}</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{counts.critical}</p>
                             </div>
                             <div className="flex-shrink-0 text-gray-400">
                                 <Zap className="h-4 w-4" />
@@ -355,7 +355,7 @@ export default function TaskInbox() {
                             <div className="flex-shrink-0 text-gray-400">
                                 <CheckCircle2 className="h-4 w-4" />
                             </div>
-                            <p className="text-gray-900 font-semibold text-base mb-1">You're all caught up! </p>
+                            <p className="text-gray-900 font-semibold text-base mb-1">Nothing is waiting for you. </p>
                             <p className="text-gray-500 text-sm">No tasks found in this category</p>
                         </div>
                     ) : (

@@ -362,7 +362,7 @@ export default function Page() {
               {request.estimatedCost && (
                 <div className="text-right">
                   <p className="text-xs text-gray-500 font-medium mb-1">Estimated Cost</p>
-                  <p className="text-xl font-semibold text-blue-600">₹{(request.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(request.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
             </div>

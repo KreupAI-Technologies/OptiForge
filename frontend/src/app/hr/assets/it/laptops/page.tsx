@@ -243,7 +243,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Purchase Cost</p>
-                <p className="text-xl font-semibold text-blue-600">₹{(laptop.cost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(laptop.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

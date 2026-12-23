@@ -568,7 +568,7 @@ export default function ClientApprovalsPage() {
                 <div className="border-2 border-gray-300 rounded-lg p-3 bg-gray-50">
                   <p className="text-xs text-gray-500 mb-2">Digital Signature:</p>
                   <div className="bg-white border-2 border-blue-600 rounded-lg p-3 text-center">
-                    <p className="text-xl font-signature text-blue-600">
+                    <p className="text-xl font-signature text-gray-900">
                       {selectedApproval.approvedBy}
                     </p>
                     <p className="text-xs text-gray-500 mt-2">Digitally signed on {selectedApproval.approvalDate}</p>

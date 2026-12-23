@@ -160,47 +160,47 @@ export default function DiscountsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Active Discounts</p>
+              <p className="text-sm font-medium text-gray-600">Active Discounts</p>
               <p className="text-xl font-semibold mt-1">{stats.activeDiscounts}</p>
-              <p className="text-xs text-green-100 mt-1">Currently running</p>
+              <p className="text-xs text-gray-600 mt-1">Currently running</p>
             </div>
-            <TrendingDown className="h-5 w-5 text-green-200" />
+            <TrendingDown className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Savings</p>
+              <p className="text-sm font-medium text-gray-600">Total Savings</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalSavings) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-purple-100 mt-1">Customer savings</p>
+              <p className="text-xs text-gray-600 mt-1">Customer savings</p>
             </div>
-            <Tag className="h-5 w-5 text-purple-200" />
+            <Tag className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Avg Discount Rate</p>
+              <p className="text-sm font-medium text-gray-600">Avg Discount Rate</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgDiscountRate ?? 0).toFixed(1)}%</p>
-              <p className="text-xs text-blue-100 mt-1">Across all products</p>
+              <p className="text-xs text-gray-600 mt-1">Across all products</p>
             </div>
-            <Percent className="h-5 w-5 text-blue-200" />
+            <Percent className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Scheduled</p>
+              <p className="text-sm font-medium text-gray-600">Scheduled</p>
               <p className="text-xl font-semibold mt-1">{stats.scheduledDiscounts}</p>
-              <p className="text-xs text-orange-100 mt-1">Upcoming discounts</p>
+              <p className="text-xs text-gray-600 mt-1">Upcoming discounts</p>
             </div>
-            <Calendar className="h-5 w-5 text-orange-200" />
+            <Calendar className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

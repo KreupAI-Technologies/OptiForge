@@ -49,9 +49,9 @@ export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmap
             case 'Delayed':
                 return { icon: AlertCircle, color: 'text-red-500', bg: 'bg-red-50', border: 'border-red-200' };
             case 'not_applicable':
-                return { icon: X, color: 'text-gray-300', bg: 'bg-gray-50', border: 'border-gray-200' };
+                return { icon: X, color: 'text-gray-700', bg: 'bg-gray-50', border: 'border-gray-200' };
             default:
-                return { icon: Circle, color: 'text-gray-400', bg: 'bg-white', border: 'border-gray-200' };
+                return { icon: Circle, color: 'text-gray-600', bg: 'bg-white', border: 'border-gray-200' };
         }
     };
 
@@ -66,12 +66,12 @@ export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmap
                 className="bg-white rounded-lg w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col"
             >
                 {/* Header */}
-                <div className="bg-gray-900 p-3 flex items-center justify-between">
+                <div className="bg-white p-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div>
-                            <h2 className="text-base font-semibold text-white flex items-center gap-2">
+                            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                                 Project Roadmap
-                                <span className="text-xs font-normal bg-blue-500/30 px-1.5 py-0.5 rounded text-blue-100">
+                                <span className="text-xs font-normal bg-blue-50 px-1.5 py-0.5 rounded text-blue-700">
                                     {project?.projectNumber}
                                 </span>
                             </h2>
@@ -83,14 +83,14 @@ export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmap
                         <div className="bg-slate-700/50 p-1 rounded-lg flex items-center gap-1 border border-slate-600">
                             <button
                                 onClick={() => setView('roadmap')}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold ${view === 'roadmap' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold ${view === 'roadmap' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-gray-900'}`}
                             >
                                 <LayoutList className="w-4 h-4" />
                                 Roadmap
                             </button>
                             <button
                                 onClick={() => setView('gantt')}
-                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold ${view === 'gantt' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-semibold ${view === 'gantt' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-gray-900'}`}
                             >
                                 <Calendar className="w-4 h-4" />
                                 Gantt Chart
@@ -267,7 +267,7 @@ function RoadmapView({ expandedPhases, togglePhase, onStepClick, selectedStep, g
                                                                 }}
                                                                 className={`p-3 rounded-lg border-2 flex items-center gap-3 cursor-pointer ${isSelected ? 'bg-white border-blue-600 ring-4 ring-blue-50' : 'bg-white border-white hover:border-slate-200'}`}
                                                             >
-                                                                <div className="flex-shrink-0 text-gray-400">
+                                                                <div className="flex-shrink-0 text-gray-600">
                                                                     <StatusIcon className="h-4 w-4" />
                                                                 </div>
                                                                 <div className="flex-1">
@@ -329,7 +329,7 @@ function GanttView({ onStepClick, selectedStep, getStatusInfo, project }: any) {
                                 </div>
                                 {/* Phase Bar (Summary) */}
                                 <div
-                                    className="absolute h-1.5 top-1/2 -translate-y-1/2 bg-blue-600/30 rounded-full border border-blue-600/50"
+                                    className="absolute h-1.5 top-1/2 -translate-y-1/2 bg-blue-50 rounded-full border border-blue-200"
                                     style={{ left: `${pIdx * 12.5}%`, width: '15%' }}
                                 />
                             </div>
@@ -344,11 +344,11 @@ function GanttView({ onStepClick, selectedStep, getStatusInfo, project }: any) {
                             return (
                                 <div
                                     key={step.id}
-                                    className={`flex border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer group ${isSelected ? 'bg-blue-50/50' : ''}`}
+                                    className={`flex border-b border-slate-50 hover:bg-slate-50 transition-colors cursor-pointer group ${isSelected ? 'bg-blue-50' : ''}`}
                                     onClick={() => onStepClick({ ...step, phaseId: phase.id, status })}
                                 >
                                     <div className="w-64 p-2.5 pl-10 border-r border-slate-200 flex items-center gap-2">
-                                        <div className="flex-shrink-0 text-gray-400">
+                                        <div className="flex-shrink-0 text-gray-600">
                                             <StatusIcon className="h-4 w-4" />
                                         </div>
                                         <span className="text-xs font-semibold text-slate-700 truncate">{step.name}</span>

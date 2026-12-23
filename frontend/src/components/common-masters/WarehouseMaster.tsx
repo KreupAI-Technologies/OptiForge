@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Package, Truck, Grid, List, Upload, BarChart3, ThermometerSun } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface WarehouseLocation {
@@ -98,18 +97,6 @@ const automationLevels = ['manual', 'semi_automated', 'fully_automated'];
 
 export default function WarehouseMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
-  const handleBulkImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('warehouses', rows);
-      await loadWarehouses();
-      window.alert(`Warehouse import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
-    }
-  };
   const [warehouses, setWarehouses] = useState<WarehouseLocation[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -313,10 +300,6 @@ export default function WarehouseMaster() {
             <p className="text-gray-600">Manage warehouse locations and facilities</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleBulkImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={handleAddWarehouse}
             >
@@ -377,7 +360,7 @@ export default function WarehouseMaster() {
       {viewMode === 'list' ? (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false}>
+            <DataGrid importer="warehouses" search={false}>
               <thead>
                 <tr>
                   <th>Warehouse</th>

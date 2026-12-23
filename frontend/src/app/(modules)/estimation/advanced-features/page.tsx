@@ -655,7 +655,7 @@ export default function EstimationAdvancedFeaturesPage() {
           <h1 className="text-xl font-semibold text-gray-900">Estimation Advanced Features</h1>
         </div>
         <p className="text-gray-600">
-          Enterprise-grade estimation capabilities including cost breakdown, version comparison, risk analysis, approvals, BOM import, and simulations
+          Estimation capabilities including cost breakdown, version comparison, risk analysis, approvals, BOM import, and simulations
         </p>
       </div>
 

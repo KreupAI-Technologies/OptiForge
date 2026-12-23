@@ -343,9 +343,9 @@ export function FactoryFloor3D({
   }, {} as Record<MachineStatus, number>);
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white  rounded-lg border border-gray-200  overflow-hidden">
       {/* Header */}
-      <div className="px-3 py-2 bg-gray-600 text-white">
+      <div className="px-3 py-2 bg-gray-200 text-gray-900">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div>
@@ -370,7 +370,7 @@ export function FactoryFloor3D({
       </div>
 
       {/* Toolbar */}
-      <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+      <div className="px-3 py-2 bg-gray-50  border-b border-gray-200  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -378,7 +378,7 @@ export function FactoryFloor3D({
             onClick={() => handleZoom(0.1)}
             title="Zoom In"
           >
-            <ZoomIn className="dark:text-gray-300" />
+            <ZoomIn className="" />
           </Button>
           <Button
             variant="ghost"
@@ -386,7 +386,7 @@ export function FactoryFloor3D({
             onClick={() => handleZoom(-0.1)}
             title="Zoom Out"
           >
-            <ZoomOut className="dark:text-gray-300" />
+            <ZoomOut className="" />
           </Button>
           <Button
             variant="ghost"
@@ -394,26 +394,26 @@ export function FactoryFloor3D({
             onClick={resetView}
             title="Reset View"
           >
-            <RotateCcw className="dark:text-gray-300" />
+            <RotateCcw className="" />
           </Button>
-          <div className="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-2" />
+          <div className="w-px h-6 bg-gray-300  mx-2" />
           <button
             onClick={() => setShowLabels(!showLabels)}
-            className={`p-2 rounded-lg transition-colors ${showLabels ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${showLabels ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle Labels"
           >
             <Info className="w-4 h-4" />
           </button>
           <button
             onClick={() => setShowZones(!showZones)}
-            className={`p-2 rounded-lg transition-colors ${showZones ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${showZones ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle Zones"
           >
             <Layers className="w-4 h-4" />
           </button>
           <button
             onClick={() => setViewMode(viewMode === '2d' ? '3d' : '2d')}
-            className={`p-2 rounded-lg transition-colors ${viewMode === '3d' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300'}`}
+            className={`p-2 rounded-lg transition-colors ${viewMode === '3d' ? 'bg-blue-100 text-blue-600' : 'hover:bg-gray-200  text-gray-600 '}`}
             title="Toggle 3D View"
           >
             <Grid3X3 className="w-4 h-4" />
@@ -482,7 +482,7 @@ export function FactoryFloor3D({
 
         {/* Selected Machine Info Panel */}
         {selectedMachine && (
-          <div className="absolute top-4 right-4 w-72 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="absolute top-4 right-4 w-72 bg-white  rounded-lg shadow-xl border border-gray-200  overflow-hidden">
             {(() => {
               const machine = machines.find(m => m.id === selectedMachine);
               if (!machine) return null;
@@ -491,10 +491,10 @@ export function FactoryFloor3D({
 
               return (
                 <>
-                  <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700" style={{ backgroundColor: colors.fill }}>
+                  <div className="px-3 py-2 border-b border-gray-200 " style={{ backgroundColor: colors.fill }}>
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-white">{machine.name}</h3>
-                      <StatusIcon className="w-4 h-4 text-white" />
+                      <h3 className="font-semibold text-gray-900">{machine.name}</h3>
+                      <StatusIcon className="w-4 h-4 text-gray-900" />
                     </div>
                     <p className="text-sm text-white/80">{machine.type}</p>
                   </div>
@@ -534,7 +534,7 @@ export function FactoryFloor3D({
       </div>
 
       {/* Legend */}
-      <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
+      <div className="px-3 py-2 bg-gray-50  border-t border-gray-200 ">
         <div className="flex flex-wrap items-center justify-center gap-3 text-sm">
           {(Object.entries(statusColors) as [MachineStatus, typeof statusColors.running][]).map(([status, colors]) => (
             <div key={status} className="flex items-center gap-2">
@@ -542,7 +542,7 @@ export function FactoryFloor3D({
                 className="w-4 h-4 rounded"
                 style={{ backgroundColor: colors.fill }}
               />
-              <span className="text-gray-600 dark:text-gray-400 capitalize">{status}</span>
+              <span className="text-gray-600  capitalize">{status}</span>
             </div>
           ))}
         </div>

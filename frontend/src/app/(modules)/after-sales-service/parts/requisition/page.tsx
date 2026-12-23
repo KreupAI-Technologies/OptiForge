@@ -350,7 +350,7 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">In Procurement</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.inProcurement}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.inProcurement}</p>
             </div>
             <ShoppingCart className="w-5 h-5 text-purple-600" />
           </div>

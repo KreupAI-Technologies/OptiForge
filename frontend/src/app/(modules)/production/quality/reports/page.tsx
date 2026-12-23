@@ -255,7 +255,7 @@ export default function QualityReportsPage() {
           </Button>
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Quality Reports & Analytics</h1>
-            <p className="text-sm text-gray-500 mt-1">Comprehensive quality performance metrics and trends</p>
+            <p className="text-sm text-gray-500 mt-1">Quality performance metrics and trends</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

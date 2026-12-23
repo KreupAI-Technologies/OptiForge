@@ -234,14 +234,6 @@ export default function AssignmentRulesPage() {
     setReloadKey(k => k + 1)
   }
 
-  const getTypeIcon = (type: AssignmentRule['type']) => {
-    switch (type) {
-      case 'round_robin': return ''
-      case 'territory': return ''
-      case 'load_balanced': return '⚖️'
-      case 'custom': return '⚙️'
-    }
-  }
 
   const getTypeName = (type: AssignmentRule['type']) => {
     switch (type) {
@@ -288,7 +280,7 @@ export default function AssignmentRulesPage() {
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Lead Assignment Rules</h1>
                 <p className="text-sm text-gray-600 mt-1">
-                  Automate lead distribution with intelligent routing rules
+                  Automate lead distribution with routing rules
                 </p>
               </div>
             </div>
@@ -381,7 +373,6 @@ export default function AssignmentRulesPage() {
 
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <span className="text-xl">{getTypeIcon(rule.type)}</span>
                           <div>
                             <h3 className="font-semibold text-gray-900">{rule.name}</h3>
                             <p className="text-sm text-gray-600">{rule.description}</p>

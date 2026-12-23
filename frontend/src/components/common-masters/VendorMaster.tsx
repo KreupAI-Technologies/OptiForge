@@ -5,23 +5,10 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, FileText, Upload, Grid, List, Package } from 'lucide-react';
 import { commonMastersService, Vendor } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 const VendorMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
-  const handleBulkImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('vendors', rows);
-      await loadVendors();
-      window.alert(`Vendor import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
-    }
-  };
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -147,10 +134,6 @@ const VendorMaster: React.FC = () => {
               <p className="text-gray-600">Manage supplier and vendor information</p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={handleBulkImport}>
-                <Upload />
-                Import
-              </Button>
               <Button
                 onClick={handleAddVendor}
               >
@@ -222,7 +205,7 @@ const VendorMaster: React.FC = () => {
         {viewMode === 'list' ? (
           <div className="bg-white rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
-              <DataGrid search={false}>
+              <DataGrid importer="vendors" search={false}>
                 <thead>
                   <tr>
                     <th>Vendor</th>

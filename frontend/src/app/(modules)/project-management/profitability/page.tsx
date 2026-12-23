@@ -369,7 +369,7 @@ export default function ProfitabilityAnalysisPage() {
 
         {/* Best & Worst Performers */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
-          <div className="bg-white p-3 rounded-lg border border-green-200">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0 text-gray-400">
                 <TrendingUp className="h-4 w-4" />
@@ -381,7 +381,7 @@ export default function ProfitabilityAnalysisPage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg border border-yellow-200">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex items-center gap-3">
               <div className="flex-shrink-0 text-gray-400">
                 <TrendingDown className="h-4 w-4" />

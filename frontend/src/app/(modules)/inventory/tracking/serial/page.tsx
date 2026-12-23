@@ -198,7 +198,7 @@ export default function SerialTrackingPage() {
           </div>
           <div className="bg-white rounded-lg border border-slate-200 p-3">
             <p className="text-sm text-slate-600 mb-1">Deployed</p>
-            <p className="text-xl font-semibold text-blue-600">{products.filter(p => p.status === 'Deployed').length}</p>
+            <p className="text-xl font-semibold text-gray-900">{products.filter(p => p.status === 'Deployed').length}</p>
           </div>
         </div>
 

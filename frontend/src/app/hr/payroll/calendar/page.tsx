@@ -170,7 +170,7 @@ export default function PayrollCalendarPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border border-purple-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600">Next Disbursement</p>

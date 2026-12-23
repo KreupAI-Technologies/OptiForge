@@ -179,7 +179,7 @@ export default function ProductivityAnalytics() {
         variance: target ? r1(((rate - target) / target) * 100) : 0,
         revenue: sum(g.map((r) => r.materialCost)),
         costOfProduction: sum(g.map((r) => r.laborCost)),
-        profitMargin: r1(sum(g.map((r) => r.utilizationPercentage)) / g.length),
+        profitMargin: r1(sum(g.map((r) => r.utilizationPercentage)) / (g.length || 1)),
       }
     })
   }, [rows, centers])
@@ -403,7 +403,7 @@ export default function ProductivityAnalytics() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-semibold text-blue-600">{line.unitsPerHour}</p>
+                    <p className="text-xl font-semibold text-gray-900">{line.unitsPerHour}</p>
                     <p className="text-xs text-gray-600">units/hour</p>
                   </div>
                 </div>

@@ -177,40 +177,40 @@ export default function CustomerSegmentsPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5 opacity-80" />
+              <Target className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{totalStats.totalSegments}</div>
-            <div className="text-purple-100">Active Segments</div>
+            <div className="text-gray-600">Active Segments</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{(totalStats.totalCustomers ?? 0).toLocaleString()}</div>
-            <div className="text-blue-100">Segment Memberships</div>
+            <div className="text-gray-600">Segment Memberships</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
               {compact(totalStats.totalRevenue)}
             </div>
-            <div className="text-green-100">Sales Orders in Active Segments</div>
+            <div className="text-gray-600">Sales Orders in Active Segments</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
               {growthText(totalStats.avgGrowthRate)}
             </div>
-            <div className="text-orange-100">Avg 90-day Growth</div>
+            <div className="text-gray-600">Avg 90-day Growth</div>
           </div>
         </div>
 

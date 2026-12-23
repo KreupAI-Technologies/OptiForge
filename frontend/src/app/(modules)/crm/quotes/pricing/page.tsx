@@ -183,28 +183,28 @@ export default function PricingRulesPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalRules}</div>
-            <div className="text-blue-100">Total Rules</div>
+            <div className="text-gray-600">Total Rules</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.activeRules}</div>
-            <div className="text-green-100">Active Rules</div>
+            <div className="text-gray-600">Active Rules</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-purple-100">Total Savings</div>
+            <div className="text-gray-600">Total Savings</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalUsage}</div>
-            <div className="text-orange-100">Times Applied</div>
+            <div className="text-gray-600">Times Applied</div>
           </div>
         </div>
 

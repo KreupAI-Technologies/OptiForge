@@ -146,7 +146,7 @@ export default function HRAdvancedFeaturesPage() {
         {/* Live HR Summary KPIs */}
         <div className="mb-2">
           {summaryError ? (
-            <div className="bg-white rounded-lg border border-red-200 p-3 flex items-center gap-2 text-sm text-red-700">
+            <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-2 text-sm text-red-700">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>Unable to load live HR summary: {summaryError}</span>
             </div>

@@ -205,9 +205,9 @@ export default function ExecutionLogs() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Execution Logs & Monitoring
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Real-time workflow execution tracking</p>
           </div>
         </div>
@@ -238,7 +238,7 @@ export default function ExecutionLogs() {
       )}
 
       {!loading && loadError && (
-        <div className="bg-white border border-red-200 rounded-lg p-3 text-center text-red-600">
+        <div className="bg-white border border-gray-200 rounded-lg p-3 text-center text-red-600">
           {loadError}
         </div>
       )}

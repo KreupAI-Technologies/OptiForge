@@ -109,7 +109,7 @@ export default function APAgingReport() {
                                 <div className="w-full bg-gray-200 rounded-full h-3">
                                     <div
                                         className={`h-3 rounded-full ${idx === 0 ? 'bg-green-600' : idx === 1 ? 'bg-blue-600' : idx === 2 ? 'bg-orange-600' : 'bg-red-600'}`}
-                                        style={{ width: `${(bucket.amount / data.totalAP) * 100}%` }}
+                                        style={{ width: `${(bucket.amount / (data.totalAP || 1)) * 100}%` }}
                                     />
                                 </div>
                             </div>

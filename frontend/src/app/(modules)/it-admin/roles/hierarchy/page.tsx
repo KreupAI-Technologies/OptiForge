@@ -341,7 +341,7 @@ export default function RoleHierarchyPage() {
             </div>
           )}
 
-          <div className="bg-white border border-purple-200 rounded-lg p-3">
+          <div className="bg-white border border-gray-200 rounded-lg p-3">
             <div className="flex items-center gap-2 mb-2">
               <Users className="w-4 h-4 text-purple-600" />
               <h3 className="text-sm font-semibold text-purple-900">Hierarchy Stats</h3>

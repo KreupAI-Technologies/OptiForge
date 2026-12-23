@@ -287,7 +287,7 @@ export default function ProposalViewPage() {
           <p className="text-xl font-semibold text-gray-900">{proposal.probability}%</p>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border border-blue-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-blue-900">Document</p>
             <FileText className="w-4 h-4 text-blue-600" />
@@ -296,7 +296,7 @@ export default function ProposalViewPage() {
           <p className="text-sm text-blue-700">{proposal.pages} pages</p>
         </div>
 
-        <div className="bg-white rounded-lg p-3 border border-orange-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-orange-900">Valid Until</p>
             <Calendar className="w-4 h-4 text-orange-600" />
@@ -318,7 +318,7 @@ export default function ProposalViewPage() {
               <div>
                 <h3 className="text-sm font-medium text-gray-700 mb-2">Executive Summary</h3>
                 <p className="text-gray-600 leading-relaxed">
-                  This comprehensive proposal outlines our recommended approach for {(proposal.title ?? '').toLowerCase()}.
+                  This proposal outlines our recommended approach for {(proposal.title ?? '').toLowerCase()}.
                   Our solution is designed to address your specific business needs while ensuring scalability,
                   security, and measurable ROI.
                 </p>

@@ -192,7 +192,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-600">Total Successors</p>
-                <p className="text-xl font-semibold text-teal-600">{item.totalSuccessors}</p>
+                <p className="text-xl font-semibold text-gray-900">{item.totalSuccessors}</p>
               </div>
             </div>
 

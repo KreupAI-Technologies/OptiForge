@@ -676,63 +676,63 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     <div className="space-y-2">
       {/* Quality Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm">Pass rate (90 days)</p>
+              <p className="text-gray-600 text-sm">Pass rate (90 days)</p>
               <p className="text-xl font-semibold">{pct(kpis?.current.passRate)}</p>
             </div>
-            <CheckCircle className="h-5 w-5 text-green-200" />
+            <CheckCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-red-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-100 text-sm">Defects per 100 units</p>
+              <p className="text-gray-600 text-sm">Defects per 100 units</p>
               <p className="text-xl font-semibold">{pct(kpis?.current.defectRate)}</p>
             </div>
-            <XCircle className="h-5 w-5 text-red-200" />
+            <XCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm">Completed today</p>
+              <p className="text-gray-600 text-sm">Completed today</p>
               <p className="text-xl font-semibold">{kpis?.completedToday ?? '—'}</p>
             </div>
-            <ClipboardCheck className="h-5 w-5 text-blue-200" />
+            <ClipboardCheck className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm">Waiting</p>
+              <p className="text-gray-600 text-sm">Waiting</p>
               <p className="text-xl font-semibold">{kpis ? `${kpis.pending} (${kpis.overdue} overdue)` : '—'}</p>
             </div>
-            <Clock className="h-5 w-5 text-yellow-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm">Avg days to inspect</p>
+              <p className="text-gray-600 text-sm">Avg days to inspect</p>
               <p className="text-xl font-semibold">{kpis?.avgDaysToInspect == null ? '—' : `${kpis.avgDaysToInspect} d`}</p>
             </div>
-            <Clock className="h-5 w-5 text-purple-200" />
+            <Clock className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-100 text-sm">Open NCRs</p>
+              <p className="text-gray-600 text-sm">Open NCRs</p>
               <p className="text-xl font-semibold">{kpis?.openNcrs ?? '—'}</p>
             </div>
-            <Shield className="h-5 w-5 text-indigo-200" />
+            <Shield className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

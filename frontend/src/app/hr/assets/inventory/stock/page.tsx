@@ -319,7 +319,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Total Value</p>
-                <p className="text-xl font-semibold text-blue-600">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -371,7 +371,7 @@ export default function Page() {
                         item.available >= item.minStockLevel ? 'bg-yellow-500' :
                         'bg-red-500'
                       }`}
-                      style={{ width: `${(item.available / item.totalQuantity) * 100}%` }}
+                      style={{ width: `${(item.available / (item.totalQuantity || 1)) * 100}%` }}
                     ></div>
                   </div>
                   <span className="text-xs font-semibold text-gray-900">{percentOf(item.available, item.totalQuantity)}%</span>

@@ -362,7 +362,7 @@ export default function Page() {
                   <div>
                     <p className="text-sm font-semibold text-gray-900 mb-2">Performance Rating</p>
                     <div className="flex items-center gap-3">
-                      <div className="text-xl font-semibold text-blue-600">{review.performanceRating}%</div>
+                      <div className="text-xl font-semibold text-gray-900">{review.performanceRating}%</div>
                       {review.recommendation && (
                         <span className={`px-3 py-1 text-xs font-semibold rounded ${
                           review.recommendation === 'confirm' ? 'bg-green-100 text-green-700' :

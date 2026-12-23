@@ -1260,7 +1260,7 @@ export default function BOMAddPage() {
 
         {/* Product Details (Auto-populated) */}
         {selectedProduct && (
-          <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
+          <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
             <h4 className="text-sm font-semibold text-blue-900 mb-2 flex items-center space-x-2">
               <CheckCircle className="h-4 w-4" />
               <span>Product Details (Auto-populated)</span>
@@ -1437,7 +1437,7 @@ export default function BOMAddPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
             {/* Cost Breakdown */}
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h4 className="text-md font-semibold text-gray-900 mb-2">Cost Breakdown</h4>
               <div className="space-y-2">
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
@@ -1479,7 +1479,7 @@ export default function BOMAddPage() {
             </div>
 
             {/* Suggested Pricing */}
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h4 className="text-md font-semibold text-gray-900 mb-2 flex items-center space-x-2">
                 <TrendingUp className="h-4 w-4 text-green-600" />
                 <span>Suggested Selling Price (with margin)</span>

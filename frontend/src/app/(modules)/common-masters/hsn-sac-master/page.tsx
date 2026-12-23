@@ -327,7 +327,7 @@ export default function HSNSACMasterPage() {
             <div className="text-blue-600 font-medium">✓ Nil Rated</div>
           )}
           {row.isReverseCharge && (
-            <div className="text-orange-600 font-medium">⚠ Reverse Charge</div>
+            <div className="text-orange-600 font-medium">Reverse Charge</div>
           )}
           {!row.isExempted && !row.isNilRated && !row.isReverseCharge && (
             <div className="text-gray-400">Standard</div>
@@ -453,7 +453,7 @@ export default function HSNSACMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">SAC Codes</div>
-            <div className="text-xl font-semibold text-purple-600">{stats.sacCount}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.sacCount}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Items</div>
@@ -567,6 +567,7 @@ export default function HSNSACMasterPage() {
 
           <div className="flex-1 overflow-auto">
             <DataTable
+          importer="hsn-sacs"
               data={filteredData}
               columns={columns}
               pagination={{

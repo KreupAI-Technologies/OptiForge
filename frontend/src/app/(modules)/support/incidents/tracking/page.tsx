@@ -1,5 +1,6 @@
 'use client';
 
+import { dateTimeText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
@@ -199,7 +200,7 @@ const IncidentTrackingPage = () => {
             <span className="text-sm text-gray-600">In Progress</span>
             <Activity className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.inProgress}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.inProgress}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -215,7 +216,7 @@ const IncidentTrackingPage = () => {
             <span className="text-sm text-gray-600">Monitoring</span>
             <TrendingUp className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.monitoring}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.monitoring}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -335,7 +336,7 @@ const IncidentTrackingPage = () => {
                   </td>
                   <td>
                     <div>
-                      <div className="text-gray-900">{incident.lastUpdate}</div>
+                      <div className="text-gray-900">{dateTimeText(incident.lastUpdate)}</div>
                       <div className="text-xs text-gray-500 line-clamp-1">{incident.updateMessage}</div>
                     </div>
                   </td>
@@ -468,7 +469,7 @@ const IncidentTrackingPage = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-2">Reported At</label>
-                    <div className="text-gray-900">{selectedIncident.reportedAt}</div>
+                    <div className="text-gray-900">{dateTimeText(selectedIncident.reportedAt)}</div>
                   </div>
 
                   <div>
@@ -478,13 +479,13 @@ const IncidentTrackingPage = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-2">Estimated Resolution</label>
-                    <div className="text-gray-900">{selectedIncident.estimatedResolution}</div>
+                    <div className="text-gray-900">{dateTimeText(selectedIncident.estimatedResolution)}</div>
                   </div>
 
                   {selectedIncident.actualResolution && (
                     <div>
                       <label className="block text-sm font-medium text-gray-600 mb-2">Actual Resolution</label>
-                      <div className="text-green-600 font-medium">{selectedIncident.actualResolution}</div>
+                      <div className="text-green-600 font-medium">{dateTimeText(selectedIncident.actualResolution)}</div>
                     </div>
                   )}
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Users, Save, Download, Upload, Search, Filter, Calendar, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -43,11 +44,12 @@ export default function BulkPunchPage() {
       setLoadError(null);
       try {
         const raw = (await EmployeeService.getAllEmployeesRaw()) as any[];
+        const nameOf = await loadNames();
         const mapped: EmployeePunch[] = raw.map((r) => ({
           id: r.id,
           employeeCode: r.employeeCode ?? '',
           employeeName: r.fullName ?? [r.firstName, r.lastName].filter(Boolean).join(' '),
-          department: r.departmentName ?? r.departmentId ?? '',
+          department: nameOf(r.departmentName ?? r.departmentId ?? ''),
           shift: r.shiftName ?? '',
           punchIn: '',
           punchOut: '',

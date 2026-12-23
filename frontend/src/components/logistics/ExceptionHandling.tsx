@@ -85,23 +85,23 @@ export default function ExceptionHandling() {
         {error && <div className="mb-2 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-white rounded-lg p-3 border border-red-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Open Exceptions</p>
             <p className="text-xl font-semibold text-red-600">{exceptions.filter((e) => e.exceptionStatus === 'Open').length}</p>
           </div>
-          <div className="bg-white rounded-lg p-3 border border-orange-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Critical</p>
             <p className="text-xl font-semibold text-orange-600">
               {exceptions.filter((e) => e.severity === 'Critical' && e.exceptionStatus !== 'Resolved').length}
             </p>
           </div>
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Acknowledged / Escalated</p>
-            <p className="text-xl font-semibold text-blue-600">
+            <p className="text-xl font-semibold text-gray-900">
               {exceptions.filter((e) => e.exceptionStatus === 'Acknowledged' || e.exceptionStatus === 'Escalated').length}
             </p>
           </div>
-          <div className="bg-white rounded-lg p-3 border border-green-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Resolved Today</p>
             <p className="text-xl font-semibold text-green-600">
               {exceptions.filter((e) => e.exceptionStatus === 'Resolved' && String(e.resolvedAt ?? '').startsWith(today)).length}

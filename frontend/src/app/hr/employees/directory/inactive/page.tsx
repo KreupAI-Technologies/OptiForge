@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
@@ -56,6 +57,7 @@ export default function InactiveEmployeesPage() {
           const s = String(e.status ?? '').toLowerCase();
           return e.isActive === false || (s !== '' && s !== 'active');
         });
+        const nameOf = await loadNames();
         const mapped: InactiveEmployee[] = inactiveOnly.map((e) => {
           const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
           const joiningDate = e.joiningDate ?? '';
@@ -73,8 +75,8 @@ export default function InactiveEmployeesPage() {
             name: fullName || (e.employeeCode ?? ''),
             email: e.companyEmail ?? e.personalEmail ?? '',
             phone: e.mobileNumber ?? '',
-            department: e.departmentId ? String(e.departmentId) : '',
-            designation: e.designationId ? String(e.designationId) : '',
+            department: nameOf(e.departmentId),
+            designation: nameOf(e.designationId),
             joiningDate,
             separationDate,
             separationType: (sepTypes.includes(sep as InactiveEmployee['separationType'])
@@ -290,7 +292,7 @@ export default function InactiveEmployeesPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Resignations</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.resignation}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.resignation}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Terminations</div>
@@ -302,7 +304,7 @@ export default function InactiveEmployeesPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Service</div>
-          <div className="text-xl font-semibold text-purple-600">{Number(stats.avgServiceYears ?? 0).toFixed(1)}y</div>
+          <div className="text-xl font-semibold text-gray-900">{Number(stats.avgServiceYears ?? 0).toFixed(1)}y</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Rehire Eligible</div>

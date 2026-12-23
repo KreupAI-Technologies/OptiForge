@@ -198,7 +198,7 @@ export default function VendorTrackingPage() {
                 <Truck className="h-4 w-4 text-blue-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-xl font-semibold text-blue-700">{shipments.filter(s => s.status === 'In Transit').length}</div>
+                <div className="text-xl font-semibold text-gray-900">{shipments.filter(s => s.status === 'In Transit').length}</div>
                 <p className="text-xs text-blue-600 font-medium">Shipments on the way</p>
               </CardContent>
             </Card>

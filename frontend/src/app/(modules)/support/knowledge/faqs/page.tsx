@@ -286,63 +286,63 @@ export default function FAQs() {
 
       {/* Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-purple-100 text-sm">Total FAQs</p>
+              <p className="text-gray-600 text-sm">Total FAQs</p>
               <p className="text-xl font-semibold mt-1">{stats.totalFAQs}</p>
             </div>
-            <HelpCircle className="h-5 w-5 text-purple-200" />
+            <HelpCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-yellow-100 text-sm">Featured</p>
+              <p className="text-gray-600 text-sm">Featured</p>
               <p className="text-xl font-semibold mt-1">{stats.featured}</p>
             </div>
-            <Star className="h-5 w-5 text-yellow-200" />
+            <Star className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm">Avg Views</p>
+              <p className="text-gray-600 text-sm">Avg Views</p>
               <p className="text-xl font-semibold mt-1">{stats.avgViews}</p>
             </div>
-            <Eye className="h-5 w-5 text-blue-200" />
+            <Eye className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm">Avg Helpful</p>
+              <p className="text-gray-600 text-sm">Avg Helpful</p>
               <p className="text-xl font-semibold mt-1">{stats.avgHelpful}%</p>
             </div>
-            <ThumbsUp className="h-5 w-5 text-green-200" />
+            <ThumbsUp className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-indigo-100 text-sm">Categories</p>
+              <p className="text-gray-600 text-sm">Categories</p>
               <p className="text-xl font-semibold mt-1">{stats.categoriesCount}</p>
             </div>
-            <Tag className="h-5 w-5 text-indigo-200" />
+            <Tag className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-orange-100 text-sm">Updated</p>
+              <p className="text-gray-600 text-sm">Updated</p>
               <p className="text-xl font-semibold mt-1">{stats.updatedThisWeek}</p>
             </div>
-            <Calendar className="h-5 w-5 text-orange-200" />
+            <Calendar className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>
@@ -387,7 +387,7 @@ export default function FAQs() {
 
       {/* Featured FAQs */}
       {categoryFilter === 'all' && !searchQuery && (
-        <div className="bg-white border border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="flex items-center gap-2 mb-2">
             <Star className="h-4 w-4 text-yellow-600" />
             <h2 className="text-base font-semibold text-gray-900">Featured FAQs</h2>
@@ -396,7 +396,7 @@ export default function FAQs() {
             {faqs.filter(f => f.featured).slice(0, 4).map(faq => (
               <div
                 key={faq.id}
-                className="bg-white rounded-lg p-3 border border-yellow-200 cursor-pointer"
+                className="bg-white rounded-lg p-3 border border-gray-200 cursor-pointer"
                 onClick={() => toggleExpand(faq.id)}
               >
                 <h3 className="font-medium text-gray-900 mb-2">{faq.question}</h3>

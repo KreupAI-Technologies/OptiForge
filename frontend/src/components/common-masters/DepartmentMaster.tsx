@@ -7,7 +7,6 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Building2, Users, Phone, Mail, ChevronRight, ChevronDown, Upload, List, UserCheck } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { DepartmentService, DepartmentStatus } from '@/services/department.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface Department {
@@ -121,18 +120,6 @@ export default function DepartmentMaster() {
     loadDepartments();
   }, []);
 
-  const handleImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('departments', rows, companyId);
-      alert(`Import complete: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      console.error('Error importing departments:', error);
-      alert('Import failed. Please check the CSV format and try again.');
-    }
-  };
 
   const filteredDepartments = departments.filter(department => {
     const matchesSearch = (department.departmentName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -383,10 +370,6 @@ export default function DepartmentMaster() {
             <p className="text-gray-600">Manage organizational departments and structure</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={() => handleAddDepartment()}
             >
@@ -498,7 +481,7 @@ export default function DepartmentMaster() {
       ) : (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false} emptyText={null}>
+            <DataGrid importer="departments" search={false} emptyText={null}>
               <thead>
                 <tr>
                   <th>Department</th>

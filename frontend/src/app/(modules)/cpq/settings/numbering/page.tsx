@@ -81,7 +81,7 @@ export default function CPQSettingsNumberingPage() {
     <div className="p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Numbering Configuration</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Numbering Configuration</h1>
           <p className="mt-1 text-sm text-gray-600">How new quote, proposal and contract numbers are built</p>
         </div>
         <Button

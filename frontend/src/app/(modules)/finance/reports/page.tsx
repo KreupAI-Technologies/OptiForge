@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { FileText, TrendingUp, Wallet, BookOpen, ArrowRight, RefreshCw } from 'lucide-react';
@@ -147,7 +148,7 @@ export default function FinancialReportsPage() {
                     <Link
                       key={report.name}
                       href={report.href}
-                      className={buttonVariants({ variant: 'outline' })}
+                      className={cn(cardLink, 'block group')}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">

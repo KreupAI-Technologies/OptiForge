@@ -81,7 +81,7 @@ export default function HeadcountReport() {
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-blue-600">{data.totalEmployees}</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-gray-900">{data.totalEmployees}</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">New Hires</p><p className="text-xl font-semibold text-green-600">+{data.newHires}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Terminations</p><p className="text-xl font-semibold text-red-600">-{data.terminations}</p><p className="text-xs text-gray-500 mt-1">This month</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Turnover Rate</p><p className="text-xl font-semibold text-orange-600">{data.turnoverRate}%</p><p className="text-xs text-gray-500 mt-1">Annual</p></CardContent></Card>
@@ -97,7 +97,7 @@ export default function HeadcountReport() {
                                     <span className="font-medium">{dept.dept}</span>
                                     <div className="flex items-center gap-3">
                                         <div className="w-32 bg-gray-200 rounded-full h-2">
-                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(dept.count / data.totalEmployees) * 100}%` }} />
+                                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(dept.count / (data.totalEmployees || 1)) * 100}%` }} />
                                         </div>
                                         <span className="font-semibold w-12 text-right">{dept.count}</span>
                                         {dept.change !== 0 && (
@@ -123,7 +123,7 @@ export default function HeadcountReport() {
                                         <span className="font-semibold">{type.count} ({percentText(type.count, data.totalEmployees, 0)}%)</span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-3">
-                                        <div className="bg-purple-600 h-3 rounded-full" style={{ width: `${(type.count / data.totalEmployees) * 100}%` }} />
+                                        <div className="bg-purple-600 h-3 rounded-full" style={{ width: `${(type.count / (data.totalEmployees || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}
@@ -136,10 +136,10 @@ export default function HeadcountReport() {
                 <CardHeader><CardTitle>Demographics</CardTitle></CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                        <div><p className="text-sm text-gray-600 mb-2">Average Age</p><p className="text-xl font-semibold text-blue-600">{data.demographics.avgAge} years</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Average Age</p><p className="text-xl font-semibold text-gray-900">{data.demographics.avgAge} years</p></div>
                         <div><p className="text-sm text-gray-600 mb-2">Average Tenure</p><p className="text-xl font-semibold text-green-600">{data.demographics.avgTenure} years</p></div>
                         <div><p className="text-sm text-gray-600 mb-2">Gender Distribution</p><p className="text-xl font-semibold">M: {data.demographics.maleCount} / F: {data.demographics.femaleCount}</p></div>
-                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-semibold text-purple-600">+{percentText(data.newHires - data.terminations, data.totalEmployees, 1)}%</p></div>
+                        <div><p className="text-sm text-gray-600 mb-2">Growth Rate</p><p className="text-xl font-semibold text-gray-900">+{percentText(data.newHires - data.terminations, data.totalEmployees, 1)}%</p></div>
                     </div>
                 </CardContent>
             </Card>

@@ -1,6 +1,7 @@
 'use client'
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import {
     TrendingUp,
     Clock,
@@ -221,7 +222,7 @@ export default function WorkflowOverviewPage() {
                             <Link
                                 key={index}
                                 href={link.href}
-                                className={buttonVariants({ variant: 'outline' })}
+                                className={cn(cardLink, 'block group')}
                             >
                                 <div className="flex items-start justify-between">
                                     <div
@@ -269,7 +270,7 @@ export default function WorkflowOverviewPage() {
             </div>
 
             {/* Open approvals */}
-            <div className="bg-white p-3 rounded-lg border border-blue-200">
+            <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-start justify-between">
                     <div>
                         <h3 className="text-sm font-semibold text-gray-900 mb-2">Open Approvals</h3>

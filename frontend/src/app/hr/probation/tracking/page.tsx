@@ -511,7 +511,7 @@ export default function Page() {
                               selectedEmployee.reviewsCompleted >= selectedEmployee.totalReviews * 0.66 ? 'bg-blue-600' :
                               'bg-yellow-600'
                             }`}
-                            style={{ width: `${(selectedEmployee.reviewsCompleted / selectedEmployee.totalReviews) * 100}%` }}
+                            style={{ width: `${(selectedEmployee.reviewsCompleted / (selectedEmployee.totalReviews || 1)) * 100}%` }}
                           />
                         </div>
                       </div>
@@ -544,9 +544,9 @@ export default function Page() {
                       <p className="text-xs text-gray-600 mb-2">Recommendation</p>
                       <span className={`inline-block px-3 py-1.5 text-sm font-semibold rounded ${recommendationColors[selectedEmployee.recommendation]}`}>
                         {selectedEmployee.recommendation === 'confirm' ? '✓ Confirm Employment' :
-                         selectedEmployee.recommendation === 'extend' ? '⏱ Extend Probation' :
+                         selectedEmployee.recommendation === 'extend' ? 'Extend Probation' :
                          selectedEmployee.recommendation === 'terminate' ? '✗ Terminate' :
-                         '⏳ Pending Decision'}
+                         'Pending Decision'}
                       </span>
                     </div>
                   )}

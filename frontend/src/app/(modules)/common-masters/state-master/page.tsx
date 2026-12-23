@@ -360,11 +360,11 @@ export default function StateMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Countries</div>
-          <div className="text-xl font-semibold text-blue-600">{countries.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{countries.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Zones</div>
-          <div className="text-xl font-semibold text-indigo-600">{zones.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{zones.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Union Territories</div>

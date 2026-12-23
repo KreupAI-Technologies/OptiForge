@@ -267,19 +267,19 @@ export default function ViewInteractionPage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-blue-600 mb-1">Date & Time</p>
               <p className="text-base font-semibold text-blue-900">{interaction.dateTime}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Duration</p>
               <p className="text-base font-semibold text-purple-900">{interaction.duration}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Outcome</p>
               <p className="text-base font-semibold text-green-900">{formatOutcomeLabel(interaction.outcome)}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Follow-up Required</p>
               <p className="text-base font-semibold text-orange-900">{interaction.followUpRequired ? 'Yes' : 'No'}</p>
             </div>

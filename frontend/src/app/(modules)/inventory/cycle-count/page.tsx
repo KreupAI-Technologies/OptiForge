@@ -138,7 +138,7 @@ export default function CycleCountPage() {
   const completedCount = cycleCounts.filter(c => c.status === 'completed').length;
   const totalVariances = cycleCounts.reduce((sum, c) => sum + (Number(c.variancesFound) || 0), 0);
   const avgAccuracy = cycleCounts.filter(c => c.accuracy > 0).reduce((sum, c) => sum + (Number(c.accuracy) || 0), 0) / 
-                       cycleCounts.filter(c => c.accuracy > 0).length;
+                       (cycleCounts.filter(c => c.accuracy > 0).length || 1);
 
   const filteredCounts = cycleCounts.filter(count => {
     const matchesSearch = (count.countNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -609,7 +609,7 @@ export default function CycleCountPage() {
                       <div className="w-32 bg-gray-200 rounded-full h-2">
                         <div
                           className="bg-blue-600 h-2 rounded-full"
-                          style={{ width: `${(count.itemsCounted / count.itemsToCount) * 100}%` }}
+                          style={{ width: `${(count.itemsCounted / (count.itemsToCount || 1)) * 100}%` }}
                         ></div>
                       </div>
                       <span className="text-xs text-gray-600">

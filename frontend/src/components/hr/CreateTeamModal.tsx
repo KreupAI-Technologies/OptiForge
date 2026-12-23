@@ -329,7 +329,7 @@ export function CreateTeamModal({ isOpen, onClose, onSubmit }: CreateTeamModalPr
           </div>
 
           {/* Summary Card */}
-          <div className="mb-2 bg-white rounded-lg p-3 border border-indigo-200">
+          <div className="mb-2 bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-indigo-900 mb-2">Team Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
               <div>

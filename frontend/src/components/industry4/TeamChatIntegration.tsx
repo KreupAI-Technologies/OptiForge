@@ -137,15 +137,6 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
     }
   };
 
-  const getChannelIcon = (type: ChannelType): string => {
-    switch (type) {
-      case 'project': return '';
-      case 'work_order': return '';
-      case 'team': return '';
-      case 'direct': return '';
-      case 'announcement': return '';
-    }
-  };
 
   const formatTime = (date: Date): string => {
     const now = new Date();
@@ -219,7 +210,6 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="text-base">{getChannelIcon(channel.type)}</span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <span className="font-medium text-sm text-gray-800 truncate">{channel.name}</span>
@@ -254,7 +244,6 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-base">{getChannelIcon(channel.type)}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-sm text-gray-800 truncate">{channel.name}</span>
@@ -294,7 +283,6 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </Button>
-                <span className="text-xl">{getChannelIcon(selectedChannel.type)}</span>
                 <div>
                   <h3 className="font-semibold text-gray-800">{selectedChannel.name}</h3>
                   <p className="text-xs text-gray-500">

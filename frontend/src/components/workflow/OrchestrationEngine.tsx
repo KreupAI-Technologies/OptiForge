@@ -158,9 +158,9 @@ export default function OrchestrationEngine() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Workflow Orchestration Engine
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Visual workflow builder with drag-and-drop nodes</p>
           </div>
           <Button onClick={() => setCreating(true)}>

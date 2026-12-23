@@ -198,34 +198,34 @@ export default function SLAManagementPage() {
 
         {/* Overall Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Target className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{overallStats.totalPolicies}</div>
-            <div className="text-blue-100 text-sm">Active Policies</div>
+            <div className="text-gray-600 text-sm">Active Policies</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{overallStats.avgFirstResponseCompliance}%</div>
-            <div className="text-green-100 text-sm">Response Compliance</div>
+            <div className="text-gray-600 text-sm">Response Compliance</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{overallStats.avgResolutionCompliance}%</div>
-            <div className="text-teal-100 text-sm">Resolution Compliance</div>
+            <div className="text-gray-600 text-sm">Resolution Compliance</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Activity className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Activity className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{overallStats.totalTickets}</div>
-            <div className="text-purple-100 text-sm">Total Tickets</div>
+            <div className="text-gray-600 text-sm">Total Tickets</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{overallStats.totalBreaches}</div>
-            <div className="text-red-100 text-sm">Total Breaches</div>
+            <div className="text-gray-600 text-sm">Total Breaches</div>
           </div>
         </div>
 

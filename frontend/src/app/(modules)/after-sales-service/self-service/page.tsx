@@ -491,7 +491,7 @@ export default function CustomerSelfServicePortal() {
                     <ShieldCheck className="h-4 w-4 text-blue-600" />
                     <span className="text-xs font-semibold text-blue-700">Unified Forms Center</span>
                 </div>
-                <h2 className="text-base font-semibold text-gray-900 mb-2">Submit documents effortlessly</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-2">Submit documents online</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {forms.map((f) => {
                         const Icon = f.icon;

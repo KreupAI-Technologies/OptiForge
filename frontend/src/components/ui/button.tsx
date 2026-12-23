@@ -35,6 +35,10 @@ const buttonVariants = cva(
     },
 )
 
+/** The look of a link or button with a heading and a line of text in it, such as a tile that opens a page. */
+const cardLink =
+    "rounded-lg border border-gray-200 bg-white px-3 py-2 text-left hover:border-primary-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0"
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant, size, ...props }, ref) => (
         <button ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />
@@ -42,4 +46,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button, buttonVariants, cardLink }

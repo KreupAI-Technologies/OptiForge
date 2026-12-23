@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
@@ -110,6 +111,7 @@ export default function EmployeeProfilesPage() {
         const statusMap: Record<string, EmployeeProfile['status']> = {
           active: 'active', inactive: 'inactive', on_leave: 'on_leave', onleave: 'on_leave',
         };
+        const nameOf = await loadNames();
         const mapped: EmployeeProfile[] = (raw ?? []).map((e) => {
           const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
           const g = String(e.gender ?? '').toLowerCase();
@@ -119,8 +121,8 @@ export default function EmployeeProfilesPage() {
             id: String(e.id ?? ''),
             employeeCode: e.employeeCode ?? '',
             name: fullName || (e.employeeCode ?? ''),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             email: e.companyEmail ?? e.personalEmail ?? '',
             phone: e.mobileNumber ?? '',
             location: [e.city, e.state].filter(Boolean).join(', '),
@@ -142,7 +144,7 @@ export default function EmployeeProfilesPage() {
             experience: Array.isArray(e.experience) ? e.experience : [],
             skills: Array.isArray(e.skills) ? e.skills : [],
             certifications: Array.isArray(e.certifications) ? e.certifications : [],
-            reportingTo: e.reportingManagerId ? String(e.reportingManagerId) : '',
+            reportingTo: nameOf(e.reportingManagerId),
             employeeType: typeMap[t] ?? 'permanent',
             workMode: (e.workMode as EmployeeProfile['workMode']) ?? 'onsite',
             shift: e.shift ?? '',
@@ -368,7 +370,7 @@ export default function EmployeeProfilesPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Employee Profiles
         </h1>
-        <p className="text-gray-600 mt-2">Comprehensive employee information and profiles</p>
+        <p className="text-gray-600 mt-2">Employee information and profiles</p>
       </div>
 
       {isLoading && (
@@ -391,16 +393,16 @@ export default function EmployeeProfilesPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Profiles</p>
-              <p className="text-xl font-semibold text-indigo-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
             <Users className="w-5 h-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Employees</p>
@@ -409,7 +411,7 @@ export default function EmployeeProfilesPage() {
             <Award className="w-5 h-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">On Probation</p>
@@ -418,11 +420,11 @@ export default function EmployeeProfilesPage() {
             <Clock className="w-5 h-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Remote Workers</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.remote}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.remote}</p>
             </div>
             <MapPin className="w-5 h-5 text-blue-400" />
           </div>
@@ -547,7 +549,7 @@ export default function EmployeeProfilesPage() {
               </button>
               <div className="absolute -bottom-16 left-8">
                 <div className="h-32 w-32 rounded-full bg-white border-4 border-white flex items-center justify-center">
-                  <span className="text-xl font-semibold text-indigo-600">{selectedProfile.avatar}</span>
+                  <span className="text-xl font-semibold text-gray-900">{selectedProfile.avatar}</span>
                 </div>
               </div>
             </div>

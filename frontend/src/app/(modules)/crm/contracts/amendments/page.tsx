@@ -225,28 +225,28 @@ export default function ContractAmendmentsPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <FileText className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <FileText className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalAmendments}</div>
-            <div className="text-blue-100 text-sm">Total Amendments</div>
+            <div className="text-gray-600 text-sm">Total Amendments</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.pendingApproval}</div>
-            <div className="text-yellow-100 text-sm">Pending Approval</div>
+            <div className="text-gray-600 text-sm">Pending Approval</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.approved}</div>
-            <div className="text-green-100 text-sm">Approved</div>
+            <div className="text-gray-600 text-sm">Approved</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.executed}</div>
-            <div className="text-purple-100 text-sm">Executed</div>
+            <div className="text-gray-600 text-sm">Executed</div>
           </div>
 
           <div className={`rounded-lg p-3 text-white ${
@@ -261,10 +261,10 @@ export default function ContractAmendmentsPage() {
             </div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.criticalCount}</div>
-            <div className="text-red-100 text-sm">Critical Priority</div>
+            <div className="text-gray-600 text-sm">Critical Priority</div>
           </div>
         </div>
 

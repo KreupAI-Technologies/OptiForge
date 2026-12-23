@@ -1,7 +1,8 @@
 'use client'
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { ArrowLeft, TrendingUp, TrendingDown, DollarSign, Package, Users, ShoppingCart, BarChart3, PieChart, Target, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -83,7 +84,7 @@ export default function SalesAnalyticsPage() {
           </Button>
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Sales Analytics Dashboard</h1>
-            <p className="text-sm text-gray-600 mt-1">Comprehensive sales performance insights</p>
+            <p className="text-sm text-gray-600 mt-1">Sales performance insights</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -115,10 +116,10 @@ export default function SalesAnalyticsPage() {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-blue-100">Total Revenue</p>
-            <DollarSign className="h-4 w-4 text-blue-200" />
+            <p className="text-sm font-medium text-gray-600">Total Revenue</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">₹{((Number(currentStats.revenue) || 0) / 10000000).toFixed(2)}Cr</p>
           <div className="flex items-center gap-1 mt-2">
@@ -127,10 +128,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-green-100">Total Orders</p>
-            <ShoppingCart className="h-4 w-4 text-green-200" />
+            <p className="text-sm font-medium text-gray-600">Total Orders</p>
+            <ShoppingCart className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">{currentStats.orders}</p>
           <div className="flex items-center gap-1 mt-2">
@@ -139,10 +140,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-purple-100">Avg Order Value</p>
-            <BarChart3 className="h-4 w-4 text-purple-200" />
+            <p className="text-sm font-medium text-gray-600">Avg Order Value</p>
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">₹{((Number(currentStats.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
           <div className="flex items-center gap-1 mt-2">
@@ -151,10 +152,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-orange-100">Active Customers</p>
-            <Users className="h-4 w-4 text-orange-200" />
+            <p className="text-sm font-medium text-gray-600">Active Customers</p>
+            <Users className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">{currentStats.customers}</p>
           <div className="flex items-center gap-1 mt-2">
@@ -163,10 +164,10 @@ export default function SalesAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-pink-100">Conversion Rate</p>
-            <Target className="h-4 w-4 text-pink-200" />
+            <p className="text-sm font-medium text-gray-600">Conversion Rate</p>
+            <Target className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">{currentStats.conversionRate}%</p>
           <div className="flex items-center gap-1 mt-2">
@@ -178,7 +179,7 @@ export default function SalesAnalyticsPage() {
 
       {/* Quick Links */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-        <Link href="/sales/analytics/reports" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/sales/analytics/reports" className={cn(cardLink, 'block')}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-100 rounded-lg">
               <BarChart3 className="h-4 w-4 text-blue-600" />
@@ -190,7 +191,7 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/products" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/sales/analytics/products" className={cn(cardLink, 'block')}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-purple-100 rounded-lg">
               <Package className="h-4 w-4 text-purple-600" />
@@ -202,7 +203,7 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/customers" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/sales/analytics/customers" className={cn(cardLink, 'block')}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-green-100 rounded-lg">
               <Users className="h-4 w-4 text-green-600" />
@@ -214,7 +215,7 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/forecast" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/sales/analytics/forecast" className={cn(cardLink, 'block')}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-orange-100 rounded-lg">
               <TrendingUp className="h-4 w-4 text-orange-600" />
@@ -226,7 +227,7 @@ export default function SalesAnalyticsPage() {
           </div>
         </Link>
 
-        <Link href="/sales/analytics/targets" className={buttonVariants({ variant: 'outline' })}>
+        <Link href="/sales/analytics/targets" className={cn(cardLink, 'block')}>
           <div className="flex items-center gap-3">
             <div className="p-3 bg-pink-100 rounded-lg">
               <Target className="h-4 w-4 text-pink-600" />

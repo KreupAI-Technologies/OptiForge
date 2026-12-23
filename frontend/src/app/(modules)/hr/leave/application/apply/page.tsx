@@ -35,7 +35,7 @@ interface Bal {
   available: number | string;
 }
 
-const field = 'w-full px-4 py-2 bg-gray-900/50 border border-gray-600 rounded-lg text-white focus:outline-none focus:border-green-500';
+const field = 'w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:border-green-500';
 const name = (e: Emp) => e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode || e.id;
 const arr = <T,>(d: any): T[] => (Array.isArray(d) ? d : Array.isArray(d?.data) ? d.data : []);
 
@@ -144,16 +144,16 @@ export default function ApplyLeavePage() {
   };
 
   return (
-    <div className="p-3 bg-gray-900">
+    <div className="p-3 bg-white">
       <div className="w-full space-y-2">
-        {loading && <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>}
-        {loadError && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>}
+        {loading && <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>}
+        {loadError && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
               Apply Leave
             </h1>
-            <p className="text-gray-400 mt-1">Submit a new leave request</p>
+            <p className="text-gray-600 mt-1">Submit a new leave request</p>
           </div>
           <Link href="/hr/leave/application/history" className={buttonVariants({ variant: 'outline' })}>
             Leave history
@@ -162,7 +162,7 @@ export default function ApplyLeavePage() {
 
         {employeeId && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            {myBalances.length === 0 && <p className="text-sm text-gray-400">No leave balances for {year}.</p>}
+            {myBalances.length === 0 && <p className="text-sm text-gray-600">No leave balances for {year}.</p>}
             {myBalances.map((b) => {
               const t = types.find((x) => x.id === b.leaveTypeId);
               return (
@@ -170,10 +170,10 @@ export default function ApplyLeavePage() {
                   type="button"
                   key={b.leaveTypeId}
                   onClick={() => setLeaveTypeId(b.leaveTypeId)}
-                  className={`text-left rounded-lg p-4 border ${leaveTypeId === b.leaveTypeId ? 'bg-green-500/20 border-green-500/50' : 'bg-gray-800/50 border-gray-700'}`}
+                  className={`text-left rounded-lg p-4 border ${leaveTypeId === b.leaveTypeId ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'}`}
                 >
-                  <p className="text-gray-400 text-sm">{t?.name ?? 'Leave'}</p>
-                  <p className="text-xl font-semibold text-white">{Number(b.available) - Number(b.pending)}</p>
+                  <p className="text-gray-600 text-sm">{t?.name ?? 'Leave'}</p>
+                  <p className="text-xl font-semibold text-gray-900">{Number(b.available) - Number(b.pending)}</p>
                   <p className="text-xs text-gray-500 mt-1">
                     Used: {Number(b.used)} | Pending: {Number(b.pending)}
                   </p>
@@ -185,23 +185,23 @@ export default function ApplyLeavePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <form
-            className="lg:col-span-2 bg-gray-800/50 rounded-lg p-3 border border-gray-700 space-y-3"
+            className="lg:col-span-2 bg-white rounded-lg p-3 border border-gray-200 space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
               send(true);
             }}
           >
-            <h2 className="text-base font-semibold text-white">Leave Request Form</h2>
-            {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
+            <h2 className="text-base font-semibold text-gray-900">Leave Request Form</h2>
+            {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
             {done && (
-              <div className="rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2 text-sm text-green-300 flex gap-2">
+              <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 flex gap-2">
                 <CheckCircle className="w-4 h-4 mt-0.5" />
                 {done}
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm text-gray-400 mb-2">Employee *</label>
+                <label className="block text-sm text-gray-600 mb-2">Employee *</label>
                 <select value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className={field}>
                   <option value="">Select employee</option>
                   {employees.map((e) => (
@@ -212,7 +212,7 @@ export default function ApplyLeavePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-2">Leave Type *</label>
+                <label className="block text-sm text-gray-600 mb-2">Leave Type *</label>
                 <select value={leaveTypeId} onChange={(e) => setLeaveTypeId(e.target.value)} className={field}>
                   <option value="">Select leave type</option>
                   {types.map((t) => (
@@ -223,17 +223,17 @@ export default function ApplyLeavePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-2">From *</label>
+                <label className="block text-sm text-gray-600 mb-2">From *</label>
                 <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={field} />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-2">To *</label>
+                <label className="block text-sm text-gray-600 mb-2">To *</label>
                 <input type="date" value={toDate} min={fromDate || undefined} onChange={(e) => setToDate(e.target.value)} className={field} />
               </div>
             </div>
 
             {type?.allowHalfDay && fromDate && toDate && (
-              <div className="flex flex-wrap gap-3 text-sm text-gray-300">
+              <div className="flex flex-wrap gap-3 text-sm text-gray-700">
                 {single ? (
                   <select value={singleHalf} onChange={(e) => setSingleHalf(e.target.value as any)} className={`${field} max-w-xs`}>
                     <option value="">Full day</option>
@@ -254,22 +254,22 @@ export default function ApplyLeavePage() {
             )}
 
             <div>
-              <label className="block text-sm text-gray-400 mb-2">Reason *</label>
+              <label className="block text-sm text-gray-600 mb-2">Reason *</label>
               <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={field} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm text-gray-400 mb-2">Contact number during leave</label>
+                <label className="block text-sm text-gray-600 mb-2">Contact number during leave</label>
                 <input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className={field} />
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-2">Work handed over to</label>
+                <label className="block text-sm text-gray-600 mb-2">Work handed over to</label>
                 <input value={handoverTo} onChange={(e) => setHandoverTo(e.target.value)} className={field} />
               </div>
             </div>
             {type?.requiresDocument && (
               <div>
-                <label className="block text-sm text-gray-400 mb-2">Supporting document link *</label>
+                <label className="block text-sm text-gray-600 mb-2">Supporting document link *</label>
                 <input value={documentUrl} onChange={(e) => setDocumentUrl(e.target.value)} className={field} placeholder="Link to the certificate or document" />
               </div>
             )}
@@ -295,8 +295,8 @@ export default function ApplyLeavePage() {
           </form>
 
           <div className="space-y-2">
-            <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
-              <h3 className="text-sm font-semibold text-white mb-2">Request Summary</h3>
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Request Summary</h3>
               <div className="space-y-2 text-sm">
                 <Row label="Leave Type" value={type?.name ?? '-'} />
                 <Row label="Duration" value={`${days} day(s)`} />
@@ -304,18 +304,18 @@ export default function ApplyLeavePage() {
                 <Row label="End Date" value={toDate || '-'} />
                 {free !== null && (
                   <>
-                    <hr className="border-gray-700" />
-                    <Row label="Available Balance" value={`${free} days`} tone="text-green-400" />
-                    <Row label="After Request" value={`${free - days} days`} tone={free - days >= 0 ? 'text-green-400' : 'text-red-400'} />
+                    <hr className="border-gray-200" />
+                    <Row label="Available Balance" value={`${free} days`} tone="text-green-700" />
+                    <Row label="After Request" value={`${free - days} days`} tone={free - days >= 0 ? 'text-green-700' : 'text-red-700'} />
                   </>
                 )}
               </div>
             </div>
             {type && (
-              <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 flex items-start gap-3">
-                <AlertCircle className="w-4 h-4 text-blue-400 mt-0.5" />
-                <div className="text-sm text-gray-300 space-y-1">
-                  <p className="text-blue-400 font-medium">{type.name} rules</p>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 text-blue-700 mt-0.5" />
+                <div className="text-sm text-gray-700 space-y-1">
+                  <p className="text-blue-700 font-medium">{type.name} rules</p>
                   <p>{type.includeWeekends === false ? 'Weekends are not counted.' : 'Weekends inside the leave are counted.'}</p>
                   {Number(type.minAdvanceNoticeDays) > 0 && <p>Apply at least {type.minAdvanceNoticeDays} day(s) in advance.</p>}
                   {Number(type.maxDaysPerApplication) > 0 && <p>At most {Number(type.maxDaysPerApplication)} day(s) per application.</p>}
@@ -331,10 +331,10 @@ export default function ApplyLeavePage() {
   );
 }
 
-function Row({ label, value, tone = 'text-white' }: { label: string; value: string; tone?: string }) {
+function Row({ label, value, tone = 'text-gray-900' }: { label: string; value: string; tone?: string }) {
   return (
     <div className="flex justify-between">
-      <span className="text-gray-400">{label}</span>
+      <span className="text-gray-600">{label}</span>
       <span className={`${tone} font-medium`}>{value}</span>
     </div>
   );

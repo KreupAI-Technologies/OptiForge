@@ -216,20 +216,20 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
       <div className="grid grid-cols-4 gap-2">
         {activeTab === 'templates' ? (
           <>
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Total Templates</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Total Templates</p>
               <p className="text-xl font-semibold">{templateStats.total}</p>
             </div>
-            <div className="bg-green-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Active</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Active</p>
               <p className="text-xl font-semibold">{templateStats.active}</p>
             </div>
-            <div className="bg-amber-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Draft</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Draft</p>
               <p className="text-xl font-semibold">{templateStats.draft}</p>
             </div>
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Most Used</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Most Used</p>
               <p className="text-xl font-semibold">
                 {templates.length > 0 ? Math.max(...templates.map((t) => t.usageCount)) : 0}
               </p>
@@ -237,20 +237,20 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
           </>
         ) : (
           <>
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Total Documents</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Total Documents</p>
               <p className="text-xl font-semibold">{documentStats.total}</p>
             </div>
-            <div className="bg-amber-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Draft</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Draft</p>
               <p className="text-xl font-semibold">{documentStats.draft}</p>
             </div>
-            <div className="bg-primary-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Sent</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Sent</p>
               <p className="text-xl font-semibold">{documentStats.sent}</p>
             </div>
-            <div className="bg-green-600 rounded-lg p-3 text-white">
-              <p className="text-sm opacity-90">Signed</p>
+            <div className="rounded-lg p-3 border border-gray-200 bg-white">
+              <p className="text-sm">Signed</p>
               <p className="text-xl font-semibold">{documentStats.signed}</p>
             </div>
           </>

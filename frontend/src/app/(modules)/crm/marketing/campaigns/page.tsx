@@ -343,68 +343,68 @@ export default function MarketingCampaignsPage() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-8 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-5 h-5 opacity-80" />
+            <Target className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{stats.totalCampaigns}</div>
-          <div className="text-blue-100 text-sm">Campaigns</div>
+          <div className="text-gray-600 text-sm">Campaigns</div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Play className="w-5 h-5 opacity-80" />
+            <Play className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{stats.activeCampaigns}</div>
-          <div className="text-green-100 text-sm">Active</div>
+          <div className="text-gray-600 text-sm">Active</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Users className="w-5 h-5 opacity-80" />
+            <Users className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{((Number(stats.totalReach) || 0) / 1000).toFixed(1)}K</div>
-          <div className="text-purple-100 text-sm">Total Reach</div>
+          <div className="text-gray-600 text-sm">Total Reach</div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-5 h-5 opacity-80" />
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{Number(stats.avgEngagement ?? 0).toFixed(1)}%</div>
-          <div className="text-orange-100 text-sm">Engagement</div>
+          <div className="text-gray-600 text-sm">Engagement</div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-5 h-5 opacity-80" />
+            <CheckCircle className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{stats.totalConversions}</div>
-          <div className="text-teal-100 text-sm">Conversions</div>
+          <div className="text-gray-600 text-sm">Conversions</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-5 h-5 opacity-80" />
+            <DollarSign className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
-          <div className="text-pink-100 text-sm">Revenue</div>
+          <div className="text-gray-600 text-sm">Revenue</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <BarChart3 className="w-5 h-5 opacity-80" />
+            <BarChart3 className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
-          <div className="text-indigo-100 text-sm">Budget</div>
+          <div className="text-gray-600 text-sm">Budget</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Activity className="w-5 h-5 opacity-80" />
+            <Activity className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{percentText(stats.totalSpent, stats.totalBudget, 0)}%</div>
-          <div className="text-cyan-100 text-sm">Budget Used</div>
+          <div className="text-gray-600 text-sm">Budget Used</div>
         </div>
       </div>
 

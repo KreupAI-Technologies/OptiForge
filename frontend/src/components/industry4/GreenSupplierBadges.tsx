@@ -10,7 +10,7 @@ import { today, useRecords } from './useRecords';
 
 const TIERS = ['platinum', 'gold', 'silver', 'bronze', 'standard'];
 const TIER_STYLE: Record<string, string> = {
-  platinum: 'bg-slate-200 text-slate-900', gold: 'bg-yellow-500 text-black', silver: 'bg-gray-400 text-black', bronze: 'bg-orange-700 text-white', standard: 'bg-gray-700 text-gray-200',
+  platinum: 'bg-slate-200 text-slate-900', gold: 'bg-yellow-500 text-black', silver: 'bg-gray-400 text-black', bronze: 'bg-orange-700 text-white', standard: 'bg-gray-100 text-gray-700',
 };
 const CERTS = ['iso14001', 'iso50001', 'leed', 'energy_star', 'fsc', 'rainforest_alliance', 'fair_trade', 'b_corp', 'carbon_neutral', 'other'];
 
@@ -31,8 +31,8 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
     <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-white">Green suppliers</h2>
-          <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.suppliers} supplier profiles.`}</p>
+          <h2 className="text-base font-semibold text-gray-900">Green suppliers</h2>
+          <p className="text-sm text-gray-600">{loading ? 'Loading…' : `${v.suppliers} supplier profiles.`}</p>
         </div>
         {vendorNames.length > 0 && (
           <RecordForm
@@ -63,17 +63,17 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
           />
         )}
       </div>
-      {(error || vendors.error) && <p className="rounded bg-red-950 p-2 text-sm text-red-300">{error || `Vendors: ${vendors.error}`}</p>}
+      {(error || vendors.error) && <p className="rounded bg-red-50 p-2 text-sm text-red-300">{error || `Vendors: ${vendors.error}`}</p>}
       {!loading && !error && v.suppliers === 0 ? (
-        <Panel title="No supplier profiles yet"><p className="text-sm text-gray-400">Add a sustainability profile for a vendor to track tiers, scores and certificate expiry.</p></Panel>
+        <Panel title="No supplier profiles yet"><p className="text-sm text-gray-600">Add a sustainability profile for a vendor to track tiers, scores and certificate expiry.</p></Panel>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             <Stat title="Profiles" value={v.suppliers} hint={`${v.preferred} preferred`} />
-            <Stat title="Average score" value={fmt(v.avgScore, 1)} tone="text-green-400" />
+            <Stat title="Average score" value={fmt(v.avgScore, 1)} tone="text-green-700" />
             <Stat title="Certified" value={v.certified} />
-            <Stat title="Certificates expiring (90 d)" value={(v.expiring ?? []).length} tone={(v.expiring ?? []).length ? 'text-yellow-400' : 'text-white'} hint={(v.expired ?? []).length ? `${(v.expired ?? []).length} already expired` : undefined} />
-            <Stat title="Assessments due" value={(v.assessmentsDue ?? []).length} tone={(v.assessmentsDue ?? []).length ? 'text-orange-400' : 'text-white'} />
+            <Stat title="Certificates expiring (90 d)" value={(v.expiring ?? []).length} tone={(v.expiring ?? []).length ? 'text-yellow-700' : 'text-gray-900'} hint={(v.expired ?? []).length ? `${(v.expired ?? []).length} already expired` : undefined} />
+            <Stat title="Assessments due" value={(v.assessmentsDue ?? []).length} tone={(v.assessmentsDue ?? []).length ? 'text-orange-700' : 'text-gray-900'} />
           </div>
           <Panel title="Suppliers by score">
             <div className="overflow-x-auto">
@@ -84,16 +84,16 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
                 <tbody>
                   {(v.list ?? []).map((s) => (
                     <tr key={s.id} className="border-t">
-                      <td>{s.name}{s.preferred ? <span className="ml-1 text-xs text-green-400">preferred</span> : null}</td>
+                      <td>{s.name}{s.preferred ? <span className="ml-1 text-xs text-green-700">preferred</span> : null}</td>
                       <td><span className={`rounded px-2 py-0.5 text-xs ${TIER_STYLE[s.tier] ?? TIER_STYLE.standard}`}>{label(s.tier)}</span></td>
                       <td className="text-right font-semibold">{fmt(n(s.score), 1)}</td>
                       <td className="text-right">{[s.e, s.s, s.g].map((x) => (x === null ? '—' : fmt(x))).join(' / ')}</td>
                       <td>
                         {(s.certifications ?? []).length === 0 ? '—' : (s.certifications ?? []).map((c) => (
-                          <span key={c.name} className={`mr-1 rounded px-1.5 py-0.5 ${c.expired ? 'bg-red-900 text-red-200' : 'bg-gray-800'}`}>{c.name}{c.expiry ? ` · ${c.expiry}` : ''}</span>
+                          <span key={c.name} className={`mr-1 rounded px-1.5 py-0.5 ${c.expired ? 'bg-red-50 text-red-200' : 'bg-white'}`}>{c.name}{c.expiry ? ` · ${c.expiry}` : ''}</span>
                         ))}
                       </td>
-                      <td className={s.nextAssessment && s.nextAssessment <= today() ? 'text-orange-400' : ''}>{s.nextAssessment ?? '—'}</td>
+                      <td className={s.nextAssessment && s.nextAssessment <= today() ? 'text-orange-700' : ''}>{s.nextAssessment ?? '—'}</td>
                     </tr>
                   ))}
                 </tbody>

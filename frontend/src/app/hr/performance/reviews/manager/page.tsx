@@ -96,7 +96,7 @@ export default function ManagerReviewPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-blue-600" /> Manager Review
+            Manager Review
           </h1>
           <p className="text-sm text-gray-600">Self-assessments from your team waiting for your review.</p>
         </div>

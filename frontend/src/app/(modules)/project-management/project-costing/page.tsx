@@ -311,7 +311,7 @@ export default function ProjectCostingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Active</p>
-       <p className="text-xl font-semibold text-blue-600">{stats.activeProjects}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.activeProjects}</p>
       </div>
       <TrendingUp className="h-5 w-5 text-blue-600" />
      </div>
@@ -473,7 +473,7 @@ export default function ProjectCostingPage() {
            ? 'bg-yellow-500'
            : 'bg-green-500'
          }`}
-         style={{ width: `${Math.min((project.actualCost / project.totalBudget) * 100, 100)}%` }}
+         style={{ width: `${Math.min((project.actualCost / (project.totalBudget || 1)) * 100, 100)}%` }}
         ></div>
         <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-700">
          {percentText(project.actualCost, project.totalBudget, 1)}% Utilized

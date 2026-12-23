@@ -273,10 +273,6 @@ export default function AnticipatedPaymentsPage() {
     }
   };
 
-  const getPriorityBadge = (priority: number) => {
-    const badges = ['', '', '', '', '', '⚪', '⚪', '⚪', '⚪', '⚪'];
-    return badges[priority - 1] || '⚪';
-  };
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
@@ -301,42 +297,42 @@ export default function AnticipatedPaymentsPage() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-              <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-orange-100 text-sm">Total Expected</p>
-                  <DollarSign className="w-5 h-5 text-orange-200" />
+                  <p className="text-gray-600 text-sm">Total Expected</p>
+                  <DollarSign className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{formatCurrency(stats.totalExpected)}</p>
-                <p className="text-sm text-orange-100 mt-2">{payments.length} payments</p>
+                <p className="text-sm text-gray-600 mt-2">{payments.length} payments</p>
               </div>
 
-              <div className="bg-green-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-green-100 text-sm">Amount Paid</p>
-                  <CheckCircle className="w-5 h-5 text-green-200" />
+                  <p className="text-gray-600 text-sm">Amount Paid</p>
+                  <CheckCircle className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{formatCurrency(stats.totalPaid)}</p>
-                <p className="text-sm text-green-100 mt-2">
+                <p className="text-sm text-gray-600 mt-2">
                   {(stats.totalExpected ? (stats.totalPaid / stats.totalExpected) * 100 : 0).toFixed(1)}% completed
                 </p>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-blue-100 text-sm">Pending Amount</p>
-                  <Clock className="w-5 h-5 text-blue-200" />
+                  <p className="text-gray-600 text-sm">Pending Amount</p>
+                  <Clock className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{formatCurrency(stats.totalPending)}</p>
-                <p className="text-sm text-blue-100 mt-2">{stats.thisWeek} due this week</p>
+                <p className="text-sm text-gray-600 mt-2">{stats.thisWeek} due this week</p>
               </div>
 
-              <div className="bg-red-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-red-100 text-sm">Urgent Payments</p>
-                  <AlertTriangle className="w-5 h-5 text-red-200" />
+                  <p className="text-gray-600 text-sm">Urgent Payments</p>
+                  <AlertTriangle className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{stats.overdueCount}</p>
-                <p className="text-sm text-red-100 mt-2">{stats.requiresApproval} need approval</p>
+                <p className="text-sm text-gray-600 mt-2">{stats.requiresApproval} need approval</p>
               </div>
             </div>
           </div>
@@ -496,7 +492,6 @@ export default function AnticipatedPaymentsPage() {
                           <span className={`inline-flex items-center justify-center px-1.5 py-0.5 rounded text-xs font-semibold ${getUrgencyColor(payment.urgency)}`}>
                             {payment.urgency}
                           </span>
-                          <span className="text-base">{getPriorityBadge(payment.priority)}</span>
                         </div>
                       </td>
                       <td>

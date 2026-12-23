@@ -346,7 +346,7 @@ export default function ForecastOptimizationPage() {
       <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Forecasting Methods & Accuracy Metrics:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
-          <div className="bg-white p-3 rounded border border-blue-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold mb-2">Forecasting Methods:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li><strong>Moving Average:</strong> Simple average of last N periods</li>
@@ -355,7 +355,7 @@ export default function ForecastOptimizationPage() {
               <li><strong>Seasonal Decomposition:</strong> Accounts for seasonal patterns</li>
             </ul>
           </div>
-          <div className="bg-white p-3 rounded border border-blue-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <h4 className="font-semibold mb-2">Accuracy Metrics:</h4>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li><strong>Accuracy %:</strong> 100% - MAPE (higher is better)</li>

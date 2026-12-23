@@ -51,7 +51,7 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
 
   const input = 'w-full rounded border border-gray-300 px-2 py-1.5 text-sm';
   return (
-    <div className="mb-3 rounded-lg border border-purple-200 bg-white p-3">
+    <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-purple-600" />
@@ -100,7 +100,7 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
           ) : (
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               {members.map((member) => (
-                <div key={member.id} className="rounded-lg border border-purple-200 bg-white p-3">
+                <div key={member.id} className="rounded-lg border border-gray-200 bg-white p-3">
                   <div className="mb-2 flex items-start justify-between">
                     <div>
                       <p className="text-sm font-semibold text-gray-900">{member.name}</p>

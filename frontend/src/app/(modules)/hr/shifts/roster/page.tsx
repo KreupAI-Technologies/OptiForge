@@ -53,12 +53,12 @@ export default function ShiftRosterPage() {
 
     const getShiftColor = (shift: string) => {
         switch (shift) {
-            case 'DAY': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-            case 'MOR': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-            case 'EVE': return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-            case 'NGT': return 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30';
-            case 'OFF': return 'bg-gray-700/50 text-gray-500 border-gray-600';
-            default: return 'bg-gray-700 text-gray-400 border-gray-600';
+            case 'DAY': return 'bg-blue-50 text-blue-700 border-blue-200';
+            case 'MOR': return 'bg-yellow-50 text-yellow-700 border-yellow-200';
+            case 'EVE': return 'bg-purple-50 text-purple-700 border-purple-200';
+            case 'NGT': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            case 'OFF': return 'bg-gray-100 text-gray-500 border-gray-300';
+            default: return 'bg-gray-100 text-gray-600 border-gray-300';
         }
     };
 
@@ -102,16 +102,16 @@ export default function ShiftRosterPage() {
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
-                {isLoading && (<div className="mb-2 rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {isLoading && (<div className="mb-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Shift Roster
                         </h1>
-                        <p className="text-gray-400 mt-1">Weekly shift schedule overview</p>
+                        <p className="text-gray-600 mt-1">Weekly shift schedule overview</p>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button
@@ -121,7 +121,7 @@ export default function ShiftRosterPage() {
                         >
                             <ChevronLeft />
                         </Button>
-                        <span className="text-white font-medium px-4 min-w-[200px] text-center">
+                        <span className="text-gray-900 font-medium px-4 min-w-[200px] text-center">
                             Week of {selectedWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <Button
@@ -135,46 +135,46 @@ export default function ShiftRosterPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-                        <p className="text-blue-400 text-sm">Employees</p>
-                        <p className="text-xl font-semibold text-white">{filteredRoster.length}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Employees</p>
+                        <p className="text-xl font-semibold text-gray-900">{filteredRoster.length}</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 flex items-center gap-3">
-                        <Sunrise className="w-4 h-4 text-yellow-400" />
+                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
+                        <Sunrise className="h-4 w-4 text-gray-400" />
                         <div>
-                            <p className="text-yellow-400 text-sm">Morning Shifts</p>
-                            <p className="text-xl font-semibold text-white">{shiftCounts.morning}</p>
+                            <p className="text-gray-600 text-sm">Morning Shifts</p>
+                            <p className="text-xl font-semibold text-gray-900">{shiftCounts.morning}</p>
                         </div>
                     </div>
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 flex items-center gap-3">
-                        <Sun className="w-4 h-4 text-blue-400" />
+                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
+                        <Sun className="h-4 w-4 text-gray-400" />
                         <div>
-                            <p className="text-blue-400 text-sm">Day Shifts</p>
-                            <p className="text-xl font-semibold text-white">{shiftCounts.day}</p>
+                            <p className="text-gray-600 text-sm">Day Shifts</p>
+                            <p className="text-xl font-semibold text-gray-900">{shiftCounts.day}</p>
                         </div>
                     </div>
-                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 flex items-center gap-3">
-                        <Clock className="w-4 h-4 text-purple-400" />
+                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
+                        <Clock className="h-4 w-4 text-gray-400" />
                         <div>
-                            <p className="text-purple-400 text-sm">Evening Shifts</p>
-                            <p className="text-xl font-semibold text-white">{shiftCounts.evening}</p>
+                            <p className="text-gray-600 text-sm">Evening Shifts</p>
+                            <p className="text-xl font-semibold text-gray-900">{shiftCounts.evening}</p>
                         </div>
                     </div>
-                    <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-lg p-3 flex items-center gap-3">
-                        <Moon className="w-4 h-4 text-indigo-400" />
+                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
+                        <Moon className="h-4 w-4 text-gray-400" />
                         <div>
-                            <p className="text-indigo-400 text-sm">Night Shifts</p>
-                            <p className="text-xl font-semibold text-white">{shiftCounts.night}</p>
+                            <p className="text-gray-600 text-sm">Night Shifts</p>
+                            <p className="text-xl font-semibold text-gray-900">{shiftCounts.night}</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex items-center gap-3">
-                    <Filter className="w-4 h-4 text-gray-400" />
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center gap-3">
+                    <Filter className="w-4 h-4 text-gray-600" />
                     <select
                         value={departmentFilter}
                         onChange={(e) => setDepartmentFilter(e.target.value)}
-                        className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                        className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                         <option value="all">All Departments</option>
                         {departments.map(dept => (
@@ -183,33 +183,33 @@ export default function ShiftRosterPage() {
                     </select>
                     <div className="ml-auto flex items-center gap-3 text-sm">
                         <div className="flex items-center gap-2">
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <Sun className="h-4 w-4" />
                             </div>
-                            <span className="text-gray-400">Day</span>
+                            <span className="text-gray-600">Day</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <Sunrise className="h-4 w-4" />
                             </div>
-                            <span className="text-gray-400">Morning</span>
+                            <span className="text-gray-600">Morning</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <Clock className="h-4 w-4" />
                             </div>
-                            <span className="text-gray-400">Evening</span>
+                            <span className="text-gray-600">Evening</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <Moon className="h-4 w-4" />
                             </div>
-                            <span className="text-gray-400">Night</span>
+                            <span className="text-gray-600">Night</span>
                         </div>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg border border-gray-700 overflow-hidden">
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                     <DataGrid>
                         <thead>
                             <tr>
@@ -224,15 +224,15 @@ export default function ShiftRosterPage() {
                         </thead>
                         <tbody>
                             {filteredRoster.map((entry) => (
-                                <tr key={entry.employeeId} className="hover:bg-gray-700/30">
+                                <tr key={entry.employeeId}>
                                     <td>
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
                                                 {(entry.employeeName ?? '').charAt(0)}
                                             </div>
                                             <div>
-                                                <p className="text-white font-medium">{entry.employeeName}</p>
-                                                <p className="text-xs text-gray-400">{entry.department}</p>
+                                                <p className="text-gray-900 font-medium">{entry.employeeName}</p>
+                                                <p className="text-xs text-gray-600">{entry.department}</p>
                                             </div>
                                         </div>
                                     </td>

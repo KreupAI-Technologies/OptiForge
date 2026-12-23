@@ -117,7 +117,7 @@ export default function PayrollReport() {
                                         <span className="font-semibold">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-red-600 h-2 rounded-full" style={{ width: `${(item.amount / data.totalDeductions) * 100}%` }} />
+                                        <div className="bg-red-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalDeductions || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}

@@ -219,7 +219,6 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
       <div className="mb-2 flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-green-600" />
             Policy Acknowledgment Tracking
           </h1>
           <p className="text-sm text-gray-600 mt-1">Track employee acknowledgment of company policies</p>

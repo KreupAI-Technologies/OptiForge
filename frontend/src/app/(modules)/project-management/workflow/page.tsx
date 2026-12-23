@@ -81,7 +81,7 @@ export default function WorkflowPage() {
    <WorkflowQuickActions variant="list" />
 
    {/* Features Info */}
-   <div className="bg-white rounded-lg border border-blue-100 p-3">
+   <div className="bg-white rounded-lg border border-gray-200 p-3">
     <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
      Enhanced Form Features
     </h3>

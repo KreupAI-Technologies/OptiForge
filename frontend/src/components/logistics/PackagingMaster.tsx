@@ -140,7 +140,7 @@ export default function PackagingMaster() {
       )}
 
       <div className="mb-2">
-        <h2 className="text-base font-semibold text-gray-900 mb-2">Packaging Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Packaging Master</h1>
         <p className="text-gray-600">Manage packaging types, materials, and specifications</p>
       </div>
 
@@ -170,7 +170,7 @@ export default function PackagingMaster() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Reusable</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.reusable}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.reusable}</p>
             </div>
             <Box className="h-5 w-5 text-blue-600" />
           </div>
@@ -190,7 +190,7 @@ export default function PackagingMaster() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Cost</p>
-              <p className="text-xl font-semibold text-purple-600">{formatCurrency(stats.avgCost)}</p>
+              <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.avgCost)}</p>
             </div>
             <DollarSign className="h-5 w-5 text-purple-600" />
           </div>

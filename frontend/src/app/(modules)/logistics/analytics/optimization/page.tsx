@@ -485,7 +485,7 @@ export default function OptimizationAnalyticsPage() {
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
             <span>Logistics Optimization</span>
           </h1>
-          <p className="text-gray-600 mt-1">AI-powered optimization recommendations for cost and efficiency</p>
+          <p className="text-gray-600 mt-1">Optimization recommendations for cost and efficiency</p>
         </div>
         <div className="flex items-center space-x-3">
           <button 
@@ -757,7 +757,7 @@ export default function OptimizationAnalyticsPage() {
             <div className="flex-shrink-0 text-gray-400">
               <Zap className="h-4 w-4" />
             </div>
-            <h3 className="font-semibold text-gray-900">AI-Powered Optimization</h3>
+            <h3 className="font-semibold text-gray-900">Optimization</h3>
           </div>
           <p className="text-sm text-gray-600 mb-2">
             Machine learning algorithms analyze patterns and recommend optimal routes, loads, and resource allocation.

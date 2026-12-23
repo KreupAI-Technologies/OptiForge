@@ -449,9 +449,9 @@ export default function DefectManagementPage() {
                             <div className="flex gap-2">
                                 <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                     <option value="all">All Severity</option>
-                                    <option value="Critical">❌ Critical</option>
-                                    <option value="Major">⚠️ Major</option>
-                                    <option value="Minor">⚡ Minor</option>
+                                    <option value="Critical">Critical</option>
+                                    <option value="Major">Major</option>
+                                    <option value="Minor">Minor</option>
                                 </select>
                                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                     <option value="all">All Status</option>

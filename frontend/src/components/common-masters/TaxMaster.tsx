@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Calculator, Percent, FileText, Globe, TrendingUp, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Tax } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 const taxTypes = ['sales', 'purchase', 'service', 'vat', 'gst', 'excise', 'custom', 'withholding'];
@@ -55,19 +54,6 @@ export default function TaxMaster() {
     return matchesSearch && matchesType && matchesStatus;
   });
 
-  const handleImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('taxes', rows, companyId);
-      await fetchTaxes();
-      alert(`Import complete: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      console.error('Error importing taxes:', error);
-      alert('Import failed. Please check the CSV format and try again.');
-    }
-  };
 
   const handleAddTax = () => {
     setEditingTax(null);
@@ -151,10 +137,6 @@ export default function TaxMaster() {
             <p className="text-gray-600">Manage tax configurations and compliance</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={handleAddTax}
             >
@@ -214,7 +196,7 @@ export default function TaxMaster() {
       {viewMode === 'list' ? (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false}>
+            <DataGrid importer="taxes" search={false}>
               <thead>
                 <tr>
                   <th>Tax</th>

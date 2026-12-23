@@ -396,7 +396,7 @@ export default function ShiftMasterPage() {
       activeShifts: shifts.filter(s => s.isActive).length,
       productionShifts: shifts.filter(s => s.shiftType === 'production' || s.shiftType === 'night').length,
       flexibleShifts: shifts.filter(s => s.shiftType === 'flexible').length,
-      avgAllowance: Math.round(totalAllowances / shifts.length),
+      avgAllowance: Math.round(totalAllowances / (shifts.length || 1)),
       nightShifts: shifts.filter(s => s.shiftType === 'night').length
     };
   }, [shifts]);
@@ -461,19 +461,19 @@ export default function ShiftMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Sun className="w-4 h-4" /> Production
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.productionShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.productionShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <Moon className="w-4 h-4" /> Night Shifts
           </div>
-          <div className="text-xl font-semibold text-indigo-600">{stats.nightShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.nightShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <AlertCircle className="w-4 h-4" /> Flexible
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.flexibleShifts}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.flexibleShifts}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -582,6 +582,7 @@ export default function ShiftMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="shifts"
           data={filteredData}
           columns={columns}
           pagination={{

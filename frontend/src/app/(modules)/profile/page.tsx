@@ -123,7 +123,7 @@ export default function UserProfilePage() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
-        <div className="bg-white rounded-lg border border-red-200 p-3 max-w-md w-full text-center">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 max-w-md w-full text-center">
           <AlertCircle className="w-5 h-5 text-red-500 mx-auto mb-3" />
           <h2 className="text-base font-semibold text-gray-900 mb-1">Unable to load profile</h2>
           <p className="text-sm text-gray-600 mb-2">{error}</p>
@@ -174,7 +174,7 @@ export default function UserProfilePage() {
           <div className="px-3 pb-3">
             <div className="flex items-end gap-3 -mt-16">
               {/* Avatar */}
-              <div className="w-32 h-32 rounded-full border-4 border-white flex items-center justify-center text-xl font-semibold bg-primary-100 text-primary-800">
+              <div className="w-32 h-32 rounded-full border-4 border-white flex items-center justify-center text-xl font-semibold bg-primary-100 text-gray-900">
                 {profileData.firstName[0]}{profileData.lastName[0]}
               </div>
 

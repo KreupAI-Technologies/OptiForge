@@ -221,22 +221,22 @@ export default function ViewContractPage() {
           <div className="lg:col-span-2 space-y-2">
             {/* Key Metrics */}
             <div className="grid grid-cols-4 gap-2">
-              <div className="bg-green-600 rounded-lg p-3 text-white">
-                <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
+                <DollarSign className="w-5 h-5 mb-2" />
                 <div className="text-xl font-semibold mb-1">${((Number(contract.value) || 0) / 1000).toFixed(0)}K</div>
-                <div className="text-green-100 text-sm">Total Value</div>
+                <div className="text-gray-600 text-sm">Total Value</div>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
-                <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
+                <TrendingUp className="w-5 h-5 mb-2" />
                 <div className="text-xl font-semibold mb-1">${((Number(contract.recurringValue) || 0) / 1000).toFixed(0)}K</div>
-                <div className="text-blue-100 text-sm capitalize">{contract.billingCycle}</div>
+                <div className="text-gray-600 text-sm capitalize">{contract.billingCycle}</div>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
-                <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
+                <CheckCircle className="w-5 h-5 mb-2" />
                 <div className="text-xl font-semibold mb-1">${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K</div>
-                <div className="text-purple-100 text-sm">Invoiced</div>
+                <div className="text-gray-600 text-sm">Invoiced</div>
               </div>
 
               <div className={`rounded-lg p-3 text-white ${
@@ -254,7 +254,7 @@ export default function ViewContractPage() {
             {contract.status === 'active' && (
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <h2 className="text-base font-semibold text-gray-900 mb-2">Contract Progress</h2>
-                <div className="bg-white rounded-lg p-3 border border-blue-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-gray-600">Timeline Progress</span>
                     <span className="font-medium text-gray-900">{getContractProgress()}%</span>

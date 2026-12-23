@@ -109,7 +109,7 @@ export default function ProjectsAdvancedFeatures() {
                 Projects Advanced Features
               </h1>
               <p className="text-gray-600">
-                Enterprise-grade project portfolio management with live health scoring, financial rollup, resource load, change control and stakeholders
+                Project portfolio management with live health scoring, financial rollup, resource load, change control and stakeholders
               </p>
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function ProjectsAdvancedFeatures() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-500">Milestones</p>
-                    <p className="text-xl font-semibold text-purple-600">{kpis.milestones}</p>
+                    <p className="text-xl font-semibold text-gray-900">{kpis.milestones}</p>
                   </div>
                   <Flag className="h-4 w-4 text-purple-500" />
                 </div>

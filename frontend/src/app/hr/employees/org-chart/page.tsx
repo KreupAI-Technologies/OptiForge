@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import React, { useState, useEffect } from 'react';
 import {
   ZoomIn,
@@ -164,6 +165,7 @@ export default function OrgChartPage() {
         const raw = await HrPagesService.employees<any[]>();
         const list = raw ?? [];
         // Build a lookup of OrgNode by id and track children.
+        const nameOf = await loadNames();
         const nodeMap = new Map<string, OrgNode>();
         list.forEach((e) => {
           const id = String(e.id ?? '');
@@ -171,8 +173,8 @@ export default function OrgChartPage() {
           nodeMap.set(id, {
             id,
             name: fullName || (e.employeeCode ?? id),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             email: e.companyEmail ?? e.personalEmail ?? '',
             phone: e.mobileNumber ?? '',
             level: 0,
@@ -303,11 +305,11 @@ export default function OrgChartPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Executive Level</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.executive}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.executive}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Management</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.management}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.management}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Supervisory</div>

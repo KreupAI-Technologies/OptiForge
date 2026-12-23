@@ -387,7 +387,7 @@ export default function EmploymentCertificatePage() {
                     {(request.status ?? '').charAt(0).toUpperCase() + (request.status ?? '').slice(1)}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600">Request ID: {request.id}</p>
+                <p className="text-sm text-gray-600">Requested on {dateText(request.requestDate)}</p>
               </div>
             </div>
 

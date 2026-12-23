@@ -162,7 +162,7 @@ export default function ProductionIntegrationPage() {
               <DollarSign className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Production Value</span>
             </div>
-            <p className="text-xl font-semibold text-purple-600">{formatCurrency(integrationStats.totalProductionValue)}</p>
+            <p className="text-xl font-semibold text-gray-900">{formatCurrency(integrationStats.totalProductionValue)}</p>
           </div>
         </div>
 

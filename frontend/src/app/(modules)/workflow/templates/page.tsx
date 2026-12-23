@@ -419,7 +419,7 @@ export default function WorkflowTemplatesPage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg border border-green-100">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-xs font-semibold text-green-600">Active</p>
@@ -431,7 +431,7 @@ export default function WorkflowTemplatesPage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg border border-yellow-100">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-xs font-semibold text-yellow-600">Draft</p>
@@ -443,11 +443,11 @@ export default function WorkflowTemplatesPage() {
             </div>
           </div>
 
-          <div className="bg-white p-3 rounded-lg border border-purple-100">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-xs font-semibold text-purple-600">Total Usage</p>
-                <p className="text-xl font-semibold text-purple-600 mt-1 italic">{(stats.totalUsage ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{(stats.totalUsage ?? 0).toLocaleString()}</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Activity className="h-4 w-4" />
@@ -455,11 +455,11 @@ export default function WorkflowTemplatesPage() {
             </div>
           </div>
 
-          <div className="bg-gray-900 p-3 rounded-lg text-white">
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-xs font-semibold text-gray-400">Success Rate</p>
-                <p className="text-xl font-semibold text-white mt-1 italic">{stats.avgSuccessRate}%</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{stats.avgSuccessRate}%</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <BarChart3 className="h-4 w-4" />
@@ -586,7 +586,6 @@ export default function WorkflowTemplatesPage() {
                         {template.category}
                       </span>
                       <span className="text-xs text-gray-500">v{template.version}</span>
-                      <span className="text-xs text-gray-500">ID: {template.id}</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {(template.tags ?? []).map((tag, index) => (

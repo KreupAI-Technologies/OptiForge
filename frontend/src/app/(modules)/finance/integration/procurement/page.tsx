@@ -164,7 +164,7 @@ export default function ProcurementIntegrationPage() {
               <ShoppingCart className="h-4 w-4 text-cyan-600" />
               <span className="text-sm text-gray-600">PO Value</span>
             </div>
-            <p className="text-xl font-semibold text-cyan-600">{formatCurrency(integrationStats.totalPOValue)}</p>
+            <p className="text-xl font-semibold text-gray-900">{formatCurrency(integrationStats.totalPOValue)}</p>
             <p className="text-xs text-gray-500 mt-1">{integrationStats.totalPOs} purchase orders</p>
           </div>
 
@@ -182,7 +182,7 @@ export default function ProcurementIntegrationPage() {
               <FileText className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Invoiced</span>
             </div>
-            <p className="text-xl font-semibold text-blue-600">{formatCurrency(integrationStats.totalInvoiced)}</p>
+            <p className="text-xl font-semibold text-gray-900">{formatCurrency(integrationStats.totalInvoiced)}</p>
             <p className="text-xs text-gray-500 mt-1">{(integrationStats.totalPOValue ? (integrationStats.totalInvoiced / integrationStats.totalPOValue) * 100 : 0).toFixed(0)}% of PO value</p>
           </div>
 
@@ -191,7 +191,7 @@ export default function ProcurementIntegrationPage() {
               <CreditCard className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Paid</span>
             </div>
-            <p className="text-xl font-semibold text-purple-600">{formatCurrency(integrationStats.totalPaid)}</p>
+            <p className="text-xl font-semibold text-gray-900">{formatCurrency(integrationStats.totalPaid)}</p>
             <p className="text-xs text-gray-500 mt-1">{(integrationStats.totalPOValue ? (integrationStats.totalPaid / integrationStats.totalPOValue) * 100 : 0).toFixed(0)}% of PO value</p>
           </div>
         </div>

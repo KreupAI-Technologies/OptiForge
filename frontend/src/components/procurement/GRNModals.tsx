@@ -1713,12 +1713,12 @@ export const PrintGRNModal: React.FC<PrintGRNModalProps> = ({
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl">
         {/* Header */}
-        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center border-b border-gray-200 bg-white">
           <div className="flex items-center gap-3">
             <Printer className="w-4 h-4" />
             <div>
               <h2 className="text-base font-semibold">Print GRN</h2>
-              <p className="text-sm opacity-90">{grn.grnNumber}</p>
+              <p className="text-sm">{grn.grnNumber}</p>
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>
@@ -2051,12 +2051,12 @@ export const GRNHistoryModal: React.FC<GRNHistoryModalProps> = ({
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-gray-600 text-white px-3 py-2 flex justify-between items-center">
+        <div className="px-3 py-2 flex justify-between items-center border-b border-gray-200 bg-white">
           <div className="flex items-center gap-3">
             <History className="w-4 h-4" />
             <div>
               <h2 className="text-base font-semibold">GRN History</h2>
-              <p className="text-sm opacity-90">{grn.grnNumber}</p>
+              <p className="text-sm">{grn.grnNumber}</p>
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>

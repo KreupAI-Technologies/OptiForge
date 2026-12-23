@@ -1,7 +1,9 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -421,7 +423,7 @@ export default function InventoryPage() {
                           {movement.from && ` from ${movement.from}`}
                           {movement.to && ` to ${movement.to}`}
                         </p>
-                        <p className="text-xs text-gray-400">{movement.date}</p>
+                        <p className="text-xs text-gray-400">{dateText(movement.date)}</p>
                       </div>
                     </div>
                   );
@@ -439,48 +441,48 @@ export default function InventoryPage() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 mb-2">
-          <Button
-            variant="outline"
+          <button
+            type="button"
             onClick={() => router.push('/inventory/stock')}
-          >
+           className={cn(cardLink, 'block')}>
             <Box />
             <p className="text-sm font-medium text-gray-900">Stock Items</p>
-          </Button>
-          <Button
-            variant="outline"
+          </button>
+          <button
+            type="button"
             onClick={() => router.push('/inventory/movements')}
-          >
+           className={cn(cardLink, 'block w-full text-center')}>
             <RefreshCw />
             <p className="text-sm font-medium text-gray-900">Movements</p>
-          </Button>
-          <Button
-            variant="outline"
+          </button>
+          <button
+            type="button"
             onClick={() => router.push('/inventory/transfers')}
-          >
+           className={cn(cardLink, 'block')}>
             <ArrowUpRight />
             <p className="text-sm font-medium text-gray-900">Transfers</p>
-          </Button>
-          <Button
-            variant="outline"
+          </button>
+          <button
+            type="button"
             onClick={() => router.push('/inventory/adjustments')}
-          >
+           className={cn(cardLink, 'block')}>
             <Settings />
             <p className="text-sm font-medium text-gray-900">Adjustments</p>
-          </Button>
-          <Button
-            variant="outline"
+          </button>
+          <button
+            type="button"
             onClick={() => router.push('/inventory/analytics/reports')}
-          >
+           className={cn(cardLink, 'block')}>
             <BarChart3 />
             <p className="text-sm font-medium text-gray-900">Reports</p>
-          </Button>
-          <Button
-            variant="outline"
+          </button>
+          <button
+            type="button"
             onClick={() => router.push('/inventory/cycle-count')}
-          >
+           className={cn(cardLink, 'block')}>
             <FileText />
             <p className="text-sm font-medium text-gray-900">Cycle Count</p>
-          </Button>
+          </button>
         </div>
 
         {/* Critical & Low Stock Items */}

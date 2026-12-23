@@ -250,7 +250,7 @@ const ProcurementSavings: React.FC = () => {
       <div className="mb-2">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-base font-semibold mb-2">Procurement Savings Tracker</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Procurement Savings Tracker</h1>
             <p className="text-gray-600">Track and optimize procurement cost savings initiatives</p>
           </div>
           <div className="flex space-x-2">

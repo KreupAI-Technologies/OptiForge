@@ -327,46 +327,46 @@ export default function FixedAssetsPage() {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-5 h-5 opacity-80" />
+                  <Package className="w-5 h-5" />
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalGrossValue)}</div>
-                <div className="text-blue-100 text-sm">Total Gross Value</div>
-                <div className="mt-2 text-xs text-blue-100">{fixedAssets.filter(a => a.status !== 'Disposed').length} active assets</div>
+                <div className="text-gray-600 text-sm">Total Gross Value</div>
+                <div className="mt-2 text-xs text-gray-600">{fixedAssets.filter(a => a.status !== 'Disposed').length} active assets</div>
               </div>
 
-              <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingDown className="w-5 h-5 opacity-80" />
+                  <TrendingDown className="w-5 h-5" />
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalDepreciation)}</div>
-                <div className="text-orange-100 text-sm">Accumulated Depreciation</div>
-                <div className="mt-2 text-xs text-orange-100">
+                <div className="text-gray-600 text-sm">Accumulated Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">
                   {percentText(totalDepreciation, totalGrossValue, 1)}% of gross value
                 </div>
               </div>
 
-              <div className="bg-green-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-5 h-5 opacity-80" />
+                  <Package className="w-5 h-5" />
                   <CheckCircle className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalNetValue)}</div>
-                <div className="text-green-100 text-sm">Net Book Value</div>
-                <div className="mt-2 text-xs text-green-100">Current asset value</div>
+                <div className="text-gray-600 text-sm">Net Book Value</div>
+                <div className="mt-2 text-xs text-gray-600">Current asset value</div>
               </div>
 
-              <div className="bg-red-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <Wrench className="w-5 h-5 opacity-80" />
+                  <Wrench className="w-5 h-5" />
                   <AlertCircle className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{maintenanceCount}</div>
-                <div className="text-red-100 text-sm">Under Maintenance</div>
-                <div className="mt-2 text-xs text-red-100">Requires attention</div>
+                <div className="text-gray-600 text-sm">Under Maintenance</div>
+                <div className="mt-2 text-xs text-gray-600">Requires attention</div>
               </div>
             </div>
 
@@ -424,7 +424,7 @@ export default function FixedAssetsPage() {
             {/* Fixed Assets Table */}
             <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
               <div className="overflow-x-auto">
-                <DataGrid search={false} emptyText={null}>
+                <DataGrid importer="fixed-assets" search={false} emptyText={null}>
                   <thead>
                     <tr>
                       <th>Asset Details</th>

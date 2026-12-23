@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -308,7 +309,7 @@ export default function PayablesPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         <Link
           href="/finance/payables/aging"
-          className={buttonVariants({ variant: 'outline' })}
+          className={cn(cardLink, 'group flex items-center gap-2')}
         >
           <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
             <Calendar className="h-4 w-4 text-blue-600" />
@@ -322,7 +323,7 @@ export default function PayablesPage() {
 
         <Link
           href="/finance/payables/vendor-management"
-          className={buttonVariants({ variant: 'outline' })}
+          className={cn(cardLink, 'group flex items-center gap-2')}
         >
           <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
             <Users className="h-4 w-4 text-purple-600" />
@@ -336,7 +337,7 @@ export default function PayablesPage() {
 
         <Link
           href="/finance/payables/bills"
-          className={buttonVariants({ variant: 'outline' })}
+          className={cn(cardLink, 'group flex items-center gap-2')}
         >
           <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
             <FileText className="h-4 w-4 text-green-600" />
@@ -350,7 +351,7 @@ export default function PayablesPage() {
 
         <Link
           href="/finance/payables/payments"
-          className={buttonVariants({ variant: 'outline' })}
+          className={cn(cardLink, 'group flex items-center gap-2')}
         >
           <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center group-hover:bg-indigo-200 transition-colors">
             <CreditCard className="h-4 w-4 text-indigo-600" />

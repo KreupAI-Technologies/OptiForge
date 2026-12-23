@@ -282,7 +282,7 @@ export function QualityControlDashboard({
 
   // Pareto bar colors (gradient from red to yellow)
   const getParetoColor = (index: number, total: number) => {
-    const hue = 0 + (index / total) * 60; // Red (0) to Yellow (60)
+    const hue = 0 + (index / (total || 1)) * 60; // Red (0) to Yellow (60)
     return `hsl(${hue}, 70%, 50%)`;
   };
 
@@ -293,7 +293,6 @@ export function QualityControlDashboard({
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h1 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-green-600" />
               Quality Control Dashboard
             </h1>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1" suppressHydrationWarning>
@@ -591,7 +590,7 @@ export function QualityControlDashboard({
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg p-3 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Standard Deviation (σ)</p>
-                <p className="text-xl font-semibold text-blue-600">{Number(controlLimits.sigma ?? 0).toFixed(4)}</p>
+                <p className="text-xl font-semibold text-gray-900">{Number(controlLimits.sigma ?? 0).toFixed(4)}</p>
               </div>
             </div>
 
@@ -874,7 +873,7 @@ export function QualityControlDashboard({
               </div>
               <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200">
                 <p className="text-sm text-gray-500 dark:text-gray-400">Pass Rate</p>
-                <p className="text-xl font-semibold text-blue-600">
+                <p className="text-xl font-semibold text-gray-900">
                   {inspectionResults.length ? `${percentOf(passCount, inspectionResults.length)}%` : '—'}
                 </p>
               </div>

@@ -158,40 +158,40 @@ export default function ContractRenewalsPage() {
       <div className="mb-3">
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <RefreshCw className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <RefreshCw className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalRenewals}</div>
-            <div className="text-blue-100 text-sm">Total Renewals</div>
+            <div className="text-gray-600 text-sm">Total Renewals</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.atRisk}</div>
-            <div className="text-red-100 text-sm">At Risk</div>
+            <div className="text-gray-600 text-sm">At Risk</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.committed}</div>
-            <div className="text-green-100 text-sm">Committed</div>
+            <div className="text-gray-600 text-sm">Committed</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
-            <div className="text-purple-100 text-sm">Renewal Value</div>
+            <div className="text-gray-600 text-sm">Renewal Value</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgProbability}%</div>
-            <div className="text-orange-100 text-sm">Avg Probability</div>
+            <div className="text-gray-600 text-sm">Avg Probability</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <Calendar className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Calendar className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.expiring30Days}</div>
-            <div className="text-yellow-100 text-sm">Expiring (30d)</div>
+            <div className="text-gray-600 text-sm">Expiring (30d)</div>
           </div>
         </div>
 

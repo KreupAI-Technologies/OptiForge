@@ -344,7 +344,7 @@ export default function PaymentVerificationPage() {
                 {/* Verifications List */}
                 <div className="grid gap-2">
                     {filteredVerifications.map((ver) => {
-                        const paymentPercentage = (ver.paidAmount / ver.totalAmount) * 100;
+                        const paymentPercentage = (ver.paidAmount / (ver.totalAmount || 1)) * 100;
 
                         return (
                             <div key={ver.id} className="bg-white rounded-lg border p-3 transition">

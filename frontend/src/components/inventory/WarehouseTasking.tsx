@@ -283,7 +283,7 @@ export default function WarehouseTasking() {
       </div>
 
       {newPick && (
-        <div className="mb-3 rounded-lg border border-orange-200 bg-white p-3">
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white p-3">
           <h3 className="mb-2 font-semibold text-gray-900">New pick task</h3>
           {pickableItems.length === 0 ? (
             <p className="text-sm text-gray-600">No item is stored in a bin of this warehouse yet.</p>

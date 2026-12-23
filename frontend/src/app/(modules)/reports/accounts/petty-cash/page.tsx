@@ -126,7 +126,7 @@ export default function PettyCashReport() {
                                         <span className="text-sm"><span className="font-semibold">${item.amount}</span><span className="text-gray-500 ml-2">({item.count} txns)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
-                                        <div className="bg-orange-600 h-2 rounded-full" style={{ width: `${(item.amount / data.totalDisbursed) * 100}%` }} />
+                                        <div className="bg-orange-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalDisbursed || 1)) * 100}%` }} />
                                     </div>
                                 </div>
                             ))}

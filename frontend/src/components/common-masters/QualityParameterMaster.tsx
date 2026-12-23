@@ -246,7 +246,7 @@ export default function QualityParameterMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Quality Parameter Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Quality Parameter Master</h1>
         <p className="text-gray-600">Manage quality control standards and inspection parameters</p>
       </div>
 
@@ -305,7 +305,7 @@ export default function QualityParameterMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false} emptyText={null}>
+          <DataGrid importer="quality-parameters" search={false} emptyText={null}>
             <thead>
               <tr>
                 <th>

@@ -146,60 +146,60 @@ export default function YardManagementPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-4 h-4 opacity-80" />
+            <Truck className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.total}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Vehicles</p>
+          <p className="text-xs font-medium">Total Vehicles</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-4 h-4 opacity-80" />
+            <CheckCircle className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.checkedIn}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Checked In</p>
+          <p className="text-xs font-medium">Checked In</p>
         </div>
 
-        <div className="bg-amber-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.waiting}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Waiting</p>
+          <p className="text-xs font-medium">Waiting</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <MapPin className="w-4 h-4 opacity-80" />
+            <MapPin className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.atDock}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">At Dock</p>
+          <p className="text-xs font-medium">At Dock</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.loading}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Loading</p>
+          <p className="text-xs font-medium">Loading</p>
         </div>
 
-        <div className="bg-orange-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.avgWaitTime}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Wait (mins)</p>
+          <p className="text-xs font-medium">Avg Wait (mins)</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-xl font-semibold">{yardStats.longWait}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Long Wait</p>
+          <p className="text-xs font-medium">Long Wait</p>
         </div>
       </div>
 

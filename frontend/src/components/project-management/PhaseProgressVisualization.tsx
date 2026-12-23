@@ -355,7 +355,7 @@ export function PhaseProgressVisualization({
     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-base font-semibold text-gray-900 dark:text-white">Phase Progress</h2>
-        <span className="text-xl font-semibold text-blue-600">{overallProgress}%</span>
+        <span className="text-xl font-semibold text-gray-900">{overallProgress}%</span>
       </div>
 
       <div className="space-y-2">

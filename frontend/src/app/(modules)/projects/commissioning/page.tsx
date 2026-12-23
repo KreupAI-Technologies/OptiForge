@@ -239,7 +239,7 @@ export default function CommissioningPage() {
                             ? 'bg-blue-500'
                             : 'bg-gray-300'
                         }`}
-                        style={{ width: `${(item.testsPassed / item.totalTests) * 100}%` }}
+                        style={{ width: `${(item.testsPassed / (item.totalTests || 1)) * 100}%` }}
                       ></div>
                     </div>
                   </td>

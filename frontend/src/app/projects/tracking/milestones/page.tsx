@@ -1,6 +1,7 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
+import { loadNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { Flag, Search, Filter, PlusCircle, CalendarDays, Link2, TrendingUp, AlertTriangle, CheckCircle2, Clock, Target, Users, AlertCircle } from 'lucide-react';
@@ -104,6 +105,7 @@ export default function MilestonesPage() {
       setLoadError(null);
       try {
         const raw = await projectManagementService.listAllMilestones();
+        const nameOf = await loadNames();
         const mapped: Milestone[] = (Array.isArray(raw) ? raw : []).map((m: any, i: number) => {
           const meta = (m.metadata ?? {}) as Record<string, any>;
           return {
@@ -111,7 +113,7 @@ export default function MilestonesPage() {
             milestoneNumber: meta.milestoneNumber ?? `MS-${String(i + 1).padStart(3, '0')}`,
             title: m.name ?? m.title ?? '—',
             description: m.description ?? '',
-            project: m.projectName ?? meta.projectName ?? m.projectId ?? '—',
+            project: m.projectName ?? meta.projectName ?? (nameOf(m.projectId) || '—'),
             projectCode: meta.projectCode ?? '',
             phase: meta.phase ?? '',
             category: meta.category ?? 'technical',

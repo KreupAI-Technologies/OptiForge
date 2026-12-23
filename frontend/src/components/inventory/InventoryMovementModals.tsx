@@ -1385,7 +1385,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
 
       <div className="p-3 space-y-2">
         {/* Header Section */}
-        <div className="bg-white rounded-lg p-3 border border-indigo-200">
+        <div className="bg-white rounded-lg p-3 border border-gray-200">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div>
               <p className="text-sm text-gray-600">Movement Number</p>

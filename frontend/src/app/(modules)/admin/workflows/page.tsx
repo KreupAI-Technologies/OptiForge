@@ -192,7 +192,7 @@ export default function WorkflowsListPage() {
                     <div className="flex items-center justify-between">
                         <div>
                             <p className="text-sm text-gray-500">Times Used</p>
-                            <p className="text-xl font-semibold text-blue-600">{stats.totalRuns}</p>
+                            <p className="text-xl font-semibold text-gray-900">{stats.totalRuns}</p>
                         </div>
                         <BarChart3 className="h-5 w-5 text-blue-400" />
                     </div>

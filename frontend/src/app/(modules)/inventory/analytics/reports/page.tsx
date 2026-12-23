@@ -515,7 +515,7 @@ export default function AnalyticsReportsPage() {
       </div>
 
       {/* Quick Analytics Actions */}
-      <div className="bg-white rounded-lg p-3 border border-indigo-200">
+      <div className="bg-white rounded-lg p-3 border border-gray-200">
         <div className="flex items-center justify-between mb-2">
           <div>
             <h3 className="text-sm font-semibold text-gray-900">Quick Analytics</h3>
@@ -526,35 +526,35 @@ export default function AnalyticsReportsPage() {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <button
             onClick={() => setIsTurnoverModalOpen(true)}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-blue-200 hover:border-blue-500"
+            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-blue-500"
           >
             <TrendingUp className="w-4 h-4 text-blue-600" />
             <span className="text-sm font-medium text-gray-900">Turnover Analysis</span>
           </button>
           <button
             onClick={() => setIsABCModalOpen(true)}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-purple-200 hover:border-purple-500"
+            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-purple-500"
           >
             <PieChart className="w-4 h-4 text-purple-600" />
             <span className="text-sm font-medium text-gray-900">ABC Analysis</span>
           </button>
           <button
             onClick={() => setIsValuationModalOpen(true)}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-green-200 hover:border-green-500"
+            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-green-500"
           >
             <DollarSign className="w-4 h-4 text-green-600" />
             <span className="text-sm font-medium text-gray-900">Valuation Report</span>
           </button>
           <button
             onClick={() => setIsAgingModalOpen(true)}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-orange-200 hover:border-orange-500"
+            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-orange-500"
           >
             <Calendar className="w-4 h-4 text-orange-600" />
             <span className="text-sm font-medium text-gray-900">Stock Aging</span>
           </button>
           <button
             onClick={() => setIsReorderModalOpen(true)}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-red-200 hover:border-red-500"
+            className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-red-500"
           >
             <AlertCircle className="w-4 h-4 text-red-600" />
             <span className="text-sm font-medium text-gray-900">Reorder Analysis</span>

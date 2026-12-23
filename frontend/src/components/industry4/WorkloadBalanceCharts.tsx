@@ -88,10 +88,10 @@ export function WorkloadBalanceCharts({
 
   const getStatusColor = (status: WorkloadStatus) => {
     switch (status) {
-      case 'underloaded': return { bg: 'bg-blue-600', text: 'text-blue-400', border: 'border-blue-600' };
-      case 'optimal': return { bg: 'bg-green-600', text: 'text-green-400', border: 'border-green-600' };
-      case 'overloaded': return { bg: 'bg-yellow-600', text: 'text-yellow-400', border: 'border-yellow-600' };
-      case 'critical': return { bg: 'bg-red-600', text: 'text-red-400', border: 'border-red-600' };
+      case 'underloaded': return { bg: 'bg-blue-600', text: 'text-blue-700', border: 'border-blue-600' };
+      case 'optimal': return { bg: 'bg-green-600', text: 'text-green-700', border: 'border-green-600' };
+      case 'overloaded': return { bg: 'bg-yellow-600', text: 'text-yellow-700', border: 'border-yellow-600' };
+      case 'critical': return { bg: 'bg-red-600', text: 'text-red-700', border: 'border-red-600' };
     }
   };
 
@@ -109,72 +109,72 @@ export function WorkloadBalanceCharts({
     <div className="space-y-2">
       {/* Summary Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-blue-900/30 border border-blue-700 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <span className="text-xl"></span>
-            <span className="text-xl font-semibold text-blue-400">{workloadStats.underloaded}</span>
+            <span className="text-xl font-semibold text-gray-900">{workloadStats.underloaded}</span>
           </div>
-          <p className="text-gray-400 mt-2">Underloaded</p>
-          <p className="text-xs text-blue-400">&lt; 70% capacity</p>
+          <p className="text-gray-600 mt-2">Underloaded</p>
+          <p className="text-xs text-gray-600">&lt; 70% capacity</p>
         </div>
-        <div className="bg-green-900/30 border border-green-700 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xl">✅</span>
-            <span className="text-xl font-semibold text-green-400">{workloadStats.optimal}</span>
+            
+            <span className="text-xl font-semibold text-gray-900">{workloadStats.optimal}</span>
           </div>
-          <p className="text-gray-400 mt-2">Optimal</p>
-          <p className="text-xs text-green-400">70-100% capacity</p>
+          <p className="text-gray-600 mt-2">Optimal</p>
+          <p className="text-xs text-gray-600">70-100% capacity</p>
         </div>
-        <div className="bg-yellow-900/30 border border-yellow-700 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
-            <span className="text-xl">⚠️</span>
-            <span className="text-xl font-semibold text-yellow-400">{workloadStats.overloaded}</span>
+            
+            <span className="text-xl font-semibold text-gray-900">{workloadStats.overloaded}</span>
           </div>
-          <p className="text-gray-400 mt-2">Overloaded</p>
-          <p className="text-xs text-yellow-400">100-120% capacity</p>
+          <p className="text-gray-600 mt-2">Overloaded</p>
+          <p className="text-xs text-gray-600">100-120% capacity</p>
         </div>
-        <div className="bg-red-900/30 border border-red-700 rounded-lg p-3">
+        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <span className="text-xl"></span>
-            <span className="text-xl font-semibold text-red-400">{workloadStats.critical}</span>
+            <span className="text-xl font-semibold text-gray-900">{workloadStats.critical}</span>
           </div>
-          <p className="text-gray-400 mt-2">Critical</p>
-          <p className="text-xs text-red-400">&gt; 120% capacity</p>
+          <p className="text-gray-600 mt-2">Critical</p>
+          <p className="text-xs text-gray-600">&gt; 120% capacity</p>
         </div>
       </div>
 
       {/* Team Comparison Chart */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Team Workload Comparison</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Team Workload Comparison</h3>
         <div className="space-y-2">
           {teams.map(team => {
             const utilizationPercent = percentOf(team.totalAllocated, team.totalCapacity);
             return (
               <div
                 key={team.teamId}
-                className={`p-3 rounded-lg cursor-pointer transition-colors ${selectedTeam === team.teamId ? 'bg-gray-700 ring-2 ring-blue-500' : 'bg-gray-700/50 hover:bg-gray-700'
+                className={`p-3 rounded-lg cursor-pointer transition-colors ${selectedTeam === team.teamId ? 'bg-gray-100 ring-2 ring-blue-500' : 'bg-gray-100 hover:bg-gray-100'
                   }`}
                 onClick={() => setSelectedTeam(team.teamId)}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <span className="text-xl">
-                      {team.teamName.includes('CNC') ? '⚙️' :
-                        team.teamName.includes('Assembly') ? '' : '✅'}
+                      {team.teamName.includes('CNC') ? '' :
+                        team.teamName.includes('Assembly') ? '' : ''}
                     </span>
                     <div>
-                      <p className="text-white font-medium">{team.teamName}</p>
-                      <p className="text-sm text-gray-400">{(team.members ?? []).length} members</p>
+                      <p className="text-gray-900 font-medium">{team.teamName}</p>
+                      <p className="text-sm text-gray-600">{(team.members ?? []).length} members</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-semibold text-white">{utilizationPercent}%</p>
-                    <p className="text-sm text-gray-400">
+                    <p className="text-xl font-semibold text-gray-900">{utilizationPercent}%</p>
+                    <p className="text-sm text-gray-600">
                       {team.totalAllocated}h / {team.totalCapacity}h
                     </p>
                   </div>
                 </div>
-                <div className="h-3 bg-gray-600 rounded-full overflow-hidden">
+                <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${utilizationPercent > 100 ? 'bg-red-600' :
                         utilizationPercent > 90 ? 'bg-yellow-600' : 'bg-green-600'
@@ -183,8 +183,8 @@ export function WorkloadBalanceCharts({
                   />
                 </div>
                 {utilizationPercent > 100 && (
-                  <p className="text-xs text-red-400 mt-1">
-                    ⚠️ {utilizationPercent - 100}% over capacity
+                  <p className="text-xs text-red-700 mt-1">
+                    {utilizationPercent - 100}% over capacity
                   </p>
                 )}
               </div>
@@ -194,8 +194,8 @@ export function WorkloadBalanceCharts({
       </div>
 
       {/* Balance Recommendations */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Balance Recommendations</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Balance Recommendations</h3>
         <div className="space-y-2">
           {allMembers
             .filter(m => getWorkloadStatus(m) === 'critical' || getWorkloadStatus(m) === 'overloaded')
@@ -209,15 +209,15 @@ export function WorkloadBalanceCharts({
               const excessHours = member.allocated - member.capacity;
 
               return (
-                <div key={member.id} className="p-3 bg-yellow-900/20 border border-yellow-700 rounded-lg">
+                <div key={member.id} className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-semibold">
                         {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
-                        <p className="text-white font-medium">{member.name}</p>
-                        <p className="text-sm text-yellow-400">
+                        <p className="text-gray-900 font-medium">{member.name}</p>
+                        <p className="text-sm text-yellow-700">
                           {excessHours > 0 ? `${Math.round(excessHours * 10) / 10}h over capacity` : 'Approaching capacity'}
                         </p>
                       </div>
@@ -231,7 +231,7 @@ export function WorkloadBalanceCharts({
                     )}
                   </div>
                   {potentialHelpers.length > 0 && (
-                    <p className="text-sm text-gray-400 mt-2">
+                    <p className="text-sm text-gray-600 mt-2">
                       Suggest transferring work to: {potentialHelpers.slice(0, 2).map(h => h.name).join(', ')}
                     </p>
                   )}
@@ -239,9 +239,9 @@ export function WorkloadBalanceCharts({
               );
             })}
           {workloadStats.overloaded + workloadStats.critical === 0 && (
-            <div className="p-3 bg-green-900/20 border border-green-700 rounded-lg text-center">
-              <span className="text-xl">✅</span>
-              <p className="text-green-400 mt-2">All team members have balanced workloads!</p>
+            <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
+              
+              <p className="text-gray-600 mt-2">All team members have balanced workloads</p>
             </div>
           )}
         </div>
@@ -257,26 +257,26 @@ export function WorkloadBalanceCharts({
         {/* Team Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-white">{currentTeam.teamName}</h3>
-            <p className="text-gray-400">{(currentTeam.members ?? []).length} team members</p>
+            <h3 className="text-sm font-semibold text-gray-900">{currentTeam.teamName}</h3>
+            <p className="text-gray-600">{(currentTeam.members ?? []).length} team members</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="text-right">
-              <p className="text-sm text-gray-400">Team Utilization</p>
-              <p className="text-xl font-semibold text-white">
+              <p className="text-sm text-gray-600">Team Utilization</p>
+              <p className="text-xl font-semibold text-gray-900">
                 {percentOf(currentTeam.totalAllocated, currentTeam.totalCapacity)}%
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-400">Avg Efficiency</p>
-              <p className="text-xl font-semibold text-green-400">{currentTeam.avgEfficiency}%</p>
+              <p className="text-sm text-gray-600">Avg Efficiency</p>
+              <p className="text-xl font-semibold text-green-700">{currentTeam.avgEfficiency}%</p>
             </div>
           </div>
         </div>
 
         {/* Member Workload Bars */}
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h4 className="text-sm font-semibold text-white mb-2">Individual Workload</h4>
+        <div className="bg-white rounded-lg p-3">
+          <h4 className="text-sm font-semibold text-gray-900 mb-2">Individual Workload</h4>
           <div className="space-y-2">
             {(currentTeam.members ?? []).map(member => {
               const status = getWorkloadStatus(member);
@@ -286,31 +286,31 @@ export function WorkloadBalanceCharts({
               return (
                 <div
                   key={member.id}
-                  className={`p-3 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors border ${colors.border}`}
+                  className={`p-3 bg-gray-100 rounded-lg cursor-pointer hover:bg-gray-650 transition-colors border ${colors.border}`}
                   onClick={() => onMemberClick?.(member)}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 ${colors.bg} rounded-full flex items-center justify-center text-white font-semibold`}>
+                      <div className={`w-10 h-10 ${colors.bg} rounded-full flex items-center justify-center text-gray-900 font-semibold`}>
                         {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
-                        <p className="text-white font-medium">{member.name}</p>
-                        <p className="text-sm text-gray-400">{member.role}</p>
+                        <p className="text-gray-900 font-medium">{member.name}</p>
+                        <p className="text-sm text-gray-600">{member.role}</p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className={`text-base font-semibold ${colors.text}`}>
                         {utilization}%
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-600">
                         {member.allocated}h / {member.capacity}h
                       </p>
                     </div>
                   </div>
 
                   {/* Stacked Bar */}
-                  <div className="h-6 bg-gray-600 rounded-full overflow-hidden flex">
+                  <div className="h-6 bg-gray-200 rounded-full overflow-hidden flex">
                     <div
                       className="h-full bg-green-600"
                       style={{ width: `${(member.completed / member.capacity) * 100}%` }}
@@ -327,14 +327,14 @@ export function WorkloadBalanceCharts({
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-1">
                         <span className="w-3 h-3 bg-green-600 rounded" />
-                        <span className="text-gray-400">Completed: {member.completed}h</span>
+                        <span className="text-gray-600">Completed: {member.completed}h</span>
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="w-3 h-3 bg-blue-600 rounded" />
-                        <span className="text-gray-400">Remaining: {member.allocated - member.completed}h</span>
+                        <span className="text-gray-600">Remaining: {member.allocated - member.completed}h</span>
                       </span>
                     </div>
-                    <span className="text-gray-400">Efficiency: {member.efficiency}%</span>
+                    <span className="text-gray-600">Efficiency: {member.efficiency}%</span>
                   </div>
                 </div>
               );
@@ -343,8 +343,8 @@ export function WorkloadBalanceCharts({
         </div>
 
         {/* Team Distribution Chart */}
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h4 className="text-sm font-semibold text-white mb-2">Workload Distribution</h4>
+        <div className="bg-white rounded-lg p-3">
+          <h4 className="text-sm font-semibold text-gray-900 mb-2">Workload Distribution</h4>
           {(() => {
             const scale = Math.max(1, ...currentTeam.members.map(m => Math.max(m.allocated, m.capacity))) * 1.1;
             return (
@@ -364,7 +364,7 @@ export function WorkloadBalanceCharts({
                           style={{ bottom: `${(member.capacity / scale) * 100}%` }}
                         />
                       </div>
-                      <span className="text-xs text-gray-400 truncate w-full text-center" title={member.name}>
+                      <span className="text-xs text-gray-600 truncate w-full text-center" title={member.name}>
                         {(member.name ?? '').split(' ')[0]}
                       </span>
                     </div>
@@ -373,8 +373,8 @@ export function WorkloadBalanceCharts({
               </div>
             );
           })()}
-          <div className="flex items-center justify-center gap-2 mt-3 pt-3 border-t border-gray-700">
-            <span className="text-xs text-gray-400">--- each operator&apos;s capacity for the period</span>
+          <div className="flex items-center justify-center gap-2 mt-3 pt-3 border-t border-gray-200">
+            <span className="text-xs text-gray-600">--- each operator&apos;s capacity for the period</span>
           </div>
         </div>
       </div>
@@ -383,8 +383,8 @@ export function WorkloadBalanceCharts({
 
   const renderTasks = () => (
     <div className="space-y-2">
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-white mb-2">Active Tasks</h3>
+      <div className="bg-white rounded-lg p-3">
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Active Tasks</h3>
         <div className="overflow-x-auto">
           <DataGrid emptyText={null}>
             <thead>
@@ -405,10 +405,10 @@ export function WorkloadBalanceCharts({
                   : 0;
 
                 return (
-                  <tr key={task.id} className="hover:bg-gray-700/30">
+                  <tr key={task.id}>
                     <td>
-                      <p className="text-white font-medium">{task.name}</p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-gray-900 font-medium">{task.name}</p>
+                      <p className="text-xs text-gray-600">
                         {task.estimatedHours > 0 ? `${task.estimatedHours}h standard` : 'No standard time'}
                       </p>
                     </td>
@@ -418,37 +418,37 @@ export function WorkloadBalanceCharts({
                           <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
                             {(assignee.name ?? '').split(' ').map(n => n[0]).join('')}
                           </div>
-                          <span className="text-white">{assignee.name}</span>
+                          <span className="text-gray-900">{assignee.name}</span>
                         </div>
                       )}
                     </td>
                     <td>
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 bg-gray-600 rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-blue-600 rounded-full"
                             style={{ width: `${progress}%` }}
                           />
                         </div>
-                        <span className="text-white">{progress}%</span>
+                        <span className="text-gray-900">{progress}%</span>
                       </div>
                     </td>
                     <td className="text-center">
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${task.priority === 'urgent' ? 'bg-red-600 text-white' :
                           task.priority === 'high' ? 'bg-orange-600 text-white' :
                             task.priority === 'medium' ? 'bg-yellow-600 text-white' :
-                              'bg-gray-600 text-white'
+                              'bg-gray-200 text-gray-900'
                         }`}>
                         {(task.priority ?? '').toUpperCase()}
                       </span>
                     </td>
-                    <td className="text-center text-white">
+                    <td className="text-center text-gray-900">
                       {task.dueDate ? task.dueDate.toLocaleDateString() : '—'}
                     </td>
                     <td className="text-center">
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${task.status === 'completed' ? 'bg-green-600 text-white' :
                           task.status === 'in_progress' ? 'bg-blue-600 text-white' :
-                            'bg-gray-600 text-white'
+                            'bg-gray-200 text-gray-900'
                         }`}>
                         {(task.status ?? '').replace('_', ' ').toUpperCase()}
                       </span>
@@ -464,12 +464,12 @@ export function WorkloadBalanceCharts({
   );
 
   return (
-    <div className={`bg-gray-900 rounded-lg p-3 ${className}`}>
+    <div className={`bg-white rounded-lg p-3 ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h2 className="text-base font-semibold text-white">Workload Balance</h2>
-          <p className="text-gray-400">
+          <h2 className="text-base font-semibold text-gray-900">Workload Balance</h2>
+          <p className="text-gray-600">
             Open and completed shop-floor operations per operator, by work centre
             {unassignedTasks > 0 ? ` · ${unassignedTasks} open operation${unassignedTasks === 1 ? '' : 's'} without an operator` : ''}
           </p>
@@ -480,7 +480,7 @@ export function WorkloadBalanceCharts({
           <select
             value={timeframe}
             onChange={e => onTimeframeChange(e.target.value as TimeframeType)}
-            className="h-8 bg-gray-800 rounded border border-gray-300 px-2 text-sm"
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="day">Last 24 hours</option>
             <option value="week">Last 7 days</option>
@@ -488,7 +488,7 @@ export function WorkloadBalanceCharts({
           </select>
 
           {/* View Tabs */}
-          <div className="flex bg-gray-800 rounded-lg p-1">
+          <div className="flex bg-white rounded-lg p-1">
             {[
               { id: 'overview', label: 'Overview', icon: '' },
               { id: 'detailed', label: 'Detailed', icon: '' },
@@ -499,10 +499,10 @@ export function WorkloadBalanceCharts({
                 onClick={() => setView(tab.id as typeof view)}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors ${view === tab.id
                     ? 'bg-blue-600 text-white'
-                    : 'text-gray-400 hover:text-white'
+                    : 'text-gray-600 hover:text-gray-900'
                   }`}
               >
-                {tab.icon} {tab.label}
+                {tab.label}
               </button>
             ))}
           </div>
@@ -518,7 +518,7 @@ export function WorkloadBalanceCharts({
               onClick={() => setSelectedTeam(team.teamId)}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${selectedTeam === team.teamId
                   ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-400 hover:text-white'
+                  : 'bg-white text-gray-600 hover:text-gray-900'
                 }`}
             >
               {team.teamName}
@@ -529,9 +529,9 @@ export function WorkloadBalanceCharts({
 
       {/* Content */}
       {loading && teams.length === 0 ? (
-        <div className="p-3 text-center text-gray-400">Loading shop-floor workload…</div>
+        <div className="p-3 text-center text-gray-600">Loading shop-floor workload…</div>
       ) : teams.length === 0 ? (
-        <div className="p-3 text-center text-gray-400">
+        <div className="p-3 text-center text-gray-600">
           No operators found. Assign operators to work centres or log shop-floor operations to see workload here.
         </div>
       ) : (
@@ -545,18 +545,18 @@ export function WorkloadBalanceCharts({
       {/* Rebalance Modal */}
       {showRebalanceModal && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-gray-800 rounded-lg p-3 w-full max-w-lg">
-            <h3 className="text-sm font-semibold text-white mb-2">Rebalance Workload</h3>
+          <div className="bg-white rounded-lg p-3 w-full max-w-lg">
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Rebalance Workload</h3>
 
             <div className="mb-2">
-              <label className="text-gray-400 text-sm">Transfer from</label>
-              <div className="flex items-center gap-3 p-3 bg-gray-700 rounded-lg mt-1">
+              <label className="text-gray-600 text-sm">Transfer from</label>
+              <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-lg mt-1">
                 <div className="w-10 h-10 bg-yellow-600 rounded-full flex items-center justify-center text-white font-semibold">
                   {(showRebalanceModal.from.name ?? '').split(' ').map(n => n[0]).join('')}
                 </div>
                 <div>
-                  <p className="text-white font-medium">{showRebalanceModal.from.name}</p>
-                  <p className="text-sm text-gray-400">
+                  <p className="text-gray-900 font-medium">{showRebalanceModal.from.name}</p>
+                  <p className="text-sm text-gray-600">
                     {showRebalanceModal.from.allocated}h / {showRebalanceModal.from.capacity}h
                   </p>
                 </div>
@@ -564,11 +564,11 @@ export function WorkloadBalanceCharts({
             </div>
 
             <div className="mb-2">
-              <label className="text-gray-400 text-sm">Operation to move</label>
+              <label className="text-gray-600 text-sm">Operation to move</label>
               <select
                 value={showRebalanceModal.taskId ?? ''}
                 onChange={e => setShowRebalanceModal({ ...showRebalanceModal, taskId: e.target.value || undefined })}
-                className="h-8 w-full mt-1 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select an open operation…</option>
                 {tasks
@@ -582,7 +582,7 @@ export function WorkloadBalanceCharts({
             </div>
 
             <div className="mb-2">
-              <label className="text-gray-400 text-sm">Transfer to</label>
+              <label className="text-gray-600 text-sm">Transfer to</label>
               <div className="space-y-2 mt-1">
                 {allMembers
                   .filter(m =>
@@ -596,15 +596,15 @@ export function WorkloadBalanceCharts({
                       onClick={() => setShowRebalanceModal({ ...showRebalanceModal, to: member })}
                       className={`w-full flex items-center gap-3 p-3 rounded-lg transition-colors ${showRebalanceModal.to?.id === member.id
                           ? 'bg-blue-600'
-                          : 'bg-gray-700 hover:bg-gray-600'
+                          : 'bg-gray-100 hover:bg-gray-200'
                         }`}
                     >
                       <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold">
                         {(member.name ?? '').split(' ').map(n => n[0]).join('')}
                       </div>
                       <div className="text-left">
-                        <p className="text-white font-medium">{member.name}</p>
-                        <p className="text-sm text-gray-400">
+                        <p className="text-gray-900 font-medium">{member.name}</p>
+                        <p className="text-sm text-gray-600">
                           {member.allocated}h / {member.capacity}h ({Math.round((member.capacity - member.allocated) * 10) / 10}h available)
                         </p>
                       </div>
@@ -616,7 +616,7 @@ export function WorkloadBalanceCharts({
             <div className="flex gap-3 mt-3">
               <button
                 onClick={() => setShowRebalanceModal(null)}
-                className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors"
+                className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 font-medium rounded-lg transition-colors"
               >
                 Cancel
               </button>
@@ -629,7 +629,7 @@ export function WorkloadBalanceCharts({
                   }
                 }}
                 disabled={busy || !showRebalanceModal.to || !showRebalanceModal.taskId}
-                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+                className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-200 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
               >
                 {busy ? 'Moving…' : 'Move operation'}
               </button>

@@ -254,28 +254,28 @@ export default function KnowledgeBasePage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <BookOpen className="w-8 h-8 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <BookOpen className="w-8 h-8 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalArticles}</div>
-            <div className="text-blue-100">Published Articles</div>
+            <div className="text-gray-600">Published Articles</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-8 h-8 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-8 h-8 mb-2" />
             <div className="text-xl font-semibold mb-1">{((Number(stats.totalViews) || 0) / 1000).toFixed(1)}K</div>
-            <div className="text-purple-100">Total Views</div>
+            <div className="text-gray-600">Total Views</div>
           </div>
 
-          <div className="bg-amber-600 rounded-lg p-3 text-white">
-            <Star className="w-8 h-8 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Star className="w-8 h-8 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgRating}/5</div>
-            <div className="text-yellow-100">Avg Rating</div>
+            <div className="text-gray-600">Avg Rating</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <ThumbsUp className="w-8 h-8 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <ThumbsUp className="w-8 h-8 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.helpfulRate}%</div>
-            <div className="text-green-100">Helpful Rate</div>
+            <div className="text-gray-600">Helpful Rate</div>
           </div>
         </div>
 
@@ -345,7 +345,7 @@ export default function KnowledgeBasePage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
             {pinnedArticles.map((article) => (
-              <div key={article.id} className="bg-white rounded-lg border-2 border-yellow-300 p-3">
+              <div key={article.id} className="bg-white rounded-lg border-2 border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     {getTypeIcon(article.type)}

@@ -108,7 +108,7 @@ export default function PeriodClosePage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-base font-semibold text-gray-900">October 2025 Close Progress</h2>
-            <span className="text-xl font-semibold text-blue-600">{progress.toFixed(0)}%</span>
+            <span className="text-xl font-semibold text-gray-900">{progress.toFixed(0)}%</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
             <div className="bg-blue-600 h-4 rounded-full" style={{ width: `${progress}%` }} />

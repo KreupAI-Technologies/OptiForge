@@ -524,7 +524,7 @@ export default function StandardCostingPage() {
                     <div className="pt-3 border-t-2 border-gray-300">
                       <div className="flex items-center justify-between">
                         <span className="text-base font-semibold text-gray-900">Total Standard Cost</span>
-                        <span className="text-xl font-semibold text-purple-600">{formatCurrency(grandTotal)}</span>
+                        <span className="text-xl font-semibold text-gray-900">{formatCurrency(grandTotal)}</span>
                       </div>
                     </div>
                   </div>

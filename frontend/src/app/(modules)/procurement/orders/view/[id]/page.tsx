@@ -426,7 +426,7 @@ export default function ViewPurchaseOrderPage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Pending Amount</p>
               <p className="text-xl font-semibold text-gray-900">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Delivery Status</p>
               <p className={`text-base font-semibold ${deliveryStatusColor}`}>{deliveryStatus}</p>
               <p className="text-xs text-purple-600 mt-1">{percentText(po.receivedValue, po.total, 1)}% completed</p>
@@ -856,7 +856,7 @@ export default function ViewPurchaseOrderPage() {
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-semibold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-semibold text-blue-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                   <div className="flex justify-between pt-2">

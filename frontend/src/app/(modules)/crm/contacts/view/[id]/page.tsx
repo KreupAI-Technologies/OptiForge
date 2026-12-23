@@ -287,23 +287,23 @@ export default function ViewContactPage() {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-blue-600 mb-1">Email</p>
               <a href={`mailto:${contact.email}`} className="text-sm font-semibold text-blue-900 hover:underline break-all">
                 {contact.email}
               </a>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Phone</p>
               <a href={`tel:${contact.phone}`} className="text-sm font-semibold text-purple-900 hover:underline">
                 {contact.phone}
               </a>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Type</p>
               <p className="text-sm font-semibold text-green-900 capitalize">{contact.contactType}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Status</p>
               <p className="text-sm font-semibold text-orange-900 capitalize">{contact.status}</p>
             </div>

@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, CreditCard, FileText, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Customer } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { HrPagesService } from '@/services/hr-pages.service';
 
@@ -41,18 +40,6 @@ function useCustomerPickLists() {
 
 const CustomerMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
-  const handleBulkImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('customers', rows);
-      await loadCustomers();
-      window.alert(`Customer import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
-    }
-  };
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -187,10 +174,6 @@ const CustomerMaster: React.FC = () => {
             <p className="text-gray-600">Manage customer information and relationships</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleBulkImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={handleAddCustomer}
             >
@@ -260,7 +243,7 @@ const CustomerMaster: React.FC = () => {
       {viewMode === 'list' ? (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false}>
+            <DataGrid importer="customers" search={false}>
               <thead>
                 <tr>
                   <th>Customer</th>

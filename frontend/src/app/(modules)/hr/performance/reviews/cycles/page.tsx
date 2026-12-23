@@ -150,25 +150,25 @@ export default function ReviewCyclesPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Active': return 'bg-green-500/20 text-green-400 border-green-500/50';
-            case 'Planned': return 'bg-blue-500/20 text-blue-400 border-blue-500/50';
-            case 'Completed': return 'bg-gray-500/20 text-gray-400 border-gray-500/50';
-            case 'Archived': return 'bg-gray-700/50 text-gray-500 border-gray-700';
-            default: return 'bg-gray-500/20 text-gray-400';
+            case 'Active': return 'bg-green-50 text-green-700 border-green-200';
+            case 'Planned': return 'bg-blue-50 text-blue-700 border-blue-200';
+            case 'Completed': return 'bg-gray-500/20 text-gray-600 border-gray-500/50';
+            case 'Archived': return 'bg-gray-100 text-gray-500 border-gray-200';
+            default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-3">
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Performance Review Cycles
                         </h1>
-                        <p className="text-gray-400 mt-1">Manage appraisal periods, track progress, and view history.</p>
+                        <p className="text-gray-600 mt-1">Manage appraisal periods, track progress, and view history.</p>
                     </div>
                     <Button onClick={() => setShowCreate(true)}>
                         <Plus />
@@ -177,23 +177,23 @@ export default function ReviewCyclesPage() {
                 </div>
 
                 {/* Filters */}
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search cycles..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Active">Active</option>
@@ -205,12 +205,12 @@ export default function ReviewCyclesPage() {
                 </div>
 
                 {isLoading && (
-                    <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">
+                    <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
                         Loading…
                     </div>
                 )}
                 {loadError && !isLoading && (
-                    <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                    <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                         {loadError}
                     </div>
                 )}
@@ -218,30 +218,30 @@ export default function ReviewCyclesPage() {
                 {/* Cycles Grid */}
                 <div className="grid grid-cols-1 gap-2">
                     {filteredCycles.map((cycle) => (
-                        <div key={cycle.id} className="bg-gray-800 rounded-lg border border-gray-700 p-3 hover:border-purple-500/50">
+                        <div key={cycle.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:border-purple-200">
                             <div className="flex flex-col md:flex-row justify-between gap-3">
 
                                 {/* Left Section: Info */}
                                 <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-2">
-                                        <h3 className="text-sm font-semibold text-white">{cycle.name}</h3>
+                                        <h3 className="text-sm font-semibold text-gray-900">{cycle.name}</h3>
                                         <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(cycle.status)}`}>
                                             {cycle.status}
                                         </span>
                                     </div>
-                                    <p className="text-gray-400 text-sm mb-2">{cycle.description}</p>
+                                    <p className="text-gray-600 text-sm mb-2">{cycle.description}</p>
 
-                                    <div className="flex flex-wrap gap-3 text-sm text-gray-300">
+                                    <div className="flex flex-wrap gap-3 text-sm text-gray-700">
                                         <div className="flex items-center gap-2">
-                                            <Calendar className="w-4 h-4 text-purple-400" />
+                                            <Calendar className="w-4 h-4 text-purple-700" />
                                             {dateText(cycle.startDate)} - {dateText(cycle.endDate)}
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <Users className="w-4 h-4 text-blue-400" />
+                                            <Users className="w-4 h-4 text-blue-700" />
                                             {cycle.participants} Participants
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <Target className="w-4 h-4 text-green-400" />
+                                            <Target className="w-4 h-4 text-green-700" />
                                             {cycle.type}
                                         </div>
                                     </div>
@@ -251,10 +251,10 @@ export default function ReviewCyclesPage() {
                                 <div className="flex flex-col justify-between items-end min-w-[250px] gap-2">
                                     <div className="w-full">
                                         <div className="flex justify-between text-sm mb-1">
-                                            <span className="text-gray-400">Completion</span>
-                                            <span className="text-white font-medium">{cycle.completionRate}%</span>
+                                            <span className="text-gray-600">Completion</span>
+                                            <span className="text-gray-900 font-medium">{cycle.completionRate}%</span>
                                         </div>
-                                        <div className="w-full bg-gray-700 rounded-full h-2">
+                                        <div className="w-full bg-gray-100 rounded-full h-2">
                                             <div
                                                 className="bg-primary-600 h-2 rounded-full"
                                                 style={{ width: `${cycle.completionRate}%` }}
@@ -279,28 +279,28 @@ export default function ReviewCyclesPage() {
                 </div>
 
                 {filteredCycles.length === 0 && (
-                    <div className="text-center py-6">
-                        <Target className="w-5 h-5 text-gray-600 mb-2" />
-                        <p className="text-gray-400 text-base">No review cycles found</p>
+                    <div className="text-center py-3">
+                        <Target className="w-4 h-4 text-gray-600 mb-2" />
+                        <p className="text-gray-600 text-base">No review cycles found</p>
                     </div>
                 )}
             </div>
 
             {showCreate && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setShowCreate(false)}>
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                        <h2 className="text-base font-semibold text-white mb-2">Create New Review Cycle</h2>
+                    <div className="bg-white rounded-lg border border-gray-200 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                        <h2 className="text-base font-semibold text-gray-900 mb-2">Create New Review Cycle</h2>
                         {createError && (
-                            <div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{createError}</div>
+                            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{createError}</div>
                         )}
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Cycle Name</label>
-                                <input type="text" value={createForm.cycleName} onChange={(e) => setCreateForm({ ...createForm, cycleName: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Cycle Name</label>
+                                <input type="text" value={createForm.cycleName} onChange={(e) => setCreateForm({ ...createForm, cycleName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Cycle Type</label>
-                                <select value={createForm.cycleType} onChange={(e) => setCreateForm({ ...createForm, cycleType: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Cycle Type</label>
+                                <select value={createForm.cycleType} onChange={(e) => setCreateForm({ ...createForm, cycleType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                                     <option value="annual">Annual</option>
                                     <option value="half-yearly">Half-Yearly</option>
                                     <option value="quarterly">Quarterly</option>
@@ -309,16 +309,16 @@ export default function ReviewCyclesPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
-                                <input type="date" value={createForm.startDate} onChange={(e) => setCreateForm({ ...createForm, startDate: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                <input type="date" value={createForm.startDate} onChange={(e) => setCreateForm({ ...createForm, startDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">End Date</label>
-                                <input type="date" value={createForm.endDate} onChange={(e) => setCreateForm({ ...createForm, endDate: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                <input type="date" value={createForm.endDate} onChange={(e) => setCreateForm({ ...createForm, endDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
-                                <textarea rows={3} value={createForm.description} onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })} className="py-1.5 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                <textarea rows={3} value={createForm.description} onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })} className="py-1.5 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                         </div>
                         <div className="flex justify-end gap-2 mt-3">
@@ -331,41 +331,41 @@ export default function ReviewCyclesPage() {
 
             {detailCycle && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setDetailCycle(null)}>
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                    <div className="bg-white rounded-lg border border-gray-200 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-between mb-2">
-                            <h2 className="text-base font-semibold text-white">Cycle Details</h2>
-                            <button onClick={() => setDetailCycle(null)} className="text-gray-400 hover:text-white text-sm">✕</button>
+                            <h2 className="text-base font-semibold text-gray-900">Cycle Details</h2>
+                            <button onClick={() => setDetailCycle(null)} className="text-gray-600 hover:text-gray-900 text-sm">✕</button>
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center gap-2">
-                                <h3 className="text-sm font-semibold text-white">{detailCycle.name}</h3>
+                                <h3 className="text-sm font-semibold text-gray-900">{detailCycle.name}</h3>
                                 <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(detailCycle.status)}`}>{detailCycle.status}</span>
                             </div>
-                            <p className="text-gray-400 text-sm">{detailCycle.description}</p>
+                            <p className="text-gray-600 text-sm">{detailCycle.description}</p>
                             <div className="grid grid-cols-2 gap-2">
-                                <div className="bg-gray-700/50 rounded-lg p-3">
-                                    <p className="text-xs text-gray-400 mb-1">Type</p>
-                                    <p className="text-white font-semibold">{detailCycle.type}</p>
+                                <div className="bg-gray-100 rounded-lg p-3">
+                                    <p className="text-xs text-gray-600 mb-1">Type</p>
+                                    <p className="text-gray-900 font-semibold">{detailCycle.type}</p>
                                 </div>
-                                <div className="bg-gray-700/50 rounded-lg p-3">
-                                    <p className="text-xs text-gray-400 mb-1">Participants</p>
-                                    <p className="text-white font-semibold">{detailCycle.participants}</p>
+                                <div className="bg-gray-100 rounded-lg p-3">
+                                    <p className="text-xs text-gray-600 mb-1">Participants</p>
+                                    <p className="text-gray-900 font-semibold">{detailCycle.participants}</p>
                                 </div>
-                                <div className="bg-gray-700/50 rounded-lg p-3">
-                                    <p className="text-xs text-gray-400 mb-1">Start Date</p>
-                                    <p className="text-white font-semibold">{dateText(detailCycle.startDate)}</p>
+                                <div className="bg-gray-100 rounded-lg p-3">
+                                    <p className="text-xs text-gray-600 mb-1">Start Date</p>
+                                    <p className="text-gray-900 font-semibold">{dateText(detailCycle.startDate)}</p>
                                 </div>
-                                <div className="bg-gray-700/50 rounded-lg p-3">
-                                    <p className="text-xs text-gray-400 mb-1">End Date</p>
-                                    <p className="text-white font-semibold">{dateText(detailCycle.endDate)}</p>
+                                <div className="bg-gray-100 rounded-lg p-3">
+                                    <p className="text-xs text-gray-600 mb-1">End Date</p>
+                                    <p className="text-gray-900 font-semibold">{dateText(detailCycle.endDate)}</p>
                                 </div>
                             </div>
-                            <div className="bg-gray-700/50 rounded-lg p-3">
+                            <div className="bg-gray-100 rounded-lg p-3">
                                 <div className="flex justify-between text-sm mb-1">
-                                    <span className="text-gray-400">Completion Rate</span>
-                                    <span className="text-white font-semibold">{detailCycle.completionRate}%</span>
+                                    <span className="text-gray-600">Completion Rate</span>
+                                    <span className="text-gray-900 font-semibold">{detailCycle.completionRate}%</span>
                                 </div>
-                                <div className="w-full bg-gray-600 rounded-full h-2">
+                                <div className="w-full bg-gray-200 rounded-full h-2">
                                     <div className="bg-primary-600 h-2 rounded-full" style={{ width: `${detailCycle.completionRate}%` }} />
                                 </div>
                             </div>
@@ -379,27 +379,27 @@ export default function ReviewCyclesPage() {
 
             {editCycle && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3" onClick={() => setEditCycle(null)}>
-                    <div className="bg-gray-800 rounded-lg border border-gray-700 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                        <h2 className="text-base font-semibold text-white mb-2">Edit Review Cycle</h2>
+                    <div className="bg-white rounded-lg border border-gray-200 max-w-lg w-full p-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                        <h2 className="text-base font-semibold text-gray-900 mb-2">Edit Review Cycle</h2>
                         {editError && (
-                            <div className="mb-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{editError}</div>
+                            <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</div>
                         )}
                         <div className="space-y-3">
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Cycle Name</label>
-                                <input type="text" value={editForm.cycleName} onChange={(e) => setEditForm({ ...editForm, cycleName: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Cycle Name</label>
+                                <input type="text" value={editForm.cycleName} onChange={(e) => setEditForm({ ...editForm, cycleName: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
-                                <input type="date" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                <input type="date" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">End Date</label>
-                                <input type="date" value={editForm.endDate} onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })} className="h-8 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                <input type="date" value={editForm.endDate} onChange={(e) => setEditForm({ ...editForm, endDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
-                                <textarea rows={3} value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className="py-1.5 w-full bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                <textarea rows={3} value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className="py-1.5 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                         </div>
                         <div className="flex justify-end gap-2 mt-3">

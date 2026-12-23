@@ -1,5 +1,6 @@
 'use client';
 
+import { useNames } from '@/lib/names';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
@@ -24,6 +25,7 @@ import {
 type ChangeOrder = ChangeOrderRecord;
 
 export default function ChangeOrdersPage() {
+ const nameOf = useNames();
  const [searchQuery, setSearchQuery] = useState('');
  const [filterStatus, setFilterStatus] = useState<string>('all');
  const [filterPriority, setFilterPriority] = useState<string>('all');
@@ -317,7 +319,7 @@ export default function ChangeOrdersPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Awaiting Approval</p>
-       <p className="text-xl font-semibold text-blue-600">{stats.underReview}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.underReview}</p>
       </div>
       <AlertTriangle className="h-5 w-5 text-blue-600" />
      </div>
@@ -344,7 +346,7 @@ export default function ChangeOrdersPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Cost Impact</p>
-       <p className="text-xl font-semibold text-purple-600">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
+       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
       </div>
       <DollarSign className="h-5 w-5 text-purple-600" />
      </div>
@@ -446,7 +448,7 @@ export default function ChangeOrdersPage() {
           </div>
          </td>
          <td>
-          <div className="font-medium text-gray-900">{order.projectId}</div>
+          <div className="font-medium text-gray-900">{nameOf(order.projectId)}</div>
           <div className="text-gray-600">{order.projectName}</div>
           <div className="text-xs text-gray-500">{order.title}</div>
          </td>

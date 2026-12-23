@@ -23,7 +23,7 @@ export default function SalesPipelineManagementPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-base font-semibold text-gray-900 mb-2">Sales Pipeline Management</h2>
           <p className="text-gray-600 mb-2">
-            Visual pipeline management with drag-and-drop functionality, stage-based workflows, and AI-powered forecasting.
+            Visual pipeline management with drag-and-drop functionality, stage-based workflows, and forecasting.
           </p>
           <SalesPipelineManagement />
         </div>

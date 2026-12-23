@@ -318,28 +318,28 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
     <div className={className}>
       {/* Stats Bar */}
       <div className="grid grid-cols-6 gap-2 mb-2">
-        <div className="bg-gray-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total</p>
           <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-gray-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">To Do</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">To Do</p>
           <p className="text-xl font-semibold">{stats.todo}</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">In Progress</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">In Progress</p>
           <p className="text-xl font-semibold">{stats.inProgress}</p>
         </div>
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Review</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Review</p>
           <p className="text-xl font-semibold">{stats.review}</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Completed</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Completed</p>
           <p className="text-xl font-semibold">{stats.completed}</p>
         </div>
-        <div className="bg-red-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Overdue</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Overdue</p>
           <p className="text-xl font-semibold">{stats.overdue}</p>
         </div>
       </div>

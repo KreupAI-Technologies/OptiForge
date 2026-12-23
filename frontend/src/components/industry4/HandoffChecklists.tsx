@@ -1,6 +1,7 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, cardLink } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 
 // Types
@@ -134,17 +135,6 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
     }
   };
 
-  const getCategoryIcon = (category: ItemCategory): string => {
-    switch (category) {
-      case 'safety': return '';
-      case 'production': return '';
-      case 'quality': return '✓';
-      case 'maintenance': return '';
-      case 'inventory': return '';
-      case 'personnel': return '';
-      default: return '';
-    }
-  };
 
   const getSeverityColor = (severity: ActiveIssue['severity']): string => {
     switch (severity) {
@@ -213,13 +203,12 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
       {/* Categorized Checklist */}
       {(Object.entries(groupedChecklist) as [ItemCategory, ChecklistItem[]][]).map(([category, items]) => (
         <div key={category} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          <Button
-            variant="outline"
+          <button
+            type="button"
             onClick={() => toggleCategory(category)}
-            className="w-full justify-between"
+            className={cn(cardLink, 'w-full flex items-center justify-between')}
           >
             <div className="flex items-center gap-2">
-              <span className="text-base">{getCategoryIcon(category)}</span>
               <span className="font-medium text-gray-800 capitalize">{category}</span>
               <span className="text-xs text-gray-500">
                 ({items.filter(i => i.isCompleted).length}/{items.length})
@@ -233,7 +222,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             >
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
-          </Button>
+          </button>
 
           {expandedCategories.has(category) && (
             <div className="divide-y divide-gray-100">
@@ -298,7 +287,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
     <div className="space-y-2">
       {(handoff.activeIssues ?? []).length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
-          <div className="text-xl mb-2">✅</div>
+          
           <h3 className="font-medium text-gray-800">No Active Issues</h3>
           <p className="text-sm text-gray-500">All systems operating normally</p>
         </div>
@@ -524,7 +513,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
             }`}
           >
             {tab === 'checklist' && '✓ Checklist'}
-            {tab === 'issues' && `⚠️ Issues (${(handoff.activeIssues ?? []).length})`}
+            {tab === 'issues' && `Issues (${(handoff.activeIssues ?? []).length})`}
             {tab === 'production' && 'Production'}
             {tab === 'notes' && 'Notes'}
           </button>

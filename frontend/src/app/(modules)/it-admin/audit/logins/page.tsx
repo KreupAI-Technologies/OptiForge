@@ -232,7 +232,7 @@ const LoginAuditLogsPage = () => {
             <span className="text-sm text-gray-600">Unique Users</span>
             <Globe className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.uniqueUsers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.uniqueUsers}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">

@@ -398,7 +398,7 @@ export default function SiteIssuesPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">In Progress</p>
-       <p className="text-xl font-semibold text-blue-600">{stats.inProgress}</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
       </div>
       <Clock className="h-5 w-5 text-blue-600" />
      </div>
@@ -434,7 +434,7 @@ export default function SiteIssuesPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Resolution</p>
-       <p className="text-xl font-semibold text-purple-600">{stats.avgResolutionTime}d</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.avgResolutionTime}d</p>
       </div>
       <TrendingUp className="h-5 w-5 text-purple-600" />
      </div>

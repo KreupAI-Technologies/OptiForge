@@ -139,11 +139,11 @@ export default function DailyAttendancePage() {
 
     const getStatusBadge = (status: string) => {
         const styles = {
-            Present: 'bg-green-500/20 text-green-400',
-            Absent: 'bg-red-500/20 text-red-400',
-            Late: 'bg-orange-500/20 text-orange-400',
-            'Half Day': 'bg-yellow-500/20 text-yellow-400',
-            'On Leave': 'bg-blue-500/20 text-blue-400'
+            Present: 'bg-green-50 text-green-700',
+            Absent: 'bg-red-50 text-red-700',
+            Late: 'bg-orange-50 text-orange-700',
+            'Half Day': 'bg-yellow-50 text-yellow-700',
+            'On Leave': 'bg-blue-50 text-blue-700'
         };
         return (
             <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${styles[status as keyof typeof styles]}`}>
@@ -159,24 +159,24 @@ export default function DailyAttendancePage() {
     const leaveCount = attendanceData.filter(r => r.status === 'On Leave').length;
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
 
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
-                {saveError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{saveError}</div>)}
-                {saveOk && (<div className="rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2 text-sm text-green-300">{saveOk}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+                {saveError && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>)}
+                {saveOk && (<div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{saveOk}</div>)}
 
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Daily Attendance
                         </h1>
-                        <p className="text-gray-400 mt-1">Track employee attendance, check-ins, and work hours.</p>
+                        <p className="text-gray-600 mt-1">Track employee attendance, check-ins, and work hours.</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center bg-gray-800 rounded-lg border border-gray-700 p-1">
+                        <div className="flex items-center bg-white rounded-lg border border-gray-200 p-1">
                             <Button variant="ghost" size="icon" onClick={() => shiftDate(-1)} aria-label="Previous day">
                                 <ChevronLeft />
                             </Button>
@@ -184,7 +184,7 @@ export default function DailyAttendancePage() {
                                 type="date"
                                 value={selectedDate}
                                 onChange={(e) => setSelectedDate(e.target.value)}
-                                className="bg-transparent border-none text-white text-sm px-2"
+                                className="bg-transparent border-none text-gray-900 text-sm px-2"
                             />
                             <Button variant="ghost" size="icon" onClick={() => shiftDate(1)} aria-label="Next day">
                                 <ChevronRight />
@@ -202,47 +202,47 @@ export default function DailyAttendancePage() {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Total Employees</p>
-                                <h3 className="text-sm font-semibold text-white mt-1">{totalEmployees}</h3>
+                                <p className="text-gray-600 text-sm">Total Employees</p>
+                                <h3 className="text-sm font-semibold text-gray-900 mt-1">{totalEmployees}</h3>
                             </div>
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <UserCheck className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Present Today</p>
-                                <h3 className="text-sm font-semibold text-green-400 mt-1">{presentCount}</h3>
+                                <p className="text-gray-600 text-sm">Present Today</p>
+                                <h3 className="text-sm font-semibold text-green-700 mt-1">{presentCount}</h3>
                                 <p className="text-xs text-gray-500 mt-1">{percentText(presentCount, totalEmployees, 0)}% Attendance</p>
                             </div>
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <UserCheck className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">On Leave</p>
-                                <h3 className="text-sm font-semibold text-yellow-400 mt-1">{leaveCount}</h3>
+                                <p className="text-gray-600 text-sm">On Leave</p>
+                                <h3 className="text-sm font-semibold text-yellow-700 mt-1">{leaveCount}</h3>
                             </div>
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <CalendarIcon className="h-4 w-4" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-gray-800 rounded-lg p-3 border border-gray-700">
+                    <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
-                                <p className="text-gray-400 text-sm">Absent</p>
-                                <h3 className="text-sm font-semibold text-red-400 mt-1">{absentCount}</h3>
+                                <p className="text-gray-600 text-sm">Absent</p>
+                                <h3 className="text-sm font-semibold text-red-700 mt-1">{absentCount}</h3>
                             </div>
-                            <div className="flex-shrink-0 text-gray-400">
+                            <div className="flex-shrink-0 text-gray-600">
                                 <UserX className="h-4 w-4" />
                             </div>
                         </div>
@@ -250,23 +250,23 @@ export default function DailyAttendancePage() {
                 </div>
 
                 {/* Filters */}
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search employee..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Departments</option>
                             <option value="Human Resources">Human Resources</option>
@@ -277,7 +277,7 @@ export default function DailyAttendancePage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Present">Present</option>
@@ -292,7 +292,7 @@ export default function DailyAttendancePage() {
                 </div>
 
                 {/* Attendance Table */}
-                <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="of-table">
                             <thead>
@@ -308,24 +308,24 @@ export default function DailyAttendancePage() {
                             </thead>
                             <tbody>
                                 {filteredData.map((record) => (
-                                    <tr key={record.id} className="hover:bg-gray-700/50">
+                                    <tr key={record.id}>
                                         <td>
-                                            <div className="font-medium text-white">{record.employeeName}</div>
-                                            <div className="text-xs text-gray-400 font-mono">{record.employeeId} • {record.department}</div>
+                                            <div className="font-medium text-gray-900">{record.employeeName}</div>
+                                            <div className="text-xs text-gray-600 font-mono">{record.employeeId} • {record.department}</div>
                                         </td>
-                                        <td className="text-gray-300">
+                                        <td className="text-gray-700">
                                             {record.shift}
                                         </td>
                                         <td className="text-center">
-                                            <span className="font-mono text-white">{record.checkIn || '--:--'}</span>
+                                            <span className="font-mono text-gray-900">{record.checkIn || '--:--'}</span>
                                         </td>
                                         <td className="text-center">
-                                            <span className="font-mono text-white">{record.checkOut || '--:--'}</span>
+                                            <span className="font-mono text-gray-900">{record.checkOut || '--:--'}</span>
                                         </td>
                                         <td className="text-center">
-                                            <div className="font-mono text-white">{record.workHours}</div>
+                                            <div className="font-mono text-gray-900">{record.workHours}</div>
                                             {record.overtime !== '00:00' && (
-                                                <div className="text-xs text-green-400">OT: {record.overtime}</div>
+                                                <div className="text-xs text-green-700">OT: {record.overtime}</div>
                                             )}
                                         </td>
                                         <td className="text-center">
@@ -333,7 +333,7 @@ export default function DailyAttendancePage() {
                                                 <select
                                                     value={statusEdits[record.id] ?? record.status}
                                                     onChange={(e) => setStatusEdits((prev) => ({ ...prev, [record.id]: e.target.value as AttendanceRecord['status'] }))}
-                                                    className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                                                    className="h-8 rounded border border-gray-300 px-2 text-sm"
                                                 >
                                                     <option value="Present">Present</option>
                                                     <option value="Absent">Absent</option>
@@ -348,7 +348,7 @@ export default function DailyAttendancePage() {
                                         <td className="text-center">
                                             <button
                                                 onClick={() => setEditingId(editingId === record.id ? null : record.id)}
-                                                className="text-blue-400 hover:text-blue-300 font-medium"
+                                                className="text-blue-700 hover:text-blue-700 font-medium"
                                             >
                                                 {editingId === record.id ? 'Done' : 'Edit'}
                                             </button>

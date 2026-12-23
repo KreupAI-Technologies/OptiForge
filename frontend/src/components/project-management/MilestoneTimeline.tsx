@@ -233,7 +233,7 @@ export function MilestoneTimeline({
                   <div
                     key={phase}
                     className="flex-1 text-center px-2"
-                    style={{ flexBasis: `${(phaseMilestones.length / milestones.length) * 100}%` }}
+                    style={{ flexBasis: `${(phaseMilestones.length / (milestones.length || 1)) * 100}%` }}
                   >
                     <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">
                       Phase {phase}
@@ -251,7 +251,7 @@ export function MilestoneTimeline({
               {/* Progress Track */}
               <div
                 className="absolute top-6 left-0 h-1 bg-green-600 rounded-full"
-                style={{ width: `${(stats.completed / stats.total) * 100}%` }}
+                style={{ width: `${(stats.completed / (stats.total || 1)) * 100}%` }}
               />
 
               {/* Milestone Points */}
@@ -266,7 +266,7 @@ export function MilestoneTimeline({
                     <div
                       key={milestone.id}
                       className="flex flex-col items-center"
-                      style={{ width: `${100 / milestones.length}%` }}
+                      style={{ width: `${100 / (milestones.length || 1)}%` }}
                     >
                       {/* Milestone Point */}
                       <button

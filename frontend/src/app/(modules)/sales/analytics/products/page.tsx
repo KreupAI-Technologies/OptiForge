@@ -145,58 +145,58 @@ export default function ProductsAnalyticsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Total Products</p>
+              <p className="text-sm font-medium text-gray-600">Total Products</p>
               <p className="text-xl font-semibold mt-1">{stats.totalProducts}</p>
-              <p className="text-xs text-blue-100 mt-1">Active SKUs</p>
+              <p className="text-xs text-gray-600 mt-1">Active SKUs</p>
             </div>
-            <Package className="h-5 w-5 text-blue-200" />
+            <Package className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Total Revenue</p>
+              <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-green-100 mt-1">From selected</p>
+              <p className="text-xs text-gray-600 mt-1">From selected</p>
             </div>
-            <DollarSign className="h-5 w-5 text-green-200" />
+            <DollarSign className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Avg Margin</p>
+              <p className="text-sm font-medium text-gray-600">Avg Margin</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgMargin ?? 0).toFixed(1)}%</p>
-              <p className="text-xs text-purple-100 mt-1">Profit margin</p>
+              <p className="text-xs text-gray-600 mt-1">Profit margin</p>
             </div>
-            <BarChart3 className="h-5 w-5 text-purple-200" />
+            <BarChart3 className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-yellow-100">Avg Rating</p>
+              <p className="text-sm font-medium text-gray-600">Avg Rating</p>
               <p className="text-xl font-semibold mt-1">{Number(stats.avgRating ?? 0).toFixed(1)}</p>
-              <p className="text-xs text-yellow-100 mt-1">Out of 5.0</p>
+              <p className="text-xs text-gray-600 mt-1">Out of 5.0</p>
             </div>
-            <Star className="h-5 w-5 text-yellow-200" />
+            <Star className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-red-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-red-100">Low Stock</p>
+              <p className="text-sm font-medium text-gray-600">Low Stock</p>
               <p className="text-xl font-semibold mt-1">{stats.lowStockItems}</p>
-              <p className="text-xs text-red-100 mt-1">Need reorder</p>
+              <p className="text-xs text-gray-600 mt-1">Need reorder</p>
             </div>
-            <AlertCircle className="h-5 w-5 text-red-200" />
+            <AlertCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

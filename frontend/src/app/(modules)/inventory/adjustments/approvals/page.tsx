@@ -235,7 +235,6 @@ export default function AdjustmentApprovalsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-            <CheckCircle className="w-5 h-5 text-blue-600" />
             <span>Adjustment Approvals</span>
           </h1>
           <p className="text-gray-600 mt-1">Review and approve inventory adjustments</p>

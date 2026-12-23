@@ -95,9 +95,9 @@ export default function KnowledgeBaseIntegration() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Knowledge Base Integration
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">Published self-service articles</p>
           </div>
           <Button
@@ -143,7 +143,7 @@ export default function KnowledgeBaseIntegration() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <FileText className="h-5 w-5 text-purple-600 mb-3" />
-          <div className="text-xl font-semibold text-purple-600 mb-1">{totalAttached}</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">{totalAttached}</div>
           <div className="text-sm text-gray-600">Linked Tickets</div>
         </div>
       </div>

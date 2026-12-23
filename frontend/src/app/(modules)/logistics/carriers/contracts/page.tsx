@@ -221,7 +221,7 @@ export default function CarrierContractsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-lg border border-green-100">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-semibold text-green-600">Active</p>
@@ -233,7 +233,7 @@ export default function CarrierContractsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-lg border border-yellow-100">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-semibold text-yellow-600">Expiring Soon</p>
@@ -245,7 +245,7 @@ export default function CarrierContractsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-lg border border-red-100">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-semibold text-red-600">Expired</p>
@@ -257,11 +257,11 @@ export default function CarrierContractsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white p-3 rounded-lg border border-blue-100">
+                <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-semibold text-blue-600">Draft / Pending</p>
-                            <p className="text-xl font-semibold text-blue-600 mt-1 italic">{contractStats.pendingRenewal}</p>
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">{contractStats.pendingRenewal}</p>
                         </div>
                         <div className="flex-shrink-0 text-gray-400">
                             <Clock className="h-4 w-4" />
@@ -269,11 +269,11 @@ export default function CarrierContractsPage() {
                     </div>
                 </div>
 
-                <div className="bg-gray-900 p-3 rounded-lg text-white">
+                <div className="p-3 rounded-lg border border-gray-200 bg-white">
                     <div className="flex justify-between items-start">
                         <div>
                             <p className="text-xs font-semibold text-gray-500">Total Value</p>
-                            <p className="text-xl font-semibold text-white mt-1 italic">
+                            <p className="text-xl font-semibold text-gray-900 mt-1 italic">
                                 ₹{((Number(contractStats.totalValue) || 0) / 1000000).toFixed(2)}M
                             </p>
                         </div>

@@ -298,7 +298,7 @@ const CriticalIncidentsPage = () => {
             <span className="text-sm text-gray-600">War Rooms</span>
             <Users className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.warRoom}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.warRoom}</div>
           <div className="text-xs text-gray-500 mt-1">Active</div>
         </div>
 

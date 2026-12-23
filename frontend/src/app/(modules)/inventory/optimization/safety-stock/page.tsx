@@ -184,7 +184,7 @@ const SafetyStockPage = () => {
                         <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                             Target Service Level
                         </h2>
-                        <span className="text-xl font-semibold text-blue-600">{serviceLevel}%</span>
+                        <span className="text-xl font-semibold text-gray-900">{serviceLevel}%</span>
                     </div>
 
                     <input

@@ -219,7 +219,7 @@ export default function LeaveHistoryPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Days Taken</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalDays}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalDays}</div>
         </div>
       </div>
 

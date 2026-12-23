@@ -184,7 +184,7 @@ export default function ClientApprovalPortal() {
                 ) : status === 'success' ? (
                     <div className="bg-white rounded-lg border border-gray-100 p-3 text-center space-y-2 animate-in zoom-in-95 duration-500">
                         <div>
-                            <h2 className="text-base font-semibold text-gray-900 leading-none">Drawing Approved!</h2>
+                            <h2 className="text-base font-semibold text-gray-900 leading-none">Drawing approved</h2>
                             <p className="text-gray-500 mt-3 font-medium max-w-sm mx-auto">Thank you for your response. Our production team has been notified and will proceed with fabrication.</p>
                         </div>
                         <div className="pt-3">

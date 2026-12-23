@@ -6,9 +6,9 @@ export default function CSATSurveys() {
   return (
     <div className="space-y-2">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           CSAT Surveys
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Customer Satisfaction tracking</p>
       </div>
 
@@ -20,7 +20,7 @@ export default function CSATSurveys() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <Users className="h-5 w-5 text-blue-600 mb-3" />
-          <div className="text-xl font-semibold text-blue-600 mb-1">1,234</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">1,234</div>
           <div className="text-sm text-gray-600">Responses</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -30,7 +30,7 @@ export default function CSATSurveys() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <MessageSquare className="h-5 w-5 text-purple-600 mb-3" />
-          <div className="text-xl font-semibold text-purple-600 mb-1">567</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">567</div>
           <div className="text-sm text-gray-600">Comments</div>
         </div>
       </div>

@@ -353,7 +353,7 @@ export default function ViewOpportunityPage() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 mt-2">
-                  <span className="text-xl font-semibold text-blue-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
+                  <span className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
                   <span className="text-sm text-gray-500">• Owner: {opportunity.owner}</span>
                 </div>
               </div>
@@ -391,11 +391,11 @@ export default function ViewOpportunityPage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Probability</p>
               <p className="text-xl font-semibold text-gray-900">{opportunity.probability}%</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Expected Close</p>
               <p className="text-base font-semibold text-green-900">{opportunity.expectedCloseDate}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Stage</p>
               <p className="text-base font-semibold text-orange-900">{stageLabels[opportunity.stage]}</p>
             </div>
@@ -554,7 +554,7 @@ export default function ViewOpportunityPage() {
                   </div>
                   <p className="text-xl font-semibold text-gray-900">{opportunity.probability}%</p>
                 </div>
-                <div className="bg-white rounded-lg p-3 border border-green-200">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
                     <Calendar className="h-4 w-4 text-green-600" />
                     <p className="text-xs font-medium text-green-600">Expected Close</p>

@@ -73,18 +73,18 @@ function FormDialog({
       setBusy(false);
     }
   };
-  const cls = 'w-full rounded-lg border border-gray-600 bg-gray-900 px-3 py-2 text-sm text-white';
+  const cls = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900';
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-      <div className="w-full max-w-lg rounded-lg border border-gray-700 bg-gray-800">
-        <div className="flex items-center justify-between border-b border-gray-700 px-3 py-2">
-          <h3 className="font-semibold text-white">{title}</h3>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-200"><XCircle className="h-4 w-4" /></button>
+      <div className="w-full max-w-lg rounded-lg border border-gray-200 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-200 px-3 py-2">
+          <h3 className="font-semibold text-gray-900">{title}</h3>
+          <button onClick={onClose} aria-label="Close" className="text-gray-600 hover:text-gray-700"><XCircle className="h-4 w-4" /></button>
         </div>
-        <div className="max-h-[65vh] space-y-3 overflow-y-auto px-3 py-3">
+        <div className="max-h-[65vh] space-y-3 overflow-y-auto px-3 py-2">
           {fields.map((f) => (
             <label key={f.key} className="block">
-              <span className="mb-1 block text-xs text-gray-400">{f.label}</span>
+              <span className="mb-1 block text-xs text-gray-600">{f.label}</span>
               {f.options ? (
                 <select className={cls} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })}>
                   {(f.options ?? []).map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
@@ -94,10 +94,10 @@ function FormDialog({
               )}
             </label>
           ))}
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
         </div>
-        <div className="flex justify-end gap-2 border-t border-gray-700 px-3 py-2">
-          <button onClick={onClose} className="rounded-lg bg-gray-700 px-4 py-2 text-sm text-gray-300">Cancel</button>
+        <div className="flex justify-end gap-2 border-t border-gray-200 px-3 py-2">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
         </div>
       </div>
@@ -107,11 +107,11 @@ function FormDialog({
 
 function StatusFilter({ value, onChange, values }: { value: string; onChange: (v: string) => void; values: string[] }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm text-gray-300">
+    <label className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">
       <Filter className="h-4 w-4" />
       <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent">
-        <option value="" className="bg-gray-800">All statuses</option>
-        {values.map((s) => <option key={s} value={s} className="bg-gray-800">{s.replace(/_/g, ' ')}</option>)}
+        <option value="" className="bg-white">All statuses</option>
+        {values.map((s) => <option key={s} value={s} className="bg-white">{s.replace(/_/g, ' ')}</option>)}
       </select>
     </label>
   );
@@ -122,7 +122,7 @@ const statuses = (rows: { status?: string }[]) => Array.from(new Set(rows.map((r
 function Header({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between">
-      <h3 className="text-sm font-semibold text-white">{title}</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
       <div className="flex gap-2">{children}</div>
     </div>
   );
@@ -132,14 +132,14 @@ const primary = 'flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounde
 const pill = (s?: string) => {
   const v = norm(s);
   const c = ['available', 'approved', 'active', 'completed', 'fulfilled'].includes(v)
-    ? 'bg-green-900 text-green-300'
+    ? 'bg-green-50 text-green-300'
     : ['allocated', 'in_progress', 'scheduled'].includes(v)
-      ? 'bg-blue-900 text-blue-300'
+      ? 'bg-blue-50 text-blue-300'
       : ['pending', 'maintenance', 'open', 'expiring'].includes(v)
-        ? 'bg-yellow-900 text-yellow-300'
+        ? 'bg-yellow-50 text-yellow-300'
         : ['rejected', 'retired', 'expired', 'missing'].includes(v)
-          ? 'bg-red-900 text-red-300'
-          : 'bg-gray-700 text-gray-300';
+          ? 'bg-red-50 text-red-300'
+          : 'bg-gray-100 text-gray-700';
   return <span className={`px-2 py-1 rounded text-xs ${c}`}>{(s ?? '-').replace(/_/g, ' ')}</span>;
 };
 
@@ -178,33 +178,33 @@ export async function loadAssetStats(): Promise<LiveAssetStats> {
 }
 
 export function LiveAssetDashboard({ stats }: { stats: LiveAssetStats | null }) {
-  if (!stats) return <div className="py-6 text-center text-gray-500">Loading dashboard...</div>;
+  if (!stats) return <div className="py-3 text-center text-gray-500">Loading dashboard...</div>;
   const tiles = [
-    ['Total assets', stats.totalAssets, 'text-white'],
-    ['Available', stats.available, 'text-green-400'],
-    ['Allocated', stats.allocated, 'text-blue-400'],
-    ['In maintenance', stats.maintenance, 'text-orange-400'],
-    ['Open requests', stats.pendingRequests, 'text-yellow-400'],
-    ['Open service requests', stats.openServiceRequests, 'text-yellow-400'],
-    ['AMCs ending in 60 days', stats.expiringAmcs, 'text-red-400'],
+    ['Total assets', stats.totalAssets, 'text-gray-900'],
+    ['Available', stats.available, 'text-green-700'],
+    ['Allocated', stats.allocated, 'text-blue-700'],
+    ['In maintenance', stats.maintenance, 'text-orange-700'],
+    ['Open requests', stats.pendingRequests, 'text-yellow-700'],
+    ['Open service requests', stats.openServiceRequests, 'text-yellow-700'],
+    ['AMCs ending in 60 days', stats.expiringAmcs, 'text-red-700'],
   ] as const;
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
         {tiles.map(([label, value, color]) => (
-          <div key={label} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
-            <p className="text-xs text-gray-400">{label}</p>
+          <div key={label} className="rounded-lg border border-gray-200 bg-white p-3">
+            <p className="text-xs text-gray-600">{label}</p>
             <p className={`text-xl font-semibold ${color}`}>{value}</p>
           </div>
         ))}
       </div>
       {(stats.recentAllocations ?? []).length > 0 && (
-        <div className="rounded-lg border border-gray-700 bg-gray-800 p-3">
-          <h3 className="mb-2 font-semibold text-white">Recent allocations</h3>
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
+          <h3 className="mb-2 font-semibold text-gray-900">Recent allocations</h3>
           {(stats.recentAllocations ?? []).map((a) => (
-            <div key={a.id} className="flex justify-between border-b border-gray-700 py-2 text-sm last:border-0">
-              <span className="text-white">{a.employeeName} <span className="text-gray-400">· {a.assetName ?? a.assetTag}</span></span>
-              <span className="text-gray-400">{day(a.allocationDate)}</span>
+            <div key={a.id} className="flex justify-between border-b border-gray-200 py-2 text-sm last:border-0">
+              <span className="text-gray-900">{a.employeeName} <span className="text-gray-600">· {a.assetName ?? a.assetTag}</span></span>
+              <span className="text-gray-600">{day(a.allocationDate)}</span>
             </div>
           ))}
         </div>
@@ -265,9 +265,9 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
           }}
         />
       )}
-      <div className="overflow-hidden rounded-lg border border-gray-700 bg-gray-800">
+      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <DataGrid>
-          <thead className="text-gray-400">
+          <thead className="text-gray-600">
             <tr>{['Tag', 'Asset', 'Class', 'Status', 'Condition', 'With', ''].map((h) => <th key={h}>{h}</th>)}</tr>
           </thead>
           <tbody>
@@ -275,14 +275,14 @@ export function LiveAssetList({ title, items, classes, onReload }: { title: stri
             {rows.map((i) => (
               <React.Fragment key={i.id}>
                 <tr>
-                  <td className="font-mono text-blue-400">{i.assetTag ?? '-'}</td>
-                  <td className="text-white">{label(i)}<div className="text-xs text-gray-500">{i.serialNumber}</div></td>
-                  <td className="capitalize text-gray-300">{i.assetClass}</td>
+                  <td className="font-mono text-blue-700">{i.assetTag ?? '-'}</td>
+                  <td className="text-gray-900">{label(i)}<div className="text-xs text-gray-500">{i.serialNumber}</div></td>
+                  <td className="capitalize text-gray-700">{i.assetClass}</td>
                   <td>{pill(i.status)}</td>
-                  <td className="capitalize text-gray-300">{i.condition ?? '-'}</td>
-                  <td className="text-gray-300">{i.assignedTo || '-'}</td>
+                  <td className="capitalize text-gray-700">{i.condition ?? '-'}</td>
+                  <td className="text-gray-700">{i.assignedTo || '-'}</td>
                   <td>
-                    <button onClick={() => setOpenId(openId === i.id ? null : i.id)} className="text-blue-400 hover:text-blue-300">{openId === i.id ? 'Hide' : 'View'}</button>
+                    <button onClick={() => setOpenId(openId === i.id ? null : i.id)} className="text-blue-700 hover:text-blue-700">{openId === i.id ? 'Hide' : 'View'}</button>
                   </td>
                 </tr>
                 {openId === i.id && (
@@ -316,21 +316,21 @@ export function LiveVehicleList({ vehicles }: { vehicles: Vehicle[] }) {
         <StatusFilter value={filter} onChange={setFilter} values={statuses(vehicles)} />
         <Link href="/hr/assets/vehicles/list" className={primary}><Plus className="h-4 w-4" />Manage fleet</Link>
       </Header>
-      <div className="overflow-hidden rounded-lg border border-gray-700 bg-gray-800">
+      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <DataGrid>
-          <thead className="text-gray-400">
+          <thead className="text-gray-600">
             <tr>{['Number', 'Vehicle', 'Status', 'With', 'Insurance until', 'PUC until'].map((h) => <th key={h}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={6} className="text-center text-gray-500">No vehicles</td></tr>}
             {rows.map((v) => (
               <tr key={v.id}>
-                <td className="font-mono text-blue-400">{v.vehicleNumber ?? v.registrationNumber ?? '-'}</td>
-                <td className="text-white">{[v.make, v.model, v.year].filter(Boolean).join(' ')}</td>
+                <td className="font-mono text-blue-700">{v.vehicleNumber ?? v.registrationNumber ?? '-'}</td>
+                <td className="text-gray-900">{[v.make, v.model, v.year].filter(Boolean).join(' ')}</td>
                 <td>{pill(v.status)}</td>
-                <td className="text-gray-300">{v.assignedTo ?? '-'}</td>
-                <td className={`px-4 py-3 ${v.insuranceExpiry && day(v.insuranceExpiry) < today() ? 'text-red-400' : 'text-gray-300'}`}>{day(v.insuranceExpiry)}</td>
-                <td className={`px-4 py-3 ${v.pucExpiry && day(v.pucExpiry) < today() ? 'text-red-400' : 'text-gray-300'}`}>{day(v.pucExpiry)}</td>
+                <td className="text-gray-700">{v.assignedTo ?? '-'}</td>
+                <td className={`px-4 py-3 ${v.insuranceExpiry && day(v.insuranceExpiry) < today() ? 'text-red-700' : 'text-gray-700'}`}>{day(v.insuranceExpiry)}</td>
+                <td className={`px-4 py-3 ${v.pucExpiry && day(v.pucExpiry) < today() ? 'text-red-700' : 'text-gray-700'}`}>{day(v.pucExpiry)}</td>
               </tr>
             ))}
           </tbody>
@@ -360,7 +360,7 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
       <Header title="Asset Requests">
         <button onClick={() => setDialog({ kind: 'new' })} className={primary}><Plus className="h-4 w-4" />New Request</button>
       </Header>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
       {dialog?.kind === 'new' && (
         <FormDialog
           title="New Asset Request"
@@ -418,28 +418,28 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
         />
       )}
       <div className="space-y-2">
-        {requests.length === 0 && <p className="py-6 text-center text-gray-500">No asset requests</p>}
+        {requests.length === 0 && <p className="py-3 text-center text-gray-500">No asset requests</p>}
         {requests.map((r) => (
-          <div key={r.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
+          <div key={r.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="font-mono text-sm text-blue-400">{r.requestId ?? '-'}</span>
+                  <span className="font-mono text-sm text-blue-700">{r.requestId ?? '-'}</span>
                   {pill(r.status)}
-                  <span className="text-xs text-gray-400">{r.priority}</span>
+                  <span className="text-xs text-gray-600">{r.priority}</span>
                 </div>
-                <p className="font-medium text-white">{r.quantity ?? 1} × {r.assetCategory}{r.assetName ? ` (${r.assetName})` : ''}</p>
-                <p className="text-sm text-gray-400">{r.requester} · {r.department ?? '-'} · {day(r.requestDate)}</p>
+                <p className="font-medium text-gray-900">{r.quantity ?? 1} × {r.assetCategory}{r.assetName ? ` (${r.assetName})` : ''}</p>
+                <p className="text-sm text-gray-600">{r.requester} · {r.department ?? '-'} · {day(r.requestDate)}</p>
               </div>
               <div className="flex gap-3 text-sm">
-                {norm(r.status) === 'pending' && <button onClick={() => approve(r)} className="text-green-400 hover:text-green-300">Approve</button>}
-                {['pending', 'approved'].includes(norm(r.status)) && <button onClick={() => setDialog({ kind: 'reject', req: r })} className="text-red-400 hover:text-red-300">Reject</button>}
-                {norm(r.status) === 'approved' && <button onClick={() => setDialog({ kind: 'handover', req: r })} className="text-blue-400 hover:text-blue-300">Hand over</button>}
-                <button onClick={() => setOpenId(openId === r.id ? null : r.id)} className="text-gray-300 hover:text-white">{openId === r.id ? 'Hide' : 'View'}</button>
+                {norm(r.status) === 'pending' && <button onClick={() => approve(r)} className="text-green-700 hover:text-green-700">Approve</button>}
+                {['pending', 'approved'].includes(norm(r.status)) && <button onClick={() => setDialog({ kind: 'reject', req: r })} className="text-red-700 hover:text-red-700">Reject</button>}
+                {norm(r.status) === 'approved' && <button onClick={() => setDialog({ kind: 'handover', req: r })} className="text-blue-700 hover:text-blue-700">Hand over</button>}
+                <button onClick={() => setOpenId(openId === r.id ? null : r.id)} className="text-gray-700 hover:text-gray-900">{openId === r.id ? 'Hide' : 'View'}</button>
               </div>
             </div>
             {openId === r.id && (
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-gray-700 pt-3 text-sm text-gray-300 md:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-gray-200 pt-3 text-sm text-gray-700 md:grid-cols-4">
                 <span>Purpose: {r.purpose ?? '-'}</span>
                 <span>Approver: {r.approver ?? '-'}</span>
                 <span>Decided: {day(r.approvalDate)}</span>
@@ -501,23 +501,23 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
         />
       )}
       <div className="space-y-2">
-        {shown.length === 0 && <p className="py-6 text-center text-gray-500">No service requests</p>}
+        {shown.length === 0 && <p className="py-3 text-center text-gray-500">No service requests</p>}
         {shown.map((m) => (
-          <div key={m.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
+          <div key={m.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-orange-400" />
-                  <span className="font-mono text-sm text-blue-400">{m.requestId ?? m.ticketId ?? m.assetTag}</span>
+                  <Wrench className="h-4 w-4 text-orange-700" />
+                  <span className="font-mono text-sm text-blue-700">{m.requestId ?? m.ticketId ?? m.assetTag}</span>
                   {pill(m.status)}
                 </div>
-                <p className="text-white">{m.assetName ?? m.assetTag} · {m.issueType}</p>
-                <p className="text-sm text-gray-400">{m.issueDescription}</p>
+                <p className="text-gray-900">{m.assetName ?? m.assetTag} · {m.issueType}</p>
+                <p className="text-sm text-gray-600">{m.issueDescription}</p>
               </div>
-              <button onClick={() => setOpenId(openId === m.id ? null : m.id)} className="text-sm text-blue-400 hover:text-blue-300">{openId === m.id ? 'Hide' : 'View'}</button>
+              <button onClick={() => setOpenId(openId === m.id ? null : m.id)} className="text-sm text-blue-700 hover:text-blue-700">{openId === m.id ? 'Hide' : 'View'}</button>
             </div>
             {openId === m.id && (
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-gray-700 pt-3 text-sm text-gray-300 md:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-gray-200 pt-3 text-sm text-gray-700 md:grid-cols-4">
                 <span>Reported {day(m.reportedDate ?? m.requestDate)} by {m.reportedBy ?? m.requestedBy ?? '-'}</span>
                 <span>Assigned: {m.assignedTo ?? '-'}</span>
                 <span>Vendor: {m.vendor ?? '-'}</span>
@@ -576,17 +576,17 @@ export function LiveAmcContracts({ contracts, onReload }: { contracts: AmcContra
         />
       )}
       <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-        {contracts.length === 0 && <p className="col-span-full py-6 text-center text-gray-500">No AMC contracts</p>}
+        {contracts.length === 0 && <p className="col-span-full py-3 text-center text-gray-500">No AMC contracts</p>}
         {contracts.map((c) => {
           const ended = c.endDate && day(c.endDate) < today();
           return (
-            <div key={c.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
+            <div key={c.id} className="rounded-lg border border-gray-200 bg-white p-3">
               <div className="mb-1 flex items-center justify-between">
-                <span className="font-medium text-white">{c.vendor}</span>
+                <span className="font-medium text-gray-900">{c.vendor}</span>
                 {pill(ended ? 'expired' : c.status)}
               </div>
-              <p className="text-sm text-gray-400">{c.contractId ?? ''} · {c.assetCategory} · {c.numberOfAssets ?? '-'} assets</p>
-              <p className="text-sm text-gray-300">{day(c.startDate)} to {day(c.endDate)} · {money(c.contractValue)}</p>
+              <p className="text-sm text-gray-600">{c.contractId ?? ''} · {c.assetCategory} · {c.numberOfAssets ?? '-'} assets</p>
+              <p className="text-sm text-gray-700">{day(c.startDate)} to {day(c.endDate)} · {money(c.contractValue)}</p>
             </div>
           );
         })}
@@ -656,33 +656,33 @@ export function LiveStockAudits({ audits, onReload }: { audits: AssetAudit[]; on
         />
       )}
       <div className="space-y-2">
-        {audits.length === 0 && <p className="py-6 text-center text-gray-500">No stock audits</p>}
+        {audits.length === 0 && <p className="py-3 text-center text-gray-500">No stock audits</p>}
         {audits.map((a) => (
-          <div key={a.id} className="rounded-lg border border-gray-700 bg-gray-800 p-3">
+          <div key={a.id} className="rounded-lg border border-gray-200 bg-white p-3">
             <div className="flex items-start justify-between">
               <div>
                 <div className="mb-1 flex items-center gap-2">
-                  <Package className="h-4 w-4 text-blue-400" />
-                  <span className="font-mono text-sm text-blue-400">{a.auditId ?? '-'}</span>
+                  <Package className="h-4 w-4 text-blue-700" />
+                  <span className="font-mono text-sm text-blue-700">{a.auditId ?? '-'}</span>
                   {pill(a.status)}
                 </div>
-                <p className="text-white">{day(a.auditDate)} · {a.auditType} · {a.location ?? 'All locations'}</p>
-                <p className="text-sm text-gray-400">Auditor {a.auditor ?? '-'} · {a.totalAssets ?? 0} assets in scope</p>
+                <p className="text-gray-900">{day(a.auditDate)} · {a.auditType} · {a.location ?? 'All locations'}</p>
+                <p className="text-sm text-gray-600">Auditor {a.auditor ?? '-'} · {a.totalAssets ?? 0} assets in scope</p>
               </div>
               <div className="flex gap-3 text-sm">
                 {norm(a.status) !== 'completed' && (
-                  <button onClick={() => setDialog({ kind: 'complete', audit: a })} className="flex items-center gap-1 text-green-400 hover:text-green-300"><CheckCircle className="h-4 w-4" />Record results</button>
+                  <button onClick={() => setDialog({ kind: 'complete', audit: a })} className="flex items-center gap-1 text-green-700 hover:text-green-700"><CheckCircle className="h-4 w-4" />Record results</button>
                 )}
-                <button onClick={() => setOpenId(openId === a.id ? null : a.id)} className="text-blue-400 hover:text-blue-300">{openId === a.id ? 'Hide' : 'View'}</button>
+                <button onClick={() => setOpenId(openId === a.id ? null : a.id)} className="text-blue-700 hover:text-blue-700">{openId === a.id ? 'Hide' : 'View'}</button>
               </div>
             </div>
             {openId === a.id && (
-              <div className="mt-3 flex gap-3 border-t border-gray-700 pt-3 text-sm">
-                <span className="text-green-400">{a.verified ?? 0} verified</span>
-                <span className="text-red-400">{a.missing ?? 0} missing</span>
-                <span className="text-orange-400">{a.damaged ?? 0} damaged</span>
-                <span className="flex items-center gap-1 text-gray-400"><Clock className="h-4 w-4" />{a.completionDate ? `Completed ${day(a.completionDate)}` : 'Not yet completed'}</span>
-                {a.remarks && <span className="text-gray-300">{a.remarks}</span>}
+              <div className="mt-3 flex gap-3 border-t border-gray-200 pt-3 text-sm">
+                <span className="text-green-700">{a.verified ?? 0} verified</span>
+                <span className="text-red-700">{a.missing ?? 0} missing</span>
+                <span className="text-orange-700">{a.damaged ?? 0} damaged</span>
+                <span className="flex items-center gap-1 text-gray-600"><Clock className="h-4 w-4" />{a.completionDate ? `Completed ${day(a.completionDate)}` : 'Not yet completed'}</span>
+                {a.remarks && <span className="text-gray-700">{a.remarks}</span>}
               </div>
             )}
           </div>

@@ -159,14 +159,6 @@ export default function ApprovalWorkflowsPage() {
     }
   }
 
-  const getTypeIcon = (type: ApprovalWorkflow['type']) => {
-    switch (type) {
-      case 'discount': return ''
-      case 'deal': return ''
-      case 'contract': return ''
-      case 'custom': return '⚙️'
-    }
-  }
 
   const getTypeName = (type: ApprovalWorkflow['type']) => {
     switch (type) {
@@ -267,7 +259,6 @@ export default function ApprovalWorkflowsPage() {
             <div className="p-3">
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3">
-                  <span className="text-xl">{getTypeIcon(workflow.type)}</span>
                   <div>
                     <h3 className="font-semibold text-gray-900 text-sm">{workflow.name}</h3>
                     <p className="text-sm text-gray-600 mt-1">{workflow.description}</p>

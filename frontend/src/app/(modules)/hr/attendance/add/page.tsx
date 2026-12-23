@@ -201,30 +201,30 @@ export default function MarkAttendancePage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Users className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Users className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{stats.total}</div>
-            <div className="text-blue-100 text-sm">Total Employees</div>
+            <div className="text-gray-600 text-sm">Total Employees</div>
           </div>
-          <div className="bg-green-600 p-3 rounded-lg text-white">
-            <CheckCircle2 className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <CheckCircle2 className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{stats.present}</div>
-            <div className="text-green-100 text-sm">Present</div>
+            <div className="text-gray-600 text-sm">Present</div>
           </div>
-          <div className="bg-red-600 p-3 rounded-lg text-white">
-            <X className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <X className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{stats.absent}</div>
-            <div className="text-red-100 text-sm">Absent</div>
+            <div className="text-gray-600 text-sm">Absent</div>
           </div>
-          <div className="bg-amber-600 p-3 rounded-lg text-white">
-            <AlertTriangle className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <AlertTriangle className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{stats.halfDay}</div>
-            <div className="text-yellow-100 text-sm">Half Day</div>
+            <div className="text-gray-600 text-sm">Half Day</div>
           </div>
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Calendar className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Calendar className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{stats.leave}</div>
-            <div className="text-purple-100 text-sm">On Leave</div>
+            <div className="text-gray-600 text-sm">On Leave</div>
           </div>
         </div>
 

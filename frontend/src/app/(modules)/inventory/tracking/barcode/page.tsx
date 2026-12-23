@@ -394,7 +394,7 @@ export default function BarcodeTrackingPage() {
             </p>
 
             {scanResult?.status === 'found' && (
-              <div className="mt-3 bg-white border border-green-200 rounded-lg p-3">
+              <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2 mb-2">
                     <CheckCircle className="w-4 h-4 text-green-600" />
@@ -431,7 +431,7 @@ export default function BarcodeTrackingPage() {
             )}
 
             {scanResult?.status === 'not-found' && (
-              <div className="mt-3 bg-white border border-red-200 rounded-lg p-3 flex items-center justify-between">
+              <div className="mt-3 bg-white border border-gray-200 rounded-lg p-3 flex items-center justify-between">
                 <span className="text-sm text-red-700">
                   Barcode <span className="font-mono font-semibold">{scanResult.code}</span> not found in the system.
                 </span>

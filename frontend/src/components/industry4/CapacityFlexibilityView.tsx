@@ -49,7 +49,7 @@ const AVAILABILITY_COLOR: Record<OptionAvailability, string> = {
   unavailable: 'var(--chart-6)',
 };
 const TYPE_ICON: Record<string, string> = {
-  machine: '⚙️',
+  machine: '',
   labor: '',
   facility: '',
   storage: '',
@@ -93,7 +93,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <div className="mb-1 text-sm text-gray-600">Flexibility index</div>
-          <div className="text-xl font-semibold text-blue-600">{summary.avgFlexibility ?? '—'}</div>
+          <div className="text-xl font-semibold text-gray-900">{summary.avgFlexibility ?? '—'}</div>
           <div className="mt-1 text-xs text-gray-500">Average of recorded indexes</div>
         </div>
         <div className="rounded-lg border border-gray-200 bg-white p-3">

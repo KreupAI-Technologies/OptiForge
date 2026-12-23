@@ -100,9 +100,9 @@ export default function OmnichannelRouting() {
     <div className="space-y-3">
       <div className="bg-white p-3 flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+          <h1 className="text-xl font-semibold text-gray-900">
             Omnichannel Routing
-          </h2>
+          </h1>
           <p className="text-gray-600 mt-1">Ticket intake by channel and the rules that assign them</p>
         </div>
         <Button variant="outline" onClick={load} disabled={loading}>
@@ -149,7 +149,7 @@ export default function OmnichannelRouting() {
                     </div>
                     <div className="p-3 grid grid-cols-3 gap-2">
                       <div><div className="text-sm text-gray-600 mb-1">Open</div><div className="text-xl font-semibold text-gray-900">{c.open}</div></div>
-                      <div><div className="text-sm text-gray-600 mb-1">Avg First Response</div><div className="text-xl font-semibold text-blue-600">{c.avgFirstResponse != null ? fmtWait(c.avgFirstResponse) : '—'}</div></div>
+                      <div><div className="text-sm text-gray-600 mb-1">Avg First Response</div><div className="text-xl font-semibold text-gray-900">{c.avgFirstResponse != null ? fmtWait(c.avgFirstResponse) : '—'}</div></div>
                       <div><div className="text-sm text-gray-600 mb-1">CSAT</div><div className="text-xl font-semibold text-yellow-600">{c.csat != null ? `${Number(c.csat ?? 0).toFixed(1)} ★` : '—'}</div></div>
                     </div>
                   </div>

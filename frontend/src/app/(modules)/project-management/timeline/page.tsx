@@ -94,7 +94,7 @@ export default function DrawingTimelinePage() {
 
     const baseHoursPerDrawing = 8; // 1 day
     const hours = calcDrawingCount * baseHoursPerDrawing * complexityMultiplier[calcComplexity];
-    const hoursPerDesigner = hours / calcDesignerCount;
+    const hoursPerDesigner = hours / (calcDesignerCount || 1);
     const days = Math.ceil(hoursPerDesigner / 8); // 8 hours per day
 
     setCalcEstimatedDays(days);
@@ -363,7 +363,7 @@ export default function DrawingTimelinePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">Avg Duration</p>
-                    <p className="text-xl font-semibold text-blue-600">{stats.avgDays} days</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.avgDays} days</p>
                   </div>
                   <Calendar className="w-5 h-5 text-blue-600" />
                 </div>

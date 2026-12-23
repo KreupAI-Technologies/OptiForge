@@ -323,48 +323,48 @@ export default function CustomerHierarchyPage() {
       <div className="mb-2">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Building2 className="w-5 h-5 opacity-80" />
+              <Building2 className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.customers}</div>
-            <div className="text-purple-100">Total Entities</div>
+            <div className="text-gray-600">Total Entities</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{((Number(stats.employees) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-blue-100">Total Employees</div>
+            <div className="text-gray-600">Total Employees</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
               ${(stats.revenue / 1000000000).toFixed(1)}B
             </div>
-            <div className="text-green-100">Total Revenue</div>
+            <div className="text-gray-600">Total Revenue</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5 opacity-80" />
+              <DollarSign className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
               ${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M
             </div>
-            <div className="text-orange-100">Account Value</div>
+            <div className="text-gray-600">Account Value</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Package className="w-5 h-5 opacity-80" />
+              <Package className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.contracts}</div>
-            <div className="text-pink-100">Active Contracts</div>
+            <div className="text-gray-600">Active Contracts</div>
           </div>
         </div>
       </div>

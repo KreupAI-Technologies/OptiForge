@@ -430,7 +430,7 @@ export default function Guides() {
 
       {/* Featured Guides */}
       {!loading && categoryFilter === 'all' && difficultyFilter === 'all' && !searchQuery && guides.some(g => g.featured) && (
-        <div className="bg-white border border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="flex items-center gap-2 mb-2">
             <Star className="h-4 w-4 text-yellow-600" />
             <h2 className="text-base font-semibold text-gray-900">Featured Guides</h2>
@@ -440,7 +440,7 @@ export default function Guides() {
               <div
                 key={guide.id}
                 onClick={() => openRead(guide)}
-                className="bg-white rounded-lg p-3 border border-yellow-200 cursor-pointer"
+                className="bg-white rounded-lg p-3 border border-gray-200 cursor-pointer"
               >
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`px-2 py-1 rounded text-xs font-medium border ${getDifficultyColor(guide.difficulty)}`}>

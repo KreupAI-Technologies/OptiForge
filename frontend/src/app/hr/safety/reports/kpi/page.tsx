@@ -348,7 +348,7 @@ export default function SafetyKPIsPage() {
         </div>
 
         {/* Severity Rate */}
-        <div className="bg-gray-900 p-3 rounded-lg text-white relative overflow-hidden">
+        <div className="p-3 rounded-lg relative overflow-hidden border border-gray-200 bg-white">
           <div className="relative z-10">
             <div className="flex justify-between items-start mb-2">
               <div>
@@ -357,14 +357,14 @@ export default function SafetyKPIsPage() {
               </div>
             </div>
             <div className="flex items-end gap-2">
-              <p className="text-xl font-semibold text-white italic leading-none">{fmt(kpiData.severity.value)}</p>
+              <p className="text-xl font-semibold text-gray-900 italic leading-none">{fmt(kpiData.severity.value)}</p>
               <p className="text-sm text-gray-500 font-semibold mb-1">/ {kpiData.severity.target}</p>
             </div>
             <div className="flex items-center gap-1 mt-3">
               <TrendNote k="severity" card={kpiData.severity} dark />
             </div>
           </div>
-          <Target className="absolute -bottom-4 -right-4 w-5 h-5 text-white opacity-5" />
+          <Target className="absolute -bottom-4 -right-4 w-5 h-5 text-gray-400" />
         </div>
       </div>
 
@@ -533,23 +533,23 @@ export default function SafetyKPIsPage() {
       </div>
 
       {/* Days Since Last Incident Banner */}
-      <div className="bg-green-600 p-3 rounded-lg text-white relative overflow-hidden">
+      <div className="p-3 rounded-lg relative overflow-hidden border border-gray-200 bg-white">
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex-shrink-0 text-gray-400">
               <Shield className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-green-200">Days Since Last Recordable Incident</p>
+              <p className="text-xs font-semibold text-gray-600">Days Since Last Recordable Incident</p>
               <p className="text-xl font-semibold italic">47</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-xs font-semibold text-green-200">Best Streak This Year</p>
+            <p className="text-xs font-semibold text-gray-600">Best Streak This Year</p>
             <p className="text-xl font-semibold italic">62 Days</p>
           </div>
         </div>
-        <Target className="absolute -bottom-8 -right-8 w-5 h-5 text-white opacity-10" />
+        <Target className="absolute -bottom-8 -right-8 w-5 h-5 text-gray-400" />
       </div>
     </div>
   );

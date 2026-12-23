@@ -807,7 +807,7 @@ export default function StrategicSourcing() {
                           <div className="text-sm text-gray-500">{supplier.contracts} active contracts</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xl font-semibold text-blue-600">{supplier.score ?? '—'}</div>
+                          <div className="text-xl font-semibold text-gray-900">{supplier.score ?? '—'}</div>
                           <span className="text-xs text-gray-600">{supplier.score === null ? 'Not evaluated' : 'Latest evaluation'}</span>
                         </div>
                       </div>

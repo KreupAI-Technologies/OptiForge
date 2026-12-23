@@ -250,7 +250,7 @@ export function UpdateProgressModal({ isOpen, onClose, workOrder, onUpdate }: Up
               <div className="flex items-start gap-2">
                 <CheckCircle className="h-4 w-4 text-green-600 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-green-900">Work Order Complete!</p>
+                  <p className="text-sm font-medium text-green-900">Work order complete</p>
                   <p className="text-xs text-green-700 mt-1">
                     Target quantity reached. Work order will be moved to completed status.
                   </p>

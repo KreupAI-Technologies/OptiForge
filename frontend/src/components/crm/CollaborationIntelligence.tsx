@@ -130,9 +130,9 @@ export default function CollaborationIntelligence() {
     <div className="space-y-3">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-900 flex items-center">
+          <h1 className="text-xl font-semibold text-gray-900">
             Team Follow-ups
-          </h2>
+          </h1>
           <p className="text-gray-600 mt-1">Open tasks shared by the sales team. Pick one up or dismiss it; edit details on the task board.</p>
         </div>
         <Link href="/crm/advanced-features/task-management" className="text-sm text-purple-700 hover:underline">

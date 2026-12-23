@@ -238,52 +238,52 @@ export default function ContactRolesPage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Briefcase className="w-5 h-5 opacity-80" />
+              <Briefcase className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalRoles}</div>
-            <div className="text-purple-100">Active Roles</div>
+            <div className="text-gray-600">Active Roles</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{(stats.totalContacts ?? 0).toLocaleString()}</div>
-            <div className="text-blue-100">Total Contacts</div>
+            <div className="text-gray-600">Total Contacts</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5 opacity-80" />
+              <Target className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
-            <div className="text-green-100">Avg Deal Size</div>
+            <div className="text-gray-600">Avg Deal Size</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5 opacity-80" />
+              <TrendingUp className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgConversion ?? 0).toFixed(1)}%</div>
-            <div className="text-orange-100">Avg Conversion</div>
+            <div className="text-gray-600">Avg Conversion</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Crown className="w-5 h-5 opacity-80" />
+              <Crown className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.decisionMakers}</div>
-            <div className="text-red-100">Decision Makers</div>
+            <div className="text-gray-600">Decision Makers</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Award className="w-5 h-5 opacity-80" />
+              <Award className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{Number(stats.avgInfluence ?? 0).toFixed(0)}</div>
-            <div className="text-pink-100">Avg Influence</div>
+            <div className="text-gray-600">Avg Influence</div>
           </div>
         </div>
 

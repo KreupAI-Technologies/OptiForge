@@ -886,7 +886,7 @@ export function ExportRCAReportModal({
     return {
       rcaCount: selectedRCAs.length,
       sectionCount: selectedSections.length,
-      estimatedPages: combineFiles ? totalPages : Math.ceil(totalPages / selectedRCAs.length),
+      estimatedPages: combineFiles ? totalPages : Math.ceil(totalPages / (selectedRCAs.length || 1)),
     }
   }
 

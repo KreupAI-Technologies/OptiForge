@@ -176,25 +176,25 @@ export default function SkillsMatrixPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Employees</p>
-              <p className="text-xl font-semibold text-indigo-600">{overallStats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.totalEmployees}</p>
             </div>
             <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Skills Tracked</p>
-              <p className="text-xl font-semibold text-purple-600">{overallStats.totalSkills}</p>
+              <p className="text-xl font-semibold text-gray-900">{overallStats.totalSkills}</p>
             </div>
             <Target className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expert Level</p>
@@ -203,7 +203,7 @@ export default function SkillsMatrixPage() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Skill Gaps</p>

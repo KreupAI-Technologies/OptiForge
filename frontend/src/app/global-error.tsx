@@ -1,174 +1,33 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
-import { Zap, Home, RefreshCw, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { useEffect } from 'react';
+import { ErrorPanel } from '@/components/ErrorPanel';
+import { Button, buttonVariants } from '@/components/ui/button';
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  const [showErrorDetails, setShowErrorDetails] = useState(false);
-
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error('Global Error:', error);
   }, [error]);
 
-  const errorDetails = {
-    name: error.name || 'Critical Error',
-    message: error.message || 'A critical error occurred',
-    digest: error.digest,
-    timestamp: new Date().toISOString(),
-    stack: error.stack,
-  };
-
   return (
-    <html>
+    <html lang="en">
       <body>
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3">
-          <div className="max-w-2xl w-full">
-            {/* Main Error Card */}
-            <div className="bg-white rounded-lg p-3 md:p-3 text-center">
-              {/* Animated Error Icon */}
-              <div className="mb-2 relative">
-                <div className="inline-block relative">
-                  {/* Animated circles */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-32 h-32 bg-purple-100 rounded-full animate-ping opacity-20"></div>
-                  </div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-24 h-24 bg-red-100 rounded-full animate-pulse"></div>
-                  </div>
-                  
-                  {/* Error Icon */}
-                  <div className="relative z-10 flex items-center justify-center">
-                    <Zap className="w-5 h-5 text-purple-600" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Error Message */}
-              <div className="mb-2">
-                <h1 className="text-xl font-semibold text-gray-900 mb-2">
-                  Critical System Error
-                </h1>
-                <p className="text-gray-600 text-base mb-2">
-                  A critical error has occurred in the application.
-                </p>
-                <p className="text-gray-500 text-sm">
-                  Please try refreshing the page or contact support if the issue persists.
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-2 justify-center mb-2">
-                <Button
-                  onClick={reset}
-                >
-                  <RefreshCw />
-                  Reload Application
-                </Button>
-                
-                <a
-                  href="/dashboard"
-                  className="inline-flex items-center justify-center px-3 py-2 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:border-purple-600 hover:text-purple-600"
-                >
-                  <Home className="w-4 h-4 mr-2" />
-                  Back to Dashboard
-                </a>
-              </div>
-
-              {/* Error Details Toggle */}
-              <div className="border-t border-gray-200 pt-3">
-                <button
-                  onClick={() => setShowErrorDetails(!showErrorDetails)}
-                  className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 transition-colors"
-                >
-                  <AlertCircle className="w-4 h-4 mr-2" />
-                  {showErrorDetails ? 'Hide' : 'Show'} Technical Details
-                  {showErrorDetails ? (
-                    <ChevronUp className="w-4 h-4 ml-1" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 ml-1" />
-                  )}
-                </button>
-
-                {/* Error Details Panel */}
-                {showErrorDetails && (
-                  <div className="mt-3 bg-gray-50 rounded-lg p-3 text-left border border-gray-200">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
-                      <AlertCircle className="w-4 h-4 mr-2 text-purple-500" />
-                      Technical Details
-                    </h3>
-                    <div className="space-y-2 text-xs font-mono">
-                      <div className="flex border-b border-gray-200 pb-2">
-                        <span className="text-gray-500 w-32 flex-shrink-0">Error Name:</span>
-                        <span className="text-purple-600 font-semibold">{errorDetails.name}</span>
-                      </div>
-                      <div className="flex border-b border-gray-200 pb-2">
-                        <span className="text-gray-500 w-32 flex-shrink-0">Error Message:</span>
-                        <span className="text-gray-800 break-all">{errorDetails.message}</span>
-                      </div>
-                      {errorDetails.digest && (
-                        <div className="flex border-b border-gray-200 pb-2">
-                          <span className="text-gray-500 w-32 flex-shrink-0">Error Digest:</span>
-                          <span className="text-gray-800 break-all">{errorDetails.digest}</span>
-                        </div>
-                      )}
-                      <div className="flex border-b border-gray-200 pb-2">
-                        <span className="text-gray-500 w-32 flex-shrink-0">Timestamp:</span>
-                        <span className="text-gray-800">{errorDetails.timestamp}</span>
-                      </div>
-                      {errorDetails.stack && (
-                        <div className="flex flex-col">
-                          <span className="text-gray-500 mb-2">Stack Trace:</span>
-                          <pre className="text-gray-800 bg-gray-100 p-3 rounded overflow-x-auto text-xs leading-relaxed max-h-48 overflow-y-auto">
-                            {errorDetails.stack}
-                          </pre>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Copy Error Details Button */}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const errorInfo = {
-                          name: errorDetails.name,
-                          message: errorDetails.message,
-                          digest: errorDetails.digest,
-                          timestamp: errorDetails.timestamp,
-                          stack: errorDetails.stack,
-                        };
-                        navigator.clipboard.writeText(JSON.stringify(errorInfo, null, 2));
-                        alert('Error details copied to clipboard!');
-                      }}
-                      className="mt-3 w-full"
-                    >
-                      Copy Error Details
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Help Text */}
-            <div className="mt-3 text-center">
-              <p className="text-sm text-gray-600">
-                Critical issue? Contact{' '}
-                <a href="mailto:support@b3erp.com" className="text-purple-600 hover:text-purple-800 font-medium underline">
-                  support@b3erp.com
-                </a>
-                {' '}immediately
-              </p>
-            </div>
-          </div>
-        </div>
+        <ErrorPanel
+          title="Something went wrong"
+          reference={error.digest}
+          actions={
+            <>
+              <Button onClick={reset}>Try again</Button>
+              {/* A full page load on purpose: the app frame itself has failed. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/dashboard" className={buttonVariants({ variant: 'outline' })}>
+                Go to dashboard
+              </a>
+            </>
+          }
+        >
+          The application could not be loaded. Try again; if it keeps happening, contact your administrator.
+        </ErrorPanel>
       </body>
     </html>
   );

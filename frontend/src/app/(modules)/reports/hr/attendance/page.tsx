@@ -159,7 +159,7 @@ export default function AttendanceReport() {
                                     <span className="font-medium w-12">{day.day}</span>
                                     <div className="flex-1 mx-3">
                                         <div className="w-full bg-gray-200 rounded-full h-6">
-                                            <div className="bg-green-600 h-6 rounded-full flex items-center px-2" style={{ width: `${(day.present / data.totalEmployees) * 100}%` }}>
+                                            <div className="bg-green-600 h-6 rounded-full flex items-center px-2" style={{ width: `${(day.present / (data.totalEmployees || 1)) * 100}%` }}>
                                                 <span className="text-xs text-white font-medium">{day.present}</span>
                                             </div>
                                         </div>

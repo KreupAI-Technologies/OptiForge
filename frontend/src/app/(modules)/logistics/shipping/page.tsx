@@ -993,7 +993,7 @@ export default function LogisticsShippingPage() {
               </div>
 
               {/* Current Status */}
-              <div className="mb-2 p-3 bg-white rounded-lg border-2 border-blue-300">
+              <div className="mb-2 p-3 bg-white rounded-lg border-2 border-gray-200">
                 <p className="text-sm font-medium text-gray-700 mb-2">Current Status</p>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={selectedShipment.status} />

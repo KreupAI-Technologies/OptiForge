@@ -758,12 +758,12 @@ export default function ShopfloorTerminalPage() {
             >
               {isLoggingIn ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Logging in...</span>
                 </>
               ) : (
                 <>
-                  <LogIn className="w-5 h-5" />
+                  <LogIn className="w-4 h-4" />
                   <span>Login to Shopfloor</span>
                 </>
               )}
@@ -808,7 +808,7 @@ export default function ShopfloorTerminalPage() {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xl font-semibold text-blue-600 mb-2">{currentTime}</div>
+              <div className="text-xl font-semibold text-gray-900 mb-2">{currentTime}</div>
               <p className="text-gray-600 text-base">{selectedShift}</p>
               <p className="text-gray-500">Logged in: {loginTime}</p>
             </div>
@@ -817,31 +817,31 @@ export default function ShopfloorTerminalPage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-2 mb-2">
-          <div className="bg-green-500 text-white rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-green-100 text-xl mb-2">Produced Today</p>
+                <p className="text-green-700 text-xl mb-2">Produced Today</p>
                 <p className="text-xl font-semibold">{totalProduced}</p>
               </div>
-              <CheckCircle2 className="w-5 h-5 text-green-200" />
+              <CheckCircle2 className="w-4 h-4 text-green-700" />
             </div>
           </div>
-          <div className="bg-red-500 text-white rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-red-100 text-xl mb-2">Rejections</p>
+                <p className="text-red-700 text-xl mb-2">Rejections</p>
                 <p className="text-xl font-semibold">{totalRejections}</p>
               </div>
-              <XCircle className="w-5 h-5 text-red-200" />
+              <XCircle className="w-4 h-4 text-red-700" />
             </div>
           </div>
-          <div className="bg-orange-500 text-white rounded-lg p-3">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-orange-100 text-xl mb-2">Downtime (min)</p>
+                <p className="text-orange-700 text-xl mb-2">Downtime (min)</p>
                 <p className="text-xl font-semibold">{totalDowntime}</p>
               </div>
-              <Clock className="w-5 h-5 text-orange-200" />
+              <Clock className="w-4 h-4 text-orange-700" />
             </div>
           </div>
         </div>
@@ -920,7 +920,7 @@ export default function ShopfloorTerminalPage() {
     const progress = activeJob ? (activeJob.producedQuantity / activeJob.targetQuantity) * 100 : 0;
 
     return (
-      <div className="min-h-screen bg-gray-900 p-3">
+      <div className="min-h-screen  p-3">
         {/* Header */}
         <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
@@ -960,22 +960,22 @@ export default function ShopfloorTerminalPage() {
           <div className="grid grid-cols-2 gap-2">
             <Button
               onClick={incrementGoodParts}
-            >
+             className="h-auto py-2 whitespace-normal flex-col">
               <Plus />
               <div className="text-left">
                 <div className="text-xl font-semibold">Good Part</div>
-                <div className="text-xl text-green-100">Click to add +1</div>
+                <div className="text-xl text-green-700">Click to add +1</div>
               </div>
             </Button>
 
             <Button
               variant="destructive"
               onClick={handleReject}
-            >
+             className="h-auto py-2 whitespace-normal flex-col">
               <XCircle />
               <div className="text-left">
                 <div className="text-xl font-semibold">Reject</div>
-                <div className="text-xl text-red-100">Count: {rejectCount}</div>
+                <div className="text-xl text-red-700">Count: {rejectCount}</div>
               </div>
             </Button>
           </div>
@@ -983,21 +983,21 @@ export default function ShopfloorTerminalPage() {
           <div className="grid grid-cols-2 gap-2 mt-3">
             <Button
               onClick={handleRework}
-            >
+             className="h-auto py-2 whitespace-normal flex-col">
               <RefreshCw />
               <div className="text-left">
                 <div className="text-xl font-semibold">Rework</div>
-                <div className="text-xl text-orange-100">Count: {reworkCount}</div>
+                <div className="text-xl text-orange-700">Count: {reworkCount}</div>
               </div>
             </Button>
 
             <Button
               onClick={handleManualEntry}
-            >
+             className="h-auto py-2 whitespace-normal flex-col">
               <BarChart3 />
               <div className="text-left">
                 <div className="text-xl font-semibold">Manual Entry</div>
-                <div className="text-xl text-purple-100">Enter quantity</div>
+                <div className="text-xl text-purple-700">Enter quantity</div>
               </div>
             </Button>
           </div>
@@ -1011,7 +1011,7 @@ export default function ShopfloorTerminalPage() {
               isPaused ? 'bg-green-600 text-white' : 'bg-yellow-600 text-white'
             }`}
           >
-            {isPaused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+            {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
             <span>{isPaused ? 'Resume' : 'Pause'}</span>
           </button>
 
@@ -1064,7 +1064,7 @@ export default function ShopfloorTerminalPage() {
   // Downtime Entry Screen
   if (screen === 'downtime') {
     return (
-      <div className="min-h-screen bg-gray-900 p-3">
+      <div className="min-h-screen  p-3">
         {/* Header */}
         <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
@@ -1099,7 +1099,7 @@ export default function ShopfloorTerminalPage() {
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                 }`}
               >
-                <category.icon className="w-5 h-5" />
+                <category.icon className="w-4 h-4" />
                 <span className="text-xl font-semibold">{category.name}</span>
               </button>
             ))}
@@ -1157,7 +1157,7 @@ export default function ShopfloorTerminalPage() {
   // Material Request Screen
   if (screen === 'materialRequest') {
     return (
-      <div className="min-h-screen bg-gray-900 p-3">
+      <div className="min-h-screen  p-3">
         {/* Header */}
         <div className="rounded-lg p-3 mb-2 bg-white border border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
@@ -1201,7 +1201,7 @@ export default function ShopfloorTerminalPage() {
               onClick={() => setRequestQuantity(Math.max(0, requestQuantity - 10))}
               className="w-20 h-20 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center justify-center"
             >
-              <Minus className="w-5 h-5" />
+              <Minus className="w-4 h-4" />
             </button>
             <input
               type="number"
@@ -1213,7 +1213,7 @@ export default function ShopfloorTerminalPage() {
               onClick={() => setRequestQuantity(requestQuantity + 10)}
               className="w-20 h-20 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1265,17 +1265,17 @@ export default function ShopfloorTerminalPage() {
         <div className="bg-white rounded-lg p-3 max-w-2xl w-full">
           {/* Header */}
           <div className="text-center mb-2">
-            <Clock className="w-5 h-5 text-orange-600 mb-2" />
+            <Clock className="w-4 h-4 text-orange-600 mb-2" />
             <h1 className="text-xl font-semibold text-gray-900 mb-2">End of Shift Summary</h1>
             <p className="text-gray-600 text-xl">{selectedShift}</p>
           </div>
 
           {/* Summary Stats */}
           <div className="space-y-2 mb-2">
-            <div className="bg-green-50 border-2 border-gray-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-600" />
+                  <CheckCircle2 className="h-4 w-4 text-gray-400" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Produced</p>
                     <p className="text-xl font-semibold text-gray-900">{totalProduced}</p>
@@ -1284,10 +1284,10 @@ export default function ShopfloorTerminalPage() {
               </div>
             </div>
 
-            <div className="bg-red-50 border-2 border-gray-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <XCircle className="w-5 h-5 text-red-600" />
+                  <XCircle className="h-4 w-4 text-gray-400" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Rejections</p>
                     <p className="text-xl font-semibold text-gray-900">{totalRejections}</p>
@@ -1296,10 +1296,10 @@ export default function ShopfloorTerminalPage() {
               </div>
             </div>
 
-            <div className="bg-orange-50 border-2 border-gray-200 rounded-lg p-3">
+            <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <AlertTriangle className="w-5 h-5 text-orange-600" />
+                  <AlertTriangle className="h-4 w-4 text-gray-400" />
                   <div>
                     <p className="text-gray-600 text-xl">Total Downtime</p>
                     <p className="text-xl font-semibold text-gray-900">{totalDowntime} minutes</p>

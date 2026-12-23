@@ -348,11 +348,11 @@ export default function CountryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Continents</div>
-          <div className="text-xl font-semibold text-purple-600">{continents.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{continents.length}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Currencies</div>
-          <div className="text-xl font-semibold text-blue-600">
+          <div className="text-xl font-semibold text-gray-900">
             {new Set(countries.map(c => c.currency)).size}
           </div>
         </div>
@@ -435,6 +435,7 @@ export default function CountryMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="countries"
           data={filteredData}
           columns={columns}
           pagination={{

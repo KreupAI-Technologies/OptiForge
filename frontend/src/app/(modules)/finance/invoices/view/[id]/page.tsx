@@ -419,7 +419,7 @@ export default function ViewInvoicePage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Balance Due</p>
               <p className="text-xl font-semibold text-gray-900">₹{(invoice.balanceDue ?? 0).toLocaleString('en-IN')}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Due Date</p>
               <p className="text-base font-semibold text-purple-900">{invoice.dueDate}</p>
             </div>
@@ -688,7 +688,7 @@ export default function ViewInvoicePage() {
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-semibold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-semibold text-blue-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-xl font-semibold text-gray-900">₹{(invoice.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                 </div>

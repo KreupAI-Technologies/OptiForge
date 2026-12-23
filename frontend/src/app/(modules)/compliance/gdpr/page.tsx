@@ -81,7 +81,7 @@ export default function GDPRPage() {
                     </div>
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <p className="text-sm text-gray-500 mb-1">Processing</p>
-                        <p className="text-xl font-semibold text-blue-600">{summary?.processing ?? 0}</p>
+                        <p className="text-xl font-semibold text-gray-900">{summary?.processing ?? 0}</p>
                     </div>
                 </div>
 

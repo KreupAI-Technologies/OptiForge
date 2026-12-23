@@ -316,7 +316,7 @@ export default function LedgerReportPage() {
         </div>
 
         {/* Account Selection & Info */}
-        <div className="bg-white border border-blue-200 rounded-lg p-3 mb-3">
+        <div className="bg-white border border-gray-200 rounded-lg p-3 mb-3">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Select Account</label>
@@ -337,7 +337,7 @@ export default function LedgerReportPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <h3 className="text-sm font-medium text-gray-700 mb-2">Account Information</h3>
               <div className="space-y-2">
                 <div className="flex justify-between">

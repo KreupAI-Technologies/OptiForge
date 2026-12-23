@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Target, BarChart3, TrendingUp, RefreshCw, ArrowRight } from 'lucide-react';
@@ -84,7 +85,7 @@ export default function BudgetingPage() {
                 <Link
                   key={module.title}
                   href={module.href}
-                  className={buttonVariants({ variant: 'outline' })}
+                  className={cn(cardLink, 'block group')}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className={`w-12 h-12 bg-${module.color}-100 rounded-lg flex items-center justify-center`}>

@@ -328,7 +328,7 @@ export default function EmployeesPage() {
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <DataGrid search={false}>
+          <DataGrid importer="employees" search={false}>
             <thead>
               <tr>
                 <th>Employee</th>

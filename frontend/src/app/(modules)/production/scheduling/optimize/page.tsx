@@ -182,7 +182,7 @@ export default function ScheduleOptimizationPage() {
           <div className="h-6 w-px bg-gray-300" />
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Schedule Optimization</h1>
-            <p className="text-sm text-gray-600">AI-powered production schedule optimization</p>
+            <p className="text-sm text-gray-600">Production schedule optimization</p>
           </div>
         </div>
         <Button onClick={runOptimization} disabled={busy || !selected}>

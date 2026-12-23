@@ -1435,7 +1435,7 @@ const QualityInspectionAddPage = () => {
                   <label className="block text-sm font-medium text-red-900 mb-1">
                     Photos & Evidence Upload
                   </label>
-                  <div className="border-2 border-dashed border-red-300 rounded-lg p-3 text-center hover:border-red-400 cursor-pointer bg-white">
+                  <div className="border-2 border-dashed border-gray-200 rounded-lg p-3 text-center hover:border-red-400 cursor-pointer bg-white">
                     <Camera className="w-5 h-5 text-red-400 mb-2" />
                     <p className="text-sm text-red-800">
                       Click to upload defect photos

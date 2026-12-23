@@ -291,7 +291,7 @@ export default function Page() {
 
       <div className="space-y-2">
         {filteredStationery.map(item => {
-          const stockPercent = (item.available / item.totalQuantity) * 100;
+          const stockPercent = (item.available / (item.totalQuantity || 1)) * 100;
 
           return (
             <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
@@ -323,7 +323,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 font-medium mb-1">Total Value</p>
-                  <p className="text-xl font-semibold text-blue-600">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">₹{item.unitCost}/{item.unit}</p>
                 </div>
               </div>

@@ -238,7 +238,7 @@ export default function LaserCuttingPage() {
               <AlertTriangle className="h-4 w-4 text-red-600 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-red-700 text-sm">CRITICAL PROCESS RULE</h3>
-                <p className="text-xs text-red-600">Company logo MUST be etched BEFORE bending process - this is irreversible!</p>
+                <p className="text-xs text-red-600">Etch the company logo before bending. It cannot be done afterwards.</p>
               </div>
             </CardContent>
           </Card>

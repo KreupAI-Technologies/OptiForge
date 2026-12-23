@@ -74,7 +74,7 @@ export default function CPQProposalsSignaturesPage() {
       <Notice notice={notice} onClose={() => setNotice(null)} />
       <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Proposal Signatures</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Proposal Signatures</h1>
           <p className="text-sm text-gray-600">Sent proposals that need the customer&apos;s signature</p>
         </div>
       </div>

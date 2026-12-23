@@ -468,7 +468,7 @@ export default function AnalyticsDashboard() {
                         <td className="text-center font-semibold text-gray-900">{e.completedJobs}</td>
                         <td className="text-center text-gray-600">{Number(e.avgResolutionTime ?? 0).toFixed(1)}h</td>
                         <td className="text-center font-medium text-gray-900">
-                          {e.customerRating ? `${Number(e.customerRating ?? 0).toFixed(1)} ⭐` : '—'}
+                          {e.customerRating ? `${Number(e.customerRating ?? 0).toFixed(1)} ` : '—'}
                         </td>
                         <td>
                           {e.slaCompliance === null ? (

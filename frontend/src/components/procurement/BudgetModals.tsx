@@ -337,7 +337,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
 
         <form onSubmit={handleSubmit} className="p-3 space-y-2">
           {/* Current Budget Info */}
-          <div className="bg-white rounded-lg p-3 border border-purple-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-purple-900 mb-2">Current Budget Status</h3>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
@@ -625,7 +625,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
 
         <form onSubmit={handleSubmit} className="p-3 space-y-3">
           {/* Current Status */}
-          <div className="bg-white rounded-lg p-3 border border-cyan-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-cyan-900 mb-2">Current Budget Status</h3>
             <div className="grid grid-cols-4 gap-2">
               <div>
@@ -743,7 +743,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
           </div>
 
           {/* Forecast Results Preview */}
-          <div className="bg-white rounded-lg p-3 border-2 border-cyan-300">
+          <div className="bg-white rounded-lg p-3 border-2 border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
               Forecast Preview
             </h3>

@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { DollarSign, TrendingUp, RefreshCw, ArrowRight } from 'lucide-react';
@@ -81,7 +82,7 @@ export default function CurrencyPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {modules.map((module) => (
                 <Link key={module.title} href={module.href}
-                  className={buttonVariants({ variant: 'outline' })}>
+                  className={cn(cardLink, 'block group')}>
                   <div className="flex items-center justify-between mb-2">
                     <div className={`w-12 h-12 bg-${module.color}-100 rounded-lg flex items-center justify-center`}>
                       <module.icon className={`w-6 h-6 text-${module.color}-600`} />

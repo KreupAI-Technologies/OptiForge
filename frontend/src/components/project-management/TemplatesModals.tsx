@@ -277,9 +277,9 @@ export function ArchiveTemplateModal({ isOpen, onClose, onArchive, template }: A
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-md">
-        <div className="bg-gray-600 px-3 py-2 flex items-center justify-between">
-          <div className="flex items-center space-x-3"><Archive className="h-4 w-4 text-white" /><h2 className="text-base font-semibold text-white">Archive Template</h2></div>
-          <button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
+        <div className="bg-gray-200 px-3 py-2 flex items-center justify-between">
+          <div className="flex items-center space-x-3"><Archive className="h-4 w-4 text-gray-900" /><h2 className="text-base font-semibold text-gray-900">Archive Template</h2></div>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3">
           <p className="text-gray-700">Archive "{template?.templateName}"? You can restore it later.</p>

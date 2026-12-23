@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Workflow, GitBranch, CheckCircle, Clock, Users, Settings, Plus, Play, Search } from 'lucide-react';
@@ -276,7 +277,7 @@ export default function WorkflowPage() {
         <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
           <Link
             href="/workflow/designer"
-            className={buttonVariants()}
+            className={cn(cardLink, 'flex items-center gap-2')}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -289,7 +290,7 @@ export default function WorkflowPage() {
 
           <Link
             href="/workflow/approvals"
-            className={buttonVariants()}
+            className={cn(cardLink, 'flex items-center gap-2')}
           >
             <div className="flex items-center justify-between">
               <div>

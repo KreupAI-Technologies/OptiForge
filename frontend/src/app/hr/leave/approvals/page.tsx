@@ -177,7 +177,6 @@ export default function LeaveApprovalsPage() {
       sortable: true,
       render: (value, row) => (
         <div className="flex items-center gap-2">
-          <span className="text-xl">{row.leaveTypeIcon}</span>
           <div>
             <div className="font-medium text-gray-900">{value}</div>
             <div className="text-xs text-gray-500 font-mono">{row.leaveTypeCode}</div>
@@ -351,7 +350,6 @@ export default function LeaveApprovalsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <CheckCircle className="w-4 h-4 text-green-600" />
             Leave Approvals
           </h1>
           <p className="text-gray-600 mt-1">Review and approve pending leave applications from your team</p>
@@ -539,7 +537,6 @@ export default function LeaveApprovalsPage() {
                 <div>
                   <div className="text-xs text-gray-500 mb-1">Leave Type</div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xl">{selectedApplication.leaveTypeIcon}</span>
                     <span className="font-medium">{selectedApplication.leaveTypeName}</span>
                   </div>
                 </div>

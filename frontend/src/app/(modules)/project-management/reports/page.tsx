@@ -166,7 +166,7 @@ export default function ProjectReportsPage() {
    id: 'T3',
    templateName: 'Project Progress Report',
    reportType: 'Progress',
-   description: 'Comprehensive progress tracking with milestones, tasks, and deliverables',
+   description: 'Progress tracking with milestones, tasks, and deliverables',
    dataPoints: ['Overall Progress', 'Milestone Status', 'Task Completion', 'Schedule Variance', 'Critical Path'],
    filters: ['Date Range', 'Project', 'Phase', 'Work Package'],
    charts: ['Gantt Chart', 'Progress S-Curve', 'Milestone Timeline', 'Completion Bar'],

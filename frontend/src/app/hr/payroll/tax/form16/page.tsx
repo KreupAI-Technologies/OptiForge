@@ -277,7 +277,7 @@ export default function Form16Page() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-purple-200 p-3">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-purple-700">Total TDS</p>

@@ -21,7 +21,7 @@ interface FinancialReport {
 }
 
 const defaultFinancialReports: FinancialReport[] = [
-  { id: '1', name: 'Profit & Loss Statement', description: 'Comprehensive income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/pl' },
+  { id: '1', name: 'Profit & Loss Statement', description: 'Income statement showing revenues and expenses', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/pl' },
   { id: '2', name: 'Balance Sheet', description: 'Statement of financial position - assets, liabilities, and equity', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/balance-sheet' },
   { id: '3', name: 'Cash Flow Statement', description: 'Analysis of cash inflows and outflows', category: 'Financial Statements', frequency: 'Monthly', href: '/reports/finance/cash-flow' },
   { id: '4', name: 'Trial Balance', description: 'Summary of all ledger account balances', category: 'Accounting', frequency: 'Monthly', href: '/reports/finance/trial-balance' },
@@ -144,7 +144,7 @@ export default function FinancialReportsPage() {
             <div className="flex items-center gap-3">
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Financial Reports</h1>
-                <p className="text-gray-600">Comprehensive financial analysis and accounting reports - click any card to view</p>
+                <p className="text-gray-600">Financial analysis and accounting reports - click any card to view</p>
               </div>
             </div>
             <div className="flex items-center gap-2">

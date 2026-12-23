@@ -481,7 +481,7 @@ export default function VendorCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Vendors</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalVendors}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalVendors}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -495,11 +495,11 @@ export default function VendorCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.gradeA}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.gradeA}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">On-time Delivery</div>
-          <div className="text-xl font-semibold text-teal-600">{stats.avgOnTime}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgOnTime}%</div>
         </div>
       </div>
 
@@ -584,6 +584,7 @@ export default function VendorCategoryMasterPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="vendor-categories"
           data={filteredData}
           columns={columns}
           pagination={{

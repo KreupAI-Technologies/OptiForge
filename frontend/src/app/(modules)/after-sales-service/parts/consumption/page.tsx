@@ -242,7 +242,7 @@ export default function PartsConsumptionPage() {
     const avgCustomerSatisfaction = consumptions
       .filter(c => c.customerSatisfaction)
       .reduce((sum, c) => sum + (c.customerSatisfaction || 0), 0) / 
-      consumptions.filter(c => c.customerSatisfaction).length;
+      (consumptions.filter(c => c.customerSatisfaction).length || 1);
     const billableConsumptions = consumptions.filter(c => c.billable).length;
 
     return {
@@ -329,7 +329,7 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Warranty</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.warrantyConsumptions}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.warrantyConsumptions}</p>
             </div>
             <CheckCircle className="w-5 h-5 text-blue-600" />
           </div>

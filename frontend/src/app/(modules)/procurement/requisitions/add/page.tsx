@@ -842,7 +842,7 @@ export default function AddRequisitionPage() {
                   </div>
                   {form.priority === 'urgent' && (
                     <p className="mt-2 text-sm font-medium text-red-700">
-                      ⚠ Urgent priority may incur expedited shipping charges
+                      Urgent priority may incur expedited shipping charges
                     </p>
                   )}
                 </div>

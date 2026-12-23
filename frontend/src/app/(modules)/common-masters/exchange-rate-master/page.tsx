@@ -625,13 +625,13 @@ export default function ExchangeRateMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Currency Pairs</div>
-            <div className="text-xl font-semibold text-blue-600">{stats.currencyPairs}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.currencyPairs}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <RefreshCw className="w-3 h-3" /> Auto Update
             </div>
-            <div className="text-xl font-semibold text-purple-600">{stats.autoUpdate}</div>
+            <div className="text-xl font-semibold text-gray-900">{stats.autoUpdate}</div>
           </div>
         </div>
       </div>

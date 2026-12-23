@@ -200,30 +200,30 @@ export default function ViewTemplatePage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">
               ${((Number(template.defaultValue) || 0) / 1000).toFixed(0)}K
             </div>
-            <div className="text-blue-100">Default Value</div>
+            <div className="text-gray-600">Default Value</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Calendar className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Calendar className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{template.defaultDuration}</div>
-            <div className="text-purple-100">Months Duration</div>
+            <div className="text-gray-600">Months Duration</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{template.usageCount}</div>
-            <div className="text-green-100">Times Used</div>
+            <div className="text-gray-600">Times Used</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <Clock className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Clock className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{template.renewalNoticeDays}</div>
-            <div className="text-orange-100">Notice Days</div>
+            <div className="text-gray-600">Notice Days</div>
           </div>
         </div>
 

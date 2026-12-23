@@ -318,7 +318,7 @@ export default function PeriodClosePage() {
                                 </div>
                                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                                     <p className="text-sm font-medium text-gray-500">Net Income</p>
-                                    <p className="text-xl font-semibold text-blue-600 mt-2">$400,180</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-2">$400,180</p>
                                     <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                                         <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +22.1% vs Last Period
                                     </p>

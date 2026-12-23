@@ -72,7 +72,7 @@ export default function Page() {
     return {
       ...totals,
       departments: reportData.length,
-      avgAssetsPerEmployee: (totals.laptops + totals.desktops + totals.mobiles + totals.monitors + totals.furniture) / totals.employees
+      avgAssetsPerEmployee: (totals.laptops + totals.desktops + totals.mobiles + totals.monitors + totals.furniture) / (totals.employees || 1)
     };
   }, [reportData]);
 
@@ -161,7 +161,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Department Value</p>
-                <p className="text-xl font-semibold text-blue-600">₹{((Number(dept.totalValue) || 0) / 100000).toFixed(2)}L</p>
+                <p className="text-xl font-semibold text-gray-900">₹{((Number(dept.totalValue) || 0) / 100000).toFixed(2)}L</p>
               </div>
             </div>
 

@@ -123,20 +123,20 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
     <div className={`space-y-2 ${className}`}>
       {/* Stats Bar */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Total Rules</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Total Rules</p>
           <p className="text-xl font-semibold">{stats.total}</p>
         </div>
-        <div className="bg-green-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Active</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Active</p>
           <p className="text-xl font-semibold">{stats.active}</p>
         </div>
-        <div className="bg-gray-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Inactive</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Inactive</p>
           <p className="text-xl font-semibold">{stats.inactive}</p>
         </div>
-        <div className="bg-amber-600 rounded-lg p-3 text-white">
-          <p className="text-sm opacity-90">Draft</p>
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
+          <p className="text-sm">Draft</p>
           <p className="text-xl font-semibold">{stats.draft}</p>
         </div>
       </div>

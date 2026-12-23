@@ -376,13 +376,13 @@ export default function CurrencyMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">With Decimals</div>
-          <div className="text-xl font-semibold text-blue-600">
+          <div className="text-xl font-semibold text-gray-900">
             {currencies.filter(c => c.decimalDigits > 0).length}
           </div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Without Decimals</div>
-          <div className="text-xl font-semibold text-purple-600">
+          <div className="text-xl font-semibold text-gray-900">
             {currencies.filter(c => c.decimalDigits === 0).length}
           </div>
         </div>
@@ -485,6 +485,7 @@ export default function CurrencyMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="currencies"
           data={filteredData}
           columns={columns}
           pagination={{

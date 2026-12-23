@@ -33,6 +33,8 @@ export interface GridRow {
   details: El[];
   text: (index: number) => string;
   value: (index: number) => string;
+  /** Short texts with a hyphenated number in them, a date or a document number, stay on one line. */
+  unbroken: (index: number) => boolean;
 }
 
 export interface ParsedTable {
@@ -163,6 +165,7 @@ export function parseTable(children: ReactNode): ParsedTable | null {
         details: [],
         text: (i) => read(i).join(' · '),
         value: (i) => read(i)[0] ?? '',
+        unbroken: (i) => read(i).every((l) => l.length <= 24) && read(i).some((l) => /\w-\d/.test(l)),
       });
     } else if (rows.length) {
       // A short row that isn't one wide cell would be a layout we can't reorder.

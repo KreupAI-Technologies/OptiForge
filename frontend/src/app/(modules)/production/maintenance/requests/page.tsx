@@ -122,15 +122,6 @@ export default function MaintenanceRequestsPage() {
     }
   };
 
-  const getRequestTypeIcon = (type: string) => {
-    switch (type) {
-      case 'breakdown': return '';
-      case 'preventive': return '';
-      case 'corrective': return '⚠️';
-      case 'inspection': return '';
-      default: return '';
-    }
-  };
 
   const handleViewRequest = (request: MaintenanceRequest) => {
     setSelectedRequest(request);
@@ -335,7 +326,7 @@ export default function MaintenanceRequestsPage() {
                     {request.priority}
                   </span>
                   <span className="text-sm">
-                    {getRequestTypeIcon(request.requestType)} {request.requestType}
+                    {request.requestType}
                   </span>
                 </div>
                 <div className="mb-2">

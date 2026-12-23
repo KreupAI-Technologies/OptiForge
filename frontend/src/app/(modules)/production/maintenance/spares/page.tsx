@@ -105,17 +105,6 @@ export default function SparePartsPage() {
     }
   };
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'electrical': return '';
-      case 'mechanical': return '⚙️';
-      case 'hydraulic': return '';
-      case 'pneumatic': return '';
-      case 'electronics': return '';
-      case 'consumables': return '';
-      default: return '';
-    }
-  };
 
   const handleViewPart = (part: SparePart) => {
     setSelectedPart(part);
@@ -375,7 +364,7 @@ export default function SparePartsPage() {
                   </td>
                   <td>
                     <span className="text-gray-900">
-                      {getCategoryIcon(part.category)} {part.category}
+                      {part.category}
                     </span>
                   </td>
                   <td>
@@ -474,7 +463,7 @@ export default function SparePartsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Category</label>
-                  <p className="text-gray-900 capitalize">{getCategoryIcon(selectedPart.category)} {selectedPart.category}</p>
+                  <p className="text-gray-900 capitalize">{selectedPart.category}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Status</label>

@@ -269,12 +269,12 @@ export function ExportMPSModal({ isOpen, onClose, onExport }: ExportMPSModalProp
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="bg-gray-600 text-white px-3 py-2 flex items-center justify-between sticky top-0 z-10">
+        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 border-b border-gray-200 bg-white">
           <div className="flex items-center gap-3">
             <Download className="h-4 w-4" />
             <h2 className="text-base font-semibold">Export Master Production Schedule</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:bg-gray-800 p-1 rounded">
+          <button onClick={onClose} className="text-gray-600 hover:bg-gray-100 p-1 rounded">
             <X className="h-4 w-4" />
           </button>
         </div>

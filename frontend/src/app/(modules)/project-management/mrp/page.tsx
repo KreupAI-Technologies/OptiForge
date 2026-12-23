@@ -383,7 +383,7 @@ export default function MRPPage() {
       <p className="text-sm text-gray-600">Ordered</p>
       <ShoppingCart className="w-4 h-4 text-blue-600" />
      </div>
-     <p className="text-xl font-semibold text-blue-900">{stats.ordered}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.ordered}</p>
     </div>
 
     <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -391,7 +391,7 @@ export default function MRPPage() {
       <p className="text-sm text-gray-600">Total Cost</p>
       <Package className="w-4 h-4 text-purple-600" />
      </div>
-     <p className="text-xl font-semibold text-purple-900">{formatCurrency(stats.totalCost)}</p>
+     <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.totalCost)}</p>
     </div>
    </div>
 

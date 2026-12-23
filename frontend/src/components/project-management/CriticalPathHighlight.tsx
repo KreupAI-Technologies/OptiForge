@@ -108,8 +108,8 @@ export function CriticalPathHighlight({
     const duration = (task.endDate.getTime() - task.startDate.getTime()) / (1000 * 60 * 60 * 24);
 
     return {
-      left: (startOffset / timelineRange.totalDays) * 100,
-      width: (duration / timelineRange.totalDays) * 100,
+      left: (startOffset / (timelineRange.totalDays || 1)) * 100,
+      width: (duration / (timelineRange.totalDays || 1)) * 100,
     };
   };
 

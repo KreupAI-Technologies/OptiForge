@@ -315,7 +315,7 @@ export default function ItemGroupMasterPage() {
         <div className="text-xs space-y-0.5">
           {row.hasSerialNo && <div className="text-blue-600">Serial No.</div>}
           {row.hasBatchNo && <div className="text-green-600">Batch No.</div>}
-          {row.hasExpiryDate && <div className="text-orange-600">⏰ Expiry Date</div>}
+          {row.hasExpiryDate && <div className="text-orange-600">Expiry Date</div>}
           {row.requiresQualityInspection && <div className="text-purple-600">✓ QC Required</div>}
         </div>
       )
@@ -328,7 +328,7 @@ export default function ItemGroupMasterPage() {
       render: (_, row) => (
         <div className="text-xs space-y-0.5">
           {row.isPurchased && <div className="text-blue-600">← Purchased</div>}
-          {row.isManufactured && <div className="text-green-600">⚙ Manufactured</div>}
+          {row.isManufactured && <div className="text-green-600">Manufactured</div>}
           {row.isSold && <div className="text-purple-600">→ Sold</div>}
         </div>
       )
@@ -487,7 +487,7 @@ export default function ItemGroupMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Raw Materials</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.rawMaterial}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.rawMaterial}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Semi-Finished</div>
@@ -499,7 +499,7 @@ export default function ItemGroupMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Consumables</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.consumables}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.consumables}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Items</div>
@@ -588,6 +588,7 @@ export default function ItemGroupMasterPage() {
       {/* Data Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <DataTable
+          importer="item-groups"
           data={filteredData}
           columns={columns}
           pagination={{

@@ -245,7 +245,7 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
               <BarChart3 className="w-4 h-4" />
               <div>
                 <h2 className="text-base font-semibold">Analyze Spend</h2>
-                <p className="text-gray-600 text-sm mt-1">Comprehensive spend analysis and insights</p>
+                <p className="text-gray-600 text-sm mt-1">Spend analysis</p>
               </div>
             </div>
             <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">
@@ -391,7 +391,7 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
               <Award className="w-4 h-4" />
               <div>
                 <h2 className="text-base font-semibold">Develop Sourcing Strategy</h2>
-                <p className="text-gray-600 text-sm mt-1">Create comprehensive category strategy</p>
+                <p className="text-gray-600 text-sm mt-1">Create category strategy</p>
               </div>
             </div>
             <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition">

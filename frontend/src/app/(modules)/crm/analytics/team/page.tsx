@@ -166,38 +166,38 @@ export default function TeamAnalyticsPage() {
 
         {/* Team Overview Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <Users className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Users className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{teamStats.teamSize}</div>
-            <div className="text-green-100">Team Members</div>
-            <div className="text-sm mt-2 opacity-90">
+            <div className="text-gray-600">Team Members</div>
+            <div className="text-sm mt-2">
               ${((Number(teamStats.totalRevenue) || 0) / 1000000).toFixed(2)}M total won value
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Target className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Target className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{teamStats.totalLeads}</div>
-            <div className="text-blue-100">Total Leads</div>
-            <div className="text-sm mt-2 opacity-90">
+            <div className="text-gray-600">Total Leads</div>
+            <div className="text-sm mt-2">
               {teamStats.totalDealsWon} won
             </div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Award className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Award className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{teamStats.avgWinRate}%</div>
-            <div className="text-purple-100">Avg Win Rate</div>
-            <div className="text-sm mt-2 opacity-90">
+            <div className="text-gray-600">Avg Win Rate</div>
+            <div className="text-sm mt-2">
               {teamStats.totalDealsWon} deals won
             </div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">${((Number(teamStats.pipelineValue) || 0) / 1000000).toFixed(2)}M</div>
-            <div className="text-orange-100">Active Pipeline</div>
-            <div className="text-sm mt-2 opacity-90">
+            <div className="text-gray-600">Active Pipeline</div>
+            <div className="text-sm mt-2">
               {teamStats.activePipeline} deals in pipeline
             </div>
           </div>

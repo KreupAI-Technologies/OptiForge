@@ -73,7 +73,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'lead-scoring',
       label: 'Lead Scoring & Qualification',
       icon: Target,
-      description: 'Enterprise-grade lead scoring with AI-powered qualification framework to prioritize high-value opportunities.',
+      description: 'Lead scoring with qualification framework to prioritize high-value opportunities.',
       href: '/crm/advanced-features/lead-scoring',
       category: 'Sales Excellence',
     },
@@ -89,7 +89,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'accounts',
       label: 'Account & Contact Management',
       icon: Building2,
-      description: 'Comprehensive account and contact management with relationship hierarchies, org charts, and interaction history.',
+      description: 'Account and contact management with relationship hierarchies, org charts, and interaction history.',
       href: '/crm/advanced-features/accounts',
       category: 'Account Management',
     },
@@ -105,7 +105,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'pipeline',
       label: 'Sales Pipeline Management',
       icon: TrendingUp,
-      description: 'Visual pipeline management with drag-and-drop functionality, stage-based workflows, and AI-powered forecasting.',
+      description: 'Visual pipeline management with drag-and-drop functionality, stage-based workflows, and forecasting.',
       href: '/crm/advanced-features/pipeline',
       category: 'Sales Excellence',
     },
@@ -121,7 +121,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'activity',
       label: 'Activity Management & Tracking',
       icon: Activity,
-      description: 'Track all customer interactions including calls, emails, meetings, and tasks with comprehensive activity logging.',
+      description: 'Track all customer interactions including calls, emails, meetings, and tasks with activity logging.',
       href: '/crm/advanced-features/activity',
       category: 'Activity Tracking',
     },
@@ -153,7 +153,7 @@ export default function CRMAdvancedFeaturesPage() {
       id: 'collaboration',
       label: 'Collaboration & Intelligence',
       icon: Brain,
-      description: 'Team collaboration tools with AI-powered insights, recommendations, and shared knowledge base.',
+      description: 'Team collaboration tools with insights, recommendations, and shared knowledge base.',
       href: '/crm/advanced-features/collaboration',
       category: 'Collaboration',
     },
@@ -178,9 +178,9 @@ export default function CRMAdvancedFeaturesPage() {
 
       <div className="flex-1 px-3 py-2 overflow-auto">
         <div className="mb-2">
-          <h2 className="text-base font-semibold text-gray-900 mb-2">Advanced CRM Features</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Advanced CRM Features</h1>
           <p className="text-gray-600">
-            Comprehensive suite of enterprise-grade features combining AI-powered insights, advanced automation, and intelligent collaboration tools to supercharge your sales process.
+            CRM tools beyond the standard screens
           </p>
         </div>
 

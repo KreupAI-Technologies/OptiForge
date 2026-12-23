@@ -21,8 +21,8 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
     <div className={`space-y-2 ${className}`}>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-white">Carbon footprint</h2>
-          <p className="text-sm text-gray-400">{loading ? 'Loading…' : `${v.records} emission records. Figures cover the last 12 months in ${v.unit}.`}</p>
+          <h2 className="text-base font-semibold text-gray-900">Carbon footprint</h2>
+          <p className="text-sm text-gray-600">{loading ? 'Loading…' : `${v.records} emission records. Figures cover the last 12 months in ${v.unit}.`}</p>
         </div>
         <RecordForm
           title="Record emissions"
@@ -45,17 +45,17 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
           }}
         />
       </div>
-      {error && <p className="rounded bg-red-950 p-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="rounded bg-red-50 p-2 text-sm text-red-300">{error}</p>}
       {!loading && !error && v.records === 0 ? (
-        <Panel title="No emissions recorded"><p className="text-sm text-gray-400">Record scope 1, 2 and 3 emissions to track the footprint against targets.</p></Panel>
+        <Panel title="No emissions recorded"><p className="text-sm text-gray-600">Record scope 1, 2 and 3 emissions to track the footprint against targets.</p></Panel>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
             <Stat title="Total (12 m)" value={fmt(v.total12, 1)} hint={v.unit} />
-            <Stat title="Scope 1" value={fmt(v.scope1, 1)} tone="text-orange-400" hint="direct" />
-            <Stat title="Scope 2" value={fmt(v.scope2, 1)} tone="text-yellow-400" hint="purchased energy" />
-            <Stat title="Scope 3" value={fmt(v.scope3, 1)} tone="text-purple-400" hint="value chain" />
-            <Stat title="Offsets / net" value={`${fmt(v.offsets12, 1)} / ${fmt(v.net12, 1)}`} tone="text-green-400" />
+            <Stat title="Scope 1" value={fmt(v.scope1, 1)} tone="text-orange-700" hint="direct" />
+            <Stat title="Scope 2" value={fmt(v.scope2, 1)} tone="text-yellow-700" hint="purchased energy" />
+            <Stat title="Scope 3" value={fmt(v.scope3, 1)} tone="text-purple-700" hint="value chain" />
+            <Stat title="Offsets / net" value={`${fmt(v.offsets12, 1)} / ${fmt(v.net12, 1)}`} tone="text-green-700" />
             <Stat title="Verified records" value={v.verifiedShare === null ? '—' : `${v.verifiedShare}%`} hint={v.estimatedShare ? `${v.estimatedShare}% estimated or projected` : undefined} />
           </div>
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
@@ -71,8 +71,8 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
                 <div className="space-y-2 text-sm">
                   {(v.targets ?? []).map((t) => (
                     <div key={t.scope} className="flex justify-between">
-                      <span className="text-gray-300">{label(t.scope)}</span>
-                      <span className={t.vsTarget !== null && t.vsTarget > 0 ? 'text-red-400' : 'text-green-400'}>
+                      <span className="text-gray-700">{label(t.scope)}</span>
+                      <span className={t.vsTarget !== null && t.vsTarget > 0 ? 'text-red-700' : 'text-green-700'}>
                         {fmt(t.current, 1)} of {fmt(t.target, 1)} ({t.vsTarget !== null && t.vsTarget > 0 ? '+' : ''}{t.vsTarget}%)
                       </span>
                     </div>

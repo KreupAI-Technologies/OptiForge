@@ -146,60 +146,60 @@ export default function CarrierRatesPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-4 h-4 opacity-80" />
+            <DollarSign className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.totalRates}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Rates</p>
+          <p className="text-xs font-medium">Total Rates</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.activeRates}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Active Rates</p>
+          <p className="text-xs font-medium">Active Rates</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Calculator className="w-4 h-4 opacity-80" />
+            <Calculator className="w-4 h-4" />
             <span className="text-xl font-semibold">�{rateStats.avgBaseRate}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Base Rate</p>
+          <p className="text-xs font-medium">Avg Base Rate</p>
         </div>
 
-        <div className="bg-orange-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">�{rateStats.avgPerKgRate}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Per Kg</p>
+          <p className="text-xs font-medium">Avg Per Kg</p>
         </div>
 
-        <div className="bg-amber-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-4 h-4 opacity-80" />
+            <Truck className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.avgFuelSurcharge}%</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Avg Fuel Surcharge</p>
+          <p className="text-xs font-medium">Avg Fuel Surcharge</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-4 h-4 opacity-80" />
+            <TrendingUp className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.rateIncreases}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Rate Increases</p>
+          <p className="text-xs font-medium">Rate Increases</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingDown className="w-4 h-4 opacity-80" />
+            <TrendingDown className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.rateDecreases}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Rate Decreases</p>
+          <p className="text-xs font-medium">Rate Decreases</p>
         </div>
       </div>
 

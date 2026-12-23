@@ -247,7 +247,7 @@ function MilestoneTimeline({
             <div
               key={milestone.id}
               className="flex flex-col items-center cursor-pointer group"
-              style={{ width: `${100 / milestones.length}%` }}
+              style={{ width: `${100 / (milestones.length || 1)}%` }}
               onClick={() => onMilestoneClick?.(milestone)}
             >
               {/* Dot */}
@@ -380,7 +380,7 @@ function OrderCard({
           <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
             {(() => {
               const completed = (order.milestones ?? []).filter(m => m.status === 'completed').length;
-              const progress = (completed / (order.milestones ?? []).length) * 100;
+              const progress = (completed / ((order.milestones ?? []).length || 1)) * 100;
               return (
                 <div
                   className={`h-full rounded-full ${
@@ -423,7 +423,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
   const getPosition = (dateStr: string) => {
     const date = new Date(dateStr);
     const days = Math.ceil((date.getTime() - minDate.getTime()) / (1000 * 60 * 60 * 24));
-    return (days / totalDays) * 100;
+    return (days / (totalDays || 1)) * 100;
   };
 
   const getWidth = (startDate: string, endDate: string) => {
@@ -493,7 +493,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
                       }`}
                       style={{
                         left: `${getPosition(order.orderDate)}%`,
-                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * ((order.milestones ?? []).filter(m => m.status === 'completed').length / (order.milestones ?? []).length)}%`,
+                        width: `${getWidth(order.orderDate, order.actualDelivery || order.expectedDelivery) * ((order.milestones ?? []).filter(m => m.status === 'completed').length / ((order.milestones ?? []).length || 1))}%`,
                       }}
                     />
 

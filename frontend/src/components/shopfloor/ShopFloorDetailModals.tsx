@@ -759,7 +759,7 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
             </div>
             {station.maintenanceHoursRemaining !== undefined && (
-              <div className="mt-3 p-3 bg-white rounded-lg border border-yellow-200">
+              <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <Clock className="h-4 w-4 text-yellow-600" />
@@ -1141,7 +1141,7 @@ export function WorkOrderDetailModal({ isOpen, onClose, workOrder }: WorkOrderDe
             </div>
             <div className="space-y-2">
               {(workOrder.materials ?? []).map((material, index) => (
-                <div key={index} className="bg-white rounded-lg p-3 border border-yellow-200">
+                <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900">{material.materialName}</p>
@@ -1397,7 +1397,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               <FileText className="h-4 w-4 text-purple-600" />
               <h3 className="text-sm font-semibold text-gray-900">Description</h3>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-gray-900">{log.description}</p>
               {log.details && (
                 <div className="mt-3 pt-3 border-t border-purple-200">
@@ -1417,7 +1417,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               </div>
               <ul className="space-y-2">
                 {(log.actionsTaken ?? []).map((action, index) => (
-                  <li key={index} className="flex items-start space-x-2 bg-white p-3 rounded-lg border border-green-200">
+                  <li key={index} className="flex items-start space-x-2 bg-white p-3 rounded-lg border border-gray-200">
                     <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                     <span className="text-gray-900">{action}</span>
                   </li>
@@ -1435,13 +1435,13 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {log.relatedData.quantity !== undefined && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Quantity</label>
                     <p className="text-base font-semibold text-gray-900">{log.relatedData.quantity}</p>
                   </div>
                 )}
                 {log.relatedData.duration && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Duration</label>
                     <div className="flex items-center space-x-2">
                       <Timer className="h-4 w-4 text-yellow-600" />
@@ -1450,37 +1450,37 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
                   </div>
                 )}
                 {log.relatedData.defectType && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Defect Type</label>
                     <p className="text-base font-semibold text-gray-900">{log.relatedData.defectType}</p>
                   </div>
                 )}
                 {log.relatedData.materialCode && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Material Code</label>
                     <p className="text-base font-semibold text-gray-900">{log.relatedData.materialCode}</p>
                   </div>
                 )}
                 {log.relatedData.downtimeReason && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Downtime Reason</label>
                     <p className="text-base font-semibold text-gray-900">{log.relatedData.downtimeReason}</p>
                   </div>
                 )}
                 {log.relatedData.resolution && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200 md:col-span-2">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200 md:col-span-2">
                     <label className="text-sm font-medium text-gray-500">Resolution</label>
                     <p className="text-gray-900 mt-1">{log.relatedData.resolution}</p>
                   </div>
                 )}
                 {log.relatedData.resolvedBy && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Resolved By</label>
                     <p className="text-gray-900">{log.relatedData.resolvedBy}</p>
                   </div>
                 )}
                 {log.relatedData.resolvedAt && (
-                  <div className="bg-white p-3 rounded-lg border border-yellow-200">
+                  <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <label className="text-sm font-medium text-gray-500">Resolved At</label>
                     <div className="flex items-center space-x-2">
                       <Clock className="h-4 w-4 text-yellow-600" />
@@ -1501,7 +1501,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               </div>
               <div className="space-y-2">
                 {(log.affectedMetrics ?? []).map((metric, index) => (
-                  <div key={index} className="bg-white p-3 rounded-lg border border-red-200">
+                  <div key={index} className="bg-white p-3 rounded-lg border border-gray-200">
                     <p className="font-semibold text-gray-900 mb-2">{metric.metric}</p>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
@@ -1528,7 +1528,7 @@ export function ActivityLogDetailModal({ isOpen, onClose, log }: ActivityLogDeta
               </div>
               <div className="space-y-2">
                 {(log.attachments ?? []).map((attachment, index) => (
-                  <div key={index} className="flex items-center space-x-2 bg-white p-3 rounded-lg border border-indigo-200">
+                  <div key={index} className="flex items-center space-x-2 bg-white p-3 rounded-lg border border-gray-200">
                     <FileText className="h-4 w-4 text-indigo-600" />
                     <span className="text-gray-900 text-sm">{attachment}</span>
                   </div>

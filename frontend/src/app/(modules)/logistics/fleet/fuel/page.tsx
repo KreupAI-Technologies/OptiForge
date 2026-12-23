@@ -152,7 +152,7 @@ export default function FleetFuelPage() {
   const totalFuelConsumed = fuelRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
   const totalFuelCost = fuelRecords.reduce((sum, r) => sum + (Number(r.totalCost) || 0), 0);
   const totalDistance = fuelRecords.reduce((sum, r) => sum + (Number(r.distanceCovered) || 0), 0);
-  const avgEfficiency = totalDistance / totalFuelConsumed;
+  const avgEfficiency = totalDistance / (totalFuelConsumed || 1);
   const anomalies = fuelRecords.filter(r => r.anomalyDetected).length;
 
   const filteredRecords = fuelRecords.filter(record => {

@@ -760,7 +760,7 @@ const ItemMaster: React.FC = () => {
       ) : (
         <div className="bg-white rounded-lg">
           <div className="overflow-x-auto">
-            <DataGrid search={false} emptyText={null}>
+            <DataGrid importer="items" search={false} emptyText={null}>
               <thead>
                 <tr>
                   <th>Item Code</th>

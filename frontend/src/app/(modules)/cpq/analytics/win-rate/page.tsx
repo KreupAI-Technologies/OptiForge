@@ -107,8 +107,8 @@ export default function CPQAnalyticsWinRatePage() {
       {/* Header Actions */}
       <div className="mb-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Win Rate Analytics</h2>
-          <p className="text-sm text-gray-600 mt-1">Comprehensive win/loss analysis and competitive insights</p>
+          <h1 className="text-xl font-semibold text-gray-900">Win Rate Analytics</h1>
+          <p className="text-sm text-gray-600 mt-1">Win/loss analysis and competitive insights</p>
         </div>
         <div className="flex items-center gap-3">
           <select

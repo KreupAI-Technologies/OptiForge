@@ -358,7 +358,7 @@ function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClos
                 <div className="flex-shrink-0 text-gray-400">
                   <CheckCircle className="h-4 w-4" />
                 </div>
-                <h4 className="text-sm font-semibold text-gray-900 mb-2">UAN Generated Successfully!</h4>
+                <h4 className="text-sm font-semibold text-gray-900 mb-2">UAN generated</h4>
                 <p className="text-gray-600 mb-2">UAN request has been submitted to EPFO portal</p>
                 <div className="rounded-lg text-left max-w-md px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2"><strong>Generated UAN:</strong></p>

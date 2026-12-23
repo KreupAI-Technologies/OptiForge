@@ -253,7 +253,7 @@ export default function CreateKnowledgeArticle() {
               <li>• Use clear, concise language and avoid jargon when possible</li>
               <li>• Include step-by-step instructions with screenshots or examples</li>
               <li>• Add relevant tags to improve searchability</li>
-              <li>• Link to related articles for comprehensive coverage</li>
+              <li>• Link to related articles for coverage</li>
               <li>• Review and update articles regularly to keep information current</li>
             </ul>
           </div>

@@ -106,11 +106,11 @@ export default function MyLeaveHistoryPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Approved': return 'bg-green-500/20 text-green-400';
-            case 'Rejected': return 'bg-red-500/20 text-red-400';
-            case 'Pending': return 'bg-yellow-500/20 text-yellow-400';
-            case 'Cancelled': return 'bg-gray-500/20 text-gray-400';
-            default: return 'bg-gray-500/20 text-gray-400';
+            case 'Approved': return 'bg-green-50 text-green-700';
+            case 'Rejected': return 'bg-red-50 text-red-700';
+            case 'Pending': return 'bg-yellow-50 text-yellow-700';
+            case 'Cancelled': return 'bg-gray-500/20 text-gray-600';
+            default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
@@ -132,17 +132,17 @@ export default function MyLeaveHistoryPage() {
     };
 
     return (
-        <div className="p-3 bg-gray-900">
+        <div className="p-3 bg-white">
             <div className="w-full space-y-2">
-                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-2 text-sm text-blue-300">Loading…</div>)}
-                {actionError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{actionError}</div>)}
-                {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loadError}</div>)}
+                {isLoading && (<div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading…</div>)}
+                {actionError && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>)}
+                {loadError && !isLoading && (<div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
-                        <h1 className="text-xl font-semibold text-white flex items-center gap-3">
+                        <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             My Leave History
                         </h1>
-                        <p className="text-gray-400 mt-1">View your past leave requests</p>
+                        <p className="text-gray-600 mt-1">View your past leave requests</p>
                     </div>
                     <Button
                         variant="outline"
@@ -156,41 +156,41 @@ export default function MyLeaveHistoryPage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                    <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-                        <p className="text-blue-400 text-sm">Total Requests</p>
-                        <p className="text-xl font-semibold text-white">{stats.total}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Total Requests</p>
+                        <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
                     </div>
-                    <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                        <p className="text-green-400 text-sm">Approved</p>
-                        <p className="text-xl font-semibold text-white">{stats.approved}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Approved</p>
+                        <p className="text-xl font-semibold text-gray-900">{stats.approved}</p>
                     </div>
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
-                        <p className="text-yellow-400 text-sm">Pending</p>
-                        <p className="text-xl font-semibold text-white">{stats.pending}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Pending</p>
+                        <p className="text-xl font-semibold text-gray-900">{stats.pending}</p>
                     </div>
-                    <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
-                        <p className="text-red-400 text-sm">Rejected</p>
-                        <p className="text-xl font-semibold text-white">{stats.rejected}</p>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Rejected</p>
+                        <p className="text-xl font-semibold text-gray-900">{stats.rejected}</p>
                     </div>
                 </div>
 
-                <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700 flex flex-wrap gap-2 items-center">
+                <div className="bg-white rounded-lg p-3 border border-gray-200 flex flex-wrap gap-2 items-center">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4" />
                         <input
                             type="text"
                             placeholder="Search by ID or leave type..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-8 w-full pl-8 bg-gray-700 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 w-full pl-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm"
                         />
                     </div>
                     <div className="flex items-center gap-2">
-                        <Filter className="w-4 h-4 text-gray-400" />
+                        <Filter className="w-4 h-4 text-gray-600" />
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             <option value="all">All Status</option>
                             <option value="Approved">Approved</option>
@@ -202,7 +202,7 @@ export default function MyLeaveHistoryPage() {
                         <select
                             value={yearFilter}
                             onChange={(e) => setYearFilter(e.target.value)}
-                            className="h-8 bg-gray-700 rounded border border-gray-300 px-2 text-sm"
+                            className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                             {[0, 1, 2, 3].map((d) => new Date().getFullYear() + 1 - d).map((y) => (
                                 <option key={y} value={String(y)}>{y}</option>
@@ -213,25 +213,25 @@ export default function MyLeaveHistoryPage() {
 
                 <div className="space-y-2">
                     {filteredHistory.map((leave) => (
-                        <div key={leave.id} className="bg-gray-800 rounded-lg border border-gray-700 p-3 hover:border-gray-600">
+                        <div key={leave.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:border-gray-300">
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                                 <div className="flex-1">
                                     <div className="flex items-center gap-3 mb-2">
-                                        <span className="text-sm font-mono text-gray-400">{leave.id}</span>
+                                        <span className="text-sm font-mono text-gray-600">{leave.id}</span>
                                         <span className={`px-1.5 py-0.5 rounded text-xs font-medium flex items-center gap-1 ${getStatusColor(leave.status)}`}>
                                             {getStatusIcon(leave.status)}
                                             {leave.status}
                                         </span>
                                     </div>
-                                    <h3 className="text-sm font-semibold text-white">{leave.leaveType}</h3>
-                                    <p className="text-gray-400 mt-1">{leave.reason}</p>
+                                    <h3 className="text-sm font-semibold text-gray-900">{leave.leaveType}</h3>
+                                    <p className="text-gray-600 mt-1">{leave.reason}</p>
 
                                     <div className="flex flex-wrap gap-3 mt-3 text-sm">
-                                        <div className="flex items-center gap-1 text-gray-300">
+                                        <div className="flex items-center gap-1 text-gray-700">
                                             <Calendar className="w-4 h-4 text-gray-500" />
                                             {dateText(leave.startDate)} - {dateText(leave.endDate)}
                                         </div>
-                                        <div className="flex items-center gap-1 text-gray-300">
+                                        <div className="flex items-center gap-1 text-gray-700">
                                             <Clock className="w-4 h-4 text-gray-500" />
                                             {leave.days} day(s)
                                         </div>
@@ -248,7 +248,7 @@ export default function MyLeaveHistoryPage() {
                                         </p>
                                     )}
                                     {leave.remarks && (
-                                        <p className="text-xs text-gray-400 italic max-w-xs text-right">
+                                        <p className="text-xs text-gray-600 italic max-w-xs text-right">
                                             &quot;{leave.remarks}&quot;
                                         </p>
                                     )}
@@ -288,9 +288,9 @@ export default function MyLeaveHistoryPage() {
                 </div>
 
                 {filteredHistory.length === 0 && (
-                    <div className="bg-gray-800/50 rounded-lg border border-gray-700 p-3 text-center">
-                        <History className="w-5 h-5 text-gray-600 mx-auto mb-3" />
-                        <p className="text-gray-400 text-base">No leave history found</p>
+                    <div className="bg-white rounded-lg border border-gray-200 p-3 text-center">
+                        <History className="w-4 h-4 text-gray-600 mx-auto mb-3" />
+                        <p className="text-gray-600 text-base">No leave history found</p>
                     </div>
                 )}
             </div>

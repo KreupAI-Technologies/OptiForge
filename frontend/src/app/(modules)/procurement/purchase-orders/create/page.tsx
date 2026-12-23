@@ -541,7 +541,7 @@ function CreatePurchaseOrderForm() {
               <Button
                 variant="ghost"
                 onClick={() => setShowVendorSearch(true)}
-                className="w-full"
+                className="w-full h-auto py-2 whitespace-normal text-left"
               >
                 <div className="flex flex-col items-center gap-2">
                   <Search className="h-5 w-5 text-gray-400" />

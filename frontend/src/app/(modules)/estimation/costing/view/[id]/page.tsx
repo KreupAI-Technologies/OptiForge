@@ -199,7 +199,7 @@ export default function ViewCostingPage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Margin %</p>
               <p className="text-xl font-semibold text-gray-900">{costing.profitMarginPercent}%</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Approval Status</p>
               <p className="text-base font-semibold text-orange-900">{costing.status === 'approved' ? 'Approved' : 'Pending'}</p>
             </div>
@@ -328,7 +328,7 @@ export default function ViewCostingPage() {
                 </div>
                 <div className="pt-3 border-t border-gray-300">
                   <p className="text-xs font-medium text-gray-500 mb-1">Total Cost</p>
-                  <p className="text-xl font-semibold text-blue-900">₹{(costing.totalCost ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">₹{(costing.totalCost ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

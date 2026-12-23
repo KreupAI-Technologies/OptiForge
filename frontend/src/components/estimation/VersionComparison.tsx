@@ -102,7 +102,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
 
     // Cost difference
     const costDiff = v2.totalCost - v1.totalCost;
-    const costDiffPercent = ((costDiff / v1.totalCost) * 100);
+    const costDiffPercent = ((costDiff / (v1.totalCost || 1)) * 100);
     differences.push({
       field: 'totalCost',
       label: 'Total Cost',
@@ -148,7 +148,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 mb-1">Version Comparison</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Version Comparison</h1>
             <p className="text-sm text-gray-600">
               Estimate: {estimateName} ({estimateId}) • {versions.length} versions
             </p>

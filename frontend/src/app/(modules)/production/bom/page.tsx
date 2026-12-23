@@ -156,7 +156,7 @@ export default function BOMPage() {
   // Summary stats
   const totalBOMs = boms.length;
   const activeBOMs = boms.filter(b => b.status === 'active').length;
-  const avgComponents = Math.round(boms.reduce((sum, b) => sum + (Number(b.totalComponents) || 0), 0) / totalBOMs);
+  const avgComponents = Math.round(boms.reduce((sum, b) => sum + (Number(b.totalComponents) || 0), 0) / (totalBOMs || 1));
   const totalMfgValue = boms.filter(b => b.status === 'active').reduce((sum, b) => sum + (Number(b.totalMfgCost) || 0), 0);
 
   // Modal handler functions

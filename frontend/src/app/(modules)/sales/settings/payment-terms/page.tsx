@@ -120,47 +120,47 @@ export default function PaymentTermsPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Active Terms</p>
+              <p className="text-sm font-medium text-gray-600">Active Terms</p>
               <p className="text-xl font-semibold mt-1">{stats.totalTerms}</p>
-              <p className="text-xs text-blue-100 mt-1">Payment options</p>
+              <p className="text-xs text-gray-600 mt-1">Payment options</p>
             </div>
-            <CreditCard className="h-5 w-5 text-blue-200" />
+            <CreditCard className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">With Discount</p>
+              <p className="text-sm font-medium text-gray-600">With Discount</p>
               <p className="text-xl font-semibold mt-1">{stats.withDiscount}</p>
-              <p className="text-xs text-green-100 mt-1">Early payment incentives</p>
+              <p className="text-xs text-gray-600 mt-1">Early payment incentives</p>
             </div>
-            <Percent className="h-5 w-5 text-green-200" />
+            <Percent className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Avg Due Days</p>
+              <p className="text-sm font-medium text-gray-600">Avg Due Days</p>
               <p className="text-xl font-semibold mt-1">{Math.round(stats.avgDueDays)}</p>
-              <p className="text-xs text-purple-100 mt-1">Average credit period</p>
+              <p className="text-xs text-gray-600 mt-1">Average credit period</p>
             </div>
-            <Calendar className="h-5 w-5 text-purple-200" />
+            <Calendar className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Total Usage</p>
+              <p className="text-sm font-medium text-gray-600">Total Usage</p>
               <p className="text-xl font-semibold mt-1">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</p>
-              <p className="text-xs text-orange-100 mt-1">Orders using these terms</p>
+              <p className="text-xs text-gray-600 mt-1">Orders using these terms</p>
             </div>
-            <DollarSign className="h-5 w-5 text-orange-200" />
+            <DollarSign className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

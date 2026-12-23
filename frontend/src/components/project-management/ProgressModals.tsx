@@ -49,9 +49,9 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
               <p className="text-gray-600 text-sm">Generated on {new Date().toLocaleDateString()}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-orange-600/50 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         {/* Scrollable Content */}
@@ -66,17 +66,17 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
               <div className="w-full bg-gray-100 rounded-full h-1.5 mt-3">
                 <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${report.overallProgress ?? 0}%` }}></div>
               </div>
-              <p className="text-xs text-gray-400 mt-2">Mean of each work package&apos;s latest entry</p>
+              <p className="text-xs text-gray-600 mt-2">Mean of each work package&apos;s latest entry</p>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-100">
               <p className="text-sm text-gray-500 font-medium mb-1">Labour (30 days)</p>
               <span className="text-xl font-semibold text-gray-900">{report.last30.labour}</span>
-              <p className="text-xs text-gray-400 mt-2">{report.last30.hours} hours over {report.last30.entries} entries</p>
+              <p className="text-xs text-gray-600 mt-2">{report.last30.hours} hours over {report.last30.entries} entries</p>
             </div>
             <div className="bg-white p-3 rounded-lg border border-gray-100">
               <p className="text-sm text-gray-500 font-medium mb-1">Entries by Status</p>
               <div className="text-sm text-gray-700 space-y-0.5 mt-1">
-                {Object.keys(report.byStatus).length === 0 && <p className="text-gray-400">No entries yet</p>}
+                {Object.keys(report.byStatus).length === 0 && <p className="text-gray-600">No entries yet</p>}
                 {Object.entries(report.byStatus).map(([k, v]) => (
                   <p key={k}>{k}: <span className="font-semibold">{v}</span></p>
                 ))}
@@ -88,7 +88,7 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
                 <span className="text-xl font-semibold text-gray-900">{report.last30.incidents}</span>
                 <Shield className={`w-6 h-6 mb-1 ${report.last30.incidents ? 'text-red-500' : 'text-green-500'}`} />
               </div>
-              <p className="text-xs text-gray-400 mt-2">{report.last30.photos} site photos logged</p>
+              <p className="text-xs text-gray-600 mt-2">{report.last30.photos} site photos logged</p>
             </div>
           </div>
 
@@ -132,7 +132,7 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
                         <p className="font-medium text-gray-900">{act.activity}</p>
                         <p className="text-xs text-gray-500">Reported by {act.reportedBy} · {act.status}</p>
                       </div>
-                      <span className="text-xs text-gray-400">{act.date}</span>
+                      <span className="text-xs text-gray-600">{act.date}</span>
                     </div>
                   ))}
                 </div>
@@ -222,9 +222,9 @@ export function CompareProgressModal({ isOpen, onClose, entries = [], target = n
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-teal-600/50 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 overflow-y-auto custom-scrollbar flex-1 bg-gray-50">
@@ -270,7 +270,7 @@ export function CompareProgressModal({ isOpen, onClose, entries = [], target = n
                     )}
                     <div className="absolute top-0 bottom-0 rounded-full z-20 opacity-80 bg-teal-500" style={{ width: `${item.actual}%` }}></div>
                   </div>
-                  <div className="flex justify-between text-xs text-gray-400 mt-1">
+                  <div className="flex justify-between text-xs text-gray-600 mt-1">
                     <span>Now: {item.actual}% · a week ago: {item.weekAgo}%</span>
                     {target != null && <span>Target: {target}%</span>}
                   </div>
@@ -304,7 +304,7 @@ export function SetKPIsModal({ isOpen, onClose, onSet, initial }: any) {
             <Target className="text-gray-900 h-4 w-4" />
             <h2 className="text-base font-semibold text-gray-900">Set KPIs</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-indigo-600/50 p-1 rounded transition-colors"><X className="h-4 w-4" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose}><X /></Button>
         </div>
         <div className="p-3 space-y-3">
           <div>
@@ -342,7 +342,7 @@ export function FilterProgressModal({ isOpen, onClose, onApply }: any) {
             <MoreHorizontal className="text-gray-900 h-4 w-4" />
             <h2 className="text-base font-semibold text-gray-900">Filter Progress</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-yellow-600/50 p-1 rounded transition-colors"><X className="h-4 w-4" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose}><X /></Button>
         </div>
         <div className="p-3">
           <div className="grid grid-cols-2 gap-3">
@@ -386,7 +386,7 @@ export function ExportProgressModal({ isOpen, onClose, onExport }: any) {
             <Download className="text-gray-900 h-4 w-4" />
             <h2 className="text-base font-semibold text-gray-900">Export Progress</h2>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-emerald-600/50 p-1 rounded transition-colors"><X className="h-4 w-4" /></button>
+          <Button variant="ghost" size="icon" onClick={onClose}><X /></Button>
         </div>
         <div className="p-3">
           <label className="block text-sm font-medium text-gray-700 mb-2">Export Format</label>
@@ -470,9 +470,9 @@ export function ViewTimelineModal({ isOpen, onClose, events = [], onDetails }: a
               <p className="text-gray-600 text-sm">Visual Roadmap</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-pink-600/50 p-2 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose}>
+            <X />
+          </Button>
         </div>
 
         <div className="p-3 overflow-y-auto custom-scrollbar flex-1 bg-gray-50">
@@ -559,9 +559,9 @@ export function ViewDetailsModal({ isOpen, onClose, progress }: any) {
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
-        <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
-          <h2 className="text-base font-semibold text-white">Progress Details</h2>
-          <button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
+        <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-base font-semibold text-gray-900">Progress Details</h2>
+          <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <dl className="p-3 grid grid-cols-3 gap-x-3 gap-y-2 text-sm overflow-y-auto">
           {rows.filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => (

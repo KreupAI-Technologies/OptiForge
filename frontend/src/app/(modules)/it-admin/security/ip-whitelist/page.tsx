@@ -311,7 +311,7 @@ const IPWhitelistPage = () => {
             <span className="text-sm text-gray-600">Access Today</span>
             <Globe className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.totalAccessToday}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalAccessToday}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">

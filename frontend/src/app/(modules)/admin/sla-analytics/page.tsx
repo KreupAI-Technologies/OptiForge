@@ -197,7 +197,7 @@ export default function SLAAnalyticsPage() {
                         <h3 className="text-sm font-semibold text-gray-900">Average Approval Time</h3>
                         <Clock className="h-4 w-4 text-gray-400" />
                     </div>
-                    <p className="text-xl font-semibold text-blue-600">{hoursText(metrics.averageApprovalHours)}</p>
+                    <p className="text-xl font-semibold text-gray-900">{hoursText(metrics.averageApprovalHours)}</p>
                     <p className="text-sm text-gray-500 mt-2">From submission to completion</p>
                 </div>
 
@@ -206,7 +206,7 @@ export default function SLAAnalyticsPage() {
                         <h3 className="text-sm font-semibold text-gray-900">Average Response Time</h3>
                         <Users className="h-4 w-4 text-gray-400" />
                     </div>
-                    <p className="text-xl font-semibold text-blue-600">{hoursText(metrics.averageResponseHours)}</p>
+                    <p className="text-xl font-semibold text-gray-900">{hoursText(metrics.averageResponseHours)}</p>
                     <p className="text-sm text-gray-500 mt-2">Per approver action</p>
                 </div>
             </div>

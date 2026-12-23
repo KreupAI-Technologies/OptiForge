@@ -23,6 +23,13 @@ export interface Importer {
   fields: readonly ImportField[];
   /** Saves one record. Rejects with the server's reason. */
   create: (record: ImportRecord) => Promise<unknown>;
+  /** Where the server takes many at once: the reason for each record not saved, by position. */
+  createMany?: (records: ImportRecord[]) => Promise<Map<number, string>>;
+}
+
+export interface Outcome {
+  row: CheckedRow;
+  error?: string;
 }
 
 export interface CheckedRow {
@@ -33,6 +40,60 @@ export interface CheckedRow {
 }
 
 export const MAX_IMPORT_ROWS = 2000;
+/** The server takes this many single requests a minute from one person. */
+export const ROWS_A_MINUTE = 100;
+const BATCH = 200;
+const RETRIES = 12;
+const RETRY_AFTER_MS = 6000;
+
+function errorText(e: unknown): string {
+  const body = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+  if (Array.isArray(body)) return body.join('. ');
+  if (typeof body === 'string') return body;
+  return e instanceof Error ? e.message : 'Not saved';
+}
+
+const isRateLimit = (e: unknown) => {
+  const x = e as { status?: number; statusCode?: number; response?: { status?: number } };
+  return (x?.status ?? x?.statusCode ?? x?.response?.status) === 429;
+};
+
+/** Runs a request, waiting for its turn when the server says there are too many. */
+async function paced<T>(job: () => Promise<T>, wait: (ms: number) => Promise<void>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await job();
+    } catch (e) {
+      if (!isRateLimit(e) || attempt >= RETRIES) throw e;
+      await wait(RETRY_AFTER_MS);
+    }
+  }
+}
+
+/** Saves the rows in order and reports on each. One bad row doesn't stop the rest. */
+export async function saveRows(
+  importer: Importer,
+  rows: CheckedRow[],
+  onProgress: (done: number) => void,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Promise<Outcome[]> {
+  const out: Outcome[] = [];
+  const { create, createMany } = importer;
+  const step = createMany ? BATCH : 1;
+  for (let i = 0; i < rows.length; i += step) {
+    const part = rows.slice(i, i + step);
+    try {
+      const errors = createMany
+        ? await paced(() => createMany(part.map((r) => r.record)), wait)
+        : await paced(() => create(part[0].record).then(() => new Map<number, string>()), wait);
+      part.forEach((row, n) => out.push({ row, error: errors.get(n) }));
+    } catch (e) {
+      part.forEach((row) => out.push({ row, error: errorText(e) }));
+    }
+    onProgress(out.length);
+  }
+  return out;
+}
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 

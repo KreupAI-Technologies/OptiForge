@@ -126,7 +126,7 @@ export default function AccountLedgerPage() {
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Current Balance</p>
-                        <p className="text-xl font-semibold text-blue-600">₹{(account.balance ?? 0).toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>

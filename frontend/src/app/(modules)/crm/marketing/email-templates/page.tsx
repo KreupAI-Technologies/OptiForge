@@ -315,52 +315,52 @@ export default function EmailTemplatesPage() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Mail className="w-5 h-5 opacity-80" />
+            <Mail className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{stats.totalTemplates}</div>
-          <div className="text-blue-100 text-sm">Total Templates</div>
+          <div className="text-gray-600 text-sm">Total Templates</div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-5 h-5 opacity-80" />
+            <CheckCircle className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{stats.activeTemplates}</div>
-          <div className="text-green-100 text-sm">Active</div>
+          <div className="text-gray-600 text-sm">Active</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Send className="w-5 h-5 opacity-80" />
+            <Send className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{(stats.totalSent ?? 0).toLocaleString()}</div>
-          <div className="text-purple-100 text-sm">Emails Sent</div>
+          <div className="text-gray-600 text-sm">Emails Sent</div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Eye className="w-5 h-5 opacity-80" />
+            <Eye className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{Number(stats.avgOpenRate ?? 0).toFixed(1)}%</div>
-          <div className="text-orange-100 text-sm">Avg Open Rate</div>
+          <div className="text-gray-600 text-sm">Avg Open Rate</div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <MousePointer className="w-5 h-5 opacity-80" />
+            <MousePointer className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{Number(stats.avgClickRate ?? 0).toFixed(1)}%</div>
-          <div className="text-teal-100 text-sm">Avg Click Rate</div>
+          <div className="text-gray-600 text-sm">Avg Click Rate</div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Target className="w-5 h-5 opacity-80" />
+            <Target className="w-5 h-5" />
           </div>
           <div className="text-xl font-semibold mb-1">{Number(stats.avgConversionRate ?? 0).toFixed(1)}%</div>
-          <div className="text-pink-100 text-sm">Avg Conversion</div>
+          <div className="text-gray-600 text-sm">Avg Conversion</div>
         </div>
       </div>
 

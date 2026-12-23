@@ -56,7 +56,7 @@ export default function MaintenanceCoordination() {
         <div className="flex items-center gap-3">
           <Wrench className="h-5 w-5" />
           <div>
-            <h2 className="text-base font-semibold">Maintenance Coordination</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Maintenance Coordination</h1>
             <p className="text-gray-600">Requests and preventive schedule</p>
           </div>
         </div>

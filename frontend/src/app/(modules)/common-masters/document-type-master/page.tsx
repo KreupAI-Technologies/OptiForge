@@ -329,7 +329,7 @@ export default function DocumentTypeMasterPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">Total Documents</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.totalDocuments}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.totalDocuments}</div>
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -343,7 +343,7 @@ export default function DocumentTypeMasterPage() {
         </div>
         <div className="bg-white rounded-lg border p-3">
           <div className="text-sm text-gray-600 mb-1">For Joining</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.requiredForJoining}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.requiredForJoining}</div>
         </div>
       </div>
 

@@ -189,7 +189,6 @@ export default function KPIAssignmentPage() {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <UserCheck className="h-5 w-5 text-purple-600" />
             KPI Assignment
           </h1>
           <p className="text-gray-500 mt-1">Assign and manage Key Performance Indicators for your team.</p>

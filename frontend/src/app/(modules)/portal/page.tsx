@@ -1,6 +1,7 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { cardLink } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Package, ArrowRight, Bell, CreditCard, ShoppingCart, Loader2, AlertCircle } from 'lucide-react';
@@ -100,7 +101,7 @@ export default function CustomerPortalPage() {
                     <Link
                         key={i}
                         href={action.href}
-                        className={buttonVariants({ variant: 'outline' })}
+                        className={cn(cardLink, 'block group')}
                     >
                         <div className="flex items-center justify-between">
                             <div className={`w-12 h-12 ${action.color} rounded-lg flex items-center justify-center text-white mb-2`}>

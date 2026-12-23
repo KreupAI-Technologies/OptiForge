@@ -241,7 +241,7 @@ export default function RoutingSettingsPage() {
               <p className="text-sm font-medium text-gray-600">Avg Cycle Time</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
                 {Math.round(routings.filter(r => r.status === 'active').reduce((sum, r) => sum + (Number(r.totalCycleTime) || 0), 0) /
-                  routings.filter(r => r.status === 'active').length)}m
+                  (routings.filter(r => r.status === 'active').length || 1))}m
               </p>
             </div>
             <div className="flex-shrink-0 text-gray-400">

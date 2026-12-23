@@ -228,7 +228,7 @@ export default function IncidentAnalyticsPage() {
             Incident Analytics Dashboard
           </h1>
           <p className="text-gray-500 mt-1 text-xs font-semibold leading-none">
-            Comprehensive analysis of workplace safety incidents and trends
+            Analysis of workplace safety incidents and trends
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -330,7 +330,7 @@ export default function IncidentAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-white p-3 rounded-lg border border-yellow-100">
+        <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold text-yellow-600">Near Misses</p>
@@ -346,11 +346,11 @@ export default function IncidentAnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-gray-900 p-3 rounded-lg text-white relative overflow-hidden">
+        <div className="p-3 rounded-lg relative overflow-hidden border border-gray-200 bg-white">
           <div className="relative z-10 flex justify-between items-start">
             <div>
               <p className="text-xs font-semibold text-gray-500">Closed Out</p>
-              <p className="text-xl font-semibold text-white mt-1 italic leading-none">{analyticsStats.safetyScore}%</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1 italic leading-none">{analyticsStats.safetyScore}%</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Shield className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function IncidentAnalyticsPage() {
             <TrendingUp className="w-4 h-4 text-green-500" />
             <span className="text-xs text-green-500 font-semibold">{analyticsStats.scoreTrend > 0 ? '+' : ''}{analyticsStats.scoreTrend} pts closed vs last period</span>
           </div>
-          <BarChart3 className="absolute -bottom-6 -right-6 w-5 h-5 text-white opacity-5 rotate-12" />
+          <BarChart3 className="absolute -bottom-6 -right-6 w-5 h-5 text-gray-400 rotate-12" />
         </div>
       </div>
 

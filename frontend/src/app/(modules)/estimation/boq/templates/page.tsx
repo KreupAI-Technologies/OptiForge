@@ -167,47 +167,47 @@ export default function BOQTemplatesPage() {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-100">Active Templates</p>
+              <p className="text-sm font-medium text-gray-600">Active Templates</p>
               <p className="text-xl font-semibold mt-1">{stats.totalTemplates}</p>
-              <p className="text-xs text-blue-100 mt-1">Ready to use</p>
+              <p className="text-xs text-gray-600 mt-1">Ready to use</p>
             </div>
-            <FileText className="h-5 w-5 text-blue-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-100">Avg Value</p>
+              <p className="text-sm font-medium text-gray-600">Avg Value</p>
               <p className="text-xl font-semibold mt-1">₹{((Number(stats.avgValue) || 0) / 100000).toFixed(1)}L</p>
-              <p className="text-xs text-green-100 mt-1">Per template</p>
+              <p className="text-xs text-gray-600 mt-1">Per template</p>
             </div>
-            <FileText className="h-5 w-5 text-green-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-100">Total Usage</p>
+              <p className="text-sm font-medium text-gray-600">Total Usage</p>
               <p className="text-xl font-semibold mt-1">{stats.totalUsage}</p>
-              <p className="text-xs text-purple-100 mt-1">Times used</p>
+              <p className="text-xs text-gray-600 mt-1">Times used</p>
             </div>
-            <CheckCircle className="h-5 w-5 text-purple-200" />
+            <CheckCircle className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-100">Avg Items</p>
+              <p className="text-sm font-medium text-gray-600">Avg Items</p>
               <p className="text-xl font-semibold mt-1">{Math.round(stats.avgItems)}</p>
-              <p className="text-xs text-orange-100 mt-1">Per template</p>
+              <p className="text-xs text-gray-600 mt-1">Per template</p>
             </div>
-            <FileText className="h-5 w-5 text-orange-200" />
+            <FileText className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

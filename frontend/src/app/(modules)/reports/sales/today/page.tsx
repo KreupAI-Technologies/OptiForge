@@ -59,7 +59,7 @@ export default function TodaysSalesReport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Orders Today</p>
-          <p className="text-xl font-semibold text-blue-600">{loading ? '—' : rows.length}</p>
+          <p className="text-xl font-semibold text-gray-900">{loading ? '—' : rows.length}</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Revenue Today</p>
@@ -69,7 +69,7 @@ export default function TodaysSalesReport() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Avg Order Value</p>
-          <p className="text-xl font-semibold text-purple-600">
+          <p className="text-xl font-semibold text-gray-900">
             {loading || rows.length === 0 ? '—' : `₹${(total / rows.length / 1000).toFixed(1)}K`}
           </p>
         </div>

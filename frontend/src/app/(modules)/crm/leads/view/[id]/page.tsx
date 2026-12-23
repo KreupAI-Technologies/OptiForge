@@ -306,15 +306,15 @@ export default function ViewLeadPage() {
               <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
               <p className="text-xl font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
               <p className="text-base font-semibold text-purple-900">{lead.source}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-green-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-green-600 mb-1">Last Contact</p>
               <p className="text-base font-semibold text-green-900">{lead.lastContact}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-orange-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-orange-600 mb-1">Activities</p>
               <p className="text-base font-semibold text-orange-900">{activities.filter(a => a.leadId === leadId).length} Total</p>
             </div>

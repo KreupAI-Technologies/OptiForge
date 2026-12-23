@@ -1,7 +1,8 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, cardLink } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -373,7 +374,7 @@ export default function ReceivablesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
               <Link
                 href="/finance/receivables/aging"
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'group flex items-center gap-2')}
               >
                 <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center group-hover:bg-blue-200 transition-colors">
                   <Clock className="h-4 w-4 text-blue-600" />
@@ -387,7 +388,7 @@ export default function ReceivablesPage() {
 
               <Link
                 href="/finance/receivables/credit-management"
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'group flex items-center gap-2')}
               >
                 <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition-colors">
                   <CreditCard className="h-4 w-4 text-green-600" />
@@ -401,7 +402,7 @@ export default function ReceivablesPage() {
 
               <Link
                 href="/finance/receivables/invoices"
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'group flex items-center gap-2')}
               >
                 <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
                   <FileText className="h-4 w-4 text-purple-600" />
@@ -415,7 +416,7 @@ export default function ReceivablesPage() {
 
               <Link
                 href="/finance/receivables/collections"
-                className={buttonVariants({ variant: 'outline' })}
+                className={cn(cardLink, 'group flex items-center gap-2')}
               >
                 <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
                   <BarChart3 className="h-4 w-4 text-emerald-600" />

@@ -183,14 +183,14 @@ export default function UsersPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-blue-100 text-sm font-medium">Total Users</p>
+              <p className="text-gray-600 text-sm font-medium">Total Users</p>
               <p className="text-xl font-semibold mt-2">{totalUsers}</p>
-              <p className="text-blue-100 text-xs mt-2">All registered users</p>
+              <p className="text-gray-600 text-xs mt-2">All registered users</p>
             </div>
-            <div className="bg-white/20 rounded-full p-3">
+            <div className="bg-gray-100 rounded-full p-3">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
@@ -198,14 +198,14 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-green-100 text-sm font-medium">Active Users</p>
+              <p className="text-gray-600 text-sm font-medium">Active Users</p>
               <p className="text-xl font-semibold mt-2">{activeUsers}</p>
-              <p className="text-green-100 text-xs mt-2">{percentText(activeUsers, totalUsers, 1)}% of total</p>
+              <p className="text-gray-600 text-xs mt-2">{percentText(activeUsers, totalUsers, 1)}% of total</p>
             </div>
-            <div className="bg-white/20 rounded-full p-3">
+            <div className="bg-gray-100 rounded-full p-3">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -213,14 +213,14 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <div className="bg-gray-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-gray-100 text-sm font-medium">Inactive</p>
+              <p className="text-gray-600 text-sm font-medium">Inactive</p>
               <p className="text-xl font-semibold mt-2">{inactiveUsers}</p>
-              <p className="text-gray-100 text-xs mt-2">Temporarily disabled</p>
+              <p className="text-gray-600 text-xs mt-2">Temporarily disabled</p>
             </div>
-            <div className="bg-white/20 rounded-full p-3">
+            <div className="bg-gray-100 rounded-full p-3">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
@@ -228,14 +228,14 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <div className="bg-red-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-red-100 text-sm font-medium">Locked Accounts</p>
+              <p className="text-gray-600 text-sm font-medium">Locked Accounts</p>
               <p className="text-xl font-semibold mt-2">{lockedAccounts}</p>
-              <p className="text-red-100 text-xs mt-2">Security locked</p>
+              <p className="text-gray-600 text-xs mt-2">Security locked</p>
             </div>
-            <div className="bg-white/20 rounded-full p-3">
+            <div className="bg-gray-100 rounded-full p-3">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>

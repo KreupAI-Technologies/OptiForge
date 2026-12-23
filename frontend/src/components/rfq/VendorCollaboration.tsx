@@ -26,9 +26,9 @@ export default function VendorCollaboration({ rfqs }: RfqTabProps) {
   return (
     <div className="space-y-2">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           Vendor Collaboration
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Invited vendors on open RFQs and whether they have quoted</p>
       </div>
       {rows.length === 0 ? (

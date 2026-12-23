@@ -405,7 +405,7 @@ export default function CreateBOQTemplate() {
                 <div className="text-base font-semibold text-gray-900">
                   Total Estimated Value ({items.length} items)
                 </div>
-                <div className="text-xl font-semibold text-blue-600">
+                <div className="text-xl font-semibold text-gray-900">
                   ₹{calculateTotal().toLocaleString()}
                 </div>
               </div>

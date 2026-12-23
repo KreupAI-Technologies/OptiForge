@@ -600,7 +600,7 @@ export default function AddCustomerPage() {
               </Button>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Add New Customer</h1>
-                <p className="text-sm text-gray-600">Create comprehensive enterprise customer profile</p>
+                <p className="text-sm text-gray-600">Create enterprise customer profile</p>
               </div>
             </div>
           </div>

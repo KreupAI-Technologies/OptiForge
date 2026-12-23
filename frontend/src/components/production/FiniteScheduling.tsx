@@ -95,7 +95,7 @@ export default function FiniteScheduling() {
           <div className="flex items-center gap-3">
             <Calendar className="h-5 w-5" />
             <div>
-              <h2 className="text-base font-semibold">Finite Capacity Scheduling</h2>
+              <h1 className="text-xl font-semibold text-gray-900">Finite Capacity Scheduling</h1>
               <p className="text-gray-600">Work orders against work-centre capacity</p>
             </div>
           </div>

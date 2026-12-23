@@ -194,7 +194,7 @@ export default function Page() {
         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
           Equal Employment Opportunity (EEO) Reports
         </h1>
-        <p className="text-sm text-gray-600 mt-1">Comprehensive EEO compliance tracking and reporting</p>
+        <p className="text-sm text-gray-600 mt-1">EEO compliance tracking and reporting</p>
       </div>
 
       {loading && (

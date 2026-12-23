@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { loadNames } from '@/lib/names';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
@@ -56,6 +57,7 @@ export default function ContractEmployeesPage() {
         const contractOnly = (raw ?? []).filter((e) =>
           String(e.employmentType ?? '').toLowerCase().includes('contract'),
         );
+        const nameOf = await loadNames();
         const mapped: ContractEmployee[] = contractOnly.map((e) => {
           const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
           const endDate = e.contractEndDate ?? e.probationEndDate ?? '';
@@ -73,8 +75,8 @@ export default function ContractEmployeesPage() {
             id: String(e.id ?? ''),
             employeeCode: e.employeeCode ?? '',
             name: fullName || (e.employeeCode ?? ''),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             email: e.companyEmail ?? e.personalEmail ?? '',
             phone: e.mobileNumber ?? '',
             contractType: (e.contractType as ContractEmployee['contractType']) ?? 'fixed_term',
@@ -84,7 +86,7 @@ export default function ContractEmployeesPage() {
             vendor: e.vendor ?? '',
             vendorContact: e.vendorContact ?? '',
             location: [e.city, e.state].filter(Boolean).join(', '),
-            supervisor: e.reportingManagerId ? String(e.reportingManagerId) : '',
+            supervisor: nameOf(e.reportingManagerId),
             contractValue: Number(e.contractValue ?? 0),
             paymentTerm: (e.paymentTerm as ContractEmployee['paymentTerm']) ?? 'monthly',
             renewalEligible: Boolean(e.renewalEligible ?? false),
@@ -307,16 +309,16 @@ export default function ContractEmployeesPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Contracts</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
             <FileText className="w-5 h-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
@@ -325,7 +327,7 @@ export default function ContractEmployeesPage() {
             <CheckCircle className="w-5 h-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expiring Soon</p>
@@ -334,7 +336,7 @@ export default function ContractEmployeesPage() {
             <AlertCircle className="w-5 h-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Expired</p>
@@ -343,11 +345,11 @@ export default function ContractEmployeesPage() {
             <Clock className="w-5 h-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-blue-600">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
             </div>
             <Building2 className="w-5 h-5 text-blue-400" />
           </div>

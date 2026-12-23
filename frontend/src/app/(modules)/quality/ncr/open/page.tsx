@@ -354,7 +354,7 @@ export default function OpenNCRsPage() {
                   <FileWarning className="w-5 h-5 text-gray-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-red-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-red-600">Critical</p>
@@ -363,7 +363,7 @@ export default function OpenNCRsPage() {
                   <XCircle className="w-5 h-5 text-red-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-orange-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-orange-600">Major</p>
@@ -372,7 +372,7 @@ export default function OpenNCRsPage() {
                   <AlertTriangle className="w-5 h-5 text-orange-600" />
                 </div>
               </div>
-              <div className="bg-white p-3 rounded-lg border border-yellow-200">
+              <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-yellow-600">Minor</p>
@@ -394,7 +394,7 @@ export default function OpenNCRsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-blue-600">In Progress</p>
-                    <p className="text-xl font-semibold text-blue-900">{stats.inProgress}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.inProgress}</p>
                   </div>
                   <Clock className="w-5 h-5 text-blue-600" />
                 </div>

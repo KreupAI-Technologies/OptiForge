@@ -257,16 +257,16 @@ export default function IntegrationCatalog() {
       <div className="bg-white p-3">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+            <h1 className="text-xl font-semibold text-gray-900">
               Integration Catalog
-            </h2>
+            </h1>
             <p className="text-gray-600 mt-1">{integrations.length} integrations available</p>
           </div>
         </div>
 
         {/* Search */}
         <div className="relative mb-3">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-600" />
           <input
             type="text"
             placeholder="Search integrations..."
@@ -307,14 +307,14 @@ export default function IntegrationCatalog() {
             <div key={integration.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
               <div className={`p-3 ${getColorClass(integration.color)}`}>
                 <div className="flex items-start justify-between mb-2">
-                  <div className="flex-shrink-0 text-gray-400">
+                  <div className="flex-shrink-0 text-gray-600">
                     <Icon className="h-4 w-4" />
                   </div>
                   <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(integration.status)}`}>
                     {integration.status === 'coming-soon' ? 'Coming Soon' : (integration.status ?? '').toUpperCase()}
                   </span>
                 </div>
-                <h3 className="text-sm font-semibold text-white mb-1">{integration.name}</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-1">{integration.name}</h3>
                 <p className="text-white/90 text-sm">{integration.description}</p>
               </div>
 
@@ -382,7 +382,7 @@ export default function IntegrationCatalog() {
 
               <div className="p-3 bg-gray-50 border-t border-gray-200 flex gap-2">
                 {integration.status === 'coming-soon' ? (
-                  <span className="flex-1 px-4 py-2 bg-gray-300 text-white rounded text-center cursor-not-allowed">Coming Soon</span>
+                  <span className="flex-1 px-4 py-2 bg-gray-300 text-gray-900 rounded text-center cursor-not-allowed">Coming Soon</span>
                 ) : (
                   <Link
                     href="/it-admin/system/integrations"
@@ -399,7 +399,7 @@ export default function IntegrationCatalog() {
 
       {filteredIntegrations.length === 0 && (
         <div className="bg-white border border-gray-200 rounded-lg p-3 text-center">
-          <Search className="h-5 w-5 text-gray-400 mb-3" />
+          <Search className="h-4 w-4 text-gray-600 mb-3" />
           <p className="text-gray-600">No integrations found matching your search.</p>
         </div>
       )}

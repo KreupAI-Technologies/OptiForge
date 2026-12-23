@@ -152,7 +152,6 @@ export default function FTFAnalyticsPage() {
         <div className="flex items-center justify-between mb-2">
           <div>
             <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
-              <CheckCircle className="h-5 w-5 text-emerald-600" />
               First Time Fix (FTF) Analytics
             </h1>
             <p className="text-gray-600 mt-1">Track first-time fix success rate and performance metrics</p>
@@ -481,7 +480,7 @@ export default function FTFAnalyticsPage() {
               </div>
 
               {/* Service Timeline */}
-              <div className="bg-white rounded-lg p-3 border border-emerald-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h4 className="font-semibold text-emerald-900 mb-2 flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   Service Timeline
@@ -619,12 +618,12 @@ export default function FTFAnalyticsPage() {
               </div>
 
               {/* Regional Insights */}
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h4 className="font-semibold text-blue-900 mb-2">Regional Insights</h4>
                 <div className="space-y-2 text-sm">
                   <p className="text-gray-700">
                     <strong>Average Resolution Time:</strong>{' '}
-                    {(mockFTFRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / selectedRegionData.total).toFixed(0)} minutes
+                    {(mockFTFRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (selectedRegionData.total || 1)).toFixed(0)} minutes
                   </p>
                   <p className="text-gray-700">
                     <strong>Top Technician:</strong>{' '}

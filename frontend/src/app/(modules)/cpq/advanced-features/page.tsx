@@ -919,7 +919,7 @@ export default function CPQAdvancedFeaturesPage() {
           <h1 className="text-xl font-semibold text-gray-900">CPQ Advanced Features</h1>
         </div>
         <p className="text-gray-600">
-          Enterprise-grade CPQ capabilities including pricing automation, approval workflows, document generation, and margin analytics
+          CPQ capabilities including pricing automation, approval workflows, document generation, and margin analytics
         </p>
       </div>
 

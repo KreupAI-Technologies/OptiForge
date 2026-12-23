@@ -231,7 +231,7 @@ export default function ReviewMeetingsPage() {
 
         {/* Hints / Sidebar */}
         <div className="space-y-2">
-          <div className="bg-white p-3 rounded-lg border border-purple-100">
+          <div className="bg-white p-3 rounded-lg border border-gray-200">
             <h3 className="font-semibold text-purple-900 mb-2">Meeting Tips</h3>
             <ul className="space-y-2 text-sm text-purple-800">
               <li className="flex items-start gap-2">

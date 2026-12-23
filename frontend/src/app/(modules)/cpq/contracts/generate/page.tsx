@@ -127,7 +127,7 @@ function Generator() {
     <div className="w-full h-full px-3 py-2">
       <div className="mb-2 flex justify-between items-center">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Generate Contract</h2>
+          <h1 className="text-xl font-semibold text-gray-900">Generate Contract</h1>
           <p className="text-sm text-gray-600 mt-1">Creates a draft contract; submit it for approval from the contract page</p>
         </div>
         <div className="flex items-center gap-3">

@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
@@ -289,17 +290,16 @@ export default function SalesOrdersPage() {
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{order.customerName}</div>
-                    <div className="text-gray-500">{order.customerId}</div>
                   </td>
                   <td>
                     <div className="space-y-1">
                       <div className="flex items-center text-xs text-gray-600">
                         <Calendar className="h-3 w-3 mr-1" />
-                        <span>Order: {order.orderDate}</span>
+                        <span>Order: {dateText(order.orderDate)}</span>
                       </div>
                       <div className="flex items-center text-xs text-blue-600">
                         <Truck className="h-3 w-3 mr-1" />
-                        <span>Delivery: {order.deliveryDate}</span>
+                        <span>Delivery: {dateText(order.deliveryDate)}</span>
                       </div>
                     </div>
                   </td>

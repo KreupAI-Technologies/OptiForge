@@ -131,7 +131,7 @@ export default function DailyProgressPage() {
         <div className="flex-1 space-y-2 p-3 pt-3">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-base font-semibold">Daily Progress & Cleaning</h2>
+                    <h1 className="text-xl font-semibold text-gray-900">Daily Progress & Cleaning</h1>
                     <p className="text-muted-foreground">
                         Track installation milestones and site hygiene. Automated digests are sent to the client daily.
                     </p>

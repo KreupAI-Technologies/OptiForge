@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Scale, ArrowLeftRight, Calculator, Download, Upload, Package } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { exportReport } from '@/lib/report-export';
 
@@ -152,18 +151,6 @@ export default function UOMMaster() {
     loadConversions();
   }, []);
 
-  const handleImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('uoms', rows, companyId);
-      alert(`Import complete: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      console.error('Error importing uoms:', error);
-      alert('Import failed. Please check the CSV format and try again.');
-    }
-  };
 
   const filteredUOMs = uoms.filter(uom => {
     const matchesSearch = (uom.uomName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -317,10 +304,6 @@ export default function UOMMaster() {
             <p className="text-gray-600">Manage units of measurement and their conversions</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleImport}>
-              <Upload />
-              Import
-            </Button>
             <Button variant="outline" onClick={() => exportReport('Units of Measure', filteredUOMs)}>
               <Download />
               Export
@@ -422,7 +405,7 @@ export default function UOMMaster() {
       {viewMode === 'list' ? (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false} emptyText={null}>
+            <DataGrid importer="uoms" search={false} emptyText={null}>
               <thead>
                 <tr>
                   <th>UOM</th>

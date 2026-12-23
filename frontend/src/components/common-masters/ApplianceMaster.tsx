@@ -243,7 +243,7 @@ export default function ApplianceMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Appliance Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Appliance Master</h1>
         <p className="text-gray-600">Manage kitchen appliance catalog with specifications and pricing</p>
       </div>
 
@@ -289,7 +289,7 @@ export default function ApplianceMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false}>
+          <DataGrid importer="appliances" search={false}>
             <thead>
               <tr>
                 <th>

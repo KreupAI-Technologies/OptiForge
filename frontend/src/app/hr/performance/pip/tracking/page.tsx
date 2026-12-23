@@ -69,7 +69,7 @@ export default function PIPTrackingPage() {
       item.id === itemId ? { ...item, completed: !item.completed } : item
     );
     const newProgress = Math.round(
-      (updatedItems.filter(i => i.completed).length / updatedItems.length) * 100
+      (updatedItems.filter(i => i.completed).length / (updatedItems.length || 1)) * 100
     );
 
     // Optimistic local update

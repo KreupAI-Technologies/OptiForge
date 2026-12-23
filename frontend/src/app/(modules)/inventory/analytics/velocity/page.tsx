@@ -278,19 +278,19 @@ export default function InventoryVelocityPage() {
           <span>Velocity Classification Guide</span>
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
-          <div className="bg-white p-3 rounded border border-green-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <div className="font-semibold text-green-700 mb-1">Class A - Very Fast</div>
             <div className="text-gray-600">High usage, frequent movement, &lt;30 days on hand</div>
           </div>
-          <div className="bg-white p-3 rounded border border-blue-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <div className="font-semibold text-blue-700 mb-1">Class B - Fast</div>
             <div className="text-gray-600">Moderate usage, regular movement, 30-60 days on hand</div>
           </div>
-          <div className="bg-white p-3 rounded border border-yellow-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <div className="font-semibold text-yellow-700 mb-1">Class C - Slow</div>
             <div className="text-gray-600">Low usage, infrequent movement, 60-120 days on hand</div>
           </div>
-          <div className="bg-white p-3 rounded border border-red-200">
+          <div className="bg-white p-3 rounded border border-gray-200">
             <div className="font-semibold text-red-700 mb-1">Class D - Very Slow</div>
             <div className="text-gray-600">Minimal/no usage, rare movement, &gt;120 days on hand</div>
           </div>

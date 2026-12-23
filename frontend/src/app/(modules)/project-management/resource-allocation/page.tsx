@@ -504,7 +504,7 @@ export default function ResourceAllocationPage() {
       <p className="text-sm text-gray-600">Total Cost</p>
       <TrendingUp className="w-4 h-4 text-purple-600" />
      </div>
-     <p className="text-xl font-semibold text-purple-900">{formatCurrency(totalAllocatedCost)}</p>
+     <p className="text-xl font-semibold text-gray-900">{formatCurrency(totalAllocatedCost)}</p>
      <p className="text-sm text-gray-500 mt-1">Resource cost</p>
     </div>
    </div>

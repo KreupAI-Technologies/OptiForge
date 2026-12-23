@@ -139,19 +139,6 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
     }
   };
 
-  const getCategoryIcon = (category: ProcessCategory): string => {
-    switch (category) {
-      case 'production': return '';
-      case 'supply_chain': return '';
-      case 'it_systems': return '';
-      case 'workforce': return '';
-      case 'facilities': return '';
-      case 'logistics': return '';
-      case 'finance': return '';
-      case 'customer_service': return '';
-      default: return '';
-    }
-  };
 
   const getIncidentTypeColor = (type: IncidentHistory['type']): string => {
     switch (type) {
@@ -286,7 +273,6 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
               style={{ borderColor: getHealthColor(process.status) }}
             >
               <div className="flex items-center gap-3">
-                <span className="text-xl">{getCategoryIcon(process.category)}</span>
                 <div>
                   <div className="font-medium text-sm">{process.name}</div>
                   <div className="text-xs text-gray-500">{process.responsibleTeam}</div>
@@ -373,7 +359,6 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            {cat !== 'all' && <span>{getCategoryIcon(cat)}</span>}
             {cat === 'all' ? 'All' : cat.replace('_', ' ').charAt(0).toUpperCase() + cat.replace('_', ' ').slice(1)}
           </button>
         ))}
@@ -388,7 +373,6 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
           >
             <div className="flex justify-between items-start mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-xl">{getCategoryIcon(process.category)}</span>
                 <div>
                   <h4 className="font-semibold text-gray-800">{process.name}</h4>
                   <p className="text-xs text-gray-500">{process.responsibleTeam}</p>
@@ -523,7 +507,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Drills Completed (YTD)</div>
-          <div className="text-xl font-semibold text-blue-600">{drills.drillsYTD}</div>
+          <div className="text-xl font-semibold text-gray-900">{drills.drillsYTD}</div>
           <div className="text-xs text-gray-500 mt-1">{processes.length} plans on record</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -555,7 +539,6 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             return (
               <div key={process.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">{getCategoryIcon(process.category)}</span>
                   <div>
                     <div className="font-medium text-sm">{process.name}</div>
                     <div className="text-xs text-gray-500">

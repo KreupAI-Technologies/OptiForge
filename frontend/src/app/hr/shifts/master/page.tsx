@@ -202,16 +202,16 @@ export default function ShiftMasterPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Shifts</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.total}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
             <Clock className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active Shifts</p>
@@ -220,20 +220,20 @@ export default function ShiftMasterPage() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Assigned</p>
-              <p className="text-xl font-semibold text-indigo-600">{stats.totalEmployees}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalEmployees}</p>
             </div>
             <Users className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Night Allowance</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.withAllowance}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.withAllowance}</p>
             </div>
             <Moon className="h-5 w-5 text-purple-400" />
           </div>
@@ -378,7 +378,7 @@ export default function ShiftMasterPage() {
                 </div>
                 <div className="p-3 bg-gray-50 rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">Working Hours</p>
-                  <p className="text-xl font-semibold text-blue-600">{selectedShift.workingHours} hours</p>
+                  <p className="text-xl font-semibold text-gray-900">{selectedShift.workingHours} hours</p>
                 </div>
                 <div className="p-3 bg-gray-50 rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">Break Duration</p>
@@ -419,7 +419,7 @@ export default function ShiftMasterPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-gray-600">Assigned Employees</p>
-                    <p className="text-xl font-semibold text-indigo-600">{selectedShift.assignedEmployees}</p>
+                    <p className="text-xl font-semibold text-gray-900">{selectedShift.assignedEmployees}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-600">Status</p>

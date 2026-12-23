@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { loadNames } from '@/lib/names';
 import { buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
@@ -52,6 +53,7 @@ export default function ProbationEmployeesPage() {
           const s = String(e.status ?? '').toLowerCase();
           return Boolean(e.probationEndDate) || s.includes('probation');
         });
+        const nameOf = await loadNames();
         const mapped: ProbationEmployee[] = onProbation.map((e) => {
           const fullName = e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim();
           const endDate = e.probationEndDate ?? '';
@@ -70,15 +72,15 @@ export default function ProbationEmployeesPage() {
             id: String(e.id ?? ''),
             employeeCode: e.employeeCode ?? '',
             name: fullName || (e.employeeCode ?? ''),
-            designation: e.designationId ? String(e.designationId) : '',
-            department: e.departmentId ? String(e.departmentId) : '',
+            designation: nameOf(e.designationId),
+            department: nameOf(e.departmentId),
             joiningDate: e.joiningDate ?? '',
             probationPeriod: Number(e.probationPeriod ?? 6),
             probationEndDate: endDate,
             daysRemaining,
             reviewScheduled: Boolean(e.reviewScheduled ?? false),
             reviewDate: e.reviewDate ?? undefined,
-            supervisor: e.reportingManagerId ? String(e.reportingManagerId) : '',
+            supervisor: nameOf(e.reportingManagerId),
             performanceScore: Number(e.performanceScore ?? 0),
             feedback: e.feedback ?? '',
             recommendation: (e.recommendation as ProbationEmployee['recommendation']) ?? 'pending',
@@ -161,7 +163,7 @@ export default function ProbationEmployeesPage() {
       render: (v: number, row: ProbationEmployee) => (
         <div className="text-sm"><div className="font-medium text-gray-900">{v} / {row.totalTrainings}</div>
         <div className="w-full bg-gray-200 rounded-full h-1.5 mt-1">
-          <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / row.totalTrainings) * 100}%` }}></div>
+          <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(v / (row.totalTrainings || 1)) * 100}%` }}></div>
         </div></div>
       )
     },
@@ -198,19 +200,19 @@ export default function ProbationEmployeesPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total on Probation</p><p className="text-xl font-semibold text-orange-600">{stats.total}</p></div>
           <Users className="w-5 h-5 text-orange-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Ongoing</p><p className="text-xl font-semibold text-blue-600">{stats.ongoing}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Ongoing</p><p className="text-xl font-semibold text-gray-900">{stats.ongoing}</p></div>
           <Clock className="w-5 h-5 text-blue-400" /></div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Review Due</p><p className="text-xl font-semibold text-yellow-600">{stats.reviewDue}</p></div>
           <AlertCircle className="w-5 h-5 text-yellow-400" /></div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Confirmed</p><p className="text-xl font-semibold text-green-600">{stats.confirmed}</p></div>
           <CheckCircle className="w-5 h-5 text-green-400" /></div>
         </div>

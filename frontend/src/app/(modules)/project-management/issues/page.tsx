@@ -403,7 +403,7 @@ export default function IssuesRisksPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Active Items</p>
-       <p className="text-xl font-semibold text-blue-900 mt-1">{stats.open + stats.inProgress}</p>
+       <p className="text-xl font-semibold text-gray-900 mt-1">{stats.open + stats.inProgress}</p>
       </div>
       <div className="flex-shrink-0 text-gray-400">
        <Clock className="h-4 w-4" />

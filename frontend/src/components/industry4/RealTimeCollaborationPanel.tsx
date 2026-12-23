@@ -88,16 +88,6 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
     }
   };
 
-  const getResourceIcon = (type: ResourceType): string => {
-    switch (type) {
-      case 'work_order': return '';
-      case 'project': return '';
-      case 'document': return '';
-      case 'drawing': return '';
-      case 'bom': return '';
-      case 'schedule': return '';
-    }
-  };
 
   const formatTimeAgo = (date: Date): string => {
     const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -171,7 +161,6 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
               <div className="text-xs text-gray-500 truncate">
                 {user.currentActivity ? (
                   <span className="flex items-center gap-1">
-                    <span>{getResourceIcon(user.currentActivity.resourceType)}</span>
                     {user.currentActivity.resourceName}
                   </span>
                 ) : (
@@ -210,7 +199,6 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
         >
           <div className="flex items-start justify-between mb-2">
             <div className="flex items-center gap-2">
-              <span className="text-base">{getResourceIcon(resource.resourceType)}</span>
               <div>
                 <div className="font-medium text-sm text-gray-800">{resource.resourceName}</div>
                 <div className="text-xs text-gray-500">{resource.resourceId}</div>
@@ -286,7 +274,6 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
             )}
             <div className="text-xs text-gray-400 mt-0.5">{formatTimeAgo(activity.timestamp)}</div>
           </div>
-          <span className="text-base flex-shrink-0">{getResourceIcon(activity.resourceType)}</span>
         </div>
       ))}
     </div>

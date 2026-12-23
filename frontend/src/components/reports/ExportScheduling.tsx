@@ -58,9 +58,9 @@ export default function ExportScheduling() {
   return (
     <div className="space-y-2">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           Export Scheduling
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Automated report distribution via email and file exports</p>
       </div>
 
@@ -80,7 +80,7 @@ export default function ExportScheduling() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <Download className="h-5 w-5 text-blue-600 mb-3" />
-          <div className="text-xl font-semibold text-blue-600 mb-1">
+          <div className="text-xl font-semibold text-gray-900 mb-1">
             {isLoading
               ? '…'
               : schedules.reduce((sum, s) => sum + (s.successCount || 0), 0)}
@@ -89,7 +89,7 @@ export default function ExportScheduling() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <Mail className="h-5 w-5 text-purple-600 mb-3" />
-          <div className="text-xl font-semibold text-purple-600 mb-1">
+          <div className="text-xl font-semibold text-gray-900 mb-1">
             {isLoading ? '…' : stats.emailRecipients}
           </div>
           <div className="text-sm text-gray-600">Email Recipients</div>

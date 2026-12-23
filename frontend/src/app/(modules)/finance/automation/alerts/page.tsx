@@ -167,7 +167,7 @@ export default function AlertsNotificationsPage() {
               <Mail className="h-4 w-4 text-blue-600" />
               <span className="text-sm text-gray-600">Unread</span>
             </div>
-            <p className="text-xl font-semibold text-blue-600">{stats.unreadAlerts}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.unreadAlerts}</p>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -199,7 +199,7 @@ export default function AlertsNotificationsPage() {
               <TrendingUp className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Today</span>
             </div>
-            <p className="text-xl font-semibold text-purple-600">{stats.alertsToday}</p>
+            <p className="text-xl font-semibold text-gray-900">{stats.alertsToday}</p>
           </div>
         </div>
 

@@ -64,7 +64,7 @@ export default function QualityChecks() {
         <div className="flex items-center gap-3">
           <ClipboardCheck className="h-5 w-5" />
           <div>
-            <h2 className="text-base font-semibold">Quality Checks</h2>
+            <h1 className="text-xl font-semibold text-gray-900">Quality Checks</h1>
             <p className="text-gray-600">Inspections and nonconformances</p>
           </div>
         </div>

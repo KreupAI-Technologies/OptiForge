@@ -337,16 +337,16 @@ export default function Page() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Cards</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.totalCards}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.totalCards}</p>
             </div>
             <CreditCard className="h-5 w-5 text-blue-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Active</p>
@@ -355,7 +355,7 @@ export default function Page() {
             <User className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Blocked</p>
@@ -364,16 +364,16 @@ export default function Page() {
             <Lock className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Limit</p>
-              <p className="text-xl font-semibold text-indigo-600">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Outstanding</p>
@@ -382,20 +382,20 @@ export default function Page() {
             <AlertCircle className="h-5 w-5 text-orange-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xl font-semibold text-purple-600">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
             </div>
             <DollarSign className="h-5 w-5 text-purple-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Monthly Spend</p>
-              <p className="text-xl font-semibold text-teal-600">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
             </div>
             <Calendar className="h-5 w-5 text-teal-400" />
           </div>
@@ -655,7 +655,7 @@ export default function Page() {
               <div className="flex gap-3 pt-3 border-t border-gray-200">
                 <Button
                   onClick={() => handleDownloadStatement(selectedCard)}
-                  className="flex-1"
+                  className="flex-1 h-auto py-2 whitespace-normal flex-col"
                 >
                   <Download />
                   Download Statement

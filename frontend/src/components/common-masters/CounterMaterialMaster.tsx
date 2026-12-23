@@ -245,7 +245,7 @@ export default function CounterMaterialMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Counter Material Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Counter Material Master</h1>
         <p className="text-gray-600">Manage worktop material options, specifications, and pricing</p>
       </div>
 
@@ -291,7 +291,7 @@ export default function CounterMaterialMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false}>
+          <DataGrid importer="counter-materials" search={false}>
             <thead>
               <tr>
                 <th>
@@ -338,7 +338,7 @@ export default function CounterMaterialMaster() {
                       </div>
                       <div className="text-xs text-gray-500">{material.origin}</div>
                       {material.ecoFriendly && (
-                        <div className="text-xs text-green-600 mt-1">♻️ Eco-friendly</div>
+                        <div className="text-xs text-green-600 mt-1">Eco-friendly</div>
                       )}
                     </div>
                   </td>

@@ -450,12 +450,12 @@ export default function LeadAssignmentPage() {
                   </div>
 
                   <div className="text-center">
-                    <p className="text-xl font-semibold text-blue-600">{rep.closedDeals}</p>
+                    <p className="text-xl font-semibold text-gray-900">{rep.closedDeals}</p>
                     <p className="text-xs text-gray-500">Closed Deals</p>
                   </div>
 
                   <div className="text-center">
-                    <p className="text-xl font-semibold text-purple-600">{rep.conversionRate}%</p>
+                    <p className="text-xl font-semibold text-gray-900">{rep.conversionRate}%</p>
                     <p className="text-xs text-gray-500">Conversion</p>
                   </div>
 

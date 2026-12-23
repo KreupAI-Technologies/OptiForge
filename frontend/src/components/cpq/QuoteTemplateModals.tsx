@@ -282,7 +282,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
               </div>
 
               {/* Preview */}
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Template Preview
                 </h3>
@@ -417,7 +417,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
               <p className="text-sm font-medium text-gray-600">Times Used</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{template.usageCount}</p>
             </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
+            <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-sm font-medium text-purple-600">Last Used</p>
               <p className="text-base font-semibold text-purple-900 mt-1">
                 {dateText(template.lastUsed, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -426,7 +426,7 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
           </div>
 
           {/* Template Structure */}
-          <div className="bg-white rounded-lg p-3 border border-indigo-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Template Structure</h3>
             <div className="space-y-2">
               {sampleSections.slice(0, template.sections).map((section, index) => (

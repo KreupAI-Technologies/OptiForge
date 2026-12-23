@@ -405,7 +405,7 @@ export default function CityMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Metro Cities</div>
-          <div className="text-xl font-semibold text-purple-600">
+          <div className="text-xl font-semibold text-gray-900">
             {cities.filter(c => c.isMetro).length}
           </div>
         </div>
@@ -417,7 +417,7 @@ export default function CityMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Tier 2</div>
-          <div className="text-xl font-semibold text-blue-600">
+          <div className="text-xl font-semibold text-gray-900">
             {cities.filter(c => c.tier === 'Tier 2').length}
           </div>
         </div>
@@ -429,7 +429,7 @@ export default function CityMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Countries</div>
-          <div className="text-xl font-semibold text-indigo-600">{countries.length}</div>
+          <div className="text-xl font-semibold text-gray-900">{countries.length}</div>
         </div>
       </div>
 

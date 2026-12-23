@@ -364,7 +364,6 @@ export default function LowStockPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-red-600" />
             <span>Low Stock Alerts</span>
           </h1>
           <p className="text-gray-600 mt-1">Items below reorder level requiring action</p>
@@ -592,7 +591,7 @@ export default function LowStockPage() {
           <Button
             variant="ghost"
             onClick={handleManageAlerts}
-          >
+           className="h-auto py-2 whitespace-normal text-left">
             <ShoppingCart />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Manage Alerts</div>
@@ -603,7 +602,7 @@ export default function LowStockPage() {
           <Button
             variant="ghost"
             onClick={openEmail}
-          >
+           className="h-auto py-2 whitespace-normal text-left">
             <Send />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Send Email Alerts</div>
@@ -614,7 +613,7 @@ export default function LowStockPage() {
           <Button
             variant="ghost"
             onClick={handleExport}
-          >
+           className="h-auto py-2 whitespace-normal text-left">
             <Download />
             <div className="text-left">
               <div className="font-semibold text-gray-900">Export Report</div>

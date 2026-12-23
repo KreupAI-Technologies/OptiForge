@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import Link from 'next/link'
@@ -484,7 +484,7 @@ export default function ProcurementDashboard() {
           </div>
 
           <div className="space-y-2">
-            <Link href="/procurement/purchase-orders/approval" className={cn(buttonVariants(), 'block')}>
+            <Link href="/procurement/purchase-orders/approval" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-blue-100 text-sm">POs Awaiting Approval</p>
@@ -495,7 +495,7 @@ export default function ProcurementDashboard() {
               </div>
             </Link>
 
-            <Link href="/procurement/requisitions" className={cn(buttonVariants(), 'block')}>
+            <Link href="/procurement/requisitions" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-green-100 text-sm">Requisitions Ready for PO</p>
@@ -506,7 +506,7 @@ export default function ProcurementDashboard() {
               </div>
             </Link>
 
-            <Link href="/procurement/grn" className={cn(buttonVariants(), 'block')}>
+            <Link href="/procurement/grn" className={cn(cardLink, 'block')}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-purple-100 text-sm">Awaiting Receipt</p>

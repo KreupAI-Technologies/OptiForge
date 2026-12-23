@@ -227,20 +227,20 @@ export default function DesignationsPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Designations</p><p className="text-xl font-semibold text-purple-600">{stats.total}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Designations</p><p className="text-xl font-semibold text-gray-900">{stats.total}</p></div>
           <Briefcase className="w-5 h-5 text-purple-400" /></div>
         </div>
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-indigo-600">{stats.totalEmployees}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Employees</p><p className="text-xl font-semibold text-gray-900">{stats.totalEmployees}</p></div>
           <Users className="w-5 h-5 text-indigo-400" /></div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Salary</p><p className="text-xl font-semibold text-green-600">₹{(stats.avgSalaryOverall/100000).toFixed(1)}L</p></div>
           <DollarSign className="w-5 h-5 text-green-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Active Roles</p><p className="text-xl font-semibold text-blue-600">{designations.filter(d => d.status === 'active').length}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Active Roles</p><p className="text-xl font-semibold text-gray-900">{designations.filter(d => d.status === 'active').length}</p></div>
           <Award className="w-5 h-5 text-blue-400" /></div>
         </div>
       </div>

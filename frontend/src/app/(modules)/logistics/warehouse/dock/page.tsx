@@ -154,7 +154,7 @@ export default function DockManagementPage() {
     reserved: dockDoors.filter(d => d.status === 'reserved').length,
     maintenance: dockDoors.filter(d => d.status === 'maintenance').length,
     avgWaitTime: Math.round(dockDoors.reduce((sum, d) => sum + (Number(d.waitTime) || 0), 0) / (dockDoors.length || 1)),
-    utilization: Math.round(((dockDoors.filter(d => d.status !== 'available' && d.status !== 'maintenance').length) / dockDoors.length) * 100)
+    utilization: Math.round(((dockDoors.filter(d => d.status !== 'available' && d.status !== 'maintenance').length) / (dockDoors.length || 1)) * 100)
   };
 
   const filteredDocks = dockDoors.filter(dock => {
@@ -224,68 +224,68 @@ export default function DockManagementPage() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Truck className="w-4 h-4 opacity-80" />
+            <Truck className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.total}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Docks</p>
+          <p className="text-xs font-medium">Total Docks</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-4 h-4 opacity-80" />
+            <CheckCircle className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.available}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Available</p>
+          <p className="text-xs font-medium">Available</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-4 h-4 opacity-80" />
+            <TrendingUp className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.loading}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Loading</p>
+          <p className="text-xs font-medium">Loading</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Package className="w-4 h-4 opacity-80" />
+            <Package className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.unloading}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Unloading</p>
+          <p className="text-xs font-medium">Unloading</p>
         </div>
 
-        <div className="bg-amber-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.occupied}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Occupied</p>
+          <p className="text-xs font-medium">Occupied</p>
         </div>
 
-        <div className="bg-orange-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.reserved}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Reserved</p>
+          <p className="text-xs font-medium">Reserved</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.maintenance}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Maintenance</p>
+          <p className="text-xs font-medium">Maintenance</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <TrendingUp className="w-4 h-4 opacity-80" />
+            <TrendingUp className="w-4 h-4" />
             <span className="text-xl font-semibold">{dockStats.utilization}%</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Utilization</p>
+          <p className="text-xs font-medium">Utilization</p>
         </div>
       </div>
 

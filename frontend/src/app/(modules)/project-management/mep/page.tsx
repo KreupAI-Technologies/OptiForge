@@ -460,7 +460,7 @@ export default function MEPManagementPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-600">Approved</p>
-                    <p className="text-xl font-semibold text-blue-600">{stats.approved}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.approved}</p>
                   </div>
                   <CheckCircle className="w-4 h-4 text-blue-600" />
                 </div>
@@ -469,7 +469,7 @@ export default function MEPManagementPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-gray-600">At Site</p>
-                    <p className="text-xl font-semibold text-purple-600">{stats.sharedWithSite}</p>
+                    <p className="text-xl font-semibold text-gray-900">{stats.sharedWithSite}</p>
                   </div>
                   <Share2 className="w-4 h-4 text-purple-600" />
                 </div>

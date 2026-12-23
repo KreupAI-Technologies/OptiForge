@@ -71,12 +71,12 @@ export default function Traceability() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-600 p-3 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg p-3 border border-gray-200 bg-white">
         <div className="flex items-center gap-3">
           <GitBranch className="h-5 w-5" />
           <div>
-            <h2 className="text-base font-semibold">Traceability</h2>
-            <p className="text-slate-300">Work order genealogy, batches and inspections</p>
+            <h1 className="text-xl font-semibold text-gray-900">Traceability</h1>
+            <p className="text-gray-600">Work order genealogy, batches and inspections</p>
           </div>
         </div>
         <div className="flex gap-2">

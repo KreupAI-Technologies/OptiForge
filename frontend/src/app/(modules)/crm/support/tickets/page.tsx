@@ -221,40 +221,40 @@ export default function SupportTicketsPage() {
 
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <MessageSquare className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <MessageSquare className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalTickets}</div>
-            <div className="text-blue-100 text-sm">Total Tickets</div>
+            <div className="text-gray-600 text-sm">Total Tickets</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
-            <Clock className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <Clock className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.openTickets}</div>
-            <div className="text-purple-100 text-sm">Open/Active</div>
+            <div className="text-gray-600 text-sm">Open/Active</div>
           </div>
 
-          <div className="bg-red-600 rounded-lg p-3 text-white">
-            <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <AlertCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.criticalTickets}</div>
-            <div className="text-red-100 text-sm">Critical</div>
+            <div className="text-gray-600 text-sm">Critical</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
-            <XCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <XCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.slaBreach}</div>
-            <div className="text-orange-100 text-sm">SLA Breach</div>
+            <div className="text-gray-600 text-sm">SLA Breach</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <TrendingUp className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgResponseTime}m</div>
-            <div className="text-green-100 text-sm">Avg Response</div>
+            <div className="text-gray-600 text-sm">Avg Response</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
-            <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
+            <CheckCircle className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.avgResolutionTime}h</div>
-            <div className="text-teal-100 text-sm">Avg Resolution</div>
+            <div className="text-gray-600 text-sm">Avg Resolution</div>
           </div>
         </div>
 

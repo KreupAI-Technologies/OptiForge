@@ -149,21 +149,21 @@ export default function ApplyLeavePage() {
       )}
 
       {profile && (
-        <div className="bg-primary-600 rounded-lg p-3 text-white grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div className="rounded-lg p-3 grid grid-cols-2 md:grid-cols-4 gap-2 border border-gray-200 bg-white">
           <div>
             <div className="text-base font-semibold">{profile.fullName}</div>
-            <div className="text-sm text-blue-100">{profile.designation || '—'}</div>
+            <div className="text-sm text-gray-600">{profile.designation || '—'}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Employee code</div>
+            <div className="text-xs text-gray-600">Employee code</div>
             <div className="font-mono font-semibold">{profile.employeeCode}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Department</div>
+            <div className="text-xs text-gray-600">Department</div>
             <div className="font-semibold">{profile.department || '—'}</div>
           </div>
           <div>
-            <div className="text-xs text-blue-100">Reporting manager</div>
+            <div className="text-xs text-gray-600">Reporting manager</div>
             <div className="font-semibold">{profile.reportingManager || '—'}</div>
           </div>
         </div>

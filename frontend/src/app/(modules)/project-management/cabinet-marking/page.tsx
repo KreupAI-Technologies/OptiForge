@@ -478,7 +478,7 @@ export default function CabinetMarkingPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-gray-600">Cabinets Marked</p>
-                      <p className="text-xl font-semibold text-blue-600">
+                      <p className="text-xl font-semibold text-gray-900">
                         {stats.markedCabinets}/{stats.totalCabinets}
                       </p>
                     </div>

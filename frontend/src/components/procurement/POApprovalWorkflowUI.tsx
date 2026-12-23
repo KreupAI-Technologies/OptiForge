@@ -177,7 +177,7 @@ export function POApprovalWorkflowUI({
   const isCurrentApprover = currentStep?.approver.id === currentUserId;
   const completedSteps = (purchaseOrder.steps ?? []).filter(s => s.status === 'approved').length;
   const totalSteps = (purchaseOrder.steps ?? []).length;
-  const progress = (completedSteps / totalSteps) * 100;
+  const progress = (completedSteps / (totalSteps || 1)) * 100;
 
   const handleApprove = () => {
     if (currentStep) {

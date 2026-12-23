@@ -174,7 +174,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Asset Value</p>
-                <p className="text-xl font-semibold text-blue-600">₹{(emp.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">₹{(emp.totalValue ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600 mt-1">{emp.totalAssets} assets</p>
               </div>
             </div>

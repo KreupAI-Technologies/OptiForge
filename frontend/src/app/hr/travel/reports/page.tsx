@@ -139,7 +139,7 @@ export default function Page() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Travel Analytics & Reports
         </h1>
-        <p className="text-gray-600 mt-2">Comprehensive travel expense analytics and insights</p>
+        <p className="text-gray-600 mt-2">Travel expense analytics</p>
       </div>
 
       {/* Filters */}

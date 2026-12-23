@@ -162,7 +162,6 @@ export default function Page() {
       <div className="mb-2 flex items-start justify-between">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <CheckSquare className="h-4 w-4 text-red-600" />
             Labor Law Compliance Tracker
           </h1>
           <p className="text-sm text-gray-600 mt-1">Track Indian labor law compliance requirements and deadlines</p>

@@ -262,25 +262,25 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
         {view && (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
-              <div className="bg-primary-600 p-3 rounded-lg text-white">
-                <Calendar className="w-5 h-5 mb-3 opacity-80" />
+              <div className="p-3 rounded-lg border border-gray-200 bg-white">
+                <Calendar className="w-5 h-5 mb-3" />
                 <div className="text-xl font-semibold mb-1">{view.totalDays}</div>
-                <div className="text-blue-100 text-sm">Days requested</div>
+                <div className="text-gray-600 text-sm">Days requested</div>
               </div>
-              <div className="bg-primary-600 p-3 rounded-lg text-white">
-                <FileText className="w-5 h-5 mb-3 opacity-80" />
+              <div className="p-3 rounded-lg border border-gray-200 bg-white">
+                <FileText className="w-5 h-5 mb-3" />
                 <div className="text-xl font-semibold mb-1">{view.leaveType || '—'}</div>
-                <div className="text-purple-100 text-sm">Leave type</div>
+                <div className="text-gray-600 text-sm">Leave type</div>
               </div>
-              <div className="bg-green-600 p-3 rounded-lg text-white">
-                <User className="w-5 h-5 mb-3 opacity-80" />
+              <div className="p-3 rounded-lg border border-gray-200 bg-white">
+                <User className="w-5 h-5 mb-3" />
                 <div className="text-xl font-semibold mb-1">{view.department || '—'}</div>
-                <div className="text-green-100 text-sm">Department</div>
+                <div className="text-gray-600 text-sm">Department</div>
               </div>
-              <div className="bg-orange-600 p-3 rounded-lg text-white">
-                <Clock className="w-5 h-5 mb-3 opacity-80" />
+              <div className="p-3 rounded-lg border border-gray-200 bg-white">
+                <Clock className="w-5 h-5 mb-3" />
                 <div className="text-xl font-semibold mb-1">{fmtDay(view.appliedDate)}</div>
-                <div className="text-orange-100 text-sm">Applied</div>
+                <div className="text-gray-600 text-sm">Applied</div>
               </div>
             </div>
 

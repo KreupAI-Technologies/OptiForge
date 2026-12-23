@@ -488,13 +488,13 @@ export default function BudgetManagementPage() {
    </div>
 
    {/* Insights */}
-   <div className="bg-white p-3 rounded-lg border border-blue-200">
+   <div className="bg-white p-3 rounded-lg border border-gray-200">
     <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
      Budget Insights & Recommendations
     </h3>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
      <div className="bg-white p-3 rounded-lg">
-      <h4 className="font-medium text-gray-900 mb-2">✅ Performing Well</h4>
+      <h4 className="font-medium text-gray-900 mb-2">Performing Well</h4>
       <ul className="text-sm text-gray-600 space-y-1">
        <li>• Labor costs 10% under budget</li>
        <li>• Equipment spending on track</li>
@@ -502,7 +502,7 @@ export default function BudgetManagementPage() {
       </ul>
      </div>
      <div className="bg-white p-3 rounded-lg">
-      <h4 className="font-medium text-gray-900 mb-2">⚠️ Needs Attention</h4>
+      <h4 className="font-medium text-gray-900 mb-2">Needs Attention</h4>
       <ul className="text-sm text-gray-600 space-y-1">
        <li>• Materials 6.7% over budget</li>
        <li>• Other category showing 16% savings (review allocation)</li>

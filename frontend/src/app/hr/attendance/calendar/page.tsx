@@ -152,7 +152,7 @@ export default function AttendanceCalendarPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2">
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Present</p>
@@ -161,7 +161,7 @@ export default function AttendanceCalendarPage() {
             <CheckCircle className="h-5 w-5 text-green-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-red-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Absent</p>
@@ -170,7 +170,7 @@ export default function AttendanceCalendarPage() {
             <XCircle className="h-5 w-5 text-red-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Leave</p>
@@ -179,11 +179,11 @@ export default function AttendanceCalendarPage() {
             <AlertCircle className="h-5 w-5 text-yellow-400" />
           </div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Late</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.late}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.late}</p>
             </div>
             <AlertCircle className="h-5 w-5 text-purple-400" />
           </div>

@@ -236,7 +236,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                         <option value="EX3">EX3 - CXO Level</option>
                       </optgroup>
                       <optgroup label="Custom">
-                        <option value="custom">➕ Add Custom Grade</option>
+                        <option value="custom">Add Custom Grade</option>
                       </optgroup>
                     </select>
                   </div>
@@ -309,7 +309,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                       <option value="administrative">Administrative</option>
                       <option value="managerial">Managerial</option>
                       <option value="executive">Executive</option>
-                      <option value="custom">➕ Add Custom Category</option>
+                      <option value="custom">Add Custom Category</option>
                     </select>
                   </div>
                 ) : (
@@ -395,7 +395,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                         <option value="E2">E2 - Helper</option>
                       </optgroup>
                       <optgroup label="Custom">
-                        <option value="custom">➕ Add Custom Labour Grade</option>
+                        <option value="custom">Add Custom Labour Grade</option>
                       </optgroup>
                     </select>
                     <p className="text-xs text-gray-500">As per GCC Labour Law classification</p>
@@ -637,7 +637,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
           </div>
 
           {/* Summary Card */}
-          <div className="mb-2 bg-white rounded-lg p-3 border border-purple-200">
+          <div className="mb-2 bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-purple-900 mb-2">Designation Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
               <div>

@@ -130,7 +130,7 @@ export default function PortMaster() {
       )}
 
       <div className="mb-2">
-        <h2 className="text-base font-semibold text-gray-900 mb-2">Port Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Port Master</h1>
         <p className="text-gray-600">Manage import/export port locations and facilities</p>
       </div>
 
@@ -160,7 +160,7 @@ export default function PortMaster() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Seaports</p>
-              <p className="text-xl font-semibold text-blue-600">{stats.seaports}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.seaports}</p>
             </div>
             <Ship className="h-5 w-5 text-blue-600" />
           </div>
@@ -170,7 +170,7 @@ export default function PortMaster() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Airports</p>
-              <p className="text-xl font-semibold text-purple-600">{stats.airports}</p>
+              <p className="text-xl font-semibold text-gray-900">{stats.airports}</p>
             </div>
             <Plane className="h-5 w-5 text-purple-600" />
           </div>

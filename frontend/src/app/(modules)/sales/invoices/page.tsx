@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { dateText, percentOf } from '@/lib/date-text';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -198,12 +198,12 @@ export default function InvoicesPage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <Link href="/sales/invoices/pending">
-            <div className="bg-amber-600 rounded-lg p-3 text-white cursor-pointer">
+            <div className="rounded-lg p-3 cursor-pointer border border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-yellow-100 text-sm font-medium">Pending Invoices</p>
+                  <p className="text-gray-600 text-sm font-medium">Pending Invoices</p>
                   <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.pending.total) || 0) / 100000).toFixed(1)}L</p>
-                  <p className="text-yellow-100 text-xs mt-1">{summaryData.pending.count} invoices</p>
+                  <p className="text-gray-600 text-xs mt-1">{summaryData.pending.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
                   <Clock className="h-4 w-4" />
@@ -213,12 +213,12 @@ export default function InvoicesPage() {
           </Link>
 
           <Link href="/sales/invoices/paid">
-            <div className="bg-green-600 rounded-lg p-3 text-white cursor-pointer">
+            <div className="rounded-lg p-3 cursor-pointer border border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-green-100 text-sm font-medium">Paid Invoices</p>
+                  <p className="text-gray-600 text-sm font-medium">Paid Invoices</p>
                   <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.paid.total) || 0) / 10000000).toFixed(2)}Cr</p>
-                  <p className="text-green-100 text-xs mt-1">{summaryData.paid.count} invoices</p>
+                  <p className="text-gray-600 text-xs mt-1">{summaryData.paid.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
                   <CheckCircle className="h-4 w-4" />
@@ -228,12 +228,12 @@ export default function InvoicesPage() {
           </Link>
 
           <Link href="/sales/invoices/overdue">
-            <div className="bg-red-600 rounded-lg p-3 text-white cursor-pointer">
+            <div className="rounded-lg p-3 cursor-pointer border border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-red-100 text-sm font-medium">Overdue Invoices</p>
+                  <p className="text-gray-600 text-sm font-medium">Overdue Invoices</p>
                   <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.overdue.total) || 0) / 100000).toFixed(1)}L</p>
-                  <p className="text-red-100 text-xs mt-1">{summaryData.overdue.count} invoices</p>
+                  <p className="text-gray-600 text-xs mt-1">{summaryData.overdue.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
                   <AlertCircle className="h-4 w-4" />
@@ -243,12 +243,12 @@ export default function InvoicesPage() {
           </Link>
 
           <Link href="/sales/invoices/credit-notes">
-            <div className="bg-primary-600 rounded-lg p-3 text-white cursor-pointer">
+            <div className="rounded-lg p-3 cursor-pointer border border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-purple-100 text-sm font-medium">Credit Notes</p>
+                  <p className="text-gray-600 text-sm font-medium">Credit Notes</p>
                   <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.creditNotes.total) || 0) / 100000).toFixed(1)}L</p>
-                  <p className="text-purple-100 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
+                  <p className="text-gray-600 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
                   <FileText className="h-4 w-4" />
@@ -265,7 +265,7 @@ export default function InvoicesPage() {
             <div className="space-y-2">
               <Link
                 href="/sales/invoices/create"
-                className={buttonVariants({ variant: 'ghost' })}
+                className={cn(cardLink, 'flex items-center gap-2')}
               >
                 <div className="bg-blue-100 p-2 rounded-lg">
                   <Plus className="w-4 h-4 text-blue-600" />
@@ -277,7 +277,7 @@ export default function InvoicesPage() {
               </Link>
               <Link
                 href="/sales/invoices/pending"
-                className={buttonVariants({ variant: 'ghost' })}
+                className={cn(cardLink, 'flex items-center gap-2')}
               >
                 <div className="bg-yellow-100 p-2 rounded-lg">
                   <Send className="w-4 h-4 text-yellow-600" />
@@ -289,7 +289,7 @@ export default function InvoicesPage() {
               </Link>
               <Link
                 href="/sales/invoices/overdue"
-                className={buttonVariants({ variant: 'ghost' })}
+                className={cn(cardLink, 'flex items-center gap-2')}
               >
                 <div className="bg-red-100 p-2 rounded-lg">
                   <AlertCircle className="w-4 h-4 text-red-600" />
@@ -326,7 +326,7 @@ export default function InvoicesPage() {
                 <Link
                   key={invoice.id}
                   href={`/sales/invoices/${invoice.id}`}
-                  className={cn(buttonVariants({ variant: 'outline' }), 'justify-between')}
+                  className={cn(cardLink, 'flex items-center justify-between')}
                 >
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${getStatusColor(invoice.status)}`}>

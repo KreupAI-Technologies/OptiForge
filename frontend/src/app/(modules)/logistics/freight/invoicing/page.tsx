@@ -155,76 +155,76 @@ export default function FreightInvoicingPage() {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2 mb-2">
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <FileText className="w-4 h-4 opacity-80" />
+            <FileText className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.total}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Invoices</p>
+          <p className="text-xs font-medium">Total Invoices</p>
         </div>
 
-        <div className="bg-gray-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <FileText className="w-4 h-4 opacity-80" />
+            <FileText className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.draft}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Draft</p>
+          <p className="text-xs font-medium">Draft</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <Clock className="w-4 h-4 opacity-80" />
+            <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.sent}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Sent</p>
+          <p className="text-xs font-medium">Sent</p>
         </div>
 
-        <div className="bg-amber-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.partial}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Partial</p>
+          <p className="text-xs font-medium">Partial</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-4 h-4 opacity-80" />
+            <CheckCircle className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.paid}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Paid</p>
+          <p className="text-xs font-medium">Paid</p>
         </div>
 
-        <div className="bg-red-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <XCircle className="w-4 h-4 opacity-80" />
+            <XCircle className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.overdue}</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Overdue</p>
+          <p className="text-xs font-medium">Overdue</p>
         </div>
 
-        <div className="bg-primary-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-4 h-4 opacity-80" />
+            <DollarSign className="w-4 h-4" />
             <span className="text-base font-semibold">�{((Number(invoiceStats.totalBilled) || 0) / 1000000).toFixed(1)}M</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Total Billed</p>
+          <p className="text-xs font-medium">Total Billed</p>
         </div>
 
-        <div className="bg-green-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-4 h-4 opacity-80" />
+            <CheckCircle className="w-4 h-4" />
             <span className="text-base font-semibold">�{((Number(invoiceStats.totalReceived) || 0) / 1000000).toFixed(1)}M</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Received</p>
+          <p className="text-xs font-medium">Received</p>
         </div>
 
-        <div className="bg-orange-600 text-white rounded-lg p-3">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4 opacity-80" />
+            <AlertTriangle className="w-4 h-4" />
             <span className="text-base font-semibold">�{((Number(invoiceStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</span>
           </div>
-          <p className="text-xs font-medium opacity-90">Outstanding</p>
+          <p className="text-xs font-medium">Outstanding</p>
         </div>
       </div>
 

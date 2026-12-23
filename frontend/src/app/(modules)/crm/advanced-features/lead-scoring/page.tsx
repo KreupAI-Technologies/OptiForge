@@ -23,7 +23,7 @@ export default function LeadScoringQualificationPage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-base font-semibold text-gray-900 mb-2">Lead Scoring & Qualification</h2>
           <p className="text-gray-600 mb-2">
-            Enterprise-grade lead scoring with AI-powered qualification framework to prioritize high-value opportunities.
+            Lead scoring with qualification framework to prioritize high-value opportunities.
           </p>
           <LeadScoringQualification />
         </div>

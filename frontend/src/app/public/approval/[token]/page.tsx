@@ -83,7 +83,7 @@ export default function ClientApprovalPortal() {
             <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-2">
                 {/* Left Side: Document Preview */}
                 <div className="bg-white rounded-[40px] border border-gray-100 overflow-hidden flex flex-col">
-                    <div className="p-3 bg-slate-900 text-white flex justify-between items-center">
+                    <div className="p-3 flex justify-between items-center border-b border-gray-200 bg-white">
                         <div>
                             <h1 className="text-xl font-semibold italic capitalize">
                                 {type === 'handover' ? 'Final Handover' : 'Document Review'}

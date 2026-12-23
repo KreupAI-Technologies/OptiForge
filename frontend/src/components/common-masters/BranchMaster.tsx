@@ -282,7 +282,7 @@ export default function BranchMaster() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h2 className="text-base font-semibold mb-2">Branch Master</h2>
+        <h1 className="text-xl font-semibold text-gray-900">Branch Master</h1>
         <p className="text-gray-600">Manage branch offices and operational locations</p>
       </div>
 
@@ -338,7 +338,7 @@ export default function BranchMaster() {
         </div>
 
         <div className="overflow-x-auto">
-          <DataGrid search={false}>
+          <DataGrid importer="branches" search={false}>
             <thead>
               <tr>
                 <th>

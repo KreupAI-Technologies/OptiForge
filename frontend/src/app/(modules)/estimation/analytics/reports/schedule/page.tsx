@@ -250,7 +250,7 @@ export default function ScheduleReportPage() {
           </div>
 
           {/* Summary */}
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
+          <div className="bg-white rounded-lg p-3 border border-gray-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Schedule Summary</h3>
             <div className="space-y-2 text-sm">
               <div className="flex items-start gap-2">

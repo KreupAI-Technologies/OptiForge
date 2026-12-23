@@ -286,40 +286,40 @@ export default function FinancialPeriodsPage() {
 
             {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-purple-100 text-sm">Active Financial Years</p>
-                  <Calendar className="w-5 h-5 text-purple-200" />
+                  <p className="text-gray-600 text-sm">Active Financial Years</p>
+                  <Calendar className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{financialYears.filter((y) => y.status === 'Open').length}</p>
-                <p className="text-sm text-purple-100 mt-2">Out of {financialYears.length} total</p>
+                <p className="text-sm text-gray-600 mt-2">Out of {financialYears.length} total</p>
               </div>
 
-              <div className="bg-green-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-green-100 text-sm">Open Periods</p>
-                  <Unlock className="w-5 h-5 text-green-200" />
+                  <p className="text-gray-600 text-sm">Open Periods</p>
+                  <Unlock className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{periods.filter((p) => p.status === 'Open').length}</p>
-                <p className="text-sm text-green-100 mt-2">Current period: {periods.find((p) => p.isCurrent)?.periodName}</p>
+                <p className="text-sm text-gray-600 mt-2">Current period: {periods.find((p) => p.isCurrent)?.periodName}</p>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-blue-100 text-sm">Closed Periods</p>
-                  <Lock className="w-5 h-5 text-blue-200" />
+                  <p className="text-gray-600 text-sm">Closed Periods</p>
+                  <Lock className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{periods.filter((p) => p.status === 'Closed').length}</p>
-                <p className="text-sm text-blue-100 mt-2">Locked for editing</p>
+                <p className="text-sm text-gray-600 mt-2">Locked for editing</p>
               </div>
 
-              <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-orange-100 text-sm">Total Transactions</p>
-                  <FileText className="w-5 h-5 text-orange-200" />
+                  <p className="text-gray-600 text-sm">Total Transactions</p>
+                  <FileText className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{periods.reduce((sum, p) => sum + (Number(p.transactionsCount) || 0), 0)}</p>
-                <p className="text-sm text-orange-100 mt-2">Across all periods</p>
+                <p className="text-sm text-gray-600 mt-2">Across all periods</p>
               </div>
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function FinancialPeriodsPage() {
                         <p className="text-xs text-gray-500">Open</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-xl font-semibold text-blue-600">{year.periodsCount - year.openPeriodsCount}</p>
+                        <p className="text-xl font-semibold text-gray-900">{year.periodsCount - year.openPeriodsCount}</p>
                         <p className="text-xs text-gray-500">Closed</p>
                       </div>
                       <span

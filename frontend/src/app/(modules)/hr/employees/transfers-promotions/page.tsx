@@ -212,24 +212,24 @@ export default function TransfersPromotionsPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-white border-2 border-indigo-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Activities</p><p className="text-xl font-semibold text-indigo-600">{stats.total}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Activities</p><p className="text-xl font-semibold text-gray-900">{stats.total}</p></div>
           <TrendingUp className="w-5 h-5 text-indigo-400" /></div>
         </div>
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Promotions</p><p className="text-xl font-semibold text-green-600">{stats.promotions}</p></div>
           <Award className="w-5 h-5 text-green-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Transfers</p><p className="text-xl font-semibold text-blue-600">{stats.transfers}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Transfers</p><p className="text-xl font-semibold text-gray-900">{stats.transfers}</p></div>
           <Building2 className="w-5 h-5 text-blue-400" /></div>
         </div>
-        <div className="bg-white border-2 border-yellow-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Pending</p><p className="text-xl font-semibold text-yellow-600">{stats.pending}</p></div>
           <Clock className="w-5 h-5 text-yellow-400" /></div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Increment</p><p className="text-xl font-semibold text-purple-600">{stats.avgIncrement}%</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Increment</p><p className="text-xl font-semibold text-gray-900">{stats.avgIncrement}%</p></div>
           <TrendingUp className="w-5 h-5 text-purple-400" /></div>
         </div>
       </div>
@@ -282,7 +282,7 @@ export default function TransfersPromotionsPage() {
           Loading transfers & promotions...
         </div>
       ) : error ? (
-        <div className="bg-white rounded-lg border border-red-200 p-3 text-center text-red-600">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 text-center text-red-600">
           {error}
         </div>
       ) : (

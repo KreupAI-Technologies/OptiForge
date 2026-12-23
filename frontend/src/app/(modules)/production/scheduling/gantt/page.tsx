@@ -110,8 +110,8 @@ export default function GanttChartPage() {
     const startOffset = (taskStart.getTime() - timelineStart.getTime()) / (1000 * 60 * 60 * 24);
     const duration = (taskEnd.getTime() - taskStart.getTime()) / (1000 * 60 * 60 * 24);
 
-    const left = (startOffset / totalDays) * 100;
-    const width = (duration / totalDays) * 100;
+    const left = (startOffset / (totalDays || 1)) * 100;
+    const width = (duration / (totalDays || 1)) * 100;
 
     return { left: `${Math.max(0, left)}%`, width: `${Math.min(100 - left, width)}%` };
   };
@@ -169,7 +169,7 @@ export default function GanttChartPage() {
   const totalTasks = tasks.length;
   const inProgress = tasks.filter(t => t.status === 'in-progress').length;
   const delayed = tasks.filter(t => t.status === 'delayed').length;
-  const avgProgress = tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / totalTasks;
+  const avgProgress = tasks.reduce((sum, t) => sum + (Number(t.progress) || 0), 0) / (totalTasks || 1);
 
   return (
     <div className="p-3">

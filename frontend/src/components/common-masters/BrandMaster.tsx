@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Tag, Star, DollarSign, Upload, Grid, List, Building2 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
-import { pickAndParseCsv } from '@/lib/import';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface Brand {
@@ -87,19 +86,6 @@ export default function BrandMaster() {
 
   const companyId = 'MAIN_COMPANY_ID';
 
-  const handleImport = async () => {
-    try {
-      const rows = await pickAndParseCsv();
-      if (!rows) return;
-      if (rows.length === 0) { alert('The selected CSV file has no data rows.'); return; }
-      const result = await commonMastersService.bulkCreate('brands', rows, companyId);
-      await loadBrands();
-      alert(`Import complete: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
-    } catch (error) {
-      console.error('Error importing brands:', error);
-      alert('Import failed. Please check the CSV format and try again.');
-    }
-  };
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('all');
@@ -208,10 +194,6 @@ export default function BrandMaster() {
             <p className="text-gray-600">Manage brand information and specifications</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleImport}>
-              <Upload />
-              Import
-            </Button>
             <Button
               onClick={handleAddBrand}
             >
@@ -282,7 +264,7 @@ export default function BrandMaster() {
       {viewMode === 'list' ? (
         <div className="bg-white rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
-            <DataGrid search={false}>
+            <DataGrid importer="brands" search={false}>
               <thead>
                 <tr>
                   <th>Brand</th>

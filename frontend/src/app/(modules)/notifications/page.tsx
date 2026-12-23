@@ -301,7 +301,7 @@ export default function NotificationHistoryPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-500">Unread</p>
-                <p className="text-xl font-semibold text-blue-600">{stats.unread}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.unread}</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Bell className="h-4 w-4" />

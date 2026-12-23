@@ -110,7 +110,7 @@ export default function ForecastPage() {
           </Button>
           <div>
             <h1 className="text-xl font-semibold text-gray-900">Sales Forecast</h1>
-            <p className="text-sm text-gray-600 mt-1">AI-powered sales predictions for kitchen products</p>
+            <p className="text-sm text-gray-600 mt-1">Sales predictions for kitchen products</p>
           </div>
         </div>
         <select
@@ -127,10 +127,10 @@ export default function ForecastPage() {
 
       {/* Key Forecast Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-blue-100">Next Month Forecast</p>
-            <Calendar className="h-4 w-4 text-blue-200" />
+            <p className="text-sm font-medium text-gray-600">Next Month Forecast</p>
+            <Calendar className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">₹{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
           <div className="flex items-center gap-2 mt-2">
@@ -141,10 +141,10 @@ export default function ForecastPage() {
           </div>
         </div>
 
-        <div className="bg-green-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-green-100">Q4 2025 Forecast</p>
-            <DollarSign className="h-4 w-4 text-green-200" />
+            <p className="text-sm font-medium text-gray-600">Q4 2025 Forecast</p>
+            <DollarSign className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">₹{(totalForecastRevenue / 10000000).toFixed(2)}Cr</p>
           <div className="flex items-center gap-1 mt-2">
@@ -153,10 +153,10 @@ export default function ForecastPage() {
           </div>
         </div>
 
-        <div className="bg-primary-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-purple-100">Avg Confidence</p>
-            <BarChart3 className="h-4 w-4 text-purple-200" />
+            <p className="text-sm font-medium text-gray-600">Avg Confidence</p>
+            <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">{avgConfidence.toFixed(0)}%</p>
           <div className="flex items-center gap-1 mt-2">
@@ -165,13 +165,13 @@ export default function ForecastPage() {
           </div>
         </div>
 
-        <div className="bg-orange-600 rounded-lg p-3 text-white">
+        <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-orange-100">Risk Alert</p>
-            <AlertTriangle className="h-4 w-4 text-orange-200" />
+            <p className="text-sm font-medium text-gray-600">Risk Alert</p>
+            <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold">{categoryForecasts.filter(c => c.risk === 'high').length}</p>
-          <p className="text-xs text-orange-100 mt-2">Categories need attention</p>
+          <p className="text-xs text-gray-600 mt-2">Categories need attention</p>
         </div>
       </div>
 
@@ -316,7 +316,7 @@ export default function ForecastPage() {
       </div>
 
       {/* Forecast Accuracy */}
-      <div className="bg-white rounded-lg border border-indigo-200 p-3">
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-start gap-2">
           <div className="flex-shrink-0 text-gray-400">
             <BarChart3 className="h-4 w-4" />
@@ -337,7 +337,7 @@ export default function ForecastPage() {
                 <p className="font-semibold text-indigo-900">Oct 20, 2025</p>
               </div>
             </div>
-            <div className="mt-3 p-3 bg-white rounded-lg border border-indigo-200">
+            <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
               <p className="text-sm text-indigo-700">
                 <strong>Note:</strong> Forecasts are based on historical sales patterns, seasonal trends, market conditions, and economic indicators.
                 Actual results may vary based on external factors such as competition, market dynamics, and unforeseen events.

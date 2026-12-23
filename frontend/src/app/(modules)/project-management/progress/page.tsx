@@ -286,7 +286,7 @@ export default function DailyProgressPage() {
      <div className="flex items-center justify-between mb-2">
       <div>
        <h1 className="text-xl font-semibold text-gray-900 mb-1">Daily Progress Tracking</h1>
-       <p className="text-gray-600">Monitor and manage daily project progress with comprehensive tracking</p>
+       <p className="text-gray-600">Monitor and manage daily project progress with tracking</p>
       </div>
      </div>
 
@@ -374,7 +374,7 @@ export default function DailyProgressPage() {
       <p className="text-sm text-gray-600">Total Labor</p>
       <Users className="w-4 h-4 text-purple-600" />
      </div>
-     <p className="text-xl font-semibold text-purple-900">{stats.totalLabor}</p>
+     <p className="text-xl font-semibold text-gray-900">{stats.totalLabor}</p>
      <p className="text-xs text-gray-500 mt-1">person-days</p>
     </div>
 
@@ -403,7 +403,7 @@ export default function DailyProgressPage() {
       <p className="text-sm text-gray-600">Photos</p>
       <Camera className="w-4 h-4 text-blue-600" />
      </div>
-     <p className="text-xl font-semibold text-blue-900">
+     <p className="text-xl font-semibold text-gray-900">
       {entries.reduce((sum, e) => sum + (Number(e.photos) || 0), 0)}
      </p>
      <p className="text-xs text-gray-500 mt-1">total photos</p>

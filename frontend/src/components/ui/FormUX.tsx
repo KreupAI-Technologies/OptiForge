@@ -184,7 +184,7 @@ export function MultiStepForm({
     }
   }, [currentStep, isFirstStep, onStepChange]);
 
-  const progress = ((currentStep + 1) / totalSteps) * 100;
+  const progress = ((currentStep + 1) / (totalSteps || 1)) * 100;
 
   const contextValue: MultiStepFormContextType = {
     currentStep,

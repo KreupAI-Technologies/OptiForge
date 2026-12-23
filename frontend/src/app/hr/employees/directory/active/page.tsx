@@ -157,7 +157,7 @@ export default function ActiveEmployeesPage() {
   return (
     <div className="p-3">
       <div className="mb-2">
-        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2"><CheckCircle className="h-5 w-5 text-green-600" />Active Employees</h1>
+        <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">Active Employees</h1>
         <p className="text-gray-600 mt-2">Currently working employees directory</p>
       </div>
 
@@ -175,24 +175,24 @@ export default function ActiveEmployeesPage() {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
-        <div className="bg-white border-2 border-green-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Total Active</p><p className="text-xl font-semibold text-green-600">{stats.total}</p></div>
           <CheckCircle className="w-5 h-5 text-green-400" /></div>
         </div>
-        <div className="bg-white border-2 border-blue-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Permanent</p><p className="text-xl font-semibold text-blue-600">{stats.permanent}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Permanent</p><p className="text-xl font-semibold text-gray-900">{stats.permanent}</p></div>
           <Users className="w-5 h-5 text-blue-400" /></div>
         </div>
-        <div className="bg-white border-2 border-purple-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Contract</p><p className="text-xl font-semibold text-purple-600">{stats.contract}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Contract</p><p className="text-xl font-semibold text-gray-900">{stats.contract}</p></div>
           <Building2 className="w-5 h-5 text-purple-400" /></div>
         </div>
-        <div className="bg-white border-2 border-orange-200 rounded-lg p-3">
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Interns</p><p className="text-xl font-semibold text-orange-600">{stats.intern}</p></div>
           <Award className="w-5 h-5 text-orange-400" /></div>
         </div>
-        <div className="bg-white border-2 border-teal-200 rounded-lg p-3">
-          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Remote</p><p className="text-xl font-semibold text-teal-600">{stats.remote}</p></div>
+        <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
+          <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Remote</p><p className="text-xl font-semibold text-gray-900">{stats.remote}</p></div>
           <Calendar className="w-5 h-5 text-teal-400" /></div>
         </div>
       </div>

@@ -230,7 +230,7 @@ export default function AfterSalesDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">In Progress</p>
-                <p className="text-xl font-semibold text-purple-600">{stats.inProgressInstallations}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.inProgressInstallations}</p>
                 <p className="text-xs text-purple-600 mt-1">Click to view all</p>
               </div>
               <Clock className="h-4 w-4 text-purple-600" />
@@ -244,7 +244,7 @@ export default function AfterSalesDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Active Field Jobs</p>
-                <p className="text-xl font-semibold text-cyan-600">{stats.activeFieldJobs}</p>
+                <p className="text-xl font-semibold text-gray-900">{stats.activeFieldJobs}</p>
                 <p className="text-xs text-cyan-600 mt-1">Click to view all</p>
               </div>
               <Navigation className="h-4 w-4 text-cyan-600" />

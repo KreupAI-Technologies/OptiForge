@@ -139,7 +139,7 @@ export default function IssueTrackingPage() {
       rows
         .filter(i => i.resolvedDate)
         .reduce((sum, i) => sum + (Number(i.daysOpen) || 0), 0) /
-      rows.filter(i => i.resolvedDate).length || 0
+      (rows.filter(i => i.resolvedDate).length || 1)
     );
 
     return {
@@ -193,7 +193,6 @@ export default function IssueTrackingPage() {
     <div className="p-3">
       <div className="mb-2">
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5 text-teal-600" />
           Issue Tracking
         </h1>
         <p className="text-gray-600 mt-2">Track and resolve project issues with priority and impact assessment</p>

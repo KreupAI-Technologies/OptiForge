@@ -337,7 +337,7 @@ export default function DeliverablesListPage() {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-600">In Progress</p>
-                                <p className="text-xl font-semibold text-blue-900 mt-1">{stats.inProgress}</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.inProgress}</p>
                             </div>
                             <Clock className="w-5 h-5 text-blue-600" />
                         </div>

@@ -113,30 +113,30 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
 
       {/* Quick Stats */}
       <div className="grid grid-cols-5 gap-2">
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
-          <Package className="w-5 h-5 opacity-80 mb-2" />
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
+          <Package className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{qty(total)}</div>
-          <div className="text-blue-100 text-sm">Current Stock ({uom})</div>
+          <div className="text-gray-600 text-sm">Current Stock ({uom})</div>
         </div>
-        <div className="bg-green-600 p-3 rounded-lg text-white">
-          <CheckCircle className="w-5 h-5 opacity-80 mb-2" />
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
+          <CheckCircle className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{qty(free)}</div>
-          <div className="text-green-100 text-sm">Free to use</div>
+          <div className="text-gray-600 text-sm">Free to use</div>
         </div>
-        <div className="bg-orange-600 p-3 rounded-lg text-white">
-          <ShoppingCart className="w-5 h-5 opacity-80 mb-2" />
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
+          <ShoppingCart className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{qty(committed)}</div>
-          <div className="text-orange-100 text-sm">Committed / reserved</div>
+          <div className="text-gray-600 text-sm">Committed / reserved</div>
         </div>
-        <div className="bg-primary-600 p-3 rounded-lg text-white">
-          <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
+          <DollarSign className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{money(num(b.stockValue))}</div>
-          <div className="text-purple-100 text-sm">Stock value ({b.currency})</div>
+          <div className="text-gray-600 text-sm">Stock value ({b.currency})</div>
         </div>
-        <div className="bg-red-600 p-3 rounded-lg text-white">
-          <AlertTriangle className="w-5 h-5 opacity-80 mb-2" />
+        <div className="p-3 rounded-lg border border-gray-200 bg-white">
+          <AlertTriangle className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{reorderLevel ? qty(reorderLevel) : '—'}</div>
-          <div className="text-red-100 text-sm">Reorder Level</div>
+          <div className="text-gray-600 text-sm">Reorder Level</div>
         </div>
       </div>
 

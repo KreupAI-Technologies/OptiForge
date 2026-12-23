@@ -118,7 +118,7 @@ export default function AfterSalesAdvancedFeaturesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-slate-400">Warranty Claims</p>
-                  <p className="text-xl font-semibold text-purple-600 mt-1">{stats.warrantyClaimsThisMonth}</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{stats.warrantyClaimsThisMonth}</p>
                   <p className="text-xs text-slate-500 mt-1">this month</p>
                 </div>
                 <ShieldCheck className="h-5 w-5 text-purple-500" />

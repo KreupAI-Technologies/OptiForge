@@ -398,44 +398,44 @@ export default function DepreciationPage() {
 
             {/* Statistics Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <div className="bg-orange-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <TrendingDown className="w-5 h-5 opacity-80" />
+                  <TrendingDown className="w-5 h-5" />
                   <Calendar className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalMonthlyDepreciation)}</div>
-                <div className="text-orange-100 text-sm">Monthly Depreciation</div>
-                <div className="mt-2 text-xs text-orange-100">Current month charge</div>
+                <div className="text-gray-600 text-sm">Monthly Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">Current month charge</div>
               </div>
 
-              <div className="bg-red-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <BarChart3 className="w-5 h-5 opacity-80" />
+                  <BarChart3 className="w-5 h-5" />
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalAnnualDepreciation)}</div>
-                <div className="text-red-100 text-sm">Annual Depreciation</div>
-                <div className="mt-2 text-xs text-red-100">Projected for current year</div>
+                <div className="text-gray-600 text-sm">Annual Depreciation</div>
+                <div className="mt-2 text-xs text-gray-600">Projected for current year</div>
               </div>
 
-              <div className="bg-primary-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <DollarSign className="w-5 h-5 opacity-80" />
+                  <DollarSign className="w-5 h-5" />
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalAccumulatedDepreciation)}</div>
-                <div className="text-purple-100 text-sm">Total Accumulated</div>
-                <div className="mt-2 text-xs text-purple-100">All assets to date</div>
+                <div className="text-gray-600 text-sm">Total Accumulated</div>
+                <div className="mt-2 text-xs text-gray-600">All assets to date</div>
               </div>
 
-              <div className="bg-amber-600 rounded-lg p-3 text-white">
+              <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <AlertTriangle className="w-5 h-5 opacity-80" />
+                  <AlertTriangle className="w-5 h-5" />
                   <CheckCircle className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{pendingPostings}</div>
-                <div className="text-yellow-100 text-sm">Pending Postings</div>
-                <div className="mt-2 text-xs text-yellow-100">Awaiting journal entry</div>
+                <div className="text-gray-600 text-sm">Pending Postings</div>
+                <div className="mt-2 text-xs text-gray-600">Awaiting journal entry</div>
               </div>
             </div>
 

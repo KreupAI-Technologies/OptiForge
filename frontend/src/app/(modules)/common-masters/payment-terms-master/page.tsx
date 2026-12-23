@@ -380,7 +380,7 @@ export default function PaymentTermsMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">For Customers</div>
-          <div className="text-xl font-semibold text-blue-600">{stats.forCustomers}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.forCustomers}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">For Vendors</div>
@@ -388,7 +388,7 @@ export default function PaymentTermsMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Credit Period</div>
-          <div className="text-xl font-semibold text-purple-600">{stats.avgCreditPeriod}d</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgCreditPeriod}d</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
@@ -466,7 +466,8 @@ export default function PaymentTermsMasterPage() {
       )}
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <DataTable data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true, defaultSort: { column: 'term', direction: 'asc' } }} emptyMessage="No payment terms found" />
+        <DataTable
+          importer="payment-terms" data={filteredData} columns={columns} pagination={{ enabled: true, pageSize: 10 }} sorting={{ enabled: true, defaultSort: { column: 'term', direction: 'asc' } }} emptyMessage="No payment terms found" />
       </div>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">

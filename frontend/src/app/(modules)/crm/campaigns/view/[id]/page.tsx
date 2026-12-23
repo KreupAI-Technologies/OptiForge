@@ -505,7 +505,7 @@ export default function CampaignViewPage() {
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                <p className="text-xl font-semibold text-blue-600">${(campaign.spent ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">${(campaign.spent ?? 0).toLocaleString()}</p>
               </div>
 
               <div>

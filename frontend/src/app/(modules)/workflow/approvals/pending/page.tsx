@@ -227,7 +227,7 @@ export default function PendingApprovalsPage() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-green-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-green-600">On Track</p>
@@ -239,7 +239,7 @@ export default function PendingApprovalsPage() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-yellow-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-yellow-600">Due Soon</p>
@@ -251,7 +251,7 @@ export default function PendingApprovalsPage() {
                         </div>
                     </div>
 
-                    <div className="bg-white p-3 rounded-lg border border-red-100">
+                    <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-red-600">Overdue</p>
@@ -263,11 +263,11 @@ export default function PendingApprovalsPage() {
                         </div>
                     </div>
 
-                    <div className="bg-gray-900 p-3 rounded-lg text-white">
+                    <div className="p-3 rounded-lg border border-gray-200 bg-white">
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-xs font-semibold text-gray-400">Critical</p>
-                                <p className="text-xl font-semibold text-white mt-1 italic">{stats.critical}</p>
+                                <p className="text-xl font-semibold text-gray-900 mt-1 italic">{stats.critical}</p>
                             </div>
                             <div className="flex-shrink-0 text-gray-400">
                                 <AlertTriangle className="h-4 w-4" />
@@ -380,7 +380,7 @@ export default function PendingApprovalsPage() {
                                                     <div className="flex-1 bg-gray-100 h-1.5 rounded-full overflow-hidden">
                                                         <div
                                                             className="h-full bg-orange-500 rounded-full"
-                                                            style={{ width: `${(approval.currentStep / approval.totalSteps) * 100}%` }}
+                                                            style={{ width: `${(approval.currentStep / (approval.totalSteps || 1)) * 100}%` }}
                                                         ></div>
                                                     </div>
                                                     <span className="text-xs font-semibold text-gray-500">

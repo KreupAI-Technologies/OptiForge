@@ -111,7 +111,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
           <p className="text-xl font-semibold text-gray-900">${(totalCommitted / 1000).toFixed(0)}K</p>
           <div className="mt-2 flex items-center">
             <div
-              className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / totalTarget)}`}
+              className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / (totalTarget || 1))}`}
             >
               {percentText(totalCommitted, totalTarget, 0)}% of target
             </div>
@@ -317,9 +317,9 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
               </div>
               <div className="p-3 space-y-2">
                 {/* Predicted Revenue */}
-                <div className="bg-white rounded-lg p-3 border border-purple-100">
+                <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2">Predicted Revenue</p>
-                  <p className="text-xl font-semibold text-purple-900">
+                  <p className="text-xl font-semibold text-gray-900">
                     ${((Number(selectedPeriod.aiPrediction.expectedRevenue) || 0) / 1000).toFixed(0)}K
                   </p>
                   <div className="mt-3 flex items-center justify-between">

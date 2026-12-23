@@ -70,7 +70,7 @@ export default function Page() {
     <div className="p-3">
       <div className="mb-2">
         <h1 className="text-xl font-semibold text-gray-900">Asset Cost Report</h1>
-        <p className="text-sm text-gray-600 mt-1">Comprehensive overview of asset-related costs</p>
+        <p className="text-sm text-gray-600 mt-1">Overview of asset-related costs</p>
       </div>
 
       {isLoading && (
@@ -184,12 +184,12 @@ export default function Page() {
               <div className="bg-gray-200 rounded-full h-3 overflow-hidden flex">
                 <div
                   className="bg-blue-500"
-                  style={{ width: `${(item.purchaseCost / item.totalCost) * 100}%` }}
+                  style={{ width: `${(item.purchaseCost / (item.totalCost || 1)) * 100}%` }}
                   title={`Purchase: ${percentText(item.purchaseCost, item.totalCost, 1)}%`}
                 ></div>
                 <div
                   className="bg-orange-500"
-                  style={{ width: `${(item.maintenanceCost / item.totalCost) * 100}%` }}
+                  style={{ width: `${(item.maintenanceCost / (item.totalCost || 1)) * 100}%` }}
                   title={`Maintenance: ${percentText(item.maintenanceCost, item.totalCost, 1)}%`}
                 ></div>
               </div>

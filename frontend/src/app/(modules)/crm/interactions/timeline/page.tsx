@@ -214,52 +214,52 @@ export default function InteractionsTimelinePage() {
       <div className="mb-3">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Clock className="w-5 h-5 opacity-80" />
+              <Clock className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.totalEvents}</div>
-            <div className="text-blue-100">Total Events</div>
+            <div className="text-gray-600">Total Events</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Phone className="w-5 h-5 opacity-80" />
+              <Phone className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.calls}</div>
-            <div className="text-green-100">Calls</div>
+            <div className="text-gray-600">Calls</div>
           </div>
 
-          <div className="bg-orange-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Mail className="w-5 h-5 opacity-80" />
+              <Mail className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.emails}</div>
-            <div className="text-orange-100">Emails</div>
+            <div className="text-gray-600">Emails</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5 opacity-80" />
+              <Users className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.meetings}</div>
-            <div className="text-purple-100">Meetings</div>
+            <div className="text-gray-600">Meetings</div>
           </div>
 
-          <div className="bg-green-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <MessageSquare className="w-5 h-5 opacity-80" />
+              <MessageSquare className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.notes}</div>
-            <div className="text-teal-100">Notes</div>
+            <div className="text-gray-600">Notes</div>
           </div>
 
-          <div className="bg-primary-600 rounded-lg p-3 text-white">
+          <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <CheckCircle className="w-5 h-5 opacity-80" />
+              <CheckCircle className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">{stats.tasks}</div>
-            <div className="text-pink-100">Tasks</div>
+            <div className="text-gray-600">Tasks</div>
           </div>
         </div>
 

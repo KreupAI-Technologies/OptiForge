@@ -179,7 +179,7 @@ const MajorIncidentsPage = () => {
             <span className="text-sm text-gray-600">In Progress</span>
             <Activity className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.inProgress}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.inProgress}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -195,7 +195,7 @@ const MajorIncidentsPage = () => {
             <span className="text-sm text-gray-600">Monitoring</span>
             <TrendingUp className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-xl font-semibold text-purple-600">{stats.monitoring}</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.monitoring}</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -211,7 +211,7 @@ const MajorIncidentsPage = () => {
             <span className="text-sm text-gray-600">Avg Progress</span>
             <Activity className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-xl font-semibold text-blue-600">{stats.avgProgress}%</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.avgProgress}%</div>
         </div>
       </div>
 
@@ -426,7 +426,7 @@ const MajorIncidentsPage = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-600 mb-1">Progress</label>
-                    <div className="text-xl font-semibold text-blue-600">{selectedIncident.resolutionProgress}%</div>
+                    <div className="text-xl font-semibold text-gray-900">{selectedIncident.resolutionProgress}%</div>
                   </div>
 
                   <div>

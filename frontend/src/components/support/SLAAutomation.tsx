@@ -105,9 +105,9 @@ export default function SLAAutomation() {
   return (
     <div className="space-y-2">
       <div className="bg-white p-3">
-        <h2 className="text-base font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-xl font-semibold text-gray-900">
           SLA Automation
-        </h2>
+        </h1>
         <p className="text-gray-600 mt-1">Automated SLA tracking, escalation, and compliance monitoring</p>
       </div>
 
@@ -136,7 +136,7 @@ export default function SLAAutomation() {
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <Zap className="h-5 w-5 text-purple-600 mb-3" />
-          <div className="text-xl font-semibold text-purple-600 mb-1">{loading ? '…' : (dashboard?.activePolicies ?? policies.length)}</div>
+          <div className="text-xl font-semibold text-gray-900 mb-1">{loading ? '…' : (dashboard?.activePolicies ?? policies.length)}</div>
           <div className="text-sm text-gray-600">Active Policies</div>
         </div>
       </div>

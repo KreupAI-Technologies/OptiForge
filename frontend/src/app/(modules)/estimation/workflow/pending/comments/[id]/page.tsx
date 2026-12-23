@@ -265,7 +265,7 @@ export default function EstimateCommentsPage() {
                 <div className="space-y-2">
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Total Comments</p>
-                    <p className="text-xl font-semibold text-blue-600">{comments.length}</p>
+                    <p className="text-xl font-semibold text-gray-900">{comments.length}</p>
                   </div>
 
                   <div className="pt-3 border-t border-gray-200">

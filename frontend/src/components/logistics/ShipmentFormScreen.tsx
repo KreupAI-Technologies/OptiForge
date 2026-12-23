@@ -560,25 +560,25 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
         {/* Summary Cards */}
         <div className="grid grid-cols-4 gap-2 mb-2">
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Package className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Package className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{totals.totalPackages}</div>
-            <div className="text-blue-100 text-sm">Total Items</div>
+            <div className="text-gray-600 text-sm">Total Items</div>
           </div>
-          <div className="bg-primary-600 p-3 rounded-lg text-white">
-            <Weight className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Weight className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{(totals.totalWeight ?? 0).toLocaleString()}</div>
-            <div className="text-purple-100 text-sm">Total Weight (kg)</div>
+            <div className="text-gray-600 text-sm">Total Weight (kg)</div>
           </div>
-          <div className="bg-green-600 p-3 rounded-lg text-white">
-            <Box className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <Box className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">{Number(totals.totalVolume ?? 0).toFixed(2)}</div>
-            <div className="text-green-100 text-sm">Total Volume (m³)</div>
+            <div className="text-gray-600 text-sm">Total Volume (m³)</div>
           </div>
-          <div className="bg-orange-600 p-3 rounded-lg text-white">
-            <DollarSign className="w-5 h-5 mb-3 opacity-80" />
+          <div className="p-3 rounded-lg border border-gray-200 bg-white">
+            <DollarSign className="w-5 h-5 mb-3" />
             <div className="text-xl font-semibold mb-1">₹{(totals.totalCharges ?? 0).toLocaleString()}</div>
-            <div className="text-orange-100 text-sm">Estimated Charges</div>
+            <div className="text-gray-600 text-sm">Estimated Charges</div>
           </div>
         </div>
 

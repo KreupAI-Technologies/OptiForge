@@ -190,7 +190,7 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
             </div>
 
             {/* Reason */}
-            <div className="mt-3 p-3 bg-white rounded-lg border border-green-200">
+            <div className="mt-3 p-3 bg-white rounded-lg border border-gray-200">
               <p className="text-sm font-semibold text-green-700 mb-1">Reason</p>
               <p className="text-sm text-gray-700">{actionMessage.reason}</p>
             </div>

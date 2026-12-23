@@ -509,7 +509,7 @@ export default function EstimationAnalyticsReportsPage() {
       )}
 
       {/* Quick Actions */}
-      <div className="mt-3 bg-white rounded-lg p-3 border border-blue-200">
+      <div className="mt-3 bg-white rounded-lg p-3 border border-gray-200">
         <h3 className="text-sm font-semibold text-gray-900 mb-2">Quick Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <button
