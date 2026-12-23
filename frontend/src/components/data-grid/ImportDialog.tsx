@@ -247,7 +247,7 @@ export function ImportDialog({ importer: importerName, onClose }: ImportDialogPr
           )}
           {sheet && !outcomes ? (
             <Button type="button" disabled={saving || good.length === 0} onClick={() => void save()}>
-              Import {good.length} {importer?.noun}
+              {good.length === 1 ? 'Import 1 row' : `Import ${good.length} rows`}
             </Button>
           ) : (
             <Button type="button" variant={outcomes ? 'default' : 'outline'} onClick={close}>

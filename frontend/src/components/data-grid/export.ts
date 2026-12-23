@@ -154,7 +154,7 @@ header { display: flex; justify-content: space-between; gap: 16px; margin-bottom
 h1 { font-size: 17px; font-weight: 600; margin: 0 }
 p { margin: 2px 0 0; color: #4c5668 }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
-th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #dfe3e9; overflow-wrap: anywhere }
+th, td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #dfe3e9; overflow-wrap: break-word }
 th { font-weight: 600; background: #eef0f3; -webkit-print-color-adjust: exact; print-color-adjust: exact }
 .n { text-align: right; white-space: nowrap }
 tfoot td { font-weight: 600 }

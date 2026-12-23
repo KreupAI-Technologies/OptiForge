@@ -116,8 +116,7 @@ export default function LeaveStatusPage() {
     return transactions.filter(transaction => {
       const matchesSearch =
         (transaction.leaveTypeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (transaction.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (transaction.id ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+        (transaction.reason ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesStatus = filterStatus === 'all' || transaction.status === filterStatus;
       const matchesLeaveType = filterLeaveType === 'all' || transaction.leaveTypeCode === filterLeaveType;
@@ -135,15 +134,6 @@ export default function LeaveStatusPage() {
 
   // Table columns
   const columns: Column<LeaveTransaction>[] = [
-    {
-      id: 'applicationId',
-      header: 'Application ID',
-      accessor: 'id',
-      sortable: true,
-      render: (value) => (
-        <span className="font-mono text-xs font-semibold text-blue-600">{value}</span>
-      )
-    },
     {
       id: 'leaveType',
       header: 'Leave Type',
@@ -304,16 +294,15 @@ export default function LeaveStatusPage() {
       await LeaveService.withdrawLeave(id);
       await reload();
     } catch {
-      setActionError(`Failed to withdraw application ${id}. Please try again.`);
+      setActionError(`The application was not withdrawn. Try again.`);
     } finally {
       setWithdrawingId(null);
     }
   };
 
   const handleDownloadReport = () => {
-    const header = ['Application ID', 'Leave Type', 'From', 'To', 'Days', 'Status', 'Applied On'];
+    const header = ['Leave Type', 'From', 'To', 'Days', 'Status', 'Applied On'];
     const rows = filteredData.map((t) => [
-      t.id,
       t.leaveTypeName,
       t.fromDate,
       t.toDate,
@@ -534,10 +523,6 @@ export default function LeaveStatusPage() {
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-2">Application Information</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <div className="text-xs text-gray-500 mb-1">Application ID</div>
-                    <div className="font-mono text-sm font-semibold text-blue-600">{selectedTransaction.id}</div>
-                  </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Status</div>
                     <StatusBadge status={selectedTransaction.status} />

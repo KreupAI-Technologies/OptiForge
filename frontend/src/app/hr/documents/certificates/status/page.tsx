@@ -414,10 +414,6 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-xs text-gray-500 font-medium mb-1">Request ID</p>
-                  <p className="text-sm font-semibold text-gray-900">{detailRequest.id}</p>
-                </div>
-                <div>
                   <p className="text-xs text-gray-500 font-medium mb-1">Type</p>
                   <p className="text-sm font-semibold text-gray-900">{typeLabels[detailRequest.type]}</p>
                 </div>

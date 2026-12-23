@@ -302,7 +302,7 @@ export default function EstimationSettingsTemplatesPage() {
 
               <div className="text-xs text-gray-600 mb-2 space-y-1">
                 <p>Created by {template.createdBy} on {dateText(template.createdDate)}</p>
-                <p>Last used: {template.lastUsed}</p>
+                <p>Last used: {dateText(template.lastUsed)}</p>
               </div>
 
               {/* Actions */}

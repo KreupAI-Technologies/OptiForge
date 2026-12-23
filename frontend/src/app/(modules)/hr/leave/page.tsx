@@ -357,9 +357,6 @@ export default function LeavePage() {
               <thead>
                 <tr>
                   <th>
-                    Request ID
-                  </th>
-                  <th>
                     Employee
                   </th>
                   <th>
@@ -388,9 +385,6 @@ export default function LeavePage() {
               <tbody>
                 {filteredLeaveRequests.map((request) => (
                   <tr key={request.id}>
-                    <td>
-                      <span className="font-medium text-gray-900">{request.id}</span>
-                    </td>
                     <td>
                       <div>
                         <div className="font-medium text-gray-900">{request.employeeName}</div>

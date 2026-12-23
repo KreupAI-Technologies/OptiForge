@@ -1,6 +1,6 @@
 'use client';
 
-import { dateTimeText } from '@/lib/date-text';
+import { dateText, dateTimeText } from '@/lib/date-text';
 import { useNames } from '@/lib/names';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -323,7 +323,7 @@ export default function ActivityManagementTracking() {
                         <div className="flex items-center space-x-3 text-xs text-gray-500">
                           <span>{activity.assignedTo}</span>
                           <span>{nameOf(activity.relatedTo)}</span>
-                          <span>{activity.dueDate}</span>
+                          <span>{dateText(activity.dueDate)}</span>
                           <span>{dateTimeText(activity.timestamp)}</span>
                         </div>
                         {activity.duration && (
