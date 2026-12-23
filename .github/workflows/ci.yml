@@ -62,15 +62,13 @@ jobs:
           DB_SSL: 'false'
 
       - name: Run unit tests
-        run: npm test -- --coverage
+        run: npm test -- --coverage --testPathIgnorePatterns 'pg\.spec'
+
+      - name: Run database tests
+        # The *.pg.spec.ts files share the service database and rebuild its
+        # schema, so they run one after another.
+        run: npm test -- --runInBand --testPathPattern 'pg\.spec'
         env:
-          DATABASE_HOST: localhost
-          DATABASE_PORT: 5432
-          DATABASE_USER: test
-          DATABASE_PASSWORD: test
-          DATABASE_NAME: test_db
-          # Runs test/integration/tenant-typeorm.pg.spec.ts against the service DB.
-          # Runs the *.pg.spec.ts integration tests against the service DB.
           TENANT_TEST_DATABASE_URL: postgres://test:test@localhost:5432/test_db
 
       - name: Upload coverage report

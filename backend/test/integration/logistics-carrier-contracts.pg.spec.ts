@@ -1,8 +1,8 @@
-import { execSync } from 'child_process';
 import { PrismaClient } from '@prisma/client';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { CarrierContractService } from '../../src/modules/logistics/services/carrier-contract.service';
+import { createPrismaTestSchema } from '../utils/prisma-test-schema';
 
 /**
  * GAP-23 carrier contracts on a real PostgreSQL (Prisma schema pushed into
@@ -36,14 +36,7 @@ describePg('Carrier contracts', () => {
   let rateId: string;
 
   beforeAll(async () => {
-    const url = `${baseUrl}${baseUrl!.includes('?') ? '&' : '?'}schema=${SCHEMA}`;
-    const admin = new PrismaClient({ datasourceUrl: baseUrl });
-    await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-    await admin.$disconnect();
-    execSync('npx prisma db push --skip-generate', {
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'ignore',
-    });
+    const url = await createPrismaTestSchema(baseUrl!, SCHEMA);
     process.env.DATABASE_URL = url;
     prisma = new PrismaService();
     raw = new PrismaClient({ datasourceUrl: url });

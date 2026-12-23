@@ -14,7 +14,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * - foreign keys between them (a text column pointing at a uuid key is
  *   converted to uuid first).
  * Every statement is guarded (IF NOT EXISTS), so databases that already got
- * some of these from the old prisma/manual SQL or `prisma db push` upgrade
+ * some of these from the old prisma/manual SQL or a Prisma schema push upgrade
  * cleanly. Nothing is dropped or narrowed.
  *
  * TypeORM ignores these tables and columns; scripts/migrations/schema-diff.ts
