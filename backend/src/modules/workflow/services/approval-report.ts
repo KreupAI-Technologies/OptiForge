@@ -115,12 +115,16 @@ function toRun(approval: WorkflowApproval, now: Date): ApprovalRun {
   const closedAt = approval.completedAt ? new Date(approval.completedAt) : undefined;
   // The clock of a step nobody decided stops when its approval is closed.
   const until = open ? now : (closedAt ?? now);
+  // A rejection ends the approval: the steps after it never got their turn.
+  const rejectedAt = Math.min(
+    ...(approval.steps ?? []).filter((s) => s.status === 'rejected').map((s) => s.stepNumber),
+  );
   const steps = (approval.steps ?? []).flatMap((step): StepRun[] => {
+    if (step.stepNumber > rejectedAt) return [];
     const sla = trackStep(approval, step.stepNumber, until);
     if (!sla) return []; // not reached yet
     const decidedAt =
       step.status !== 'pending' && step.decidedAt ? new Date(step.decidedAt) : undefined;
-    if (!open && !decidedAt && sla.startTime >= until) return []; // closed before its turn
     const late = (decidedAt ?? until).getTime() - sla.dueTime.getTime();
     return [
       {

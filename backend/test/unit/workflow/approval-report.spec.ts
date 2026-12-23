@@ -135,7 +135,7 @@ describe('approvalReport', () => {
       approval(
         200,
         [{ approver: 'EMP1', status: 'rejected', decided: 190 }, { approver: 'EMP2' }],
-        { status: 'rejected', completedAt: ago(190) },
+        { status: 'rejected', completedAt: new Date(ago(190).getTime() + 40) },
       ),
       approval(200, [{ approver: 'EMP2' }], { status: 'cancelled', completedAt: ago(195) }),
     ]);
