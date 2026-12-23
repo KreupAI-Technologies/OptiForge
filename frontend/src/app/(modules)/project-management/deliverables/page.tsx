@@ -59,6 +59,7 @@ interface Deliverable {
     quantity: number;
     unit: string;
     notes: string;
+    qualityChecks: string[];
 }
 
 export default function DeliverablesListPage() {
@@ -88,6 +89,7 @@ export default function DeliverablesListPage() {
                 quantity: Number(r.quantity ?? 0),
                 unit: r.unit ?? '',
                 notes: r.notes ?? '',
+                qualityChecks: Array.isArray(r.qualityChecks) ? r.qualityChecks : [],
             }));
             setDeliverables(mapped);
         } catch (e) {
@@ -655,6 +657,7 @@ export default function DeliverablesListPage() {
                         />
 
                         <LinkToTasksModal
+                            key={selectedDeliverable?.id}
                             isOpen={showLinkToTasks}
                             onClose={() => {
                                 setShowLinkToTasks(false);
@@ -665,6 +668,7 @@ export default function DeliverablesListPage() {
                         />
 
                         <QualityChecklistModal
+                            key={selectedDeliverable?.id}
                             isOpen={showQualityChecklist}
                             onClose={() => {
                                 setShowQualityChecklist(false);

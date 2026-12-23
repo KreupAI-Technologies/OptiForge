@@ -344,7 +344,15 @@ const InventoryMovementsPage = () => {
           toWarehouseId: group.warehouseId,
           referenceType: 'Material Return',
           referenceNumber: data.originalIssueRef || undefined,
-          remarks: [`Returned by ${data.returnedBy}`, data.returnReason, data.notes].filter(Boolean).join(' · '),
+          remarks: [
+            `Returned by ${data.returnedBy}`,
+            data.returnReason,
+            data.notes,
+            ...(group.lines ?? []).map((l: any) => {
+              const about = [l.condition, l.notes].filter(Boolean).join(', ')
+              return about && `${l.itemCode}: ${about}`
+            }),
+          ].filter(Boolean).join(' · '),
           lines: (group.lines ?? []).map((l: any, i: number) => ({
             lineNumber: i + 1,
             itemId: l.itemId,

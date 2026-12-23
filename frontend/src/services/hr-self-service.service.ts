@@ -117,6 +117,10 @@ export interface TravelAdvance {
 }
 
 export interface CorporateCard {
+  cardLevel?: string | null;
+  purpose?: string | null;
+  justification?: string | null;
+  managerName?: string | null;
   id: string;
   companyId: string;
   cardNumber?: string;
@@ -246,6 +250,7 @@ export interface AlumniComment {
 }
 
 export interface OvertimeRequest {
+  decisionNote?: string | null;
   id: string;
   companyId: string;
   requestId?: string;

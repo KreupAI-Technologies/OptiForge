@@ -136,7 +136,7 @@ const DEFAULT_ESCALATION_RULES: EscalationRule[] = [
 ]
 
 export default function SLASettings() {
-  const [activeTab, setActiveTab] = useState<'sla-config' | 'business-hours' | 'escalation' | 'notifications'>('sla-config')
+  const [activeTab, setActiveTab] = useState<'sla-config' | 'business-hours' | 'escalation'>('sla-config')
   const [unsavedChanges, setUnsavedChanges] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -322,19 +322,6 @@ export default function SLASettings() {
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4" />
                 Escalation Rules
-              </div>
-            </button>
-            <button
-              onClick={() => setActiveTab('notifications')}
-              className={`px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === 'notifications'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4" />
-                Notifications
               </div>
             </button>
           </nav>
@@ -699,69 +686,6 @@ export default function SLASettings() {
           </div>
         )}
 
-        {/* Notifications Tab */}
-        {activeTab === 'notifications' && (
-          <div className="p-6 space-y-3">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-1">Notification Preferences</h2>
-              <p className="text-sm text-gray-600">Configure when and how stakeholders are notified about SLA events</p>
-            </div>
-
-            <div className="space-y-3">
-              {/* SLA Breach Notifications */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-2">SLA Breach Notifications</h3>
-                <div className="space-y-3">
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700">Notify assignee on breach</span>
-                    <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  </label>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700">Notify manager on breach</span>
-                    <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  </label>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700">Notify customer on breach</span>
-                    <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  </label>
-                </div>
-              </div>
-
-              {/* Warning Notifications */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-2">Warning Notifications (Before Breach)</h3>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Send warning at</span>
-                    <div className="flex items-center gap-2">
-                      <input type="number" defaultValue="80" className="w-20 px-3 py-1 border border-gray-300 rounded-lg" />
-                      <span className="text-sm text-gray-600">% of SLA time</span>
-                    </div>
-                  </div>
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700">Enable warning notifications</span>
-                    <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  </label>
-                </div>
-              </div>
-
-              {/* Daily Digest */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-2">Daily SLA Digest</h3>
-                <div className="space-y-3">
-                  <label className="flex items-center justify-between cursor-pointer">
-                    <span className="text-sm text-gray-700">Send daily SLA summary</span>
-                    <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  </label>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Send time</span>
-                    <input type="time" defaultValue="09:00" className="px-3 py-1 border border-gray-300 rounded-lg" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   )

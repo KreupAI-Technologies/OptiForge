@@ -1330,17 +1330,6 @@ export default function ShopfloorTerminalPage() {
             </div>
           </div>
 
-          {/* Digital Sign-off */}
-          <div className="mb-8">
-            <label className="block text-xl font-semibold text-gray-700 mb-3">
-              Digital Sign-off (Enter PIN)
-            </label>
-            <input
-              type="password"
-              className="w-full px-3 py-2 text-2xl border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-orange-500 focus:border-orange-500"
-              placeholder="Enter PIN to confirm"
-            />
-          </div>
 
           {/* Actions */}
           <div className="grid grid-cols-2 gap-2">

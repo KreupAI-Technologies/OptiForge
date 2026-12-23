@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { procurementCalendarService, UpsertCalendarEventPayload } from '@/services/procurement-calendar.service'
 import { purchaseOrderService } from '@/services/purchase-order.service'
 import { exportToCsv } from '@/lib/export'
+import { rowMatches } from '@/lib/row-search'
 
 type CalendarEventView = {
   id: string
@@ -159,6 +160,7 @@ function EventForm({
 const KNOWN_TYPES = ['delivery', 'rfq', 'contract', 'meeting', 'inspection', 'payment']
 
 export default function ProcurementCalendar() {
+  const [searchTerm, setSearchTerm] = useState('')
   const [currentMonth, setCurrentMonth] = useState(new Date())
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day' | 'list'>('month')
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
@@ -338,7 +340,7 @@ export default function ProcurementCalendar() {
   }
 
   const getEventsForDate = (date: Date) => {
-    return allEvents.filter(event =>
+    return allEvents.filter((e) => rowMatches(e, searchTerm)).filter(event =>
       event.date.getDate() === date.getDate() &&
       event.date.getMonth() === date.getMonth() &&
       event.date.getFullYear() === date.getFullYear() &&
@@ -362,7 +364,7 @@ export default function ProcurementCalendar() {
   const days = getDaysInMonth(currentMonth)
 
   const upcomingEvents = allEvents
-    .filter(e => e.date >= new Date() && (filterType === 'all' || e.type === filterType))
+    .filter(e => rowMatches(e, searchTerm) && e.date >= new Date() && (filterType === 'all' || e.type === filterType))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 5)
 
@@ -599,6 +601,8 @@ export default function ProcurementCalendar() {
               <input
                 type="text"
                 placeholder="Search events..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
               />
             </div>

@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -12,6 +13,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { PRPriority } from '../../procurement/entities/purchase-requisition.entity';
 
 export class ProjectPrLineDto {
   @IsUUID()
@@ -44,4 +46,13 @@ export class GenerateProjectPrDto {
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   requiredByDate?: string;
+
+  @IsOptional()
+  @IsIn(Object.values(PRPriority))
+  priority?: PRPriority;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  justification?: string;
 }

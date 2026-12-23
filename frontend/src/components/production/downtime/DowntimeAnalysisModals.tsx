@@ -1004,6 +1004,7 @@ interface PeriodComparisonModalProps {
   isOpen: boolean
   onClose: () => void
   data: PeriodComparisonData
+  onPeriodChange: (period: 'period1' | 'period2', edge: 'start' | 'end', date: string) => void
   onExport?: () => void
   onReset?: () => void
 }
@@ -1012,6 +1013,7 @@ export function PeriodComparisonModal({
   isOpen,
   onClose,
   data,
+  onPeriodChange,
   onExport,
   onReset,
 }: PeriodComparisonModalProps) {
@@ -1117,7 +1119,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period1.start}
+                            value={data.period1.start}
+                            max={data.period1.end}
+                            onChange={(e) => e.target.value && onPeriodChange('period1', 'start', e.target.value)}
                           />
                         </div>
                         <div>
@@ -1125,7 +1129,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period1.end}
+                            value={data.period1.end}
+                            min={data.period1.start}
+                            onChange={(e) => e.target.value && onPeriodChange('period1', 'end', e.target.value)}
                           />
                         </div>
                       </div>
@@ -1140,7 +1146,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period2.start}
+                            value={data.period2.start}
+                            max={data.period2.end}
+                            onChange={(e) => e.target.value && onPeriodChange('period2', 'start', e.target.value)}
                           />
                         </div>
                         <div>
@@ -1148,7 +1156,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period2.end}
+                            value={data.period2.end}
+                            min={data.period2.start}
+                            onChange={(e) => e.target.value && onPeriodChange('period2', 'end', e.target.value)}
                           />
                         </div>
                       </div>

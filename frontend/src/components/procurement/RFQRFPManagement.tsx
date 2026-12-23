@@ -96,6 +96,7 @@ import {
   BidResponse as ModalBidResponse
 } from '@/components/procurement/RFQModals'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { rowMatches } from '@/lib/row-search';
 
 interface RFQ {
   id: string
@@ -164,6 +165,7 @@ function exportRfqsToCsv(rows: RFQ[]) {
 }
 
 export default function RFQRFPManagement() {
+  const [searchTerm, setSearchTerm] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedRFQ, setSelectedRFQ] = useState<RFQ | null>(null)
   const [filterType, setFilterType] = useState('all')
@@ -178,6 +180,7 @@ export default function RFQRFPManagement() {
   const [isAwardBidModalOpen, setIsAwardBidModalOpen] = useState(false)
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   const [selectedBid, setSelectedBid] = useState<BidResponse | null>(null)
+  const [checkedBidIds, setCheckedBidIds] = useState<string[]>([])
 
   // Bids (real data from NestJS domain backend)
   const [bidResponses, setBidResponses] = useState<BidResponse[]>([])
@@ -680,6 +683,8 @@ export default function RFQRFPManagement() {
                   <input
                     type="text"
                     placeholder="Search RFQs/RFPs..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -729,6 +734,7 @@ export default function RFQRFPManagement() {
                     {rfqList
                       .filter((rfq) => filterType === 'all' || (rfq.type ?? '').toLowerCase() === filterType)
                       .filter((rfq) => filterStatus === 'all' || rfq.status === filterStatus)
+                      .filter((rfq) => rowMatches(rfq, searchTerm))
                       .map((rfq) => (
                       <tr key={rfq.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
@@ -846,8 +852,9 @@ export default function RFQRFPManagement() {
                   <h3 className="text-lg font-semibold text-gray-900">Bid Responses</h3>
                   <button
                     onClick={handleCompareBids}
+                    disabled={checkedBidIds.length < 2}
                     className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
-                    title="Compare Selected Bids"
+                    title="Select two or more bids to compare them"
                   >
                     <GitCompare className="w-4 h-4" />
                     Compare Selected
@@ -869,7 +876,13 @@ export default function RFQRFPManagement() {
                     <thead className="bg-gray-50">
                       <tr>
                         <th className="px-4 py-3 text-left">
-                          <input type="checkbox" className="rounded border-gray-300" />
+                          <input
+                            type="checkbox"
+                            aria-label="Select all bids"
+                            checked={bidResponses.length > 0 && bidResponses.every((b) => checkedBidIds.includes(b.id))}
+                            onChange={(e) => setCheckedBidIds(e.target.checked ? bidResponses.map((b) => b.id) : [])}
+                            className="rounded border-gray-300"
+                          />
                         </th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">Supplier</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-900">RFQ</th>
@@ -883,7 +896,16 @@ export default function RFQRFPManagement() {
                       {bidResponses.map((bid) => (
                         <tr key={bid.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3">
-                            <input type="checkbox" className="rounded border-gray-300" />
+                            <input
+                              type="checkbox"
+                              aria-label={`Select the bid of ${bid.supplier}`}
+                              checked={checkedBidIds.includes(bid.id)}
+                              onChange={(e) =>
+                                setCheckedBidIds((ids) =>
+                                  e.target.checked ? [...ids, bid.id] : ids.filter((id) => id !== bid.id))
+                              }
+                              className="rounded border-gray-300"
+                            />
                           </td>
                           <td className="px-4 py-3">
                             <div>
@@ -1224,8 +1246,10 @@ export default function RFQRFPManagement() {
       <CompareBidsModal
         isOpen={isCompareBidsModalOpen}
         onClose={() => setIsCompareBidsModalOpen(false)}
-        rfq={selectedRFQ as RFQData | null}
-        bids={[]}
+        bids={bidResponses
+          .filter((b) => checkedBidIds.includes(b.id))
+          .map((b) => ({ ...b, rfqNumber: rfqNumberById.get(b.rfqId) ?? b.rfqId }))}
+        money={money}
       />
 
       <AwardBidModal

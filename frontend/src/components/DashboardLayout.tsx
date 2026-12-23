@@ -10,6 +10,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Search, User, Menu, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import PageSearch from './PageSearch';
 import Sidebar from '@/components/Sidebar';
 import MegaMenu from '@/components/MegaMenu';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -26,7 +27,6 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const branding = useCompanyBranding();
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
 
   const megaMenuItems = [
     { id: 'sales', name: 'Sales & Marketing' },
@@ -96,27 +96,18 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
 
               {/* Page Title */}
               {pageTitle && (
-                <div className="hidden lg:block px-4 border-l border-gray-300 flex-shrink-0">
-                  <h2 className="text-lg font-bold text-gray-900">{pageTitle}</h2>
+                <div className="hidden xl:block px-4 border-l border-gray-300 min-w-0">
+                  <h2 title={pageTitle} className="truncate text-lg font-bold text-gray-900">{pageTitle}</h2>
                 </div>
               )}
 
               {/* Search Bar */}
-              <div className="hidden md:flex flex-1 max-w-md ml-auto">
-                <div className="relative w-full">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
+              <div className="hidden md:flex flex-1 min-w-[6rem] max-w-md ml-auto">
+                <PageSearch />
               </div>
 
               {/* User Actions */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 flex-shrink-0">
                 {/* System admins: company being worked in */}
                 <CompanySwitcher />
 

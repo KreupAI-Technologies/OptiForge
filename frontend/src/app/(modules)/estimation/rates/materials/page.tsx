@@ -18,6 +18,7 @@ import {
   Plus,
   Calendar
 } from 'lucide-react'
+import { rowMatches } from '@/lib/row-search'
 
 interface MaterialRate {
   id: string
@@ -42,6 +43,7 @@ const COMPANY_ID = ''
 
 export default function MaterialsRatesPage() {
   const router = useRouter()
+  const [searchTerm, setSearchTerm] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState<number>(0)
   const [savingId, setSavingId] = useState<string | null>(null)
@@ -275,6 +277,8 @@ export default function MaterialsRatesPage() {
               <input
                 type="text"
                 placeholder="Search materials..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -296,7 +300,7 @@ export default function MaterialsRatesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {materialRates.map((material) => (
+              {materialRates.filter((r) => rowMatches(r, searchTerm)).map((material) => (
                 <tr key={material.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

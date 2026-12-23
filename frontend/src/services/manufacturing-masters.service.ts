@@ -45,6 +45,8 @@ export interface WorkCenter {
     efficiency: number;
     status: string;
     companyId: string;
+    /** The rest of the master form. */
+    details?: Record<string, unknown> | null;
     isActive: boolean;
 }
 

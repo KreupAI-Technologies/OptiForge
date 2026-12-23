@@ -187,7 +187,7 @@ export default function ReviewMeetingsPage() {
                         {dateText(meeting.date, 'en-US', { month: 'short' })}
                       </span>
                       <span className="text-lg font-bold text-purple-700">
-                        {new Date(meeting.date).getDate()}
+                        {dateText(meeting.date, 'en-IN', { day: 'numeric' })}
                       </span>
                     </div>
                     <div>

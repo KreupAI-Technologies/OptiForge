@@ -406,6 +406,9 @@ export class GoodsReceiptService {
             : line.acceptedQuantity === 0
               ? GRNItemStatus.REJECTED
               : GRNItemStatus.PARTIALLY_ACCEPTED;
+        // Read off the goods during inspection; blank leaves what the GRN had.
+        if (line.batchNumber?.trim()) item.batchNumber = line.batchNumber.trim();
+        if (line.serialNumber?.trim()) item.serialNumber = line.serialNumber.trim();
         item.qualityCheckCompleted = true;
         item.qualityCheckPassed = line.acceptedQuantity > 0;
         item.qualityCheckRemarks = line.notes ?? '';
@@ -672,6 +675,7 @@ export class GoodsReceiptService {
             rejectedQuantity: Number(i.rejectedQuantity ?? 0),
             unitPrice: Number(i.unitPrice ?? 0),
             batchNumber: i.batchNumber ?? undefined,
+            serialNumber: i.serialNumber ?? undefined,
             status: i.status,
             qualityCheckNotes: i.qualityCheckRemarks ?? undefined,
             rejectionReason: i.rejectionReason ?? undefined,

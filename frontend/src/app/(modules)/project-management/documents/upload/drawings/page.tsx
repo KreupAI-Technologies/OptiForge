@@ -17,6 +17,9 @@ export default function UploadDrawingsPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [project, setProject] = useState('');
   const [discipline, setDiscipline] = useState('');
+  const [revision, setRevision] = useState('');
+  const [drawingStatus, setDrawingStatus] = useState('Good For Construction (GFC)');
+  const [remarks, setRemarks] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -76,6 +79,8 @@ export default function UploadDrawingsPage() {
           projectName: proj?.name ?? '',
           documentType: 'Drawing',
           category: discipline || 'Drawings',
+          version: revision.trim() || undefined,
+          description: [`Drawing status: ${drawingStatus}`, remarks.trim()].filter(Boolean).join('\n'),
         });
       }
       router.push('/project-management/documents');
@@ -139,27 +144,27 @@ export default function UploadDrawingsPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="revision">Revision Number</Label>
-                <Input id="revision" placeholder="e.g., R0, A, 1" />
+                <Input id="revision" value={revision} onChange={(e) => setRevision(e.target.value)} placeholder="e.g., R0, A, 1" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="status">Drawing Status</Label>
-                <Select defaultValue="gfc">
+                <Select value={drawingStatus} onValueChange={setDrawingStatus}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft / For Review</SelectItem>
-                    <SelectItem value="tender">Tender Purpose</SelectItem>
-                    <SelectItem value="gfc">Good For Construction (GFC)</SelectItem>
-                    <SelectItem value="as-built">As-Built</SelectItem>
+                    <SelectItem value="Draft / For Review">Draft / For Review</SelectItem>
+                    <SelectItem value="Tender Purpose">Tender Purpose</SelectItem>
+                    <SelectItem value="Good For Construction (GFC)">Good For Construction (GFC)</SelectItem>
+                    <SelectItem value="As-Built">As-Built</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="description">Remarks</Label>
-                <Textarea id="description" placeholder="Any specific notes for the reviewer..." />
+                <Textarea id="description" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder="Any specific notes for the reviewer..." />
               </div>
             </CardContent>
           </Card>

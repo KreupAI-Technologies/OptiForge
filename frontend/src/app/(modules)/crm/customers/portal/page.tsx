@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import crmService from '@/services/crm.service';
+import { useFormDraft } from '@/lib/form-draft';
 import { Globe, Users, Lock, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Upload, Eye, Edit, Trash2, Plus, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
 
 interface PortalUser {
@@ -95,6 +96,9 @@ export default function CustomerPortalPage() {
   const [filterRole, setFilterRole] = useState<'all' | 'admin' | 'user' | 'viewer'>('all');
   const [activeTab, setActiveTab] = useState<'users' | 'features' | 'activity'>('users');
   const [selectedUser, setSelectedUser] = useState<PortalUser | null>(null);
+  const { draft, setDraft, onFieldChange } = useFormDraft<PortalUser>();
+  const [savingUser, setSavingUser] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -214,7 +218,39 @@ export default function CustomerPortalPage() {
 
   const handleEditUser = (user: PortalUser) => {
     setSelectedUser(user);
+    setDraft(user);
+    setEditError(null);
     setShowEditModal(true);
+  };
+
+  const handleSaveUser = async () => {
+    if (!selectedUser || !draft) return;
+    const name = draft.name.trim();
+    if (!name) {
+      setEditError('Name is required.');
+      return;
+    }
+    setSavingUser(true);
+    setEditError(null);
+    try {
+      await crmService.portalUsers.update(selectedUser.id, {
+        name,
+        email: draft.email.trim(),
+        customer: draft.company.trim(),
+        role: draft.role,
+        status: draft.status,
+        permissions: draft.permissions,
+      });
+      setUsers((us) => us.map((u) => (u.id === selectedUser.id ? { ...draft, name } : u)));
+      setShowEditModal(false);
+      setToastMessage(`User "${name}" updated successfully`);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to update the user.');
+    } finally {
+      setSavingUser(false);
+    }
   };
 
   const handleDeleteUser = (user: PortalUser) => {
@@ -684,11 +720,13 @@ export default function CustomerPortalPage() {
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2" onChange={onFieldChange}>
+              {editError && <p className="text-sm text-red-600">{editError}</p>}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
                 <input
                   type="text"
+                  data-field="name"
                   defaultValue={selectedUser.name}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
@@ -698,6 +736,7 @@ export default function CustomerPortalPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                 <input
                   type="email"
+                  data-field="email"
                   defaultValue={selectedUser.email}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
@@ -707,6 +746,7 @@ export default function CustomerPortalPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Company</label>
                 <input
                   type="text"
+                  data-field="company"
                   defaultValue={selectedUser.company}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
@@ -716,7 +756,8 @@ export default function CustomerPortalPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
                   <select
-                    defaultValue={selectedUser.role}
+                    data-field="role"
+                  defaultValue={selectedUser.role}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="admin">Admin</option>
@@ -728,7 +769,8 @@ export default function CustomerPortalPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
                   <select
-                    defaultValue={selectedUser.status}
+                    data-field="status"
+                  defaultValue={selectedUser.status}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="active">Active</option>
@@ -745,6 +787,8 @@ export default function CustomerPortalPage() {
                     <label key={perm} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
                       <input
                         type="checkbox"
+                        data-field="permissions"
+                        data-option={perm}
                         defaultChecked={selectedUser.permissions.includes(perm)}
                         className="rounded text-blue-600"
                       />
@@ -763,15 +807,11 @@ export default function CustomerPortalPage() {
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  setToastMessage(`User "${selectedUser.name}" updated successfully`);
-                  setShowToast(true);
-                  setTimeout(() => setShowToast(false), 3000);
-                  setShowEditModal(false);
-                }}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                onClick={handleSaveUser}
+                disabled={savingUser}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
-                Save Changes
+                {savingUser ? 'Saving…' : 'Save Changes'}
               </button>
             </div>
           </div>

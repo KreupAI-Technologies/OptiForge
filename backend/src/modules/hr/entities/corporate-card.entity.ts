@@ -68,6 +68,20 @@ export class CorporateCard {
   @Column({ type: 'varchar', default: 'active' })
   status: string;
 
+  /** silver | gold | platinum, as asked for on the card request. */
+  @Column({ type: 'varchar', nullable: true })
+  cardLevel: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  purpose: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  justification: string | null;
+
+  /** The manager named on the request as having agreed to it. */
+  @Column({ type: 'varchar', nullable: true })
+  managerName: string | null;
+
   @Column({ type: 'text', nullable: true })
   blockedReason: string | null;
 

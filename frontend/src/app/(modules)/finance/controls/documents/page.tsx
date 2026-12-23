@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react'
 import { FileText, Upload, Download, Eye, Trash2, Folder, Search } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { openUrl } from '@/lib/safe-url';
+import { rowMatches } from '@/lib/row-search';
 
 interface DocumentRow {
   id: string
@@ -24,6 +25,7 @@ function formatFileSize(bytes: number): string {
 }
 
 export default function DocumentManagementPage() {
+  const [searchTerm, setSearchTerm] = useState('')
   const [documents, setDocuments] = useState<DocumentRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -116,6 +118,8 @@ export default function DocumentManagementPage() {
               <input
                 type="text"
                 placeholder="Search documents..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
               />
             </div>
@@ -136,7 +140,7 @@ export default function DocumentManagementPage() {
               {!loading && documents.length === 0 && (
                 <tr><td colSpan={6} className="px-3 py-4 text-sm text-gray-500 text-center">No documents found.</td></tr>
               )}
-              {documents.map((doc) => (
+              {documents.filter((r) => rowMatches(r, searchTerm)).map((doc) => (
                 <tr key={doc.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">

@@ -23,6 +23,7 @@ import {
   CheckCircle,
   XCircle,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Types
@@ -187,8 +188,8 @@ function InsightCard({
   onToggle: () => void;
   onActionClick?: (action: string) => void;
 }) {
-  const category = categoryConfig[insight.category];
-  const priority = priorityConfig[insight.priority];
+  const category = lookup(categoryConfig, insight.category);
+  const priority = lookup(priorityConfig, insight.priority);
   const CategoryIcon = category.icon;
 
   const TrendIcon = insight.trend === 'up' ? TrendingUp :

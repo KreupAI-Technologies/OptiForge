@@ -1000,31 +1000,6 @@ export function MessageSuppliersModal({ isOpen, onClose, supplier, onSubmit }: M
             </div>
           </div>
 
-          {/* Attachments */}
-          <div className="bg-gray-50 p-3 rounded-lg space-y-2">
-            <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-              <Paperclip className="w-5 h-5 text-gray-600" />
-              Attachments
-            </h3>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
-              <Upload className="w-8 h-8 text-gray-400 mb-2" />
-              <p className="text-sm text-gray-600 mb-2">Drop files here or click to upload</p>
-              <input
-                type="file"
-                multiple
-                className="hidden"
-                id="file-upload"
-              />
-              <label
-                htmlFor="file-upload"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer text-sm"
-              >
-                <Plus className="w-4 h-4" />
-                Choose Files
-              </label>
-            </div>
-          </div>
-
           {/* Response Options */}
           <div className="bg-gray-50 p-3 rounded-lg space-y-2">
             <div className="flex items-center gap-2">

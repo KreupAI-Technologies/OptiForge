@@ -31,6 +31,7 @@ import {
   ReconciliationData
 } from '@/components/inventory/InventoryAdjustmentModals';
 import { exportToCsv } from '@/lib/export';
+import { findItemByCode } from '@/components/inventory/StockPickers';
 
 interface Adjustment {
   id: number;
@@ -190,30 +191,53 @@ export default function AdjustmentsPage() {
   };
 
   // Modal handlers
+  /** What each choice of the dialogs is called in the stock ledger. */
+  const LEDGER_TYPE: Record<string, string> = {
+    increase: 'Write On',
+    decrease: 'Write Off',
+    recount: 'Physical Inventory',
+    damage: 'Damage',
+    obsolete: 'Obsolescence',
+  };
+
+  /** Books an adjustment; lines that only name an item by its code are looked up in the item master. */
+  const saveAdjustment = async (adjustmentType: string, data: any, reason: string) => {
+    const typed: any[] = data.items ?? [];
+    const items = await Promise.all(
+      typed.map(async (l) => (l.itemId ? { id: l.itemId, code: l.itemCode, name: l.itemName, uom: l.uom || 'PCS' } : findItemByCode(l.itemCode ?? ''))),
+    );
+    const unknown = typed.filter((_, i) => !items[i]).map((l) => l.itemCode || '(no code)');
+    if (unknown.length) throw new Error(`Not in the item master: ${unknown.join(', ')}. Check the item codes.`);
+    await inventoryService.createStockAdjustment({
+      adjustmentType,
+      adjustmentDate: data.adjustmentDate ?? data.reconciliationDate,
+      warehouseId: data.warehouse,
+      reason,
+      remarks: [
+        data.notes,
+        data.performedBy && `Counted by ${data.performedBy}`,
+        data.verifiedBy && `Verified by ${data.verifiedBy}`,
+      ].filter(Boolean).join(' · ') || undefined,
+      lines: typed.map((l, i) => ({
+        lineNumber: i + 1,
+        itemId: items[i]!.id,
+        itemCode: items[i]!.code,
+        itemName: items[i]!.name,
+        uom: items[i]!.uom,
+        systemQuantity: l.currentQuantity ?? l.systemQty ?? 0,
+        physicalQuantity: l.adjustedQuantity ?? l.physicalQty ?? 0,
+        valuationRate: l.valuationRate,
+        adjustmentReason: l.reason || reason,
+        remarks: [l.zone && `Zone ${l.zone}`, l.bin && `Bin ${l.bin}`].filter(Boolean).join(', ') || undefined,
+      })),
+    });
+    await loadAdjustments();
+  };
+
   const handleCreateAdjustment = async (data: any) => {
     try {
-      const lines: any[] = (data.lines ?? data.items ?? [data]);
-      const payload = {
-        adjustmentType: data.adjustmentType ?? 'Physical Inventory',
-        adjustmentDate: data.adjustmentDate ?? new Date().toISOString().slice(0, 10),
-        warehouseId: data.warehouseId ?? data.warehouse,
-        reason: data.reason,
-        remarks: data.remarks ?? data.notes,
-        lines: lines.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          systemQuantity: l.systemQuantity ?? l.currentQuantity ?? l.currentQty ?? 0,
-          physicalQuantity: l.physicalQuantity ?? l.adjustedQuantity ?? l.adjustedQty ?? 0,
-          uom: l.uom,
-          adjustmentReason: l.reason ?? data.reason,
-          remarks: l.remarks,
-        })),
-      };
-      await inventoryService.createStockAdjustment(payload);
+      await saveAdjustment(LEDGER_TYPE[data.adjustmentType] ?? 'Correction', data, data.reason);
       setIsCreateModalOpen(false);
-      await loadAdjustments();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create adjustment.');
     }
@@ -221,28 +245,8 @@ export default function AdjustmentsPage() {
 
   const handleBulkAdjustment = async (data: any) => {
     try {
-      const items: any[] = (data.items ?? data.lines ?? []);
-      const payload = {
-        adjustmentType: data.adjustmentType ?? 'Physical Inventory',
-        adjustmentDate: data.adjustmentDate ?? new Date().toISOString().slice(0, 10),
-        warehouseId: data.warehouseId ?? data.warehouse,
-        reason: data.reason,
-        remarks: data.remarks ?? data.notes,
-        lines: items.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          systemQuantity: l.systemQuantity ?? l.currentQuantity ?? l.currentQty ?? 0,
-          physicalQuantity: l.physicalQuantity ?? l.adjustedQuantity ?? l.adjustedQty ?? 0,
-          uom: l.uom,
-          adjustmentReason: l.reason ?? data.reason,
-          remarks: l.remarks,
-        })),
-      };
-      await inventoryService.createStockAdjustment(payload);
+      await saveAdjustment(LEDGER_TYPE[data.adjustmentType] ?? 'Correction', data, data.reason);
       setIsBulkModalOpen(false);
-      await loadAdjustments();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create bulk adjustment.');
     }
@@ -250,28 +254,8 @@ export default function AdjustmentsPage() {
 
   const handleReconciliation = async (data: any) => {
     try {
-      const items: any[] = (data.items ?? data.lines ?? []);
-      const payload = {
-        adjustmentType: 'Cycle Count',
-        adjustmentDate: data.reconciliationDate ?? data.adjustmentDate ?? new Date().toISOString().slice(0, 10),
-        warehouseId: data.warehouseId ?? data.warehouse,
-        reason: data.reason ?? 'Stock Reconciliation',
-        remarks: data.remarks ?? data.notes,
-        lines: items.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          systemQuantity: l.systemQuantity ?? l.systemQty ?? 0,
-          physicalQuantity: l.physicalQuantity ?? l.physicalQty ?? 0,
-          uom: l.uom,
-          adjustmentReason: l.reason ?? 'Stock Reconciliation',
-          remarks: l.remarks,
-        })),
-      };
-      await inventoryService.createStockAdjustment(payload);
+      await saveAdjustment('Cycle Count', data, 'Stock Reconciliation');
       setIsReconciliationModalOpen(false);
-      await loadAdjustments();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create reconciliation.');
     }

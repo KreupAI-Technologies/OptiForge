@@ -473,19 +473,19 @@ export default function SiteSurveyPage() {
       <div className="grid grid-cols-4 gap-2 mb-2 bg-gray-50 p-3 rounded-lg">
        <div>
         <p className="text-xs text-gray-500">Length</p>
-        <p className="text-sm font-semibold text-gray-900">{(survey.measurements ?? []).length}m</p>
+        <p className="text-sm font-semibold text-gray-900">{survey.measurements?.length ?? 0}m</p>
        </div>
        <div>
         <p className="text-xs text-gray-500">Width</p>
-        <p className="text-sm font-semibold text-gray-900">{survey.measurements.width}m</p>
+        <p className="text-sm font-semibold text-gray-900">{survey.measurements?.width ?? 0}m</p>
        </div>
        <div>
         <p className="text-xs text-gray-500">Height</p>
-        <p className="text-sm font-semibold text-gray-900">{survey.measurements.height}m</p>
+        <p className="text-sm font-semibold text-gray-900">{survey.measurements?.height ?? 0}m</p>
        </div>
        <div>
         <p className="text-xs text-gray-500">Area</p>
-        <p className="text-sm font-semibold text-gray-900">{survey.measurements.area} m²</p>
+        <p className="text-sm font-semibold text-gray-900">{survey.measurements?.area ?? 0} m²</p>
        </div>
       </div>
 

@@ -17,6 +17,8 @@ export default function UploadRendersPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [project, setProject] = useState('');
   const [viewType, setViewType] = useState('');
+  const [stage, setStage] = useState('Concept Design');
+  const [description, setDescription] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
@@ -57,6 +59,7 @@ export default function UploadRendersPage() {
           projectName: proj?.name ?? '',
           documentType: 'Render',
           category: viewType || 'Renders',
+          description: [`Design stage: ${stage}`, description.trim()].filter(Boolean).join('\n'),
         });
       }
       router.push('/project-management/documents');
@@ -119,22 +122,22 @@ export default function UploadRendersPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="stage">Design Stage</Label>
-                <Select defaultValue="concept">
+                <Select value={stage} onValueChange={setStage}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select stage" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="concept">Concept Design</SelectItem>
-                    <SelectItem value="schematic">Schematic Design</SelectItem>
-                    <SelectItem value="detailed">Detailed Design</SelectItem>
-                    <SelectItem value="final">Final Presentation</SelectItem>
+                    <SelectItem value="Concept Design">Concept Design</SelectItem>
+                    <SelectItem value="Schematic Design">Schematic Design</SelectItem>
+                    <SelectItem value="Detailed Design">Detailed Design</SelectItem>
+                    <SelectItem value="Final Presentation">Final Presentation</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
-                <Textarea id="description" placeholder="Describe the view, lighting, materials..." />
+                <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the view, lighting, materials..." />
               </div>
             </CardContent>
           </Card>

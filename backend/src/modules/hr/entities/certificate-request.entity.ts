@@ -21,6 +21,8 @@ export class CertificateRequest {
   @Column({ type: 'boolean', default: false }) includeBreakup: boolean;
   @Column({ type: 'text', nullable: true }) includeDetails: string;
   @Column({ type: 'varchar', default: 'email' }) deliveryMode: string;
+  /** Printed copies asked for; empty when it goes by email only. */
+  @Column({ type: 'int', nullable: true }) copies: number | null;
   @Column({ type: 'varchar', default: 'pending' }) status: string;
   @Column({ type: 'varchar', nullable: true }) requestedBy: string;
   @Column({ type: 'varchar', nullable: true }) approvedBy: string;

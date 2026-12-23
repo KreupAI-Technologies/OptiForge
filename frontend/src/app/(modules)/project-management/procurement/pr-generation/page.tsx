@@ -45,6 +45,8 @@ export default function GeneratePRPage() {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<PRItem[]>([]);
   const [notes, setNotes] = useState('');
+  const [requiredBy, setRequiredBy] = useState('');
+  const [priority, setPriority] = useState<'High' | 'Medium' | 'Low'>('High');
   const [bomHeaderId, setBomHeaderId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -150,7 +152,14 @@ export default function GeneratePRPage() {
         toast({ variant: "destructive", title: "Nothing to order", description: "Set an order quantity on at least one line." });
         return;
       }
-      const pr = await projectManagementService.createProcurementPR({ projectId, bomHeaderId, lines });
+      const pr = await projectManagementService.createProcurementPR({
+        projectId,
+        bomHeaderId,
+        lines,
+        requiredByDate: requiredBy || undefined,
+        priority,
+        justification: notes.trim() || undefined,
+      });
       toast({
         title: "PR Generated",
         description: `${pr?.prNumber ?? 'Purchase Requisition'} submitted for approval.`,
@@ -337,11 +346,16 @@ export default function GeneratePRPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Required By Date</Label>
-                  <Input type="date" />
+                  <Input
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={requiredBy}
+                    onChange={(e) => setRequiredBy(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Priority</Label>
-                  <Select defaultValue="High">
+                  <Select value={priority} onValueChange={(v) => setPriority(v as typeof priority)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

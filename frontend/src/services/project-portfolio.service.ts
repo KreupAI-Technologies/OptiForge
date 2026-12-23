@@ -47,6 +47,10 @@ export interface TeamMember {
   totalHoursSpent?: number;
 }
 
+/** The employee list gives the designation as its record or as plain text. */
+const designationText = (d: any): string | undefined =>
+  typeof d === 'string' ? d : (d?.title ?? d?.name ?? undefined);
+
 export interface EmployeeOption {
   id: string;
   name: string;
@@ -154,7 +158,7 @@ export const projectPortfolioService = {
     return list.map((e) => ({
       id: String(e.id),
       name: [e.firstName, e.lastName].filter(Boolean).join(' ') || e.fullName || e.name || e.employeeCode || String(e.id),
-      designation: e.designation?.name ?? e.designation ?? e.jobTitle,
+      designation: designationText(e.designation) ?? e.jobTitle,
       email: e.email ?? e.workEmail,
     }));
   },

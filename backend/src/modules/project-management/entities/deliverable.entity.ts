@@ -59,6 +59,10 @@ export class DeliverableEntity {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  /** Quality checklist items ticked for this deliverable. */
+  @Column({ type: 'jsonb', nullable: true })
+  qualityChecks: string[] | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

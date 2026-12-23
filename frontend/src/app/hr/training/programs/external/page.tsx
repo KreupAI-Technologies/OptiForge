@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ExternalLink, DollarSign, Search, Book, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
+import { rowMatches } from '@/lib/row-search';
 
 interface ExternalCourse {
   id: string;
@@ -16,6 +17,7 @@ interface ExternalCourse {
 
 export default function ExternalTrainingPage() {
   const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState('');
   const [courses, setCourses] = useState<ExternalCourse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -147,6 +149,8 @@ export default function ExternalTrainingPage() {
                 <input
                   type="text"
                   placeholder="Search vendors..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none w-64"
                 />
               </div>
@@ -166,7 +170,7 @@ export default function ExternalTrainingPage() {
                       <td colSpan={2} className="py-8 text-center text-gray-500">No external providers found.</td>
                     </tr>
                   ) : (
-                    vendors.map(vendor => (
+                    vendors.filter((r) => rowMatches(r, searchTerm)).map(vendor => (
                       <tr key={vendor.id} className="hover:bg-gray-50 transition-colors">
                         <td className="py-4 pl-4 font-medium text-gray-900">{vendor.name}</td>
                         <td className="py-4 text-gray-600 text-sm">{vendor.courseCount}</td>

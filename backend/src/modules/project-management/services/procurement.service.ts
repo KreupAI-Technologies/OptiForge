@@ -17,6 +17,7 @@ import {
   PurchaseRequisition as ProcurementRequisition,
   PRType,
 } from '../../procurement/entities/purchase-requisition.entity';
+import { GenerateProjectPrDto } from '../dto/project-pr.dto';
 import { PurchaseRequisitionService } from '../../procurement/services/purchase-requisition.service';
 
 @Injectable()
@@ -110,6 +111,7 @@ export class ProcurementService {
     bomHeaderId: string,
     lines: RequestedLine[],
     requiredByDate?: string,
+    extra: Pick<GenerateProjectPrDto, 'priority' | 'justification'> = {},
   ) {
     const bomHeader = await this.bomHeaderRepository.findOne({ where: { id: bomHeaderId } });
     if (!bomHeader || bomHeader.projectId !== projectId) {
@@ -143,6 +145,8 @@ export class ProcurementService {
       prDate: today,
       requiredByDate: required,
       prType: PRType.STANDARD,
+      ...(extra.priority ? { priority: extra.priority } : {}),
+      ...(extra.justification ? { justification: extra.justification } : {}),
       project: project.projectCode,
       purpose: `BOM shortfall for ${project.name} (BOM v${bomHeader.version ?? 1})`,
       items,
@@ -378,8 +382,10 @@ export class ProcurementService {
     purchaseOrderId: string,
     receivedBy: string,
     deliveryNoteRef: string,
+    count: Partial<Pick<GRN, 'receivedDate' | 'lines'>> = {},
   ): Promise<GRN> {
     const grn = this.grnRepository.create({
+      ...count,
       purchaseOrderId,
       receivedBy,
       deliveryNoteRef,

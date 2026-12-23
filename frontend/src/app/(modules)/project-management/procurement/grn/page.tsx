@@ -45,6 +45,7 @@ export default function GRNEntryPage() {
   const [poRef, setPoRef] = useState('PO-2025-088');
   const [invoiceNo, setInvoiceNo] = useState('');
   const [receivedBy, setReceivedBy] = useState('Store Manager');
+  const [receivedDate, setReceivedDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -119,6 +120,16 @@ export default function GRNEntryPage() {
         purchaseOrderId: poRef.trim(),
         receivedBy: receivedBy.trim() || 'Store Manager',
         deliveryNoteRef: invoiceNo.trim(),
+        receivedDate,
+        lines: items.map((i) => ({
+          bomDetailId: i.id,
+          description: i.description,
+          orderedQty: i.orderedQty,
+          receivedQty: Number(i.receivedQty) || 0,
+          unit: i.unit,
+          accepted: i.accepted,
+          remarks: i.remarks.trim() || undefined,
+        })),
       });
       toast({ title: "GRN Submitted", description: `Goods Receipt Note ${grn?.id ? `#${grn.id}` : ''} created successfully.` });
       router.push('/project-management/procurement/bom-reception');
@@ -293,7 +304,7 @@ export default function GRNEntryPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Received Date</Label>
-                  <Input type="date" defaultValue={new Date().toISOString().split('T')[0]} />
+                  <Input type="date" value={receivedDate} onChange={(e) => setReceivedDate(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Received By</Label>

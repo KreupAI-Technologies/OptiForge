@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
+import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 
 interface WorkCenter {
   id: string;
@@ -68,6 +69,68 @@ interface WorkCenter {
   };
 }
 
+// The parts of the form kept in the record's `details`.
+const DETAIL_KEYS: Array<keyof WorkCenter> = [
+  'operations', 'resources', 'performance', 'costs', 'schedule', 'specifications',
+];
+
+const emptyWorkCenter = (wc: Partial<BackendWorkCenter>): WorkCenter => ({
+  id: wc.id ?? '',
+  code: wc.code ?? '',
+  name: wc.name ?? '',
+  type: wc.type || 'Production',
+  department: wc.department?.name || '',
+  location: wc.location || '',
+  capacity: {
+    dailyCapacity: wc.dailyCapacity || 0,
+    unitOfMeasure: wc.uom?.code || 'pcs',
+    shiftCapacity: (wc.dailyCapacity || 0) / 2,
+    efficiency: wc.efficiency || 0,
+    utilization: 0
+  },
+  operations: (wc as any).operations?.map((op: any) => op.name) || [],
+  resources: {
+    machines: (wc as any).machines?.length || 0,
+    operators: 0,
+    helpers: 0,
+    supervisors: 0
+  },
+  performance: {
+    oee: 0,
+    availability: 0,
+    performance: 0,
+    quality: 0,
+    mtbf: 0,
+    mttr: 0
+  },
+  costs: {
+    hourlyRate: 0,
+    setupCost: 0,
+    maintenanceCost: 0,
+    overheadRate: 0,
+    currency: 'INR'
+  },
+  schedule: {
+    workingHours: '',
+    shifts: [],
+    maintenanceWindow: '',
+    plannedDowntime: 0
+  },
+  specifications: {},
+  status: wc.status || 'Active',
+  metadata: {
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    createdBy: '',
+    updatedBy: ''
+  }
+});
+
+// An API work centre as the form and list show it: its own columns, the saved
+// details, and empty values for whatever was never filled in.
+const toWorkCenter = (wc: Partial<BackendWorkCenter>): WorkCenter =>
+  withSaved(emptyWorkCenter(wc), wc.details);
+
 export default function WorkCenterMaster() {
   const [workCenters, setWorkCenters] = useState<WorkCenter[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -83,58 +146,7 @@ export default function WorkCenterMaster() {
       setError(null);
       const data = await manufacturingMastersService.getAllWorkCenters('1');
 
-      const mapped: WorkCenter[] = data.map((wc: BackendWorkCenter) => ({
-        id: wc.id,
-        code: wc.code,
-        name: wc.name,
-        type: wc.type || 'Production',
-        department: wc.department?.name || 'Manufacturing',
-        location: wc.location || 'N/A',
-        capacity: {
-          dailyCapacity: wc.dailyCapacity || 0,
-          unitOfMeasure: wc.uom?.code || 'pcs',
-          shiftCapacity: (wc.dailyCapacity || 0) / 2,
-          efficiency: wc.efficiency || 0,
-          utilization: 0
-        },
-        operations: (wc as any).operations?.map((op: any) => op.name) || [],
-        resources: {
-          machines: (wc as any).machines?.length || 0,
-          operators: 0,
-          helpers: 0,
-          supervisors: 0
-        },
-        performance: {
-          oee: 0,
-          availability: 0,
-          performance: 0,
-          quality: 0,
-          mtbf: 0,
-          mttr: 0
-        },
-        costs: {
-          hourlyRate: 0,
-          setupCost: 0,
-          maintenanceCost: 0,
-          overheadRate: 0,
-          currency: 'INR'
-        },
-        schedule: {
-          workingHours: '09:00 - 18:00',
-          shifts: ['Standard'],
-          maintenanceWindow: 'Sunday',
-          plannedDowntime: 0
-        },
-        specifications: {},
-        status: wc.status || 'Active',
-        metadata: {
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          createdBy: 'admin',
-          updatedBy: 'admin'
-        }
-      }));
-      setWorkCenters(mapped);
+      setWorkCenters(data.map(toWorkCenter));
     } catch (err) {
       console.error('Error fetching work centers:', err);
       setError('Failed to load work centers. Please try again.');
@@ -144,6 +156,7 @@ export default function WorkCenterMaster() {
   };
 
   const [selectedWorkCenter, setSelectedWorkCenter] = useState<WorkCenter | null>(null);
+  const { draft, setDraft, onFieldChange } = useFormDraft<WorkCenter>();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('All');
@@ -157,6 +170,7 @@ export default function WorkCenterMaster() {
 
   const openCreateModal = () => {
     setSelectedWorkCenter(null);
+    setDraft(emptyWorkCenter({}));
     setForm({ code: '', name: '', type: 'Production', status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
     setIsModalOpen(true);
     setCurrentTab('basic');
@@ -164,6 +178,7 @@ export default function WorkCenterMaster() {
 
   const handleEdit = (workCenter: WorkCenter) => {
     setSelectedWorkCenter(workCenter);
+    setDraft(workCenter);
     setForm({
       code: workCenter.code,
       name: workCenter.name,
@@ -196,6 +211,15 @@ export default function WorkCenterMaster() {
         dailyCapacity: Number(form.dailyCapacity) || 0,
         efficiency: Number(form.efficiency) || 0,
         companyId: '1',
+        details: {
+          ...(draft ? pick(draft, DETAIL_KEYS) : {}),
+          department: form.department,
+          capacity: {
+            unitOfMeasure: form.unitOfMeasure,
+            shiftCapacity: draft?.capacity.shiftCapacity ?? 0,
+            utilization: draft?.capacity.utilization ?? 0,
+          },
+        },
       };
       if (selectedWorkCenter) {
         await manufacturingMastersService.updateWorkCenter(selectedWorkCenter.id, payload);
@@ -206,7 +230,7 @@ export default function WorkCenterMaster() {
       await fetchWorkCenters();
     } catch (err) {
       console.error('Error saving work center:', err);
-      setError('Failed to save work center. Please try again.');
+      setError(err instanceof Error ? err.message : 'Failed to save work center. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -498,7 +522,7 @@ export default function WorkCenterMaster() {
               ))}
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]" onChange={onFieldChange}>
               {currentTab === 'basic' && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
@@ -590,7 +614,8 @@ export default function WorkCenterMaster() {
                       Operations
                     </label>
                     <textarea
-                      defaultValue={selectedWorkCenter?.operations.join(', ')}
+                      data-field="operations" data-list
+                      defaultValue={draft?.operations.join(', ')}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       rows={2}
                       placeholder="Enter operations (comma-separated)"
@@ -634,7 +659,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.capacity.shiftCapacity}
+                        data-field="capacity.shiftCapacity"
+                        defaultValue={draft?.capacity.shiftCapacity}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -661,7 +687,8 @@ export default function WorkCenterMaster() {
                       type="number"
                       min="0"
                       max="100"
-                      defaultValue={selectedWorkCenter?.capacity.utilization}
+                      data-field="capacity.utilization"
+                      defaultValue={draft?.capacity.utilization}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -677,7 +704,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.resources.machines}
+                        data-field="resources.machines"
+                        defaultValue={draft?.resources.machines}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -687,7 +715,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.resources.operators}
+                        data-field="resources.operators"
+                        defaultValue={draft?.resources.operators}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -700,7 +729,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.resources.helpers}
+                        data-field="resources.helpers"
+                        defaultValue={draft?.resources.helpers}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -710,7 +740,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.resources.supervisors}
+                        data-field="resources.supervisors"
+                        defaultValue={draft?.resources.supervisors}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -729,7 +760,8 @@ export default function WorkCenterMaster() {
                         type="number"
                         min="0"
                         max="100"
-                        defaultValue={selectedWorkCenter?.performance.oee}
+                        data-field="performance.oee"
+                        defaultValue={draft?.performance.oee}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -741,7 +773,8 @@ export default function WorkCenterMaster() {
                         type="number"
                         min="0"
                         max="100"
-                        defaultValue={selectedWorkCenter?.performance.availability}
+                        data-field="performance.availability"
+                        defaultValue={draft?.performance.availability}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -756,7 +789,8 @@ export default function WorkCenterMaster() {
                         type="number"
                         min="0"
                         max="100"
-                        defaultValue={selectedWorkCenter?.performance.performance}
+                        data-field="performance.performance"
+                        defaultValue={draft?.performance.performance}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -768,7 +802,8 @@ export default function WorkCenterMaster() {
                         type="number"
                         min="0"
                         max="100"
-                        defaultValue={selectedWorkCenter?.performance.quality}
+                        data-field="performance.quality"
+                        defaultValue={draft?.performance.quality}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -781,7 +816,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="number"
-                        defaultValue={selectedWorkCenter?.performance.mtbf}
+                        data-field="performance.mtbf"
+                        defaultValue={draft?.performance.mtbf}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         placeholder="Mean Time Between Failures"
                       />
@@ -793,7 +829,8 @@ export default function WorkCenterMaster() {
                       <input
                         type="number"
                         step="0.1"
-                        defaultValue={selectedWorkCenter?.performance.mttr}
+                        data-field="performance.mttr"
+                        defaultValue={draft?.performance.mttr}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         placeholder="Mean Time To Repair"
                       />
@@ -812,7 +849,8 @@ export default function WorkCenterMaster() {
                       <input
                         type="number"
                         step="0.01"
-                        defaultValue={selectedWorkCenter?.costs.hourlyRate}
+                        data-field="costs.hourlyRate"
+                        defaultValue={draft?.costs.hourlyRate}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -820,7 +858,7 @@ export default function WorkCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Currency
                       </label>
-                      <select defaultValue={selectedWorkCenter?.costs.currency || 'USD'}
+                      <select data-field="costs.currency" defaultValue={draft?.costs.currency || 'INR'}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>
@@ -839,7 +877,8 @@ export default function WorkCenterMaster() {
                       <input
                         type="number"
                         step="0.01"
-                        defaultValue={selectedWorkCenter?.costs.setupCost}
+                        data-field="costs.setupCost"
+                        defaultValue={draft?.costs.setupCost}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -850,7 +889,8 @@ export default function WorkCenterMaster() {
                       <input
                         type="number"
                         step="0.01"
-                        defaultValue={selectedWorkCenter?.costs.maintenanceCost}
+                        data-field="costs.maintenanceCost"
+                        defaultValue={draft?.costs.maintenanceCost}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -863,7 +903,8 @@ export default function WorkCenterMaster() {
                     <input
                       type="number"
                       step="0.1"
-                      defaultValue={selectedWorkCenter?.costs.overheadRate}
+                      data-field="costs.overheadRate"
+                      defaultValue={draft?.costs.overheadRate}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -878,7 +919,8 @@ export default function WorkCenterMaster() {
                     </label>
                     <input
                       type="text"
-                      defaultValue={selectedWorkCenter?.schedule.workingHours}
+                      data-field="schedule.workingHours"
+                      defaultValue={draft?.schedule.workingHours}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       placeholder="e.g., 24/7, 8 hours, 16 hours"
                     />
@@ -893,7 +935,8 @@ export default function WorkCenterMaster() {
                         <label key={shift} className="flex items-center">
                           <input
                             type="checkbox"
-                            defaultChecked={selectedWorkCenter?.schedule.shifts?.includes(shift)}
+                            data-field="schedule.shifts" data-option={shift}
+                            defaultChecked={draft?.schedule.shifts?.includes(shift)}
                             className="mr-2"
                           />
                           <span className="text-sm">{shift}</span>
@@ -908,7 +951,8 @@ export default function WorkCenterMaster() {
                     </label>
                     <input
                       type="text"
-                      defaultValue={selectedWorkCenter?.schedule.maintenanceWindow}
+                      data-field="schedule.maintenanceWindow"
+                      defaultValue={draft?.schedule.maintenanceWindow}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       placeholder="e.g., Sunday 06:00-12:00"
                     />
@@ -921,7 +965,8 @@ export default function WorkCenterMaster() {
                     <input
                       type="number"
                       step="0.5"
-                      defaultValue={selectedWorkCenter?.schedule.plannedDowntime}
+                      data-field="schedule.plannedDowntime"
+                      defaultValue={draft?.schedule.plannedDowntime}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
@@ -935,7 +980,8 @@ export default function WorkCenterMaster() {
                         </label>
                         <input
                           type="number"
-                          defaultValue={selectedWorkCenter?.specifications?.maxWeight}
+                          data-field="specifications.maxWeight"
+                          defaultValue={draft?.specifications?.maxWeight}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
@@ -945,7 +991,8 @@ export default function WorkCenterMaster() {
                         </label>
                         <input
                           type="text"
-                          defaultValue={selectedWorkCenter?.specifications?.maxSize}
+                          data-field="specifications.maxSize"
+                          defaultValue={draft?.specifications?.maxSize}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                           placeholder="e.g., 2000x1000x800mm"
                         />
@@ -958,7 +1005,8 @@ export default function WorkCenterMaster() {
                       </label>
                       <input
                         type="text"
-                        defaultValue={selectedWorkCenter?.specifications?.powerRequirement}
+                        data-field="specifications.powerRequirement"
+                        defaultValue={draft?.specifications?.powerRequirement}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         placeholder="e.g., 415V, 3-phase, 50Hz"
                       />

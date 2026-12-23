@@ -1094,32 +1094,45 @@ export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = (
 
 // ==================== COMPARE BIDS MODAL ====================
 
+/** A bid as the RFQ screen lists it. */
+export interface ComparedBid {
+  id: string
+  rfqNumber: string
+  supplier: string
+  submittedDate: string
+  totalAmount: number
+  status: string
+  notes?: string
+}
+
 interface CompareBidsModalProps {
   isOpen: boolean
   onClose: () => void
-  rfq: RFQData | null
-  bids: BidResponse[]
+  bids: ComparedBid[]
+  money: (value: number) => string
 }
 
-export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
-  isOpen,
-  onClose,
-  rfq,
-  bids
-}) => {
-  const [selectedBids, setSelectedBids] = useState<string[]>([])
+export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onClose, bids, money }) => {
+  if (!isOpen) return null
 
-  const toggleBidSelection = (bidId: string) => {
-    if (selectedBids.includes(bidId)) {
-      setSelectedBids(selectedBids.filter(id => id !== bidId))
-    } else if (selectedBids.length < 4) {
-      setSelectedBids([...selectedBids, bidId])
-    }
-  }
-
-  if (!isOpen || !rfq) return null
-
-  const selectedBidData = bids.filter(bid => selectedBids.includes(bid.id))
+  const lowest = Math.min(...bids.map((b) => Number(b.totalAmount) || 0))
+  const aboveLowest = (bid: ComparedBid) => (Number(bid.totalAmount) || 0) - lowest
+  const rows: { label: string; value: (bid: ComparedBid) => React.ReactNode }[] = [
+    { label: 'RFQ', value: (b) => b.rfqNumber },
+    { label: 'Total Amount', value: (b) => <span className="font-semibold">{money(b.totalAmount)}</span> },
+    {
+      label: 'Above Lowest',
+      value: (b) =>
+        aboveLowest(b) === 0 ? (
+          <span className="font-semibold text-green-700">Lowest</span>
+        ) : (
+          `+${money(aboveLowest(b))}${lowest > 0 ? ` (${((aboveLowest(b) / lowest) * 100).toFixed(1)}%)` : ''}`
+        ),
+    },
+    { label: 'Submitted', value: (b) => b.submittedDate || '—' },
+    { label: 'Status', value: (b) => (b.status ?? '').replace('_', ' ') },
+    { label: 'Notes', value: (b) => b.notes || '—' },
+  ]
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1129,145 +1142,39 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
             <GitCompare className="w-6 h-6" />
             <div>
               <h2 className="text-xl font-bold">Compare Bids</h2>
-              <p className="text-sm opacity-90">{rfq.rfqNumber} - {selectedBids.length} selected</p>
+              <p className="text-sm opacity-90">{bids.length} bids side by side</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-lg transition-colors">
+          <button onClick={onClose} aria-label="Close" className="hover:bg-white/20 p-2 rounded-lg transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3">
-          {selectedBids.length === 0 && (
-            <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 mb-2">
-              <p className="text-teal-900 font-semibold">Select bids to compare</p>
-              <p className="text-sm text-teal-700 mt-1">Choose up to 4 bids for side-by-side comparison</p>
-            </div>
-          )}
-
-          {selectedBids.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Criteria</th>
-                    {selectedBidData.map(bid => (
-                      <th key={bid.id} className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">
-                        {bid.supplier}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Total Amount</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        ${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Lead Time</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        {bid.leadTime}
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Technical Score</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        <span className={`font-semibold ${
-                          bid.technicalScore >= 90 ? 'text-green-600' :
-                          bid.technicalScore >= 75 ? 'text-blue-600' :
-                          'text-yellow-600'
-                        }`}>
-                          {bid.technicalScore}/100
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Commercial Score</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        <span className={`font-semibold ${
-                          bid.commercialScore >= 90 ? 'text-green-600' :
-                          bid.commercialScore >= 75 ? 'text-blue-600' :
-                          'text-yellow-600'
-                        }`}>
-                          {bid.commercialScore}/100
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Overall Score</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        <span className={`text-lg font-bold ${
-                          bid.score >= 85 ? 'text-green-600' :
-                          bid.score >= 75 ? 'text-blue-600' :
-                          'text-yellow-600'
-                        }`}>
-                          {bid.score}/100
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Compliance</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        {bid.compliance}%
-                      </td>
-                    ))}
-                  </tr>
-                  <tr>
-                    <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">Status</td>
-                    {selectedBidData.map(bid => (
-                      <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center">
-                        <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                          bid.status === 'awarded' ? 'bg-purple-100 text-purple-700' :
-                          bid.status === 'shortlisted' ? 'bg-green-100 text-green-700' :
-                          'bg-gray-100 text-gray-700'
-                        }`}>
-                          {(bid.status ?? '').toUpperCase().replace('_', ' ')}
-                        </span>
-                      </td>
-                    ))}
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <h4 className="font-semibold text-gray-700 mb-3">Available Bids</h4>
-              {bids.map(bid => (
-                <div
-                  key={bid.id}
-                  onClick={() => toggleBidSelection(bid.id)}
-                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
-                    selectedBids.includes(bid.id)
-                      ? 'border-teal-500 bg-teal-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-semibold text-gray-900">{bid.supplier}</p>
-                      <p className="text-sm text-gray-500">Score: {bid.score}/100 • ${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K</p>
-                    </div>
-                    {selectedBids.includes(bid.id) && (
-                      <CheckCircle className="w-6 h-6 text-teal-600" />
-                    )}
-                  </div>
-                </div>
+        <div className="flex-1 overflow-auto p-3">
+          <table className="w-full border-collapse border border-gray-300">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="border border-gray-300 px-3 py-2 text-left text-sm font-semibold">Supplier</th>
+                {bids.map((bid) => (
+                  <th key={bid.id} className="border border-gray-300 px-3 py-2 text-center text-sm font-semibold">
+                    {bid.supplier}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.label}>
+                  <td className="border border-gray-300 px-3 py-2 font-semibold bg-gray-50">{row.label}</td>
+                  {bids.map((bid) => (
+                    <td key={bid.id} className="border border-gray-300 px-3 py-2 text-center text-sm">
+                      {row.value(bid)}
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </div>
-          )}
+            </tbody>
+          </table>
         </div>
 
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
@@ -1277,33 +1184,20 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({
           <button
             onClick={() =>
               exportToCsv(
-                `bid-comparison-${rfq.rfqNumber}`,
-                selectedBidData.map(bid => ({
-                  supplier: bid.supplier,
-                  supplierCode: bid.supplierCode,
-                  totalAmount: bid.totalAmount,
-                  leadTime: bid.leadTime,
-                  technicalScore: bid.technicalScore,
-                  commercialScore: bid.commercialScore,
-                  overallScore: bid.score,
-                  compliance: bid.compliance,
-                  status: bid.status,
-                })),
+                'bid-comparison',
+                bids.map((bid) => ({ ...bid, aboveLowest: aboveLowest(bid) })),
                 [
                   { key: 'supplier', label: 'Supplier' },
-                  { key: 'supplierCode', label: 'Supplier Code' },
+                  { key: 'rfqNumber', label: 'RFQ' },
                   { key: 'totalAmount', label: 'Total Amount' },
-                  { key: 'leadTime', label: 'Lead Time' },
-                  { key: 'technicalScore', label: 'Technical Score' },
-                  { key: 'commercialScore', label: 'Commercial Score' },
-                  { key: 'overallScore', label: 'Overall Score' },
-                  { key: 'compliance', label: 'Compliance %' },
+                  { key: 'aboveLowest', label: 'Above Lowest' },
+                  { key: 'submittedDate', label: 'Submitted' },
                   { key: 'status', label: 'Status' },
+                  { key: 'notes', label: 'Notes' },
                 ],
               )
             }
             className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
-            disabled={selectedBids.length === 0}
           >
             <Download className="w-4 h-4" />
             Export Comparison

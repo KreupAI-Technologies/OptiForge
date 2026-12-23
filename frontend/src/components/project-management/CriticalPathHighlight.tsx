@@ -58,8 +58,9 @@ export function CriticalPathHighlight({
   onTaskClick,
   showGantt = true,
   showNetwork = false,
-  highlightMode = 'critical',
+  highlightMode: initialMode = 'critical',
 }: CriticalPathHighlightProps) {
+  const [highlightMode, setHighlightMode] = useState(initialMode);
   const [expandedView, setExpandedView] = useState(false);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
 
@@ -152,7 +153,8 @@ export function CriticalPathHighlight({
           <div className="flex items-center gap-2">
             <select
               className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300"
-              defaultValue={highlightMode}
+              value={highlightMode}
+              onChange={(e) => setHighlightMode(e.target.value as typeof highlightMode)}
             >
               <option value="critical">Critical Only</option>
               <option value="near-critical">Near Critical (≤2 days slack)</option>

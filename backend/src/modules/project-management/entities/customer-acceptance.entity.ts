@@ -116,6 +116,10 @@ export class CustomerAcceptanceEntity {
   @Column({ type: 'int', default: 0 })
   attachments: number;
 
+  /** Training, warranty and signing details without a column of their own. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

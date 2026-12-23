@@ -193,6 +193,7 @@ model Branch {
   warehouses  Warehouse[]
   employees   Employee[]
 
+  details   Json? // the rest of the master form
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -245,6 +246,7 @@ model CostCenter {
   company   Company @relation(fields: [companyId], references: [id])
   isActive  Boolean @default(true)
 
+  details   Json? // the rest of the master form
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -262,6 +264,7 @@ model Plant {
   branch    Branch? @relation(fields: [branchId], references: [id])
   isActive  Boolean @default(true)
 
+  details   Json? // the rest of the master form
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1190,6 +1193,8 @@ model WorkCenter {
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
+
+  details Json? // the rest of the master form
 
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())

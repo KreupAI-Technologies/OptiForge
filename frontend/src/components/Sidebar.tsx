@@ -39,7 +39,7 @@ import {
   Circle,
 } from 'lucide-react';
 
-interface SubMenuItem {
+export interface SubMenuItem {
   id: string;
   name: string;
   href: string;
@@ -48,7 +48,7 @@ interface SubMenuItem {
   subItems?: SubMenuItem[]; // Support for nested sub-menus
 }
 
-interface MenuItem {
+export interface MenuItem {
   id: string;
   name: string;
   icon: LucideIcon;
@@ -61,7 +61,7 @@ interface MenuItem {
   subItems?: SubMenuItem[];
 }
 
-const menuItems: MenuItem[] = [
+export const menuItems: MenuItem[] = [
   {
     id: 'dashboard',
     name: 'Dashboard',

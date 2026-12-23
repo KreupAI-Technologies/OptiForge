@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Upload, Plus, Trash2 } from 'lucide-react';
+import { AttachmentsService, type Attachment } from '@/services/attachments.service';
+
+/** Files of an acceptance are stored under this entity type. */
+export const ACCEPTANCE_FILES = 'pm-customer-acceptance';
 
 // 1. Schedule Acceptance Modal (Blue)
 export function ScheduleAcceptanceModal({ isOpen, onClose, onSchedule }: any) {
@@ -65,7 +69,7 @@ export function EditAcceptanceModal({ isOpen, onClose, onEdit, acceptance }: any
 
 // 3. Update Criteria Modal (Purple)
 export function UpdateCriteriaModal({ isOpen, onClose, onUpdate, acceptance }: any) {
-  const [criteria, setCriteria] = useState(acceptance?.acceptanceCriteria || []);
+  const [criteria, setCriteria] = useState((acceptance?.acceptanceCriteria || []).map((c: any) => ({ ...c })));
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -99,7 +103,7 @@ export function UpdateCriteriaModal({ isOpen, onClose, onUpdate, acceptance }: a
 
 // 4. Update Documentation Modal (Orange)
 export function UpdateDocumentationModal({ isOpen, onClose, onUpdate, acceptance }: any) {
-  const [docs, setDocs] = useState(acceptance?.documentation || []);
+  const [docs, setDocs] = useState((acceptance?.documentation || []).map((d: any) => ({ ...d })));
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -167,7 +171,7 @@ export function AddPunchListItemsModal({ isOpen, onClose, onAdd, acceptance }: a
 
 // 6. Update Training Status Modal (Teal)
 export function UpdateTrainingStatusModal({ isOpen, onClose, onUpdate, acceptance }: any) {
-  const [training, setTraining] = useState({ completed: acceptance?.trainingCompleted || false, trainees: '', duration: '', completionDate: '', certificationIssued: false, trainerName: '' });
+  const [training, setTraining] = useState({ completed: acceptance?.trainingCompleted || false, trainees: '', duration: '', completionDate: '', certificationIssued: false, trainerName: '', ...acceptance?.details?.training });
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -199,7 +203,7 @@ export function UpdateTrainingStatusModal({ isOpen, onClose, onUpdate, acceptanc
 
 // 7. Update Warranty Modal (Indigo)
 export function UpdateWarrantyModal({ isOpen, onClose, onUpdate, acceptance }: any) {
-  const [warranty, setWarranty] = useState({ warrantyPeriod: acceptance?.warrantyPeriod || '', warrantyStartDate: acceptance?.warrantyStartDate || '', amcOffered: acceptance?.amcOffered || false, amcDuration: acceptance?.amcDuration || '', amcCost: '', terms: '' });
+  const [warranty, setWarranty] = useState({ warrantyPeriod: acceptance?.warrantyPeriod || '', warrantyStartDate: acceptance?.warrantyStartDate || '', amcOffered: acceptance?.amcOffered || false, amcDuration: acceptance?.amcDuration || '', amcCost: acceptance?.details?.warranty?.amcCost || '', terms: acceptance?.details?.warranty?.terms || '' });
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -236,8 +240,8 @@ export function UpdateWarrantyModal({ isOpen, onClose, onUpdate, acceptance }: a
 
 // 8. Sign Acceptance Modal (Emerald)
 export function SignAcceptanceModal({ isOpen, onClose, onSign, acceptance }: any) {
-  const [signature, setSignature] = useState({ signedBy: '', designation: '', signedDate: new Date().toISOString().split('T')[0], witnessedBy: '', witnessDesignation: '', password: '' });
-  const isValid = signature.signedBy && signature.designation && signature.signedDate && signature.password;
+  const [signature, setSignature] = useState({ signedBy: '', designation: '', signedDate: new Date().toISOString().split('T')[0], witnessedBy: '', witnessDesignation: '' });
+  const isValid = signature.signedBy && signature.designation && signature.signedDate;
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -254,7 +258,7 @@ export function SignAcceptanceModal({ isOpen, onClose, onSign, acceptance }: any
               <div><label className="block text-sm font-medium text-gray-700 mb-1">Designation *</label><input type="text" value={signature.designation} onChange={(e) => setSignature({...signature, designation: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500" placeholder="Your Designation" /></div>
               <div><label className="block text-sm font-medium text-gray-700 mb-1">Signed Date *</label><input type="date" value={signature.signedDate} onChange={(e) => setSignature({...signature, signedDate: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500" /></div>
               <div><label className="block text-sm font-medium text-gray-700 mb-1">Witnessed By</label><input type="text" value={signature.witnessedBy} onChange={(e) => setSignature({...signature, witnessedBy: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500" placeholder="Witness Name" /></div>
-              <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password *</label><input type="password" value={signature.password} onChange={(e) => setSignature({...signature, password: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500" placeholder="Enter your password to confirm" /></div>
+              <div><label className="block text-sm font-medium text-gray-700 mb-1">Witness Designation</label><input type="text" value={signature.witnessDesignation} onChange={(e) => setSignature({...signature, witnessDesignation: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500" placeholder="Witness Designation" /></div>
             </div>
           </div>
         </div>
@@ -295,7 +299,13 @@ export function UpdateStatusModal({ isOpen, onClose, onUpdate, acceptance }: any
 
 // 10. Upload Attachments Modal (Cyan)
 export function UploadAttachmentsModal({ isOpen, onClose, onUpload, acceptance }: any) {
-  const [files, setFiles] = useState([{ fileName: '', fileType: '', category: 'Test Report', uploadDate: new Date().toISOString().split('T')[0] }]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [saved, setSaved] = useState<Attachment[]>([]);
+  const acceptanceId = acceptance?.id;
+  useEffect(() => {
+    if (!isOpen || !acceptanceId) return;
+    AttachmentsService.list(ACCEPTANCE_FILES, acceptanceId).then(setSaved).catch(() => setSaved([]));
+  }, [isOpen, acceptanceId]);
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -304,24 +314,28 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, acceptance }
           <h2 className="text-xl font-bold text-white">Upload Attachments</h2>
           <button onClick={onClose} className="text-white hover:text-gray-200"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-          <div className="space-y-3">
-            {files.map((file, i) => (
-              <div key={i} className="border rounded-lg p-3 bg-gray-50">
-                <div className="grid grid-cols-3 gap-3">
-                  <div><label className="block text-xs font-medium text-gray-700 mb-1">File Name</label><input type="text" value={file.fileName} onChange={(e) => { const updated = [...files]; updated[i].fileName = e.target.value; setFiles(updated); }} className="w-full px-2 py-1.5 text-sm border rounded focus:ring-2 focus:ring-cyan-500" placeholder="document.pdf" /></div>
-                  <div><label className="block text-xs font-medium text-gray-700 mb-1">File Type</label><input type="text" value={file.fileType} onChange={(e) => { const updated = [...files]; updated[i].fileType = e.target.value; setFiles(updated); }} className="w-full px-2 py-1.5 text-sm border rounded focus:ring-2 focus:ring-cyan-500" placeholder="PDF, Image, etc." /></div>
-                  <div><label className="block text-xs font-medium text-gray-700 mb-1">Category</label><select value={file.category} onChange={(e) => { const updated = [...files]; updated[i].category = e.target.value; setFiles(updated); }} className="w-full px-2 py-1.5 text-sm border rounded focus:ring-2 focus:ring-cyan-500"><option value="Test Report">Test Report</option><option value="Photo">Photo</option><option value="Certificate">Certificate</option><option value="Manual">Manual</option><option value="Other">Other</option></select></div>
-                </div>
-                <div className="mt-3"><label className="flex items-center justify-center w-full px-4 py-2 border-2 border-dashed border-cyan-300 rounded-lg cursor-pointer hover:bg-cyan-50"><Upload className="h-4 w-4 mr-2 text-cyan-600" /><span className="text-sm text-cyan-600">Choose File</span><input type="file" className="hidden" /></label></div>
-              </div>
-            ))}
-            <button onClick={() => setFiles([...files, { fileName: '', fileType: '', category: 'Test Report', uploadDate: new Date().toISOString().split('T')[0] }])} className="w-full py-2 border-2 border-dashed border-cyan-300 rounded-lg text-cyan-600 hover:bg-cyan-50 flex items-center justify-center"><Plus className="h-4 w-4 mr-2" />Add Another File</button>
-          </div>
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)] space-y-3">
+          {saved.length > 0 && (
+            <div>
+              <p className="text-sm font-medium text-gray-700 mb-1">Already attached</p>
+              <ul className="space-y-1">
+                {saved.map((a) => (
+                  <li key={a.id}><a href={AttachmentsService.downloadUrl(a.id)} className="text-sm text-cyan-700 hover:underline">{a.fileName}</a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {files.map((file, i) => (
+            <div key={`${file.name}-${i}`} className="flex items-center justify-between border rounded-lg p-3 bg-gray-50 text-sm">
+              <span className="text-gray-900">{file.name} <span className="text-gray-500">({Math.max(1, Math.round(file.size / 1024))} KB)</span></span>
+              <button onClick={() => setFiles(files.filter((_, idx) => idx !== i))} aria-label={`Remove ${file.name}`} className="p-1.5 text-red-600 hover:bg-red-50 rounded"><Trash2 className="h-4 w-4" /></button>
+            </div>
+          ))}
+          <label className="flex items-center justify-center w-full px-4 py-2 border-2 border-dashed border-cyan-300 rounded-lg cursor-pointer hover:bg-cyan-50"><Upload className="h-4 w-4 mr-2 text-cyan-600" /><span className="text-sm text-cyan-600">Choose Files</span><input type="file" multiple className="hidden" onChange={(e) => { const picked = Array.from(e.target.files ?? []); setFiles((f) => [...f, ...picked]); e.target.value = ''; }} /></label>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
-          <button onClick={() => onUpload({ files })} className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">Upload Files</button>
+          <button onClick={() => onUpload({ files })} disabled={files.length === 0} className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed">Upload Files</button>
         </div>
       </div>
     </div>
@@ -330,8 +344,9 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, acceptance }
 
 // 11. Generate Report Modal (Pink)
 export function GenerateReportModal({ isOpen, onClose, onGenerate }: any) {
-  const [report, setReport] = useState({ reportType: 'Acceptance Summary', dateRange: 'Last 30 Days', includeDetails: true, includeCriteria: true, includeDocumentation: true, format: 'PDF' });
+  const [report, setReport] = useState({ dateRange: 'All Time', includeDetails: true, includeCriteria: true, includeDocumentation: true });
   if (!isOpen) return null;
+  const parts = [['includeDetails', 'Project Details'], ['includeCriteria', 'Acceptance Criteria'], ['includeDocumentation', 'Documentation Status']] as const;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
@@ -339,15 +354,14 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: any) {
           <h2 className="text-xl font-bold text-white">Generate Acceptance Report</h2>
           <button onClick={onClose} className="text-white hover:text-gray-200"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-6">
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div><label className="block text-sm font-medium text-gray-700 mb-1">Report Type</label><select value={report.reportType} onChange={(e) => setReport({...report, reportType: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"><option value="Acceptance Summary">Acceptance Summary</option><option value="Detailed Report">Detailed Report</option><option value="Criteria Analysis">Criteria Analysis</option><option value="Documentation Status">Documentation Status</option></select></div>
-              <div><label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label><select value={report.dateRange} onChange={(e) => setReport({...report, dateRange: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"><option value="Last 7 Days">Last 7 Days</option><option value="Last 30 Days">Last 30 Days</option><option value="Last 90 Days">Last 90 Days</option><option value="This Year">This Year</option><option value="All Time">All Time</option></select></div>
-            </div>
-            <div className="border rounded-lg p-3 bg-gray-50"><label className="block text-sm font-medium text-gray-700 mb-2">Include in Report:</label><div className="space-y-2"><label className="flex items-center"><input type="checkbox" checked={report.includeDetails} onChange={(e) => setReport({...report, includeDetails: e.target.checked})} className="w-4 h-4 text-pink-600 rounded focus:ring-pink-500 mr-2" /><span className="text-sm text-gray-700">Project Details</span></label><label className="flex items-center"><input type="checkbox" checked={report.includeCriteria} onChange={(e) => setReport({...report, includeCriteria: e.target.checked})} className="w-4 h-4 text-pink-600 rounded focus:ring-pink-500 mr-2" /><span className="text-sm text-gray-700">Acceptance Criteria</span></label><label className="flex items-center"><input type="checkbox" checked={report.includeDocumentation} onChange={(e) => setReport({...report, includeDocumentation: e.target.checked})} className="w-4 h-4 text-pink-600 rounded focus:ring-pink-500 mr-2" /><span className="text-sm text-gray-700">Documentation Status</span></label></div></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Export Format</label><select value={report.format} onChange={(e) => setReport({...report, format: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"><option value="PDF">PDF</option><option value="Excel">Excel</option><option value="Word">Word</option></select></div>
-          </div>
+        <div className="p-6 space-y-2">
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Acceptance Date</label><select value={report.dateRange} onChange={(e) => setReport({...report, dateRange: e.target.value})} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-pink-500"><option value="Last 7 Days">Last 7 Days</option><option value="Last 30 Days">Last 30 Days</option><option value="Last 90 Days">Last 90 Days</option><option value="This Year">This Year</option><option value="All Time">All Time</option></select></div>
+          <div className="border rounded-lg p-3 bg-gray-50"><p className="block text-sm font-medium text-gray-700 mb-2">Include in Report:</p><div className="space-y-2">
+            {parts.map(([key, label]) => (
+              <label key={key} className="flex items-center"><input type="checkbox" checked={report[key]} onChange={(e) => setReport({...report, [key]: e.target.checked})} className="w-4 h-4 text-pink-600 rounded focus:ring-pink-500 mr-2" /><span className="text-sm text-gray-700">{label}</span></label>
+            ))}
+          </div></div>
+          <p className="text-xs text-gray-500">The report is a CSV file, which opens in Excel.</p>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
@@ -361,6 +375,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: any) {
 // 12. View Full Details Modal (Slate)
 export function ViewFullDetailsModal({ isOpen, onClose, acceptance }: any) {
   if (!isOpen || !acceptance) return null;
+  const { training = {}, warranty = {}, witnessDesignation = '' } = acceptance.details ?? {};
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden">
@@ -380,10 +395,11 @@ export function ViewFullDetailsModal({ isOpen, onClose, acceptance }: any) {
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <div className="border rounded-lg p-3"><h3 className="text-sm font-semibold text-gray-900 mb-2">Deliverables</h3><ul className="list-disc list-inside text-sm text-gray-700 space-y-1">{(acceptance.deliverables ?? []).map((d: string, i: number) => (<li key={i}>{d}</li>))}</ul></div>
-            <div className="border rounded-lg p-3"><h3 className="text-sm font-semibold text-gray-900 mb-2">Warranty & Support</h3><div className="text-sm space-y-1"><p><strong>Warranty:</strong> {acceptance.warrantyPeriod} (from {acceptance.warrantyStartDate})</p><p><strong>AMC:</strong> {acceptance.amcOffered ? `${acceptance.amcDuration} offered` : 'Not offered'}</p><p><strong>Training:</strong> {acceptance.trainingCompleted ? 'Completed' : 'Pending'}</p></div></div>
+            <div className="border rounded-lg p-3"><h3 className="text-sm font-semibold text-gray-900 mb-2">Warranty & Support</h3><div className="text-sm space-y-1"><p><strong>Warranty:</strong> {acceptance.warrantyPeriod} (from {acceptance.warrantyStartDate})</p><p><strong>AMC:</strong> {acceptance.amcOffered ? `${acceptance.amcDuration} offered` : 'Not offered'}</p><p><strong>Training:</strong> {[acceptance.trainingCompleted ? 'Completed' : 'Pending', training.trainees, training.duration, training.completionDate, training.trainerName && `by ${training.trainerName}`, training.certificationIssued && 'certificates issued'].filter(Boolean).join(', ')}</p>{warranty.amcCost && <p><strong>AMC cost:</strong> {warranty.amcCost}</p>}{warranty.terms && <p><strong>Terms:</strong> {warranty.terms}</p>}</div></div>
+            {(acceptance.defectsList ?? []).length > 0 && (<div className="border rounded-lg p-3 col-span-2"><h3 className="text-sm font-semibold text-gray-900 mb-2">Punch List ({acceptance.completedPunchItems}/{acceptance.punchListItems} completed)</h3><ul className="list-disc list-inside text-sm text-gray-700 space-y-1">{acceptance.defectsList.map((d: string, i: number) => (<li key={i}>{d}</li>))}</ul></div>)}
           </div>
           {acceptance.remarks && (<div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3"><p className="text-sm font-semibold text-gray-900 mb-1">Remarks:</p><p className="text-sm text-gray-700">{acceptance.remarks}</p></div>)}
-          {acceptance.signedBy && (<div className="mt-4 border-t pt-4"><div className="grid grid-cols-2 gap-2 text-sm"><div><p className="text-gray-600">Signed by:</p><p className="font-semibold text-gray-900">{acceptance.signedBy} ({acceptance.signedByDesignation})</p><p className="text-xs text-gray-500">{acceptance.signedDate}</p></div><div><p className="text-gray-600">Witnessed by:</p><p className="font-semibold text-gray-900">{acceptance.witnessedBy}</p></div></div></div>)}
+          {acceptance.signedBy && (<div className="mt-4 border-t pt-4"><div className="grid grid-cols-2 gap-2 text-sm"><div><p className="text-gray-600">Signed by:</p><p className="font-semibold text-gray-900">{acceptance.signedBy} ({acceptance.signedByDesignation})</p><p className="text-xs text-gray-500">{acceptance.signedDate}</p></div><div><p className="text-gray-600">Witnessed by:</p><p className="font-semibold text-gray-900">{acceptance.witnessedBy} {witnessDesignation && `(${witnessDesignation})`}</p></div></div></div>)}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700">Close</button>

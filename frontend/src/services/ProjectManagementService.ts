@@ -164,6 +164,7 @@ export interface PmDeliverable {
     quantity: number;
     unit: string;
     notes: string;
+    qualityChecks?: string[] | null;
 }
 
 export interface PmProjectIssue {
@@ -373,7 +374,7 @@ export interface PmCustomerAcceptance {
     totalDocuments?: number;
     docsSubmitted?: number;
     docsPending?: number;
-    defectsList?: string[];
+    defectsList?: (string | Record<string, unknown>)[];
     punchListItems?: number;
     completedPunchItems?: number;
     trainingCompleted?: boolean;
@@ -381,6 +382,8 @@ export interface PmCustomerAcceptance {
     warrantyStartDate?: string;
     amcOffered?: boolean;
     amcDuration?: string;
+    /** Training, warranty and signing details without a column of their own. */
+    details?: Record<string, unknown> | null;
     signedBy?: string;
     signedByDesignation?: string;
     signedDate?: string;
@@ -2677,7 +2680,21 @@ class ProjectManagementService {
     }
 
     // Goods receipt (GRN) — [id]/procurement/receipt
-    createGoodsReceipt(data: { purchaseOrderId: string; receivedBy: string; deliveryNoteRef: string }) {
+    createGoodsReceipt(data: {
+        purchaseOrderId: string;
+        receivedBy: string;
+        deliveryNoteRef: string;
+        receivedDate?: string;
+        lines?: Array<{
+            bomDetailId: string;
+            description: string;
+            orderedQty: number;
+            receivedQty: number;
+            unit: string;
+            accepted: boolean;
+            remarks?: string;
+        }>;
+    }) {
         return this.pmModulePost<any>('/api/procurement/grn', data);
     }
 
@@ -2733,6 +2750,8 @@ class ProjectManagementService {
         bomHeaderId: string;
         lines: { bomDetailId: string; quantity: number; preferredVendor?: string }[];
         requiredByDate?: string;
+        priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
+        justification?: string;
     }): Promise<any> {
         return this.pmModulePost<any>('/api/procurement/pr', data);
     }

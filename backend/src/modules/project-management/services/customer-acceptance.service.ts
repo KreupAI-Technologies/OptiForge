@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CustomerAcceptanceEntity } from '../entities/customer-acceptance.entity';
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
@@ -33,9 +34,16 @@ export class CustomerAcceptanceService {
       : [];
     const documentation = Array.isArray(data.documentation) ? data.documentation : [];
     const defectsList = Array.isArray(data.defectsList) ? data.defectsList : [];
+    const acceptanceNumber =
+      data.acceptanceNumber ||
+      (await nextDocumentNumber(this.repo, 'acceptanceNumber', {
+        prefix: `ACC-${new Date().getFullYear()}-`,
+        width: 4,
+      }));
     const row = this.repo.create({
       companyId: companyOr(undefined, 'default'),
       ...data,
+      acceptanceNumber,
       deliverables,
       acceptanceCriteria,
       documentation,

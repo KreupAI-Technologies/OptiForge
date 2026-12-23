@@ -62,6 +62,7 @@ interface Document {
 export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProject, setFilterProject] = useState<string>('all');
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -128,8 +129,7 @@ export default function DocumentsPage() {
     pending: mockDocuments.filter(d => d.status === 'Under Review').length,
     draft: mockDocuments.filter(d => d.status === 'Draft').length,
     totalSize: mockDocuments.reduce((sum, d) => {
-      const size = parseFloat(d.fileSize);
-      return sum + size;
+      return sum + (parseFloat(d.fileSize) || 0);
     }, 0).toFixed(1),
   };
 
@@ -141,12 +141,13 @@ export default function DocumentsPage() {
       (doc.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesType = filterType === 'all' || doc.documentType === filterType;
     const matchesStatus = filterStatus === 'all' || doc.status === filterStatus;
+    const matchesCategory = filterCategory === 'all' || doc.category === filterCategory;
     const matchesProject = filterProject === 'all' || doc.projectId === filterProject;
 
     // Tab filtering
     const matchesTab = activeTab === 'all' || (activeTab === 'my_approvals' && doc.status === 'Under Review'); // Mock logic for "My Approvals"
 
-    return matchesSearch && matchesType && matchesStatus && matchesProject && matchesTab;
+    return matchesSearch && matchesType && matchesStatus && matchesCategory && matchesProject && matchesTab;
   });
 
   const totalPages = Math.ceil(filteredDocuments.length / itemsPerPage);
@@ -598,13 +599,14 @@ export default function DocumentsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
               <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm font-medium"
               >
                 <option value="all">All Categories</option>
-                <option value="Technical">Technical</option>
-                <option value="Legal">Legal</option>
-                <option value="Confirmation">Confirmation</option>
-                <option value="Quality">Quality</option>
+                {[...new Set(mockDocuments.map((d) => d.category).filter(Boolean))].sort().map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
               </select>
             </div>
             <div>

@@ -14,6 +14,8 @@ interface WorkflowStep {
     type: 'approval' | 'automation' | 'notification' | 'condition';
     name: string;
     description: string;
+    /** `<field> <op> <value>`, joined by && or ||; the step runs only when it holds. */
+    condition?: string;
     assigneeType?: 'user' | 'role' | 'manager' | 'requester';
     assigneeValue?: string;
     config?: any;
@@ -326,6 +328,8 @@ export default function CreateWorkflowTemplatePage() {
                                                         <label className="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1.5">Criteria</label>
                                                         <input
                                                             type="text"
+                                                            value={step.condition ?? ''}
+                                                            onChange={(e) => updateStep(step.id, { condition: e.target.value })}
                                                             placeholder="e.g., amount > 5000"
                                                             className="w-full px-3 py-1.5 bg-gray-50 border-none rounded text-xs focus:ring-1 focus:ring-orange-500"
                                                         />

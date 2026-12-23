@@ -377,6 +377,7 @@ export const pmRequisitions = {
     requiredByDate: string;
     priority: 'Low' | 'Medium' | 'High' | 'Urgent';
     purpose: string;
+    notes?: string;
     lines: Array<{ itemId: string; itemCode: string; itemName: string; uom: string; quantity: number; unitPrice: number }>;
   }): Promise<ProjectRequisition> {
     const today = new Date().toISOString().slice(0, 10);
@@ -390,6 +391,7 @@ export const pmRequisitions = {
       department: 'Projects',
       project: input.projectId,
       purpose: input.purpose,
+      ...(input.notes ? { notes: input.notes } : {}),
       items: input.lines.map((l, i) => ({
         lineNumber: i + 1,
         itemId: l.itemId,

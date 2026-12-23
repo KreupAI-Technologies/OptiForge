@@ -22,6 +22,7 @@ import {
     Building2,
     User
 } from 'lucide-react';
+import { rowMatches } from '@/lib/row-search';
 
 // Mock Schedule Data
 interface ScheduleShipment {
@@ -49,6 +50,7 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 
 
 export default function ShippingSchedulePage() {
+    const [searchTerm, setSearchTerm] = useState('');
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [viewMode, setViewMode] = useState<'list' | 'timeline'>('list');
     const router = useRouter();
@@ -240,13 +242,15 @@ export default function ShippingSchedulePage() {
                             <input
                                 type="text"
                                 placeholder="Search shipments..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 className="pl-10 pr-4 py-1.5 border border-gray-100 bg-gray-50 rounded-lg text-xs w-64"
                             />
                         </div>
                     </div>
 
                     <div className="divide-y divide-gray-50">
-                        {scheduleData.map((shipment) => (
+                        {scheduleData.filter((r) => rowMatches(r, searchTerm)).map((shipment) => (
                             <div key={shipment.id} className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group">
                                 <div className="flex items-start gap-2">
                                     <div className="text-center min-w-[60px]">

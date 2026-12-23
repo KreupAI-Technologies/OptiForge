@@ -24,6 +24,7 @@ import {
   Info,
   Shield,
 } from 'lucide-react';
+import { lookup } from '@/lib/lookup';
 
 // ============================================================================
 // Types
@@ -244,8 +245,8 @@ function AnomalyCard({
   onAcknowledge?: () => void;
   onClick?: () => void;
 }) {
-  const metric = metricConfig[anomaly.metricType];
-  const severity = severityConfig[anomaly.severity];
+  const metric = lookup(metricConfig, anomaly.metricType);
+  const severity = lookup(severityConfig, anomaly.severity);
   const MetricIcon = metric.icon;
   const SeverityIcon = severity.icon;
 

@@ -39,6 +39,7 @@ interface CloseHistory {
 }
 
 export default function PeriodClosePage() {
+    const [taskFilter, setTaskFilter] = useState('all');
     const [activeTab, setActiveTab] = useState<'checklist' | 'overview' | 'history'>('checklist');
     const [tasks, setTasks] = useState<CloseTask[]>([]);
     const [history, setHistory] = useState<CloseHistory[]>([]);
@@ -244,10 +245,10 @@ export default function PeriodClosePage() {
                             <div className="flex items-center justify-between">
                                 <h2 className="text-lg font-bold text-gray-900">Closing Checklist</h2>
                                 <div className="flex gap-2">
-                                    <select className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
-                                        <option>All Tasks</option>
-                                        <option>Pending</option>
-                                        <option>Completed</option>
+                                    <select value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
+                                        <option value="all">All Tasks</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="completed">Completed</option>
                                     </select>
                                     <button
                                         onClick={() => void load()}
@@ -261,7 +262,7 @@ export default function PeriodClosePage() {
                             </div>
 
                             <div className="space-y-3">
-                                {tasks.map((task) => (
+                                {tasks.filter((t) => taskFilter === 'all' || (t.status === 'completed') === (taskFilter === 'completed')).map((task) => (
                                     <div key={task.id} className="bg-white border border-gray-200 rounded-xl p-3 shadow-sm hover:shadow-md transition-shadow group">
                                         <div className="flex items-start sm:items-center justify-between gap-2">
                                             <div className="flex items-start gap-3">

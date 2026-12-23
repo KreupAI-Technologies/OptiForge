@@ -14,6 +14,7 @@ interface SalaryCertificateRequest {
   period: string;
   includeBreakup: boolean;
   deliveryMode: 'email' | 'physical' | 'both';
+  copies?: number | null;
   status: 'pending' | 'approved' | 'generated' | 'delivered';
   requestedBy: string;
   approvedBy?: string;
@@ -33,6 +34,7 @@ export default function SalaryCertificatePage() {
   const [period, setPeriod] = useState('Current Month');
   const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>('email');
   const [includeBreakup, setIncludeBreakup] = useState(false);
+  const [copies, setCopies] = useState('1');
   const [remarks, setRemarks] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -47,6 +49,7 @@ export default function SalaryCertificatePage() {
         purpose: row.purpose ?? '',
         period: row.period ?? '',
         includeBreakup: Boolean(row.includeBreakup),
+        copies: row.copies,
         deliveryMode: (row.deliveryMode ?? 'email') as SalaryCertificateRequest['deliveryMode'],
         status: (row.status ?? 'pending') as SalaryCertificateRequest['status'],
         requestedBy: row.requestedBy ?? '',
@@ -74,6 +77,7 @@ export default function SalaryCertificatePage() {
     setPeriod('Current Month');
     setDeliveryMode('email');
     setIncludeBreakup(false);
+    setCopies('1');
     setRemarks('');
   };
 
@@ -88,6 +92,7 @@ export default function SalaryCertificatePage() {
         period,
         includeBreakup,
         deliveryMode,
+        copies: deliveryMode === 'email' ? null : Math.min(3, Math.max(1, Number(copies) || 1)),
         remarks,
         status: 'pending',
       });
@@ -245,7 +250,9 @@ export default function SalaryCertificatePage() {
                 type="number"
                 min="1"
                 max="3"
-                defaultValue="1"
+                value={copies}
+                disabled={deliveryMode === 'email'}
+                onChange={(e) => setCopies(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -321,7 +328,7 @@ export default function SalaryCertificatePage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivery Mode</p>
-                <p className="text-sm font-semibold text-gray-900 capitalize">{request.deliveryMode}</p>
+                <p className="text-sm font-semibold text-gray-900 capitalize">{request.deliveryMode}{request.copies ? ` (${request.copies} ${request.copies === 1 ? 'copy' : 'copies'})` : ''}</p>
               </div>
             </div>
 

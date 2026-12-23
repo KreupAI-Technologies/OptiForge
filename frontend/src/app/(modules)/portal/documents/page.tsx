@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Folder, FileText, Download, Search, Grid, List, } from 'lucide-react';
 import Link from 'next/link';
 import { PortalService, type PortalDocumentItem } from '@/services/portal.service';
+import { rowMatches } from '@/lib/row-search';
 
 interface DocView { id: string; name: string; type: 'folder' | 'file'; items?: string; size?: string; date: string; downloadUrl?: string; }
 
@@ -22,6 +23,7 @@ function formatDate(value?: string): string {
 }
 
 export default function PortalDocumentsPage() {
+    const [searchTerm, setSearchTerm] = useState('');
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
     const [files, setFiles] = useState<DocView[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -84,6 +86,8 @@ export default function PortalDocumentsPage() {
                     <input
                         type="text"
                         placeholder="Search documents..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                 </div>
@@ -130,7 +134,7 @@ export default function PortalDocumentsPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {files.map((file) => (
+                            {files.filter((r) => rowMatches(r, searchTerm)).map((file) => (
                                 <tr key={file.id} className="hover:bg-gray-50 group">
                                     <td className="px-3 py-2 flex items-center gap-3">
                                         {file.type === 'folder' ? (
@@ -162,7 +166,7 @@ export default function PortalDocumentsPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                    {files.map((file) => (
+                    {files.filter((r) => rowMatches(r, searchTerm)).map((file) => (
                         <div key={file.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 hover:shadow-md transition-shadow group cursor-pointer">
                             <div className="flex justify-between items-start mb-2">
                                 {file.type === 'folder' ? (

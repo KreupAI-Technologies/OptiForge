@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { User, Mail, Phone, MapPin, Calendar, Briefcase, Shield, Key, Bell, Eye, EyeOff, Save, Edit2, Loader2, AlertCircle } from 'lucide-react';
 import { authService, AuthProfile } from '@/services/auth.service';
+import Link from 'next/link';
 import SecurityPanel from '@/components/profile/SecurityPanel';
 
 interface ProfileData {
@@ -389,27 +390,10 @@ export default function UserProfilePage() {
             {activeTab === 'preferences' && (
               <div className="space-y-3">
                 <h2 className="text-xl font-semibold text-gray-900">Notification Preferences</h2>
-
-                <div className="space-y-2">
-                  {[
-                    { id: 'email', name: 'Email Notifications', description: 'Receive notifications via email' },
-                    { id: 'push', name: 'Push Notifications', description: 'Receive browser push notifications' },
-                    { id: 'orders', name: 'Order Updates', description: 'Get notified about order status changes' },
-                    { id: 'approvals', name: 'Approval Requests', description: 'Notifications for pending approvals' },
-                    { id: 'reports', name: 'Report Generation', description: 'Get notified when reports are ready' },
-                  ].map((pref) => (
-                    <div key={pref.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <h4 className="font-medium text-gray-900">{pref.name}</h4>
-                        <p className="text-sm text-gray-600">{pref.description}</p>
-                      </div>
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" className="sr-only peer" defaultChecked />
-                        <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                      </label>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-sm text-gray-600">Choose which notifications reach you, and whether by email, push or sound.</p>
+                <Link href="/notifications/preferences" className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                  Open notification preferences
+                </Link>
               </div>
             )}
           </div>
