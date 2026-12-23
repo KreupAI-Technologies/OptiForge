@@ -97,6 +97,7 @@ export default function EditInvoicePage() {
   });
 
   const [formData, setFormData] = useState<InvoiceFormData>(emptyForm);
+  const [side, setSide] = useState<'Customer' | 'Vendor'>('Customer');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -112,6 +113,7 @@ export default function EditInvoicePage() {
         if (inv.status !== InvoiceStatus.DRAFT) {
           setLoadError(`Invoice ${inv.invoiceNumber} is ${inv.statusLabel}; only a draft can be edited.`);
         }
+        setSide(inv.partyType === 'Vendor' ? 'Vendor' : 'Customer');
         const igst = inv.taxBreakup?.some((t) => /IGST/i.test(t.taxName));
         const address = (text?: string) => ({ street: text ?? '', city: '', state: '', pincode: '' });
         setFormData((prev) => ({
@@ -271,8 +273,9 @@ export default function EditInvoicePage() {
       const { subtotal } = calculateTotals();
       const discountValue = parseFloat(formData.discountValue) || 0;
       await InvoiceService.updateInvoice(invoiceId, {
-        customerId: formData.customerId,
-        customerName: formData.customer,
+        ...(side === 'Vendor'
+          ? { vendorId: formData.customerId, vendorName: formData.customer }
+          : { customerId: formData.customerId, customerName: formData.customer }),
         customerAddress: fmt(formData.billingAddress),
         shippingAddress: fmt(formData.shippingAddress),
         invoiceDate: formData.invoiceDate,
@@ -423,19 +426,19 @@ export default function EditInvoicePage() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                 <Building2 className="h-5 w-5 mr-2 text-blue-600" />
-                Customer Details
+                {side} Details
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Customer <span className="text-red-500">*</span>
+                    {side} <span className="text-red-500">*</span>
                   </label>
-                  <InvoicePartyPicker value={formData.customerId} onChange={handleCustomerChange} />
+                  <InvoicePartyPicker side={side} value={formData.customerId} onChange={handleCustomerChange} />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Customer GST Number</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">{side} GST Number</label>
                   <input
                     type="text"
                     value={formData.customerGST}

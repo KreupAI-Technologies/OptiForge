@@ -34,6 +34,7 @@ interface Invoice {
   id: string;
   invoiceNumber: string;
   status: 'draft' | 'submitted' | 'approved' | 'posted' | 'sent' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled' | 'void';
+  side: string;
   customer: string;
   customerGST: string;
   invoiceDate: string;
@@ -166,6 +167,7 @@ export default function ViewInvoicePage() {
         id: m.id,
         invoiceNumber: m.invoiceNumber,
         status: UI_STATUS[m.status] ?? 'draft',
+        side: m.partyType,
         customer: m.partyName,
         customerGST: '',
         invoiceDate: day(m.invoiceDate),
@@ -520,11 +522,11 @@ export default function ViewInvoicePage() {
               <div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                   <Building2 className="h-5 w-5 mr-2 text-blue-600" />
-                  Customer Information
+                  {invoice.side} Information
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3 space-y-3">
                   <div>
-                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Customer Name</p>
+                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">{invoice.side} Name</p>
                     <p className="text-sm font-semibold text-gray-900">{invoice.customer}</p>
                   </div>
                   <div>
