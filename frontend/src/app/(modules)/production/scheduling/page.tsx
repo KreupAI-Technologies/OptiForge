@@ -109,7 +109,7 @@ const ProductionSchedulingPage = () => {
   const filteredSchedules = schedules.filter(schedule => {
     const matchesSearch =
       (schedule.schedule_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (schedule.work_order_id ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      nameOf(schedule.work_order_id).toLowerCase().includes(searchTerm.toLowerCase()) ||
       (schedule.product_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (schedule.product_code ?? '').toLowerCase().includes(searchTerm.toLowerCase())
 

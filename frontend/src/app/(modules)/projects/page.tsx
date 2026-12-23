@@ -321,7 +321,7 @@ export default function ProjectsDashboard() {
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{milestone.title}</p>
-                        <p className="text-sm text-gray-600 mt-1">{milestone.project}</p>
+                        <p className="text-sm text-gray-600 mt-1">{activeProjects.find((p) => p.id === milestone.project)?.name ?? '—'}</p>
                       </div>
                       <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getMilestoneStatusColor(milestone.status)}`}>
                         {(milestone.status ?? '').replace('_', ' ').toUpperCase()}

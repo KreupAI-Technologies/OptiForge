@@ -33,6 +33,7 @@ import { AuditEvent } from '../../common/audit/audit-event.entity';
 import {
   ACTIVITY_ENTITY_NAMES,
   ActivityItem,
+  ACTIVITY_SOURCES,
   describeActivity,
   insertedRef,
 } from './activity-feed';
@@ -150,6 +151,26 @@ export class DashboardService {
     };
   }
 
+  /** Numbers of documents whose creation is not in the audit trail (imported or seeded ones). */
+  private async readDocumentRefs(events: AuditEvent[], refs: Map<string, string>): Promise<void> {
+    for (const { entityName, numberField } of ACTIVITY_SOURCES) {
+      const ids = events
+        .filter((e) => e.entityName === entityName && e.entityId && !refs.has(e.entityId))
+        .map((e) => e.entityId as string);
+      if (ids.length === 0) continue;
+      const documents = await this.dataSource
+        .getRepository<{ id: string } & Record<string, unknown>>(entityName)
+        .find({ where: { id: In([...new Set(ids)]) } })
+        .catch((err) => {
+          this.logger.warn(
+            `dashboard ${entityName} lookup failed (${(err as Error)?.message ?? err})`,
+          );
+          return [];
+        });
+      for (const d of documents) if (d[numberField]) refs.set(d.id, String(d[numberField]));
+    }
+  }
+
   /** Latest business documents created or moved to a new status (audit trail). */
   async getActivity(limit = 8): Promise<ActivityItem[]> {
     const repo = this.dataSource.getRepository(AuditEvent);
@@ -188,6 +209,7 @@ export class DashboardService {
         if (r && e.entityId) refs.set(e.entityId, r);
       }
     }
+    await this.readDocumentRefs(events, refs);
     const items: ActivityItem[] = [];
     for (const e of events) {
       const item = describeActivity(e, e.entityId ? refs.get(e.entityId) : null);

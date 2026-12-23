@@ -212,7 +212,7 @@ const ProductionSchedulingAddPage = () => {
           new Date(wo.dueDate) > new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
       const matchesSearch =
         searchQuery === "" ||
-        (wo.id ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+        nameOf(wo.id).toLowerCase().includes(searchQuery.toLowerCase()) ||
         (wo.product ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (wo.productCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
 
