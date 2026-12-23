@@ -187,6 +187,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       return [p.name, p.supplier, p.category, p.sku ?? '', p.description].some((v) => v.toLowerCase().includes(q));
     }
     return true;
+  }).sort((a, b) => {
+    const ratingOf = (id?: string | null) => supplierRating.get(id ?? '') ?? 0;
+    if (defaultSort === 'price_asc') return a.price - b.price;
+    if (defaultSort === 'price_desc') return b.price - a.price;
+    if (defaultSort === 'rating') return ratingOf(b.supplierId) - ratingOf(a.supplierId);
+    return 0;
   });
   const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
@@ -342,12 +348,16 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <select className="px-3 py-2 border rounded-lg text-sm">
-                <option>Sort by: Relevance</option>
-                <option>Price: Low to High</option>
-                <option>Price: High to Low</option>
-                <option>Rating: High to Low</option>
-                <option>Newest First</option>
+              <select
+                aria-label="Sort products"
+                value={defaultSort}
+                onChange={(e) => setDefaultSort(e.target.value)}
+                className="px-3 py-2 border rounded-lg text-sm"
+              >
+                <option value="relevance">Sort by: Relevance</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rating">Rating: High to Low</option>
               </select>
 
               <div className="flex gap-1">
@@ -1379,7 +1389,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                   <option value="price_asc">Price: Low to High</option>
                   <option value="price_desc">Price: High to Low</option>
                   <option value="rating">Rating: High to Low</option>
-                  <option value="newest">Newest First</option>
                 </select>
               </div>
             </div>

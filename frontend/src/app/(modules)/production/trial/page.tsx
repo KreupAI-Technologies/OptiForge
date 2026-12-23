@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -245,7 +246,7 @@ export default function TrialInstallationPage() {
                         const StatusIcon = getStatusIcon(trial.status);
                         const passedChecks = (trial.checklist ?? []).filter((c) => c.status === 'Pass').length;
                         const totalChecks = (trial.checklist ?? []).length;
-                        const progress = (passedChecks / totalChecks) * 100;
+                        const progress = percentOf(passedChecks, totalChecks);
 
                         return (
                             <div key={trial.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">

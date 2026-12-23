@@ -30,6 +30,8 @@ interface CounterMaterial {
   edgeProfiles: string[];
   finishes: string[];
   pricePerSqFt: number;
+  /** Saved JSON of the material; holds the installation cost. */
+  specifications: Record<string, unknown>;
   installation: {
     complexity: 'Simple' | 'Moderate' | 'Complex';
     costPerSqFt: number;
@@ -92,7 +94,7 @@ const mapApiToLocal = (api: ApiCounterMaterial): CounterMaterial => {
     pricePerSqFt: api.pricePerSqFt ?? 0,
     installation: {
       complexity: 'Moderate',
-      costPerSqFt: 0
+      costPerSqFt: Number(api.specifications?.installationCostPerSqFt) || 0
     },
     maintenance: {
       sealing: false,
@@ -105,6 +107,7 @@ const mapApiToLocal = (api: ApiCounterMaterial): CounterMaterial => {
     ecoFriendly: false,
     rating: 0,
     status,
+    specifications: api.specifications ?? {},
     metadata: {
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -160,6 +163,8 @@ export default function CounterMaterialMaster() {
     const priceRaw = (document.getElementById('cm-price') as HTMLInputElement)?.value;
     const status = (document.getElementById('cm-status') as HTMLSelectElement)?.value;
 
+    const installRaw = (document.getElementById('cm-install-cost') as HTMLInputElement)?.value;
+
     const pricePerSqFt = priceRaw ? parseFloat(priceRaw) : undefined;
 
     const payload = {
@@ -171,7 +176,11 @@ export default function CounterMaterialMaster() {
       heatResistance: heatResistance || undefined,
       scratchResistance: scratchResistance || undefined,
       pricePerSqFt: pricePerSqFt != null && !Number.isNaN(pricePerSqFt) ? pricePerSqFt : undefined,
-      status: status || undefined
+      status: status || undefined,
+      specifications: {
+        ...(selectedMaterial?.specifications ?? {}),
+        installationCostPerSqFt: Number(installRaw) || 0
+      }
     };
 
     try {
@@ -535,6 +544,7 @@ export default function CounterMaterialMaster() {
                       Installation Cost/Sq.Ft (₹)
                     </label>
                     <input
+                      id="cm-install-cost"
                       type="number"
                       defaultValue={selectedMaterial?.installation.costPerSqFt}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"

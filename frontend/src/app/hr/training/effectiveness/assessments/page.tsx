@@ -20,6 +20,7 @@ import {
   ResponsiveContainer,
   Cell
 } from 'recharts';
+import { rowMatches } from '@/lib/row-search';
 
 /** A question as stored on the assessment (the server grades against it). */
 export interface AssessmentQuestion {
@@ -54,6 +55,7 @@ const blankQuestion = (): DraftQuestion => ({ question: '', marks: 5, options: '
 const questionText = (q: AssessmentQuestion) => q.question ?? q.q ?? '';
 
 export default function AssessmentsPage() {
+  const [searchTerm, setSearchTerm] = useState('');
   const [assessments, setAssessments] = useState<AssessmentRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -349,6 +351,8 @@ export default function AssessmentsPage() {
             <input
               type="text"
               placeholder="Search tests..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
             />
           </div>
@@ -370,7 +374,7 @@ export default function AssessmentsPage() {
                   <td colSpan={5} className="px-3 py-8 text-center text-gray-500">No assessments yet.</td>
                 </tr>
               ) : (
-                assessments.map((row) => (
+                assessments.filter((r) => rowMatches(r, searchTerm)).map((row) => (
                   <tr key={row.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-3 py-2 font-medium text-gray-900">{row.title}</td>
                     <td className="px-3 py-2 capitalize">{row.assessmentType}</td>

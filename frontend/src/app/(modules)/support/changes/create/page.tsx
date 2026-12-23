@@ -32,6 +32,8 @@ interface SystemOption {
   category: string
 }
 
+const READINESS = ['Stakeholders notified', 'Backup completed', 'Rollback plan tested', 'Change window approved', 'Resources allocated']
+
 export default function CreateChange() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
@@ -58,6 +60,7 @@ export default function CreateChange() {
     attachments: []
   })
 
+  const [ready, setReady] = useState<string[]>([])
   const [systems, setSystems] = useState<SystemOption[]>([])
   const [systemsError, setSystemsError] = useState<string | null>(null)
 
@@ -132,6 +135,7 @@ export default function CreateChange() {
         formData.affectedUsers && `Affected users: ${formData.affectedUsers}`,
         formData.estimatedDuration && `Estimated duration: ${formData.estimatedDuration}`,
         formData.impact && `Impact: ${formData.impact}`,
+        ready.length > 0 && `Done before implementation: ${READINESS.filter(i => ready.includes(i)).join(', ')}`,
       ].filter(Boolean).join('\n')
       await itil.changes.create({
         title: (formData.title ?? '').trim(),
@@ -527,26 +531,17 @@ export default function CreateChange() {
                 Pre-Implementation Checklist
               </h3>
               <div className="space-y-2 text-sm text-blue-800">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span>Stakeholders notified</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span>Backup completed</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span>Rollback plan tested</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span>Change window approved</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded" />
-                  <span>Resources allocated</span>
-                </label>
+                {READINESS.map((item) => (
+                  <label key={item} className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="rounded"
+                      checked={ready.includes(item)}
+                      onChange={(e) => setReady((r) => (e.target.checked ? [...r, item] : r.filter((x) => x !== item)))}
+                    />
+                    <span>{item}</span>
+                  </label>
+                ))}
               </div>
             </div>
           </div>

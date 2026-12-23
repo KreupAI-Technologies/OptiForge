@@ -27,6 +27,7 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { rowMatches } from '@/lib/row-search';
 
 interface Review {
   id: number | string;
@@ -40,6 +41,7 @@ interface Review {
 }
 
 export default function FeedbackPage() {
+  const [searchTerm, setSearchTerm] = useState('');
   const [filterPeriod, setFilterPeriod] = useState('Last 6 Months');
   const [reviews, setReviews] = useState<Review[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -296,10 +298,6 @@ export default function FeedbackPage() {
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-3">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-lg font-bold text-gray-900">Satisfaction Trends</h2>
-            <select className="text-sm border-gray-300 rounded-lg">
-              <option>Last 6 Months</option>
-              <option>This Year</option>
-            </select>
           </div>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -365,12 +363,14 @@ export default function FeedbackPage() {
             <input
               type="text"
               placeholder="Search reviews..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
             />
           </div>
         </div>
         <div className="divide-y divide-gray-100">
-          {reviews.map((review) => (
+          {reviews.filter((r) => rowMatches(r, searchTerm)).map((review) => (
             <div key={review.id} className="p-6 hover:bg-gray-50 transition-colors">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-3">

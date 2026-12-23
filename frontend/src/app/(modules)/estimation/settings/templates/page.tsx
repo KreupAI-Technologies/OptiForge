@@ -121,7 +121,7 @@ export default function EstimationSettingsTemplatesPage() {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this template?')) return
     try {
-      await estimationTemplateService.deleteBoqTemplate(id)
+      await estimationTemplateService.deleteTemplate(id)
       setTemplates((prev) => prev.filter((t) => t.id !== id))
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to delete template')

@@ -143,7 +143,6 @@ export interface QuickAnalysisData {
   summary: {
     totalDowntime: number
     totalEvents: number
-    availability: number
   }
   topEquipment: Array<{
     rank: number
@@ -1004,6 +1003,7 @@ interface PeriodComparisonModalProps {
   isOpen: boolean
   onClose: () => void
   data: PeriodComparisonData
+  onPeriodChange: (period: 'period1' | 'period2', edge: 'start' | 'end', date: string) => void
   onExport?: () => void
   onReset?: () => void
 }
@@ -1012,6 +1012,7 @@ export function PeriodComparisonModal({
   isOpen,
   onClose,
   data,
+  onPeriodChange,
   onExport,
   onReset,
 }: PeriodComparisonModalProps) {
@@ -1117,7 +1118,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period1.start}
+                            value={data.period1.start}
+                            max={data.period1.end}
+                            onChange={(e) => e.target.value && onPeriodChange('period1', 'start', e.target.value)}
                           />
                         </div>
                         <div>
@@ -1125,7 +1128,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period1.end}
+                            value={data.period1.end}
+                            min={data.period1.start}
+                            onChange={(e) => e.target.value && onPeriodChange('period1', 'end', e.target.value)}
                           />
                         </div>
                       </div>
@@ -1140,7 +1145,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period2.start}
+                            value={data.period2.start}
+                            max={data.period2.end}
+                            onChange={(e) => e.target.value && onPeriodChange('period2', 'start', e.target.value)}
                           />
                         </div>
                         <div>
@@ -1148,7 +1155,9 @@ export function PeriodComparisonModal({
                           <input
                             type="date"
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            defaultValue={data.period2.end}
+                            value={data.period2.end}
+                            min={data.period2.start}
+                            onChange={(e) => e.target.value && onPeriodChange('period2', 'end', e.target.value)}
                           />
                         </div>
                       </div>
@@ -1575,15 +1584,6 @@ export function QuickAnalysisModal({
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target className="h-5 w-5 text-green-600" />
-                    <span className="text-sm text-green-700">Availability</span>
-                  </div>
-                  <p className="text-2xl font-bold text-green-900">
-                    {Number(data.summary.availability ?? 0).toFixed(2)}%
-                  </p>
-                </div>
               </div>
             </div>
 

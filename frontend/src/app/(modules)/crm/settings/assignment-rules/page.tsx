@@ -270,6 +270,13 @@ export default function AssignmentRulesPage() {
     return parts.join(' • ')
   }
 
+  // Share of everyone's capacity that is taken.
+  const everyone = rules.flatMap((r) => r.assignees ?? []);
+  const averageLoad = percentOf(
+    everyone.reduce((sum, a) => sum + (Number(a.currentLoad) || 0), 0),
+    everyone.reduce((sum, a) => sum + (Number(a.maxLoad) || 0), 0),
+  );
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -317,11 +324,7 @@ export default function AssignmentRulesPage() {
             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
               <div className="text-sm text-orange-600 font-medium">Avg. Load</div>
               <div className="text-2xl font-bold text-orange-900 mt-1">
-                {Math.round(
-                  rules.reduce((sum, r) =>
-                    sum + (r.assignees ?? []).reduce((s, a) => s + (Number(a.currentLoad) || 0), 0) / (r.assignees ?? []).length, 0
-                  ) / rules.length
-                )}%
+                {averageLoad}%
               </div>
             </div>
           </div>
@@ -499,7 +502,7 @@ export default function AssignmentRulesPage() {
                                   ? 'bg-orange-500'
                                   : 'bg-green-500'
                               }`}
-                              style={{ width: `${(assignee.currentLoad / assignee.maxLoad) * 100}%` }}
+                              style={{ width: `${percentOf(assignee.currentLoad, assignee.maxLoad)}%` }}
                             />
                           </div>
                         </div>

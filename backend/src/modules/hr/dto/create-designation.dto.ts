@@ -50,6 +50,30 @@ export class CreateDesignationDto {
   @Type(() => Number)
   gradeLevel?: number;
 
+  @ApiPropertyOptional({ description: 'Department' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  department?: string;
+
+  @ApiPropertyOptional({ description: 'Grade code, such as M2' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  grade?: string;
+
+  @ApiPropertyOptional({ description: 'Labour category' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  labourCategory?: string;
+
+  @ApiPropertyOptional({ description: 'Labour grade code, such as D1' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(20)
+  labourGrade?: string;
+
   @ApiPropertyOptional({ description: 'Minimum salary' })
   @IsNumber()
   @IsOptional()

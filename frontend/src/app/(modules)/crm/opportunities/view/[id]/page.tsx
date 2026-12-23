@@ -47,6 +47,8 @@ interface Opportunity {
   type: string;
   leadSource: string;
   description: string;
+  /** What the form asks beyond the basics, in the order it asks. */
+  requirements: Array<[label: string, text: string]>;
 }
 
 interface OpportunityActivity {
@@ -176,6 +178,16 @@ export default function ViewOpportunityPage() {
             type: raw.type ?? '',
             leadSource: raw.leadSource ?? '',
             description: raw.description ?? '',
+            requirements: [
+              ['Next Step', raw.nextStep],
+              ['Product Interest', (raw.productInterest ?? []).join(', ')],
+              ['Competitors', raw.competitors],
+              ['Customer Requirements', raw.customerRequirements],
+              ['Pain Points', raw.painPoints],
+              ['Decision Criteria', raw.decisionCriteria],
+              ['Timeline', raw.timeline],
+              ['Internal Notes', raw.internalNotes],
+            ].filter((row): row is [string, string] => Boolean(row[1])),
           });
           // Products are carried on the opportunity record itself.
           if (Array.isArray(raw.products)) {
@@ -501,6 +513,12 @@ export default function ViewOpportunityPage() {
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Description</p>
                   <p className="text-sm text-gray-900">{opportunity.description}</p>
                 </div>
+                {opportunity.requirements.map(([label, text]) => (
+                  <div key={label}>
+                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">{label}</p>
+                    <p className="text-sm text-gray-900 whitespace-pre-line">{text}</p>
+                  </div>
+                ))}
               </div>
             </div>
 

@@ -62,6 +62,10 @@ export class OvertimeRequest {
   @Column({ type: 'varchar', nullable: true })
   approvedDate: string;
 
+  /** What the approver wrote with the decision. */
+  @Column({ type: 'text', nullable: true })
+  decisionNote: string | null;
+
   @Column({ type: 'numeric', precision: 14, scale: 2, nullable: true })
   calculatedAmount: number;
 

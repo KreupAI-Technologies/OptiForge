@@ -48,6 +48,9 @@ export default function POCreationPage() {
   const [vendor, setVendor] = useState('Merino Industries Ltd.');
   const [items, setItems] = useState<POItem[]>([]);
   const [expectedDelivery, setExpectedDelivery] = useState('');
+  const [shipTo, setShipTo] = useState('');
+  const [paymentTerms, setPaymentTerms] = useState('Net 30');
+  const [vendorNotes, setVendorNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuth();
 
@@ -149,6 +152,11 @@ export default function POCreationPage() {
         requiredByDate: requiredBy,
         priority: 'Medium',
         purpose: `Purchase for ${selectedProject?.name ?? projectId} - preferred vendor ${vendor}`,
+        notes: [
+          `Payment terms: ${paymentTerms}`,
+          shipTo.trim() && `Deliver to: ${shipTo.trim()}`,
+          vendorNotes.trim() && `Notes to vendor: ${vendorNotes.trim()}`,
+        ].filter(Boolean).join('\n'),
         lines: lines.map((l) => ({
           itemId: l.itemId,
           itemCode: l.itemCode || l.description.slice(0, 20),
@@ -275,10 +283,6 @@ export default function POCreationPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">PO Date</Label>
-                    <Input type="date" defaultValue="2025-02-12" />
-                  </div>
-                  <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Reference PR</Label>
                     <Input value="Raised on send" readOnly className="bg-gray-50" />
                   </div>
@@ -289,7 +293,7 @@ export default function POCreationPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Shipping Address</Label>
-                  <Textarea defaultValue="Factory Unit 2, Industrial Area, Sector 5, Bangalore - 560001" />
+                  <Textarea placeholder="Where the vendor should deliver" value={shipTo} onChange={(e) => setShipTo(e.target.value)} />
                 </div>
               </CardContent>
             </Card>
@@ -344,7 +348,7 @@ export default function POCreationPage() {
               <CardContent className="space-y-3">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Payment Terms</Label>
-                  <Select defaultValue="Net 30">
+                  <Select value={paymentTerms} onValueChange={setPaymentTerms}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Advance">100% Advance</SelectItem>
@@ -355,7 +359,7 @@ export default function POCreationPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Notes to Vendor</Label>
-                  <Textarea placeholder="Special instructions..." className="h-32" />
+                  <Textarea placeholder="Special instructions..." value={vendorNotes} onChange={(e) => setVendorNotes(e.target.value)} className="h-32" />
                 </div>
               </CardContent>
             </Card>

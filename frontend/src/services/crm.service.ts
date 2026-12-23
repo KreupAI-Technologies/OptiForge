@@ -3,6 +3,8 @@
  * Comprehensive service for all CRM module API operations
  */
 
+import { fromRecord, toRecord, toRecordUpdate, type RecordShape } from '@/lib/record-shape';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -68,6 +70,95 @@ export function asArray<T = any>(payload: any): T[] {
 }
 
 // ============================================================================
+// Field names: what the screens call a field, and where the API keeps it
+// ============================================================================
+
+const CONTACT: RecordShape = {
+  names: { company: 'customerName', companyName: 'customerName', title: 'position', type: 'contactType' },
+  bag: 'details',
+  extras: [
+    'salutation',
+    'fax',
+    'website',
+    'accountLink',
+    'reportsTo',
+    'birthday',
+    'assistant',
+    'assistantPhone',
+    'facebook',
+    'preferredContactMethod',
+  ],
+};
+
+const CONTRACT: RecordShape = {
+  names: {
+    value: 'contractValue',
+    category: 'type',
+    customerCompany: 'customerName',
+    customer: 'contactName',
+    customerEmail: 'contactEmail',
+    assignedTo: 'ownerName',
+    createdDate: 'createdAt',
+  },
+  bag: 'details',
+  extras: ['paymentTerms', 'recurringValue', 'customerPhone', 'customerAddress', 'deliverables', 'tags', 'templateId'],
+};
+
+const TICKET: RecordShape = {
+  names: { customerCompany: 'customerName', customer: 'contactName', assignedTo: 'assignedToName' },
+};
+
+const OPPORTUNITY: RecordShape = {
+  names: { account: 'customerName', internalNotes: 'notes' },
+  bag: 'customFields',
+  extras: [
+    'contactName',
+    'type',
+    'nextStep',
+    'productInterest',
+    'competitors',
+    'customerRequirements',
+    'painPoints',
+    'decisionCriteria',
+    'timeline',
+  ],
+};
+
+const INTERACTION: RecordShape = {
+  names: { performedBy: 'performedByName' },
+  bag: 'metadata',
+  extras: ['customer', 'relatedOpportunity', 'relatedOrder'],
+};
+
+/** Reads and writes one kind of record at `path`, in the screens' field names. */
+function recordApi<T>(path: string, shape: RecordShape) {
+  const load = (id: string) => request<any>(`${path}/${id}`);
+  const read = (row: any) => fromRecord<T>(shape, row);
+  return {
+    list: async (filters?: Record<string, any>): Promise<T[]> => {
+      const rows = await request<any>(`${path}${buildQueryParams(filters ?? {})}`);
+      return Array.isArray(rows) ? rows.map(read) : Array.isArray(rows?.data) ? { ...rows, data: rows.data.map(read) } : rows;
+    },
+    getById: async (id: string): Promise<T> => read(await load(id)),
+    create: async (data: Record<string, any>): Promise<T> =>
+      read(await request<any>(path, { method: 'POST', body: JSON.stringify(toRecord(shape, data)) })),
+    update: async (id: string, data: Record<string, any>): Promise<T> =>
+      read(
+        await request<any>(`${path}/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(await toRecordUpdate(shape, data, () => load(id))),
+        }),
+      ),
+  };
+}
+
+const contactRecords = recordApi<CrmContact>('/crm/contacts', CONTACT);
+const contractRecords = recordApi<CrmContract>('/crm/contracts', CONTRACT);
+const ticketRecords = recordApi<CrmSupportTicket>('/crm/tickets', TICKET);
+const opportunityRecords = recordApi<CrmOpportunity>('/crm/opportunities', OPPORTUNITY);
+const interactionRecords = recordApi<any>('/crm/interactions-v2', INTERACTION);
+
+// ============================================================================
 // Interfaces
 // ============================================================================
 
@@ -95,6 +186,8 @@ export interface CrmContact {
   lastContactDate?: string;
   notes?: string;
   tags: string[];
+  roles?: Array<{ id: string; role: string; department: string; isPrimary: boolean }> | null;
+  details?: Record<string, unknown> | null;
   companyId: string;
   isActive: boolean;
   createdAt: string;
@@ -429,15 +522,13 @@ export const crmService = {
   // ===========================
   contacts: {
     getAll: (filters?: { search?: string; status?: string; department?: string; customerId?: string }) =>
-      request<CrmContact[]>(`/crm/contacts${buildQueryParams(filters || {})}`),
+      contactRecords.list(filters),
 
-    getById: (id: string) => request<CrmContact>(`/crm/contacts/${id}`),
+    getById: (id: string) => contactRecords.getById(id),
 
-    create: (data: Partial<CrmContact>) =>
-      request<CrmContact>('/crm/contacts', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmContact>) => contactRecords.create(data),
 
-    update: (id: string, data: Partial<CrmContact>) =>
-      request<CrmContact>(`/crm/contacts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmContact>) => contactRecords.update(id, data),
 
     delete: (id: string) => request<void>(`/crm/contacts/${id}`, { method: 'DELETE' }),
 
@@ -448,16 +539,13 @@ export const crmService = {
   // OPPORTUNITIES
   // ===========================
   opportunities: {
-    getAll: (filters?: { search?: string; stage?: string; ownerId?: string; customerId?: string; campaignId?: string }) =>
-      request<CrmOpportunity[]>(`/crm/opportunities${buildQueryParams(filters || {})}`),
+    getAll: (filters?: { search?: string; stage?: string; ownerId?: string; customerId?: string; campaignId?: string }) => opportunityRecords.list(filters),
 
-    getById: (id: string) => request<CrmOpportunity>(`/crm/opportunities/${id}`),
+    getById: (id: string) => opportunityRecords.getById(id),
 
-    create: (data: Partial<CrmOpportunity>) =>
-      request<CrmOpportunity>('/crm/opportunities', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmOpportunity>) => opportunityRecords.create(data),
 
-    update: (id: string, data: Partial<CrmOpportunity>) =>
-      request<CrmOpportunity>(`/crm/opportunities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmOpportunity>) => opportunityRecords.update(id, data),
 
     delete: (id: string) => request<void>(`/crm/opportunities/${id}`, { method: 'DELETE' }),
 
@@ -523,16 +611,13 @@ export const crmService = {
   // CONTRACTS
   // ===========================
   contracts: {
-    getAll: (filters?: { search?: string; status?: string; type?: string; customerId?: string }) =>
-      request<CrmContract[]>(`/crm/contracts${buildQueryParams(filters || {})}`),
+    getAll: (filters?: { search?: string; status?: string; type?: string; customerId?: string }) => contractRecords.list(filters),
 
-    getById: (id: string) => request<CrmContract>(`/crm/contracts/${id}`),
+    getById: (id: string) => contractRecords.getById(id),
 
-    create: (data: Partial<CrmContract>) =>
-      request<CrmContract>('/crm/contracts', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmContract>) => contractRecords.create(data),
 
-    update: (id: string, data: Partial<CrmContract>) =>
-      request<CrmContract>(`/crm/contracts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmContract>) => contractRecords.update(id, data),
 
     activate: (id: string) => request<CrmContract>(`/crm/contracts/${id}/activate`, { method: 'POST' }),
 
@@ -543,16 +628,13 @@ export const crmService = {
   // SUPPORT TICKETS
   // ===========================
   tickets: {
-    getAll: (filters?: { search?: string; status?: string; priority?: string; type?: string; assignedToId?: string; customerId?: string }) =>
-      request<CrmSupportTicket[]>(`/crm/tickets${buildQueryParams(filters || {})}`),
+    getAll: (filters?: { search?: string; status?: string; priority?: string; type?: string; assignedToId?: string; customerId?: string }) => ticketRecords.list(filters),
 
-    getById: (id: string) => request<CrmSupportTicket>(`/crm/tickets/${id}`),
+    getById: (id: string) => ticketRecords.getById(id),
 
-    create: (data: Partial<CrmSupportTicket>) =>
-      request<CrmSupportTicket>('/crm/tickets', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmSupportTicket>) => ticketRecords.create(data),
 
-    update: (id: string, data: Partial<CrmSupportTicket>) =>
-      request<CrmSupportTicket>(`/crm/tickets/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmSupportTicket>) => ticketRecords.update(id, data),
 
     resolve: (id: string, resolution: string) =>
       request<CrmSupportTicket>(`/crm/tickets/${id}/resolve`, { method: 'POST', body: JSON.stringify({ resolution }) }),
@@ -606,21 +688,18 @@ export const crmService = {
   // INTERACTIONS (v2 - Prisma-based)
   // ===========================
   interactions: {
-    getAll: (filters?: { type?: string; leadId?: string; contactId?: string; customerId?: string; opportunityId?: string }) =>
-      request<any[]>(`/crm/interactions-v2${buildQueryParams(filters || {})}`),
+    getAll: (filters?: { type?: string; leadId?: string; contactId?: string; customerId?: string; opportunityId?: string }) => interactionRecords.list(filters),
 
-    create: (data: any) =>
-      request<any>('/crm/interactions-v2', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: any) => interactionRecords.create(data),
 
-    update: (id: string, data: any) =>
-      request<any>(`/crm/interactions-v2/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => interactionRecords.update(id, data),
 
     delete: (id: string) => request<void>(`/crm/interactions-v2/${id}`, { method: 'DELETE' }),
 
     getStats: () => request<any>('/crm/interactions-v2/stats'),
 
     // v2 (Prisma) single-record fetch: GET /crm/interactions-v2/:id
-    getById: (id: string) => request<any>(`/crm/interactions-v2/${id}`),
+    getById: (id: string) => interactionRecords.getById(id),
 
     // Legacy TypeORM-backed interactions controller (GET /crm/interactions).
     // Returns a bare array of raw interaction records.

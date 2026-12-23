@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react'
 import { X, Plus, Trash2, AlertTriangle, TrendingUp, TrendingDown, CheckCircle, FileText, Upload, Download } from 'lucide-react'
+import { ItemPicker } from '@/components/inventory/StockPickers'
+import { AttachmentsService } from '@/services/attachments.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 
@@ -19,6 +21,9 @@ export interface AdjustmentItem {
   zone: string
   bin: string
   costImpact: number
+  uom?: string
+  /** Cost per unit; without one the current stock cost is used. */
+  valuationRate?: number
 }
 
 export interface StockAdjustmentData {
@@ -47,6 +52,7 @@ export interface BulkAdjustmentData {
     adjustedQuantity: number
     difference: number
     costImpact: number
+    valuationRate?: number
   }>
 }
 
@@ -120,13 +126,17 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
   })
 
   const addItem = () => {
-    if (!currentItem.itemCode || !currentItem.itemName) {
-      setErrors({ ...errors, item: 'Please fill in item details' })
+    if (!currentItem.itemId) {
+      setErrors({ ...errors, item: 'Pick an item from the list' })
       return
     }
 
     const difference = currentItem.adjustedQuantity - currentItem.currentQuantity
-    const updatedItem = { ...currentItem, difference }
+    const updatedItem = {
+      ...currentItem,
+      difference,
+      costImpact: difference * (currentItem.valuationRate ?? 0)
+    }
 
     setFormData({
       ...formData,
@@ -273,25 +283,23 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Item Code</label>
-                <input
-                  type="text"
-                  value={currentItem.itemCode}
-                  onChange={(e) => setCurrentItem({ ...currentItem, itemCode: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
-                  placeholder="Enter code"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Item Name</label>
-                <input
-                  type="text"
-                  value={currentItem.itemName}
-                  onChange={(e) => setCurrentItem({ ...currentItem, itemName: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
-                  placeholder="Enter name"
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Item</label>
+                <ItemPicker
+                  value={
+                    currentItem.itemId
+                      ? { id: currentItem.itemId, code: currentItem.itemCode, name: currentItem.itemName, uom: currentItem.uom ?? 'PCS' }
+                      : null
+                  }
+                  onPick={(item) =>
+                    setCurrentItem((c) => ({
+                      ...c,
+                      itemId: item?.id ?? '',
+                      itemCode: item?.code ?? '',
+                      itemName: item?.name ?? '',
+                      uom: item?.uom
+                    }))
+                  }
                 />
               </div>
 
@@ -340,12 +348,14 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cost Impact ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Unit Cost</label>
                 <input
                   type="number"
-                  value={currentItem.costImpact}
-                  onChange={(e) => setCurrentItem({ ...currentItem, costImpact: parseFloat(e.target.value) || 0 })}
+                  min="0"
+                  value={currentItem.valuationRate ?? ''}
+                  onChange={(e) => setCurrentItem({ ...currentItem, valuationRate: e.target.value === '' ? undefined : Number(e.target.value) })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
+                  placeholder="Current stock cost"
                   step="0.01"
                 />
               </div>
@@ -407,7 +417,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                         <td className={`border border-gray-300 px-3 py-2 text-sm text-right ${
                           item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                         }`}>
-                          ${Number(item.costImpact ?? 0).toFixed(2)}
+                          {item.valuationRate === undefined ? 'At stock cost' : item.costImpact.toFixed(2)}
                         </td>
                         <td className="border border-gray-300 px-3 py-2 text-center">
                           <button
@@ -526,25 +536,31 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
       return cells.map((c) => c.trim())
     }
 
-    const header = splitLine(lines[0]).map((h) => h.toLowerCase())
+    return toBulkItems(splitLine(lines[0]), lines.slice(1).map(splitLine))
+  }
+
+  /** Headings match whatever their case, spaces and punctuation: "Item Code", "itemCode" and "ITEM_CODE" are the same. */
+  const toBulkItems = (headings: string[], rows: string[][]): BulkAdjustmentData['items'] => {
+    const header = headings.map((h) => h.toLowerCase().replace(/[^a-z]/g, ''))
     const idx = (name: string) => header.indexOf(name)
     const itemCodeIdx = idx('itemcode') !== -1 ? idx('itemcode') : idx('sku')
     const itemNameIdx = idx('itemname') !== -1 ? idx('itemname') : idx('name')
     const currentIdx = idx('currentquantity') !== -1 ? idx('currentquantity') : idx('current')
     const adjustedIdx = idx('adjustedquantity') !== -1 ? idx('adjustedquantity') : idx('adjusted')
-    const costIdx = idx('costimpact') !== -1 ? idx('costimpact') : idx('cost')
+    const costIdx = idx('unitcost') !== -1 ? idx('unitcost') : idx('cost')
 
-    return lines.slice(1).map((line) => {
-      const cells = splitLine(line)
+    return rows.map((cells) => {
       const currentQuantity = parseFloat(cells[currentIdx]) || 0
       const adjustedQuantity = parseFloat(cells[adjustedIdx]) || 0
+      const unitCost = costIdx === -1 ? NaN : parseFloat(cells[costIdx])
       return {
         itemCode: itemCodeIdx !== -1 ? cells[itemCodeIdx] || '' : '',
         itemName: itemNameIdx !== -1 ? cells[itemNameIdx] || '' : '',
         currentQuantity,
         adjustedQuantity,
         difference: adjustedQuantity - currentQuantity,
-        costImpact: costIdx !== -1 ? parseFloat(cells[costIdx]) || 0 : 0
+        costImpact: (adjustedQuantity - currentQuantity) * (unitCost || 0),
+        valuationRate: Number.isNaN(unitCost) ? undefined : unitCost
       }
     })
   }
@@ -553,13 +569,19 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
     const file = e.target.files?.[0]
     if (!file) return
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      const items = parseCsvRows(String(reader.result ?? ''))
-      setFormData({ ...formData, uploadedFile: file, items })
+    e.target.value = ''
+
+    const show = (items: BulkAdjustmentData['items']) => {
+      setFormData((f) => ({ ...f, uploadedFile: file, items }))
+      setErrors({})
       setStep(2)
     }
-    reader.readAsText(file)
+    const read = /\.csv$/i.test(file.name)
+      ? file.text().then(parseCsvRows)
+      : AttachmentsService.parseSpreadsheet(file).then(({ headers, rows }) =>
+          toBulkItems(headers, rows.map((row) => headers.map((h) => String(row[h] ?? '')))))
+    read.then(show).catch((err) =>
+      setErrors({ items: err instanceof Error ? err.message : 'The file could not be read' }))
   }
 
   const handleSubmit = () => {
@@ -685,7 +707,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const csv = 'SKU,Location,Adjustment Type,Quantity,Reason\n';
+                      const csv = 'Item Code,Item Name,Current Quantity,Adjusted Quantity,Unit Cost\n';
                       const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
                       const url = URL.createObjectURL(blob);
                       const link = document.createElement('a');

@@ -32,6 +32,23 @@ export class GRN {
   @Column({ name: 'delivery_note_ref', type: 'varchar', nullable: true })
   deliveryNoteRef: string;
 
+  @Column({ name: 'received_date', type: 'date', nullable: true })
+  receivedDate: string | null;
+
+  /** What was counted against the BOM lines, as entered on the GRN screen. */
+  @Column({ type: 'jsonb', nullable: true })
+  lines:
+    | {
+        bomDetailId: string;
+        description: string;
+        orderedQty: number;
+        receivedQty: number;
+        unit: string;
+        accepted: boolean;
+        remarks?: string;
+      }[]
+    | null;
+
   @Column({
     type: 'enum',
     enum: GRNStatus,

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Shield, User, Clock, FileText, Search, Filter, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { rowMatches } from '@/lib/row-search';
 
 interface AuditLog {
   id: string
@@ -18,6 +19,9 @@ interface AuditLog {
 }
 
 export default function AuditTrailPage() {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [action, setAction] = useState('')
+  const [module, setModule] = useState('')
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -56,11 +60,15 @@ export default function AuditTrailPage() {
     loadLogs()
   }, [])
 
-  // Export the loaded audit logs to CSV (real client-side export from fetched data).
+  const shown = logs.filter(
+    (l) => rowMatches(l, searchTerm) && (!action || l.action === action) && (!module || l.module === module),
+  )
+
+  // Export the logs shown to CSV.
   const handleExport = () => {
     const headers = ['Timestamp', 'User', 'Action', 'Module', 'Record', 'Old Value', 'New Value', 'IP Address']
     const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`
-    const rows = logs.map((l) =>
+    const rows = shown.map((l) =>
       [l.timestamp, l.user, l.action, l.module, l.record, l.oldValue, l.newValue, l.ipAddress]
         .map(escape)
         .join(',')
@@ -97,7 +105,7 @@ export default function AuditTrailPage() {
           </div>
           <button
             onClick={handleExport}
-            disabled={logs.length === 0}
+            disabled={shown.length === 0}
             className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
@@ -112,21 +120,18 @@ export default function AuditTrailPage() {
               <input
                 type="text"
                 placeholder="Search audit logs..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option>All Actions</option>
-              <option>CREATE</option>
-              <option>UPDATE</option>
-              <option>DELETE</option>
-              <option>APPROVE</option>
+            <select value={action} onChange={(e) => setAction(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">All Actions</option>
+              {[...new Set(logs.map((l) => l.action))].sort().map((a) => <option key={a}>{a}</option>)}
             </select>
-            <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option>All Modules</option>
-              <option>Journal Entry</option>
-              <option>Invoice</option>
-              <option>Payment</option>
+            <select value={module} onChange={(e) => setModule(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">All Modules</option>
+              {[...new Set(logs.map((l) => l.module))].sort().map((m) => <option key={m}>{m}</option>)}
             </select>
           </div>
         </div>
@@ -150,10 +155,10 @@ export default function AuditTrailPage() {
               {error && (
                 <tr><td colSpan={6} className="px-3 py-4 text-sm text-red-600 text-center">{error}</td></tr>
               )}
-              {!loading && !error && logs.length === 0 && (
+              {!loading && !error && shown.length === 0 && (
                 <tr><td colSpan={6} className="px-3 py-4 text-sm text-gray-500 text-center">No audit logs found.</td></tr>
               )}
-              {logs.map((log) => (
+              {shown.map((log) => (
                 <tr key={log.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2 text-sm text-gray-900">{log.timestamp}</td>
                   <td className="px-3 py-2">

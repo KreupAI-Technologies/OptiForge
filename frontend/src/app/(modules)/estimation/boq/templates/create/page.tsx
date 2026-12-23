@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Plus, X, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { toSections } from '@/lib/boq-template';
 import { estimationTemplateService } from '@/services/estimation-template.service';
 
 const companyId = 'default-company-id';
@@ -153,8 +154,7 @@ export default function CreateBOQTemplate() {
         templateCode,
         category,
         description,
-        items,
-        estimatedValue: calculateTotal(),
+        sections: toSections(items),
       });
       router.push('/estimation/boq/templates');
     } catch (error) {

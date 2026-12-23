@@ -416,14 +416,18 @@ export function ReviewApprovalModal({ isOpen, onClose, deliverable, onSubmit }: 
 
 // 6. Link to Tasks Modal
 export function LinkToTasksModal({ isOpen, onClose, deliverable, onLink }: any) {
-  const [selectedTasks, setSelectedTasks] = useState<string[]>([])
+  const [selectedTasks, setSelectedTasks] = useState<string[]>(deliverable?.dependencies ?? [])
 
+  // Whatever is linked already stays on the list, so saving does not drop it.
   const availableTasks = [
-    'Site Survey & Planning',
-    'Equipment Procurement',
-    'Installation',
-    'Testing',
-    'Commissioning'
+    ...new Set([
+      'Site Survey & Planning',
+      'Equipment Procurement',
+      'Installation',
+      'Testing',
+      'Commissioning',
+      ...((deliverable?.dependencies ?? []) as string[]),
+    ]),
   ]
 
   if (!isOpen) return null
@@ -443,7 +447,12 @@ export function LinkToTasksModal({ isOpen, onClose, deliverable, onLink }: any) 
           <div className="space-y-2">
             {availableTasks.map((task) => (
               <label key={task} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
-                <input type="checkbox" className="rounded" />
+                <input
+                  type="checkbox"
+                  className="rounded"
+                  checked={selectedTasks.includes(task)}
+                  onChange={(e) => setSelectedTasks((t) => (e.target.checked ? [...t, task] : t.filter((x) => x !== task)))}
+                />
                 <span className="text-sm">{task}</span>
               </label>
             ))}
@@ -460,6 +469,7 @@ export function LinkToTasksModal({ isOpen, onClose, deliverable, onLink }: any) 
 
 // 7. Quality Checklist Modal
 export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: any) {
+  const [checked, setChecked] = useState<string[]>(deliverable?.qualityChecks ?? [])
   if (!isOpen) return null
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -478,7 +488,12 @@ export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: 
           <div className="space-y-3">
             {['Specifications met', 'Documentation complete', 'Testing passed', 'Approval received'].map((item, index) => (
               <label key={index} className="flex items-center gap-2 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <input type="checkbox" className="rounded" />
+                <input
+                  type="checkbox"
+                  className="rounded"
+                  checked={checked.includes(item)}
+                  onChange={(e) => setChecked((c) => (e.target.checked ? [...c, item] : c.filter((x) => x !== item)))}
+                />
                 <span className="text-sm">{item}</span>
               </label>
             ))}
@@ -486,7 +501,7 @@ export function QualityChecklistModal({ isOpen, onClose, deliverable, onSave }: 
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
           <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={onSave} className="px-4 py-2 bg-pink-600 text-white rounded-lg">Save Checklist</button>
+          <button onClick={() => onSave({ qualityChecks: checked })} className="px-4 py-2 bg-pink-600 text-white rounded-lg">Save Checklist</button>
         </div>
       </div>
     </div>

@@ -45,7 +45,7 @@ interface InspectionItem {
   rejectedQty: number
   unit: string
   batchNumber?: string
-  serialNumbers?: string[]
+  serialNumber?: string
   inspectionStatus: 'pending' | 'passed' | 'failed' | 'partial'
   qualityChecks: {
     visual: 'pass' | 'fail' | 'na' | null
@@ -135,7 +135,7 @@ export default function GRNInspectionPage() {
               rejectedQty: Number(it.rejectedQuantity ?? 0),
               unit: it.unit ?? '',
               batchNumber: it.batchNumber ?? undefined,
-              serialNumbers: it.serialNumbers ?? undefined,
+              serialNumber: it.serialNumber ?? undefined,
               inspectionStatus: 'pending',
               qualityChecks: {
                 visual: null,
@@ -165,6 +165,8 @@ export default function GRNInspectionPage() {
                 qualityChecks: d.qualityChecks ?? m.qualityChecks,
                 defects: d.defects,
                 remarks: d.remarks ?? m.remarks,
+                batchNumber: d.batchNumber ?? m.batchNumber,
+                serialNumber: d.serialNumber ?? m.serialNumber,
               }
             })
             if (draft.notes) setInspectionNotes(draft.notes)
@@ -235,6 +237,9 @@ export default function GRNInspectionPage() {
       return item
     }))
   }
+
+  const patchItem = (itemId: string, patch: Partial<InspectionItem>) =>
+    setItems(prev => prev.map(item => (item.id === itemId ? { ...item, ...patch } : item)))
 
   const updateQualityCheck = (itemId: string, checkType: keyof InspectionItem['qualityChecks'], value: 'pass' | 'fail' | 'na') => {
     setItems(prev => prev.map(item => {
@@ -344,6 +349,8 @@ export default function GRNInspectionPage() {
           : 'Passed') as 'Passed' | 'Failed' | 'Conditional Pass',
       acceptedQuantity: Number(it.acceptedQty ?? 0),
       rejectedQuantity: Number(it.rejectedQty ?? 0),
+      batchNumber: it.batchNumber?.trim() || undefined,
+      serialNumber: it.serialNumber?.trim() || undefined,
       notes: lineNotes(it).slice(0, 2000) || undefined,
     })),
     overallNotes: inspectionNotes.trim() || undefined,
@@ -738,6 +745,7 @@ export default function GRNInspectionPage() {
                       <input
                         type="text"
                         value={item.batchNumber || ''}
+                        onChange={(e) => patchItem(item.id, { batchNumber: e.target.value })}
                         placeholder="Enter batch number"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       />
@@ -746,6 +754,8 @@ export default function GRNInspectionPage() {
                       <label className="block text-xs text-gray-500 mb-1">Serial Numbers</label>
                       <input
                         type="text"
+                        value={item.serialNumber || ''}
+                        onChange={(e) => patchItem(item.id, { serialNumber: e.target.value })}
                         placeholder="Enter serial numbers (comma separated)"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                       />

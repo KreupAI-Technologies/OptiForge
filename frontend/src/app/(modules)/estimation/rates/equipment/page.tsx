@@ -17,6 +17,7 @@ import {
   Plus,
   AlertCircle
 } from 'lucide-react'
+import { rowMatches } from '@/lib/row-search'
 
 interface EquipmentRate {
   id: string
@@ -37,6 +38,7 @@ interface EquipmentRate {
 
 export default function EquipmentRatesPage() {
   const router = useRouter()
+  const [searchTerm, setSearchTerm] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState<number>(0)
   const [activeOnly, setActiveOnly] = useState(false)
@@ -258,6 +260,8 @@ export default function EquipmentRatesPage() {
               <input
                 type="text"
                 placeholder="Search equipment..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -279,7 +283,7 @@ export default function EquipmentRatesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {visibleEquipmentRates.map((equipment) => (
+              {visibleEquipmentRates.filter((r) => rowMatches(r, searchTerm)).map((equipment) => (
                 <tr key={equipment.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

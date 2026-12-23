@@ -44,14 +44,18 @@ export default function WorkingHoursPage() {
     const [deletingId, setDeletingId] = useState<string | null>(null);
     const [reloadKey, setReloadKey] = useState(0);
 
+    /** The hours are kept as the policy's rules, so the policy screen shows them too. */
+    const ruleOf = (r: any, key: string): string | undefined =>
+        (Array.isArray(r?.rules) ? r.rules : []).find((x: any) => x?.key === key)?.value;
+
     const mapPolicy = (r: any, i: number): WorkingHours => ({
         id: String(r?.id ?? i),
         name: r?.name ?? r?.policyName ?? '',
         description: r?.description ?? '',
-        startTime: r?.startTime ?? r?.start_time ?? '',
-        endTime: r?.endTime ?? r?.end_time ?? '',
-        breakDuration: Number(r?.breakDuration ?? r?.break_duration ?? 0),
-        totalHours: Number(r?.totalHours ?? r?.total_hours ?? 0),
+        startTime: ruleOf(r, 'Start time') ?? '—',
+        endTime: ruleOf(r, 'End time') ?? '—',
+        breakDuration: Number(ruleOf(r, 'Break (minutes)') ?? 0),
+        totalHours: Number(ruleOf(r, 'Total hours') ?? 0),
         type: (r?.type as WorkingHours['type']) ?? 'Regular',
         appliedDays: Array.isArray(r?.appliedDays) ? r.appliedDays : [],
         employeeCount: Number(r?.employeeCount ?? 0),
@@ -88,10 +92,12 @@ export default function WorkingHoursPage() {
             await AttendanceService.createAttendancePolicy({
                 name: form.name,
                 description: form.description,
-                startTime: form.startTime,
-                endTime: form.endTime,
-                breakDuration: breakMin,
-                totalHours: computeTotal(form.startTime, form.endTime, breakMin),
+                rules: [
+                    { key: 'Start time', value: form.startTime },
+                    { key: 'End time', value: form.endTime },
+                    { key: 'Break (minutes)', value: String(breakMin) },
+                    { key: 'Total hours', value: String(computeTotal(form.startTime, form.endTime, breakMin)) },
+                ],
                 type: form.type,
                 status: 'Active',
             });

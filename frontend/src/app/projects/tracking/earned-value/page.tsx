@@ -123,7 +123,7 @@ export default function EarnedValueManagementPage() {
     const estimateAtCompletion = costPerformanceIndex > 0 ? budgetAtCompletion / costPerformanceIndex : 0; // EAC
     const estimateToComplete = estimateAtCompletion - actualCost; // ETC
     const varianceAtCompletion = budgetAtCompletion - estimateAtCompletion; // VAC
-    const toCompletePerformanceIndex = (budgetAtCompletion - earnedValue) / (budgetAtCompletion - actualCost); // TCPI
+    const toCompletePerformanceIndex = budgetAtCompletion !== actualCost ? (budgetAtCompletion - earnedValue) / (budgetAtCompletion - actualCost) : 0; // TCPI
 
     return {
       scheduleVariance,

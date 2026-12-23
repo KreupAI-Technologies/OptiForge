@@ -3,7 +3,7 @@
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, User, Building2, Search, Filter, Download } from 'lucide-react';
-import { crmService } from '@/services/crm.service';
+import { asArray, crmService } from '@/services/crm.service';
 
 interface TimelineEvent {
   id: string;
@@ -60,7 +60,7 @@ export default function InteractionsTimelinePage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await crmService.interactions.getAllLegacy()) as any[];
+        const raw = asArray(await crmService.interactions.getAll());
         const mapped = (Array.isArray(raw) ? raw : []).map(mapInteractionToEvent);
         if (!cancelled) setEvents(mapped);
       } catch (err) {

@@ -73,6 +73,7 @@ export default function PurchaseOrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedPriority, setSelectedPriority] = useState('all')
   const [selectedVendor, setSelectedVendor] = useState('all')
+  const [selectedTerms, setSelectedTerms] = useState('all')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState<'date' | 'amount' | 'vendor' | 'status'>('date')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
@@ -225,6 +226,10 @@ export default function PurchaseOrdersPage() {
     }
 
     // Vendor filter
+    if (selectedTerms !== 'all') {
+      filtered = filtered.filter(order => order.paymentTerms === selectedTerms)
+    }
+
     if (selectedVendor !== 'all') {
       filtered = filtered.filter(order => order.vendorCode === selectedVendor)
     }
@@ -279,7 +284,7 @@ export default function PurchaseOrdersPage() {
 
     setFilteredOrders(filtered)
     setPage(1)
-  }, [purchaseOrders, searchTerm, selectedStatus, selectedPriority, selectedVendor, selectedCategory, dateRange, sortBy, sortOrder])
+  }, [purchaseOrders, searchTerm, selectedStatus, selectedPriority, selectedVendor, selectedTerms, selectedCategory, dateRange, sortBy, sortOrder])
 
   const getStatusColor = (status: string) => {
     const colors = {
@@ -593,33 +598,20 @@ export default function PurchaseOrdersPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="all">All Vendors</option>
-                <option value="VEND-001">Tech Supplies Co.</option>
-                <option value="VEND-002">Office Furniture Ltd</option>
-                <option value="VEND-003">Industrial Parts Inc</option>
-                <option value="VEND-004">Safety Equipment Pro</option>
-                <option value="VEND-005">Chemical Supplies Global</option>
+                {[...new Map(purchaseOrders.map((o) => [o.vendorCode, o.vendorName]))].map(([code, name]) => (
+                  <option key={code} value={code}>{name || code}</option>
+                ))}
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Invoice Status</label>
-              <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="all">All</option>
-                <option value="not_invoiced">Not Invoiced</option>
-                <option value="partially_invoiced">Partially Invoiced</option>
-                <option value="fully_invoiced">Fully Invoiced</option>
-              </select>
-            </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-              <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <select value={selectedTerms} onChange={(e) => setSelectedTerms(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="all">All Terms</option>
-                <option value="immediate">Immediate</option>
-                <option value="net15">Net 15</option>
-                <option value="net30">Net 30</option>
-                <option value="net45">Net 45</option>
-                <option value="net60">Net 60</option>
+                {[...new Set(purchaseOrders.map((o) => o.paymentTerms).filter(Boolean))].sort().map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
               </select>
             </div>
 

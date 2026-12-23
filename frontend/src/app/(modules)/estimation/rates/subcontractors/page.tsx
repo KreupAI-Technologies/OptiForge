@@ -21,6 +21,7 @@ import {
   Phone,
   Mail
 } from 'lucide-react'
+import { rowMatches } from '@/lib/row-search'
 
 interface SubcontractorRate {
   id: string
@@ -46,6 +47,7 @@ interface SubcontractorRate {
 
 export default function SubcontractorsRatesPage() {
   const router = useRouter()
+  const [searchTerm, setSearchTerm] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState<number>(0)
   const [activeOnly, setActiveOnly] = useState(false)
@@ -270,6 +272,8 @@ export default function SubcontractorsRatesPage() {
               <input
                 type="text"
                 placeholder="Search subcontractors..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -291,7 +295,7 @@ export default function SubcontractorsRatesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {visibleSubcontractorRates.map((subcontractor) => (
+              {visibleSubcontractorRates.filter((r) => rowMatches(r, searchTerm)).map((subcontractor) => (
                 <tr key={subcontractor.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

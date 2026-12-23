@@ -423,7 +423,7 @@ export default function ProposalsPage() {
                     {dateText(proposal.validUntil)}
                   </div>
                   <div className="text-xs text-orange-700">
-                    {Math.ceil((new Date(proposal.validUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left
+                    {proposal.validUntil && `${Math.ceil((new Date(proposal.validUntil).getTime() - Date.now()) / 86_400_000)} days left`}
                   </div>
                 </div>
 

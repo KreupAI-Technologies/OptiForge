@@ -17,6 +17,8 @@ export interface CostCenter {
     code: string;
     name: string;
     companyId: string;
+    /** The rest of the master form. */
+    details?: Record<string, unknown> | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -27,11 +29,13 @@ export interface Plant {
     code: string;
     name: string;
     companyId: string;
-    branchId?: string;
+    branchId?: string | null;
     branch?: {
         id: string;
         name: string;
     };
+    /** The rest of the master form. */
+    details?: Record<string, unknown> | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -275,6 +279,7 @@ export interface City {
     id: string;
     name: string;
     stateId: string;
+    pincode?: string | null;
     state?: State & { country?: Country };
     isActive: boolean;
 }
@@ -333,6 +338,8 @@ export interface Branch {
     cityId?: string;
     city?: { id: string; name: string; state?: { id: string; name: string; country?: Country } };
     address?: string;
+    /** The rest of the master form. */
+    details?: Record<string, unknown> | null;
     isActive: boolean;
     createdAt: string;
     updatedAt: string;
@@ -808,7 +815,7 @@ class CommonMastersService {
     // ===========================
     // COST CENTER CRUD
     // ===========================
-    async createCostCenter(data: { code: string; name: string; companyId: string }): Promise<CostCenter> {
+    async createCostCenter(data: Partial<CostCenter> & { code: string; name: string; companyId: string }): Promise<CostCenter> {
         const response = await apiClient.post<CostCenter>('/common-masters/cost-centers', data);
         return unwrap(response);
     }
@@ -825,7 +832,7 @@ class CommonMastersService {
     // ===========================
     // PLANT CRUD
     // ===========================
-    async createPlant(data: { code: string; name: string; companyId: string; branchId?: string }): Promise<Plant> {
+    async createPlant(data: Partial<Plant> & { code: string; name: string; companyId: string }): Promise<Plant> {
         const response = await apiClient.post<Plant>('/common-masters/plants', data);
         return unwrap(response);
     }
@@ -1078,7 +1085,7 @@ class CommonMastersService {
         return unwrap(response) || [];
     }
 
-    async createBranch(data: { name: string; companyId: string; cityId?: string; address?: string }): Promise<Branch> {
+    async createBranch(data: Partial<Branch> & { name: string; companyId: string }): Promise<Branch> {
         const response = await apiClient.post<Branch>('/common-masters/branches', data);
         return unwrap(response);
     }

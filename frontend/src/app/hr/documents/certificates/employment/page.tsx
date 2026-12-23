@@ -20,6 +20,7 @@ interface EmploymentCertificateRequest {
     reportingManager: boolean;
   };
   deliveryMode: 'email' | 'physical' | 'both';
+  copies?: number | null;
   status: 'pending' | 'approved' | 'generated' | 'delivered';
   requestedBy: string;
   approvedBy?: string;
@@ -68,6 +69,7 @@ export default function EmploymentCertificatePage() {
   const [includeSalary, setIncludeSalary] = useState(false);
   const [includeReportingManager, setIncludeReportingManager] = useState(false);
   const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>('email');
+  const [copies, setCopies] = useState('1');
   const [remarks, setRemarks] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -82,6 +84,7 @@ export default function EmploymentCertificatePage() {
         purpose: row.purpose ?? '',
         addressedTo: row.addressedTo ?? '',
         includeDetails: parseIncludeDetails(row.includeDetails),
+        copies: row.copies,
         deliveryMode: (row.deliveryMode ?? 'email') as EmploymentCertificateRequest['deliveryMode'],
         status: (row.status ?? 'pending') as EmploymentCertificateRequest['status'],
         requestedBy: row.requestedBy ?? '',
@@ -113,6 +116,7 @@ export default function EmploymentCertificatePage() {
     setIncludeSalary(false);
     setIncludeReportingManager(false);
     setDeliveryMode('email');
+    setCopies('1');
     setRemarks('');
   };
 
@@ -133,6 +137,7 @@ export default function EmploymentCertificatePage() {
           reportingManager: includeReportingManager,
         }),
         deliveryMode,
+        copies: deliveryMode === 'email' ? null : Math.min(5, Math.max(1, Number(copies) || 1)),
         remarks,
         status: 'pending',
       });
@@ -336,7 +341,9 @@ export default function EmploymentCertificatePage() {
                 type="number"
                 min="1"
                 max="5"
-                defaultValue="1"
+                value={copies}
+                disabled={deliveryMode === 'email'}
+                onChange={(e) => setCopies(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -398,7 +405,7 @@ export default function EmploymentCertificatePage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-medium mb-1">Delivery Mode</p>
-                <p className="text-sm font-semibold text-gray-900 capitalize">{request.deliveryMode}</p>
+                <p className="text-sm font-semibold text-gray-900 capitalize">{request.deliveryMode}{request.copies ? ` (${request.copies} ${request.copies === 1 ? 'copy' : 'copies'})` : ''}</p>
               </div>
             </div>
 

@@ -272,7 +272,7 @@ export interface HrDocument {
   meta?: any;
 }
 
-export interface CertificateRequest { id: string; companyId: string; recordType?: string; requestDate?: string; purpose?: string; addressedTo?: string; period?: string; includeBreakup?: boolean; includeDetails?: string; deliveryMode?: string; status?: string; requestedBy?: string; approvedBy?: string; approvedOn?: string; generatedOn?: string; deliveredOn?: string; rejectedReason?: string; remarks?: string; }
+export interface CertificateRequest { id: string; companyId: string; recordType?: string; requestDate?: string; purpose?: string; addressedTo?: string; period?: string; includeBreakup?: boolean; includeDetails?: string; deliveryMode?: string; copies?: number | null; status?: string; requestedBy?: string; approvedBy?: string; approvedOn?: string; generatedOn?: string; deliveredOn?: string; rejectedReason?: string; remarks?: string; }
 export interface DocumentAuditLog { id: string; companyId: string; timestamp?: string; action?: string; documentType?: string; documentId?: string; employeeId?: string; employeeName?: string; performedBy?: string; performedByRole?: string; ipAddress?: string; remarks?: string; }
 
 // ---- Diversity / EEO breakdown (GET /hr/diversity/breakdown?kind=...) -------

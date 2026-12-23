@@ -30,6 +30,8 @@ export default function OTApprovalPage() {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<OvertimeApproval | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [decisionNote, setDecisionNote] = useState('');
+  const [noteError, setNoteError] = useState<string | null>(null);
   const [approvalAction, setApprovalAction] = useState<'approve' | 'reject'>('approve');
   const [rows, setRows] = useState<OvertimeApproval[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -72,11 +74,16 @@ export default function OTApprovalPage() {
 
   const handleConfirmAction = async () => {
     if (!selectedRequest) return;
+    if (approvalAction === 'reject' && !decisionNote.trim()) {
+      setNoteError('Give a reason for the rejection.');
+      return;
+    }
     setSaving(true);
     setLoadError(null);
     try {
       await HrSelfServiceService.updateOvertimeRequest(selectedRequest.id, {
         status: approvalAction === 'approve' ? 'approved' : 'rejected',
+        decisionNote: decisionNote.trim() || null,
       });
       setShowApprovalModal(false);
       setSelectedRequest(null);
@@ -111,6 +118,8 @@ export default function OTApprovalPage() {
   const handleApprovalAction = (request: OvertimeApproval, action: 'approve' | 'reject') => {
     setSelectedRequest(request);
     setApprovalAction(action);
+    setDecisionNote('');
+    setNoteError(null);
     setShowApprovalModal(true);
   };
 
@@ -398,9 +407,12 @@ export default function OTApprovalPage() {
                 </label>
                 <textarea
                   rows={3}
+                  value={decisionNote}
+                  onChange={(e) => { setDecisionNote(e.target.value); setNoteError(null); }}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   placeholder={approvalAction === 'approve' ? 'Add any comments...' : 'Provide rejection reason...'}
                 />
+                {noteError && <p className="mt-1 text-sm text-red-600">{noteError}</p>}
               </div>
 
               <div className="flex gap-3">

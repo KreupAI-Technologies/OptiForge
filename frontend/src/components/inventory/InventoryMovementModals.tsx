@@ -103,6 +103,7 @@ export interface ReturnItem {
   toWarehouse: string
   toZone: string
   toBin: string
+  notes?: string
 }
 
 export interface Movement {
@@ -1260,6 +1261,8 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                       </td>
                       <td className="px-3 py-2">
                         <textarea
+                          value={item.notes ?? ''}
+                          onChange={(e) => updateItem(index, 'notes', e.target.value)}
                           placeholder="Item notes..."
                           rows={2}
                           className="w-32 px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"

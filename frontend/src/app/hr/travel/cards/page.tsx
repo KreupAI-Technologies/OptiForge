@@ -28,6 +28,9 @@ interface CorporateCard {
   lastTransactionDate?: string;
   monthlySpend: number;
   billingCycle: string;
+  purpose: string;
+  justification: string;
+  managerName: string;
 }
 
 export default function Page() {
@@ -54,7 +57,10 @@ export default function Page() {
         department: r.department ?? '',
         designation: r.designation ?? '',
         cardType: (r.cardType as CorporateCard['cardType']) ?? 'visa',
-        cardLevel: 'silver',
+        cardLevel: (r.cardLevel as CorporateCard['cardLevel']) || 'silver',
+        purpose: r.purpose ?? '',
+        justification: r.justification ?? '',
+        managerName: r.managerName ?? '',
         creditLimit: Number(r.creditLimit ?? 0),
         availableLimit: Number(r.availableLimit ?? 0),
         currentBalance: Number(r.currentBalance ?? 0),
@@ -188,6 +194,10 @@ export default function Page() {
         cardType: val('cardType'),
         creditLimit: Number(val('creditLimit') || 0),
         monthlySpend: Number(val('monthlyUsage') || 0),
+        cardLevel: val('cardLevel'),
+        purpose: val('purpose'),
+        justification: val('justification'),
+        managerName: val('managerName'),
         status: 'pending_activation',
       });
       toast({ title: 'Card Request Submitted', description: 'Your corporate card request has been submitted for approval' });
@@ -646,6 +656,14 @@ export default function Page() {
                 >
                   <Download className="h-4 w-4" />
                   Download Statement
+              {selectedCard.purpose && (
+                <div className="bg-yellow-50 rounded-lg p-3 text-sm text-gray-800 mb-3">
+                  <h3 className="font-semibold text-gray-900 mb-1">Request</h3>
+                  <p className="capitalize">{selectedCard.purpose.replace(/_/g, ' ')}</p>
+                  {selectedCard.justification && <p className="mt-1">{selectedCard.justification}</p>}
+                  {selectedCard.managerName && <p className="mt-1 text-gray-600">Manager: {selectedCard.managerName}</p>}
+                </div>
+              )}
                 </button>
                 {selectedCard.status === 'active' && (
                   <button
@@ -780,6 +798,7 @@ export default function Page() {
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Requested Card Level *</label>
                         <select
+                          name="cardLevel"
                           required
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         >
@@ -813,6 +832,7 @@ export default function Page() {
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Purpose *</label>
                         <select
+                          name="purpose"
                           required
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         >
@@ -842,6 +862,7 @@ export default function Page() {
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Justification Details *</label>
                         <textarea
+                          name="justification"
                           required
                           rows={4}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -851,6 +872,7 @@ export default function Page() {
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Manager Approval (Name & Email) *</label>
                         <input
+                          name="managerName"
                           type="text"
                           required
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"

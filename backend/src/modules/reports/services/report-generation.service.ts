@@ -5,14 +5,7 @@ import { ReportColumn, ReportDefinition } from '../../../common/utils/report-ren
 import { ReportCatalogItem } from '../entities/report-catalog-item.entity';
 import { ReportDataset } from '../entities/report-dataset.entity';
 import { ReportSavedItem } from '../entities/report-saved-item.entity';
-
-interface SavedItemColumnConfig {
-  field?: string;
-  label?: string;
-  type?: string;
-  aggregation?: string;
-  visible?: boolean;
-}
+import { filterRows, ReportColumnConfig, ReportFilterConfig, totalRows } from './report-shaping';
 
 export interface RunReportResult {
   reportId: string;
@@ -64,7 +57,7 @@ export class ReportGenerationService {
   /** Derive column defs from the saved config, falling back to dataset keys. */
   private columnsFor(item: ReportSavedItem, rows: Record<string, unknown>[]): ReportColumn[] {
     const cfg = (item.config ?? {}) as Record<string, unknown>;
-    const configured = Array.isArray(cfg.columns) ? (cfg.columns as SavedItemColumnConfig[]) : [];
+    const configured = Array.isArray(cfg.columns) ? (cfg.columns as ReportColumnConfig[]) : [];
 
     const cols: ReportColumn[] = configured
       .filter((c) => c && c.field && c.visible !== false)
@@ -103,7 +96,11 @@ export class ReportGenerationService {
 
     // Project rows down to the configured columns (relabelled keys stay the
     // same — we key by field name; renderer maps header separately).
-    const rows = rawRows.map((r) => {
+    const cfg = (item.config ?? {}) as Record<string, unknown>;
+    const filters = Array.isArray(cfg.filters) ? (cfg.filters as ReportFilterConfig[]) : [];
+    const configured = Array.isArray(cfg.columns) ? (cfg.columns as ReportColumnConfig[]) : [];
+    const shaped = totalRows(filterRows(rawRows, filters), configured);
+    const rows = shaped.map((r) => {
       const out: Record<string, unknown> = {};
       for (const c of columns) out[c.key] = r[c.key] ?? '';
       return out;

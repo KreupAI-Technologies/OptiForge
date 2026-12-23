@@ -1093,55 +1093,6 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         ))}
       </div>
 
-      {/* Template Checklist Preview */}
-      <div className="bg-white rounded-lg shadow p-3">
-        <h4 className="font-semibold text-lg mb-2">Electronics Inspection Checklist</h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <div>
-            <h5 className="font-medium mb-3">Visual Inspection</h5>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Check for physical damage</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Verify component placement</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Inspect solder joints</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Check for contamination</span>
-              </label>
-            </div>
-          </div>
-
-          <div>
-            <h5 className="font-medium mb-3">Functional Testing</h5>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Power-on test</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Voltage measurements</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Signal integrity check</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="rounded" />
-                <span className="text-sm">Temperature testing</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 

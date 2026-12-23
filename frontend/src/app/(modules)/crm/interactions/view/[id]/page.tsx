@@ -43,6 +43,8 @@ interface Interaction {
   assignedTo?: string;
   tags: string[];
   participants: string[];
+  relatedOpportunity?: string;
+  relatedOrder?: string;
 }
 
 interface RelatedActivity {
@@ -150,6 +152,8 @@ export default function ViewInteractionPage() {
             followUpRequired: Boolean(data.followUpRequired ?? data.followUp ?? false),
             followUpDate: data.followUpDate ?? undefined,
             assignedTo: data.assignedTo ?? undefined,
+          relatedOpportunity: data.relatedOpportunity ?? undefined,
+          relatedOrder: data.relatedOrder ?? undefined,
             tags: Array.isArray(data.tags) ? data.tags : [],
             participants: Array.isArray(data.participants) ? data.participants : [],
           });
@@ -392,6 +396,18 @@ export default function ViewInteractionPage() {
                   <p className="text-xs font-medium text-gray-500 uppercase mb-1">Contact Person</p>
                   <p className="text-sm font-semibold text-gray-900">{interaction.contactPerson}</p>
                 </div>
+                {interaction.relatedOpportunity && (
+                  <div>
+                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Related Opportunity</p>
+                    <p className="text-sm font-semibold text-gray-900">{interaction.relatedOpportunity}</p>
+                  </div>
+                )}
+                {interaction.relatedOrder && (
+                  <div>
+                    <p className="text-xs font-medium text-gray-500 uppercase mb-1">Related Order</p>
+                    <p className="text-sm font-semibold text-gray-900">{interaction.relatedOrder}</p>
+                  </div>
+                )}
               </div>
             </div>
 

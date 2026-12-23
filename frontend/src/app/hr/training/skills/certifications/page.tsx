@@ -24,6 +24,7 @@ import {
   Legend
 } from 'recharts';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { rowMatches } from '@/lib/row-search';
 
 interface CertificationRecord {
   id: number | string;
@@ -42,6 +43,7 @@ function toDisplayStatus(s?: string): string {
 }
 
 export default function CertificationsPage() {
+  const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('All');
   const [certifications, setCertifications] = useState<CertificationRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -371,6 +373,8 @@ export default function CertificationsPage() {
               <input
                 type="text"
                 placeholder="Search..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
               />
             </div>
@@ -389,7 +393,7 @@ export default function CertificationsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {certifications.map((cert) => (
+              {certifications.filter((r) => rowMatches(r, searchTerm)).map((cert) => (
                 <tr key={cert.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-3 py-2">
                     <p className="font-semibold text-gray-900">{cert.employee}</p>

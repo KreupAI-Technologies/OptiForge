@@ -109,6 +109,9 @@ export class PmSiteSurveyEntity {
   @Column({ type: 'jsonb', nullable: true })
   recommendations: any;
 
+  @Column({ type: 'text', nullable: true })
+  remarks: string | null;
+
   @Column({ name: 'estimated_budget', type: 'decimal', precision: 15, scale: 2, default: 0 })
   estimatedBudget: number;
 

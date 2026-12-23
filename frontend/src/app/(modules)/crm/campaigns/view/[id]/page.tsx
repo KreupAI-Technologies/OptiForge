@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Mail, Users, TrendingUp, Target, Calendar, DollarSign, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog } from '@/components/ui';
+import { toast } from '@/hooks/use-toast';
 import { crmService } from '@/services/crm.service';
 
 interface Campaign {
@@ -194,11 +195,15 @@ export default function CampaignViewPage() {
   const confirmDelete = async () => {
     try {
       await crmService.campaigns.delete(campaignId);
-    } catch {
-      // Navigate back regardless; server-side deletion failure is surfaced elsewhere
+      router.push('/crm/campaigns');
+    } catch (err) {
+      toast({
+        title: 'Campaign not deleted',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setShowDeleteDialog(false);
-      router.push('/crm/campaigns');
     }
   };
 

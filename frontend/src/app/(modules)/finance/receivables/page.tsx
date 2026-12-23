@@ -68,7 +68,7 @@ function determineReceivableStatus(invoice: ServiceInvoice): Receivable['status'
 function transformToReceivable(invoice: ServiceInvoice, index: number): Receivable {
   const dueDate = new Date(invoice.dueDate);
   return {
-    id: `AR-${invoice.id}`,
+    id: invoice.id,
     receivableNumber: `AR-${(invoice.invoiceNumber ?? '').replace('INV-', '')}`,
     customerName: invoice.customerName,
     customerId: invoice.customerId || '',
@@ -580,7 +580,7 @@ export default function ReceivablesPage() {
                         <td className="px-3 py-2">
                           <div className="flex items-center space-x-1">
                             <button
-                              onClick={() => router.push(`/finance/receivables/view/${receivable.id}`)}
+                              onClick={() => router.push(`/finance/invoices/view/${receivable.id}`)}
                               className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
 
                             >
@@ -588,7 +588,7 @@ export default function ReceivablesPage() {
                               <span>View</span>
                             </button>
                             <button
-                              onClick={() => router.push(`/finance/receivables/edit/${receivable.id}`)}
+                              onClick={() => router.push(`/finance/invoices/edit/${receivable.id}`)}
                               className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
 
                             >

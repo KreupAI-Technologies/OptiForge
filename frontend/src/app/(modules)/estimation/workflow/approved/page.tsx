@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import OutcomeDialog from '@/components/estimation/OutcomeDialog'
 import { currentActorName } from '@/lib/current-actor';
+import { rowMatches } from '@/lib/row-search';
 
 interface ApprovedEstimate {
   id: string
@@ -47,6 +48,7 @@ const companyId = 'default-company-id'
 export default function EstimateWorkflowApprovedPage() {
   const router = useRouter()
 
+  const [searchTerm, setSearchTerm] = useState('')
   const [approvedEstimates, setApprovedEstimates] = useState<ApprovedEstimate[]>([])
   const [loading, setLoading] = useState(true)
   const [outcomeFor, setOutcomeFor] = useState<ApprovedEstimate | null>(null)
@@ -320,6 +322,8 @@ export default function EstimateWorkflowApprovedPage() {
               <input
                 type="text"
                 placeholder="Search estimates..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -352,7 +356,7 @@ export default function EstimateWorkflowApprovedPage() {
                   </td>
                 </tr>
               ) : (
-                filteredEstimates.map((estimate) => (
+                filteredEstimates.filter((r) => rowMatches(r, searchTerm)).map((estimate) => (
                 <tr key={estimate.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

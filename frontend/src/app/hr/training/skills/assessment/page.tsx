@@ -23,6 +23,7 @@ import {
   Cell
 } from 'recharts';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { rowMatches } from '@/lib/row-search';
 
 interface Assessment {
   id: number | string;
@@ -36,6 +37,7 @@ interface Assessment {
 }
 
 export default function AssessmentPage() {
+  const [searchTerm, setSearchTerm] = useState('');
   const [showNewAssessmentModal, setShowNewAssessmentModal] = useState(false);
   const [selectedRole, setSelectedRole] = useState('All Roles');
   const [assessments, setAssessments] = useState<Assessment[]>([]);
@@ -218,6 +220,8 @@ export default function AssessmentPage() {
               <input
                 type="text"
                 placeholder="Search employees..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
               />
             </div>
@@ -234,7 +238,7 @@ export default function AssessmentPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {assessments.map((assessment) => (
+                {assessments.filter((r) => rowMatches(r, searchTerm)).map((assessment) => (
                   <tr key={assessment.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-3">

@@ -65,6 +65,18 @@ export class Designation {
   @Column({ type: 'int', default: 1 })
   gradeLevel: number;
 
+  @Column({ nullable: true, length: 100 })
+  department: string;
+
+  @Column({ nullable: true, length: 20 })
+  grade: string;
+
+  @Column({ nullable: true, length: 50 })
+  labourCategory: string;
+
+  @Column({ nullable: true, length: 20 })
+  labourGrade: string;
+
   @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
   minSalary: number;
 

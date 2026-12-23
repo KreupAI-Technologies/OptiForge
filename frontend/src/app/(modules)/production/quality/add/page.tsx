@@ -91,6 +91,8 @@ const QualityInspectionAddPage = () => {
   const [lotNumber, setLotNumber] = useState("");
   const [batchNumber, setBatchNumber] = useState("");
   const [equipmentUsed, setEquipmentUsed] = useState<string[]>([]);
+  const [visualChecked, setVisualChecked] = useState<string[]>([]);
+  const [functional, setFunctional] = useState<Record<string, string>>({});
   const [testParameters, setTestParameters] = useState<TestParameter[]>([]);
   const [overallDisposition, setOverallDisposition] = useState("Accept");
   const [inspectorSignature, setInspectorSignature] = useState("");
@@ -317,6 +319,9 @@ const QualityInspectionAddPage = () => {
     const lines: string[] = [];
     lines.push(`Shift: ${shift}; sampling plan: ${samplingPlan}; AQL ${aqlLevel}`);
     if (equipmentUsed.length) lines.push(`Equipment: ${equipmentUsed.join(", ")}`);
+    if (visualChecked.length) lines.push(`Visual checks done: ${visualChecked.join(", ")}`);
+    const tests = Object.entries(functional).filter(([, result]) => result);
+    if (tests.length) lines.push(`Functional tests: ${tests.map(([test, result]) => `${test} ${result}`).join(", ")}`);
     for (const p of testParameters) {
       if (!p.parameterName) continue;
       const tol = `${p.lowerTolerance}..${p.upperTolerance}${p.unit ? " " + p.unit : ""}`;
@@ -443,7 +448,7 @@ const QualityInspectionAddPage = () => {
       const needsNcr = overallDisposition !== "Accept" || defects.some((d) => Number(d.quantity) > 0);
       if (needsNcr) {
         await raiseNcr(created.inspectionNumber ?? created.id);
-        router.push("/production/quality");
+        router.push("/production/quality/ncr");
       } else {
         router.push(`/quality/inspections/${created.id}`);
       }
@@ -819,7 +824,16 @@ const QualityInspectionAddPage = () => {
                   key={equipment}
                   className="flex items-center gap-2 p-2 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50"
                 >
-                  <input type="checkbox" className="w-4 h-4" />
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4"
+                    checked={equipmentUsed.includes(equipment)}
+                    onChange={(e) =>
+                      setEquipmentUsed((used) =>
+                        e.target.checked ? [...used, equipment] : used.filter((x) => x !== equipment)
+                      )
+                    }
+                  />
                   <span className="text-sm text-gray-900 flex-1">
                     {equipment}
                   </span>
@@ -1160,7 +1174,16 @@ const QualityInspectionAddPage = () => {
                   key={item}
                   className="flex items-center gap-2 p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
                 >
-                  <input type="checkbox" className="w-4 h-4" />
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4"
+                    checked={visualChecked.includes(item)}
+                    onChange={(e) =>
+                      setVisualChecked((done) =>
+                        e.target.checked ? [...done, item] : done.filter((x) => x !== item)
+                      )
+                    }
+                  />
                   <span className="text-sm text-gray-900">{item}</span>
                 </label>
               ))}
@@ -1178,7 +1201,10 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Rotation Test
                 </label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select
+                  value={functional["rotation test"] ?? ""}
+                  onChange={(e) => setFunctional((f) => ({ ...f, "rotation test": e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <option value="">Select</option>
                   <option value="smooth">Smooth</option>
                   <option value="rough">Rough</option>
@@ -1189,7 +1215,10 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Noise Level
                 </label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select
+                  value={functional["noise level"] ?? ""}
+                  onChange={(e) => setFunctional((f) => ({ ...f, "noise level": e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <option value="">Select</option>
                   <option value="none">None</option>
                   <option value="minimal">Minimal</option>
@@ -1200,7 +1229,10 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Vibration Test
                 </label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select
+                  value={functional["vibration test"] ?? ""}
+                  onChange={(e) => setFunctional((f) => ({ ...f, "vibration test": e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <option value="">Select</option>
                   <option value="minimal">Minimal</option>
                   <option value="moderate">Moderate</option>
@@ -1211,7 +1243,10 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Load Bearing Test
                 </label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select
+                  value={functional["load bearing test"] ?? ""}
+                  onChange={(e) => setFunctional((f) => ({ ...f, "load bearing test": e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <option value="">Select</option>
                   <option value="pass">Pass</option>
                   <option value="fail">Fail</option>

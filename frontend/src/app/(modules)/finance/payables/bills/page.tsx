@@ -459,13 +459,13 @@ export default function VendorBillsPage() {
                         <td className="px-3 py-2 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <button
-                              onClick={() => router.push(`/finance/payables/view/${bill.billId}`)}
+                              onClick={() => router.push(`/finance/invoices/view/${bill.billId}`)}
                               className="text-blue-600 hover:text-blue-800"
                             >
                               <Eye className="h-4 w-4" />
                             </button>
                             <button
-                              onClick={() => router.push(`/finance/payables/edit/${bill.billId}`)}
+                              onClick={() => router.push(`/finance/invoices/edit/${bill.billId}`)}
                               className="text-green-600 hover:text-green-800"
                             >
                               <Edit className="h-4 w-4" />

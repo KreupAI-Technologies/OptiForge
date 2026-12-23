@@ -319,7 +319,7 @@ export default function EmployeeProfilesPage() {
             <div className="font-medium text-gray-900">
               {dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </div>
-            <div className="text-xs text-gray-500">{years} years</div>
+            <div className="text-xs text-gray-500">{Number.isNaN(years) ? '' : `${years} years`}</div>
           </div>
         );
       }

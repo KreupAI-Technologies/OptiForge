@@ -2,9 +2,19 @@
 
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { format, subDays } from 'date-fns';
+import { AttachmentsService } from '@/services/attachments.service';
+import {
+ criteriaPayload,
+ documentationPayload,
+ punchListPayload,
+ signingPayload,
+ trainingPayload,
+ warrantyPayload,
+} from '@/components/project-management/acceptance-payload';
 import { exportToCsv } from '@/lib/export';
 import { FileCheck, CheckCircle, Clock, AlertTriangle, XCircle, Plus, Download, Eye, FileText, Edit, ListChecks, FileStack, Wrench, GraduationCap, Shield, PenTool, RefreshCw, Upload, FileOutput } from 'lucide-react';
-import { ScheduleAcceptanceModal, EditAcceptanceModal, UpdateCriteriaModal, UpdateDocumentationModal, AddPunchListItemsModal, UpdateTrainingStatusModal, UpdateWarrantyModal, SignAcceptanceModal, UpdateStatusModal, UploadAttachmentsModal, GenerateReportModal, ViewFullDetailsModal } from '@/components/project-management/CustomerAcceptanceModals';
+import { ACCEPTANCE_FILES, ScheduleAcceptanceModal, EditAcceptanceModal, UpdateCriteriaModal, UpdateDocumentationModal, AddPunchListItemsModal, UpdateTrainingStatusModal, UpdateWarrantyModal, SignAcceptanceModal, UpdateStatusModal, UploadAttachmentsModal, GenerateReportModal, ViewFullDetailsModal } from '@/components/project-management/CustomerAcceptanceModals';
 
 interface AcceptanceCriteria {
  id: string;
@@ -42,6 +52,9 @@ interface CustomerAcceptance {
  docsSubmitted: number;
  docsPending: number;
  defectsList: string[];
+ /** The punch list as stored, which new items are added to. */
+ savedDefects: unknown[];
+ details?: Record<string, unknown> | null;
  punchListItems: number;
  completedPunchItems: number;
  trainingCompleted: boolean;
@@ -60,7 +73,7 @@ interface CustomerAcceptance {
 
 /** Records keep each criterion, document and defect as plain text or as an object; the page shows objects and defect text. */
 function toAcceptance(row: object): CustomerAcceptance {
- const r = row as unknown as Omit<CustomerAcceptance, 'acceptanceCriteria' | 'documentation' | 'defectsList'> & {
+ const r = row as unknown as Omit<CustomerAcceptance, 'acceptanceCriteria' | 'documentation' | 'defectsList' | 'savedDefects'> & {
   acceptanceCriteria?: (string | AcceptanceCriteria)[] | null;
   documentation?: (string | Documentation)[] | null;
   defectsList?: (string | { item?: string; status?: string })[] | null;
@@ -75,6 +88,7 @@ function toAcceptance(row: object): CustomerAcceptance {
    typeof d === 'string'
     ? { id: String(i), documentName: d, status: i < (r.docsSubmitted ?? 0) ? 'Submitted' : 'Pending', submittedDate: '' }
     : { ...d, id: d.id ?? String(i) }),
+  savedDefects: r.defectsList ?? [],
   defectsList: (r.defectsList ?? []).map((d) =>
    typeof d === 'string' ? d : [d.item, d.status].filter(Boolean).join(' — ')),
  };
@@ -233,27 +247,31 @@ export default function CustomerAcceptancePage() {
    () => { setShowEditModal(false); setSelectedAcceptance(null); },
  );
  const handleUpdateCriteria = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected(criteriaPayload(data.criteria)),
    () => { setShowUpdateCriteriaModal(false); setSelectedAcceptance(null); },
  );
  const handleUpdateDocumentation = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected(documentationPayload(data.docs)),
    () => { setShowUpdateDocumentationModal(false); setSelectedAcceptance(null); },
  );
  const handleAddPunchList = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected(punchListPayload({
+     defectsList: selectedAcceptance!.savedDefects,
+     punchListItems: selectedAcceptance!.punchListItems,
+     completedPunchItems: selectedAcceptance!.completedPunchItems,
+   }, data.items)),
    () => { setShowAddPunchListModal(false); setSelectedAcceptance(null); },
  );
  const handleUpdateTraining = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected(trainingPayload(selectedAcceptance!.details, data)),
    () => { setShowUpdateTrainingModal(false); setSelectedAcceptance(null); },
  );
  const handleUpdateWarranty = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected(warrantyPayload(selectedAcceptance!.details, data)),
    () => { setShowUpdateWarrantyModal(false); setSelectedAcceptance(null); },
  );
  const handleSign = (data: any) => runSave(
-   () => updateSelected({ ...data, status: 'Accepted' }),
+   () => updateSelected(signingPayload(selectedAcceptance!.details, data)),
    () => { setShowSignModal(false); setSelectedAcceptance(null); },
  );
  const handleUpdateStatus = (data: any) => runSave(
@@ -261,13 +279,57 @@ export default function CustomerAcceptancePage() {
    () => { setShowUpdateStatusModal(false); setSelectedAcceptance(null); },
  );
  const handleUploadAttachments = (data: any) => runSave(
-   () => updateSelected(data),
+   async () => {
+     const id = selectedAcceptance!.id;
+     for (const file of data.files as File[]) await AttachmentsService.upload(file, ACCEPTANCE_FILES, id);
+     return updateSelected({ attachments: (await AttachmentsService.list(ACCEPTANCE_FILES, id)).length });
+   },
    () => { setShowUploadAttachmentsModal(false); setSelectedAcceptance(null); },
  );
- const handleGenerateReport = (_data: any) => {
-   exportToCsv('customer-acceptance-report', filteredAcceptances as unknown as Record<string, unknown>[]);
+ const handleGenerateReport = (options: any) => {
+   const days: Record<string, number> = { 'Last 7 Days': 7, 'Last 30 Days': 30, 'Last 90 Days': 90 };
+   const from = options.dateRange === 'This Year'
+     ? `${new Date().getFullYear()}-01-01`
+     : options.dateRange in days
+       ? format(subDays(new Date(), days[options.dateRange]), 'yyyy-MM-dd')
+       : '';
+   const today = format(new Date(), 'yyyy-MM-dd');
+   const inRange = filteredAcceptances.filter((a) => {
+     if (!from) return true;
+     const date = (a.acceptanceDate ?? '').slice(0, 10);
+     return date >= from && date <= today;
+   });
+   if (inRange.length === 0) {
+     alert(`No acceptance is dated in this range (${options.dateRange}).`);
+     return;
+   }
+   exportToCsv('customer-acceptance-report', inRange.map((a) => ({
+     acceptanceNumber: a.acceptanceNumber,
+     acceptanceDate: a.acceptanceDate,
+     overallStatus: a.overallStatus,
+     ...(options.includeDetails && {
+       projectId: a.projectId,
+       projectName: a.projectName,
+       customer: a.customer,
+       customerContact: a.customerContact,
+       acceptanceType: a.acceptanceType,
+       phase: a.phase,
+     }),
+     ...(options.includeCriteria && {
+       criteriaMet: `${a.criteriaMet ?? 0} of ${a.totalCriteria ?? 0}`,
+       criteria: a.acceptanceCriteria.map((c) => `${c.criterion}: ${c.status}`).join('; '),
+     }),
+     ...(options.includeDocumentation && {
+       documentsSubmitted: `${a.docsSubmitted ?? 0} of ${a.totalDocuments ?? 0}`,
+       documents: a.documentation.map((d) => `${d.documentName}: ${d.status}`).join('; '),
+     }),
+   })));
    setShowGenerateReportModal(false);
  };
+ /** The dialogs work on the selected record too; its details stay behind only when none is open. */
+ const dialogOpen = showEditModal || showUpdateCriteriaModal || showUpdateDocumentationModal || showAddPunchListModal ||
+  showUpdateTrainingModal || showUpdateWarrantyModal || showSignModal || showUpdateStatusModal ||
+  showUploadAttachmentsModal || showViewFullDetailsModal;
  const openEditModal = (a: CustomerAcceptance) => { setSelectedAcceptance(a); setShowEditModal(true); };
  const openUpdateCriteriaModal = (a: CustomerAcceptance) => { setSelectedAcceptance(a); setShowUpdateCriteriaModal(true); };
  const openUpdateDocumentationModal = (a: CustomerAcceptance) => { setSelectedAcceptance(a); setShowUpdateDocumentationModal(true); };
@@ -615,7 +677,7 @@ export default function CustomerAcceptancePage() {
    </div>
 
    {/* View Details Modal */}
-   {selectedAcceptance && (
+   {selectedAcceptance && !dialogOpen && (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
@@ -732,18 +794,18 @@ export default function CustomerAcceptancePage() {
     </div>
    )}
 
-   <ScheduleAcceptanceModal isOpen={showScheduleModal} onClose={() => setShowScheduleModal(false)} onSchedule={handleSchedule} />
-   <EditAcceptanceModal isOpen={showEditModal} onClose={() => { setShowEditModal(false); setSelectedAcceptance(null); }} onEdit={handleEdit} acceptance={selectedAcceptance} />
-   <UpdateCriteriaModal isOpen={showUpdateCriteriaModal} onClose={() => { setShowUpdateCriteriaModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateCriteria} acceptance={selectedAcceptance} />
-   <UpdateDocumentationModal isOpen={showUpdateDocumentationModal} onClose={() => { setShowUpdateDocumentationModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateDocumentation} acceptance={selectedAcceptance} />
-   <AddPunchListItemsModal isOpen={showAddPunchListModal} onClose={() => { setShowAddPunchListModal(false); setSelectedAcceptance(null); }} onAdd={handleAddPunchList} acceptance={selectedAcceptance} />
-   <UpdateTrainingStatusModal isOpen={showUpdateTrainingModal} onClose={() => { setShowUpdateTrainingModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateTraining} acceptance={selectedAcceptance} />
-   <UpdateWarrantyModal isOpen={showUpdateWarrantyModal} onClose={() => { setShowUpdateWarrantyModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateWarranty} acceptance={selectedAcceptance} />
-   <SignAcceptanceModal isOpen={showSignModal} onClose={() => { setShowSignModal(false); setSelectedAcceptance(null); }} onSign={handleSign} acceptance={selectedAcceptance} />
-   <UpdateStatusModal isOpen={showUpdateStatusModal} onClose={() => { setShowUpdateStatusModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateStatus} acceptance={selectedAcceptance} />
-   <UploadAttachmentsModal isOpen={showUploadAttachmentsModal} onClose={() => { setShowUploadAttachmentsModal(false); setSelectedAcceptance(null); }} onUpload={handleUploadAttachments} acceptance={selectedAcceptance} />
-   <GenerateReportModal isOpen={showGenerateReportModal} onClose={() => setShowGenerateReportModal(false)} onGenerate={handleGenerateReport} />
-   <ViewFullDetailsModal isOpen={showViewFullDetailsModal} onClose={() => { setShowViewFullDetailsModal(false); setSelectedAcceptance(null); }} acceptance={selectedAcceptance} />
+   {showScheduleModal && <ScheduleAcceptanceModal isOpen onClose={() => setShowScheduleModal(false)} onSchedule={handleSchedule} />}
+   {showEditModal && <EditAcceptanceModal isOpen onClose={() => { setShowEditModal(false); setSelectedAcceptance(null); }} onEdit={handleEdit} acceptance={selectedAcceptance} />}
+   {showUpdateCriteriaModal && <UpdateCriteriaModal isOpen onClose={() => { setShowUpdateCriteriaModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateCriteria} acceptance={selectedAcceptance} />}
+   {showUpdateDocumentationModal && <UpdateDocumentationModal isOpen onClose={() => { setShowUpdateDocumentationModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateDocumentation} acceptance={selectedAcceptance} />}
+   {showAddPunchListModal && <AddPunchListItemsModal isOpen onClose={() => { setShowAddPunchListModal(false); setSelectedAcceptance(null); }} onAdd={handleAddPunchList} acceptance={selectedAcceptance} />}
+   {showUpdateTrainingModal && <UpdateTrainingStatusModal isOpen onClose={() => { setShowUpdateTrainingModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateTraining} acceptance={selectedAcceptance} />}
+   {showUpdateWarrantyModal && <UpdateWarrantyModal isOpen onClose={() => { setShowUpdateWarrantyModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateWarranty} acceptance={selectedAcceptance} />}
+   {showSignModal && <SignAcceptanceModal isOpen onClose={() => { setShowSignModal(false); setSelectedAcceptance(null); }} onSign={handleSign} acceptance={selectedAcceptance} />}
+   {showUpdateStatusModal && <UpdateStatusModal isOpen onClose={() => { setShowUpdateStatusModal(false); setSelectedAcceptance(null); }} onUpdate={handleUpdateStatus} acceptance={selectedAcceptance} />}
+   {showUploadAttachmentsModal && <UploadAttachmentsModal isOpen onClose={() => { setShowUploadAttachmentsModal(false); setSelectedAcceptance(null); }} onUpload={handleUploadAttachments} acceptance={selectedAcceptance} />}
+   {showGenerateReportModal && <GenerateReportModal isOpen onClose={() => setShowGenerateReportModal(false)} onGenerate={handleGenerateReport} />}
+   {showViewFullDetailsModal && <ViewFullDetailsModal isOpen onClose={() => { setShowViewFullDetailsModal(false); setSelectedAcceptance(null); }} acceptance={selectedAcceptance} />}
     </div>
    </div>
   </div>

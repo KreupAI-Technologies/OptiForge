@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, BarChart3, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
+import { format } from 'date-fns';
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import {
@@ -292,15 +293,24 @@ export default function DowntimeAnalysisPage() {
   };
 
 
-  // This calendar month against the previous one, from the downtime records
-  const periodComparison: PeriodComparisonData = useMemo(() => {
+  // Two periods from the downtime records: last calendar month against this one until other dates are picked
+  const [comparedPeriods, setComparedPeriods] = useState(() => {
     const now = new Date();
-    const startOf = (y: number, m: number) => new Date(y, m, 1);
-    const p2Start = startOf(now.getFullYear(), now.getMonth());
-    const p1Start = startOf(now.getFullYear(), now.getMonth() - 1);
-    const p2End = startOf(now.getFullYear(), now.getMonth() + 1);
+    const day = (y: number, m: number, d: number) => format(new Date(y, m, d), 'yyyy-MM-dd');
+    const [y, m] = [now.getFullYear(), now.getMonth()];
+    return {
+      period1: { start: day(y, m - 1, 1), end: day(y, m, 0) },
+      period2: { start: day(y, m, 1), end: day(y, m + 1, 0) },
+    };
+  });
+  const periodComparison: PeriodComparisonData = useMemo(() => {
+    const { period1, period2 } = comparedPeriods;
+    const startOfDay = (date: string, plusDays = 0) => {
+      const d = new Date(`${date}T00:00:00`);
+      d.setDate(d.getDate() + plusDays);
+      return d;
+    };
     const machines = Math.max(1, new Set(records.map((r) => String(r?.machineName ?? r?.workCenterName ?? 'Unknown'))).size);
-    const iso = (d: Date) => d.toISOString().slice(0, 10);
     const metricsFor = (from: Date, to: Date) => {
       const rows = records.filter((r) => {
         const t = new Date(r?.startTime ?? r?.createdAt).getTime();
@@ -334,8 +344,8 @@ export default function DowntimeAnalysisPage() {
         })),
       };
     };
-    const m1 = metricsFor(p1Start, p2Start);
-    const m2 = metricsFor(p2Start, p2End);
+    const m1 = metricsFor(startOfDay(period1.start), startOfDay(period1.end, 1));
+    const m2 = metricsFor(startOfDay(period2.start), startOfDay(period2.end, 1));
     const pct = (a: number, b: number) => (a ? round1(((b - a) / a) * 100) : 0);
     const variance = {
       totalDowntime: pct(m1.totalDowntime, m2.totalDowntime),
@@ -346,19 +356,19 @@ export default function DowntimeAnalysisPage() {
       availability: pct(m1.availability, m2.availability),
     };
     const insights: string[] = [];
-    if (!m1.eventCount && !m2.eventCount) insights.push('No downtime recorded in either month.');
+    if (!m1.eventCount && !m2.eventCount) insights.push('No downtime recorded in either period.');
     else {
       insights.push(`Downtime ${m2.totalDowntime >= m1.totalDowntime ? 'rose' : 'fell'} from ${m1.totalDowntime} h to ${m2.totalDowntime} h.`);
-      insights.push(`${m2.eventCount} events this month against ${m1.eventCount} last month.`);
+      insights.push(`${m2.eventCount} events in period 2 against ${m1.eventCount} in period 1.`);
       insights.push(`Availability ${m1.availability}% → ${m2.availability}%.`);
     }
     return {
-      period1: { start: iso(p1Start), end: iso(new Date(p2Start.getTime() - 86400000)), metrics: m1 },
-      period2: { start: iso(p2Start), end: iso(new Date(p2End.getTime() - 86400000)), metrics: m2 },
+      period1: { ...period1, metrics: m1 },
+      period2: { ...period2, metrics: m2 },
       variance,
       insights,
     };
-  }, [records]);
+  }, [records, comparedPeriods]);
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
@@ -629,6 +639,9 @@ export default function DowntimeAnalysisPage() {
         isOpen={isPeriodComparisonOpen}
         onClose={() => setIsPeriodComparisonOpen(false)}
         data={periodComparison}
+        onPeriodChange={(period, edge, date) =>
+          setComparedPeriods((p) => ({ ...p, [period]: { ...p[period], [edge]: date } }))
+        }
       />
 
       <ExportAnalysisReportModal

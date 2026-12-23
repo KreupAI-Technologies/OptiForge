@@ -17,6 +17,7 @@ import {
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
 import { useAuth } from '@/context/AuthContext';
+import { rowMatches } from '@/lib/row-search';
 
 interface ActiveCourse {
   id: number | string;
@@ -35,6 +36,7 @@ interface ActiveCourse {
 
 export default function MyCoursesPage() {
   const { user } = useAuth();
+  const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('All');
   const [activeCourses, setActiveCourses] = useState<ActiveCourse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -136,6 +138,8 @@ export default function MyCoursesPage() {
             <input
               type="text"
               placeholder="Search my courses..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
             />
           </div>
@@ -172,7 +176,7 @@ export default function MyCoursesPage() {
           </div>
 
           <div className="space-y-2">
-            {activeCourses.map((course) => (
+            {activeCourses.filter((r) => rowMatches(r, searchTerm)).map((course) => (
               <div key={course.id} className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm hover:border-purple-200 transition-colors flex flex-col sm:flex-row gap-2 items-start sm:items-center">
                 <div className={`w-16 h-16 rounded-lg ${course.image} flex items-center justify-center text-3xl shadow-inner flex-shrink-0`}>
                   {course.icon}
@@ -247,7 +251,7 @@ export default function MyCoursesPage() {
               <p className="text-sm text-gray-500">No enrolled courses yet.</p>
             ) : (
               <div className="relative border-l-2 border-dashed border-gray-200 ml-3 space-y-3 pl-6 pb-2">
-                {activeCourses.map((course) => {
+                {activeCourses.filter((r) => rowMatches(r, searchTerm)).map((course) => {
                   const status = course.progress >= 100 ? 'Completed' : course.progress > 0 ? 'In Progress' : 'Not Started';
                   return (
                     <div key={course.id} className="relative">

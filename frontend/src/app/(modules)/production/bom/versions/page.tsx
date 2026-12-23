@@ -72,7 +72,7 @@ export default function BOMVersionsPage() {
           productCode: r.productCode ?? '',
           productName: r.productName ?? '',
           version: r.version ?? '',
-          revision: Number(r.revision ?? 0),
+          revision: Number(r.revision) || 0,
           status: (r.status ?? 'draft') as BOMVersion['status'],
           totalComponents: Number(r.totalComponents ?? 0),
           totalCost: Number(r.totalCost ?? 0),
@@ -146,7 +146,7 @@ export default function BOMVersionsPage() {
   // Summary stats
   const currentVersions = versions.filter(v => v.status === 'current').length;
   const totalVersions = versions.length;
-  const avgRevisionsPerProduct = versions.reduce((sum, v) => sum + (Number(v.revision) || 0), 0) / totalVersions;
+  const avgRevisionsPerProduct = versions.reduce((sum, v) => sum + (Number(v.revision) || 0), 0) / (totalVersions || 1);
 
   // Convert BOMVersion to ModalBOMVersion format
   const convertToModalVersion = (version: BOMVersion): ModalBOMVersion => ({

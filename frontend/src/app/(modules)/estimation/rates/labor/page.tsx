@@ -17,6 +17,7 @@ import {
   Plus,
   Award
 } from 'lucide-react'
+import { rowMatches } from '@/lib/row-search'
 
 interface LaborRate {
   id: string
@@ -38,6 +39,7 @@ const COMPANY_ID = ''
 
 export default function LaborRatesPage() {
   const router = useRouter()
+  const [searchTerm, setSearchTerm] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState<number>(0)
   const [savingId, setSavingId] = useState<string | null>(null)
@@ -277,6 +279,8 @@ export default function LaborRatesPage() {
               <input
                 type="text"
                 placeholder="Search skills..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -298,7 +302,7 @@ export default function LaborRatesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {visibleLaborRates.map((labor) => (
+              {visibleLaborRates.filter((r) => rowMatches(r, searchTerm)).map((labor) => (
                 <tr key={labor.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

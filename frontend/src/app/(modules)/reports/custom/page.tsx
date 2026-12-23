@@ -431,6 +431,11 @@ export default function CustomReportsPage() {
     setColumns([...columns, newColumn]);
   };
 
+  const setColumn = (id: string, patch: Partial<ReportColumn>) =>
+    setColumns((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const setFilter = (id: string, patch: Partial<ReportFilter>) =>
+    setFilters((fs) => fs.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+
   const handleRemoveColumn = (id: string) => {
     setColumns(columns.filter((c) => c.id !== id));
   };
@@ -611,14 +616,22 @@ export default function CustomReportsPage() {
                       <input
                         type="text"
                         placeholder="Field name"
+                        value={column.field}
+                        onChange={(e) => setColumn(column.id, { field: e.target.value })}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
                       />
                       <input
                         type="text"
                         placeholder="Label"
+                        value={column.label}
+                        onChange={(e) => setColumn(column.id, { label: e.target.value })}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
                       />
-                      <select className="px-3 py-2 border border-gray-300 rounded-lg">
+                      <select
+                        value={column.aggregation}
+                        onChange={(e) => setColumn(column.id, { aggregation: e.target.value })}
+                        className="px-3 py-2 border border-gray-300 rounded-lg"
+                      >
                         {aggregations.map((agg) => (
                           <option key={agg.value} value={agg.value}>
                             {agg.label}
@@ -658,9 +671,15 @@ export default function CustomReportsPage() {
                       <input
                         type="text"
                         placeholder="Field"
+                        value={filter.field}
+                        onChange={(e) => setFilter(filter.id, { field: e.target.value })}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
                       />
-                      <select className="px-3 py-2 border border-gray-300 rounded-lg">
+                      <select
+                        value={filter.operator}
+                        onChange={(e) => setFilter(filter.id, { operator: e.target.value })}
+                        className="px-3 py-2 border border-gray-300 rounded-lg"
+                      >
                         {operators.map((op) => (
                           <option key={op.value} value={op.value}>
                             {op.label}
@@ -670,6 +689,8 @@ export default function CustomReportsPage() {
                       <input
                         type="text"
                         placeholder="Value"
+                        value={filter.value}
+                        onChange={(e) => setFilter(filter.id, { value: e.target.value })}
                         className="flex-1 px-3 py-2 border border-gray-300 rounded-lg"
                       />
                       <button

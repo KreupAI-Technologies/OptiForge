@@ -85,7 +85,7 @@ export default function ViewContractPage() {
           outstandingAmount: Number(c.outstandingAmount ?? 0),
           createdDate: c.createdDate ?? '',
           notes: c.notes ?? '',
-          termsAndConditions: c.termsAndConditions ?? '',
+          termsAndConditions: typeof c.termsAndConditions === 'string' ? c.termsAndConditions : (c.terms ?? ''),
           deliverables: Array.isArray(c.deliverables) ? c.deliverables : [],
         });
       } catch (err) {

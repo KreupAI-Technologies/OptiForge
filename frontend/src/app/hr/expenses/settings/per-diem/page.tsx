@@ -326,7 +326,7 @@ export default function Page() {
         <div>
           <div className="font-semibold text-gray-900">{v}</div>
           <div className="text-xs text-gray-500">
-            {row.locationType === 'domestic' ? `${row.country}` : row.country}
+            {[row.city, row.state, row.country].filter(Boolean).join(', ')}
           </div>
         </div>
       )

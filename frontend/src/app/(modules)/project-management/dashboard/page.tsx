@@ -242,6 +242,13 @@ export default function ProjectDashboardPage() {
             <Filter className="h-4 w-4 text-gray-400 group-hover:text-blue-600" />
           </button>
           <button
+            onClick={() => setShowAlertsModal(true)}
+            className="p-2 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-all shadow-sm group"
+            title="Alerts"
+          >
+            <Bell className="h-4 w-4 text-gray-400 group-hover:text-red-600" />
+          </button>
+          <button
             onClick={() => setShowRefreshModal(true)}
             className="p-2 bg-white border border-gray-100 rounded-lg hover:bg-gray-50 transition-all shadow-sm group"
             title="Refresh Data"
@@ -462,6 +469,7 @@ export default function ProjectDashboardPage() {
 
       <ViewAlertsModal
         isOpen={showAlertsModal}
+        projects={recentProjects}
         onClose={() => setShowAlertsModal(false)}
       />
 

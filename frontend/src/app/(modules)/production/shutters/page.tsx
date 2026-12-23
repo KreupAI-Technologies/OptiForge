@@ -1,5 +1,6 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
@@ -279,7 +280,7 @@ export default function ShutterTrackerPage() {
                     {filteredShutters.map((shutter) => {
                         const Icon = getTypeIcon(shutter.shutterType);
                         const StatusIcon = getStatusIcon(shutter.status);
-                        const progress = (shutter.completedQuantity / shutter.quantity) * 100;
+                        const progress = percentOf(shutter.completedQuantity, shutter.quantity);
 
                         return (
                             <div key={shutter.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">

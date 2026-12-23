@@ -205,6 +205,7 @@ export interface GoodsReceiptItemView {
   rejectedQuantity: number;
   unitPrice: number;
   batchNumber?: string;
+  serialNumber?: string;
   status: string;
   qualityCheckNotes?: string;
   rejectionReason?: string;
@@ -222,6 +223,17 @@ export class GRNQualityCheckLineDto {
   @IsOptional()
   @IsIn(['Passed', 'Failed', 'Conditional Pass'])
   result?: 'Passed' | 'Failed' | 'Conditional Pass';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  batchNumber?: string;
+
+  /** Comma-separated when the line covers several units. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  serialNumber?: string;
 
   @IsNumber()
   @Min(0)

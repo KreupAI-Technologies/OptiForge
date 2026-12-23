@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { UserCheck, Plus, Trash2, Search } from 'lucide-react';
 import DataTable from '@/components/DataTable';
+import { rowMatches } from '@/lib/row-search';
 
 interface KPI {
   id: string;
@@ -24,6 +25,7 @@ interface Employee {
 }
 
 export default function KPIAssignmentPage() {
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
 
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -203,12 +205,14 @@ export default function KPIAssignmentPage() {
               <input
                 type="text"
                 placeholder="Search..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
           </div>
           <div className="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
-            {employees.map(emp => (
+            {employees.filter((r) => rowMatches(r, searchTerm)).map(emp => (
               <button
                 key={emp.id}
                 onClick={() => setSelectedEmployeeId(emp.id)}

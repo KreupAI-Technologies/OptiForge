@@ -897,11 +897,11 @@ export class CommonMastersService {
   // ===========================
   // COST CENTER CRUD
   // ===========================
-  async createCostCenter(data: { code: string; name: string; companyId: string }) {
+  async createCostCenter(data: Prisma.CostCenterUncheckedCreateInput) {
     return this.prisma.costCenter.create({ data });
   }
 
-  async updateCostCenter(id: string, data: { code?: string; name?: string; isActive?: boolean }) {
+  async updateCostCenter(id: string, data: Prisma.CostCenterUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.costCenter, id, 'CostCenter');
     return this.prisma.costCenter.update({ where: { id }, data });
   }
@@ -914,14 +914,11 @@ export class CommonMastersService {
   // ===========================
   // PLANT CRUD
   // ===========================
-  async createPlant(data: { code: string; name: string; companyId: string; branchId?: string }) {
+  async createPlant(data: Prisma.PlantUncheckedCreateInput) {
     return this.prisma.plant.create({ data });
   }
 
-  async updatePlant(
-    id: string,
-    data: { code?: string; name?: string; branchId?: string; isActive?: boolean },
-  ) {
+  async updatePlant(id: string, data: Prisma.PlantUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.plant, id, 'Plant');
     return this.prisma.plant.update({ where: { id }, data });
   }
@@ -1437,34 +1434,11 @@ export class CommonMastersService {
   // ===========================
   // WORK CENTER CRUD
   // ===========================
-  async createWorkCenter(data: {
-    code: string;
-    name: string;
-    companyId: string;
-    type?: string;
-    departmentId?: string;
-    location?: string;
-    dailyCapacity?: number;
-    uomId?: string;
-  }) {
+  async createWorkCenter(data: Prisma.WorkCenterUncheckedCreateInput) {
     return this.prisma.workCenter.create({ data });
   }
 
-  async updateWorkCenter(
-    id: string,
-    data: {
-      code?: string;
-      name?: string;
-      type?: string;
-      departmentId?: string;
-      location?: string;
-      dailyCapacity?: number;
-      uomId?: string;
-      efficiency?: number;
-      status?: string;
-      isActive?: boolean;
-    },
-  ) {
+  async updateWorkCenter(id: string, data: Prisma.WorkCenterUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.workCenter, id, 'WorkCenter');
     return this.prisma.workCenter.update({ where: { id }, data });
   }
@@ -1663,19 +1637,11 @@ export class CommonMastersService {
     return this.findByIdOrThrow(this.prisma.branch, id, 'Branch');
   }
 
-  async createBranch(data: { name: string; companyId: string; cityId?: string; address?: string }) {
+  async createBranch(data: Prisma.BranchUncheckedCreateInput) {
     return this.prisma.branch.create({ data });
   }
 
-  async updateBranch(
-    id: string,
-    data: {
-      name?: string;
-      cityId?: string;
-      address?: string;
-      isActive?: boolean;
-    },
-  ) {
+  async updateBranch(id: string, data: Prisma.BranchUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.branch, id, 'Branch');
     return this.prisma.branch.update({ where: { id }, data });
   }
@@ -2066,7 +2032,7 @@ export class CommonMastersService {
     name: string;
     date: Date;
     companyId: string;
-    type?: string;
+    holidayType?: string;
     description?: string;
   }) {
     return this.prisma.holiday.create({ data });
@@ -2077,7 +2043,7 @@ export class CommonMastersService {
     data: {
       name?: string;
       date?: Date;
-      type?: string;
+      holidayType?: string;
       description?: string;
       isActive?: boolean;
     },

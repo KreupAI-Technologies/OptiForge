@@ -21,6 +21,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
+import { rowMatches } from '@/lib/row-search';
 
 interface PendingEstimate {
   id: string
@@ -75,6 +76,7 @@ function mapEstimateToPending(est: CostEstimate): PendingEstimate {
 export default function EstimateWorkflowPendingPage() {
   const router = useRouter()
 
+  const [searchTerm, setSearchTerm] = useState('')
   const [pendingEstimates, setPendingEstimates] = useState<PendingEstimate[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -226,6 +228,8 @@ export default function EstimateWorkflowPendingPage() {
               <input
                 type="text"
                 placeholder="Search estimates..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -261,7 +265,7 @@ export default function EstimateWorkflowPendingPage() {
                   <td colSpan={8} className="px-3 py-8 text-center text-sm text-gray-500">No pending estimates found.</td>
                 </tr>
               )}
-              {!loading && !error && pendingEstimates.map((estimate) => (
+              {!loading && !error && pendingEstimates.filter((r) => rowMatches(r, searchTerm)).map((estimate) => (
                 <tr key={estimate.id} className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div>

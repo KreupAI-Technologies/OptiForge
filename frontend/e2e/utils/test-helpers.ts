@@ -173,13 +173,20 @@ export async function api<T = any>(
 /** A fresh database has no company; records belong to one, so make sure. */
 export async function useCompany(page: Page): Promise<void> {
   const companies = await api<Array<{ id: string }>>(page, 'GET', '/companies');
-  const company =
-    companies[0] ??
-    (await api<{ id: string }>(page, 'POST', '/companies', {
-      code: 'E2E',
-      name: 'E2E Test Company',
-      taxId: 'E2E-TAX',
-      registrationNumber: 'E2E-REG',
-    }));
+  let company = companies[0];
+  if (!company) {
+    try {
+      company = await api<{ id: string }>(page, 'POST', '/companies', {
+        code: 'E2E',
+        name: 'E2E Test Company',
+        taxId: 'E2E-TAX',
+        registrationNumber: 'E2E-REG',
+      });
+    } catch (error) {
+      // Another worker may have created it since the list was read.
+      [company] = await api<Array<{ id: string }>>(page, 'GET', '/companies');
+      if (!company) throw error;
+    }
+  }
   await api(page, 'POST', '/auth/active-company', { companyId: company.id });
 }

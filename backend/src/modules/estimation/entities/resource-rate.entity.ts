@@ -113,6 +113,13 @@ export class ResourceRate {
   @Column({ type: 'varchar', nullable: true })
   supplierName: string;
 
+  /** Days the supplier needs to deliver. */
+  @Column({ type: 'int', nullable: true })
+  leadTime: number;
+
+  @Column({ type: 'decimal', precision: 15, scale: 4, nullable: true })
+  minimumOrderQty: number;
+
   @Column({ type: 'text', nullable: true })
   specifications: string;
 

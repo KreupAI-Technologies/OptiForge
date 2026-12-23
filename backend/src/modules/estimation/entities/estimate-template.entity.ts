@@ -280,6 +280,9 @@ export class BOQTemplate {
   @Column()
   name: string;
 
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  templateCode: string;
+
   @Column({ type: 'text', nullable: true })
   description: string;
 

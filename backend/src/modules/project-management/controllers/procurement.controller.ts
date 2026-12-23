@@ -31,6 +31,7 @@ export class ProcurementController {
       dto.bomHeaderId,
       dto.lines,
       dto.requiredByDate,
+      { priority: dto.priority, justification: dto.justification },
     );
   }
 
@@ -70,12 +71,15 @@ export class ProcurementController {
       purchaseOrderId: string;
       receivedBy: string;
       deliveryNoteRef: string;
+      receivedDate?: string;
+      lines?: GRN['lines'];
     },
   ) {
     return this.service.createGRN(
       data.purchaseOrderId,
       actorOr(data.receivedBy),
       data.deliveryNoteRef,
+      { receivedDate: data.receivedDate || null, lines: data.lines ?? null },
     );
   }
 

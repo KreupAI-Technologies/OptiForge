@@ -1,4 +1,5 @@
 import { apiClient } from './api/client';
+import { fromBoqTemplate } from '@/lib/boq-template';
 
 // ==================== TypeScript Interfaces ====================
 
@@ -62,6 +63,19 @@ export class EstimationTemplateService {
     return (res as EstimateTemplate) ?? null;
   }
 
+  /** BOQ templates, each with its lines as one `items` list. */
+  async findAllBoqTemplates(): Promise<ReturnType<typeof fromBoqTemplate<any>>[]> {
+    const res = (await apiClient.get<any>(`${this.baseUrl}/boq/all`)) as any;
+    const rows: any[] = Array.isArray(res) ? res : (res?.data ?? []);
+    return rows.map(fromBoqTemplate);
+  }
+
+  async findBoqTemplateById(id: string): Promise<ReturnType<typeof fromBoqTemplate<any>> | null> {
+    const res = (await apiClient.get<any>(`${this.baseUrl}/boq/${id}`)) as any;
+    const row = res?.data ?? res;
+    return row?.id ? fromBoqTemplate(row) : null;
+  }
+
   // POST /estimation/templates/boq — create a BOQ template.
   async createBoqTemplate(payload: unknown): Promise<EstimateTemplate | null> {
     const res = (await apiClient.post<EstimateTemplate>(`${this.baseUrl}/boq`, payload)) as unknown;
@@ -81,6 +95,11 @@ export class EstimationTemplateService {
   }
 
   // DELETE /estimation/templates/boq/:id — remove a BOQ template.
+  /** DELETE /estimation/templates/:id — remove an estimate template. */
+  async deleteTemplate(id: string): Promise<void> {
+    await apiClient.delete(`${this.baseUrl}/${id}`);
+  }
+
   async deleteBoqTemplate(id: string): Promise<void> {
     await apiClient.delete(`${this.baseUrl}/boq/${id}`);
   }

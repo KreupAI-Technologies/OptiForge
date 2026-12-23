@@ -89,7 +89,7 @@ export default function ViewBOQTemplate() {
       setLoading(true);
       setError(null);
       try {
-        const raw = await estimationTemplateService.findTemplateById(templateId);
+        const raw = await estimationTemplateService.findBoqTemplateById(templateId);
         if (cancelled) return;
         if (!raw) {
           setTemplateData(null);

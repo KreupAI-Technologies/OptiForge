@@ -62,6 +62,22 @@ export class CostCenter {
   @Column({ nullable: true, length: 255 })
   managerName: string;
 
+  /** Production, Service, Administrative, Sales or R&D. */
+  @Column({ nullable: true, length: 50 })
+  type: string;
+
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
+  budgetAllocated: number;
+
+  @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
+  actualCost: number;
+
+  @Column({ type: 'int', nullable: true })
+  employeeCount: number;
+
+  @Column({ type: 'date', nullable: true })
+  openingDate: string;
+
   @Column({ default: true })
   isActive: boolean;
 
