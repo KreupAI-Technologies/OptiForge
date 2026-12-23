@@ -73,6 +73,17 @@ jobs:
         env:
           PG: ${{ job.services.postgres.id }}
 
+      - name: Use the server's version of the PostgreSQL tools
+        # The runner's newer pg_dump writes settings PostgreSQL 15 cannot
+        # restore, which fails backup-restore.pg.spec.ts.
+        run: |
+          mkdir -p "$RUNNER_TEMP/pg-tools"
+          for tool in pg_dump pg_restore psql; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host -v /tmp:/tmp postgres:15 %s "$@"\n' "$tool" > "$RUNNER_TEMP/pg-tools/$tool"
+            chmod +x "$RUNNER_TEMP/pg-tools/$tool"
+          done
+          echo "$RUNNER_TEMP/pg-tools" >> "$GITHUB_PATH"
+
       - name: Run database tests
         # The *.pg.spec.ts files share the service database and rebuild its
         # schema, so they run one after another.
