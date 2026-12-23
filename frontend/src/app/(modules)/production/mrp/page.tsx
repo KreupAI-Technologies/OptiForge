@@ -42,6 +42,7 @@ import {
   mapShortage,
 } from './_lib/mrp-mappers';
 import { describeRun, runMrp } from './_lib/run-mrp';
+import { readable } from '@/lib/readable';
 
 // TypeScript Interfaces
 interface MRPRequirement {
@@ -240,7 +241,7 @@ const MRPPage: React.FC = () => {
       const run = await runMrp(weeks * 7);
       setPrMessage(describeRun(run));
       await loadMrpData();
-      setLastRunDate(new Date().toLocaleString());
+      setLastRunDate(new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to run MRP');
     } finally {
@@ -436,7 +437,7 @@ const MRPPage: React.FC = () => {
           </div>
         </div>
         <div className="mt-2 text-sm text-gray-500">
-          Last run: {lastRunDate}
+          Last run: {readable(lastRunDate)}
         </div>
         {loadError && (
           <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

@@ -377,10 +377,10 @@ export default function ContractsPage() {
                     <span className="text-xs font-medium">Period</span>
                   </div>
                   <div className="text-sm font-semibold text-blue-900">
-                    {dateText(contract.startDate, 'en-US', { month: 'short', year: 'numeric' })}
+                    {dateText(contract.startDate, 'en-GB', { month: 'short', year: 'numeric' })}
                   </div>
                   <div className="text-xs text-blue-700">
-                    to {dateText(contract.endDate, 'en-US', { month: 'short', year: 'numeric' })}
+                    to {dateText(contract.endDate, 'en-GB', { month: 'short', year: 'numeric' })}
                   </div>
                 </div>
 
@@ -430,7 +430,7 @@ export default function ContractsPage() {
                   </div>
                   <div className="text-sm font-semibold text-orange-900">
                     {contract.nextInvoiceDate
-                      ? dateText(contract.nextInvoiceDate, 'en-US', { month: 'short', day: 'numeric' })
+                      ? dateText(contract.nextInvoiceDate, 'en-GB', { month: 'short', day: 'numeric' })
                       : 'N/A'}
                   </div>
                   <div className="text-xs text-orange-700 capitalize">

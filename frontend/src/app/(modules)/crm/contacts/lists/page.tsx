@@ -611,7 +611,7 @@ export default function ContactListsPage() {
                     Updated
                   </div>
                   <div className="text-sm font-semibold text-purple-900">
-                    {dateText(list.lastUpdated, 'en-US', { month: 'short', day: 'numeric' })}
+                    {dateText(list.lastUpdated, 'en-GB', { month: 'short', day: 'numeric' })}
                   </div>
                 </div>
               </div>

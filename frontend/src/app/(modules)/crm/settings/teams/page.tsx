@@ -721,7 +721,7 @@ export default function TeamsPage() {
                     {/* Actions */}
                     <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                       <div className="text-xs text-gray-500">
-                        Joined {dateText(member.hireDate, 'en-US', { month: 'short', year: 'numeric' })}
+                        Joined {dateText(member.hireDate, 'en-GB', { month: 'short', year: 'numeric' })}
                       </div>
                       <div className="flex items-center gap-2">
                         <Button variant="ghost" size="icon" onClick={() => setMemberDialog({ mode: 'view', member })} title="View member">

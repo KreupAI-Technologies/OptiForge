@@ -209,7 +209,7 @@ export function MachineTimeline({
               <ChevronLeft />
             </Button>
             <span className="text-sm font-medium text-gray-700 min-w-[140px] text-center">
-              {currentDate.toLocaleDateString('en-US', {
+              {currentDate.toLocaleDateString('en-GB', {
                 weekday: 'short',
                 month: 'short',
                 day: 'numeric'

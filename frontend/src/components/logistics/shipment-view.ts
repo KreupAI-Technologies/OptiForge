@@ -117,7 +117,7 @@ export interface ShipmentView {
 const n = (v: unknown) => Number(v ?? 0) || 0;
 const t = (v: string | null | undefined) => v ?? '';
 const day = (v: string | null | undefined) => (v ? String(v).slice(0, 10) : '');
-const stamp = (v: string | null | undefined) => (v ? new Date(v).toLocaleString() : undefined);
+const stamp = (v: string | null | undefined) => (v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : undefined);
 
 const STATUS: Record<string, ShipmentView['status']> = {
   Draft: 'draft',

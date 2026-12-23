@@ -603,7 +603,7 @@ export function printJobCard(title: string, job: object) {
   if (!w) return;
   w.document.write(
     `<html><head><title>${esc(title)}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:13px}th{background:#f5f5f5;width:35%;text-transform:capitalize}</style></head>` +
-      `<body><h2>${esc(title)}</h2><p>Printed ${esc(new Date().toLocaleString())}</p><table>${rows}</table></body></html>`,
+      `<body><h2>${esc(title)}</h2><p>Printed ${esc(new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</p><table>${rows}</table></body></html>`,
   );
   w.document.close();
   w.focus();

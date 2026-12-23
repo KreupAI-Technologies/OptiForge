@@ -173,7 +173,7 @@ const GRNAddPage = () => {
   const [formData, setFormData] = useState<GRNFormData>({
     grn_number: '',
     grn_date: new Date().toISOString().split('T')[0],
-    grn_time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+    grn_time: new Date().toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit' }),
     po_id: '',
     po_number: '',
     po_date: '',
@@ -182,7 +182,7 @@ const GRNAddPage = () => {
     vendor_name: '',
     vendor_code: '',
     receipt_date: new Date().toISOString().split('T')[0],
-    receipt_time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+    receipt_time: new Date().toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit' }),
     received_by: 'Current User (Auto-filled)',
     gate_entry_no: '',
     invoice_number: '',

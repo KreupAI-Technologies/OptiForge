@@ -79,7 +79,7 @@ export default function PortalOrdersPage() {
                 const mapped: DisplayOrder[] = (Array.isArray(raw) ? raw : []).map((o, i) => {
                     const status = o?.status ?? 'draft';
                     const orderDate = o?.orderDate
-                        ? dateText(o.orderDate, 'en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+                        ? dateText(o.orderDate, 'en-GB', { month: 'short', day: '2-digit', year: 'numeric' })
                         : '';
                     const total = Number(o?.totalAmount ?? o?.subtotal ?? 0);
                     const itemNames = Array.isArray(o?.items)

@@ -17,6 +17,7 @@ import {
 import { exportToCsv } from '@/lib/export';
 import { FileCheck, CheckCircle, Clock, AlertTriangle, XCircle, Plus, Download, Eye, FileText, Edit, ListChecks, FileStack, Wrench, GraduationCap, Shield, PenTool, RefreshCw, Upload, FileOutput } from 'lucide-react';
 import { ACCEPTANCE_FILES, ScheduleAcceptanceModal, EditAcceptanceModal, UpdateCriteriaModal, UpdateDocumentationModal, AddPunchListItemsModal, UpdateTrainingStatusModal, UpdateWarrantyModal, SignAcceptanceModal, UpdateStatusModal, UploadAttachmentsModal, GenerateReportModal, ViewFullDetailsModal } from '@/components/project-management/CustomerAcceptanceModals';
+import { readable } from '@/lib/readable';
 
 interface AcceptanceCriteria {
  id: string;
@@ -478,7 +479,7 @@ export default function CustomerAcceptancePage() {
           {acceptance.overallStatus}
          </span>
         </div>
-        <p className="text-sm text-gray-600 mt-1">{acceptance.projectId} - {acceptance.acceptanceType}</p>
+        <p className="text-sm text-gray-600 mt-1">{[acceptance.projectName || readable(acceptance.projectId), acceptance.acceptanceType].filter(Boolean).join(' - ')}</p>
        </div>
        <button
         onClick={() => setSelectedAcceptance(acceptance)}

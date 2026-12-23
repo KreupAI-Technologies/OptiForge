@@ -116,7 +116,7 @@ export default function ShippingSchedulePage() {
     };
 
     const formatDate = (date: Date) => {
-        return date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        return date.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     };
 
     return (

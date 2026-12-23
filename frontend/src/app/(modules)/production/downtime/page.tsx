@@ -21,6 +21,7 @@ import {
 } from '@/components/production/downtime/DowntimeEventModals';
 import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAnalysisModals';
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';
+import { readable } from '@/lib/readable';
 
 interface DowntimeEvent {
   id: string;
@@ -554,11 +555,11 @@ export default function DowntimeDashboardPage() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                       <div>
                         <p className="text-gray-500">Location</p>
-                        <p className="font-semibold text-gray-900">{event.location}</p>
+                        <p className="font-semibold text-gray-900">{readable(event.location)}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Start Time</p>
-                        <p className="font-semibold text-gray-900">{event.startTime}</p>
+                        <p className="font-semibold text-gray-900">{readable(event.startTime)}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Duration</p>

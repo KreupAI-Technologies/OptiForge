@@ -16,7 +16,7 @@ type Tab = 'overview' | 'shipments' | 'performance' | 'activity';
 type Rec = Record<string, unknown>;
 
 const str = (v: unknown) => (v == null || v === '' ? '—' : Array.isArray(v) ? (v.length ? v.join(', ') : '—') : String(v));
-const date = (v: unknown) => (v ? new Date(String(v)).toLocaleDateString() : '—');
+const date = (v: unknown) => (v ? new Date(String(v)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 const yes = (v: unknown) => (v ? 'Yes' : 'No');
 
 function Field({ label, value }: { label: string; value: unknown }) {

@@ -342,7 +342,7 @@ export default function ProductionFloorViewPage() {
       } finally {
         if (!cancelled) {
           setLoading(false);
-          setLastRefreshTime(new Date().toLocaleTimeString());
+          setLastRefreshTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
         }
       }
     };
@@ -352,7 +352,7 @@ export default function ProductionFloorViewPage() {
     // Auto-refresh every minute
     if (autoRefresh) {
       const interval = setInterval(() => {
-        setLastRefreshTime(new Date().toLocaleTimeString());
+        setLastRefreshTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
         loadFloorData();
       }, 60000);
 

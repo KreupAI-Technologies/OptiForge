@@ -12,6 +12,7 @@ import {
 import { inventoryService } from '@/services/InventoryService';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
+import { dateText } from '@/lib/date-text';
 
 interface StockItem {
   id: string;
@@ -445,7 +446,7 @@ export default function StockPage() {
                 <td className="font-medium text-gray-900">{item.itemCode}</td>
                 <td>
                   <div className="font-medium text-gray-900">{item.itemName}</div>
-                  <div className="text-gray-500">Updated: {item.lastUpdated}</div>
+                  {item.lastUpdated && <div className="text-gray-500">Updated: {dateText(item.lastUpdated)}</div>}
                 </td>
                 <td>{item.category}</td>
                 <td>
@@ -455,8 +456,8 @@ export default function StockPage() {
                   <div className="text-xs text-gray-500">${Number(item.unitCost ?? 0).toFixed(2)}/{item.unit}</div>
                 </td>
                 <td>
-                  <div className="text-gray-700">Min: {item.reorderLevel}</div>
-                  <div className="text-gray-700">Max: {item.maxLevel}</div>
+                  <div className="text-gray-700">Min: {item.reorderLevel || '—'}</div>
+                  <div className="text-gray-700">Max: {item.maxLevel || '—'}</div>
                 </td>
                 <td className="font-mono text-gray-600">{item.location}</td>
                 <td className="font-semibold text-green-700">${(item.totalValue ?? 0).toLocaleString()}</td>

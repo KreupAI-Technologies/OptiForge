@@ -27,7 +27,7 @@ interface Props {
 export const fmtDate = (v: unknown) => {
   if (!v) return '-';
   const d = new Date(String(v));
-  return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString();
+  return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 /** Read-only layout shared by the NCR, CAPA and inspection detail pages. */

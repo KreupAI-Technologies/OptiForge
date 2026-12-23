@@ -315,7 +315,7 @@ export function RoleBasedViews({
 
         <div className="flex items-center gap-2">
           <span className="text-sm text-gray-600">Last updated:</span>
-          <span className="text-gray-900">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+          <span className="text-gray-900">{lastUpdated ? lastUpdated.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '—'}</span>
           <Button
             variant="ghost"
             onClick={onRefresh}

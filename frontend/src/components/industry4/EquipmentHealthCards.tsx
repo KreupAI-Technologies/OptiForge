@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
+import { readable } from '@/lib/readable';
 
 // ============================================================================
 // Types
@@ -290,7 +291,7 @@ function EquipmentHealthCard({
             </div>
             <div>
               <h3 className="font-semibold text-gray-900">{equipment.name}</h3>
-              <p className="text-xs text-gray-600">{equipment.type} • {equipment.location}</p>
+              <p className="text-xs text-gray-600">{[equipment.type, readable(equipment.location)].filter(Boolean).join(' • ')}</p>
             </div>
           </div>
           <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${config.bgColor} border ${config.borderColor}`}>
@@ -350,7 +351,7 @@ function EquipmentHealthCard({
             <span className="text-gray-600 dark:text-gray-400">Next Maintenance</span>
           </div>
           <span className="font-medium text-gray-900 dark:text-white">
-            {equipment.nextScheduledMaintenance.toLocaleDateString()}
+            {equipment.nextScheduledMaintenance.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
           </span>
         </div>
 

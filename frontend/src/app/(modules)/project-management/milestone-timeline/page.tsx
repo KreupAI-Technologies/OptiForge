@@ -160,7 +160,7 @@ export default function MilestoneTimelinePage() {
        <div className="flex justify-between">
         <span className="text-gray-500 dark:text-gray-400">Target Date</span>
         <span className="font-medium text-gray-900 dark:text-white">
-         {selectedMilestone.date.toLocaleDateString()}
+         {selectedMilestone.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
         </span>
        </div>
        {selectedMilestone.phase && (

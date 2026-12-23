@@ -16,6 +16,7 @@ import {
   Send,
   AlertCircle,
 } from 'lucide-react';
+import { useNames } from '@/lib/names';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -68,6 +69,7 @@ interface SchedulePreview {
 }
 
 const ProductionSchedulingAddPage = () => {
+  const nameOf = useNames('production');
   const router = useRouter();
 
   const [planningPeriod, setPlanningPeriod] = useState("this_week");
@@ -782,7 +784,7 @@ const ProductionSchedulingAddPage = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-semibold text-gray-900">
-                        {wo.id}
+                        {nameOf(wo.id) || '—'}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded text-xs font-medium ${

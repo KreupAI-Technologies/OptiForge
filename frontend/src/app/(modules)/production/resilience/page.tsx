@@ -413,7 +413,7 @@ export default function ResilienceDashboardPage() {
             <p className="text-gray-600 mt-1">Monitor and manage supply chain resilience, capacity flexibility, and business continuity</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+            <span className="text-sm text-gray-500">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '—'}</span>
             <Button onClick={() => { setRefreshKey((k) => k + 1); riskRows.reload(); scenarioRows.reload(); bcpRows.reload(); }}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -489,7 +489,7 @@ export default function ResilienceDashboardPage() {
           onScheduleDrill={async (process, when) => {
             await api.updateBusinessContinuity(process.id, { nextDrillDate: when.toISOString() });
             await bcpRows.reload();
-            setNotice({ kind: 'success', text: `Next drill for ${process.name} set to ${when.toLocaleDateString()}` });
+            setNotice({ kind: 'success', text: `Next drill for ${process.name} set to ${when.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` });
           }}
           onLoadRecoveryPlan={async (process) => toRecoveryPlan(await api.getRecoveryPlan(process.id), process.id)}
         />

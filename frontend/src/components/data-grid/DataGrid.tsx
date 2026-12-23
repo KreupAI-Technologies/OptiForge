@@ -422,7 +422,8 @@ function ListGrid({
               </tr>
             )}
           </tbody>
-          {parsed.foot.length > 0 && <tfoot {...parsed.footProps}>{parsed.foot.map((f, i) => wideRow(f, `foot-${i}`))}</tfoot>}
+          {/* The totals are the page's, over all rows: they would be wrong under a narrowed list. */}
+          {!narrowed && parsed.foot.length > 0 && <tfoot {...parsed.footProps}>{parsed.foot.map((f, i) => wideRow(f, `foot-${i}`))}</tfoot>}
         </table>
       </div>
 

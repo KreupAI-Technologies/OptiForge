@@ -370,7 +370,7 @@ export default function ViewTemplatePage() {
                   <p className="text-sm text-gray-500 mb-1">Last Used</p>
                   <p className="text-base font-medium text-gray-900">
                     {template.lastUsed
-                      ? dateText(template.lastUsed, 'en-US', {
+                      ? dateText(template.lastUsed, 'en-GB', {
                           month: 'long',
                           day: 'numeric',
                           year: 'numeric'
@@ -381,7 +381,7 @@ export default function ViewTemplatePage() {
                 <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Created</p>
                   <p className="text-base font-medium text-gray-900">
-                    {dateText(template.createdDate, 'en-US', {
+                    {dateText(template.createdDate, 'en-GB', {
                       month: 'long',
                       day: 'numeric',
                       year: 'numeric'

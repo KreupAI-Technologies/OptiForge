@@ -238,4 +238,4 @@ export const itil = {
   },
 };
 
-export const fmtDate = (d: string | null | undefined) => (d ? new Date(d).toLocaleString() : '—');
+export const fmtDate = (d: string | null | undefined) => (d ? new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');

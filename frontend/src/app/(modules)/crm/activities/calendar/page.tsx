@@ -214,7 +214,7 @@ export default function CalendarPage() {
               <ChevronLeft />
             </Button>
             <h2 className="text-base font-semibold min-w-[200px] text-center">
-              {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              {currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
             </h2>
             <Button
               variant="ghost"
@@ -273,7 +273,7 @@ export default function CalendarPage() {
                             >
                               <div className="flex items-center gap-1 mb-1">
                                 {getEventIcon(event.type)}
-                                <span className="font-medium truncate">{timeText(event.start, 'en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+                                <span className="font-medium truncate">{timeText(event.start, 'en-GB', { hour: 'numeric', minute: '2-digit' })}</span>
                               </div>
                               <div className="truncate">{event.title}</div>
                             </div>
@@ -340,7 +340,7 @@ export default function CalendarPage() {
                   <h3 className="font-semibold text-sm mb-1">{event.title}</h3>
                   <div className="flex items-center gap-1 text-xs text-gray-600 mb-1">
                     <Clock className="w-3 h-3" />
-                    {dateTimeText(event.start, 'en-US', {
+                    {dateTimeText(event.start, 'en-GB', {
                       month: 'short',
                       day: 'numeric',
                       hour: 'numeric',

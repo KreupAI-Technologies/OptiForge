@@ -324,7 +324,7 @@ export default function ContractRenewalsPage() {
                   <div className={`text-xs ${
                     renewal.daysUntilExpiry < 0 ? 'text-gray-600' : renewal.daysUntilExpiry <= 30 ? 'text-red-700' : 'text-orange-700'
                   }`}>
-                    {dateText(renewal.currentEndDate, 'en-US', { month: 'short', day: 'numeric' })}
+                    {dateText(renewal.currentEndDate, 'en-GB', { month: 'short', day: 'numeric' })}
                   </div>
                 </div>
 

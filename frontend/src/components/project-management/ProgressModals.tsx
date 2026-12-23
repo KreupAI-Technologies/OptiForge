@@ -46,7 +46,7 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Project Progress Report</h2>
-              <p className="text-gray-600 text-sm">Generated on {new Date().toLocaleDateString()}</p>
+              <p className="text-gray-600 text-sm">Generated on {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>

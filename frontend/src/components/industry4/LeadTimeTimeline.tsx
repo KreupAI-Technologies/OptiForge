@@ -456,7 +456,7 @@ function GanttView({ orders, onOrderClick }: { orders: Order[]; onOrderClick?: (
                     className="absolute text-xs text-gray-400"
                     style={{ left: `${getPosition(week.toISOString().split('T')[0])}%` }}
                   >
-                    {week.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {week.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                   </div>
                 ))}
               </div>

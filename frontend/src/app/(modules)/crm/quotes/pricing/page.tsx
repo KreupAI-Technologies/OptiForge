@@ -357,10 +357,10 @@ export default function PricingRulesPage() {
                   <span className="text-xs font-medium">Valid From</span>
                 </div>
                 <div className="text-base font-semibold text-orange-900">
-                  {dateText(rule.validFrom, 'en-US', { month: 'short', day: 'numeric' })}
+                  {dateText(rule.validFrom, 'en-GB', { month: 'short', day: 'numeric' })}
                 </div>
                 <div className="text-xs text-orange-700 mt-1">
-                  {rule.validUntil ? `Until ${dateText(rule.validUntil, 'en-US', { month: 'short', day: 'numeric' })}` : 'No End Date'}
+                  {rule.validUntil ? `Until ${dateText(rule.validUntil, 'en-GB', { month: 'short', day: 'numeric' })}` : 'No End Date'}
                 </div>
               </div>
             </div>

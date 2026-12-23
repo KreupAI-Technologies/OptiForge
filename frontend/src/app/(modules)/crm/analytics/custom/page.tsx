@@ -412,7 +412,7 @@ export default function CustomReportsPage() {
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Last Run</p>
                   <p className="text-sm font-medium text-gray-900">
-                    {report.lastRun ? dateText(report.lastRun, 'en-US', { month: 'short', day: 'numeric' }) : 'Never'}
+                    {report.lastRun ? dateText(report.lastRun, 'en-GB', { month: 'short', day: 'numeric' }) : 'Never'}
                   </p>
                 </div>
                 <div className="text-center">

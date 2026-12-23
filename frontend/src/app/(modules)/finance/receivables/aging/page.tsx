@@ -19,6 +19,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { StatementModal } from '@/components/finance/ar/StatementModal'
 import { FinanceService } from '@/services/finance.service'
+import { readable } from '@/lib/readable';
 
 interface ARAgingRecord {
   id: string
@@ -286,7 +287,7 @@ export default function ARAgingPage() {
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-sm font-semibold text-gray-900">{record.customerName}</h3>
                     <span className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                      {record.customerCode}
+                      {readable(record.customerCode)}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-600">

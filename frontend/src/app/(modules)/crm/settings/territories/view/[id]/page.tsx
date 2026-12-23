@@ -553,13 +553,13 @@ export default function ViewTerritoryPage() {
                 <div className="pt-3 border-t border-gray-200">
                   <div className="flex items-center gap-2 text-xs text-gray-600 mb-2">
                     <Clock className="w-4 h-4" />
-                    <span>Created: {dateText(territory.createdAt, 'en-US', {
+                    <span>Created: {dateText(territory.createdAt, 'en-GB', {
                       month: 'long', day: 'numeric', year: 'numeric'
                     })}</span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-gray-600">
                     <Calendar className="w-4 h-4" />
-                    <span>Last Modified: {dateText(territory.lastModified, 'en-US', {
+                    <span>Last Modified: {dateText(territory.lastModified, 'en-GB', {
                       month: 'long', day: 'numeric', year: 'numeric'
                     })}</span>
                   </div>

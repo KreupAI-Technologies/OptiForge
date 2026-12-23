@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, ShoppingCart, Package, Clock, CheckCircle, DollarSign, Calendar, AlertCircle } from 'lucide-react';
 import { purchaseOrderService } from '@/services/purchase-order.service';
+import { readable } from '@/lib/readable';
 
 interface PurchaseOrder {
   id: string;
@@ -339,7 +340,7 @@ export default function PurchaseOrdersPage() {
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{po.vendorName}</div>
-                    <div className="text-gray-500">{po.vendorCode}</div>
+                    <div className="text-gray-500">{readable(po.vendorCode)}</div>
                     <div className="text-xs text-gray-400 mt-0.5">{po.paymentTerms}</div>
                   </td>
                   <td>

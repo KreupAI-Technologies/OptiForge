@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { HrShiftsService } from '@/services/hr-shifts.service';
+import { readable } from '@/lib/readable';
 
 interface ShiftAssignment {
     id: string;
@@ -274,7 +275,7 @@ export default function ShiftAssignmentPage() {
                                             </div>
                                             <div>
                                                 <p className="text-gray-900 font-medium">{assignment.employeeName}</p>
-                                                <p className="text-xs text-gray-600">{assignment.employeeId}</p>
+                                                <p className="text-xs text-gray-600">{readable(assignment.employeeId)}</p>
                                             </div>
                                         </div>
                                     </td>

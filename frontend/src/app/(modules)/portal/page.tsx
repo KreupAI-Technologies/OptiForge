@@ -20,7 +20,7 @@ function fmtMoney(v?: number | string, currency = 'USD'): string {
 function fmtDate(v?: string): string {
     if (!v) return '';
     const d = new Date(v);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export default function CustomerPortalPage() {

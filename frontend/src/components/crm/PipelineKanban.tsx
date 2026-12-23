@@ -500,7 +500,7 @@ export function PipelineKanban({
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <div className="flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" />
-                              <span>{opp.expectedCloseDate.toLocaleDateString()}</span>
+                              <span>{opp.expectedCloseDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Clock className="w-3.5 h-3.5" />

@@ -11,6 +11,7 @@ import {
   ViewRuleModal,
   FilterModal
 } from '@/components/cpq/RuleModals'
+import { readable } from '@/lib/readable';
 
 interface ConfigurationRule {
   id: string
@@ -355,7 +356,7 @@ export default function CPQProductsRulesPage() {
                   <tr key={rule.id} onClick={() => handleViewRule(rule)} className="cursor-pointer">
                     <td>
                       <div className="font-medium text-gray-900">{rule.name}</div>
-                      <div className="text-xs text-gray-500">{rule.id}</div>
+                      <div className="text-xs text-gray-500">{readable(rule.id)}</div>
                     </td>
                     <td className="text-center">
                       <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded border ${getTypeColor(rule.type)}`}>

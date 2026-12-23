@@ -3,7 +3,7 @@ const HIDDEN_KEY = /(^id$|Id$|Ids$|Url$|^avatar$|^color$|^icon$)/;
 function text(value: unknown, depth: number): string {
   if (value === null || value === undefined || typeof value === 'boolean') return '';
   if (typeof value === 'string' || typeof value === 'number') return String(value);
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toLocaleDateString();
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   if (typeof value !== 'object' || depth === 0) return '';
   return Object.entries(value)
     .filter(([key]) => !HIDDEN_KEY.test(key))

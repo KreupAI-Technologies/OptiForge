@@ -233,7 +233,7 @@ export function CriticalPathHighlight({
                         key={idx}
                         className="flex-1 text-center text-xs text-gray-500 py-1 border-l border-gray-100 dark:border-gray-700"
                       >
-                        {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' })}
                       </div>
                     ))}
                   </div>
@@ -436,7 +436,7 @@ export function CriticalPathHighlight({
               <div className="mt-3">
                 <p className="text-xs text-gray-500 mb-1">Timeline</p>
                 <p className="text-sm text-gray-700 dark:text-gray-300">
-                  {task.startDate.toLocaleDateString()} → {task.endDate.toLocaleDateString()}
+                  {task.startDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} → {task.endDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </p>
               </div>
 

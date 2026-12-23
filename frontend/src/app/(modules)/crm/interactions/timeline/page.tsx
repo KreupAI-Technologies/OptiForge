@@ -172,13 +172,13 @@ export default function InteractionsTimelinePage() {
     if (diffMins < 60) return `${diffMins} minutes ago`;
     if (diffHours < 24) return `${diffHours} hours ago`;
     if (diffDays < 7) return `${diffDays} days ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   const groupEventsByDate = (events: TimelineEvent[]) => {
     const groups: { [key: string]: TimelineEvent[] } = {};
     events.forEach(event => {
-      const date = dateText(event.timestamp, 'en-US', {
+      const date = dateText(event.timestamp, 'en-GB', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -427,7 +427,7 @@ export default function InteractionsTimelinePage() {
                       </div>
 
                       <div className="text-xs text-gray-500">
-                        {timeText(event.timestamp, 'en-US', {
+                        {timeText(event.timestamp, 'en-GB', {
                           hour: 'numeric',
                           minute: '2-digit',
                         })}

@@ -80,7 +80,7 @@ export default function PhotoDocumentationPage() {
             url: AttachmentsService.resolveUrl(r.photoUrl),
             size: '',
             date: r.createdAt
-              ? dateText(r.createdAt, 'en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+              ? dateText(r.createdAt, 'en-GB', { month: 'short', day: 'numeric', year: 'numeric' })
               : '',
           }))
         );
@@ -113,7 +113,7 @@ export default function PhotoDocumentationPage() {
       name: file.name,
       url: URL.createObjectURL(file),
       size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      date: new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' }),
     }));
 
     if (!projectId) return;

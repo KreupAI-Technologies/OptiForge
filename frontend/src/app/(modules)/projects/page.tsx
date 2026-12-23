@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   Activity,
 } from 'lucide-react'
+import { useNames } from '@/lib/names';
 
 interface ProjectStats {
   totalProjects: number
@@ -54,6 +55,7 @@ interface Milestone {
 }
 
 export default function ProjectsDashboard() {
+  const nameOf = useNames('crm');
   const STATUS_MAP: Record<string, Project['status']> = {
     completed: 'completed', done: 'completed', 'in_progress': 'in_progress', 'in-progress': 'in_progress',
     active: 'in_progress', on_hold: 'on_hold', 'on-hold': 'on_hold', hold: 'on_hold',
@@ -251,7 +253,7 @@ export default function ProjectsDashboard() {
                     <div className="flex items-start justify-between mb-2">
                       <div>
                         <p className="font-semibold text-gray-900">{project.name}</p>
-                        <p className="text-sm text-gray-600 mt-1">{project.customer}</p>
+                        <p className="text-sm text-gray-600 mt-1">{nameOf(project.customer) || '—'}</p>
                       </div>
                       <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(project.status)}`}>
                         {(project.status ?? '').replace('_', ' ').toUpperCase()}

@@ -6,7 +6,7 @@ const money = (n: unknown, currency = 'INR') => {
   const v = Number(n ?? 0);
   return `${currency} ${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(v) ? v : 0)}`;
 };
-const date = (v: unknown) => (v ? new Date(String(v)).toLocaleDateString() : '—');
+const date = (v: unknown) => (v ? new Date(String(v)).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
 
 /** Line rows of a quote's items JSON, tolerant of the shapes the screens have saved. */
 export function quoteLines(items: unknown): Array<[string, string, string, string, string]> {

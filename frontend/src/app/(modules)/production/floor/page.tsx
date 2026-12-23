@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation'
 import { Search, Filter, Download, Eye, Edit2, Pause, Users, Activity, Package, TrendingUp } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
+import { readable } from '@/lib/readable';
+import { useNames } from '@/lib/names';
 
 interface FloorActivity {
   id: string
@@ -29,6 +31,7 @@ interface FloorActivity {
 }
 
 const ProductionFloorPage = () => {
+  const nameOf = useNames('production');
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
   const [workCenterFilter, setWorkCenterFilter] = useState('all')
@@ -316,14 +319,14 @@ const ProductionFloorPage = () => {
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{activity.operator_name}</div>
-                    <div className="text-gray-500">{activity.employee_id}</div>
+                    <div className="text-gray-500">{readable(activity.employee_id)}</div>
                   </td>
                   <td>
-                    <div className="text-gray-900">{activity.work_order_id}</div>
+                    <div className="text-gray-900">{nameOf(activity.work_order_id) || '—'}</div>
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{activity.product_name}</div>
-                    <div className="text-gray-500">{activity.product_code}</div>
+                    <div className="text-gray-500">{readable(activity.product_code)}</div>
                   </td>
                   <td>
                     <div className="text-gray-900">{activity.operation}</div>

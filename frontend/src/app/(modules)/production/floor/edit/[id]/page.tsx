@@ -533,7 +533,7 @@ export default function ProductionFloorEditPage() {
             </Button>
             <div>
               <h1 className="text-xl font-semibold text-gray-900">Record Production Entry</h1>
-              <p className="text-gray-600">Production Floor A - {new Date().toLocaleDateString()}</p>
+              <p className="text-gray-600">Production Floor A - {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
             </div>
           </div>
           <Button

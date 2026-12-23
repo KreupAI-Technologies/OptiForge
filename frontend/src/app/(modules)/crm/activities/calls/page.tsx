@@ -362,7 +362,7 @@ export default function CallsPage() {
                       {dateText(call.scheduledTime)}
                     </div>
                     <div className="text-sm text-gray-600">
-                      {timeText(call.scheduledTime, 'en-US', { hour: 'numeric', minute: '2-digit' })}
+                      {timeText(call.scheduledTime, 'en-GB', { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
 

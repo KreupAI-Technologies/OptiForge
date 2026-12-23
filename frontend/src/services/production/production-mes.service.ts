@@ -344,7 +344,7 @@ export const monthKey = (r: { recordDate?: string | null }) => {
 export const monthLabel = (key: string) => {
   const [y, m] = key.split('-').map(Number);
   if (!y || !m) return key;
-  return new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  return new Date(y, m - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' });
 };
 
 export const equipmentKey = (r: OeeRecord) =>

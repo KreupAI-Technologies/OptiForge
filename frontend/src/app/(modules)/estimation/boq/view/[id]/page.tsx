@@ -152,7 +152,7 @@ export default function ViewBOQPage() {
   const handleAddNote = async () => {
     const note = window.prompt('Add a note to this BOQ');
     if (!note || !note.trim()) return;
-    const stamped = `[${new Date().toLocaleString()}] ${note.trim()}`;
+    const stamped = `[${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}] ${note.trim()}`;
     const next = notes ? `${notes}\n${stamped}` : stamped;
     try {
       await estimationBOQService.update(boqId, { notes: next } as any);

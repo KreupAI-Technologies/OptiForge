@@ -6,6 +6,7 @@ import { Bell, AlertTriangle, Info, CheckCircle, Clock, TrendingUp, Settings, Ma
 import { FinanceService } from '@/services/finance.service'
 import { AutomationRulesPanel } from '@/components/workflow/AutomationRulesPanel'
 import type { AutomationRuleDTO } from '@/services/workflow-automation.service'
+import { readable } from '@/lib/readable';
 
 interface Alert {
   id: string
@@ -216,7 +217,7 @@ export default function AlertsNotificationsPage() {
                     {getAlertIcon(alert.type)}
                     <div>
                       <h3 className="font-semibold text-gray-900">{alert.title}</h3>
-                      <p className="text-xs text-gray-600">{alert.timestamp}</p>
+                      <p className="text-xs text-gray-600">{readable(alert.timestamp)}</p>
                     </div>
                   </div>
                   <div className="flex gap-2">

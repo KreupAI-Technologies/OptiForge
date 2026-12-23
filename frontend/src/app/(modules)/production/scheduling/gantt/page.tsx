@@ -138,11 +138,11 @@ export default function GanttChartPage() {
 
   const formatDate = (date: Date) => {
     if (viewMode === 'day') {
-      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
     } else if (viewMode === 'week') {
       return `W${Math.ceil(date.getDate() / 7)}`;
     } else {
-      return date.toLocaleDateString('en-US', { month: 'short' });
+      return date.toLocaleDateString('en-GB', { month: 'short' });
     }
   };
 
@@ -274,7 +274,7 @@ export default function GanttChartPage() {
               <ChevronLeft />
             </Button>
             <span className="text-sm font-medium text-gray-700 px-4">
-              {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              {currentDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
             </span>
             <Button
               variant="ghost"

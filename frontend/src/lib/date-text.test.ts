@@ -1,4 +1,4 @@
-import { dateText, dateTimeText, percentOf, percentText, withNumbers } from './date-text';
+import { dateText, dateTimeText, percentOf, percentText, timeText, withNumbers } from './date-text';
 
 describe('date-text', () => {
   it('formats dates and shows a dash when there is none', () => {
@@ -6,6 +6,13 @@ describe('date-text', () => {
     expect(dateText(null)).toBe('—');
     expect(dateText('')).toBe('—');
     expect(dateTimeText('not a date')).toBe('—');
+  });
+
+  it("looks the same whatever the browser's language", () => {
+    const at = new Date(2026, 0, 5, 14, 30);
+    expect(dateText(at)).toBe('05 Jan 2026');
+    expect(dateTimeText(at)).toBe('05 Jan 2026, 14:30');
+    expect(timeText(at)).toBe('14:30');
   });
 
   it('gives 0 percent when there is no total', () => {

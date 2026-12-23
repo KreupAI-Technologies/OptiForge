@@ -266,7 +266,6 @@ export default function FreightQuotesPage() {
                     <DataGrid search={false}>
                         <thead className="font-semibold text-gray-400">
                             <tr>
-                                <th>Quote ID</th>
                                 <th>Customer</th>
                                 <th>Route</th>
                                 <th className="text-center">Mode</th>
@@ -280,11 +279,6 @@ export default function FreightQuotesPage() {
                         <tbody>
                             {filteredQuotes.map((quote) => (
                                 <tr key={quote.id} className="group cursor-pointer">
-                                    <td>
-                                        <span className="font-semibold text-gray-900 group-hover:text-orange-600 transition-colors">
-                                            {quote.id}
-                                        </span>
-                                    </td>
                                     <td>
                                         <div>
                                             <span className="font-semibold text-gray-900">{quote.customer}</span>

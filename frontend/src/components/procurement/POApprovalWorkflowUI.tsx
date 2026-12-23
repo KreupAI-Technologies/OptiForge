@@ -157,7 +157,7 @@ export function POApprovalWorkflowUI({
   };
 
   const formatDate = (dateString: string) => {
-    return dateTimeText(dateString, 'en-US', {
+    return dateTimeText(dateString, 'en-GB', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

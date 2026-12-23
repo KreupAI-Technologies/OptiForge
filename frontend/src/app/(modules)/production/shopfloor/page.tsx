@@ -92,7 +92,7 @@ export default function ShopfloorTerminalPage() {
   // Operator State
   const [operator, setOperator] = useState<Operator | null>(null);
   const [loginTime, setLoginTime] = useState('');
-  const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString());
+  const [currentTime, setCurrentTime] = useState(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
 
   // Job State
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
@@ -264,7 +264,7 @@ export default function ShopfloorTerminalPage() {
   // Clock update
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString());
+      setCurrentTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
 
       // Update downtime elapsed
       if (screen === 'downtime' && downtimeStartTime) {
@@ -297,7 +297,7 @@ export default function ShopfloorTerminalPage() {
         employeeId: employeeId,
       });
 
-      setLoginTime(new Date().toLocaleTimeString());
+      setLoginTime(new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
 
       // Fetch work orders from service
       const serviceWorkOrders = await workOrderService.getAllWorkOrders();

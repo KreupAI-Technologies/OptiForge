@@ -34,7 +34,7 @@ export function valueTrend(contracts: ContractLike[], today = new Date()) {
     const last = new Date(today.getFullYear(), today.getMonth() - i + 1, 0).getTime()
     const live = contracts.filter((c) => !['draft', 'negotiation', 'terminated'].includes(c.status))
     out.push({
-      month: new Date(first).toLocaleString(undefined, { month: 'short' }),
+      month: new Date(first).toLocaleString('en-GB', { month: 'short' }),
       active: live.filter((c) => t(c.startDate) <= last && !(t(c.endDate) < last)).reduce((s, c) => s + c.value, 0),
       new: live.filter((c) => t(c.startDate) >= first && t(c.startDate) <= last).reduce((s, c) => s + c.value, 0),
       expired: live.filter((c) => t(c.endDate) >= first && t(c.endDate) <= last).reduce((s, c) => s + c.value, 0),

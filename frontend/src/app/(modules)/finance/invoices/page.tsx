@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, FileText, Calendar, AlertCircle, CheckCircle, Clock, Send, RefreshCw, Loader2 } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
+import { readable } from '@/lib/readable';
 
 interface Invoice {
   id: string;
@@ -362,7 +363,7 @@ export default function InvoicesPage() {
                     </td>
                     <td>
                       <div className="font-medium text-gray-900">{inv.customerName}</div>
-                      <div className="text-gray-500">{inv.customerId}</div>
+                      <div className="text-gray-500">{readable(inv.customerId)}</div>
                     </td>
                     <td>
                       <div className="space-y-1">

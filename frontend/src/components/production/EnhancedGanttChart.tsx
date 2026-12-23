@@ -121,14 +121,14 @@ export function EnhancedGanttChart({
 
       let label = '';
       if (viewMode === 'day') {
-        label = current.toLocaleDateString('en-US', { day: 'numeric' });
+        label = current.toLocaleDateString('en-GB', { day: 'numeric' });
       } else if (viewMode === 'week') {
         if (current.getDay() === 1 || columns.length === 0) {
-          label = current.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          label = current.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
         }
       } else {
         if (current.getDate() === 1) {
-          label = current.toLocaleDateString('en-US', { month: 'short' });
+          label = current.toLocaleDateString('en-GB', { month: 'short' });
         }
       }
 

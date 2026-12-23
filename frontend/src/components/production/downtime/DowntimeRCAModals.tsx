@@ -184,7 +184,7 @@ const formatCurrency = (amount: number | null): string => {
 
 const formatDate = (dateString: string | null): string => {
   if (!dateString) return 'N/A'
-  return dateText(dateString, 'en-US', {
+  return dateText(dateString, 'en-GB', {
     year: 'numeric',
     month: 'short',
     day: 'numeric'

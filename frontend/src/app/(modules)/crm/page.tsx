@@ -17,6 +17,7 @@ import { LeadService } from '@/services/lead.service'
 import { OpportunityService } from '@/services/opportunity.service'
 import { ContactService } from '@/services/contact.service'
 import { crmService } from '@/services/crm.service'
+import { readable } from '@/lib/readable';
 
 interface CRMStats {
   totalLeads: number
@@ -307,7 +308,7 @@ export default function CRMDashboard() {
                       </div>
                       <div className="text-right">
                         <p className="text-gray-600 text-xs">Last Contact</p>
-                        <p className="text-gray-900">{lead.lastContact}</p>
+                        <p className="text-gray-900">{readable(lead.lastContact)}</p>
                       </div>
                     </div>
                   </div>

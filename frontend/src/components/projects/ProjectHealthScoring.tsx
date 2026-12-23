@@ -244,7 +244,7 @@ export default function ProjectHealthScoring() {
           </div>
           <div className="flex items-center gap-3">
             <div className="text-sm text-gray-600" suppressHydrationWarning>
-              Last updated: {new Date().toLocaleTimeString()}
+              Last updated: {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
             </div>
             <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
           </div>

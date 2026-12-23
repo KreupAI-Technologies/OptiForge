@@ -82,6 +82,8 @@ describe('DataGrid', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Closed/ }));
     expect(column(1)).toEqual(['SO-9']);
     expect(screen.getByText('1 of 3 rows')).toBeInTheDocument();
+    // The totals cover all rows, so they are not shown under a part of them.
+    expect(document.querySelector('tfoot')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove filter on Status', hidden: true }));
     expect(screen.getByText('3 rows')).toBeInTheDocument();
   });

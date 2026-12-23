@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { Plus, Search, Eye, Edit, Download, Building, Calendar, TrendingUp, AlertCircle, CheckCircle, Clock, FileText, User, BarChart3, CreditCard, ArrowRight, RefreshCw } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { readable } from '@/lib/readable';
 
 interface Receivable {
   id: string;
@@ -517,7 +518,7 @@ export default function ReceivablesPage() {
                             <Building className="h-4 w-4 text-gray-400" />
                             <div>
                               <div className="font-medium text-gray-900">{receivable.customerName}</div>
-                              <div className="text-gray-500">{receivable.customerId}</div>
+                              <div className="text-gray-500">{readable(receivable.customerId)}</div>
                             </div>
                           </div>
                         </td>

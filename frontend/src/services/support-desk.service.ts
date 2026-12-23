@@ -316,7 +316,7 @@ export const supportDesk = {
 
 export const humanise = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()) : '');
 export const fmtDateTime = (d: string | null | undefined) =>
-  d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 export const fmtMinutes = (m: number | null | undefined) => {
   if (m == null) return '—';
   const a = Math.abs(m);

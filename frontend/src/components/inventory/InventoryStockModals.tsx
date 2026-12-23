@@ -137,7 +137,7 @@ const formatCurrency = (amount: number) => {
 }
 
 const formatDateTime = (date: string) => {
-  return dateTimeText(date, 'en-US', {
+  return dateTimeText(date, 'en-GB', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { LogIn, LogOut, Shield, AlertTriangle, CheckCircle2, XCircle, Globe, MapPin, Monitor, Smartphone, Calendar, Filter, Download, Eye, Search, CheckCircle, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService } from '@/services/it-admin.service';
+import { readable } from '@/lib/readable';
 
 interface LoginAuditLog {
   id: string;
@@ -344,7 +345,7 @@ const LoginAuditLogsPage = () => {
                   <td>
                     <div className="flex items-center gap-2 text-gray-900">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      {log.timestamp}
+                      {readable(log.timestamp)}
                     </div>
                   </td>
                   <td>

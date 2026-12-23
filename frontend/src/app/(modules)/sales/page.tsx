@@ -18,6 +18,7 @@ import { KPICard, CardSkeleton } from '@/components/ui'
 import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/sales-order.service'
 import { quotationService, type Quotation } from '@/services/quotation.service'
 import { salesConfigService, type SalesTargetDto } from '@/services/sales-config.service'
+import { readable } from '@/lib/readable';
 
 interface SalesStats {
   totalRevenue: number
@@ -305,7 +306,7 @@ export default function SalesDashboard() {
                         <p className={`font-medium ${getPriorityColor(order.priority)}`}>
                           {(order.priority ?? '').toUpperCase()}
                         </p>
-                        <p className="text-gray-600 text-xs mt-1">Delivery: {order.deliveryDate}</p>
+                        <p className="text-gray-600 text-xs mt-1">Delivery: {readable(order.deliveryDate)}</p>
                       </div>
                     </div>
                   </div>

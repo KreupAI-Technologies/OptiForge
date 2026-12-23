@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
+import { readable } from '@/lib/readable';
 
 export interface Lead {
   id: string;
@@ -272,7 +273,7 @@ export default function LeadScoringQualification() {
                     <div>
                       <div className="font-semibold text-gray-900">{lead.name}</div>
                       <div className="text-gray-500">{lead.company}</div>
-                      <div className="text-xs text-gray-400">{lead.lastActivity}</div>
+                      <div className="text-xs text-gray-400">{readable(lead.lastActivity)}</div>
                     </div>
                   </td>
                   <td>

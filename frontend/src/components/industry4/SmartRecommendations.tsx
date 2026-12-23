@@ -263,9 +263,9 @@ function RecommendationCard({
       {/* Footer */}
       <div className="px-3 py-2 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between">
         <span className="text-xs text-gray-500">
-          Generated {recommendation.generatedAt.toLocaleDateString()}
+          Generated {recommendation.generatedAt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
           {recommendation.expiresAt && !isExpired && (
-            <> | Expires {recommendation.expiresAt.toLocaleDateString()}</>
+            <> | Expires {recommendation.expiresAt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</>
           )}
           {isExpired && <span className="text-red-500"> | Expired</span>}
         </span>

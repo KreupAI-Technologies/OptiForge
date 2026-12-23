@@ -386,7 +386,7 @@ export default function GanttChartPage() {
                     >
                       <div className="font-semibold">{date.getDate()}</div>
                       <div className="text-xs text-gray-500">
-                        {date.toLocaleDateString('en-US', { month: 'short' })}
+                        {date.toLocaleDateString('en-GB', { month: 'short' })}
                       </div>
                     </div>
                   ))}

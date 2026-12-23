@@ -334,7 +334,7 @@ export default function VehicleMaster() {
                       <td>
                         <div className="flex items-center gap-1 text-xs">
                           <Calendar className="h-3 w-3 text-gray-400" />
-                          {vehicle.nextService.toLocaleDateString()}
+                          {vehicle.nextService.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </div>
                         {isServiceDueSoon(vehicle.nextService) && (
                           <div className="flex items-center gap-1 text-xs text-orange-600 mt-1">
@@ -461,11 +461,11 @@ export default function VehicleMaster() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Last Service</p>
-                      <p className="text-sm font-medium">{selectedVehicle.lastService.toLocaleDateString()}</p>
+                      <p className="text-sm font-medium">{selectedVehicle.lastService.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Next Service</p>
-                      <p className="text-sm font-medium">{selectedVehicle.nextService.toLocaleDateString()}</p>
+                      <p className="text-sm font-medium">{selectedVehicle.nextService.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                       {isServiceDueSoon(selectedVehicle.nextService) && (
                         <p className="text-xs text-orange-600 flex items-center gap-1 mt-1">
                           <AlertTriangle className="h-3 w-3" />
@@ -482,11 +482,11 @@ export default function VehicleMaster() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Insurance Expiry</p>
-                      <p className="text-sm font-medium">{selectedVehicle.insuranceExpiry.toLocaleDateString()}</p>
+                      <p className="text-sm font-medium">{selectedVehicle.insuranceExpiry.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Permit Expiry</p>
-                      <p className="text-sm font-medium">{selectedVehicle.permitExpiry.toLocaleDateString()}</p>
+                      <p className="text-sm font-medium">{selectedVehicle.permitExpiry.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                     </div>
                   </div>
                 </div>

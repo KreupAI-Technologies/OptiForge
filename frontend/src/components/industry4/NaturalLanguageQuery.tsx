@@ -90,7 +90,7 @@ function QueryHistoryItem({
       <div className="flex items-center gap-2 mb-1">
         <Clock className="w-3.5 h-3.5 text-gray-400" />
         <span className="text-xs text-gray-500">
-          {result.timestamp.toLocaleTimeString()}
+          {result.timestamp.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
         </span>
       </div>
       <p className="text-sm text-gray-900 dark:text-white truncate">{result.query}</p>

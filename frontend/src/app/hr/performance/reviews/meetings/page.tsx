@@ -183,7 +183,7 @@ export default function ReviewMeetingsPage() {
                   <div className="flex items-start gap-2">
                     <div className="h-12 w-12 bg-purple-50 rounded-lg flex flex-col items-center justify-center min-w-[3rem]">
                       <span className="text-xs font-semibold text-purple-600 capitalize">
-                        {dateText(meeting.date, 'en-US', { month: 'short' })}
+                        {dateText(meeting.date, 'en-GB', { month: 'short' })}
                       </span>
                       <span className="text-base font-semibold text-purple-700">
                         {dateText(meeting.date, 'en-IN', { day: 'numeric' })}

@@ -5,6 +5,7 @@ import { DataGrid } from '@/components/data-grid';
 import { useEffect, useMemo, useState } from 'react';
 import { Star, AlertCircle, Loader2, Search } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { readable } from '@/lib/readable';
 
 interface ReviewRating {
   id: string;
@@ -189,7 +190,7 @@ export default function ReviewRatingPage() {
                   <tr key={r.id}>
                     <td>
                       <p className="font-medium text-gray-900">{r.employeeName}</p>
-                      <p className="text-xs text-gray-500">{r.employeeCode || r.reviewCode}</p>
+                      <p className="text-xs text-gray-500">{readable(r.employeeCode || r.reviewCode)}</p>
                     </td>
                     <td className="text-gray-600">{r.department}</td>
                     <td><Stars value={r.selfRating} /></td>

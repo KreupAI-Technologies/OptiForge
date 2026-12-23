@@ -22,6 +22,7 @@ import {
   GitCompare,
   X,
 } from 'lucide-react'
+import { readable } from '@/lib/readable';
 
 interface CashStats {
   totalCash: number
@@ -463,7 +464,7 @@ export default function CashManagementDashboard() {
                               <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTypeColor(txn.type)}`}>
                                 {(txn.type ?? '').toUpperCase()}
                               </span>
-                              <span className="text-xs text-gray-500">{txn.account}</span>
+                              <span className="text-xs text-gray-500">{readable(txn.account)}</span>
                             </div>
                             <p className="text-xs text-gray-500 mt-1">{txn.date}</p>
                           </div>

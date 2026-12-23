@@ -15,6 +15,7 @@ const LISTS = {
     { endpoint: '/hr/employees', label: (r: Row) => person(r) || text(r.employeeCode) },
     { endpoint: '/projects', label: (r: Row) => text(r.projectCode) || text(r.name) },
   ],
+  production: [{ endpoint: '/production/work-order', label: (r: Row) => text(r.workOrderNumber) }],
   crm: [
     { endpoint: '/crm/customers', label: (r: Row) => text(r.customerName) },
     { endpoint: '/crm/leads', label: (r: Row) => person(r) || text(r.company) },
