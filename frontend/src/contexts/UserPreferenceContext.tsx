@@ -1,75 +1,95 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-// import { useSession } from "next-auth/react"; // If auth is used
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { applyPalette, isPaletteId, type PaletteId } from "@/lib/palette";
+import { ItAdminService } from "@/services/it-admin.service";
 
-type Density = "compact" | "relaxed";
-type Theme = "light" | "dark" | "glass";
+export type Density = "compact" | "comfortable";
 
-interface UserPreference {
+export interface Appearance {
+    /** null until the user picks one: then the company colour or the default applies. */
+    palette: PaletteId | null;
     density: Density;
-    theme: Theme;
-    sidebarOpen: boolean;
+    sidebarCollapsed: boolean;
 }
 
 interface UserPreferenceContextType {
-    preferences: UserPreference;
-    setDensity: (density: Density) => void;
-    setTheme: (theme: Theme) => void;
-    toggleSidebar: () => void;
+    preferences: Appearance;
+    /** The palette on screen now, after the fallbacks. */
+    activePalette: PaletteId;
+    companyColor: string | null;
+    setCompanyColor: (hex: string | null) => void;
+    /** Applies at once and saves to the user's account. Rejects if saving fails. */
+    updateAppearance: (change: Partial<Appearance>) => Promise<void>;
 }
 
-const defaultPreferences: UserPreference = {
-    density: "relaxed",
-    theme: "light",
-    sidebarOpen: true,
-};
+export const APPEARANCE_KEY = "preferences.appearance";
+/** Also read by the inline script in app/layout.tsx, before the first paint. */
+export const APPEARANCE_STORAGE_KEY = "optiforge-appearance";
+
+const DEFAULTS: Appearance = { palette: null, density: "compact", sidebarCollapsed: false };
+
+function parse(value: unknown): Partial<Appearance> {
+    if (!value || typeof value !== "object") return {};
+    const v = value as Record<string, unknown>;
+    const out: Partial<Appearance> = {};
+    if (isPaletteId(v.palette)) out.palette = v.palette;
+    if (v.density === "compact" || v.density === "comfortable") out.density = v.density;
+    if (typeof v.sidebarCollapsed === "boolean") out.sidebarCollapsed = v.sidebarCollapsed;
+    return out;
+}
 
 const UserPreferenceContext = createContext<UserPreferenceContextType | undefined>(undefined);
 
 export function UserPreferenceProvider({ children }: { children: React.ReactNode }) {
-    const [preferences, setPreferences] = useState<UserPreference>(defaultPreferences);
-    // const { data: session } = useSession();
+    const [preferences, setPreferences] = useState<Appearance>(DEFAULTS);
+    const [companyColor, setCompanyColor] = useState<string | null>(null);
+    const [activePalette, setActivePalette] = useState<PaletteId>("sapphire");
+    const [ready, setReady] = useState(false);
 
-    // Load preferences from local storage or API on mount
+    // This device's copy first (no flash), then the account's.
     useEffect(() => {
-        // API integration would go here
-        // For now, load from localStorage
-        const saved = localStorage.getItem("user-preferences");
-        if (saved) {
-            try {
-                setPreferences(JSON.parse(saved));
-            } catch (e) {
-                console.error("Failed to parse user preferences", e);
-            }
+        try {
+            const saved = localStorage.getItem(APPEARANCE_STORAGE_KEY);
+            if (saved) setPreferences((p) => ({ ...p, ...parse(JSON.parse(saved)) }));
+        } catch {
+            // unreadable copy: the account's copy or the defaults apply
         }
+        setReady(true);
+        if (window.location.pathname === "/login") return;
+        ItAdminService.getMySetting(APPEARANCE_KEY)
+            .then((res) => setPreferences((p) => ({ ...p, ...parse(res?.value) })))
+            .catch(() => {
+                // signed out or no company picked: this device's copy stands
+            });
     }, []);
 
-    // Save to localStorage whenever preferences change
     useEffect(() => {
-        localStorage.setItem("user-preferences", JSON.stringify(preferences));
-        // Optional: Sync to backend API here
-    }, [preferences]);
+        if (!ready) return;
+        setActivePalette(applyPalette(preferences.palette, companyColor));
+        document.documentElement.dataset.density = preferences.density;
+        try {
+            localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(preferences));
+        } catch {
+            // storage full or blocked: the account's copy still works
+        }
+    }, [preferences, companyColor, ready]);
 
-    const setDensity = (density: Density) => {
-        setPreferences((prev) => ({ ...prev, density }));
-    };
-
-    const setTheme = (theme: Theme) => {
-        setPreferences((prev) => ({ ...prev, theme }));
-        // Update HTML class for theme
-        document.documentElement.className = theme;
-    };
-
-    const toggleSidebar = () => {
-        setPreferences((prev) => ({ ...prev, sidebarOpen: !prev.sidebarOpen }));
-    };
-
-    return (
-        <UserPreferenceContext.Provider value={{ preferences, setDensity, setTheme, toggleSidebar }}>
-            {children}
-        </UserPreferenceContext.Provider>
+    const updateAppearance = useCallback(
+        async (change: Partial<Appearance>) => {
+            const next = { ...preferences, ...change };
+            setPreferences(next);
+            await ItAdminService.setMySetting(APPEARANCE_KEY, next);
+        },
+        [preferences],
     );
+
+    const value = useMemo(
+        () => ({ preferences, activePalette, companyColor, setCompanyColor, updateAppearance }),
+        [preferences, activePalette, companyColor, updateAppearance],
+    );
+
+    return <UserPreferenceContext.Provider value={value}>{children}</UserPreferenceContext.Provider>;
 }
 
 export function useUserPreference() {
@@ -78,4 +98,9 @@ export function useUserPreference() {
         throw new Error("useUserPreference must be used within a UserPreferenceProvider");
     }
     return context;
+}
+
+/** For components that can also render outside the provider (tests, previews). */
+export function useUserPreferenceOptional() {
+    return useContext(UserPreferenceContext);
 }

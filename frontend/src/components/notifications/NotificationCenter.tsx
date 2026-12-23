@@ -353,19 +353,16 @@ export default function NotificationCenter() {
         ref={buttonRef}
         onClick={togglePanel}
         className={`
-          relative p-2 rounded-lg transition-colors
-          ${isOpen
-            ? 'text-blue-600 bg-blue-50'
-            : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'
-          }
+          relative inline-flex h-8 w-8 items-center justify-center rounded
+          ${isOpen ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}
         `}
         aria-label="Notifications"
         aria-haspopup="true"
         aria-expanded={isOpen}
       >
-        <Bell className="h-5 w-5" />
+        <Bell className="h-[18px] w-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white bg-red-500 rounded-full ring-2 ring-white animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-red-500 rounded-full ring-2 ring-white">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -387,13 +384,13 @@ export default function NotificationCenter() {
             aria-label="Notifications"
           >
             {/* Header */}
-            <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+            <div className="px-3 py-2 border-b border-gray-200 text-gray-900">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Bell className="w-5 h-5" />
                   <h3 className="font-semibold">Notifications</h3>
                   {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 bg-white/20 rounded-full text-xs">
+                    <span className="text-xs text-gray-500">
                       {unreadCount} new
                     </span>
                   )}
@@ -401,7 +398,7 @@ export default function NotificationCenter() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={toggleSound}
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
+                    className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                     title={preferences.soundEnabled ? 'Mute sounds' : 'Enable sounds'}
                   >
                     {preferences.soundEnabled ? (
@@ -412,7 +409,7 @@ export default function NotificationCenter() {
                   </button>
                   <Link
                     href="/notifications/preferences"
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
+                    className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                     onClick={() => setIsOpen(false)}
                     title="Notification settings"
                   >
@@ -420,7 +417,7 @@ export default function NotificationCenter() {
                   </Link>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="p-1.5 hover:bg-white/20 rounded-lg transition-colors lg:hidden"
+                    className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors lg:hidden"
                     title="Close"
                   >
                     <X className="w-4 h-4" />

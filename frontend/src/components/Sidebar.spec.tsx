@@ -46,7 +46,7 @@ describe('Sidebar Component', () => {
         render(<Sidebar isOpen={true} onToggle={mockOnToggle} />);
 
         expect(screen.getByText('Dashboard')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('SEARCH MODULES...')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Search the menu')).toBeInTheDocument();
     });
 
     it('renders collapsed state correctly', () => {
@@ -60,10 +60,13 @@ describe('Sidebar Component', () => {
     it('toggles menu items with sub-items', () => {
         render(<Sidebar isOpen={true} onToggle={mockOnToggle} />);
 
-        // It's open by default, so sub-items should already be there
-        expect(screen.getByText('Projects Dashboard')).toBeInTheDocument();
+        // Sections start closed unless the current page is inside one
+        expect(screen.queryByText('Projects Dashboard')).not.toBeInTheDocument();
 
         const projectFocus = screen.getByText('Projects Focus');
+        fireEvent.click(projectFocus);
+        expect(screen.getByText('Projects Dashboard')).toBeInTheDocument();
+
         // Click to close
         fireEvent.click(projectFocus);
         expect(screen.queryByText('Projects Dashboard')).not.toBeInTheDocument();
@@ -77,7 +80,7 @@ describe('Sidebar Component', () => {
     it('filters menu items via search', () => {
         render(<Sidebar isOpen={true} onToggle={mockOnToggle} />);
 
-        const searchInput = screen.getByPlaceholderText('SEARCH MODULES...');
+        const searchInput = screen.getByPlaceholderText('Search the menu');
         fireEvent.change(searchInput, { target: { value: 'CRM' } });
 
         expect(screen.getByText('CRM')).toBeInTheDocument();
@@ -87,7 +90,7 @@ describe('Sidebar Component', () => {
     it('calls onToggle when chevron is clicked', () => {
         render(<Sidebar isOpen={true} onToggle={mockOnToggle} />);
 
-        // The toggle button has a ChevronRight inside
+        // The toggle is the first button in the menu
         const toggleButton = screen.getAllByRole('button')[0]; // First button is usually the toggle
         fireEvent.click(toggleButton);
 

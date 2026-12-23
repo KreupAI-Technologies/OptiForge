@@ -3,52 +3,84 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Brand colours as "r g b"; CompanyBranding replaces them per company. */
-    --brand-red: 227 30 36;
-    --brand-blue: 0 116 217;
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+  /*
+   * Colour palettes. Each user picks one (header or Settings > Appearance); the
+   * choice sets data-palette on <html>. Components never name a palette: they
+   * use the `primary-50 … primary-950` Tailwind scale, which reads these.
+   * Six stops are the palette itself (950, 800, 600, 400, 200, 50); the rest
+   * are steps between them. See src/lib/palette.ts.
+   */
+  :root,
+  [data-palette='sapphire'] {
+    --p-50: 230 240 255;
+    --p-100: 210 226 252;
+    --p-200: 180 204 248;
+    --p-300: 147 178 239;
+    --p-400: 107 147 227;
+    --p-500: 68 110 203;
+    --p-600: 37 80 184;
+    --p-700: 30 64 156;
+    --p-800: 23 49 127;
+    --p-900: 16 36 99;
+    --p-950: 9 23 71;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+  [data-palette='ice'] {
+    --p-50: 230 248 255;
+    --p-100: 206 236 249;
+    --p-200: 169 218 240;
+    --p-300: 133 196 224;
+    --p-400: 88 169 204;
+    --p-500: 54 134 172;
+    --p-600: 26 106 145;
+    --p-700: 22 90 124;
+    --p-800: 19 74 102;
+    --p-900: 15 58 82;
+    --p-950: 11 42 61;
+  }
+
+  [data-palette='teal'] {
+    --p-50: 217 250 246;
+    --p-100: 192 238 232;
+    --p-200: 155 221 210;
+    --p-300: 119 200 189;
+    --p-400: 75 174 164;
+    --p-500: 41 139 134;
+    --p-600: 14 110 110;
+    --p-700: 12 92 94;
+    --p-800: 10 74 78;
+    --p-900: 8 59 63;
+    --p-950: 6 44 48;
+  }
+
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 220 26% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 26% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 26% 14%;
+    --secondary: 216 20% 95%;
+    --secondary-foreground: 219 26% 22%;
+    --muted: 216 20% 95%;
+    --muted-foreground: 218 13% 40%;
+    --accent: 216 20% 95%;
+    --accent-foreground: 219 26% 22%;
+    --destructive: 2 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 217 18% 87%;
+    --input: 217 14% 77%;
+    --radius: 0.375rem;
+
+    /* Chart series, in order. The first follows the user's palette. */
+    --chart-1: rgb(var(--p-600));
+    --chart-2: #c77d1e;
+    --chart-3: rgb(var(--p-400));
+    --chart-4: #3d8361;
+    --chart-5: #69758c;
+    --chart-6: #b5483f;
+    --chart-7: rgb(var(--p-800));
+    --chart-8: #a3a04a;
   }
 }
 
@@ -57,38 +89,164 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-gray-50 text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.006em;
+  }
+  /* One focus treatment for every control. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--p-500));
+    outline-offset: 1px;
+  }
+  :where(select) {
+    background-color: #fff;
   }
 }
 
-/* Custom Scrollbar Styles */
+/* Scrollbars: quiet, and only as wide as they need to be */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #001529 #f1f5f9;
+  scrollbar-color: #b6bfcc transparent;
 }
 
-*::-webkit-scrollbar {
+/* ============================================================================
+   Tables. Every table in the app is a DataGrid (src/components/data-grid) or
+   carries .of-table, so rows, headings and spacing are the same everywhere.
+   ============================================================================ */
+@layer components {
+  .of-grid {
+    @apply w-full min-w-0;
+  }
+  .of-toolbar {
+    @apply flex min-h-9 flex-wrap items-center gap-1.5 border-b border-gray-200 bg-white px-2 py-1;
+    container-type: inline-size;
+  }
+  .of-scroll {
+    @apply w-full overflow-x-auto;
+  }
+  .of-pager {
+    @apply flex items-center gap-2 border-t border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600;
+  }
+  .of-chip {
+    @apply inline-flex max-w-[16rem] items-center gap-1 rounded bg-primary-50 px-1.5 py-0.5 text-xs text-primary-800;
+  }
+}
+/* In a narrow panel the table's tools are icons only. */
+@container (max-width: 520px) {
+  .of-tool-label {
+    display: none;
+  }
+}
+
+/* Outside a layer on purpose: these win over padding and colour classes left on cells. */
+.of-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+}
+.of-table > thead {
+  background: theme('colors.gray.50');
+}
+.of-table > thead > tr > th {
+  padding: 6px 12px;
+  border-bottom: 1px solid theme('colors.gray.200');
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  color: theme('colors.gray.600');
+}
+.of-table > thead > tr > th[draggable='true'] {
+  cursor: grab;
+}
+.of-table > tbody > tr > td,
+.of-table > tbody > tr > th {
+  padding: 5px 12px;
+  border-bottom: 1px solid theme('colors.gray.100');
+  vertical-align: middle;
+}
+[data-density='comfortable'] .of-table > tbody > tr > td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.of-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+.of-table > tbody > tr:hover {
+  background: theme('colors.gray.50');
+}
+.of-table > tfoot > tr > td,
+.of-table > tfoot > tr > th {
+  padding: 6px 12px;
+  border-top: 1px solid theme('colors.gray.200');
+  font-weight: 600;
+}
+.of-table .of-empty {
+  padding: 20px 12px;
+  text-align: center;
+  color: theme('colors.gray.500');
+}
+.of-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.of-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+.of-sort:hover {
+  color: theme('colors.gray.900');
+}
+.of-sort > svg {
   width: 12px;
   height: 12px;
+  flex: none;
+}
+.of-sort > .of-sort-idle {
+  opacity: 0;
+}
+.of-sort:hover > .of-sort-idle,
+.of-sort:focus-visible > .of-sort-idle {
+  opacity: 0.6;
+}
+.of-filter {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 3px;
+  color: theme('colors.gray.400');
+}
+.of-filter:hover {
+  background: theme('colors.gray.200');
+  color: theme('colors.gray.800');
+}
+.of-filter-on {
+  background: rgb(var(--p-100));
+  color: rgb(var(--p-700));
+}
+.of-table > thead > tr > th.of-drop-before {
+  box-shadow: inset 2px 0 0 rgb(var(--p-600));
+}
+.of-table > thead > tr > th.of-drop-after {
+  box-shadow: inset -2px 0 0 rgb(var(--p-600));
 }
 
-*::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 6px;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: #001529;
-  border-radius: 6px;
-  border: 2px solid #f1f5f9;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: #002140;
-}
-
-*::-webkit-scrollbar-corner {
-  background: #f1f5f9;
+/* The side menu is dark, so its scrollbar is light on dark. */
+.of-sidebar-scroll {
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
 
 /* ============================================================================
@@ -226,20 +384,6 @@
   }
 }
 
-/* Dark mode scrollbar */
-.dark *::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-.dark *::-webkit-scrollbar-thumb {
-  background: #4b5563;
-  border-color: #1f2937;
-}
-
-.dark *::-webkit-scrollbar-thumb:hover {
-  background: #6b7280;
-}
-
 /* Active/pressed state for touch feedback */
 .active\:scale-98:active {
   transform: scale(0.98);
@@ -308,9 +452,6 @@
   transform: translateY(0);
 }
 
-.dark .bottom-sheet {
-  background: #1f2937;
-}
 
 /* Swipe indicator */
 .swipe-indicator {
@@ -321,9 +462,6 @@
   margin: 8px auto;
 }
 
-.dark .swipe-indicator {
-  background: #4b5563;
-}
 
 /* Offline indicator */
 .offline-banner {

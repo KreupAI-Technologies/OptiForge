@@ -47,14 +47,14 @@ export default function PageSearch() {
 
   return (
     <div className="relative w-full">
-      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+      <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
       <input
         type="text"
         role="combobox"
         aria-label="Find a page"
         aria-expanded={open && hits.length > 0}
         aria-controls="page-search-results"
-        placeholder="Find a page..."
+        placeholder="Find a page"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -64,7 +64,7 @@ export default function PageSearch() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="h-8 w-full rounded border border-gray-300 pl-8 pr-3 text-sm"
       />
       {open && query.trim() !== '' && (
         <ul
@@ -82,7 +82,7 @@ export default function PageSearch() {
                 e.preventDefault();
                 go(hit.href);
               }}
-              className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+              className={`cursor-pointer px-3 py-2 ${i === active ? 'bg-primary-50' : 'hover:bg-gray-50'}`}
             >
               <p className="text-sm font-medium text-gray-900">{hit.name}</p>
               {hit.path && <p className="text-xs text-gray-500">{hit.path}</p>}

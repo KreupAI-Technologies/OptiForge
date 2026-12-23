@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Home } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { segmentLabel } from '@/lib/page-label';
 
 interface BreadcrumbItem {
   label: string;
@@ -17,67 +17,37 @@ interface BreadcrumbsProps {
 export default function Breadcrumbs({ customItems }: BreadcrumbsProps) {
   const pathname = usePathname();
 
-  const generateBreadcrumbs = (): BreadcrumbItem[] => {
-    if (customItems) return customItems;
+  const segments = (pathname ?? '').split('/').filter(Boolean);
+  const items =
+    customItems ??
+    segments.map((segment, i) => ({
+      label: segmentLabel(segment),
+      href: `/${segments.slice(0, i + 1).join('/')}`,
+    }));
 
-    const segments = pathname.split('/').filter(Boolean);
-    const breadcrumbs: BreadcrumbItem[] = [];
-
-    let currentPath = '';
-    segments.forEach((segment, index) => {
-      currentPath += `/${segment}`;
-
-      // Format segment name (replace hyphens with spaces, capitalize)
-      const label = segment
-        .split('-')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
-
-      breadcrumbs.push({
-        label,
-        href: currentPath,
-      });
-    });
-
-    return breadcrumbs;
-  };
-
-  const breadcrumbs = generateBreadcrumbs();
-
-  if (breadcrumbs.length === 0) {
-    return null;
-  }
+  if (items.length === 0) return null;
 
   return (
-    <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-2">
-      {/* Home link */}
-      <Link
-        href="/dashboard"
-        className="flex items-center hover:text-blue-600 transition-colors"
-      >
-        <Home className="w-4 h-4" />
+    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs text-gray-500">
+      <Link href="/dashboard" className="hover:text-primary-700">
+        Home
       </Link>
-
-      {/* Breadcrumb items */}
-      {breadcrumbs.map((item, index) => {
-        const isLast = index === breadcrumbs.length - 1;
-
-        return (
-          <React.Fragment key={item.href}>
-            <ChevronRight className="w-4 h-4 text-gray-400" />
-            {isLast ? (
-              <span className="font-medium text-gray-900">{item.label}</span>
-            ) : (
-              <Link
-                href={item.href}
-                className="hover:text-blue-600 transition-colors"
-              >
-                {item.label}
-              </Link>
-            )}
-          </React.Fragment>
-        );
-      })}
+      {items.map((item, i) => (
+        <React.Fragment key={item.href}>
+          <span aria-hidden className="text-gray-300">
+            /
+          </span>
+          {i === items.length - 1 ? (
+            <span aria-current="page" className="truncate font-medium text-gray-900">
+              {item.label}
+            </span>
+          ) : (
+            <Link href={item.href} className="truncate hover:text-primary-700">
+              {item.label}
+            </Link>
+          )}
+        </React.Fragment>
+      ))}
     </nav>
   );
 }

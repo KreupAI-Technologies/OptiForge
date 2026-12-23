@@ -1,4 +1,5 @@
 import React from 'react';
+import '@testing-library/jest-dom';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { DataTable, Column } from './DataTable';
 
@@ -18,6 +19,8 @@ const columns: Column<TestData>[] = [
     { id: 'name', header: 'Name', accessor: 'name', sortable: true },
     { id: 'age', header: 'Age', accessor: 'age', sortable: true },
 ];
+
+jest.mock('next/navigation', () => ({ usePathname: () => '/test' }));
 
 describe('DataTable Component', () => {
     it('renders correctly with data', () => {
@@ -50,7 +53,7 @@ describe('DataTable Component', () => {
             />
         );
 
-        const nameHeader = screen.getByRole('button', { name: /Name/i });
+        const nameHeader = screen.getByRole('button', { name: 'Name' });
 
         // Initial order: Alice, Bob, Charlie (by default or as provided)
         let rows = screen.getAllByRole('row').slice(1); // skip header

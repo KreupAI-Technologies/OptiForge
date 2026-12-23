@@ -56,9 +56,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div className={`flex flex-col items-center justify-center text-center ${sizes.container} ${className}`}>
       {/* Icon */}
-      <div className="mb-2 p-3 rounded-full bg-gray-100">
-        <Icon className={`${sizes.icon} text-gray-400`} />
-      </div>
+      <Icon className="mb-2 h-5 w-5 text-gray-400" />
 
       {/* Title */}
       <h3 className={`${sizes.title} font-semibold text-gray-900 mb-2`}>

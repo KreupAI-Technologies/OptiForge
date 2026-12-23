@@ -6,7 +6,9 @@ import { ArrowLeft, Image as ImageIcon, Palette, RotateCcw, Save } from 'lucide-
 import { ItAdminService } from '@/services/it-admin.service';
 import { CompanyProfileService } from '@/services/company-profile.service';
 import { AttachmentsService } from '@/services/attachments.service';
-import { applyBranding } from '@/components/layout/useCompanyBranding';
+import { applyAccent } from '@/components/layout/useCompanyBranding';
+import { useUserPreference } from '@/contexts/UserPreferenceContext';
+import { PALETTES } from '@/lib/palette';
 
 /** Stored per company (it.branding) and applied to everyone's app by the server's branding endpoint. */
 interface BrandingSettings {
@@ -15,7 +17,7 @@ interface BrandingSettings {
   showLogoInHeader: boolean;
 }
 
-const PRODUCT_DEFAULTS = { primaryColor: '#0074d9', accentColor: '#e31e24' };
+const PRODUCT_DEFAULTS = { primaryColor: '#2550b8', accentColor: '#6b93e3' };
 const EMPTY: BrandingSettings = { primaryColor: null, accentColor: null, showLogoInHeader: false };
 
 function normalise(value: unknown): BrandingSettings {
@@ -35,6 +37,12 @@ export default function BrandingPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const { preferences, activePalette, setCompanyColor } = useUserPreference();
+  const show = (b: BrandingSettings) => {
+    setCompanyColor(b.primaryColor);
+    applyAccent(b.accentColor);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +68,7 @@ export default function BrandingPage() {
     const next = { ...settings, ...patch };
     setSettings(next);
     setBanner(null);
-    applyBranding(next); // live preview on this page
+    show(next); // live preview on this page
   };
 
   const save = async () => {
@@ -70,7 +78,7 @@ export default function BrandingPage() {
       const saved = normalise(res?.value);
       setSettings(saved);
       setBaseline(saved);
-      applyBranding(saved);
+      show(saved);
       setBanner({ ok: true, text: 'Branding saved. Everyone in your company sees it the next time a page loads.' });
     } catch (e) {
       setBanner({ ok: false, text: (e as Error).message });
@@ -81,7 +89,7 @@ export default function BrandingPage() {
 
   const discard = () => {
     setSettings(baseline);
-    applyBranding(baseline);
+    show(baseline);
     setBanner(null);
   };
 
@@ -173,8 +181,8 @@ export default function BrandingPage() {
               <Palette className="w-5 h-5 text-pink-600" />
               Colours
             </h2>
-            {colorField('primaryColor', 'Primary colour', 'Header and menu highlights, links and standard buttons.')}
-            {colorField('accentColor', 'Accent colour', 'The open menu and other highlights.')}
+            {colorField('primaryColor', 'Primary colour', 'The menu, links and buttons. Shades are worked out from it. People who picked their own colours keep them.')}
+            {colorField('accentColor', 'Accent colour', 'The marker on the current menu entry.')}
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-3">
@@ -209,21 +217,25 @@ export default function BrandingPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-3 h-fit">
           <h2 className="text-lg font-bold text-gray-900 mb-2">Preview</h2>
           <div className="rounded-lg border border-gray-200 overflow-hidden">
-            <div className="h-10 px-3 flex items-center gap-2 bg-gradient-to-r from-white to-brand-blue/10 border-b border-gray-100">
+            <div className="h-10 px-3 flex items-center gap-2 border-b border-gray-200">
               {settings.showLogoInHeader && logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={AttachmentsService.resolveUrl(logo)} alt="Company logo" className="max-h-7 max-w-[120px] object-contain" />
               ) : (
                 <span className="text-sm font-semibold text-gray-700">OptiForge</span>
               )}
-              <span className="ml-auto px-2 py-0.5 rounded bg-brand-red text-white text-xs">Menu</span>
+              <span className="ml-auto px-2 py-0.5 rounded bg-primary-950 border-l-2 border-brand-accent text-white text-xs">Menu</span>
             </div>
             <div className="p-3 space-y-2">
               <span className="inline-block px-3 py-1.5 rounded bg-primary text-primary-foreground text-sm">Primary button</span>
-              <p className="text-sm text-brand-blue">A highlighted link</p>
+              <p className="text-sm text-primary-700">A highlighted link</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">This page already shows your unsaved colours.</p>
+          <p className="text-xs text-gray-500 mt-2">
+            {settings.primaryColor && activePalette !== 'company'
+              ? `You picked ${PALETTES.find((p) => p.id === preferences.palette)?.name ?? 'your own colours'} for yourself, so you see those. Choose "Company colours" in the header to see these.`
+              : 'This page already shows your unsaved colours.'}
+          </p>
         </div>
       </div>
     </div>

@@ -37,7 +37,7 @@ import {
   RefreshDashboardModal,
   ViewDetailsModal,
 } from '@/components/project-management/DashboardModals';
-import { StatHighlight, PremiumCard } from '@/components/dashboard/DashboardWidgets';
+import { StatStrip } from '@/components/dashboard/DashboardWidgets';
 import { ProjectProfitabilityGauge } from '@/components/project-management/ProjectProfitabilityGauge';
 
 interface RecentProject {
@@ -306,7 +306,7 @@ export default function ProjectDashboardPage() {
           margin={percentOf(stats.actualRevenue - stats.spentAmount, stats.actualRevenue)}
         />
 
-        <PremiumCard className="p-4">
+        <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-black text-gray-900 leading-none mb-1">Resource Orbit</h3>
@@ -335,7 +335,7 @@ export default function ProjectDashboardPage() {
               </div>
             ))}
           </div>
-        </PremiumCard>
+        </div>
       </div>
 
       {/* Projects and Milestones */}
@@ -360,7 +360,7 @@ export default function ProjectDashboardPage() {
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {recentProjects.map((project) => (
-              <PremiumCard
+              <div
                 key={project.id}
                 className="p-3 border-l-4 border-l-blue-600 group cursor-pointer hover:border-l-blue-400 rounded-xl"
                 onClick={() => openDetailsModal(project)}
@@ -393,7 +393,7 @@ export default function ProjectDashboardPage() {
                   </div>
                   <p className="text-[8px] font-black text-gray-900 uppercase tracking-tight">BUDGET: {Math.round(project.spent / 100000)}L / {Math.round(project.budget / 100000)}L</p>
                 </div>
-              </PremiumCard>
+              </div>
             ))}
           </div>
         </div>
@@ -405,10 +405,10 @@ export default function ProjectDashboardPage() {
           </div>
           <div className="space-y-2">
             {upcomingMilestones.length === 0 && (
-              <PremiumCard className="p-3 text-[11px] text-gray-500 rounded-xl">No open milestones overdue or due in the next 30 days.</PremiumCard>
+              <div className="p-3 text-[11px] text-gray-500 rounded-xl">No open milestones overdue or due in the next 30 days.</div>
             )}
             {upcomingMilestones.map((milestone, index) => (
-              <PremiumCard key={index} className="p-3 flex items-start gap-3 hover:bg-white transition-colors cursor-pointer group rounded-xl">
+              <div key={index} className="p-3 flex items-start gap-3 hover:bg-white transition-colors cursor-pointer group rounded-xl">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-md ${milestone.days < 0 ? 'bg-rose-600 shadow-rose-100' :
                   milestone.days <= 7 ? 'bg-orange-600 shadow-orange-100' :
                     'bg-blue-600 shadow-blue-100'
@@ -433,7 +433,7 @@ export default function ProjectDashboardPage() {
                     </span>
                   </div>
                 </div>
-              </PremiumCard>
+              </div>
             ))}
           </div>
           <Link href="/project-management/milestone-timeline" className="block text-center w-full py-2 bg-white border border-gray-100 rounded-xl text-[9px] font-black uppercase tracking-tight text-gray-400 hover:text-blue-600 hover:border-blue-100 transition-all shadow-sm">

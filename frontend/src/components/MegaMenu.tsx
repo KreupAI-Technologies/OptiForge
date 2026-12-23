@@ -1,27 +1,6 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import {
-  Users,
-  ShoppingCart,
-  Package,
-  Factory,
-  DollarSign,
-  UserCog,
-  ShoppingBag,
-  Calculator,
-  Workflow,
-  BarChart3,
-  Truck,
-  Headphones,
-  Settings,
-  FolderKanban,
-  ChevronDown,
-  LucideIcon,
-  ArrowRight,
-  Briefcase,
-} from 'lucide-react';
 
 interface MegaMenuItem {
   id: string;
@@ -33,8 +12,6 @@ interface MegaMenuItem {
 interface MegaMenuSection {
   id: string;
   name: string;
-  icon: LucideIcon;
-  color: string;
   items: MegaMenuItem[];
 }
 
@@ -43,8 +20,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'crm',
       name: 'CRM',
-      icon: Users,
-      color: 'text-brand-blue bg-blue-50/50',
       items: [
         { id: 'customers', name: 'Customers', href: '/crm/customers', description: 'Manage customer database and profiles' },
         { id: 'leads', name: 'Leads', href: '/crm/leads', description: 'Track and convert leads' },
@@ -55,8 +30,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'sales-ops',
       name: 'Sales Operations',
-      icon: ShoppingCart,
-      color: 'text-green-600 bg-green-50',
       items: [
         { id: 'rfp', name: 'RFP/Proposals', href: '/sales/rfp', description: 'Create and manage proposals' },
         { id: 'quotations', name: 'Quotations', href: '/sales/quotations', description: 'Generate customer quotes' },
@@ -67,8 +40,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'estimation',
       name: 'Estimation & Costing',
-      icon: Calculator,
-      color: 'text-purple-600 bg-purple-50',
       items: [
         { id: 'boq', name: 'BOQ Analysis', href: '/estimation/boq', description: 'Bill of quantities analysis' },
         { id: 'costing', name: 'Cost Estimation', href: '/estimation/costing', description: 'Calculate project costs' },
@@ -80,8 +51,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'projects',
       name: 'Project Management',
-      icon: Briefcase,
-      color: 'text-purple-600 bg-purple-50',
       items: [
         { id: 'dashboard', name: 'Project Dashboard', href: '/project-management/1/dashboard', description: 'Overview and key metrics' },
         { id: 'gantt', name: 'Gantt Chart', href: '/project-management/gantt', description: 'Interactive timeline & dependencies' },
@@ -93,8 +62,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'production',
       name: 'Production',
-      icon: Factory,
-      color: 'text-brand-red bg-brand-red/5',
       items: [
         { id: 'ppg', name: 'PPG Planning', href: '/production/ppg', description: 'Production planning group' },
         { id: 'work-orders', name: 'Work Orders', href: '/production/work-orders', description: 'Manufacturing work orders' },
@@ -106,8 +73,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'inventory',
       name: 'Inventory & Warehouse',
-      icon: Package,
-      color: 'text-orange-600 bg-orange-50',
       items: [
         { id: 'warehouse', name: 'Warehouse Management', href: '/inventory/warehouse', description: 'Multi-warehouse operations' },
         { id: 'stock', name: 'Stock Management', href: '/inventory/stock', description: 'Real-time stock tracking' },
@@ -118,8 +83,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'procurement',
       name: 'Procurement',
-      icon: ShoppingBag,
-      color: 'text-indigo-600 bg-indigo-50',
       items: [
         { id: 'requisitions', name: 'Purchase Requisitions', href: '/procurement/requisitions', description: 'Material requisitions' },
         { id: 'rfq', name: 'RFQ Management', href: '/procurement/rfq', description: 'Request for quotations' },
@@ -134,8 +97,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'project-overview',
       name: 'Overview & Planning',
-      icon: FolderKanban,
-      color: 'text-cyan-600 bg-cyan-50',
       items: [
         { id: 'pm-dashboard', name: 'Dashboard', href: '/project-management/dashboard', description: 'Overview & analytics' },
         { id: 'all-projects', name: 'All Projects', href: '/project-management', description: 'Project list' },
@@ -148,8 +109,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'project-execution',
       name: 'Execution & Tracking',
-      icon: FolderKanban,
-      color: 'text-brand-blue bg-blue-50/50',
       items: [
         { id: 'deliverables', name: 'Deliverables', href: '/project-management/deliverables', description: 'Track deliverables' },
         { id: 'tasks', name: 'Tasks', href: '/project-management/tasks', description: 'Task management' },
@@ -163,8 +122,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'project-resources',
       name: 'Resources & Costs',
-      icon: FolderKanban,
-      color: 'text-green-600 bg-green-50',
       items: [
         { id: 'resources', name: 'Resources', href: '/project-management/resources', description: 'Resource list' },
         { id: 'resource-allocation', name: 'Resource Allocation', href: '/project-management/resource-allocation', description: 'Allocate resources' },
@@ -180,8 +137,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'project-operations',
       name: 'Site & Operations',
-      icon: FolderKanban,
-      color: 'text-orange-600 bg-orange-50',
       items: [
         { id: 'site-survey', name: 'Site Survey', href: '/project-management/site-survey', description: 'Site surveys' },
         { id: 'site-issues', name: 'Site Issues', href: '/project-management/site-issues', description: 'Site problems' },
@@ -194,8 +149,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'project-admin',
       name: 'Issues & Admin',
-      icon: FolderKanban,
-      color: 'text-purple-600 bg-purple-50',
       items: [
         { id: 'issues', name: 'Issues', href: '/project-management/issues', description: 'Issue tracking' },
         { id: 'change-orders', name: 'Change Orders', href: '/project-management/change-orders', description: 'Change requests' },
@@ -207,8 +160,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'logistics',
       name: 'Logistics',
-      icon: Truck,
-      color: 'text-lime-600 bg-lime-50',
       items: [
         { id: 'shipping', name: 'Shipping Management', href: '/logistics/shipping', description: 'Manage shipments' },
         { id: 'tracking', name: 'Shipment Tracking', href: '/logistics/tracking', description: 'Track deliveries' },
@@ -220,8 +171,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'finance',
       name: 'Finance & Accounting',
-      icon: DollarSign,
-      color: 'text-yellow-600 bg-yellow-50',
       items: [
         { id: 'accounting', name: 'General Accounting', href: '/finance/accounting', description: 'General ledger and journals' },
         { id: 'invoices', name: 'Invoice Management', href: '/finance/invoices', description: 'Create and track invoices' },
@@ -233,8 +182,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'hr',
       name: 'Human Resources',
-      icon: UserCog,
-      color: 'text-pink-600 bg-pink-50',
       items: [
         { id: 'employees', name: 'Employee Management', href: '/hr/employees', description: 'Employee records and profiles' },
         { id: 'recruitment', name: 'Recruitment', href: '/hr/recruitment', description: 'Requisitions, candidates, interviews and offers' },
@@ -247,8 +194,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'workflow-automation',
       name: 'Workflow Automation',
-      icon: Workflow,
-      color: 'text-brand-blue bg-blue-50/50',
       items: [
         { id: 'workflow-overview', name: 'Overview Dashboard', href: '/admin/workflow-overview', description: 'Central hub for workflows' },
         { id: 'workflows', name: 'Manage Workflows', href: '/admin/workflows', description: 'View and edit all workflows' },
@@ -261,8 +206,6 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
     {
       id: 'system',
       name: 'System & Support',
-      icon: Settings,
-      color: 'text-gray-600 bg-gray-50',
       items: [
         { id: 'reports', name: 'Reports & Analytics', href: '/reports/analytics', description: 'Business intelligence' },
         { id: 'support', name: 'Support & Incidents', href: '/support/tickets', description: 'Help desk management' },
@@ -286,91 +229,34 @@ export default function MegaMenu({ activeMenu, onClose }: MegaMenuProps) {
 
   return (
     <>
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black bg-opacity-30 z-40"
-        onClick={onClose}
-      />
-
-      {/* Mega Menu Panel */}
-      <div className="absolute top-full left-0 right-0 bg-white border-t border-gray-200 shadow-2xl z-50 animate-slideDown max-h-[80vh] overflow-y-auto">
-        <div className=" px-3 py-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {sections.map((section) => {
-              const Icon = section.icon;
-              return (
-                <div key={section.id} className="space-y-3">
-                  {/* Section Header */}
-                  <div className="flex items-center space-x-2 pb-2 border-b border-gray-200">
-                    <div className={`p-1.5 rounded-lg ${section.color}`}>
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <h3 className="text-base font-bold text-gray-900">{section.name}</h3>
-                  </div>
-
-                  {/* Section Items */}
-                  <div className="space-y-1">
-                    {(section.items ?? []).map((item) => (
-                      <Link
-                        key={item.id}
-                        href={item.href}
-                        onClick={onClose}
-                        className="block p-2 rounded-lg hover:bg-gray-50 transition-all duration-200 group border border-transparent hover:border-gray-100"
-                      >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h4 className="text-[13px] font-bold text-gray-800 group-hover:text-brand-red transition-colors flex items-center">
-                              {item.name}
-                              <ArrowRight className="h-3 w-3 ml-1.5 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                            </h4>
-                            <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{item.description}</p>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Quick Actions Footer */}
-          <div className="mt-6 pt-4 border-t border-gray-100 bg-gray-50/50 -mx-8 -mb-3 px-8 py-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h4 className="text-[13px] font-bold text-gray-800">Need help navigating?</h4>
-                <p className="text-[11px] text-gray-500">Check our documentation or contact support</p>
-              </div>
-              <div className="flex space-x-6">
-                <Link
-                  href="/help"
-                  className="text-[12px] font-bold text-brand-blue hover:text-brand-red transition-colors"
-                  onClick={onClose}
-                >
-                  Documentation →
-                </Link>
-                <Link
-                  href="/support"
-                  className="text-[12px] font-bold text-brand-blue hover:text-brand-red transition-colors"
-                  onClick={onClose}
-                >
-                  Contact Support →
-                </Link>
-              </div>
+      <div className="fixed inset-x-0 bottom-0 top-12 z-40 bg-gray-950/20" onClick={onClose} />
+      <div className="absolute left-0 right-0 top-full z-50 max-h-[80vh] overflow-y-auto border-b border-gray-200 bg-white shadow-lg">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {sections.map((section) => (
+            <div key={section.id}>
+              <h3 className="border-b border-gray-200 px-2 pb-1.5 text-xs font-semibold text-gray-500">{section.name}</h3>
+              <ul className="pt-1">
+                {(section.items ?? []).map((item) => (
+                  <li key={item.id}>
+                    <Link href={item.href} onClick={onClose} className="block rounded px-2 py-1.5 hover:bg-gray-100">
+                      <span className="block text-sm font-medium text-gray-900">{item.name}</span>
+                      <span className="line-clamp-1 text-xs text-gray-500">{item.description}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          ))}
+        </div>
+        <div className="flex gap-4 border-t border-gray-200 bg-gray-50 px-6 py-2 text-xs">
+          <Link href="/help" onClick={onClose} className="text-primary-700 hover:underline">
+            Help and documentation
+          </Link>
+          <Link href="/support" onClick={onClose} className="text-primary-700 hover:underline">
+            Contact support
+          </Link>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-8px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-slideDown {
-          animation: slideDown 0.2s ease-out forwards;
-        }
-      `}</style>
     </>
   );
 }
