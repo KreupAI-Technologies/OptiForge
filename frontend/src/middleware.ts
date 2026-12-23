@@ -11,8 +11,20 @@ import type { NextRequest } from 'next/server';
 // default so local dev keeps the real token gate. See context/AuthContext.tsx.
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
+// Some networks (company proxies) percent-encode the parentheses of route
+// groups such as (modules) on the way here. Next finds a static file by its
+// exact or its fully decoded path, so /%28modules%29/.../%5Bid%5D/page.js is a
+// 404 and every detail page stays empty. Map it back to the real path.
+const ENCODED_ROUTE_GROUP = /^(\/_next\/static\/chunks\/app\/)%28([a-z-]+)%29\//i;
+
 export function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
+
+    if (pathname.startsWith('/_next/static/')) {
+        const url = new URL(request.url);
+        url.pathname = url.pathname.replace(ENCODED_ROUTE_GROUP, '$1($2)/');
+        return NextResponse.rewrite(url);
+    }
 
     if (DEMO_MODE) {
         if (pathname === '/' || pathname === '/login') {
@@ -63,5 +75,7 @@ export const config = {
          * - favicon.ico (favicon file)
          */
         '/((?!api|_next/static|_next/image|favicon.ico).*)',
+        // Page code whose route group arrived percent-encoded (see above).
+        '/_next/static/chunks/app/(%28.*)',
     ],
 };
