@@ -38,11 +38,11 @@ export default function HolidayMasterPage() {
         holidayName: item.name,
         date: (item.date ?? '').split('T')[0],
         dayOfWeek: dateText(item.date, 'en-US', { weekday: 'long' }),
-        holidayType: (item.type?.toLowerCase() || 'national') as any,
+        holidayType: (item.holidayType?.toLowerCase() || 'national') as any,
         category: 'mandatory',
         applicableLocations: ['All Locations'],
         applicableFor: 'all',
-        description: item.name,
+        description: item.description ?? '',
         isActive: item.isActive,
         isRecurring: false,
         year: new Date(item.date).getFullYear(),
@@ -67,11 +67,11 @@ export default function HolidayMasterPage() {
           holidayName: item.name,
           date: (item.date ?? '').split('T')[0],
           dayOfWeek: dateText(item.date, 'en-US', { weekday: 'long' }),
-          holidayType: (item.type?.toLowerCase() || 'national') as any,
+          holidayType: (item.holidayType?.toLowerCase() || 'national') as any,
           category: 'mandatory',
           applicableLocations: ['All Locations'],
           applicableFor: 'all',
-          description: item.name,
+          description: item.description ?? '',
           isActive: item.isActive,
           isRecurring: false,
           year: new Date(item.date).getFullYear(),
@@ -144,7 +144,7 @@ export default function HolidayMasterPage() {
         await hrMastersService.updateHoliday(editingId, {
           name: form.name,
           date: form.date,
-          type: form.type,
+          holidayType: form.type,
           description: form.description,
         });
         showToast('Holiday updated', 'success');
@@ -153,7 +153,7 @@ export default function HolidayMasterPage() {
           name: form.name,
           date: form.date,
           companyId: COMPANY_ID,
-          type: form.type,
+          holidayType: form.type,
           description: form.description,
         });
         showToast('Holiday created', 'success');

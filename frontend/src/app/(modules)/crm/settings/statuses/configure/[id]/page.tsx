@@ -4,31 +4,20 @@ import { use } from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Settings, AlertCircle } from 'lucide-react';
+import { fromStageConfig, toStageConfig, type StatusForm } from '@/lib/crm-status';
 import { crmService } from '@/services/crm.service';
-
-interface StatusConfigForm {
-  name: string;
-  category: string;
-  type: string;
-  color: string;
-  description: string;
-  order: string;
-  isActive: boolean;
-  isDefault: boolean;
-}
 
 export default function StatusConfigurePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
   const router = useRouter();
-  const [form, setForm] = useState<StatusConfigForm>({
+  const [form, setForm] = useState<StatusForm>({
     name: '',
     category: 'lead',
-    type: 'custom',
+    type: 'open',
     color: '#3B82F6',
     description: '',
     order: '',
     isActive: true,
-    isDefault: false,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -48,16 +37,7 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
           setNotFound(true);
           return;
         }
-        setForm({
-          name: r.name ?? '',
-          category: r.category ?? 'lead',
-          type: r.type ?? 'custom',
-          color: r.color ?? '#3B82F6',
-          description: r.description ?? '',
-          order: r.order != null ? String(r.order) : '',
-          isActive: r.isActive ?? true,
-          isDefault: !!r.isDefault,
-        });
+        setForm(fromStageConfig(r));
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load status');
       } finally {
@@ -75,16 +55,7 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
     setIsSaving(true);
     setSaveError(null);
     try {
-      await crmService.pipelineStageConfigs.update(params.id, {
-        name: form.name,
-        category: form.category,
-        type: form.type,
-        color: form.color,
-        description: form.description,
-        order: form.order !== '' ? Number(form.order) : undefined,
-        isActive: form.isActive,
-        isDefault: form.isDefault,
-      });
+      await crmService.pipelineStageConfigs.update(params.id, toStageConfig(form));
       router.push('/crm/settings/statuses');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save status configuration');
@@ -170,11 +141,8 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="open">Open</option>
-                <option value="in_progress">In Progress</option>
                 <option value="won">Won</option>
                 <option value="lost">Lost</option>
-                <option value="on_hold">On Hold</option>
-                <option value="custom">Custom</option>
               </select>
             </div>
             <div>
@@ -208,15 +176,6 @@ export default function StatusConfigurePage({ params: paramsPromise }: { params:
           </div>
 
           <div className="flex items-center gap-6">
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={form.isDefault}
-                onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
-                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span className="text-sm text-gray-700">Set as default status</span>
-            </label>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"

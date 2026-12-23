@@ -68,7 +68,7 @@ function determineCategory(vendorName: string): string {
 function transformToPayable(invoice: ServiceInvoice): Payable {
   const dueDate = new Date(invoice.dueDate);
   return {
-    id: `AP-${invoice.id}`,
+    id: invoice.id,
     payableNumber: `AP-${(invoice.invoiceNumber ?? '').replace('INV-', '')}`,
     vendorName: invoice.vendorName || invoice.customerName,
     vendorId: invoice.vendorId || '',
@@ -544,7 +544,7 @@ export default function PayablesPage() {
                     <td className="px-3 py-2">
                       <div className="flex items-center space-x-1">
                         <button
-                          onClick={() => router.push(`/finance/payables/view/${payable.id}`)}
+                          onClick={() => router.push(`/finance/invoices/view/${payable.id}`)}
                           className="flex items-center space-x-1 px-3 py-1.5 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium"
 
                         >
@@ -552,7 +552,7 @@ export default function PayablesPage() {
                           <span>View</span>
                         </button>
                         <button
-                          onClick={() => router.push(`/finance/payables/edit/${payable.id}`)}
+                          onClick={() => router.push(`/finance/invoices/edit/${payable.id}`)}
                           className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
 
                         >

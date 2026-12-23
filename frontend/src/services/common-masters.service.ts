@@ -279,6 +279,7 @@ export interface City {
     id: string;
     name: string;
     stateId: string;
+    pincode?: string | null;
     state?: State & { country?: Country };
     isActive: boolean;
 }

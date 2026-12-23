@@ -125,13 +125,13 @@ export default function GapAnalysisPage() {
         ]);
         const mapped: SkillGap[] = (Array.isArray(raw) ? raw : []).map((r) => ({
           id: r.id ?? '',
-          skill: r.skill ?? '',
-          dept: r.dept ?? r.department ?? '',
-          expected: Number(r.expected ?? 0),
-          actual: Number(r.actual ?? 0),
-          gap: Number(r.gap ?? 0),
-          impact: r.impact ?? 'Low',
-          employees: Number(r.employees ?? 0),
+          skill: r.skill?.name ?? r.name ?? '',
+          dept: r.departmentName ?? r.roleName ?? '',
+          expected: Number(r.requiredProficiencyLevel ?? 0),
+          actual: Number(r.currentAverageProficiency ?? 0),
+          gap: Number(r.requiredProficiencyLevel ?? 0) - Number(r.currentAverageProficiency ?? 0),
+          impact: r.priority ?? 'Low',
+          employees: Math.max(0, Number(r.employeesRequired ?? 0) - Number(r.employeesWithSkill ?? 0)),
         }));
         const programList = Array.isArray((programsRes as any)?.data)
           ? (programsRes as any).data
@@ -325,7 +325,7 @@ export default function GapAnalysisPage() {
                     </div>
                   </td>
                   <td className="px-3 py-2">
-                    <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${gap.impact === 'High' ? 'bg-red-100 text-red-700' :
+                    <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${['Critical', 'High'].includes(gap.impact) ? 'bg-red-100 text-red-700' :
                         gap.impact === 'Medium' ? 'bg-amber-100 text-amber-700' :
                           'bg-green-100 text-green-700'
                       }`}>

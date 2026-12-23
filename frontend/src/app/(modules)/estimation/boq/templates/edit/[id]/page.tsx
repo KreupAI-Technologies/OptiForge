@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, X, Save, AlertTriangle } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
+import { toSections } from '@/lib/boq-template';
 import { estimationTemplateService } from '@/services/estimation-template.service';
 
 interface BOQItem {
@@ -62,7 +63,7 @@ export default function EditBOQTemplate() {
     let cancelled = false;
     const load = async () => {
       try {
-        const raw = (await estimationTemplateService.findTemplateById(templateId)) as any;
+        const raw = (await estimationTemplateService.findBoqTemplateById(templateId)) as any;
         if (cancelled || !raw) return;
         setTemplateName(raw.name ?? '');
         setTemplateCode(raw.templateCode ?? raw.code ?? '');
@@ -175,8 +176,7 @@ export default function EditBOQTemplate() {
         templateCode,
         category,
         description,
-        items,
-        estimatedValue: calculateTotal(),
+        sections: toSections(items),
       });
       router.push('/estimation/boq/templates');
     } catch (error) {

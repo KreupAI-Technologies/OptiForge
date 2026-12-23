@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, MessageSquare, MapPin, Headphones, AlertCircle, ThumbsUp, Calendar, User, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePageVisitLogger } from '@/hooks/usePageVisitLogger';
 import { useToast, ConfirmDialog } from '@/components/ui';
-import { interactionsService } from '@/services/interactions.service';
+import { asArray, crmService } from '@/services/crm.service';
 import { lookup } from '@/lib/lookup';
 
 interface Interaction {
@@ -72,7 +72,7 @@ export default function InteractionsPage() {
       try {
         // Service returns the raw interaction shape; map defensively to the
         // page's Interaction model.
-        const raw = (await interactionsService.getAllInteractions()) as any[];
+        const raw = asArray(await crmService.interactions.getAll());
         const mapped: Interaction[] = (raw || []).map((i) => ({
           id: String(i.id),
           type: (i.type ?? 'call') as Interaction['type'],
@@ -130,8 +130,18 @@ export default function InteractionsPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (interactionToDelete) {
+      try {
+        await crmService.interactions.delete(interactionToDelete);
+      } catch (err) {
+        addToast({
+          title: 'Not deleted',
+          message: err instanceof Error ? err.message : 'The interaction could not be deleted',
+          variant: 'error'
+        });
+        return;
+      }
       setInteractions(interactions.filter((i) => i.id !== interactionToDelete));
       addToast({
         title: 'Interaction Deleted',

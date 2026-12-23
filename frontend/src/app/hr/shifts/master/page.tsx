@@ -162,6 +162,7 @@ export default function ShiftMasterPage() {
   };
 
   const formatTime = (time: string) => {
+    if (!/^\d{1,2}:\d{2}/.test(time ?? '')) return '—';
     const [hours, minutes] = time.split(':');
     const hour = parseInt(hours);
     const ampm = hour >= 12 ? 'PM' : 'AM';

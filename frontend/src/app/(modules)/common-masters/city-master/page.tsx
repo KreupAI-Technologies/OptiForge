@@ -54,6 +54,7 @@ export default function CityMasterPage() {
         countryName: c.state?.country?.name ?? '',
         tier: undefined,
         isMetro: false,
+        pincode: c.pincode ?? '',
         isActive: c.isActive ?? true,
         population: undefined,
         timezone: undefined,
@@ -101,7 +102,7 @@ export default function CityMasterPage() {
   const handleEditCity = (city: City) => {
     // Resolve the stateId from the loaded states list by matching state name.
     const matchedState = statesList.find(s => s.name === city.stateName);
-    setForm({ name: city.name, stateId: matchedState?.id ?? '', pincode: '' });
+    setForm({ name: city.name, stateId: matchedState?.id ?? '', pincode: city.pincode ?? '' });
     setEditingId(city.id);
     setIsModalOpen(true);
   };
@@ -117,6 +118,7 @@ export default function CityMasterPage() {
         await commonMastersService.updateCity(editingId, {
           name: (form.name ?? '').trim(),
           stateId: form.stateId,
+          pincode: (form.pincode ?? '').trim(),
         });
       } else {
         await commonMastersService.createCity({

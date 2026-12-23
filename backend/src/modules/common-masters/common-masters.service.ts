@@ -2032,7 +2032,7 @@ export class CommonMastersService {
     name: string;
     date: Date;
     companyId: string;
-    type?: string;
+    holidayType?: string;
     description?: string;
   }) {
     return this.prisma.holiday.create({ data });
@@ -2043,7 +2043,7 @@ export class CommonMastersService {
     data: {
       name?: string;
       date?: Date;
-      type?: string;
+      holidayType?: string;
       description?: string;
       isActive?: boolean;
     },

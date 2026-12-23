@@ -170,6 +170,12 @@ export class AnticipatedReceipt {
   @Column({ length: 255 })
   customerName: string;
 
+  @Column({ nullable: true, length: 255 })
+  contactPerson: string;
+
+  @Column({ nullable: true, length: 255 })
+  contactEmail: string;
+
   // Reference (Invoice, Sales Order, etc.)
   @Column({ nullable: true, length: 100 })
   referenceNumber: string;
@@ -256,6 +262,9 @@ export class AnticipatedPayment {
 
   @Column({ length: 255 })
   vendorName: string;
+
+  @Column({ nullable: true, length: 255 })
+  contactPerson: string;
 
   // Reference (Bill, Purchase Order, etc.)
   @Column({ nullable: true, length: 100 })

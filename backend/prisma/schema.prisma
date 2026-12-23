@@ -75,6 +75,7 @@ model City {
   id        String   @id @default(uuid())
   name      String
   stateId   String
+  pincode   String?
   state     State    @relation(fields: [stateId], references: [id])
   isActive  Boolean  @default(true)
   branches  Branch[]
@@ -951,6 +952,7 @@ model Holiday {
   date        DateTime
   name        String
   holidayType String   @default("Public") // Public, Company
+  description String?
   companyId   String?
   company     Company? @relation(fields: [companyId], references: [id])
   isActive    Boolean  @default(true)
@@ -1088,6 +1090,7 @@ model PriceList {
   customerCategory String    @default("all")
   applicableFor    String    @default("sales") // sales, purchase
   pricingMethod    String    @default("fixed") // fixed, markup, markdown, formula
+  priceListType    String?
   markupPercentage Float?
   currency         String    @default("INR")
   includeTax       Boolean   @default(false)
@@ -1880,6 +1883,7 @@ model CrmQuote {
   title       String
   description String?
   status      String    @default("draft") // draft, sent, accepted, rejected, expired, revised
+  probability Int?
   validUntil  DateTime?
 
   // Customer & Opportunity
@@ -1983,6 +1987,7 @@ model CrmContract {
   // Terms
   terms              String?
   termsAndConditions Json?
+  details            Json? // payment terms, deliverables, contact details, tags
 
   // Metadata
   attachments Json?
@@ -2046,6 +2051,7 @@ model CrmSupportTicket {
 
   // Related
   relatedTicketId String?
+  relatedContract String?
 
   // Metadata
   source      String? // email, phone, web, chat
@@ -2067,6 +2073,7 @@ model CrmSla {
   slaCode     String
   name        String
   description String?
+  priority    String?
 
   // SLA Metrics
   responseTimeHours   Int @default(24)
@@ -2249,6 +2256,7 @@ model CrmPipelineStage {
   // Stage Details
   stageType   String @default("opportunity") // lead, opportunity
   probability Int    @default(50)
+  rottenDays  Int? // days a deal may sit in the stage before it is flagged
 
   // Order
   sortOrder Int @default(0)
@@ -2304,7 +2312,10 @@ model CrmLeadSource {
   description String?
 
   // Channel
-  channel String? // online, offline, referral
+  channel  String? // online, offline, referral
+  category String?
+  color    String?
+  parentId String?
 
   // Tracking
   trackingCode String?

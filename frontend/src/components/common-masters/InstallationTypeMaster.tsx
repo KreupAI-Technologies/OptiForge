@@ -137,13 +137,12 @@ export default function InstallationTypeMaster() {
       code,
       name,
       companyId,
-      description: category,
-      laborRate: costMin,
       category,
       complexity,
       status,
       requirements: { laborHours, teamSize, skillLevel },
-      estimatedCost: { min: costMin, max: costMax },
+      costMin,
+      costMax,
     };
 
     try {

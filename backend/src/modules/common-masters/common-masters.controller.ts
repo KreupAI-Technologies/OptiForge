@@ -162,7 +162,7 @@ export class CommonMastersController {
       name: string;
       date: string;
       companyId: string;
-      type?: string;
+      holidayType?: string;
       description?: string;
     },
   ) {
@@ -170,7 +170,7 @@ export class CommonMastersController {
       name: data.name,
       date: new Date(data.date),
       companyId: data.companyId,
-      type: data.type,
+      holidayType: data.holidayType,
       description: data.description,
     });
   }
@@ -179,12 +179,18 @@ export class CommonMastersController {
   updateHoliday(
     @Param('id') id: string,
     @Body(new PrismaBodyPipe('Holiday'))
-    data: { name?: string; date?: string; type?: string; description?: string; isActive?: boolean },
+    data: {
+      name?: string;
+      date?: string;
+      holidayType?: string;
+      description?: string;
+      isActive?: boolean;
+    },
   ) {
     return this.commonMastersService.updateHoliday(id, {
       name: data.name,
       date: data.date ? new Date(data.date) : undefined,
-      type: data.type,
+      holidayType: data.holidayType,
       description: data.description,
       isActive: data.isActive,
     });

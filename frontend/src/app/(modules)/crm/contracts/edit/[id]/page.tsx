@@ -77,7 +77,7 @@ export default function EditContractPage() {
           paymentTerms: c.paymentTerms ?? '',
           assignedTo: c.assignedTo ?? '',
           notes: c.notes ?? '',
-          termsAndConditions: c.termsAndConditions ?? '',
+          termsAndConditions: typeof c.termsAndConditions === 'string' ? c.termsAndConditions : (c.terms ?? ''),
         });
         setTags(Array.isArray(c.tags) && (c.tags ?? []).length ? c.tags : ['']);
         setDeliverables(Array.isArray(c.deliverables) && (c.deliverables ?? []).length ? c.deliverables : ['']);

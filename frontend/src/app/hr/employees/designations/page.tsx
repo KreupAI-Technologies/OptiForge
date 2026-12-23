@@ -72,7 +72,7 @@ export default function DesignationsPage() {
             level: (levelValues.includes(lvl as Designation['level'])
               ? (lvl as Designation['level'])
               : 'mid'),
-            grade: d.gradeLevel ?? d.grade ?? '',
+            grade: d.grade ?? d.gradeLevel ?? '',
             employeeCount: Number(d.employeeCount ?? 0),
             minSalary,
             maxSalary,

@@ -27,6 +27,18 @@ export class DesignationResponseDto {
   gradeLevel: number;
 
   @ApiPropertyOptional()
+  department?: string;
+
+  @ApiPropertyOptional()
+  grade?: string;
+
+  @ApiPropertyOptional()
+  labourCategory?: string;
+
+  @ApiPropertyOptional()
+  labourGrade?: string;
+
+  @ApiPropertyOptional()
   minSalary?: number;
 
   @ApiPropertyOptional()

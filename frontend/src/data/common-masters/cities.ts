@@ -2,6 +2,7 @@ export interface City {
   id: string;
   code: string;
   name: string;
+  pincode?: string;
   stateCode: string;
   stateName: string;
   countryCode: string;

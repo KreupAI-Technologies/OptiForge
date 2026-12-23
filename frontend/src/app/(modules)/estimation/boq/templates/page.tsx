@@ -90,7 +90,7 @@ export default function BOQTemplatesPage() {
 
   const loadTemplates = async () => {
     try {
-      const res = await estimationTemplateService.findAllTemplates()
+      const res = await estimationTemplateService.findAllBoqTemplates()
       setTemplates((Array.isArray(res) ? res : []).map(mapTemplate))
     } catch (error) {
       console.error('Error loading BOQ templates:', error)

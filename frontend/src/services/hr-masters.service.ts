@@ -44,7 +44,8 @@ export interface Holiday {
     id: string;
     name: string;
     date: string;
-    type: string;
+    holidayType: string;
+    description?: string | null;
     companyId: string;
     isActive: boolean;
 }
@@ -72,12 +73,12 @@ class HrMastersService {
         return response.data || [];
     }
 
-    async createHoliday(data: { name: string; date: string; companyId: string; type?: string; description?: string }): Promise<Holiday> {
+    async createHoliday(data: { name: string; date: string; companyId: string; holidayType?: string; description?: string }): Promise<Holiday> {
         const response = await apiClient.post<Holiday>('/common-masters/holidays', data);
         return response.data;
     }
 
-    async updateHoliday(id: string, data: { name?: string; date?: string; type?: string; description?: string; isActive?: boolean }): Promise<Holiday> {
+    async updateHoliday(id: string, data: { name?: string; date?: string; holidayType?: string; description?: string; isActive?: boolean }): Promise<Holiday> {
         const response = await apiClient.put<Holiday>(`/common-masters/holidays/${id}`, data);
         return response.data;
     }

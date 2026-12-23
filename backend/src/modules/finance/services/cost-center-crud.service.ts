@@ -12,6 +12,11 @@ export interface CreateCostCenterDto {
   location?: string;
   managerId?: string;
   managerName?: string;
+  type?: string;
+  budgetAllocated?: number;
+  actualCost?: number;
+  employeeCount?: number;
+  openingDate?: string;
   isActive?: boolean;
   isProfitCenter?: boolean;
   createdBy?: string;

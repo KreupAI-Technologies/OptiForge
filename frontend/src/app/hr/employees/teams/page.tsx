@@ -30,6 +30,7 @@ interface Team {
   activeProjects: number;
   completedProjects: number;
   avgPerformance: number;
+  budgetAllocation: number;
   budgetUtilization: number;
   establishedDate: string;
   location: string;
@@ -98,6 +99,7 @@ export default function TeamsPage() {
             activeProjects: Number(t.activeProjects ?? 0),
             completedProjects: Number(t.completedProjects ?? 0),
             avgPerformance: Number(t.avgPerformance ?? 0),
+            budgetAllocation: Number(t.budgetAllocation ?? 0),
             budgetUtilization: Number(t.budgetUtilization ?? 0),
             establishedDate: t.establishedDate ?? '',
             location: t.location ?? '',
@@ -507,7 +509,9 @@ export default function TeamsPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <p className="text-xs text-gray-500">Budget Utilization</p>
+                  <p className="text-xs text-gray-500">
+                    Budget Utilization{team.budgetAllocation > 0 && ` of ₹${team.budgetAllocation.toLocaleString('en-IN')}`}
+                  </p>
                   <p className="text-sm font-semibold text-gray-700">{team.budgetUtilization}%</p>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">

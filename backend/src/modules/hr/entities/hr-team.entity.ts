@@ -44,6 +44,9 @@ export class HrTeam {
   avgPerformance: number;
   @Column({ type: 'numeric', precision: 6, scale: 2, nullable: true })
   budgetUtilization: number;
+
+  @Column({ type: 'numeric', precision: 15, scale: 2, nullable: true })
+  budgetAllocation: number;
   @Column({ type: 'varchar', nullable: true })
   establishedDate: string;
   @Column({ type: 'varchar', nullable: true })

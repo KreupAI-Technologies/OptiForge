@@ -105,7 +105,7 @@ export default function EditSLAPolicyPage() {
         name: formData.name,
         description: formData.description,
         priority: formData.priority,
-        category: formData.category,
+        ticketCategories: formData.category === 'all' ? [] : [formData.category],
         responseTimeHours: Number(formData.firstResponseTime) / 60,
         resolutionTimeHours: Number(formData.resolutionTime),
         businessHoursOnly: formData.businessHoursOnly,

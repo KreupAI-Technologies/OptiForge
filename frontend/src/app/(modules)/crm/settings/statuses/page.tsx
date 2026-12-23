@@ -209,7 +209,7 @@ export default function CustomStatusesPage() {
   };
 
   const handleEditStatus = (status: CustomStatus) => {
-    router.push(`/crm/settings/statuses/edit/${status.id}`);
+    router.push(`/crm/settings/statuses/configure/${status.id}`);
   };
 
   const payloadOf = (x: { name: string; category: string; type: string; color: string; description: string; isActive: boolean }, orderIndex: number) => ({
