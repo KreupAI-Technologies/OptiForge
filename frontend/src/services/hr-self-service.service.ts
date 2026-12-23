@@ -311,6 +311,7 @@ export interface TrainingProgram {
   code?: string;
   title?: string;
   description?: string;
+  modules?: Array<{ title: string; duration: string }> | null;
   category?: string;
   level?: string;
   duration?: number;

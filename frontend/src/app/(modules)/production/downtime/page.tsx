@@ -5,6 +5,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Clock, TrendingDown, Activity, Wrench, Zap } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { downtimeToApi } from '@/lib/downtime-record';
 import { exportToCsv } from '@/lib/export';
 import {
   LogDowntimeModal, ViewDowntimeDetailsModal, EditDowntimeEventModal,
@@ -47,28 +48,6 @@ interface DowntimeSummary {
   mttr: number;
   availability: number;
 }
-
-const API_CATEGORY: Record<string, string> = {
-  'material-shortage': 'material_shortage',
-  'no-operator': 'operator_unavailable',
-  'quality-issue': 'quality_issue',
-  'power-outage': 'other',
-};
-
-/** The log form as the downtime record the API stores. */
-const downtimeToApi = (data: LogDowntimeData) => ({
-  downtimeNumber: `DT-${Date.now()}`,
-  downtimeType: data.category === 'maintenance' || data.category === 'changeover' ? 'planned' : 'unplanned',
-  category: API_CATEGORY[data.category] ?? data.category,
-  machineName: data.equipment,
-  startTime: data.startTime ? new Date(data.startTime).toISOString() : new Date().toISOString(),
-  durationMinutes: Number(data.estimatedDuration) || null,
-  reason: data.category === 'power-outage' ? 'Power outage' : data.description,
-  description: [data.severity && `Severity: ${data.severity}`, data.affectedWO && `Work order: ${data.affectedWO}`, data.description]
-    .filter(Boolean)
-    .join('\n'),
-  reportedBy: data.reportedBy,
-});
 
 export default function DowntimeDashboardPage() {
   const router = useRouter();

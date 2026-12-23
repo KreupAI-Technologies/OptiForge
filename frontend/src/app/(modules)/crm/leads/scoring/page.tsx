@@ -56,7 +56,6 @@ export default function LeadScoringPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [scoreFilter, setScoreFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
-  const [selectedLead, setSelectedLead] = useState<ScoredLead | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -250,7 +249,7 @@ export default function LeadScoringPage() {
           <div
             key={lead.id}
             className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow cursor-pointer"
-            onClick={() => setSelectedLead(lead)}
+            onClick={() => router.push(`/crm/leads/view/${lead.id}`)}
           >
             <div className="flex items-center justify-between">
               {/* Lead Info */}

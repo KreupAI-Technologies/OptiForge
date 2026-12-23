@@ -149,7 +149,7 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
         </header>
 
         {/* Main Content - Scrollable */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-gray-50 relative z-0">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-gray-50">
           <div className="px-2 pt-2">
             <Breadcrumbs />
           </div>

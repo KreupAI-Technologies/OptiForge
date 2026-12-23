@@ -32,6 +32,7 @@ import {
   ReturnStockData,
   Movement
 } from '@/components/inventory/InventoryMovementModals'
+import { dateText } from '@/lib/date-text'
 import { exportToCsv } from '@/lib/export'
 import { EmptyState } from '@/components/ui/EmptyState'
 
@@ -52,6 +53,23 @@ interface InventoryMovement {
   unitOfMeasure: string
   cost: number
 }
+
+/** Which way a stock entry moves goods. Reconciliation, opening stock and repacking are adjustments. */
+const movementTypeOf = (entry: any): InventoryMovement['movementType'] => {
+  if (/transfer/i.test(entry.entryType ?? '')) return 'transfer'
+  if (/reconciliation|opening|repack/i.test(entry.entryType ?? '')) return 'adjustment'
+  if (entry.movementDirection === 'In') return 'inbound'
+  if (entry.movementDirection === 'Out') return 'outbound'
+  return 'adjustment'
+}
+
+/** A stock entry holds its items on lines; the list shows the first and says how many follow. */
+const lineSummary = (lines: any[]) => ({
+  itemCode: lines[0]?.itemCode ?? '',
+  itemName: lines.length > 1 ? `${lines[0].itemName ?? ''} + ${lines.length - 1} more` : (lines[0]?.itemName ?? ''),
+  quantity: lines.reduce((sum, l) => sum + (Number(l.quantity) || 0), 0),
+  unitOfMeasure: new Set(lines.map((l) => l.uom)).size === 1 ? (lines[0].uom ?? '') : '',
+})
 
 const InventoryMovementsPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -96,12 +114,6 @@ const InventoryMovementsPage = () => {
       try {
         // GET /inventory/stock-entries -> stock movements (bare array).
         const raw = (await inventoryService.getStockEntries()) as any[]
-        const typeMap: Record<string, InventoryMovement['movementType']> = {
-          Receipt: 'inbound', Receive: 'inbound', In: 'inbound', Inbound: 'inbound', Purchase: 'inbound',
-          Issue: 'outbound', Out: 'outbound', Outbound: 'outbound', Sale: 'outbound', Dispatch: 'outbound',
-          Adjustment: 'adjustment', Adjust: 'adjustment',
-          Transfer: 'transfer',
-        }
         const statusMap: Record<string, InventoryMovement['status']> = {
           Completed: 'completed', Posted: 'completed', Approved: 'completed', Done: 'completed',
           Pending: 'pending', Draft: 'pending', Submitted: 'pending',
@@ -110,18 +122,15 @@ const InventoryMovementsPage = () => {
         const mapped: InventoryMovement[] = (raw || []).map((e: any, i: number) => ({
           id: String(e.id ?? i),
           movementId: e.entryNumber ?? e.movementId ?? e.documentNumber ?? e.id ?? '',
-          itemCode: e.itemCode ?? e.item?.itemCode ?? '',
-          itemName: e.itemName ?? e.item?.itemName ?? '',
-          movementType: typeMap[e.entryType ?? e.movementType ?? e.type] ?? 'adjustment',
-          quantity: Number(e.quantity ?? e.totalQuantity ?? 0),
+          ...lineSummary(e.lines ?? []),
+          movementType: movementTypeOf(e),
           fromLocation: e.fromLocation ?? e.sourceLocation ?? e.fromWarehouseName ?? '',
           toLocation: e.toLocation ?? e.destinationLocation ?? e.toWarehouseName ?? e.warehouseName ?? '',
-          date: e.entryDate ?? e.date ?? e.createdAt ?? '',
+          date: dateText(e.postingDate ?? e.createdAt),
           referenceDoc: e.referenceNumber ?? e.referenceDoc ?? e.reference ?? '',
           status: statusMap[e.status] ?? 'pending',
           initiatedBy: e.createdBy ?? e.initiatedBy ?? e.createdByName ?? '',
           remarks: e.remarks ?? e.notes ?? '',
-          unitOfMeasure: e.uom ?? e.unitOfMeasure ?? '',
           cost: Number(e.totalValue ?? e.totalCost ?? e.unitCost ?? e.cost ?? e.valuationRate ?? 0),
         }))
         if (!cancelled) setMovements(mapped)
@@ -645,7 +654,7 @@ const InventoryMovementsPage = () => {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">
                       <div className="text-sm text-gray-900 font-medium">
-                        {movement.quantity > 0 ? '+' : ''}{movement.quantity} {movement.unitOfMeasure}
+                        {movement.movementType === 'inbound' ? '+' : movement.movementType === 'outbound' ? '-' : ''}{movement.quantity} {movement.unitOfMeasure}
                       </div>
                     </td>
                     <td className="px-3 py-2">

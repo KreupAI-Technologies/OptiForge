@@ -1,12 +1,12 @@
-import { execSync } from 'child_process';
 import { ForbiddenException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { createPrismaTestSchema } from '../utils/prisma-test-schema';
 
 /**
  * Company isolation and separation of duties for Prisma, against a real
- * PostgreSQL. The Prisma schema is pushed into its own schema of the test
+ * PostgreSQL. The Prisma schema is built in its own schema of the test
  * database. TENANT_TEST_DATABASE_URL runs it.
  */
 const baseUrl = process.env.TENANT_TEST_DATABASE_URL;
@@ -25,15 +25,7 @@ describePg('Prisma company isolation on a real PostgreSQL', () => {
   let deptB: string;
 
   beforeAll(async () => {
-    const url = `${baseUrl}${baseUrl!.includes('?') ? '&' : '?'}schema=prisma_scope`;
-    // The test owns the prisma_scope schema; start it empty each run.
-    const admin = new PrismaClient({ datasourceUrl: baseUrl });
-    await admin.$executeRawUnsafe('DROP SCHEMA IF EXISTS prisma_scope CASCADE');
-    await admin.$disconnect();
-    execSync('npx prisma db push --skip-generate', {
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'ignore',
-    });
+    const url = await createPrismaTestSchema(baseUrl!, 'prisma_scope');
     process.env.DATABASE_URL = url;
     prisma = new PrismaService();
     raw = new PrismaClient({ datasourceUrl: url });

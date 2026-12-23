@@ -119,7 +119,6 @@ export default function OpportunitiesPipelinePage() {
   const [pipelineData, setPipelineData] = useState<Stage[]>(stages);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
-  const [selectedOpportunity, setSelectedOpportunity] = useState<Opportunity | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   const [allOpportunities, setAllOpportunities] = useState<Opportunity[]>([]);
 
@@ -427,7 +426,7 @@ export default function OpportunitiesPipelinePage() {
                                 className={`bg-white rounded-lg border-2 border-gray-200 p-3 cursor-move hover:shadow-lg transition-all ${
                                   snapshot.isDragging ? 'shadow-2xl ring-2 ring-blue-500' : ''
                                 }`}
-                                onClick={() => setSelectedOpportunity(opportunity)}
+                                onClick={() => router.push(`/crm/opportunities/view/${opportunity.id}`)}
                               >
                                 {/* Priority & Value */}
                                 <div className="flex items-center justify-between mb-2">

@@ -67,7 +67,6 @@ export default function MilestoneTemplatesPage() {
  const [projectTypeFilter, setProjectTypeFilter] = useState('all');
  const [showCreateModal, setShowCreateModal] = useState(false);
  const [selectedTemplate, setSelectedTemplate] = useState<MilestoneTemplate | null>(null);
- const [showDetailModal, setShowDetailModal] = useState(false);
  const [templates, setTemplates] = useState<MilestoneTemplate[]>([]);
  const [isLoading, setIsLoading] = useState(true);
  const [loadError, setLoadError] = useState<string | null>(null);
@@ -396,7 +395,7 @@ export default function MilestoneTemplatesPage() {
        <button
         onClick={() => {
          setSelectedTemplate(template);
-         setShowDetailModal(true);
+         setShowViewDetailsModal(true);
         }}
         className="p-2 text-cyan-600 hover:bg-cyan-50 rounded-lg"
        >

@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-import { execSync } from 'child_process';
 import { BadRequestException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { DataSource } from 'typeorm';
@@ -23,6 +22,7 @@ import {
 import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { StockValuationService } from '../../src/modules/inventory/services/stock-valuation.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { createPrismaTestSchema } from '../utils/prisma-test-schema';
 
 /**
  * Issuing an after-sales parts requisition posts a real Material Issue in
@@ -83,14 +83,7 @@ describePg('After-sales requisition issue through the stock ledger', () => {
     );
 
   beforeAll(async () => {
-    const url = `${baseUrl}${baseUrl!.includes('?') ? '&' : '?'}schema=${SCHEMA}`;
-    const admin = new PrismaClient({ datasourceUrl: baseUrl });
-    await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
-    await admin.$disconnect();
-    execSync('npx prisma db push --skip-generate', {
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'ignore',
-    });
+    const url = await createPrismaTestSchema(baseUrl!, SCHEMA);
     process.env.DATABASE_URL = url;
     prisma = new PrismaService();
     raw = new PrismaClient({ datasourceUrl: url });

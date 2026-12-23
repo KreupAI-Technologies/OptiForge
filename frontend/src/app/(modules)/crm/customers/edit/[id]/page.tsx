@@ -590,7 +590,7 @@ export default function EditCustomerPage() {
       const payload: any = {
         ...formData,
         name: formData.customerName,
-        companyId: 'default-company-id',
+        creditLimit: Number(formData.creditLimit) || 0,
       };
       await crmService.customers.update(customerId, payload);
       addToast({
@@ -602,7 +602,7 @@ export default function EditCustomerPage() {
     } catch (err) {
       addToast({
         title: 'Error',
-        message: 'Failed to update customer. Please try again.',
+        message: err instanceof Error ? err.message : 'Failed to update customer. Please try again.',
         variant: 'error'
       });
     }

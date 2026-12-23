@@ -1,4 +1,3 @@
-import { execSync } from 'child_process';
 import { BadRequestException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
@@ -6,11 +5,12 @@ import { StockEntryType } from '../../src/modules/inventory/entities/stock-entry
 import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { StockValuationService } from '../../src/modules/inventory/services/stock-valuation.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { createPrismaTestSchema } from '../utils/prisma-test-schema';
 
 /**
  * GAP-12: stock posting against a real PostgreSQL. Balances, valuation,
  * the entry lifecycle, and what happens when two requests race. The Prisma
- * schema is pushed into its own schema of TENANT_TEST_DATABASE_URL.
+ * schema is built in its own schema of TENANT_TEST_DATABASE_URL.
  */
 const baseUrl = process.env.TENANT_TEST_DATABASE_URL;
 const describePg = baseUrl ? describe : describe.skip;
@@ -64,14 +64,7 @@ describePg('stock posting on a real PostgreSQL', () => {
   const newItem = () => `ITEM-${++n}`;
 
   beforeAll(async () => {
-    const url = `${baseUrl}${baseUrl!.includes('?') ? '&' : '?'}schema=stock_flow`;
-    const admin = new PrismaClient({ datasourceUrl: baseUrl });
-    await admin.$executeRawUnsafe('DROP SCHEMA IF EXISTS stock_flow CASCADE');
-    await admin.$disconnect();
-    execSync('npx prisma db push --skip-generate', {
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'ignore',
-    });
+    const url = await createPrismaTestSchema(baseUrl!, 'stock_flow');
     process.env.DATABASE_URL = url;
     prisma = new PrismaService();
     raw = new PrismaClient({ datasourceUrl: url });

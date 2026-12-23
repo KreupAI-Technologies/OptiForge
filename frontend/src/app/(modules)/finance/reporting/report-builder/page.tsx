@@ -174,13 +174,13 @@ export default function ReportBuilderPage() {
     { id: '8', name: 'Cost Centers', type: 'table', category: 'Costing', fields: 9, icon: BarChart3 }
   ])
 
-  const [stats] = useState({
-    totalReports: 24,
-    publishedReports: 20,
-    draftReports: 4,
-    scheduledReports: 12,
-    executionsThisMonth: 487
-  })
+  const stats = {
+    totalReports: reports.length,
+    publishedReports: reports.filter((r) => r.status === 'published').length,
+    draftReports: reports.filter((r) => r.status === 'draft').length,
+    scheduledReports: reports.filter((r) => r.scheduled).length,
+    executions: reports.reduce((sum, r) => sum + (Number(r.executionCount) || 0), 0),
+  }
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -217,6 +217,10 @@ export default function ReportBuilderPage() {
             Create Report
           </button>
         </div>
+
+        {error && (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
@@ -256,7 +260,7 @@ export default function ReportBuilderPage() {
               <BarChart3 className="h-6 w-6 text-blue-600" />
               <span className="text-sm text-gray-600">Executions</span>
             </div>
-            <p className="text-2xl font-bold text-blue-600">{stats.executionsThisMonth}</p>
+            <p className="text-2xl font-bold text-blue-600">{stats.executions}</p>
           </div>
         </div>
 

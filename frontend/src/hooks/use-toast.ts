@@ -1,5 +1,4 @@
-// Simple toast implementation
-// This is a basic implementation. In production, consider using a library like react-hot-toast or sonner
+// toast() for code outside React's context too. ToastBridge, in the root layout, shows the messages.
 
 type ToastVariant = 'default' | 'destructive' | 'success';
 
@@ -13,7 +12,7 @@ interface ToastOptions {
 // Store toast display function globally
 let toastDisplayFn: ((options: ToastOptions) => void) | null = null;
 
-export function setToastDisplay(fn: (options: ToastOptions) => void) {
+export function setToastDisplay(fn: ((options: ToastOptions) => void) | null) {
   toastDisplayFn = fn;
 }
 
@@ -26,7 +25,7 @@ export function toast(options: ToastOptions) {
 
     // Also show a simple browser alert for critical errors
     if (options.variant === 'destructive') {
-      alert(`${options.title}: ${options.description}`);
+      alert([options.title, options.description].filter(Boolean).join(': '));
     }
   }
 }
