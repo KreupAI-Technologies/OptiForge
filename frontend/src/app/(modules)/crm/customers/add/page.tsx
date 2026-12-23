@@ -443,7 +443,9 @@ export default function AddCustomerPage() {
   };
 
   const addAddress = () => {
-    if (newAddress.buildingFlat && newAddress.city) {
+    if (!newAddress.buildingFlat || !newAddress.city) {
+      addToast({ title: 'Address not added', message: 'Enter the building and the city first.', variant: 'warning' });
+    } else {
       const address: Address = {
         id: Date.now().toString(),
         addressType: newAddress.addressType || 'billing',
@@ -476,7 +478,9 @@ export default function AddCustomerPage() {
   };
 
   const addContact = () => {
-    if (newContact.firstName && newContact.lastName && newContact.email) {
+    if (!newContact.firstName || !newContact.lastName || !newContact.email) {
+      addToast({ title: 'Contact not added', message: 'Enter the first name, last name and email first.', variant: 'warning' });
+    } else {
       const contact: ContactPerson = {
         id: Date.now().toString(),
         role: newContact.role || 'primary',
@@ -556,7 +560,7 @@ export default function AddCustomerPage() {
       const payload: any = {
         ...formData,
         name: formData.customerName,
-        companyId: 'default-company-id',
+        creditLimit: Number(formData.creditLimit) || 0,
       };
       await crmService.customers.create(payload);
       addToast({
@@ -568,7 +572,7 @@ export default function AddCustomerPage() {
     } catch (err) {
       addToast({
         title: 'Error',
-        message: 'Failed to create customer. Please try again.',
+        message: err instanceof Error ? err.message : 'Failed to create customer. Please try again.',
         variant: 'error'
       });
     }

@@ -1028,6 +1028,9 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
     if (!formData.originalIssueRef) newErrors.originalIssueRef = 'Original issue reference is required'
     if (!formData.returnedBy) newErrors.returnedBy = 'Returned by is required'
     if (!formData.returnReason) newErrors.returnReason = 'Return reason is required'
+    if (!newErrors.originalIssueRef && (formData.items ?? []).length === 0) {
+      newErrors.originalIssueRef = 'Look up the issue first, so its items can be returned'
+    }
 
     ;(formData.items ?? []).forEach((item, index) => {
       if (item.returnQuantity <= 0) newErrors[`item_${index}_qty`] = 'Quantity must be greater than 0'

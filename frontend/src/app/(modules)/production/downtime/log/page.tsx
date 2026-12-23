@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, X, Clock, AlertTriangle, Info } from 'lucide-react';
 import { LogDowntimeModal, LogDowntimeData } from '@/components/production/downtime/DowntimeEventModals';
+import { downtimeToApi } from '@/lib/downtime-record';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 
 export default function DowntimeLogPage() {
@@ -43,7 +44,7 @@ export default function DowntimeLogPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await ProductionOrphanService.createDowntimeRecord(formData);
+      await ProductionOrphanService.createDowntimeRecord(downtimeToApi(formData));
       router.push('/production/downtime');
     } catch (error) {
       console.error('Failed to log downtime event:', error);
@@ -65,7 +66,7 @@ export default function DowntimeLogPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await ProductionOrphanService.createDowntimeRecord(data);
+      await ProductionOrphanService.createDowntimeRecord(downtimeToApi(data));
       setIsModalOpen(false);
       router.push('/production/downtime');
     } catch (error) {

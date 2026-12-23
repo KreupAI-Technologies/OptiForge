@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { BOQ, estimationBOQService } from '@/services/estimation-boq.service';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
 import {
   ArrowLeft,
@@ -32,6 +33,7 @@ interface CostItem {
 }
 
 interface CostingFormData {
+  boqId: string;
   boqNumber: string;
   projectName: string;
   clientName: string;
@@ -55,17 +57,12 @@ const units = ['MT', 'Kg', 'Cum', 'Sqm', 'Sqft', 'Rmt', 'No', 'Set', 'Ltr', 'Box
 const categories: Array<'materials' | 'labor' | 'overhead' | 'equipment'> = ['materials', 'labor', 'equipment', 'overhead'];
 const currencies = ['INR', 'USD', 'EUR', 'GBP'];
 
-const availableBOQs = [
-  { id: 'BOQ-2025-001', name: 'Manufacturing Plant Expansion - Phase 2', client: 'Tata Steel Ltd.' },
-  { id: 'BOQ-2025-002', name: 'Warehouse Construction Project', client: 'Mahindra Logistics' },
-  { id: 'BOQ-2025-003', name: 'Factory Modernization', client: 'L&T Industries' },
-];
-
 export default function AddCostingPage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
 
   const [formData, setFormData] = useState<CostingFormData>({
+    boqId: '',
     boqNumber: '',
     projectName: '',
     clientName: '',
@@ -95,10 +92,19 @@ export default function AddCostingPage() {
     marginAmount: 0,
   });
 
+  const [availableBOQs, setAvailableBOQs] = useState<BOQ[]>([]);
+  const [boqLoadError, setBoqLoadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [savedProgress, setSavedProgress] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    estimationBOQService
+      .findAll()
+      .then((rows) => setAvailableBOQs(Array.isArray(rows) ? rows : []))
+      .catch((err) => setBoqLoadError(err instanceof Error ? err.message : 'Failed to load BOQs'));
+  }, []);
 
   useEffect(() => {
     calculateAllCosts();
@@ -114,9 +120,10 @@ export default function AddCostingPage() {
   const handleBOQSelection = (boqId: string) => {
     const selectedBOQ = availableBOQs.find(boq => boq.id === boqId);
     if (selectedBOQ) {
-      updateFormData('boqNumber', selectedBOQ.id);
-      updateFormData('projectName', selectedBOQ.name);
-      updateFormData('clientName', selectedBOQ.client);
+      updateFormData('boqId', selectedBOQ.id);
+      updateFormData('boqNumber', selectedBOQ.boqNumber);
+      updateFormData('projectName', selectedBOQ.projectName);
+      updateFormData('clientName', selectedBOQ.clientName);
     }
   };
 
@@ -233,7 +240,7 @@ export default function AddCostingPage() {
     estimateType: 'Preliminary' as const,
     currency: formData.currency,
     customerName: formData.clientName,
-    boqId: formData.boqNumber,
+    boqId: formData.boqId || undefined,
     materialCost: formData.totalMaterialCost ?? 0,
     laborCost: formData.totalLaborCost ?? 0,
     equipmentCost: formData.totalEquipmentCost ?? 0,
@@ -391,7 +398,7 @@ export default function AddCostingPage() {
                     Select BOQ <span className="text-red-500">*</span>
                   </label>
                   <select
-                    value={formData.boqNumber}
+                    value={formData.boqId}
                     onChange={(e) => handleBOQSelection(e.target.value)}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                       errors.boqNumber ? 'border-red-500' : 'border-gray-300'
@@ -400,10 +407,11 @@ export default function AddCostingPage() {
                     <option value="">-- Select a BOQ --</option>
                     {availableBOQs.map(boq => (
                       <option key={boq.id} value={boq.id}>
-                        {boq.id} - {boq.name} ({boq.client})
+                        {boq.boqNumber} - {boq.projectName} ({boq.clientName})
                       </option>
                     ))}
                   </select>
+                  {boqLoadError && <p role="alert" className="mt-1 text-xs text-red-500">{boqLoadError}</p>}
                   {errors.boqNumber && (
                     <p className="mt-1 text-xs text-red-500">{errors.boqNumber}</p>
                   )}

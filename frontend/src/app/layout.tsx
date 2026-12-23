@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Roboto } from 'next/font/google'
 import './globals.css'
+import { ToastBridge } from '@/components/ToastBridge'
+import { ToastProvider } from '@/components/ui/toast'
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration'
 import { AuthProvider } from '@/context/AuthContext'
 import { NotificationProvider } from '@/context/NotificationContext'
@@ -66,7 +68,10 @@ export default function RootLayout({
         <AuthProvider>
           <UserPreferenceProvider>
             <NotificationProvider>
-              {children}
+              <ToastProvider>
+                <ToastBridge />
+                {children}
+              </ToastProvider>
               <ServiceWorkerRegistration />
             </NotificationProvider>
           </UserPreferenceProvider>

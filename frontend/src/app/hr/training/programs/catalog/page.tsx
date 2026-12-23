@@ -13,6 +13,7 @@ interface TrainingProgram {
   code: string;
   title: string;
   description: string;
+  modules: Array<{ title: string; duration: string }>;
   category: 'technical' | 'safety' | 'quality' | 'leadership' | 'soft_skills' | 'compliance';
   level: 'beginner' | 'intermediate' | 'advanced';
   duration: number; // in hours
@@ -53,6 +54,7 @@ export default function ProgramCatalogPage() {
           code: r.code ?? '',
           title: r.title ?? '',
           description: r.description ?? '',
+          modules: r.modules ?? [],
           category: (r.category as TrainingProgram['category']) ?? 'technical',
           level: (r.level as TrainingProgram['level']) ?? 'beginner',
           duration: Number(r.duration ?? 0),
@@ -326,6 +328,17 @@ export default function ProgramCatalogPage() {
               </div>
 
               <p className="text-sm text-gray-600 mb-2">{program.description}</p>
+
+              {program.modules.length > 0 && (
+                <details className="mb-2 text-sm text-gray-600">
+                  <summary className="cursor-pointer">Curriculum ({program.modules.length})</summary>
+                  <ol className="mt-1 list-decimal pl-5">
+                    {program.modules.map((m, i) => (
+                      <li key={i}>{m.title} ({m.duration})</li>
+                    ))}
+                  </ol>
+                </details>
+              )}
 
               <div className="space-y-2 mb-2">
                 <div className="flex items-center gap-2">

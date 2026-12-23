@@ -164,7 +164,6 @@ const GRNEditPage = () => {
   const [searchingPO, setSearchingPO] = useState(false);
   const [showPOSearch, setShowPOSearch] = useState(false);
   const [availablePOs, setAvailablePOs] = useState<PurchaseOrder[]>([]);
-  const [selectedItemForQC, setSelectedItemForQC] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -274,61 +273,6 @@ const GRNEditPage = () => {
     }
 
     setFormData(prev => ({ ...prev, line_items: newLineItems }));
-  };
-
-  const handleQCParameterChange = (itemId: string, paramIndex: number, field: string, value: any) => {
-    const newQCInspections = [...formData.quality_inspections];
-    const qcIndex = newQCInspections.findIndex(qc => qc.item_id === itemId);
-
-    if (qcIndex !== -1) {
-      const newParams = [...newQCInspections[qcIndex].parameters];
-      newParams[paramIndex] = { ...newParams[paramIndex], [field]: value };
-
-      // Auto-update status based on actual value vs criteria (simple logic)
-      if (field === 'actual_value' && value) {
-        newParams[paramIndex].status = 'pass'; // In real app, compare with acceptance criteria
-      }
-
-      newQCInspections[qcIndex].parameters = newParams;
-
-      // Update overall status
-      const allPassed = newParams.every(p => p.status === 'pass');
-      const anyFailed = newParams.some(p => p.status === 'fail');
-      newQCInspections[qcIndex].overall_status = anyFailed ? 'fail' : allPassed ? 'pass' : 'pending';
-
-      setFormData(prev => ({ ...prev, quality_inspections: newQCInspections }));
-    }
-  };
-
-  const addQCParameter = (itemId: string) => {
-    const newQCInspections = [...formData.quality_inspections];
-    const qcIndex = newQCInspections.findIndex(qc => qc.item_id === itemId);
-
-    if (qcIndex !== -1) {
-      const newParam: QualityParameter = {
-        id: `QP-${Date.now()}`,
-        parameter_name: '',
-        test_method: '',
-        acceptance_criteria: '',
-        actual_value: '',
-        unit: '',
-        status: 'pending',
-        remarks: ''
-      };
-
-      newQCInspections[qcIndex].parameters.push(newParam);
-      setFormData(prev => ({ ...prev, quality_inspections: newQCInspections }));
-    }
-  };
-
-  const removeQCParameter = (itemId: string, paramIndex: number) => {
-    const newQCInspections = [...formData.quality_inspections];
-    const qcIndex = newQCInspections.findIndex(qc => qc.item_id === itemId);
-
-    if (qcIndex !== -1) {
-      newQCInspections[qcIndex].parameters.splice(paramIndex, 1);
-      setFormData(prev => ({ ...prev, quality_inspections: newQCInspections }));
-    }
   };
 
   const handleDocumentUpload = (type: DocumentFile['document_type'], files: FileList | null) => {
@@ -830,10 +774,11 @@ const GRNEditPage = () => {
                     <td className="p-3 border-b text-center">
                       {item.qc_required && (
                         <button
-                          onClick={() => setSelectedItemForQC(item.id)}
+                          type="button"
+                          onClick={() => router.push(`/procurement/grn/${grnId}/inspect`)}
                           className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
                         >
-                          Setup QC
+                          Inspect
                         </button>
                       )}
                     </td>

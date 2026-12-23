@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { ExportReportModal, RequestResourcesModal, WorkCenterConfigModal } from '@/components/production/CapacityPlanningModals';
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -77,6 +78,7 @@ const calculateCapacity = (wc: WorkCenterCapacity): number => {
 
 const CapacityPlanningPage = () => {
   // State Management
+  const router = useRouter();
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
   const [selectedWorkCenter, setSelectedWorkCenter] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'capacity' | 'bottlenecks' | 'leveling' | 'overtime' | 'scenarios' | 'machine-labor'>('capacity');
@@ -87,7 +89,6 @@ const CapacityPlanningPage = () => {
   const [isResourceRequestModalOpen, setIsResourceRequestModalOpen] = useState(false);
   const [isWorkCenterConfigModalOpen, setIsWorkCenterConfigModalOpen] = useState(false);
   const [selectedWorkCenterForConfig, setSelectedWorkCenterForConfig] = useState<any | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [filterDepartment, setFilterDepartment] = useState<string>('all');
   const [planningStrategy, setPlanningStrategy] = useState<'chase' | 'level' | 'mixed'>('mixed');
@@ -369,7 +370,7 @@ const CapacityPlanningPage = () => {
               {capacityActionBusy ? 'Working…' : 'Plan Overtime'}
             </button>
             <button
-              onClick={() => setShowSettings(true)}
+              onClick={() => router.push('/production/settings/work-centers')}
               className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2"
             >
               <Settings className="h-4 w-4" />

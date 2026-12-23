@@ -81,7 +81,7 @@ interface ToastContainerProps {
 
 const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onRemove }) => {
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md">
+    <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-md">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />
       ))}
@@ -135,6 +135,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onRemove }) => {
 
   return (
     <div
+      role={toast.variant === 'error' ? 'alert' : 'status'}
       className={`
         flex items-start gap-3 p-3 rounded-lg border shadow-lg
         ${config.bgColor} ${config.borderColor}

@@ -30,10 +30,15 @@ export default function CreateProgramPage() {
     type: 'video'
   });
   const [submitting, setSubmitting] = useState(false);
+  const [moduleError, setModuleError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleAddModule = () => {
-    if (!newModule.title || !newModule.duration) return;
+    if (!newModule.title.trim() || !newModule.duration.trim()) {
+      setModuleError('Enter a title and a duration for the module.');
+      return;
+    }
+    setModuleError(null);
     setFormData(prev => ({
       ...prev,
       modules: [...prev.modules, { ...newModule, id: Date.now().toString() }]
@@ -59,6 +64,7 @@ export default function CreateProgramPage() {
         category: formData.category,
         mode: formData.type,
         department: (formData.audienceMap ?? []).join(', '),
+        modules: formData.modules.map(({ title, duration }) => ({ title, duration })),
         status: 'active',
       });
       router.back();
@@ -172,6 +178,7 @@ export default function CreateProgramPage() {
                   Add Module
                 </button>
               </div>
+              {moduleError && <p role="alert" className="text-sm text-red-600">{moduleError}</p>}
             </div>
 
             <div className="space-y-2">

@@ -375,7 +375,7 @@ export default function EditContractPage() {
                         value={formData.value}
                         onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                         min="0"
-                        step="100"
+                        step="0.01"
                         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
                           errors.value ? 'border-red-500' : 'border-gray-300'
                         }`}
@@ -393,7 +393,7 @@ export default function EditContractPage() {
                         value={formData.recurringValue}
                         onChange={(e) => setFormData({ ...formData, recurringValue: e.target.value })}
                         min="0"
-                        step="100"
+                        step="0.01"
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         placeholder="90000"
                       />

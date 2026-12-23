@@ -65,6 +65,10 @@ export class TrainingProgram {
   @Column({ type: 'boolean', default: false })
   certification: boolean;
 
+  /** Curriculum, in teaching order. */
+  @Column({ type: 'jsonb', nullable: true })
+  modules: Array<{ title: string; duration: string }> | null;
+
   @Column({ type: 'varchar', default: 'active' })
   status: string;
 
