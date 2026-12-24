@@ -47,7 +47,7 @@ export default function CustomerSegmentsPage() {
             id: String(s.id),
             name: s.name ?? '',
             description: s.description ?? '',
-            criteria: (s.criteria ?? []).map(criterionLabel),
+            criteria: (Array.isArray(s.criteria) ? s.criteria : []).map(criterionLabel),
             customerCount: s.customerCount,
             totalRevenue: s.totalRevenue,
             avgLifetimeValue: s.avgLifetimeValue,

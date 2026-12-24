@@ -41,7 +41,12 @@ export default function ReportBuilderPage() {
     description: t?.description ?? '',
     category: (t?.category ?? 'custom') as ReportTemplate['category'],
     reportType: (t?.reportType ?? 'table') as ReportTemplate['reportType'],
-    dataSources: Array.isArray(t?.dataSources) ? t.dataSources : [],
+    // Saved templates name their source report in reportType ("profit-and-loss").
+    dataSources: Array.isArray(t?.dataSources)
+      ? t.dataSources
+      : t?.reportType
+        ? [String(t.reportType).replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase())]
+        : [],
     columns: Array.isArray(t?.columns) ? t.columns : [],
     filters: Array.isArray(t?.filters) ? t.filters : [],
     groupBy: Array.isArray(t?.groupBy) ? t.groupBy : [],

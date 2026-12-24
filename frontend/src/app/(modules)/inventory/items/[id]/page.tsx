@@ -38,7 +38,7 @@ export default function ItemDetailPage() {
         (async () => {
             setLoading(true);
             try {
-                const data = await inventoryService.getStockBalance(id);
+                const data = await inventoryService.getItemStock(id);
                 if (active) setItem(data ?? null);
             } catch (err) {
                 console.error('Failed to load stock balance', err);

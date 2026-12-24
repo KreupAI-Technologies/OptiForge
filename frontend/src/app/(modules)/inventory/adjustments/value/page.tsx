@@ -52,8 +52,10 @@ export default function ValueAdjustmentsPage() {
             const line = Array.isArray(r?.lines) && (r.lines ?? []).length > 0 ? r.lines[0] : {};
             const totalImpact = Number(r?.totalAdjustmentValue ?? 0);
             const quantity = Number(line?.physicalQuantity ?? line?.systemQuantity ?? 0);
-            const currentUnitValue = Number(line?.systemValue ?? line?.unitCost ?? 0);
-            const adjustedUnitValue = Number(line?.physicalValue ?? line?.adjustedUnitCost ?? currentUnitValue);
+            // The line stores the value of the whole quantity; this screen shows it per unit.
+            const perUnit = (total: unknown) => (quantity ? Number(total) / quantity : Number(total));
+            const currentUnitValue = line?.systemValue != null ? perUnit(line.systemValue) : Number(line?.unitCost ?? 0);
+            const adjustedUnitValue = line?.physicalValue != null ? perUnit(line.physicalValue) : Number(line?.adjustedUnitCost ?? currentUnitValue);
             const rawStatus = String(r?.status ?? '').toLowerCase();
             const status: ValueAdjustment['status'] =
               rawStatus === 'approved' ? 'approved' : rawStatus === 'rejected' ? 'rejected' : 'draft';

@@ -77,7 +77,7 @@ export default function LowStockPage() {
       let balances: any[] = [];
       try {
         const b = await inventoryService.getStockBalances();
-        balances = Array.isArray(b) ? b.filter((x) => x?.belowReorderLevel === true) : [];
+        balances = Array.isArray(b) ? b : [];
       } catch {
         balances = [];
       }
@@ -106,7 +106,7 @@ export default function LowStockPage() {
           currentStock,
           reorderLevel,
           safetyStock: bal?.safetyStock ?? 0,
-          uom: bal?.uom ?? '',
+          uom: bal?.uom ?? (it as { uom?: string })?.uom ?? '',
           leadTimeDays: 0,
           suggestedQty: it?.reorderQuantity ?? shortage,
           preferredSupplier: bal?.preferredSupplier ?? '—',

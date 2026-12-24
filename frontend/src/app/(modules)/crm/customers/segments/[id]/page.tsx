@@ -91,7 +91,7 @@ export default function SegmentDetailPage() {
           unmeasurable: data.unmeasurable ?? [],
           createdDate: data.createdAt ?? '',
           lastUpdated: data.updatedAt ?? '',
-          criteria: (data.criteria ?? []).map(criterionLabel),
+          criteria: (Array.isArray(data.criteria) ? data.criteria : []).map(criterionLabel),
           status: data.status === 'inactive' ? 'inactive' : 'active',
         });
         setCustomers(

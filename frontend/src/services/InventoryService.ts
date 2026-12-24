@@ -495,6 +495,26 @@ class InventoryService {
         return data ?? null;
     }
 
+    /**
+     * Stock of one item, by the id of a stock balance or of the item itself
+     * (reports link with the item id). By item id, quantities are totals over
+     * its balances and the other fields come from the largest one.
+     */
+    async getItemStock(id: string): Promise<any> {
+        const rows = (await this.getStockBalances({ itemId: id })) as any[];
+        if (!Array.isArray(rows) || rows.length === 0) return this.getStockBalance(id);
+        const sum = (key: string) => rows.reduce((t, r) => t + (Number(r?.[key]) || 0), 0);
+        const largest = [...rows].sort((a, b) => (Number(b.totalQuantity) || 0) - (Number(a.totalQuantity) || 0))[0];
+        return {
+            ...largest,
+            availableQuantity: sum('availableQuantity'),
+            reservedQuantity: sum('reservedQuantity'),
+            freeQuantity: sum('freeQuantity'),
+            totalQuantity: sum('totalQuantity'),
+            stockValue: sum('stockValue'),
+        };
+    }
+
     /** Planning levels of an item (reorder level and quantity, safety and maximum stock). */
     async getItemPlanning(itemId: string): Promise<any> {
         const response = await apiClient.get<any>(`/core/items/${itemId}`);

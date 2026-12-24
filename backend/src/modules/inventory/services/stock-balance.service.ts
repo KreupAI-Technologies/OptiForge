@@ -119,11 +119,21 @@ export class StockBalanceService {
     };
   }
 
+  /**
+   * Items at or below their reorder level. A balance row with its own level is
+   * judged on its own; every other item on its total stock against the level in
+   * the item master, so an item with no stock at all is listed too.
+   */
   async getReorderAnalysis(warehouseId?: string): Promise<any> {
-    const balances = await this.prisma.stockBalance.findMany({
+    const own = await this.prisma.stockBalance.findMany({
       where: { reorderLevel: { gt: 0 }, ...(warehouseId ? { warehouseId } : {}) },
     });
-    const items = belowReorder(balances as BalanceRow[]);
+    const byMaster = await this.stockAgainstItemMaster(warehouseId);
+    const withOwnLevel = new Set(own.map((b) => b.itemId));
+    const items = belowReorder([
+      ...(own as BalanceRow[]),
+      ...byMaster.filter((r) => !withOwnLevel.has(r.itemId as string)),
+    ]);
     return {
       reportDate: new Date(),
       asOf: new Date(),
@@ -131,6 +141,26 @@ export class StockBalanceService {
       itemCount: items.length,
       itemsBelowReorder: items,
     };
+  }
+
+  /** Total stock per stocked item with the levels of its master record. */
+  private async stockAgainstItemMaster(warehouseId?: string): Promise<BalanceRow[]> {
+    const companyId = TenantContext.companyId() ?? null;
+    const warehouse = warehouseId ?? null;
+    return this.prisma.$queryRaw<BalanceRow[]>`
+      SELECT i.id::text AS "itemId", i."itemCode", i."itemName", i."baseUOM" AS uom,
+             COALESCE(sum(b."availableQuantity"), 0) AS "availableQuantity",
+             i."reorderLevel", i."reorderQuantity"
+      FROM items i
+      LEFT JOIN stock_balances b
+        ON b."itemId" = i.id::text AND b."companyId" IS NOT DISTINCT FROM i."companyId"
+       AND (${warehouse}::text IS NULL OR b."warehouseId" = ${warehouse}::text)
+      WHERE i."companyId" IS NOT DISTINCT FROM ${companyId}
+        AND i.status::text = 'Active' AND i."maintainStock" AND i."reorderLevel" > 0
+      GROUP BY i.id
+      HAVING ${warehouse}::text IS NULL OR count(b.id) > 0
+      ORDER BY i."itemCode"
+    `;
   }
 
   async findOne(id: string): Promise<StockBalanceResponseDto> {
