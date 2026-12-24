@@ -23,7 +23,7 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     userService = createMockService<UserService>([
-      'findByUsername',
+      'findForSignIn',
       'findOne',
       'recordFailedLogin',
       'recordSuccessfulLogin',
@@ -79,14 +79,14 @@ describe('AuthService', () => {
   describe('validateUser', () => {
     it('should return user info without passwordHash if validation successful', async () => {
       const user = UserFactory.create({ passwordHash: 'hashedPassword' });
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const result = await service.validateUser(user.username, 'password123');
 
       expect(result).not.toHaveProperty('passwordHash');
       expect(result.username).toBe(user.username);
-      expect(userService.findByUsername).toHaveBeenCalledWith(user.username);
+      expect(userService.findForSignIn).toHaveBeenCalledWith(user.username);
       expect(bcrypt.compare).toHaveBeenCalledWith('password123', 'hashedPassword');
     });
 
@@ -94,7 +94,7 @@ describe('AuthService', () => {
       'refuses a %s account even with the right password',
       async (status) => {
         const user = UserFactory.create({ passwordHash: 'hashedPassword', status });
-        userService.findByUsername.mockResolvedValue(user as any);
+        userService.findForSignIn.mockResolvedValue(user as any);
         (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
         expect(await service.validateUser(user.username, 'password123')).toBeNull();
@@ -104,7 +104,7 @@ describe('AuthService', () => {
 
     it('lets a Pending Activation account sign in (first sign-in)', async () => {
       const user = UserFactory.create({ passwordHash: 'h', status: UserStatus.PENDING_ACTIVATION });
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       expect(await service.validateUser(user.username, 'pw')).not.toBeNull();
@@ -112,7 +112,7 @@ describe('AuthService', () => {
 
     it('should return null if password does not match', async () => {
       const user = UserFactory.create({ passwordHash: 'hashedPassword' });
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       const result = await service.validateUser(user.username, 'wrongPassword');
@@ -121,7 +121,7 @@ describe('AuthService', () => {
     });
 
     it('should return null if user not found', async () => {
-      userService.findByUsername.mockRejectedValue(new NotFoundException('User not found'));
+      userService.findForSignIn.mockRejectedValue(new NotFoundException('User not found'));
 
       const result = await service.validateUser('nonexistent', 'anyPassword');
 
@@ -131,7 +131,7 @@ describe('AuthService', () => {
     it('counts a failed attempt against the account', async () => {
       const user = UserFactory.create({ passwordHash: 'h' });
       (user as any).failedLoginAttempts = 2;
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       userService.recordFailedLogin.mockResolvedValue(null);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
@@ -149,7 +149,7 @@ describe('AuthService', () => {
           ] ?? def,
       );
       const user = UserFactory.create({ passwordHash: 'h' });
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       userService.recordFailedLogin.mockResolvedValue(new Date());
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
@@ -161,7 +161,7 @@ describe('AuthService', () => {
     it('refuses a locked account even with the right password, without checking it', async () => {
       const user = UserFactory.create({ passwordHash: 'h' });
       (user as any).lockedUntil = new Date(Date.now() + 60_000);
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       expect(await service.validateUser(user.username, 'right')).toBeNull();
@@ -172,7 +172,7 @@ describe('AuthService', () => {
     it('allows login again once the lock has expired, and resets the counter', async () => {
       const user = UserFactory.create({ passwordHash: 'h' });
       (user as any).lockedUntil = new Date(Date.now() - 1000);
-      userService.findByUsername.mockResolvedValue(user as any);
+      userService.findForSignIn.mockResolvedValue(user as any);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       expect(await service.validateUser(user.username, 'right')).not.toBeNull();

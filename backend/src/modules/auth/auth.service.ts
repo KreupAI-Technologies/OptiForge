@@ -186,7 +186,7 @@ export class AuthService {
   }
 
   /**
-   * Check a username/password pair. Returns the user (without its hash) on
+   * Check a username (or e-mail address) and password. Returns the user (without its hash) on
    * success and null otherwise. Failures are counted per account; after
    * the company password policy's lockout threshold (else
    * LOGIN_MAX_ATTEMPTS, default 5) consecutive failures the account is
@@ -198,7 +198,7 @@ export class AuthService {
   async validateUser(username: string, pass: string, ip?: string | null): Promise<any> {
     let user: any;
     try {
-      user = await this.userService.findByUsername(username);
+      user = await this.userService.findForSignIn(username);
     } catch {
       return null;
     }

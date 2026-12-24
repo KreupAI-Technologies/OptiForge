@@ -212,6 +212,44 @@ describe('UserService', () => {
     });
   });
 
+  describe('findForSignIn', () => {
+    const answers = (...pages: any[][]) => {
+      const qb: any = {
+        addSelect: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        take: jest.fn().mockReturnThis(),
+        getMany: jest.fn(),
+      };
+      pages.forEach((p) => qb.getMany.mockResolvedValueOnce(p));
+      mockRepository.createQueryBuilder.mockReturnValue(qb);
+      return qb;
+    };
+
+    it('takes an exact username first', async () => {
+      const user = UserFactory.create();
+      const qb = answers([user]);
+      await expect(service.findForSignIn('sam@acme.com')).resolves.toBe(user);
+      expect(qb.getMany).toHaveBeenCalledTimes(1);
+    });
+
+    it('finds an account by its e-mail address', async () => {
+      const user = UserFactory.create();
+      answers([], [user]);
+      await expect(service.findForSignIn(' Sam@Acme.com ')).resolves.toBe(user);
+    });
+
+    it('is null when two accounts share the address in different letter case', async () => {
+      answers([], [UserFactory.create(), UserFactory.create()]);
+      await expect(service.findForSignIn('sam@acme.com')).resolves.toBeNull();
+    });
+
+    it('does not look for an e-mail when the name is not one', async () => {
+      const qb = answers([]);
+      await expect(service.findForSignIn('sam')).resolves.toBeNull();
+      expect(qb.getMany).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('findByUsername', () => {
     it('should return a user by username', async () => {
       const user = UserFactory.create();
