@@ -35,12 +35,12 @@ services:
         value: production
       - key: NODE_OPTIONS
         value: "--max-old-space-size=460"
-      # DEMO ONLY: bypass the global JWT guard (demo frontend sends no token,
-      # since it's on a different domain). The backend refuses to boot with
-      # DEMO_MODE=true unless DEPLOYMENT_ENV=demo, so a real deployment can't
-      # inherit the bypass by copying this file. Remove both for a real deployment.
+      # The API needs a signed-in user. "true" opens it to everyone without a
+      # login (only accepted with DEPLOYMENT_ENV=demo, and only useful with a
+      # frontend image built with NEXT_PUBLIC_DEMO_MODE=true).
       - key: DEMO_MODE
-        value: "true"
+        value: "false"
+      # Relaxes the startup checks a real deployment must pass (Redis, MFA key).
       - key: DEPLOYMENT_ENV
         value: demo
       # Sign-in is username and password only here. A real deployment keeps the
