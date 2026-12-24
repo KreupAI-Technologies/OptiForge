@@ -475,15 +475,21 @@ export default function BOMEditPage() {
     return comps.map((c) => (c.children ? { ...c, children: withSiblings(c.children, componentId, change) } : c));
   };
 
+  /** Sets each component's level from its place in the tree (top level = 1). */
+  const withLevels = (comps: BOMComponent[], level = 1): BOMComponent[] =>
+    comps.map((c) => ({ ...c, level, children: c.children && withLevels(c.children, level + 1) }));
+
   /** Makes the component a child of the one above it. */
   const indentComponent = (componentId: string) =>
     setComponents(
-      withSiblings(components, componentId, (siblings, i) => {
+      withLevels(withSiblings(components, componentId, (siblings, i) => {
         if (i === 0) return siblings;
         const [moved] = siblings.splice(i, 1);
+        const parentId = siblings[i - 1].id;
+        setExpandedComponents((open) => new Set([...open, parentId]));
         siblings[i - 1] = { ...siblings[i - 1], children: [...(siblings[i - 1].children ?? []), moved] };
         return siblings;
-      }),
+      })),
     );
 
   /** Puts the component next to its parent, one level up. */
@@ -494,7 +500,7 @@ export default function BOMEditPage() {
         if (moved) return [{ ...c, children: c.children?.filter((child) => child.id !== componentId) }, moved];
         return [c.children ? { ...c, children: lift(c.children) } : c];
       });
-    setComponents(lift(components));
+    setComponents(withLevels(lift(components)));
   };
 
   const moveComponent = (componentId: string, by: -1 | 1) =>
@@ -807,6 +813,7 @@ export default function BOMEditPage() {
             <Button
               variant="ghost"
               size="icon"
+              title="Move up"
               onClick={() => moveComponentUp(component.id)}
               className="h-7 w-7"
             >
@@ -815,15 +822,17 @@ export default function BOMEditPage() {
             <Button
               variant="ghost"
               size="icon"
+              title="Move down"
               onClick={() => moveComponentDown(component.id)}
               className="h-7 w-7"
             >
               <ArrowDown />
             </Button>
-            {component.level > 0 && (
+            {component.level > 1 && (
               <Button
                 variant="ghost"
                 size="icon"
+                title="Outdent"
                 onClick={() => outdentComponent(component.id)}
                 className="h-7 w-7"
               >
@@ -834,6 +843,7 @@ export default function BOMEditPage() {
               <Button
                 variant="ghost"
                 size="icon"
+                title="Indent"
                 onClick={() => indentComponent(component.id)}
                 className="h-7 w-7"
               >
@@ -843,6 +853,7 @@ export default function BOMEditPage() {
             <Button
               variant="ghost"
               size="icon"
+              title="Remove"
               onClick={() => removeComponent(component.id)}
               className="text-red-700 h-7 w-7"
             >
@@ -1095,7 +1106,7 @@ export default function BOMEditPage() {
             <span>Multi-Level Component Tree</span>
           </h3>
           <Button
-            onClick={() => addComponent(0)}
+            onClick={() => addComponent(1)}
           >
             <Plus />
             <span>Add Component</span>

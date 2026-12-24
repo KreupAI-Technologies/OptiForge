@@ -77,8 +77,8 @@ export default function AggregatePlanningPage() {
     createdBy: r?.createdBy ?? r?.created_by ?? '',
     createdDate: r?.createdDate ?? r?.created_date ?? (r?.createdAt ? String(r.createdAt).split('T')[0] : ''),
     planningStrategy: r?.planningStrategy ?? '',
-    planCost: Number(r?.costs?.total) || 0,
-    planOvertimeCost: Number(r?.costs?.overtime) || 0,
+    planCost: Number(r?.costs?.totalCost ?? r?.costs?.total) || 0,
+    planOvertimeCost: Number(r?.costs?.overtimeCost ?? r?.costs?.overtime) || 0,
     // The plan stores one entry per period; the opening stock is the closing stock of the period before.
     months: Array.isArray(r?.periodData)
       ? r.periodData.map((m: any, i: number) => ({
