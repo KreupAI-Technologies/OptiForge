@@ -1,5 +1,7 @@
 'use client';
 
+import { useOptionList } from '@/lib/option-lists';
+import type { BOMType } from '@/services/bom.service';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
@@ -71,7 +73,7 @@ interface BOM {
   version: string;
   revision: string;
   status: 'active' | 'inactive' | 'under_review' | 'obsolete';
-  bomType: 'manufacturing' | 'engineering' | 'planning' | 'costing';
+  bomType: BOMType;
   productCategory: 'finished_good' | 'semi_finished' | 'assembly' | 'sub_assembly';
   effectiveDate: string;
   expiryDate?: string;
@@ -137,13 +139,6 @@ const statusLabels = {
   inactive: 'Inactive',
   under_review: 'Under Review',
   obsolete: 'Obsolete',
-};
-
-const bomTypeLabels = {
-  manufacturing: 'Manufacturing BOM',
-  engineering: 'Engineering BOM',
-  planning: 'Planning BOM',
-  costing: 'Costing BOM',
 };
 
 const productCategoryLabels = {
@@ -244,7 +239,7 @@ function normaliseBom(r: any, id: string): BOM {
     version: String(r.version ?? ''),
     revision: r.revision ?? '',
     status: BOM_STATUS[r.status] ?? ((r.isActive ? 'active' : 'inactive') as BOM['status']),
-    bomType: (r.bomType === 'Planning' ? 'planning' : 'manufacturing') as BOM['bomType'],
+    bomType: r.bomType ?? 'Manufacture',
     productCategory: (r.productCategory ?? 'finished_good') as BOM['productCategory'],
     effectiveDate: day(r.effectiveFrom ?? r.effectiveDate),
     expiryDate: day(r.effectiveTo ?? r.expiryDate) || undefined,
@@ -272,6 +267,7 @@ function flattenComponents(list: BOMComponent[]): BOMComponent[] {
 }
 
 export default function BOMViewPage() {
+  const typeList = useOptionList('bom_type');
   const router = useRouter();
   const params = useParams();
   const [activeTab, setActiveTab] = useState<'overview' | 'tree' | 'cost' | 'where_used'>('overview');
@@ -813,7 +809,7 @@ export default function BOMViewPage() {
                 <div className="space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">BOM Type:</span>
-                    <span className="text-sm font-semibold text-gray-900">{bomTypeLabels[bom.bomType]}</span>
+                    <span className="text-sm font-semibold text-gray-900">{typeList?.values.find((v) => v.value === bom.bomType)?.label ?? bom.bomType}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm font-medium text-gray-600">Product Category:</span>
