@@ -68,13 +68,14 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       # Prod CORS is pinned to this exact origin with credentials:true — a
-      # mismatch blocks every browser call. Points at the frontend service below.
+      # mismatch blocks every browser call. E-mail links and SSO use it too.
+      # It is the frontend's custom domain (see `domains` below).
       - key: FRONTEND_URL
-        value: https://optiforge-frontend-l6zd.onrender.com
-      # The app also answers on its custom domain (see `domains` below); allow
-      # sign-in and saves from there too.
-      - key: CSRF_ALLOWED_ORIGINS
         value: https://optiforge.kreup.ai
+      # The frontend still answers on its Render address; allow sign-in and
+      # saves from there too.
+      - key: CSRF_ALLOWED_ORIGINS
+        value: https://optiforge-frontend-l6zd.onrender.com
       # Render puts one load balancer in front of the service. Trust exactly
       # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
       - key: TRUST_PROXY
