@@ -223,7 +223,7 @@ export const STANDARD_LISTS: StandardList[] = [
   },
   {
     key: 'admin_ip_whitelist_category',
-    name: 'Ip whitelist category',
+    name: 'IP whitelist category',
     module: 'Administration',
     values: [
       ['Office', 'Office'],
@@ -308,8 +308,8 @@ export const STANDARD_LISTS: StandardList[] = [
     module: 'After sales',
     locked: true,
     values: [
-      ['amc', 'Amc'],
-      ['cmc', 'Cmc'],
+      ['amc', 'AMC'],
+      ['cmc', 'CMC'],
       ['pay_per_visit', 'Pay per visit'],
       ['parts_and_labor', 'Parts and labor'],
       ['extended_warranty', 'Extended warranty'],
@@ -4183,7 +4183,7 @@ export const STANDARD_LISTS: StandardList[] = [
       ['purchase', 'Purchase'],
       ['service', 'Service'],
       ['vat', 'Vat'],
-      ['gst', 'Gst'],
+      ['gst', 'GST'],
       ['excise', 'Excise'],
       ['custom', 'Custom'],
       ['withholding', 'Withholding'],
@@ -7796,7 +7796,7 @@ export const STANDARD_LISTS: StandardList[] = [
     values: [
       ['diesel', 'Diesel'],
       ['petrol', 'Petrol'],
-      ['cng', 'Cng'],
+      ['cng', 'CNG'],
       ['electric', 'Electric'],
     ],
   },
@@ -8240,11 +8240,11 @@ export const STANDARD_LISTS: StandardList[] = [
     module: 'Production',
     locked: true,
     values: [
-      ['iso14001', 'Iso14001'],
-      ['iso50001', 'Iso50001'],
-      ['leed', 'Leed'],
+      ['iso14001', 'ISO 14001'],
+      ['iso50001', 'ISO 50001'],
+      ['leed', 'LEED'],
       ['energy_star', 'Energy star'],
-      ['fsc', 'Fsc'],
+      ['fsc', 'FSC'],
       ['rainforest_alliance', 'Rainforest alliance'],
       ['fair_trade', 'Fair trade'],
       ['b_corp', 'B corp'],
