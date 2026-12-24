@@ -404,7 +404,7 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <Banknote className="w-4 h-4 mb-2" />
-          <p className="text-xl font-semibold">{currencySign()}{(stats.revenue / 1000000000).toFixed(1)}B</p>
+          <p className="text-xl font-semibold">{currencySign(stats.currency)}{(stats.revenue / 1000000000).toFixed(1)}B</p>
           <p className="text-sm text-gray-600">Total Revenue</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">

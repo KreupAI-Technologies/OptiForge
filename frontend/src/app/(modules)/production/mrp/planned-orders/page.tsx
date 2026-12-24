@@ -14,9 +14,10 @@ import {
   ConvertToPOModal,
 } from '@/components/production/PlannedOrderModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { compactMoney, currencySign } from '@/lib/currency';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface PlannedOrder {
+  currency?: string;
   id: string;
   plannedOrderNumber: string;
   materialCode: string;
@@ -328,7 +329,7 @@ export default function MRPPlannedOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Estimated Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue, sharedCurrency(plannedOrders))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Calendar className="h-4 w-4" />
@@ -446,7 +447,7 @@ export default function MRPPlannedOrdersPage() {
                   </td>
                   <td className="text-right">
                     <span className="font-medium text-gray-900">
-                      {order.estimatedCost > 0 ? `${currencySign()}${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
+                      {order.estimatedCost > 0 ? `${currencySign(order.currency)}${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                     </span>
                   </td>
                   <td className="text-center">

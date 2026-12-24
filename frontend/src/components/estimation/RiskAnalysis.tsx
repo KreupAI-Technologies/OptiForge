@@ -45,6 +45,7 @@ export interface RiskItem {
 
 export interface RiskAnalysisProps {
   estimateId: string;
+  currency?: string;
   risks: RiskItem[];
   totalContingency: number;
   onAddRisk?: () => void;
@@ -57,6 +58,7 @@ export interface RiskAnalysisProps {
 
 export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
   estimateId,
+  currency,
   risks,
   totalContingency,
   onAddRisk,
@@ -149,7 +151,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Contingency</p>
-          <p className="text-xl font-semibold">{compactMoney(totalContingency)}</p>
+          <p className="text-xl font-semibold">{compactMoney(totalContingency, currency)}</p>
         </div>
       </div>
 
@@ -281,7 +283,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                         {risk.costImpact && (
                           <div className="bg-gray-50 rounded p-2">
                             <p className="text-xs text-gray-600">Cost Impact</p>
-                            <p className="text-sm font-semibold text-orange-600">{currencySign()}{(risk.costImpact ?? 0).toLocaleString()}</p>
+                            <p className="text-sm font-semibold text-orange-600">{currencySign(currency)}{(risk.costImpact ?? 0).toLocaleString()}</p>
                           </div>
                         )}
                       </div>

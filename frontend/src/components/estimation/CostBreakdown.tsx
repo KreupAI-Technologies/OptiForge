@@ -182,11 +182,11 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
           </div>
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <p className="text-sm mb-1">Target Margin ({data.targetMargin}%)</p>
-            <p className="text-xl font-semibold">{currencySign()}{marginAmount.toLocaleString()}</p>
+            <p className="text-xl font-semibold">{currencySign(data.currency)}{marginAmount.toLocaleString()}</p>
           </div>
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <p className="text-sm mb-1">Suggested Price</p>
-            <p className="text-xl font-semibold">{currencySign()}{finalPrice.toLocaleString()}</p>
+            <p className="text-xl font-semibold">{currencySign(data.currency)}{finalPrice.toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -215,7 +215,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                           <div className="flex items-center justify-between mb-1">
                             <span className="text-sm font-semibold text-gray-900">{config.label}</span>
                             <span className="text-sm font-semibold text-gray-900">
-                              {currencySign()}{(summary.totalCost ?? 0).toLocaleString()}
+                              {currencySign(data.currency)}{(summary.totalCost ?? 0).toLocaleString()}
                             </span>
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-2">
@@ -279,7 +279,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-base font-semibold text-gray-900">{currencySign()}{(summary.totalCost ?? 0).toLocaleString()}</p>
+                        <p className="text-base font-semibold text-gray-900">{currencySign(data.currency)}{(summary.totalCost ?? 0).toLocaleString()}</p>
                         <div className="flex items-center justify-end space-x-2">
                           <span className="text-xs text-gray-600">{Number(summary.percentage ?? 0).toFixed(1)}%</span>
                           <StatusIcon className={`h-4 w-4 ${statusConfig.color}`} />
@@ -330,7 +330,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
                       <div className="text-left">
                         <h4 className="text-sm font-semibold text-gray-900">{config.label}</h4>
                         <p className="text-xs text-gray-600">
-                          {summary.itemCount} items • {currencySign()}{(summary.totalCost ?? 0).toLocaleString()}
+                          {summary.itemCount} items • {currencySign(data.currency)}{(summary.totalCost ?? 0).toLocaleString()}
                         </p>
                       </div>
                     </div>
@@ -450,7 +450,7 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <span className="text-gray-700 font-semibold">Total Cost with Contingency</span>
-            <span className="text-base font-semibold text-gray-900">{currencySign()}{totalCostWithContingency.toLocaleString()}</span>
+            <span className="text-base font-semibold text-gray-900">{currencySign(data.currency)}{totalCostWithContingency.toLocaleString()}</span>
           </div>
           <div className="flex items-center justify-between py-2 border-t border-gray-200">
             <div className="flex items-center space-x-2">
@@ -468,12 +468,12 @@ export const CostBreakdown: React.FC<CostBreakdownProps> = ({
             </div>
             <div className="text-right">
               <span className="text-sm text-gray-600 mr-2">({data.targetMargin}%)</span>
-              <span className="text-base font-semibold text-green-600">{currencySign()}{marginAmount.toLocaleString()}</span>
+              <span className="text-base font-semibold text-green-600">{currencySign(data.currency)}{marginAmount.toLocaleString()}</span>
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg px-3 py-2 bg-white border border-gray-200">
             <span className="text-base font-semibold text-gray-900">Suggested Selling Price</span>
-            <span className="text-xl font-semibold text-gray-900">{currencySign()}{finalPrice.toLocaleString()}</span>
+            <span className="text-xl font-semibold text-gray-900">{currencySign(data.currency)}{finalPrice.toLocaleString()}</span>
           </div>
         </div>
       </div>

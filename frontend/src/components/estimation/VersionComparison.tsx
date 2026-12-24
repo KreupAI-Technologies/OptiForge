@@ -55,6 +55,7 @@ export interface VersionDifference {
 export interface VersionComparisonProps {
   estimateId: string;
   estimateName: string;
+  currency?: string;
   versions: EstimateVersion[];
   selectedVersion1?: string;
   selectedVersion2?: string;
@@ -70,6 +71,7 @@ export interface VersionComparisonProps {
 export const VersionComparison: React.FC<VersionComparisonProps> = ({
   estimateId,
   estimateName,
+  currency,
   versions,
   selectedVersion1,
   selectedVersion2,
@@ -295,12 +297,12 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                             <div className="grid grid-cols-3 gap-2 mb-2">
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Total Cost</p>
-                                <p className="text-base font-semibold text-gray-900">{currencySign()}{(version.totalCost ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-gray-900">{currencySign(currency)}{(version.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
                                 <p className="text-xs text-gray-600 mb-1">Suggested Price</p>
                                 <p className="text-base font-semibold text-blue-600">
-                                  {currencySign()}{(version.suggestedPrice ?? 0).toLocaleString()}
+                                  {currencySign(currency)}{(version.suggestedPrice ?? 0).toLocaleString()}
                                 </p>
                               </div>
                               <div className="bg-gray-50 rounded-lg p-3">
@@ -444,7 +446,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                     <p className="text-base font-semibold text-gray-900">
                       {diff.field.includes('Percent') || diff.field.includes('margin')
                         ? `${Number(diff.oldValue ?? 0).toFixed(1)}%`
-                        : `${currencySign()}${(diff.oldValue ?? 0).toLocaleString()}`}
+                        : `${currencySign(currency)}${(diff.oldValue ?? 0).toLocaleString()}`}
                     </p>
                   </div>
                   <div className="text-center">
@@ -452,7 +454,7 @@ export const VersionComparison: React.FC<VersionComparisonProps> = ({
                       <p className="text-base font-semibold text-gray-900">
                         {diff.field.includes('Percent') || diff.field.includes('margin')
                           ? `${Number(diff.newValue ?? 0).toFixed(1)}%`
-                          : `${currencySign()}${(diff.newValue ?? 0).toLocaleString()}`}
+                          : `${currencySign(currency)}${(diff.newValue ?? 0).toLocaleString()}`}
                       </p>
                       {diff.changePercent !== undefined && diff.changePercent !== 0 && (
                         <div className={`flex items-center ${changeColor}`}>

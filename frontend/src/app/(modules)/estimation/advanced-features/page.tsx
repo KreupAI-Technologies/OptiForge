@@ -706,7 +706,7 @@ export default function EstimationAdvancedFeaturesPage() {
           costLoading ? (
             <div className="py-6 text-center text-sm text-gray-500">Loading cost breakdown…</div>
           ) : costData ? (
-            <CostBreakdown data={costData} editable={true} />
+            <CostBreakdown data={{ ...costData, currency: primaryEstimate?.currency }} editable={true} />
           ) : (
             <EmptyState
               icon={Calculator}
@@ -723,6 +723,7 @@ export default function EstimationAdvancedFeaturesPage() {
             <div className="py-6 text-center text-sm text-gray-500">Loading versions…</div>
           ) : versions.length ? (
             <VersionComparison
+              currency={primaryEstimate?.currency}
               estimateId={estimateIdentity.estimateId}
               estimateName={estimateIdentity.estimateName}
               versions={versions}
@@ -743,6 +744,7 @@ export default function EstimationAdvancedFeaturesPage() {
             <div className="py-6 text-center text-sm text-gray-500">Loading risks…</div>
           ) : (
             <RiskAnalysis
+              currency={primaryEstimate?.currency}
               estimateId={estimateIdentity.estimateId}
               risks={risks}
               totalContingency={estimateIdentity.contingencyAmount}
@@ -801,7 +803,7 @@ export default function EstimationAdvancedFeaturesPage() {
               )}
               <WhatIfSimulation
                 key={whatIfVariables.length}
-                baseEstimate={{ id: estimateIdentity.estimateId, name: estimateIdentity.estimateName, totalCost: estimateIdentity.totalCost, margin: estimateIdentity.targetMargin, suggestedPrice: estimateIdentity.suggestedPrice }}
+                baseEstimate={{ id: estimateIdentity.estimateId, name: estimateIdentity.estimateName, currency: primaryEstimate?.currency, totalCost: estimateIdentity.totalCost, margin: estimateIdentity.targetMargin, suggestedPrice: estimateIdentity.suggestedPrice }}
                 variables={whatIfVariables}
                 scenarios={whatIfScenarios}
                 onRunSimulation={handleRunSimulation}

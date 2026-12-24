@@ -322,7 +322,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Balance</label>
               <input
                 type="text"
-                value={`${currencySign()}${(formData.balance ?? 0).toLocaleString('en-IN')}`}
+                value={`${currencySign(formData.currency)}${(formData.balance ?? 0).toLocaleString('en-IN')}`}
                 disabled
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
