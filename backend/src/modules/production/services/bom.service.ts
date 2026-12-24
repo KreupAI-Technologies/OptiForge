@@ -540,7 +540,7 @@ export class BOMService {
       itemId: headerItemId,
       itemCode: payload.itemCode,
       itemName: payload.itemName,
-      bomType: (payload.bomType as BOMType) ?? BOMType.MANUFACTURE,
+      bomType: Object.values(BOMType).find((t) => t === payload.bomType) ?? BOMType.MANUFACTURE,
       status: BOMStatus.DRAFT,
       uom: payload.uom ?? 'PCS',
       quantity: payload.quantity ?? 1,

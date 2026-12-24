@@ -597,10 +597,11 @@ export const STANDARD_LISTS: StandardList[] = [
     module: 'Production',
     locked: true,
     values: [
-      ['manufacturing', 'Manufacturing BOM'],
-      ['engineering', 'Engineering BOM'],
-      ['planning', 'Planning BOM (MRP)'],
-      ['costing', 'Costing BOM'],
+      ['Manufacture', 'Manufacturing BOM'],
+      ['Assembly', 'Assembly BOM'],
+      ['Kit', 'Kit BOM'],
+      ['Disassembly', 'Disassembly BOM'],
+      ['Planning', 'Planning BOM (MRP)'],
     ],
   },
   {

@@ -6,7 +6,7 @@ import { apiClient } from './api/client';
 
 export type BOMStatus = 'Draft' | 'Submitted' | 'Approved' | 'Active' | 'Obsolete' | 'Rejected';
 
-export type BOMType = 'Manufacturing' | 'Engineering' | 'Planning' | 'Sales';
+export type BOMType = 'Manufacture' | 'Assembly' | 'Kit' | 'Disassembly' | 'Planning';
 
 export interface BOMComponent {
   id: string;
@@ -186,7 +186,7 @@ interface ApiBOM {
   itemId: string;
   itemCode: string;
   itemName: string;
-  bomType: string;
+  bomType: BOMType;
   status: string;
   version: string;
   effectiveFrom?: string | null;
@@ -230,7 +230,6 @@ const n = (v: unknown) => Number(v ?? 0) || 0;
 const o = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
 /** The API's Manufacture/Assembly/Kit/Disassembly types are all manufacturing BOMs here. */
-const toBomType = (t: string): BOMType => (t === 'Planning' ? 'Planning' : 'Manufacturing');
 
 export function mapApiBOM(b: ApiBOM): BOM {
   return {
@@ -241,7 +240,7 @@ export function mapApiBOM(b: ApiBOM): BOM {
     productId: b.itemId,
     productCode: b.itemCode,
     productName: b.itemName,
-    bomType: toBomType(b.bomType),
+    bomType: b.bomType,
     status: (b.status === 'Inactive' ? 'Obsolete' : b.status) as BOMStatus,
     effectiveDate: b.effectiveFrom ?? '',
     expiryDate: o(b.effectiveTo),
@@ -379,6 +378,7 @@ class BOMService {
       bomName: string;
       itemCode: string;
       itemName: string;
+      bomType?: BOMType;
       uom?: string;
       quantity?: number;
       description?: string;

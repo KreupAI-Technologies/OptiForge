@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { commonMastersService } from '@/services/common-masters.service';
-import { bomService } from '@/services/bom.service';
+import { bomService, type BOMType } from '@/services/bom.service';
 import {
   ArrowLeft,
   Save,
@@ -68,7 +68,7 @@ interface BOM {
   drawingNumber: string;
   version: string;
   revision: string;
-  bomType: 'manufacturing' | 'engineering' | 'planning' | 'costing';
+  bomType: BOMType;
   effectiveDate: string;
   expiryDate: string;
   batchSize: number;
@@ -98,7 +98,7 @@ const emptyBOM: BOM = {
   drawingNumber: '',
   version: '',
   revision: '',
-  bomType: 'manufacturing',
+  bomType: 'Manufacture',
   effectiveDate: '',
   expiryDate: '',
   batchSize: 0,
@@ -266,6 +266,7 @@ export default function BOMEditPage() {
           id: String(r.id ?? prev.id),
           bomNumber: r.bomCode ?? prev.bomNumber,
           productCode: r.itemCode ?? prev.productCode,
+          bomType: r.bomType ?? prev.bomType,
           productName: r.itemName ?? prev.productName,
           productDescription: r.description ?? prev.productDescription,
           drawingNumber: r.drawingNumber ?? prev.drawingNumber,
@@ -553,6 +554,7 @@ export default function BOMEditPage() {
     setError(null);
     try {
       const header: Record<string, unknown> = {
+        bomType: bom.bomType || undefined,
         revision: bom.revision || undefined,
         drawingNumber: bom.drawingNumber || undefined,
         description: bom.productDescription || undefined,
@@ -963,6 +965,11 @@ export default function BOMEditPage() {
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Product</option>
+              {bom.productCode && !products.some((p) => p.code === bom.productCode) && (
+                <option value={bom.productCode}>
+                  {bom.productCode} - {bom.productName}
+                </option>
+              )}
               {products.map((product) => (
                 <option key={product.code} value={product.code}>
                   {product.code} - {product.name}
@@ -1000,7 +1007,7 @@ export default function BOMEditPage() {
             <label className="block text-sm font-medium text-gray-700 mb-1">BOM Type</label>
             <ListSelect list="bom_type" keepEmpty
               value={bom.bomType}
-              onChange={(e) => setBom({ ...bom, bomType: e.target.value as any })}
+              onChange={(e) => setBom({ ...bom, bomType: e.target.value as BOMType })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 

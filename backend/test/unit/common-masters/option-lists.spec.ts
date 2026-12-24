@@ -1,4 +1,5 @@
 import { TenantContext } from '../../../src/common/tenancy/tenant-context';
+import { BOMType } from '../../../src/modules/production/entities/bom.entity';
 import { OptionListSeederService } from '../../../src/modules/common-masters/option-lists/option-list-seeder.service';
 import { OptionListsService } from '../../../src/modules/common-masters/option-lists/option-lists.service';
 import { STANDARD_LISTS } from '../../../src/modules/common-masters/option-lists/standard-lists';
@@ -49,6 +50,11 @@ function service(rows: ReturnType<typeof list>[], terms: any[] = [], units: any 
 }
 
 describe('OptionListsService', () => {
+  it('offers the BOM types that a BOM can have', () => {
+    const types = STANDARD_LISTS.find((l) => l.key === 'bom_type')?.values.map(([v]) => v);
+    expect(types?.sort()).toEqual(Object.values(BOMType).sort());
+  });
+
   it('stores new values, their order and the default', async () => {
     const { api } = service([list()]);
     const saved = await api.update('k', { values: [value('b'), value('c')], defaultValue: 'c' });

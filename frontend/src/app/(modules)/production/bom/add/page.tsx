@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { JSX } from 'react';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { bomService } from '@/services/bom.service';
+import { bomService, type BOMType } from '@/services/bom.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -31,7 +31,7 @@ import {
   BookTemplate,
 } from 'lucide-react';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
+import { listStart, useListValues } from '@/lib/option-lists';
 
 interface BOMComponent {
   id: string;
@@ -73,7 +73,7 @@ interface BOM {
   drawingNumber: string;
   version: string;
   revision: string;
-  bomType: 'manufacturing' | 'engineering' | 'planning' | 'costing';
+  bomType: BOMType;
   effectiveDate: string;
   expiryDate: string;
   batchSize: number;
@@ -122,6 +122,7 @@ const itemTypeFilters = [
 ];
 
 export default function BOMAddPage() {
+  const bomTypes = useListValues('bom_type');
   const router = useRouter();
   const [bom, setBom] = useState<BOM>({
     bomNumber: '',
@@ -516,6 +517,7 @@ export default function BOMAddPage() {
           bomName: `${bom.productName} BOM`,
           itemCode: bom.productCode,
           itemName: bom.productName,
+          bomType: bom.bomType || undefined,
           uom: bom.uom || undefined,
           quantity: bom.batchSize || 1,
           description: bom.productDescription || undefined,
@@ -779,7 +781,8 @@ export default function BOMAddPage() {
       };
     });
     setComponents(mapped);
-    if (tpl?.bomType) setBom((prev) => ({ ...prev, bomType: tpl.bomType }));
+    // Older templates hold a type that BOMs do not have: the chosen type stays.
+    if (bomTypes.includes(tpl?.bomType)) setBom((prev) => ({ ...prev, bomType: tpl.bomType }));
     setShowTemplateModal(false);
   };
 

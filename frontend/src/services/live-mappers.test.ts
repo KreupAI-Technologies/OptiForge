@@ -40,7 +40,7 @@ describe('API response mappers (no mock data left)', () => {
       items: [{ id: 'l1', itemId: 'r1', itemCode: 'RM-1', itemName: 'Sheet', quantity: '2', uom: 'Kg', unitCost: '10', totalCost: '20' }],
     } as any);
     expect(bom).toMatchObject({
-      productCode: 'IT-1', bomType: 'Manufacturing', status: 'Active', baseQuantity: 1,
+      productCode: 'IT-1', bomType: 'Assembly', status: 'Active', baseQuantity: 1,
       totalMaterialCost: 50, totalCost: 70,
     });
     expect(bom.components[0]).toMatchObject({ itemCode: 'RM-1', quantity: 2, lineNumber: 1 });
