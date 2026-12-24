@@ -8,6 +8,7 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import apiClient from '@/lib/api-client';
 import { apiError } from '@/services/pm-planning.service';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface KanbanCard {
   id: string;
@@ -299,17 +300,13 @@ export default function KanbanBoardPage() {
             ))}
           </select>
 
-          <select
+          <ListSelect list="projects_planning_risk_level" keepEmpty
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
 
           <div className="ml-auto text-sm text-gray-600">
             Showing {filteredCards.length} of {rows.length} tasks

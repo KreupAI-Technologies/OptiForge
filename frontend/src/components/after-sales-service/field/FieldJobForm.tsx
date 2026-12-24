@@ -6,16 +6,14 @@ import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import { afterSalesRequests, ServiceRequest } from '@/services/after-sales-requests.service';
 import {
-  FIELD_JOB_TYPES,
-  FIELD_PRIORITIES,
   FieldJob,
   FieldJobPriority,
   fieldService,
-  humanise,
   Technician,
   TIME_SLOTS,
   today,
 } from '@/services/field-service.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -139,19 +137,11 @@ export function FieldJobForm({ existing, presetRequestId }: { existing?: FieldJo
       <div className="grid md:grid-cols-3 gap-3">
         <label className="text-sm">
           Job type
-          <select className={input} value={f.jobType} onChange={set('jobType')}>
-            {FIELD_JOB_TYPES.map((t) => (
-              <option key={t} value={t}>{humanise(t)}</option>
-            ))}
-          </select>
+          <ListSelect list="after_sales_field_job_type" className={input} value={f.jobType} onChange={set('jobType')} />
         </label>
         <label className="text-sm">
           Priority
-          <select className={input} value={f.priority} onChange={set('priority')}>
-            {FIELD_PRIORITIES.map((p) => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
+          <ListSelect list="priority" className={input} value={f.priority} onChange={set('priority')} />
         </label>
         <label className="text-sm">
           Estimated minutes

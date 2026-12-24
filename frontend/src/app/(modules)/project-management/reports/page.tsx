@@ -43,6 +43,7 @@ import {
  ReportHistoryModal,
  NotificationSettingsModal,
 } from '@/components/project-management/ReportsModals';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Report {
  id: string;
@@ -676,18 +677,13 @@ export default function ProjectReportsPage() {
           <option value="Risk">Risk</option>
           <option value="Custom">Custom</option>
          </select>
-         <select
+         <ListSelect list="projects_reports_frequency" keepEmpty
           value={frequencyFilter}
           onChange={(e) => setFrequencyFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
          >
-          <option value="all">All Frequencies</option>
-          <option value="Daily">Daily</option>
-          <option value="Weekly">Weekly</option>
-          <option value="Monthly">Monthly</option>
-          <option value="Quarterly">Quarterly</option>
-          <option value="On-Demand">On-Demand</option>
-         </select>
+           <option value="all">All Frequencies</option>
+         </ListSelect>
         </div>
        </div>
 

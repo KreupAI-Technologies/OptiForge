@@ -13,6 +13,7 @@ import {
   LeaveTypeCode
 } from '@/services/leave.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface LeaveRequest {
   id: string;
@@ -321,20 +322,13 @@ export default function LeavePage() {
             <div>
               <div className="relative">
                 <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <select
+                <ListSelect list="leave_types" keepEmpty
                   value={leaveTypeFilter}
                   onChange={(e) => setLeaveTypeFilter(e.target.value)}
                   className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Leave Types</option>
-                  <option value="sick">Sick Leave</option>
-                  <option value="casual">Casual Leave</option>
-                  <option value="annual">Annual Leave</option>
-                  <option value="maternity">Maternity</option>
-                  <option value="paternity">Paternity</option>
-                  <option value="unpaid">Unpaid</option>
-                  <option value="comp_off">Comp Off</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
           </div>

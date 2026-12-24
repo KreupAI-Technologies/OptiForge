@@ -9,11 +9,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Upload, CheckCircle, XCircle, Clock, Banknote } from 'lucide-react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ExpenseClaim {
     id: string;
@@ -256,18 +256,7 @@ export default function ExpenseClaimsPage() {
                                 )}
                                 <div>
                                     <Label>Category</Label>
-                                    <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select category" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="travel">Travel</SelectItem>
-                                            <SelectItem value="meals">Meals</SelectItem>
-                                            <SelectItem value="accommodation">Accommodation</SelectItem>
-                                            <SelectItem value="supplies">Supplies</SelectItem>
-                                            <SelectItem value="other">Other</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <ListSelect list="finance_expense_claim_category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                                 </div>
                                 <div>
                                     <Label>Amount</Label>

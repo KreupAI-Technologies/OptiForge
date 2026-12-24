@@ -21,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RehireCandidate {
   id: string;
@@ -866,22 +867,14 @@ export default function Page() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Rejection Reason <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="hr_rehire_rejection_reason"
                     value={rejectFormData.rejectionReason}
                     onChange={(e) => setRejectFormData({...rejectFormData, rejectionReason: e.target.value})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select rejection reason</option>
-                    <option value="eligibility_score">Low Eligibility Score</option>
-                    <option value="performance_concerns">Performance Concerns</option>
-                    <option value="notice_period">Notice Period Not Served</option>
-                    <option value="pending_dues">Pending Dues/Clearances</option>
-                    <option value="background_check">Background Check Issues</option>
-                    <option value="position_filled">Position Already Filled</option>
-                    <option value="exit_circumstances">Exit Circumstances</option>
-                    <option value="other">Other Reasons</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>
@@ -986,21 +979,14 @@ export default function Page() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Hold Reason <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="hold_reason"
                     value={holdFormData.holdReason}
                     onChange={(e) => setHoldFormData({...holdFormData, holdReason: e.target.value})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select hold reason</option>
-                    <option value="background_verification">Awaiting Background Verification</option>
-                    <option value="clearance_pending">Clearance Pending</option>
-                    <option value="budget_approval">Budget Approval Pending</option>
-                    <option value="position_review">Position Under Review</option>
-                    <option value="reference_check">Reference Check in Progress</option>
-                    <option value="additional_info">Additional Information Required</option>
-                    <option value="other">Other</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>

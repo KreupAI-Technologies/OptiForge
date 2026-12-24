@@ -1,12 +1,14 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HardHat } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
 import { EmployeeOption, HrLoansService } from '@/services/hr-loans.service';
-import { apiError, PPE_CATEGORIES, PPE_CONDITIONS, PpeRecord, SafetyPpeService } from '@/services/safety-workflows.service';
+import { apiError, PpeRecord, SafetyPpeService } from '@/services/safety-workflows.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type PpeView = 'inventory' | 'issuance' | 'tracking';
 
@@ -337,7 +339,7 @@ function ItemDialog({
 }) {
   const [f, setF] = useState({
     itemName: row?.itemName ?? '',
-    category: row?.category ?? PPE_CATEGORIES[0],
+    category: row?.category ?? listStart('hr_ppe_category'),
     size: row?.size ?? '',
     reorderLevel: String(row?.reorderLevel ?? 5),
     openingStock: '0',
@@ -375,11 +377,7 @@ function ItemDialog({
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {PPE_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_ppe_category" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Size">
           <input className={inputCls} value={f.size} onChange={set('size')} placeholder="optional" />
@@ -573,11 +571,7 @@ function CloseDialog({
       <p className="text-sm text-gray-600">{hint}</p>
       {kind !== 'lost' && (
         <Field label="Condition">
-          <select className={inputCls} value={condition} onChange={(e) => setCondition(e.target.value)}>
-            {PPE_CONDITIONS.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_ppe_condition" className={inputCls} value={condition} onChange={(e) => setCondition(e.target.value)} />
         </Field>
       )}
       <Field label={kind === 'replace' ? 'Reason' : kind === 'lost' ? 'How was it lost?' : 'Note'}>

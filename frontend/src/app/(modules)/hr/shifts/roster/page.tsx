@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Filter, Sun, Moon, Sunrise, Clock } from 'lucide-react';
 import { HrShiftsService } from '@/services/hr-shifts.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RosterEntry {
     employeeId: string;
@@ -16,8 +17,6 @@ interface RosterEntry {
 export default function ShiftRosterPage() {
     const [selectedWeek, setSelectedWeek] = useState(new Date());
     const [departmentFilter, setDepartmentFilter] = useState('all');
-
-    const departments = ['Production', 'Quality Assurance', 'Warehouse', 'IT', 'HR'];
 
     const [roster, setRoster] = useState<RosterEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -171,16 +170,13 @@ export default function ShiftRosterPage() {
 
                 <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center gap-3">
                     <Filter className="w-4 h-4 text-gray-600" />
-                    <select
+                    <ListSelect list="departments" keepEmpty
                         value={departmentFilter}
                         onChange={(e) => setDepartmentFilter(e.target.value)}
                         className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
-                        <option value="all">All Departments</option>
-                        {departments.map(dept => (
-                            <option key={dept} value={dept}>{dept}</option>
-                        ))}
-                    </select>
+                      <option value="all">All Departments</option>
+                    </ListSelect>
                     <div className="ml-auto flex items-center gap-3 text-sm">
                         <div className="flex items-center gap-2">
                             <div className="flex-shrink-0 text-gray-600">

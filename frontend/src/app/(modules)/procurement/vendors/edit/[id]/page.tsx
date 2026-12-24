@@ -20,6 +20,7 @@ import {
   FileCheck,
   AlertCircle,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ContactPerson {
   id: string;
@@ -85,37 +86,6 @@ interface VendorFormData {
   notes: string;
 }
 
-const INDIAN_STATES = [
-  'Andhra Pradesh',
-  'Arunachal Pradesh',
-  'Assam',
-  'Bihar',
-  'Chhattisgarh',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Manipur',
-  'Meghalaya',
-  'Mizoram',
-  'Nagaland',
-  'Odisha',
-  'Punjab',
-  'Rajasthan',
-  'Sikkim',
-  'Tamil Nadu',
-  'Telangana',
-  'Tripura',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-];
-
 const CATEGORY_OPTIONS = [
   'Raw Materials',
   'Finished Goods',
@@ -146,9 +116,6 @@ const MATERIAL_OPTIONS = [
   'Adhesives & Sealants',
 ];
 
-const ACCOUNT_TYPES = ['Current Account', 'Savings Account', 'Cash Credit Account'];
-
-const PAYMENT_METHODS = ['NEFT/RTGS', 'Cheque', 'LC (Letter of Credit)', 'Bank Transfer', 'UPI'];
 
 // Empty initial state — real values are loaded from the API in the effect
 // below. No fabricated rows: fields render blank until the fetch populates them.
@@ -778,16 +745,10 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-2">
                     {getAddressIcon(address.type)}
-                    <select
+                    <ListSelect list="procurement_vendors_type" keepEmpty
                       value={address.type}
                       onChange={(e) => updateAddress(address.id, 'type', e.target.value)}
-                      className="h-8 rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="registered">Registered Office</option>
-                      <option value="factory">Factory</option>
-                      <option value="warehouse">Warehouse</option>
-                      <option value="office">Branch Office</option>
-                    </select>
+                      className="h-8 rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <button
                     onClick={() => removeAddress(address.id)}
@@ -830,18 +791,13 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">State</label>
-                    <select
+                    <ListSelect list="states" keepEmpty
                       value={address.state}
                       onChange={(e) => updateAddress(address.id, 'state', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select State</option>
-                      {INDIAN_STATES.map((state) => (
-                        <option key={state} value={state}>
-                          {state}
-                        </option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">PIN Code</label>
@@ -927,18 +883,13 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
-              <select
+              <ListSelect list="bank_account_type" keepEmpty
                 value={formData.accountType}
                 onChange={(e) => handleInputChange('accountType', e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Type</option>
-                {ACCOUNT_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
           </div>
         </div>
@@ -962,18 +913,13 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
-              <select
+              <ListSelect list="crm_customers_payment_method" keepEmpty
                 value={formData.paymentMethod}
                 onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Method</option>
-                {PAYMENT_METHODS.map((method) => (
-                  <option key={method} value={method}>
-                    {method}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Discount Terms</label>

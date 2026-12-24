@@ -59,6 +59,8 @@ import {
 } from '@/lib/projectChecklistData';
 import { useProjectFormOptions } from '@/components/project-management/project-form-options';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Field help content
 const FIELD_HELP = {
@@ -92,14 +94,6 @@ const FIELD_HELP = {
   },
 };
 
-const PROJECT_TYPES = [
-  { label: 'Commercial Kitchen', value: 'Commercial Kitchen' },
-  { label: 'Cold Room', value: 'Cold Room' },
-  { label: 'Switchgear', value: 'Switchgear' },
-  { label: 'HVAC System', value: 'HVAC System' },
-  { label: 'Modular Kitchen', value: 'Modular Kitchen' },
-  { label: 'Food Processing', value: 'Food Processing' },
-];
 
 // Types
 interface TeamMember {
@@ -162,7 +156,7 @@ const STEPS = [
 
 const initialFormData: FormData = {
   projectName: '',
-  projectType: 'Commercial Kitchen',
+  projectType: '',
   salesOrderNumber: '',
   customerId: '',
   customerName: '',
@@ -176,7 +170,7 @@ const initialFormData: FormData = {
     return companyCurrency();
   },
   projectManager: '',
-  priority: 'P2',
+  priority: listStart('projects_priority'),
   department: 'Project Management',
   teamMembers: [{ id: '1', role: 'Project Manager', name: '', allocation: 100 }],
   deliverables: [{ id: '1', name: '', type: 'Equipment', plannedDate: '', details: '' }],
@@ -565,13 +559,10 @@ export default function CreateProjectEnhancedPage() {
                   Project Type <span className="text-red-500">*</span>
                   <HelpIcon content={FIELD_HELP.projectType.content} title={FIELD_HELP.projectType.title} />
                 </label>
-                <SearchableSelect
-                  options={PROJECT_TYPES}
+                <ListSelect list="projects_project_type"
                   value={formData.projectType}
-                  onChange={(val) => updateFormData('projectType', val)}
-                  placeholder="Select Project Type"
-                  addNewLabel="Add Project Type"
-                  addNewHref="/project-management/project-types"
+                  onChange={(e) => updateFormData('projectType', e.target.value)}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 
@@ -840,16 +831,10 @@ export default function CreateProjectEnhancedPage() {
                   Priority
                   <HelpIcon content={FIELD_HELP.priority.content} title={FIELD_HELP.priority.title} />
                 </label>
-                <select
+                <ListSelect list="projects_priority"
                   value={formData.priority}
                   onChange={(e) => updateFormData('priority', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="P1">P1 - Critical</option>
-                  <option value="P2">P2 - High</option>
-                  <option value="P3">P3 - Medium</option>
-                  <option value="P4">P4 - Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -973,17 +958,10 @@ export default function CreateProjectEnhancedPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">Type</label>
-                        <select
+                        <ListSelect list="projects_type"
                           value={deliverable.type}
                           onChange={(e) => updateDeliverable(deliverable.id, 'type', e.target.value)}
-                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="Equipment">Equipment</option>
-                          <option value="Installation">Installation</option>
-                          <option value="Documentation">Documentation</option>
-                          <option value="Training">Training</option>
-                          <option value="Service">Service</option>
-                        </select>
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">Planned Date</label>

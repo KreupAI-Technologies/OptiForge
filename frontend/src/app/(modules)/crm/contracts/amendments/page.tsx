@@ -8,6 +8,7 @@ import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, File
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { crmService, asArray } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ContractAmendment {
   id: string;
@@ -88,7 +89,7 @@ const AMENDMENT_FIELDS: FieldDef[] = [
     label: 'Type',
     type: 'select',
     required: true,
-    options: ['value_change', 'scope_change', 'term_extension', 'term_reduction', 'pricing_adjustment', 'service_modification'],
+    list: 'crm_contract_amendment_type',
   },
   {
     key: 'status',
@@ -97,7 +98,7 @@ const AMENDMENT_FIELDS: FieldDef[] = [
     required: true,
     options: ['draft', 'pending_review', 'pending_approval', 'approved', 'rejected', 'executed'],
   },
-  { key: 'priority', label: 'Priority', type: 'select', required: true, options: ['low', 'medium', 'high', 'critical'] },
+  { key: 'priority', label: 'Priority', type: 'select', required: true, list: 'priority' },
   { key: 'assignedTo', label: 'Assigned to' },
   { key: 'originalValue', label: 'Original value', type: 'number' },
   { key: 'newValue', label: 'New value', type: 'number' },
@@ -299,19 +300,13 @@ export default function ContractAmendmentsPage() {
               <option value="executed">Executed</option>
             </select>
 
-            <select
+            <ListSelect list="crm_amendments_amendment_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="value_change">Value Change</option>
-              <option value="scope_change">Scope Change</option>
-              <option value="term_extension">Term Extension</option>
-              <option value="term_reduction">Term Reduction</option>
-              <option value="pricing_adjustment">Pricing Adjustment</option>
-              <option value="service_modification">Service Modification</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

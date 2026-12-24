@@ -25,6 +25,7 @@ import { UpdateProgressModal } from '@/components/production/UpdateProgressModal
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import { loadWorkOrders, WorkOrderRow } from '../_lib/work-order-api';
 import WorkOrderActions from '../_lib/WorkOrderActions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InProgressWorkOrder {
   id: string;
@@ -123,8 +124,6 @@ export default function InProgressWorkOrdersPage() {
     loadOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const priorities = ['all', 'urgent', 'high', 'medium', 'low'];
   const statuses = ['all', 'on-track', 'at-risk', 'delayed'];
 
   const filteredOrders = inProgressOrders.filter(order => {
@@ -275,17 +274,12 @@ export default function InProgressWorkOrdersPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="priority_basic" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {priorities.map(pri => (
-              <option key={pri} value={pri}>
-                {pri === 'all' ? 'All Priorities' : pri.charAt(0).toUpperCase() + pri.slice(1)}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All priorities</option>
+              </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

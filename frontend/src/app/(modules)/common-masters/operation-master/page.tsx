@@ -21,6 +21,7 @@ import { Operation, getOperationStats } from '@/data/common-masters/operations';
 import { manufacturingMastersService, Operation as BackendOperation, WorkCenter } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function OperationMasterPage() {
   const [operations, setOperations] = useState<Operation[]>([]);
@@ -537,53 +538,37 @@ export default function OperationMasterPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Operation Type
                   </label>
-                  <select
+                  <ListSelect list="masters_operation_master_type" keepEmpty
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
-                    <option value="cutting">Cutting</option>
-                    <option value="bending">Bending</option>
-                    <option value="welding">Welding</option>
-                    <option value="finishing">Finishing</option>
-                    <option value="assembly">Assembly</option>
-                    <option value="inspection">Inspection</option>
-                    <option value="packaging">Packaging</option>
-                    <option value="machining">Machining</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category
                   </label>
-                  <select
+                  <ListSelect list="masters_operation_master_category" keepEmpty
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
-                    <option value="manufacturing">Manufacturing</option>
-                    <option value="quality">Quality</option>
-                    <option value="material_handling">Material Handling</option>
-                    <option value="setup">Setup</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Risk Level
                   </label>
-                  <select
+                  <ListSelect list="risk" keepEmpty
                     value={filterRisk}
                     onChange={(e) => setFilterRisk(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Risk Levels</option>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
             )}

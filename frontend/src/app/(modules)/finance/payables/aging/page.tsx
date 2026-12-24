@@ -20,6 +20,7 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface VendorAging {
   vendorId: string;
@@ -338,16 +339,13 @@ export default function PayablesAgingPage() {
                   />
                 </div>
 
-                <select
+                <ListSelect list="risk" keepEmpty
                   value={selectedRisk}
                   onChange={(e) => setSelectedRisk(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Risk Levels</option>
-                  <option value="low">Low Risk</option>
-                  <option value="medium">Medium Risk</option>
-                  <option value="high">High Risk</option>
-                </select>
+                </ListSelect>
 
                 <select
                   value={selectedPeriod}

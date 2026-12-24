@@ -8,6 +8,8 @@ import { Users, Search, Filter, Download, CheckCircle, Mail, Phone, Calendar, Bu
 import DataTable from '@/components/DataTable';
 import { EmployeeService } from '@/services/employee.service';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ActiveEmployee {
   id: string;
@@ -29,9 +31,9 @@ interface ActiveEmployee {
 
 export default function ActiveEmployeesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
-  const [selectedType, setSelectedType] = useState('all');
-  const [selectedWorkMode, setSelectedWorkMode] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedType, setSelectedType] = useState(() => listStart('hr_directory_type'));
+  const [selectedWorkMode, setSelectedWorkMode] = useState(() => listStart('work_mode'));
   const [showFilters, setShowFilters] = useState(false);
   const [rows, setRows] = useState<ActiveEmployee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -90,10 +92,6 @@ export default function ActiveEmployeesPage() {
       cancelled = true;
     };
   }, []);
-
-  const departments = ['all', 'Production', 'Quality', 'IT', 'Human Resources', 'Finance', 'Marketing'];
-  const employeeTypes = ['all', 'permanent', 'contract', 'intern'];
-  const workModes = ['all', 'onsite', 'remote', 'hybrid'];
 
   const filteredData = useMemo(() => {
     return rows.filter(emp => {
@@ -224,19 +222,13 @@ export default function ActiveEmployeesPage() {
         {showFilters && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {departments.map(dept => <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>)}
-              </select>
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Employee Type</label>
-              <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {employeeTypes.map(type => <option key={type} value={type}>{type === 'all' ? 'All Types' : type.toUpperCase()}</option>)}
-              </select>
+              <ListSelect list="hr_directory_type" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Work Mode</label>
-              <select value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {workModes.map(mode => <option key={mode} value={mode}>{mode === 'all' ? 'All Modes' : mode.toUpperCase()}</option>)}
-              </select>
+              <ListSelect list="work_mode" value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         )}

@@ -6,6 +6,9 @@ import { useState, useMemo, useEffect } from 'react';
 import { Fuel, Calendar, TrendingUp, Banknote } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface FuelRecord {
   id: string;
@@ -41,7 +44,7 @@ export default function Page() {
     vehicleNumber: '',
     vehicleName: '',
     registrationNumber: '',
-    fuelType: 'petrol' as FuelRecord['fuelType'],
+    fuelType: listStart('hr_fuel_type') as FuelRecord['fuelType'],
     quantity: '',
     pricePerLiter: '',
     odometer: '',
@@ -99,7 +102,7 @@ export default function Page() {
         vehicleNumber: '',
         vehicleName: '',
         registrationNumber: '',
-        fuelType: 'petrol',
+        fuelType: listStart('hr_fuel_type'),
         quantity: '',
         pricePerLiter: '',
         odometer: '',
@@ -249,21 +252,14 @@ export default function Page() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle</label>
             <select value={selectedVehicle} onChange={(e) => setSelectedVehicle(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Vehicles</option>
-              <option value="VEH-2024-001">Maruti Suzuki Dzire (MH-02-BX-1234)</option>
-              <option value="VEH-2024-002">Mahindra XUV700 (DL-3C-AB-5678)</option>
-              <option value="VEH-2023-015">Hyundai i20 (KA-03-MN-9012)</option>
-              <option value="VEH-2024-003">Tata Winger (MH-12-DE-3456)</option>
-              <option value="VEH-2022-008">Honda City (TS-09-FG-7890)</option>
+              <ColumnOptions rows={loadedRecords} column="vehicleNumber" />
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Type</label>
-            <select value={selectedFuelType} onChange={(e) => setSelectedFuelType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_fuel_type" keepEmpty value={selectedFuelType} onChange={(e) => setSelectedFuelType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="petrol">Petrol</option>
-              <option value="diesel">Diesel</option>
-              <option value="cng">CNG</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -408,11 +404,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Type</label>
-                <select value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as FuelRecord['fuelType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="petrol">Petrol</option>
-                  <option value="diesel">Diesel</option>
-                  <option value="cng">CNG</option>
-                </select>
+                <ListSelect list="hr_fuel_type" value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as FuelRecord['fuelType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quantity (L)</label>

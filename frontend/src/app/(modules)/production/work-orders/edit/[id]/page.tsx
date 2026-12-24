@@ -17,6 +17,8 @@ import {
   Banknote,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions, useRecords } from '@/components/ui/RecordOptions';
 
 // TypeScript Interfaces
 interface MaterialRequirement {
@@ -71,23 +73,6 @@ interface WorkOrderFormData {
   estimatedOverheadCost: string;
 }
 
-// Static config option lists (not entity data)
-const workCenters = [
-  'Assembly Line 1',
-  'Assembly Line 2',
-  'Machining Center',
-  'CNC Cutting Center',
-  'Welding Shop',
-  'Paint Shop',
-  'QC Station',
-  'Packing Station',
-  'Edge Banding Machine',
-];
-
-const shifts = ['Morning (6AM-2PM)', 'Afternoon (2PM-10PM)', 'Night (10PM-6AM)', 'Morning/Afternoon', 'All Shifts'];
-
-const uomOptions = ['Pcs', 'Sets', 'KG', 'MT', 'Ltrs', 'Meters', 'SqM'];
-
 const stockStatusColors = {
   available: 'bg-green-100 text-green-700',
   shortage: 'bg-orange-100 text-orange-700',
@@ -132,6 +117,7 @@ export default function EditWorkOrderPage() {
 
   const [formData, setFormData] = useState<WorkOrderFormData>(emptyFormData);
 
+  const workCenters = useRecords('workCenters').rows.map((w) => w.name);
   const [selectedSecondaryWC, setSelectedSecondaryWC] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -246,7 +232,7 @@ export default function EditWorkOrderPage() {
       id: Math.random().toString(36).substr(2, 9),
       sequence: ((formData.operations ?? []).length + 1) * 10,
       operationName: '',
-      workCenter: 'Assembly Line 1',
+      workCenter: formData.workCenter,
       setupTime: '0',
       runTime: '0',
       estimatedDuration: '0 hrs',
@@ -525,15 +511,10 @@ export default function EditWorkOrderPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">UOM</label>
-                  <select
+                  <ListSelect list="units" keepEmpty
                     value={formData.uom}
                     onChange={(e) => updateFormData('uom', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {uomOptions.map(uom => (
-                      <option key={uom} value={uom}>{uom}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -564,16 +545,10 @@ export default function EditWorkOrderPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Priority <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="priority_planning" keepEmpty
                     value={formData.priority}
                     onChange={(e) => updateFormData('priority', e.target.value as any)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                    <option value="Critical">Critical</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -620,9 +595,8 @@ export default function EditWorkOrderPage() {
                     onChange={(e) => updateFormData('workCenter', e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    {workCenters.map(wc => (
-                      <option key={wc} value={wc}>{wc}</option>
-                    ))}
+                      <option value="">Select work center</option>
+                    <RecordOptions of="workCenters" value={formData.workCenter} />
                   </select>
                 </div>
 
@@ -664,15 +638,10 @@ export default function EditWorkOrderPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Shift</label>
-                  <select
+                  <ListSelect list="production_work_orders_shift" keepEmpty
                     value={formData.shift}
                     onChange={(e) => updateFormData('shift', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {shifts.map(shift => (
-                      <option key={shift} value={shift}>{shift}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -787,15 +756,10 @@ export default function EditWorkOrderPage() {
 
                       <div className="col-span-2">
                         <label className="block text-xs font-medium text-gray-700 mb-1">UOM</label>
-                        <select
+                        <ListSelect list="units" keepEmpty
                           value={material.uom}
                           onChange={(e) => updateMaterialRequirement(index, 'uom', e.target.value)}
-                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {uomOptions.map(uom => (
-                            <option key={uom} value={uom}>{uom}</option>
-                          ))}
-                        </select>
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                       </div>
 
                       <div className="col-span-1 flex items-end">
@@ -894,9 +858,8 @@ export default function EditWorkOrderPage() {
                           onChange={(e) => updateOperation(index, 'workCenter', e.target.value)}
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
-                          {workCenters.map(wc => (
-                            <option key={wc} value={wc}>{wc}</option>
-                          ))}
+                      <option value="">Select work center</option>
+                          <RecordOptions of="workCenters" value={operation.workCenter} />
                         </select>
                       </div>
 

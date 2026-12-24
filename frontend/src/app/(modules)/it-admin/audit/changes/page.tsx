@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { History, Database, User, Settings, FileText, Shield, Edit, Trash2, Filter, Download, Eye, Search, XCircle, CheckCircle2, AlertTriangle, Calendar, CheckCircle, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService } from '@/services/it-admin.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface SystemChangeLog {
   id: string;
@@ -336,17 +337,13 @@ const SystemChangesAuditPage = () => {
             <option value="User Creation">User Creation</option>
             <option value="User Deactivation">Deactivation</option>
           </select>
-          <select
+          <ListSelect list="projects_issue_impact" keepEmpty
             value={filterImpact}
             onChange={(e) => setFilterImpact(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Impact</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
+          </ListSelect>
           <select
             value={filterApproval}
             onChange={(e) => setFilterApproval(e.target.value)}

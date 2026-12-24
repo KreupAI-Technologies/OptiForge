@@ -39,6 +39,8 @@ import { apiClient } from '@/services/api/client';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface TeamMember {
     id: string;
@@ -60,7 +62,7 @@ export default function CreateProjectPage() {
 
     // Basic Information
     const [projectName, setProjectName] = useState('');
-    const [projectType, setProjectType] = useState('Commercial Kitchen');
+    const [projectType, setProjectType] = useState(() => listStart('projects_project_type'));
     const [salesOrderNumber, setSalesOrderNumber] = useState('');
     const [customerId, setCustomerId] = useState('');
     const [customerName, setCustomerName] = useState('');
@@ -80,8 +82,8 @@ export default function CreateProjectPage() {
 
     // Project Management
     const [projectManager, setProjectManager] = useState('');
-    const [priority, setPriority] = useState('P2');
-    const [department, setDepartment] = useState('Project Management');
+    const [priority, setPriority] = useState(() => listStart('projects_priority'));
+    const [department, setDepartment] = useState(() => listStart('departments'));
 
     // Team Members
     const [teamMembers, setTeamMembers] = useState<TeamMember[]>([
@@ -387,19 +389,11 @@ export default function CreateProjectPage() {
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Project Type <span className="text-red-500">*</span>
                                 </label>
-                                <select
+                                <ListSelect list="projects_project_type"
                                     value={projectType}
                                     onChange={(e) => setProjectType(e.target.value)}
                                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    required
-                                >
-                                    <option value="Commercial Kitchen">Commercial Kitchen</option>
-                                    <option value="Cold Room">Cold Room</option>
-                                    <option value="Switchgear">Switchgear</option>
-                                    <option value="HVAC System">HVAC System</option>
-                                    <option value="Modular Kitchen">Modular Kitchen</option>
-                                    <option value="Food Processing">Food Processing</option>
-                                </select>
+                                    required />
                             </div>
 
                             <div>
@@ -639,33 +633,21 @@ export default function CreateProjectPage() {
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Priority <span className="text-red-500">*</span>
                                 </label>
-                                <select
+                                <ListSelect list="projects_priority"
                                     value={priority}
                                     onChange={(e) => setPriority(e.target.value)}
                                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    required
-                                >
-                                    <option value="P1">P1 - Critical</option>
-                                    <option value="P2">P2 - High</option>
-                                    <option value="P3">P3 - Medium</option>
-                                    <option value="P4">P4 - Low</option>
-                                </select>
+                                    required />
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Department
                                 </label>
-                                <select
+                                <ListSelect list="departments"
                                     value={department}
                                     onChange={(e) => setDepartment(e.target.value)}
-                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                >
-                                    <option value="Project Management">Project Management</option>
-                                    <option value="Engineering">Engineering</option>
-                                    <option value="Operations">Operations</option>
-                                    <option value="Manufacturing">Manufacturing</option>
-                                </select>
+                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                         </div>
                     </div>
@@ -774,17 +756,10 @@ export default function CreateProjectPage() {
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 mb-1">Type</label>
-                                            <select
+                                            <ListSelect list="projects_type"
                                                 value={deliverable.type}
                                                 onChange={(e) => updateDeliverable(deliverable.id, 'type', e.target.value)}
-                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                            >
-                                                <option value="Equipment">Equipment</option>
-                                                <option value="Installation">Installation</option>
-                                                <option value="Documentation">Documentation</option>
-                                                <option value="Training">Training</option>
-                                                <option value="Service">Service</option>
-                                            </select>
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-gray-700 mb-1">Planned Date</label>

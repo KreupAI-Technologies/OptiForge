@@ -11,11 +11,10 @@ import {
   InspectionRecord,
   SafetyInspectionsService,
 } from '@/services/safety-incidents.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type InspectionsView = 'schedule' | 'inspections' | 'findings' | 'verification';
 
-const INSPECTION_TYPES = ['Internal', 'Regulatory', 'Compliance', 'Fire', 'Electrical', 'Machine guarding', 'Housekeeping', 'Other'];
-const FREQUENCIES = ['One-off', 'Weekly', 'Monthly', 'Quarterly', 'Half-yearly', 'Yearly'];
 const LEVELS = ['Low', 'Medium', 'High', 'Critical'];
 const TONE: Record<string, string> = {
   scheduled: 'bg-blue-100 text-blue-800',
@@ -361,11 +360,7 @@ function ScheduleDialog({ onClose, onDone }: { onClose: () => void; onDone: (r: 
         </label>
         <label className="text-sm">
           Type
-          <select className={input} value={f.auditType} onChange={(e) => set('auditType', e.target.value)}>
-            {INSPECTION_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_safety_inspection_type" className={input} value={f.auditType} onChange={(e) => set('auditType', e.target.value)} />
         </label>
         <label className="text-sm">
           Area
@@ -385,11 +380,7 @@ function ScheduleDialog({ onClose, onDone }: { onClose: () => void; onDone: (r: 
         </label>
         <label className="text-sm">
           Frequency
-          <select className={input} value={f.frequency} onChange={(e) => set('frequency', e.target.value)}>
-            {FREQUENCIES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_safety_inspection_frequency" className={input} value={f.frequency} onChange={(e) => set('frequency', e.target.value)} />
         </label>
         <label className="text-sm">
           Priority

@@ -8,6 +8,8 @@ import { commonMastersService, Vendor } from '@/services/common-masters.service'
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const VendorMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -156,17 +158,13 @@ const VendorMaster: React.FC = () => {
                 className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <select
+            <ListSelect list="vendor_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="supplier">Supplier</option>
-              <option value="contractor">Contractor</option>
-              <option value="service_provider">Service Provider</option>
-              <option value="manufacturer">Manufacturer</option>
-            </select>
+            </ListSelect>
             <select
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
@@ -399,7 +397,7 @@ const VendorMaster: React.FC = () => {
         taxClassification: ''
       },
       paymentInfo: vendor?.paymentInfo || {
-        paymentTerms: 'Net 30',
+        paymentTerms: listStart('payment_terms'),
         preferredPaymentMethod: 'ACH',
         bankName: '',
         accountNumber: '',
@@ -501,16 +499,10 @@ const VendorMaster: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Vendor Type</label>
-                    <select
+                    <ListSelect list="vendor_type"
                       value={formData.vendorType}
                       onChange={(e) => setFormData({ ...formData, vendorType: e.target.value as any })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="supplier">Supplier</option>
-                      <option value="contractor">Contractor</option>
-                      <option value="service_provider">Service Provider</option>
-                      <option value="manufacturer">Manufacturer</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>

@@ -33,9 +33,6 @@ export interface InstallationTool {
     notes: string | null;
 }
 
-export const TOOL_CATEGORIES = ['Power Tool', 'Hand Tool', 'Safety Gear', 'Measuring'] as const;
-export const TOOL_CONDITIONS = ['Good', 'Fair', 'Poor'] as const;
-
 /** The server's message for a failed request (validation, not available, ...). */
 export function toolErrorMessage(error: unknown, fallback: string): string {
     const msg = (error as any)?.response?.data?.message;

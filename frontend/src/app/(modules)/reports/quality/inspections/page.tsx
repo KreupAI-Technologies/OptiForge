@@ -92,8 +92,6 @@ export default function InspectionResultsReport() {
                     value={`${data.passRate}%`}
                     icon={CheckCircle}
                     color="green"
-                    trend="+0.5%"
-                    trendUp={true}
                 />
             </div>
 

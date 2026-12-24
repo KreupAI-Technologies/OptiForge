@@ -20,8 +20,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { toolDeploymentService, ToolDeployment, InstallationTool, TOOL_CONDITIONS, toolErrorMessage } from '@/services/ToolDeploymentService';
+import { toolDeploymentService, ToolDeployment, InstallationTool, toolErrorMessage } from '@/services/ToolDeploymentService';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function ToolManagementPage() {
     const params = useParams();
@@ -48,7 +50,7 @@ export default function ToolManagementPage() {
         outcome: 'RETURNED' | 'DAMAGED' | 'LOST';
         condition: string;
         depreciation: number;
-    }>({ outcome: 'RETURNED', condition: 'Good', depreciation: 0 });
+    }>({ outcome: 'RETURNED', condition: listStart('projects_tools_condition'), depreciation: 0 });
 
     useEffect(() => {
         loadDeployments();
@@ -108,7 +110,7 @@ export default function ToolManagementPage() {
             toast({ title: "Tool Checked In", description: `Tool ${selectedDeployment.toolId} ${what}.` });
             setIsReturnModalOpen(false);
             setSelectedDeployment(null);
-            setReturnForm({ outcome: 'RETURNED', condition: 'Good', depreciation: 0 });
+            setReturnForm({ outcome: 'RETURNED', condition: listStart('projects_tools_condition'), depreciation: 0 });
             loadDeployments();
         } catch (error) {
             toast({ variant: "destructive", title: "Error", description: toolErrorMessage(error, "Failed to return tool.") });
@@ -196,15 +198,14 @@ export default function ToolManagementPage() {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="condition">Condition at Issue</Label>
-                                    <select
+                                    <ListSelect list="projects_tools_condition" keepEmpty
                                         id="condition"
                                         className="h-8 rounded border border-gray-300 px-2 text-sm"
                                         value={issueForm.condition}
                                         onChange={(e) => setIssueForm({ ...issueForm, condition: e.target.value })}
                                     >
-                                        <option value="">As recorded in register</option>
-                                        {TOOL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                                    </select>
+                                      <option value="">As recorded in register</option>
+                                    </ListSelect>
                                 </div>
                             </div>
                             <DialogFooter>
@@ -356,14 +357,11 @@ export default function ToolManagementPage() {
                         {returnForm.outcome !== 'LOST' && (
                             <div className="grid gap-2">
                                 <Label htmlFor="retCondition">Condition at Return</Label>
-                                <select
+                                <ListSelect list="projects_tools_condition"
                                     id="retCondition"
                                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                                     value={returnForm.condition}
-                                    onChange={(e) => setReturnForm({ ...returnForm, condition: e.target.value })}
-                                >
-                                    {TOOL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                                </select>
+                                    onChange={(e) => setReturnForm({ ...returnForm, condition: e.target.value })} />
                             </div>
                         )}
                         <div className="grid gap-2">

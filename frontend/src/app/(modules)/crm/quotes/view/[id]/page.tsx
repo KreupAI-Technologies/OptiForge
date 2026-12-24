@@ -403,7 +403,7 @@ export default function QuoteViewPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex items-start gap-2">
                 <span className="text-gray-400 mt-1">•</span>
-                <span>Payment terms: Net 30 days from invoice date</span>
+                <span>Payment terms as agreed on the order</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-gray-400 mt-1">•</span>

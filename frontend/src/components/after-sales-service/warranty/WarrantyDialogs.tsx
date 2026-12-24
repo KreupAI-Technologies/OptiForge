@@ -6,7 +6,6 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import {
-  CLAIM_RESOLUTIONS,
   COVERAGE_HINT,
   fmtMoney,
   humanise,
@@ -15,6 +14,8 @@ import {
   WarrantyClaim,
   warrantyService,
 } from '@/services/warranty.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -186,7 +187,7 @@ export function ClaimActionDialog({ action, claim, onClose, onDone }: { action: 
   const [rootCause, setRootCause] = useState(claim.rootCause ?? '');
   const [mfg, setMfg] = useState(claim.isManufacturerDefect ?? false);
   const [amount, setAmount] = useState(claim.coveredAmount ?? '');
-  const [resolutionType, setResolutionType] = useState('repair');
+  const [resolutionType, setResolutionType] = useState(() => listStart('resolution_type'));
   const [vendorNo, setVendorNo] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -223,11 +224,7 @@ export function ClaimActionDialog({ action, claim, onClose, onDone }: { action: 
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">
             Resolution
-            <select className={input} value={resolutionType} onChange={(e) => setResolutionType(e.target.value)}>
-              {CLAIM_RESOLUTIONS.map((r) => (
-                <option key={r} value={r}>{humanise(r)}</option>
-              ))}
-            </select>
+            <ListSelect list="resolution_type" className={input} value={resolutionType} onChange={(e) => setResolutionType(e.target.value)} />
           </label>
           <label className="text-sm">Supplier claim no.<input className={input} value={vendorNo} onChange={(e) => setVendorNo(e.target.value)} /></label>
         </div>

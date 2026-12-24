@@ -16,9 +16,10 @@ import {
   isoDay,
   money,
 } from '@/services/finance-banking.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const INPUT = 'w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm';
-const RISKS = ['low', 'medium', 'high', 'very_high'];
 const positionClass: Record<CreditPosition['position'], string> = {
   good: 'bg-green-100 text-green-700',
   warning: 'bg-yellow-100 text-yellow-800',
@@ -196,7 +197,7 @@ export default function CreditManagementPage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={load}><RefreshCw />Refresh</Button>
           <Button
-            onClick={() => open({ kind: 'new', customerId: '', customerName: '', creditLimit: '', paymentTerms: 'Net 30', creditRating: '', riskCategory: 'low', reviewDate: '', notes: '' })}
+            onClick={() => open({ kind: 'new', customerId: '', customerName: '', creditLimit: '', paymentTerms: listStart('payment_terms'), creditRating: '', riskCategory: 'low', reviewDate: '', notes: '' })}
           >
             <Plus />New Credit Limit
           </Button>
@@ -244,10 +245,9 @@ export default function CreditManagementPage() {
           <option value="all">All positions</option>
           {Object.entries(positionLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+        <ListSelect list="risk_category" keepEmpty value={riskFilter} onChange={(e) => setRiskFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All risk levels</option>
-          {RISKS.map((r) => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}
-        </select>
+        </ListSelect>
       </div>
 
       <div className="bg-white border rounded-lg overflow-x-auto">
@@ -327,8 +327,8 @@ export default function CreditManagementPage() {
                 <InvoicePartyPicker side="Customer" value={dialog.customerId} onChange={(p) => setDialog({ ...dialog, customerId: p?.id ?? '', customerName: p?.name ?? '' })} className={INPUT} />
               </label>
               <label>Credit limit *<input type="number" min="0" step="0.01" value={dialog.creditLimit} onChange={(e) => setDialog({ ...dialog, creditLimit: e.target.value })} className={INPUT} /></label>
-              <label>Payment terms<input value={dialog.paymentTerms} onChange={(e) => setDialog({ ...dialog, paymentTerms: e.target.value })} className={INPUT} /></label>
-              <label>Risk<select value={dialog.riskCategory} onChange={(e) => setDialog({ ...dialog, riskCategory: e.target.value })} className={INPUT}>{RISKS.map((r) => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}</select></label>
+              <label>Payment terms<ListSelect list="payment_terms" value={dialog.paymentTerms} onChange={(e) => setDialog({ ...dialog, paymentTerms: e.target.value })} className={INPUT} /></label>
+              <label>Risk<ListSelect list="risk_category" value={dialog.riskCategory} onChange={(e) => setDialog({ ...dialog, riskCategory: e.target.value })} className={INPUT} /></label>
               <label>Rating<input value={dialog.creditRating} onChange={(e) => setDialog({ ...dialog, creditRating: e.target.value })} className={INPUT} maxLength={20} /></label>
               <label>Next review<input type="date" value={dialog.reviewDate} onChange={(e) => setDialog({ ...dialog, reviewDate: e.target.value })} className={INPUT} /></label>
               <label className="col-span-2">Notes<textarea value={dialog.notes} onChange={(e) => setDialog({ ...dialog, notes: e.target.value })} className={INPUT} rows={2} /></label>
@@ -337,8 +337,8 @@ export default function CreditManagementPage() {
           {dialog.kind === 'terms' && (
             <div className="grid grid-cols-2 gap-3 text-sm">
               <p className="col-span-2 text-xs text-gray-500">The limit itself changes through an approved request.</p>
-              <label>Payment terms<input value={dialog.paymentTerms} onChange={(e) => setDialog({ ...dialog, paymentTerms: e.target.value })} className={INPUT} /></label>
-              <label>Risk<select value={dialog.riskCategory} onChange={(e) => setDialog({ ...dialog, riskCategory: e.target.value })} className={INPUT}>{RISKS.map((r) => <option key={r} value={r}>{r.replace('_', ' ')}</option>)}</select></label>
+              <label>Payment terms<ListSelect list="payment_terms" value={dialog.paymentTerms} onChange={(e) => setDialog({ ...dialog, paymentTerms: e.target.value })} className={INPUT} /></label>
+              <label>Risk<ListSelect list="risk_category" value={dialog.riskCategory} onChange={(e) => setDialog({ ...dialog, riskCategory: e.target.value })} className={INPUT} /></label>
               <label>Rating<input value={dialog.creditRating} onChange={(e) => setDialog({ ...dialog, creditRating: e.target.value })} className={INPUT} maxLength={20} /></label>
               <label>Next review<input type="date" value={dialog.reviewDate} onChange={(e) => setDialog({ ...dialog, reviewDate: e.target.value })} className={INPUT} /></label>
               <label className="col-span-2">Notes<textarea value={dialog.notes} onChange={(e) => setDialog({ ...dialog, notes: e.target.value })} className={INPUT} rows={3} /></label>
@@ -358,7 +358,7 @@ export default function CreditManagementPage() {
           {dialog.kind === 'request' && (
             <div className="space-y-3 text-sm">
               <label className="block">New limit *<input type="number" min="0" step="0.01" value={dialog.requestedLimit} onChange={(e) => setDialog({ ...dialog, requestedLimit: e.target.value })} className={INPUT} /></label>
-              <label className="block">Urgency<select value={dialog.urgency} onChange={(e) => setDialog({ ...dialog, urgency: e.target.value })} className={INPUT}>{['low', 'normal', 'high', 'urgent'].map((u) => <option key={u}>{u}</option>)}</select></label>
+              <label className="block">Urgency<ListSelect list="finance_credit_management_urgency" value={dialog.urgency} onChange={(e) => setDialog({ ...dialog, urgency: e.target.value })} className={INPUT} /></label>
               <label className="block">Justification *<textarea value={dialog.justification} onChange={(e) => setDialog({ ...dialog, justification: e.target.value })} className={INPUT} rows={3} required /></label>
               <p className="text-xs text-gray-500">Another user approves the change.</p>
             </div>

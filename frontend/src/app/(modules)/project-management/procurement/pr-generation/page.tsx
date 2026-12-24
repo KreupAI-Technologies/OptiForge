@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PRItem {
   id: string;
@@ -355,16 +356,7 @@ export default function GeneratePRPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold text-gray-500">Priority</Label>
-                  <Select value={priority} onValueChange={(v) => setPriority(v as typeof priority)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="High">High (Urgent)</SelectItem>
-                      <SelectItem value="Medium">Medium</SelectItem>
-                      <SelectItem value="Low">Low</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <ListSelect list="projects_requisition_priority" value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold text-gray-500">Notes / Justification</Label>

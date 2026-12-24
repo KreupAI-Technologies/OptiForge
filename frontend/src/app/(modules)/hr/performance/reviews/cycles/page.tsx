@@ -13,6 +13,8 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { PerformanceManagementService } from '@/services/performance-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ReviewCycle {
     id: string;
@@ -36,7 +38,7 @@ export default function ReviewCyclesPage() {
     const [showCreate, setShowCreate] = useState(false);
     const [saving, setSaving] = useState(false);
     const [createError, setCreateError] = useState<string | null>(null);
-    const [createForm, setCreateForm] = useState({ cycleName: '', cycleType: 'quarterly', startDate: '', endDate: '', description: '' });
+    const [createForm, setCreateForm] = useState({ cycleName: '', cycleType: listStart('hr_cycles_cycle_type'), startDate: '', endDate: '', description: '' });
 
     const [detailCycle, setDetailCycle] = useState<ReviewCycle | null>(null);
 
@@ -133,7 +135,7 @@ export default function ReviewCyclesPage() {
                 description: createForm.description,
             });
             setShowCreate(false);
-            setCreateForm({ cycleName: '', cycleType: 'quarterly', startDate: '', endDate: '', description: '' });
+            setCreateForm({ cycleName: '', cycleType: listStart('hr_cycles_cycle_type'), startDate: '', endDate: '', description: '' });
             await loadCycles();
         } catch (e) {
             setCreateError(e instanceof Error ? e.message : 'Failed to create review cycle');
@@ -300,13 +302,7 @@ export default function ReviewCyclesPage() {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Cycle Type</label>
-                                <select value={createForm.cycleType} onChange={(e) => setCreateForm({ ...createForm, cycleType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                                    <option value="annual">Annual</option>
-                                    <option value="half-yearly">Half-Yearly</option>
-                                    <option value="quarterly">Quarterly</option>
-                                    <option value="probation">Probation</option>
-                                    <option value="project-based">Project-Based</option>
-                                </select>
+                                <ListSelect list="hr_cycles_cycle_type" value={createForm.cycleType} onChange={(e) => setCreateForm({ ...createForm, cycleType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Start Date</label>

@@ -21,11 +21,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import { currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const STATUSES = ['scheduled', 'in_progress', 'completed', 'cancelled'] as const;
 type Status = (typeof STATUSES)[number];
-const TYPES = ['preventive', 'corrective', 'breakdown', 'inspection'] as const;
-const CATEGORIES = ['engine', 'transmission', 'brakes', 'tires', 'electrical', 'body', 'other'];
 
 interface PartLine {
   partName: string;
@@ -116,7 +116,7 @@ const isOverdue = (j: MaintenanceJob, today: string) => j.status === 'scheduled'
 
 const emptyForm = {
   vehicleId: '',
-  maintenanceType: 'preventive',
+  maintenanceType: listStart('logistics_maintenance_type'),
   category: '',
   description: '',
   scheduledDate: '',
@@ -361,12 +361,9 @@ export default function FleetMaintenancePage() {
           ))}
           <option value="overdue">Overdue</option>
         </select>
-        <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+        <ListSelect list="logistics_maintenance_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All types</option>
-          {TYPES.map((t) => (
-            <option key={t} value={t}>{label(t)}</option>
-          ))}
-        </select>
+        </ListSelect>
       </div>
 
       <div className="bg-white rounded-lg overflow-x-auto">
@@ -476,20 +473,13 @@ export default function FleetMaintenancePage() {
                 </label>
                 <label className="block">
                   <span className="block font-medium text-gray-700 mb-1">Type</span>
-                  <select value={formData.maintenanceType} onChange={(e) => setFormData({ ...formData, maintenanceType: e.target.value })} className={input}>
-                    {TYPES.map((t) => (
-                      <option key={t} value={t}>{label(t)}</option>
-                    ))}
-                  </select>
+                  <ListSelect list="logistics_maintenance_type" value={formData.maintenanceType} onChange={(e) => setFormData({ ...formData, maintenanceType: e.target.value })} className={input} />
                 </label>
                 <label className="block">
                   <span className="block font-medium text-gray-700 mb-1">Category</span>
-                  <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className={input}>
+                  <ListSelect list="logistics_maintenance_category" keepEmpty value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className={input}>
                     <option value="">—</option>
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{label(c)}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </label>
               </div>
               <label className="block">

@@ -6,6 +6,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Settings, Plus, Edit, Trash2, ToggleLeft, ToggleRight, CheckCircle, AlertTriangle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ReplenishmentRule {
   id: string;
@@ -43,10 +45,10 @@ export default function ReplenishmentRulesPage() {
   const [newRule, setNewRule] = useState({
     ruleName: '',
     description: '',
-    category: 'Raw Materials',
+    category: listStart('inventory_rules_category'),
     itemFilter: '',
     method: 'reorder-point' as ReplenishmentRule['method'],
-    priority: 'medium' as ReplenishmentRule['priority'],
+    priority: listStart('priority') as ReplenishmentRule['priority'],
     supplier: '',
     leadTimeDays: 0,
     safetyStockDays: 0,
@@ -124,8 +126,8 @@ export default function ReplenishmentRulesPage() {
       setShowNewRule(false);
       setEditingId(null);
       setNewRule({
-        ruleName: '', description: '', category: 'Raw Materials', itemFilter: '',
-        method: 'reorder-point', priority: 'medium', supplier: '',
+        ruleName: '', description: '', category: listStart('inventory_rules_category'), itemFilter: '',
+        method: 'reorder-point', priority: listStart('priority'), supplier: '',
         leadTimeDays: 0, safetyStockDays: 0, autoApprove: false,
       });
     } catch (err) {
@@ -270,8 +272,8 @@ export default function ReplenishmentRulesPage() {
             setShowNewRule((s) => (editingId ? true : !s));
             setEditingId(null);
             setNewRule({
-              ruleName: '', description: '', category: 'Raw Materials', itemFilter: '',
-              method: 'reorder-point', priority: 'medium', supplier: '',
+              ruleName: '', description: '', category: listStart('inventory_rules_category'), itemFilter: '',
+              method: 'reorder-point', priority: listStart('priority'), supplier: '',
               leadTimeDays: 0, safetyStockDays: 0, autoApprove: false,
             });
             setActionError(null);
@@ -301,14 +303,7 @@ export default function ReplenishmentRulesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select value={newRule.category} onChange={(e) => setNewRule({ ...newRule, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option>Raw Materials</option>
-                <option>Components</option>
-                <option>Consumables</option>
-                <option>High-Value Parts</option>
-                <option>Fast-Moving</option>
-                <option>Seasonal</option>
-              </select>
+              <ListSelect list="inventory_rules_category" value={newRule.category} onChange={(e) => setNewRule({ ...newRule, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Method</label>
@@ -321,12 +316,7 @@ export default function ReplenishmentRulesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select value={newRule.priority} onChange={(e) => setNewRule({ ...newRule, priority: e.target.value as ReplenishmentRule['priority'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+              <ListSelect list="priority" value={newRule.priority} onChange={(e) => setNewRule({ ...newRule, priority: e.target.value as ReplenishmentRule['priority'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Supplier</label>
@@ -416,19 +406,13 @@ export default function ReplenishmentRulesPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="inventory_rules_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Raw Materials">Raw Materials</option>
-            <option value="Components">Components</option>
-            <option value="Consumables">Consumables</option>
-            <option value="High-Value Parts">High-Value Parts</option>
-            <option value="Fast-Moving">Fast-Moving</option>
-            <option value="Seasonal">Seasonal</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

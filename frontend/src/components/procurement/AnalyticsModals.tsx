@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Clock, FileText, Target, TrendingUp, Banknote, Users } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== INTERFACES ====================
 
@@ -542,7 +544,7 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
   const [formData, setFormData] = useState<ScheduledReport>({
     reportId: report?.id || '',
     reportName: report?.reportName || '',
-    frequency: 'monthly',
+    frequency: listStart('estimation_reports_frequency'),
     time: '08:00',
     recipients: [],
     format: 'excel',
@@ -606,16 +608,10 @@ export const ScheduleReportModal: React.FC<ScheduleReportModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-              <select
+              <ListSelect list="estimation_reports_frequency"
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

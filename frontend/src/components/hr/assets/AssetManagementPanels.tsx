@@ -7,6 +7,7 @@
  * backend (hr/asset-items, hr/asset-request-workflow, hr/asset-maintenance,
  * hr/amc-contracts, hr/asset-audits).
  */
+import { ListSelect } from '@/components/ui/ListSelect';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
@@ -44,6 +45,8 @@ interface Field {
   label: string;
   type?: string;
   options?: string[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
 }
 
 function FormDialog({
@@ -86,7 +89,9 @@ function FormDialog({
           {fields.map((f) => (
             <label key={f.key} className="block">
               <span className="mb-1 block text-xs text-gray-600">{f.label}</span>
-              {f.options ? (
+              {f.list ? (
+                <ListSelect list={f.list} className={cls} value={v[f.key]} onChange={(e) => setV((now) => ({ ...now, [f.key]: e.target.value }))} />
+              ) : f.options ? (
                 <select className={cls} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })}>
                   {(f.options ?? []).map((o) => <option key={o} value={o}>{o.replace(/_/g, ' ')}</option>)}
                 </select>
@@ -369,10 +374,10 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
             { key: 'requester', label: 'For (employee) *' },
             { key: 'employeeCode', label: 'Employee code' },
             { key: 'department', label: 'Department' },
-            { key: 'assetCategory', label: 'Asset *', options: ['laptop', 'desktop', 'monitor', 'mobile', 'furniture', 'other'] },
+            { key: 'assetCategory', label: 'Asset *', list: 'hr_asset_request_category' },
             { key: 'assetName', label: 'Specification' },
             { key: 'quantity', label: 'Quantity', type: 'number' },
-            { key: 'priority', label: 'Priority', options: ['medium', 'high', 'urgent', 'low'] },
+            { key: 'priority', label: 'Priority', list: 'priority_urgent' },
             { key: 'purpose', label: 'Why is it needed? *' },
           ]}
           initial={{ quantity: '1' }}
@@ -473,9 +478,9 @@ export function LiveServiceRequests({ rows, onReload }: { rows: AssetMaintenance
           title="New Service Request"
           fields={[
             { key: 'assetTag', label: 'Asset tag *' },
-            { key: 'issueType', label: 'Issue', options: ['hardware', 'software', 'damage', 'performance', 'other'] },
+            { key: 'issueType', label: 'Issue', list: 'hr_asset_issue_type' },
             { key: 'issueDescription', label: 'What is wrong? *' },
-            { key: 'priority', label: 'Priority', options: ['medium', 'high', 'critical', 'low'] },
+            { key: 'priority', label: 'Priority', list: 'priority' },
             { key: 'reportedBy', label: 'Reported by' },
           ]}
           onClose={() => setAdding(false)}
@@ -548,7 +553,7 @@ export function LiveAmcContracts({ contracts, onReload }: { contracts: AmcContra
           title="Add AMC Contract"
           fields={[
             { key: 'vendor', label: 'Vendor *' },
-            { key: 'assetCategory', label: 'Covers', options: ['laptop', 'desktop', 'monitor', 'mobile', 'furniture', 'vehicle', 'other'] },
+            { key: 'assetCategory', label: 'Covers', list: 'hr_asset_contract_category' },
             { key: 'numberOfAssets', label: 'Number of assets', type: 'number' },
             { key: 'startDate', label: 'Start *', type: 'date' },
             { key: 'endDate', label: 'End *', type: 'date' },
@@ -611,7 +616,7 @@ export function LiveStockAudits({ audits, onReload }: { audits: AssetAudit[]; on
           title="Schedule Stock Audit"
           fields={[
             { key: 'auditDate', label: 'Audit date *', type: 'date' },
-            { key: 'auditType', label: 'Type', options: ['physical', 'cycle', 'spot'] },
+            { key: 'auditType', label: 'Type', list: 'hr_asset_audit_type' },
             { key: 'location', label: 'Location' },
             { key: 'auditor', label: 'Auditor *' },
           ]}

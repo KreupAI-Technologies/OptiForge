@@ -192,10 +192,9 @@ export default function PayrollCalendarPage() {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
-              {[0, 1, 2].map((k) => String(new Date().getFullYear() + 1 - k)).map((y) => (
+              {[0, 1, 2, 3].map((k) => String(new Date().getFullYear() + 1 - k)).map((y) => (
                 <option key={y} value={y}>{y}</option>
               ))}
-              <option value="2023">2023</option>
             </select>
           </div>
           <Button

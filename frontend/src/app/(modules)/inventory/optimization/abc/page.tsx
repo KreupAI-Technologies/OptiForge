@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, Banknote } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface ABCItem {
   id: string;
@@ -274,25 +276,20 @@ export default function ABCAnalysisPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="customer_classification" keepEmpty
             value={filterClass}
             onChange={(e) => setFilterClass(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Classes</option>
-            <option value="A">Class A</option>
-            <option value="B">Class B</option>
-            <option value="C">Class C</option>
-          </select>
+          </ListSelect>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Raw Material">Raw Material</option>
-            <option value="Component">Component</option>
-            <option value="Consumable">Consumable</option>
+            <ColumnOptions rows={abcItems} column="category" />
           </select>
         </div>
       </div>

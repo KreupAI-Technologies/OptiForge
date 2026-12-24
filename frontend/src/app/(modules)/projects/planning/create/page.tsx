@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
 import { ChevronLeft, Save, Loader2 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface FormState {
   projectCode: string;
@@ -35,13 +37,13 @@ const initialState: FormState = {
   endDate: '',
   estimatedBudget: '',
   status: 'planning',
-  priority: 'medium',
+  priority: listStart('priority'),
   phase: '',
   milestones: '',
   teamSize: '',
   location: '',
-  projectType: 'Commercial Kitchen',
-  riskLevel: 'low',
+  projectType: listStart('projects_planning_project_type'),
+  riskLevel: listStart('projects_planning_risk_level'),
   plannedHours: '',
 };
 
@@ -177,14 +179,7 @@ export default function CreateProjectPlanPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label>
-            <select className={inputClass} value={form.projectType} onChange={(e) => update('projectType', e.target.value)}>
-              <option value="Commercial Kitchen">Commercial Kitchen</option>
-              <option value="Industrial Setup">Industrial Setup</option>
-              <option value="Hospital Equipment">Hospital Equipment</option>
-              <option value="Institutional">Institutional</option>
-              <option value="Residential">Residential</option>
-              <option value="Custom">Custom</option>
-            </select>
+            <ListSelect list="projects_planning_project_type" className={inputClass} value={form.projectType} onChange={(e) => update('projectType', e.target.value)} />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Phase</label>
@@ -203,21 +198,11 @@ export default function CreateProjectPlanPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select className={inputClass} value={form.priority} onChange={(e) => update('priority', e.target.value)}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
+            <ListSelect list="priority" className={inputClass} value={form.priority} onChange={(e) => update('priority', e.target.value)} />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Risk Level</label>
-            <select className={inputClass} value={form.riskLevel} onChange={(e) => update('riskLevel', e.target.value)}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
+            <ListSelect list="projects_planning_risk_level" className={inputClass} value={form.riskLevel} onChange={(e) => update('riskLevel', e.target.value)} />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Milestones</label>

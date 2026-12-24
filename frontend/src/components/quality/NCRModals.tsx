@@ -17,6 +17,8 @@ import { currentActorName } from '@/lib/current-actor';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
 import { useItemOptions } from '@/lib/use-item-options';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Types
 export interface NCR {
@@ -129,7 +131,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
       detectionDate: new Date().toISOString().split('T')[0],
       detectionStage: 'Incoming Inspection',
       severity: 'Major',
-      nonconformanceType: 'dimensional',
+      nonconformanceType: listStart('nonconformance_type'),
       description: '',
       assignedTo: '',
       targetCloseDate: '',
@@ -151,15 +153,6 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     'Assembly',
     'Testing',
     'Packaging'
-  ];
-
-  const nonconformanceTypes = [
-    { value: 'dimensional', label: 'Dimensional' },
-    { value: 'material', label: 'Material' },
-    { value: 'visual', label: 'Visual/Cosmetic' },
-    { value: 'functional', label: 'Functional' },
-    { value: 'safety', label: 'Safety' },
-    { value: 'packaging', label: 'Packaging' }
   ];
 
   const items = useItemOptions();
@@ -364,15 +357,10 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nonconformance Type</label>
-                <select
+                <ListSelect list="nonconformance_type"
                   value={formData.nonconformanceType}
                   onChange={(e) => setFormData({ ...formData, nonconformanceType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {nonconformanceTypes.map((type) => (
-                    <option key={type.value} value={type.value}>{type.label}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -859,15 +847,6 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
     'Packaging'
   ];
 
-  const nonconformanceTypes = [
-    { value: 'dimensional', label: 'Dimensional' },
-    { value: 'material', label: 'Material' },
-    { value: 'visual', label: 'Visual/Cosmetic' },
-    { value: 'functional', label: 'Functional' },
-    { value: 'safety', label: 'Safety' },
-    { value: 'packaging', label: 'Packaging' }
-  ];
-
   const statusOptions = ['Open', 'In Progress', 'Pending Approval', 'Closed', 'Rejected'];
   const items = useItemOptions();
   const users = useEmployeeOptions().map((e) => e.name);
@@ -1037,15 +1016,10 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
 
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nonconformance Type</label>
-                <select
+                <ListSelect list="nonconformance_type"
                   value={formData.nonconformanceType || ''}
                   onChange={(e) => setFormData({ ...formData, nonconformanceType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {nonconformanceTypes.map((type) => (
-                    <option key={type.value} value={type.value}>{type.label}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>

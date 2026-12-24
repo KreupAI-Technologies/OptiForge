@@ -5,6 +5,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Calculator, Search, Calendar, Users, Banknote, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface IncrementArrears {
   id: string;
@@ -32,7 +34,7 @@ interface IncrementArrears {
 
 export default function IncrementArrearsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   const [rows, setRows] = useState<IncrementArrears[]>([]);
@@ -91,8 +93,6 @@ export default function IncrementArrearsPage() {
       return matchesSearch && matchesDepartment && matchesStatus;
     });
   }, [rows, searchTerm, selectedDepartment, selectedStatus]);
-
-  const departments = ['all', 'Production', 'Quality', 'Maintenance', 'Logistics', 'HR'];
   const statuses = ['all', 'calculated', 'approved', 'processed', 'paid'];
 
   const formatCurrency = (amount: number) => {
@@ -210,17 +210,10 @@ export default function IncrementArrearsPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {departments.map(dept => (
-              <option key={dept} value={dept}>
-                {dept === 'all' ? 'All Departments' : dept}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm" />
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}

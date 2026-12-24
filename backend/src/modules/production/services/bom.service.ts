@@ -324,6 +324,9 @@ export class BOMService {
         uom: item.uom,
         unitCost: item.unitCost,
         totalCost: item.totalCost,
+        itemType: item.itemType,
+        leadTimeDays: item.leadTimeDays,
+        preferredVendorName: item.preferredVendorName,
       });
 
       // If item has its own BOM, recursively explode it
@@ -345,6 +348,9 @@ export class BOMService {
               uom: subItem.uom,
               unitCost: subItem.unitCost,
               totalCost: subItem.totalCost * item.quantity,
+              itemType: subItem.itemType,
+              leadTimeDays: subItem.leadTimeDays,
+              preferredVendorName: subItem.preferredVendorName,
             });
           }
         }
@@ -375,11 +381,11 @@ export class BOMService {
     // Calculate material cost from items
     let materialCost = 0;
     for (const item of bom.items || []) {
-      materialCost += item.totalCost;
+      materialCost += Number(item.totalCost) || 0;
     }
 
     bom.materialCost = materialCost;
-    bom.totalCost = bom.materialCost + bom.operationCost + bom.overheadCost;
+    bom.totalCost = materialCost + Number(bom.operationCost) + Number(bom.overheadCost);
     bom.costPerUnit = bom.quantity > 0 ? bom.totalCost / bom.quantity : 0;
     bom.lastCostRollupDate = new Date();
 

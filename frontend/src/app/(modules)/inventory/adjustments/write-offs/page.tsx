@@ -7,6 +7,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { AlertTriangle, Trash2, Package, Warehouse, Calendar, User, FileText, Search, Eye, TrendingDown, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface WriteOff {
   id: number;
@@ -227,11 +228,7 @@ export default function WriteOffsPage() {
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Reasons</option>
-            <option value="damaged">Damaged</option>
-            <option value="obsolete">Obsolete</option>
-            <option value="expired">Expired</option>
-            <option value="lost">Lost/Theft</option>
-            <option value="other">Other</option>
+            <ColumnOptions rows={writeOffs} column="reason" />
           </select>
 
           <select

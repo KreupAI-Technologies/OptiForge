@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
@@ -328,6 +329,8 @@ interface ActionField {
   type?: string;
   placeholder?: string;
   options?: { value: string; label: string }[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
 }
 
 interface ActionSpec {
@@ -362,7 +365,17 @@ function ActionModal({ spec, onClose, onDone }: { spec: ActionSpec; onClose: () 
   return (
     <CreateModal title={spec.title} saving={saving} error={error} onClose={onClose} onSave={save}>
       {(spec.fields ?? []).map((f) =>
-        f.options ? (
+        f.list ? (
+          <label key={f.key} className="block">
+            <span className="mb-1 block text-xs font-medium text-gray-600">{f.label}</span>
+            <ListSelect
+              list={f.list}
+              value={values[f.key]}
+              onChange={(e) => setValues((now) => ({ ...now, [f.key]: e.target.value }))}
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+            />
+          </label>
+        ) : f.options ? (
           <ModalSelect key={f.key} label={f.label} value={values[f.key]} onChange={(v) => setValues({ ...values, [f.key]: v })} options={f.options} />
         ) : (
           <ModalField key={f.key} label={f.label} type={f.type} placeholder={f.placeholder} value={values[f.key]} onChange={(v) => setValues({ ...values, [f.key]: v })} />
@@ -1370,7 +1383,7 @@ function PolicyComplianceSection({
         { key: 'department', label: 'Department' },
         { key: 'policyName', label: 'Policy *' },
         { key: 'violationType', label: 'What happened *' },
-        { key: 'severity', label: 'Severity', options: ['minor', 'moderate', 'major', 'critical'].map((x) => ({ value: x, label: x })) },
+        { key: 'severity', label: 'Severity', list: 'hr_violation_severity' },
         { key: 'violationDate', label: 'Date *', type: 'date' },
         { key: 'description', label: 'Details' },
         { key: 'reportedBy', label: 'Reported by' },
@@ -1675,8 +1688,8 @@ function EqualOpportunitySection({
       fields: [
         { key: 'employeeName', label: 'Employee *' },
         { key: 'department', label: 'Department' },
-        { key: 'category', label: 'Category *', options: ['workload', 'pay', 'conduct', 'working_conditions', 'discrimination', 'management', 'other'].map((x) => ({ value: x, label: x.replace(/_/g, ' ') })) },
-        { key: 'priority', label: 'Priority', options: ['medium', 'high', 'critical', 'low'].map((x) => ({ value: x, label: x })) },
+        { key: 'category', label: 'Category *', list: 'hr_case_grievance_category' },
+        { key: 'priority', label: 'Priority', list: 'priority' },
         { key: 'description', label: 'Grievance *' },
         { key: 'isAnonymous', label: 'Keep the name confidential', options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }] },
       ],

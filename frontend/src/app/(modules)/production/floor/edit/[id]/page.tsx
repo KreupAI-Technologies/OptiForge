@@ -19,6 +19,8 @@ import {
   XCircle,
   RefreshCw,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // TypeScript Interfaces
 interface ProductionEntry {
@@ -197,40 +199,6 @@ export default function ProductionFloorEditPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const shifts = [
-    'Shift 1 (Morning) - 06:00 AM to 02:00 PM',
-    'Shift 2 (Afternoon) - 02:00 PM to 10:00 PM',
-    'Shift 3 (Night) - 10:00 PM to 06:00 AM',
-  ];
-
-  const operations = [
-    'OP-010 - Material Cutting',
-    'OP-020 - Machining',
-    'OP-030 - Drilling',
-    'OP-040 - Welding',
-    'OP-050 - Grinding',
-    'OP-060 - Assembly',
-    'OP-070 - Painting',
-    'OP-080 - Quality Inspection',
-    'OP-090 - Packaging',
-  ];
-
-  const rejectionReasons = [
-    'Dimension Out of Tolerance',
-    'Surface Defect',
-    'Material Defect',
-    'Welding Defect',
-    'Paint Defect',
-    'Assembly Error',
-    'Tool Wear',
-    'Machine Setting Error',
-    'Operator Error',
-    'Quality Check Failure',
-    'Incomplete Operation',
-    'Contamination',
-    'Other',
-  ];
-
   const downtimeCategories = {
     planned: [
       'Setup / Changeover',
@@ -269,20 +237,6 @@ export default function ProductionFloorEditPage() {
       'Other',
     ],
   };
-
-  const scrapReasons = [
-    'Process Waste',
-    'Material Defect',
-    'Cutting Waste',
-    'Trial Piece',
-    'Setup Rejection',
-    'Quality Rejection',
-    'Contamination',
-    'Handling Damage',
-    'Other',
-  ];
-
-  const skillLevels = ['Trainee', 'Level 1', 'Level 2', 'Level 3', 'Expert'];
 
   // Add Downtime Entry
   const addDowntimeEntry = () => {
@@ -594,14 +548,7 @@ export default function ProductionFloorEditPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Shift</option>
-                {productionEntry.shift && !shifts.some((x) => x.startsWith(`${productionEntry.shift} - `)) && (
-                  <option value={productionEntry.shift}>{productionEntry.shift}</option>
-                )}
-                {shifts.map((shift) => (
-                  <option key={shift} value={shift.split(' - ')[0]}>
-                    {shift}
-                  </option>
-                ))}
+                <RecordOptions of="shifts" value={productionEntry.shift} />
               </select>
             </div>
           </div>
@@ -641,11 +588,7 @@ export default function ProductionFloorEditPage() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Operation</option>
-                  {operations.map((op) => (
-                    <option key={op} value={op}>
-                      {op}
-                    </option>
-                  ))}
+                  <RecordOptions of="operations" value={productionEntry.operation} />
                 </select>
               </div>
             </div>
@@ -763,7 +706,7 @@ export default function ProductionFloorEditPage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Rejection Reason</label>
-              <select
+              <ListSelect list="production_floor_rejection_reason" keepEmpty
                 value={productionEntry.rejectionReason}
                 onChange={(e) =>
                   setProductionEntry({ ...productionEntry, rejectionReason: e.target.value })
@@ -771,12 +714,7 @@ export default function ProductionFloorEditPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Rejection Reason</option>
-                {rejectionReasons.map((reason) => (
-                  <option key={reason} value={reason}>
-                    {reason}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -850,16 +788,12 @@ export default function ProductionFloorEditPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Downtime Type
                       </label>
-                      <select
+                      <ListSelect list="downtime_type" keepEmpty
                         value={entry.downtimeType}
                         onChange={(e) =>
                           updateDowntimeEntry(entry.id, 'downtimeType', e.target.value as 'planned' | 'unplanned')
                         }
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="planned">Planned</option>
-                        <option value="unplanned">Unplanned</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Reason</label>
@@ -1081,18 +1015,13 @@ export default function ProductionFloorEditPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Scrap Reason
                       </label>
-                      <select
+                      <ListSelect list="scrap_reason" keepEmpty
                         value={entry.scrapReason}
                         onChange={(e) => updateMaterialEntry(entry.id, 'scrapReason', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Reason</option>
-                        {scrapReasons.map((reason) => (
-                          <option key={reason} value={reason}>
-                            {reason}
-                          </option>
-                        ))}
-                      </select>
+                      </ListSelect>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1190,17 +1119,12 @@ export default function ProductionFloorEditPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Reason for Change
                       </label>
-                      <select
+                      <ListSelect list="reason_for_change" keepEmpty
                         value={entry.reasonForChange}
                         onChange={(e) =>
                           updateToolChangeEntry(entry.id, 'reasonForChange', e.target.value)
                         }
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="scheduled">Scheduled Maintenance</option>
-                        <option value="breakage">Tool Breakage</option>
-                        <option value="wear">Tool Wear</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1314,18 +1238,13 @@ export default function ProductionFloorEditPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Skill Level
                       </label>
-                      <select
+                      <ListSelect list="production_floor_skill_level" keepEmpty
                         value={entry.skillLevel}
                         onChange={(e) => updateLaborEntry(entry.id, 'skillLevel', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Skill Level</option>
-                        {skillLevels.map((level) => (
-                          <option key={level} value={level}>
-                            {level}
-                          </option>
-                        ))}
-                      </select>
+                      </ListSelect>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">

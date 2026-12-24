@@ -33,7 +33,7 @@ import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 const CAMPAIGN_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true, wide: true },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: ['email', 'multi-channel', 'drip', 'event-based'] },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'crm_marketing_campaign_type' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'scheduled', 'running', 'paused', 'completed'] },
   { key: 'startDate', label: 'Start date', type: 'date' },
   { key: 'endDate', label: 'End date', type: 'date' },

@@ -26,6 +26,8 @@ import {
   Calculator,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ShipmentItem {
   id: string;
@@ -153,7 +155,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
   const [itemSearchQuery, setItemSearchQuery] = useState('');
 
   const [formData, setFormData] = useState<ShipmentForm>({
-    referenceType: 'Sales Order',
+    referenceType: listStart('reference_type'),
     referenceNumber: '',
     trackingNumber: '',
     carrier: '',
@@ -181,16 +183,16 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
     toContactPhone: '',
 
     status: 'draft',
-    priority: 'standard',
+    priority: listStart('logistics_shipment_priority'),
 
     scheduledPickupDate: '',
     scheduledPickupTime: '09:00',
     expectedDeliveryDate: '',
     expectedDeliveryTime: '17:00',
 
-    shipmentType: 'Domestic',
-    serviceType: 'Door to Door',
-    paymentTerms: 'Prepaid',
+    shipmentType: listStart('shipment_type'),
+    serviceType: listStart('logistics_shipment_service_type'),
+    paymentTerms: listStart('logistics_shipment_payment_terms'),
     insuranceRequired: false,
     insuranceValue: 0,
 
@@ -206,14 +208,6 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
   });
 
   const [items, setItems] = useState<ShipmentItem[]>([]);
-
-  const referenceTypes = ['Sales Order', 'Purchase Order', 'Transfer Order', 'Production Order', 'Direct'];
-  const carrierServices = ['Express', 'Surface', 'Surface Premium', 'Air Express', 'Same Day'];
-  const vehicleTypes = ['Tata Ace', '14 Feet', '17 Feet', '19 Feet', '20 Feet Container', '32 Feet Container', '40 Feet Container'];
-  const packageTypes = ['Boxes', 'Pallets', 'Crates', 'Bundles', 'Drums', 'Bags', 'Loose'];
-  const shipmentTypes = ['Domestic', 'International', 'Express', 'Standard'];
-  const serviceTypes = ['Door to Door', 'Port to Port', 'Door to Port', 'Port to Door'];
-  const paymentTermsOptions = ['Prepaid', 'To Pay', 'Third Party'];
 
   const [record, setRecord] = useState<(ShipmentRecord & { shipmentNumber?: string; status?: string }) | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -597,15 +591,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Reference Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="reference_type"
                   value={formData.referenceType}
                   onChange={(e) => handleInputChange('referenceType', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {referenceTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               {formData.referenceType !== 'Direct' && (
@@ -655,15 +644,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="logistics_shipment_priority"
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="standard">Standard</option>
-                  <option value="express">Express</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -708,17 +692,14 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Carrier Service <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="carrier_service"
                   value={formData.carrierService}
                   onChange={(e) => handleInputChange('carrierService', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   disabled={!formData.carrier}
                 >
                   <option value="">Select service</option>
-                  {carrierServices.map(service => (
-                    <option key={service} value={service}>{service}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -761,16 +742,13 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Vehicle Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="logistics_shipment_vehicle_type"
                   value={formData.vehicleType}
                   onChange={(e) => handleInputChange('vehicleType', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select vehicle type</option>
-                  {vehicleTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -1123,45 +1101,30 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Shipment Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="shipment_type"
                   value={formData.shipmentType}
                   onChange={(e) => handleInputChange('shipmentType', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {shipmentTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Service Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="logistics_shipment_service_type"
                   value={formData.serviceType}
                   onChange={(e) => handleInputChange('serviceType', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {serviceTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Payment Terms <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="logistics_shipment_payment_terms"
                   value={formData.paymentTerms}
                   onChange={(e) => handleInputChange('paymentTerms', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {paymentTermsOptions.map(term => (
-                    <option key={term} value={term}>{term}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -1304,15 +1267,10 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Package Type
                       </label>
-                      <select
+                      <ListSelect list="package_type"
                         value={item.packageType}
                         onChange={(e) => handleItemChange(index, 'packageType', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {packageTypes.map(type => (
-                          <option key={type} value={type}>{type}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div className="col-span-4">

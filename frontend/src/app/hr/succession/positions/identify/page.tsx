@@ -114,11 +114,11 @@ export default function Page() {
           position={editing}
           initial={editing as unknown as Record<string, unknown>}
           fields={[
-            { key: 'criticality', label: 'Criticality', kind: 'select', options: LEVELS },
-            { key: 'businessImpact', label: 'Business impact', kind: 'select', options: LEVELS },
-            { key: 'replacementDifficulty', label: 'Replacement difficulty', kind: 'select', options: [['easy', 'Easy'], ['moderate', 'Moderate'], ['difficult', 'Difficult'], ['very_difficult', 'Very difficult']] },
+            { key: 'criticality', label: 'Criticality', kind: 'select', list: 'priority' },
+            { key: 'businessImpact', label: 'Business impact', kind: 'select', list: 'priority' },
+            { key: 'replacementDifficulty', label: 'Replacement difficulty', kind: 'select', list: 'hr_replacement_difficulty' },
             { key: 'timeToFill', label: 'Time to fill (days)', kind: 'number' },
-            { key: 'reason', label: 'Vacancy reason', kind: 'select', options: [['retirement', 'Retirement'], ['resignation', 'Resignation'], ['promotion', 'Promotion'], ['growth', 'Growth planning'], ['risk_mitigation', 'Risk mitigation']] },
+            { key: 'reason', label: 'Vacancy reason', kind: 'select', list: 'hr_vacancy_reason' },
             { key: 'retirementDate', label: 'Holder retirement date', kind: 'date' },
             { key: 'keyResponsibilities', label: 'Key responsibilities', kind: 'list' },
           ]}

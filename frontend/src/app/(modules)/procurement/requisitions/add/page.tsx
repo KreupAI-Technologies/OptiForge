@@ -33,6 +33,7 @@ import {
 } from 'lucide-react'
 import { useItemOptions } from '@/lib/use-item-options'
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RequisitionItem {
   id: string
@@ -116,35 +117,6 @@ const initialForm: RequisitionForm = {
   attachments: [],
   termsAccepted: false
 }
-
-const departments = [
-  'Production',
-  'Maintenance',
-  'Quality Control',
-  'R&D',
-  'Administration',
-  'IT',
-  'Finance',
-  'HR',
-  'Procurement',
-  'Sales',
-  'Marketing'
-]
-
-const categories = [
-  'Raw Materials',
-  'Components',
-  'Tools',
-  'Equipment',
-  'Consumables',
-  'Services',
-  'Software',
-  'Office Supplies',
-  'Safety Equipment',
-  'Other'
-]
-
-const units = ['Pcs', 'Kg', 'Lt', 'Mt', 'Box', 'Roll', 'Set', 'Pack', 'Hour', 'Day', 'Month']
 
 
 
@@ -404,17 +376,14 @@ export default function AddRequisitionPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   value={form.department}
                   onChange={(e) => setForm({ ...form, department: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-lg ${errors.department ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">Select Department</option>
-                  {departments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
-                  ))}
-                </select>
+                </ListSelect>
                 {errors.department && (
                   <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
@@ -1448,30 +1417,23 @@ export default function AddRequisitionPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Category <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="procurement_requisitions_category_2"
                     value={editingItem.category}
                     onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
-                    {categories.map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Urgency
                   </label>
-                  <select
-                    value={editingItem.urgency || 'normal'}
+                  <ListSelect list="procurement_requisitions_urgency"
+                    value={editingItem.urgency ?? ''}
                     onChange={(e) => setEditingItem({ ...editingItem, urgency: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -1493,15 +1455,10 @@ export default function AddRequisitionPage() {
                       min="1"
                       className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                     />
-                    <select
+                    <ListSelect list="units"
                       value={editingItem.unit}
                       onChange={(e) => setEditingItem({ ...editingItem, unit: e.target.value })}
-                      className="h-8 rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {units.map(unit => (
-                        <option key={unit} value={unit}>{unit}</option>
-                      ))}
-                    </select>
+                      className="h-8 rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

@@ -2,10 +2,8 @@
 
 import React, { useState } from 'react';
 import {
-  CANDIDATE_SOURCES,
   Candidate,
   CandidateDetail,
-  EMPLOYMENT_TYPES,
   Interview,
   Recommendation,
   Requisition,
@@ -13,6 +11,7 @@ import {
 } from '@/services/hr-recruitment.service';
 import { Field, Shell, errText, input, num } from './ui';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 function useSubmit(onDone: () => void, onClose: () => void) {
   const [busy, setBusy] = useState(false);
@@ -122,9 +121,7 @@ export function CandidateDialog({
         <Field label="Email"><input type="email" className={input} value={f.email} onChange={set('email')} /></Field>
         <Field label="Phone"><input className={input} value={f.phone} onChange={set('phone')} /></Field>
         <Field label="Source">
-          <select className={input} value={f.source} onChange={set('source')}>
-            {CANDIDATE_SOURCES.map((s) => <option key={s}>{s}</option>)}
-          </select>
+          <ListSelect list="hr_candidate_source" className={input} value={f.source} onChange={set('source')} />
         </Field>
         <Field label="Referred by"><input className={input} value={f.referredBy} onChange={set('referredBy')} /></Field>
         <Field label="Current company"><input className={input} value={f.currentCompany} onChange={set('currentCompany')} /></Field>
@@ -302,9 +299,7 @@ export function OfferDialog({ c, onClose, onSaved }: { c: CandidateDetail | Cand
       <div className="grid grid-cols-2 gap-3">
         <Field label="Position"><input className={input} value={f.positionTitle} onChange={set('positionTitle')} /></Field>
         <Field label="Employment type">
-          <select className={input} value={f.employmentType} onChange={set('employmentType')}>
-            {EMPLOYMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
-          </select>
+          <ListSelect list="hr_employees_employment_type" className={input} value={f.employmentType} onChange={set('employmentType')} />
         </Field>
         <Field label={`Annual CTC (${currencySign()})`}><input type="number" min={1} className={input} value={f.annualCtc} onChange={set('annualCtc')} /></Field>
         <Field label={`Joining bonus (${currencySign()})`}><input type="number" min={0} className={input} value={f.joiningBonus} onChange={set('joiningBonus')} /></Field>
@@ -357,10 +352,9 @@ export function HireDialog({ c, onClose, onSaved }: { c: Candidate; onClose: () 
         <Field label="Joining date (blank = as offered)"><input type="date" className={input} value={f.joiningDate} onChange={set('joiningDate')} /></Field>
         <Field label="Date of birth"><input type="date" className={input} value={f.dateOfBirth} onChange={set('dateOfBirth')} /></Field>
         <Field label="Gender">
-          <select className={input} value={f.gender} onChange={set('gender')}>
+          <ListSelect list="gender" keepEmpty className={input} value={f.gender} onChange={set('gender')}>
             <option value="">—</option>
-            {['Male', 'Female', 'Other'].map((g) => <option key={g}>{g}</option>)}
-          </select>
+          </ListSelect>
         </Field>
         <Field label="Reporting manager"><input className={input} value={f.reportingManagerName} onChange={set('reportingManagerName')} /></Field>
         <Field label="Address"><input className={input} value={f.currentAddress} onChange={set('currentAddress')} /></Field>

@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Plus, X, Banknote, TrendingUp, CheckCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const toDateInput = (v: any): string => (v ? String(v).split('T')[0] : '');
 
@@ -269,18 +270,10 @@ export default function EditContractPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Contract Type *
                     </label>
-                    <select
+                    <ListSelect list="crm_contracts_type" keepEmpty
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="service">Service</option>
-                      <option value="subscription">Subscription</option>
-                      <option value="license">License</option>
-                      <option value="support">Support</option>
-                      <option value="maintenance">Maintenance</option>
-                      <option value="custom">Custom</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
               </div>
@@ -410,16 +403,10 @@ export default function EditContractPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Billing Cycle
                       </label>
-                      <select
+                      <ListSelect list="crm_contracts_billing_cycle" keepEmpty
                         value={formData.billingCycle}
                         onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="monthly">Monthly</option>
-                        <option value="quarterly">Quarterly</option>
-                        <option value="annually">Annually</option>
-                        <option value="one-time">One-Time</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>

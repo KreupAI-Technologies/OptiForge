@@ -10,6 +10,8 @@ import { Holiday, getHolidayStats } from '@/data/common-masters/holidays';
 
 import { hrMastersService } from '@/services/hr-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function HolidayMasterPage() {
   const [holidays, setHolidays] = useState<Holiday[]>([]);
@@ -24,7 +26,7 @@ export default function HolidayMasterPage() {
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<{ name: string; date: string; type: string; description: string }>({
-    name: '', date: '', type: 'national', description: '',
+    name: '', date: '', type: listStart('masters_holiday_master_type'), description: '',
   });
 
   const COMPANY_ID = '1';
@@ -118,7 +120,7 @@ export default function HolidayMasterPage() {
 
   const handleAddHoliday = () => {
     setEditingId(null);
-    setForm({ name: '', date: '', type: 'national', description: '' });
+    setForm({ name: '', date: '', type: listStart('masters_holiday_master_type'), description: '' });
     setShowModal(true);
   };
 
@@ -486,32 +488,25 @@ export default function HolidayMasterPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Holiday Type
                   </label>
-                  <select
+                  <ListSelect list="masters_holiday_master_type" keepEmpty
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
-                    <option value="national">National</option>
-                    <option value="regional">Regional</option>
-                    <option value="festival">Festival</option>
-                    <option value="restricted">Restricted</option>
-                    <option value="company">Company</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category
                   </label>
-                  <select
+                  <ListSelect list="masters_holiday_master_category" keepEmpty
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
-                    <option value="mandatory">Mandatory</option>
-                    <option value="optional">Optional</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -587,17 +582,10 @@ export default function HolidayMasterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                <select
+                <ListSelect list="masters_holiday_master_type"
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="national">National</option>
-                  <option value="regional">Regional</option>
-                  <option value="festival">Festival</option>
-                  <option value="restricted">Restricted</option>
-                  <option value="company">Company</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>

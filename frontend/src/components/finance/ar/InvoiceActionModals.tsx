@@ -6,10 +6,11 @@ import { Banknote, Mail, X, XCircle } from 'lucide-react';
 import {
   Invoice,
   InvoiceService,
-  PAYMENT_METHODS,
   RecordPaymentInput,
 } from '@/services/invoice.service';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(n || 0);
@@ -74,7 +75,7 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
   const today = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState<RecordPaymentInput>({
     paymentDate: today,
-    paymentMethod: 'Bank Transfer',
+    paymentMethod: listStart('finance_payments_payment_method'),
     amount: 0,
   });
   const [saving, setSaving] = useState(false);
@@ -82,7 +83,7 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
 
   useEffect(() => {
     if (isOpen && invoice) {
-      setForm({ paymentDate: today, paymentMethod: 'Bank Transfer', amount: invoice.amountDue });
+      setForm({ paymentDate: today, paymentMethod: listStart('finance_payments_payment_method'), amount: invoice.amountDue });
       setError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -160,11 +161,7 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
           </label>
           <label className="text-sm">
             <span className="block font-medium text-gray-700 mb-1">Method *</span>
-            <select value={form.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value as RecordPaymentInput['paymentMethod'])} className={input}>
-              {PAYMENT_METHODS.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
+            <ListSelect list="finance_payments_payment_method" value={form.paymentMethod} onChange={(e) => set('paymentMethod', e.target.value as RecordPaymentInput['paymentMethod'])} className={input} />
           </label>
           <label className="text-sm">
             <span className="block font-medium text-gray-700 mb-1">TDS deducted by customer</span>

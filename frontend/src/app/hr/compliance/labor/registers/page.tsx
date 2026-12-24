@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { BookOpen, Download, FileText, Users, Calendar, CheckCircle, Plus } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface StatutoryRegister {
   id: string;
@@ -35,7 +37,7 @@ export default function Page() {
     act: '',
     formNumber: '',
     applicability: '',
-    frequency: 'monthly',
+    frequency: listStart('hr_registers_frequency'),
     responsibility: '',
     format: 'both',
     retentionPeriod: '',
@@ -87,7 +89,7 @@ export default function Page() {
         status: form.status || undefined,
       });
       setShowAdd(false);
-      setForm({ registerName: '', act: '', formNumber: '', applicability: '', frequency: 'monthly', responsibility: '', format: 'both', retentionPeriod: '', status: 'up_to_date' });
+      setForm({ registerName: '', act: '', formNumber: '', applicability: '', frequency: listStart('hr_registers_frequency'), responsibility: '', format: 'both', retentionPeriod: '', status: 'up_to_date' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to create register');
@@ -377,11 +379,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="daily">Daily</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="ongoing">Ongoing</option>
-                </select>
+                <ListSelect list="hr_registers_frequency" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Responsibility</label>

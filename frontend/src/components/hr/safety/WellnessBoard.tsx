@@ -1,11 +1,13 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HeartPulse } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
-import { apiError, CHECKUP_TYPES, EXPOSURE_TYPES, FITNESS, PROGRAM_CATEGORIES, SafetyWellnessService, WellnessRecord } from '@/services/safety-health.service';
+import { apiError, FITNESS, SafetyWellnessService, WellnessRecord } from '@/services/safety-health.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type WellnessView = 'checkups' | 'programs' | 'occupational' | 'ergonomics';
 
@@ -321,7 +323,7 @@ function TextDialog({ title, label, ...p }: { title: string; label: string } & P
 }
 
 function CheckupDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleCheckup>[0]>) {
-  const [f, setF] = useState({ employeeName: '', employeeId: '', department: '', category: CHECKUP_TYPES[1], scheduledDate: today(), provider: '' });
+  const [f, setF] = useState({ employeeName: '', employeeId: '', department: '', category: listStart('hr_wellness_category'), scheduledDate: today(), provider: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -343,11 +345,7 @@ function CheckupDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleChec
           <input className={inputCls} value={f.department} onChange={set('department')} />
         </Field>
         <Field label="Checkup">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {CHECKUP_TYPES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_wellness_category" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Date">
           <input className={inputCls} type="date" min={today()} required value={f.scheduledDate} onChange={set('scheduledDate')} />
@@ -396,7 +394,7 @@ function CheckupResultDialog({ row, ...p }: { row: WellnessRecord } & P<{ comple
 }
 
 function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgram>[0]>) {
-  const [f, setF] = useState({ title: '', category: PROGRAM_CATEGORIES[0], scheduledDate: today(), endDate: '', provider: '', capacity: '', description: '' });
+  const [f, setF] = useState({ title: '', category: listStart('hr_wellness_category_2'), scheduledDate: today(), endDate: '', provider: '', capacity: '', description: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -422,11 +420,7 @@ function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgra
           <input className={inputCls} required value={f.title} onChange={set('title')} />
         </Field>
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {PROGRAM_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_wellness_category_2" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Starts">
           <input className={inputCls} type="date" required value={f.scheduledDate} onChange={set('scheduledDate')} />
@@ -449,7 +443,7 @@ function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgra
 }
 
 function ExposureDialog(p: P<Parameters<typeof SafetyWellnessService.recordExposure>[0]>) {
-  const [f, setF] = useState({ exposureType: EXPOSURE_TYPES[0], title: '', department: '', value: '', limit: '', unit: 'dB(A)', measuredOn: today(), provider: '' });
+  const [f, setF] = useState({ exposureType: listStart('exposure_type'), title: '', department: '', value: '', limit: '', unit: 'dB(A)', measuredOn: today(), provider: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -474,11 +468,7 @@ function ExposureDialog(p: P<Parameters<typeof SafetyWellnessService.recordExpos
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Exposure">
-          <select className={inputCls} value={f.exposureType} onChange={set('exposureType')}>
-            {EXPOSURE_TYPES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="exposure_type" className={inputCls} value={f.exposureType} onChange={set('exposureType')} />
         </Field>
         <Field label="Location / process">
           <input className={inputCls} required value={f.title} onChange={set('title')} />

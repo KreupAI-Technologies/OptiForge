@@ -12,7 +12,6 @@ import {
   PRIORITY_TONE,
   supportDesk,
   Ticket,
-  TICKET_PRIORITIES,
   TICKET_SLA_LABEL,
   TICKET_SLA_TONE,
   TICKET_STATUS_LABEL,
@@ -20,6 +19,7 @@ import {
   type TicketPage,
 } from '@/services/support-desk.service';
 import { ACTION_LABEL, availableActions, INSTANT, runInstant, TicketAction, TicketActionDialog } from './TicketActions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const PAGE_SIZE = 50;
 
@@ -198,14 +198,9 @@ export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number, subject, customer…" className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="priority_urgent" keepEmpty aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All priorities</option>
-            {TICKET_PRIORITIES.map((x) => (
-              <option key={x} value={x}>
-                {humanise(x)}
-              </option>
-            ))}
-          </select>
+          </ListSelect>
           {!p.sla && (
             <select aria-label="SLA" value={sla} onChange={(e) => setSla(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="">Any SLA state</option>

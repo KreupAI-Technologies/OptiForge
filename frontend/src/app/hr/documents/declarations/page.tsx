@@ -8,6 +8,7 @@ import apiClient from '@/lib/api-client';
 import { AttachmentsService } from '@/services/attachments.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { recentFiscalYears } from '@/lib/periods';
 
 interface Declaration {
   id: string;
@@ -24,7 +25,7 @@ interface Declaration {
 }
 
 export default function DeclarationsPage() {
-  const [selectedFY, setSelectedFY] = useState('2025-26');
+  const [selectedFY, setSelectedFY] = useState(() => recentFiscalYears(1)[0]);
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [loadedDeclarations, setLoadedDeclarations] = useState<Declaration[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -34,7 +35,7 @@ export default function DeclarationsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
-  const emptyAddForm = { declarationType: '', financialYear: '2025-26', amount: '' };
+  const emptyAddForm = { declarationType: '', financialYear: recentFiscalYears(1)[0], amount: '' };
   const [addForm, setAddForm] = useState({ ...emptyAddForm });
 
   const handleCreate = async () => {
@@ -261,9 +262,7 @@ export default function DeclarationsPage() {
               onChange={(e) => setSelectedFY(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
-              <option value="2025-26">FY 2025-26</option>
-              <option value="2024-25">FY 2024-25</option>
-              <option value="2023-24">FY 2023-24</option>
+              {recentFiscalYears().map((y) => <option key={y} value={y}>FY {y}</option>)}
             </select>
           </div>
           <div className="flex-1">
@@ -450,9 +449,7 @@ export default function DeclarationsPage() {
               <div>
                 <label className="mb-1 block text-sm font-medium text-gray-700">Financial Year</label>
                 <select value={addForm.financialYear} onChange={(e) => setAddForm(f => ({ ...f, financialYear: e.target.value }))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="2025-26">FY 2025-26</option>
-                  <option value="2024-25">FY 2024-25</option>
-                  <option value="2023-24">FY 2023-24</option>
+                  {recentFiscalYears().map((y) => <option key={y} value={y}>FY {y}</option>)}
                 </select>
               </div>
               <div>

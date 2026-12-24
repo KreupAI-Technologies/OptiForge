@@ -1286,7 +1286,7 @@ export function CriticalPathModal({ isOpen, onClose }: { isOpen: boolean; onClos
 }
 
 // 8. Add Task Link Modal
-export function AddTaskLinkModal({ isOpen, onClose, onAdd }: { isOpen: boolean; onClose: () => void; onAdd: (link: any) => void }) {
+export function AddTaskLinkModal({ isOpen, onClose, onAdd, tasks }: { tasks: { id: string; name: string }[]; isOpen: boolean; onClose: () => void; onAdd: (link: any) => void }) {
   const [fromTask, setFromTask] = useState('')
   const [toTask, setToTask] = useState('')
   const [linkType, setLinkType] = useState('finish-to-start')
@@ -1306,16 +1306,14 @@ export function AddTaskLinkModal({ isOpen, onClose, onAdd }: { isOpen: boolean; 
             <label className="block text-sm font-medium text-gray-700 mb-2">From Task</label>
             <select value={fromTask} onChange={(e) => setFromTask(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="">Select task...</option>
-              <option value="1">Site Survey & Planning</option>
-              <option value="2">Equipment Procurement</option>
+              {tasks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">To Task</label>
             <select value={toTask} onChange={(e) => setToTask(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="">Select task...</option>
-              <option value="3">Material Procurement</option>
-              <option value="4">Quality Inspection</option>
+              {tasks.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </div>
           <div>

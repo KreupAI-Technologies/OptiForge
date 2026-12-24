@@ -10,6 +10,7 @@ import { HRComplianceService, PolicyAcknowledgmentRecord } from '@/services/hr-c
 import { openUrl } from '@/lib/safe-url';
 import { escapeHtml as esc } from '@/lib/html';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const POLICY_CATEGORIES = ['code_of_conduct', 'compliance', 'safety', 'hr', 'it_security', 'other'] as const;
 const ACK_VIAS = ['digital_signature', 'email', 'in_person'] as const;
@@ -207,8 +208,6 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
     other: 'bg-gray-100 text-gray-700'
   };
 
-  const departments = ['All Departments', 'Manufacturing', 'HR', 'IT', 'Finance', 'Operations'];
-
   const getDaysOverdue = (dueDate: string) => {
     const days = Math.floor((new Date().getTime() - new Date(dueDate).getTime()) / (1000 * 60 * 60 * 24));
     return days > 0 ? days : 0;
@@ -317,24 +316,16 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_acknowledgment_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="code_of_conduct">Code of Conduct</option>
-              <option value="compliance">Compliance</option>
-              <option value="safety">Safety</option>
-              <option value="hr">HR</option>
-              <option value="it_security">IT Security</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              {departments.map((dept, idx) => (
-                <option key={idx} value={dept === 'All Departments' ? 'all' : dept}>{dept}</option>
-              ))}
-            </select>
+            <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All departments</option>
+              </ListSelect>
           </div>
         </div>
       </div>

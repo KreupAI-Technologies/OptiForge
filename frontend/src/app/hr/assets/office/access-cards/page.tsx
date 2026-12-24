@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Key, Calendar, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 function parseAccessZones(raw: unknown): string[] {
   if (Array.isArray(raw)) return raw.map((z) => String(z));
@@ -47,7 +49,7 @@ export default function Page() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<AccessCard | null>(null);
   const [showAdd, setShowAdd] = useState(false);
-  const [addForm, setAddForm] = useState({ issuedTo: '', cardNumber: '', employeeCode: '', department: '', designation: '', cardType: 'employee' as AccessCard['cardType'], accessLevel: 'basic' as AccessCard['accessLevel'], accessZones: '', location: '', issuedBy: '' });
+  const [addForm, setAddForm] = useState({ issuedTo: '', cardNumber: '', employeeCode: '', department: '', designation: '', cardType: listStart('hr_access_cards_card_type') as AccessCard['cardType'], accessLevel: listStart('access_level') as AccessCard['accessLevel'], accessZones: '', location: '', issuedBy: '' });
 
   // Issuance (handleAdd) persists via HrAssetsService.createAccessCard.
   // Secondary deactivate/replace/renew actions persist via updateAccessCard (PUT /hr/access-cards/:id).
@@ -91,7 +93,7 @@ export default function Page() {
       };
       setAccessCards(prev => [created, ...prev]);
       setShowAdd(false);
-      setAddForm({ issuedTo: '', cardNumber: '', employeeCode: '', department: '', designation: '', cardType: 'employee', accessLevel: 'basic', accessZones: '', location: '', issuedBy: '' });
+      setAddForm({ issuedTo: '', cardNumber: '', employeeCode: '', department: '', designation: '', cardType: listStart('hr_access_cards_card_type'), accessLevel: listStart('access_level'), accessZones: '', location: '', issuedBy: '' });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to save');
     }
@@ -283,23 +285,15 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_access_cards_card_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="employee">Employee</option>
-              <option value="contractor">Contractor</option>
-              <option value="visitor">Visitor</option>
-              <option value="temp">Temporary</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Access Level</label>
-            <select value={selectedAccessLevel} onChange={(e) => setSelectedAccessLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="access_level" keepEmpty value={selectedAccessLevel} onChange={(e) => setSelectedAccessLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Levels</option>
-              <option value="basic">Basic</option>
-              <option value="standard">Standard</option>
-              <option value="elevated">Elevated</option>
-              <option value="admin">Admin</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -542,21 +536,11 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-                <select value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as AccessCard['cardType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="employee">Employee</option>
-                  <option value="contractor">Contractor</option>
-                  <option value="visitor">Visitor</option>
-                  <option value="temp">Temporary</option>
-                </select>
+                <ListSelect list="hr_access_cards_card_type" value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as AccessCard['cardType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Access Level</label>
-                <select value={addForm.accessLevel} onChange={(e) => setAddForm({ ...addForm, accessLevel: e.target.value as AccessCard['accessLevel'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="basic">Basic</option>
-                  <option value="standard">Standard</option>
-                  <option value="elevated">Elevated</option>
-                  <option value="admin">Admin</option>
-                </select>
+                <ListSelect list="access_level" value={addForm.accessLevel} onChange={(e) => setAddForm({ ...addForm, accessLevel: e.target.value as AccessCard['accessLevel'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>

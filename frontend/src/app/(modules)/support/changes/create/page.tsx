@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { FileText, Calendar, AlertCircle, CheckCircle, Upload } from 'lucide-react'
 import { itil } from '@/services/support-itil.service'
 import { supportAssets } from '@/services/support-assets.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 interface ChangeRequest {
   title: string
@@ -43,9 +45,9 @@ export default function CreateChange() {
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [formData, setFormData] = useState<ChangeRequest>({
     title: '',
-    type: 'Normal',
+    type: listStart('support_changes_type'),
     category: '',
-    priority: 'P2',
+    priority: listStart('support_changes_priority'),
     description: '',
     reason: '',
     impact: '',
@@ -72,28 +74,6 @@ export default function CreateChange() {
         .map(a => ({ id: a.id, name: a.assetTag ? `${a.name} (${a.assetTag})` : a.name, category: a.category }))))
       .catch(e => setSystemsError(e instanceof Error ? e.message : 'Could not load configuration items'))
   }, [])
-
-  const categories = [
-    'Infrastructure',
-    'Application',
-    'Database',
-    'Network',
-    'Security',
-    'Hardware',
-    'Software Update',
-    'Configuration',
-    'Emergency Patch'
-  ]
-
-  const departments = [
-    'IT Operations',
-    'Application Development',
-    'Infrastructure',
-    'Security',
-    'Network',
-    'Database Administration',
-    'End User Computing'
-  ]
 
   const steps = [
     { number: 1, title: 'Basic Information', icon: FileText },
@@ -244,63 +224,46 @@ export default function CreateChange() {
                 <label className="block text-sm font-medium mb-2">
                   Change Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="support_changes_type"
                   value={formData.type}
                   onChange={(e) => handleInputChange('type', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Standard">Standard - Pre-approved change</option>
-                  <option value="Normal">Normal - Requires CAB approval</option>
-                  <option value="Emergency">Emergency - Urgent change</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="support_changes_category"
                   value={formData.category}
                   onChange={(e) => handleInputChange('category', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select category...</option>
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="support_changes_priority"
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="P0">P0 - Critical (Service Down)</option>
-                  <option value="P1">P1 - High (Major Impact)</option>
-                  <option value="P2">P2 - Medium (Moderate Impact)</option>
-                  <option value="P3">P3 - Low (Minor Impact)</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   value={formData.department}
                   onChange={(e) => handleInputChange('department', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department...</option>
-                  {departments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div className="col-span-2">
@@ -400,38 +363,27 @@ export default function CreateChange() {
                   <label className="block text-sm font-medium mb-2">
                     Number of Affected Users <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="support_changes_affected_users" keepEmpty
                     value={formData.affectedUsers}
                     onChange={(e) => handleInputChange('affectedUsers', e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select range...</option>
-                    <option value="1-10">1-10 users</option>
-                    <option value="11-50">11-50 users</option>
-                    <option value="51-100">51-100 users</option>
-                    <option value="101-500">101-500 users</option>
-                    <option value="500+">500+ users</option>
                     <option value="All">All users</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
                     Estimated Duration <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="estimated_duration"
                     value={formData.estimatedDuration}
                     onChange={(e) => handleInputChange('estimatedDuration', e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select duration...</option>
-                    <option value="< 30 min">Less than 30 minutes</option>
-                    <option value="30 min - 1 hour">30 minutes - 1 hour</option>
-                    <option value="1-2 hours">1-2 hours</option>
-                    <option value="2-4 hours">2-4 hours</option>
-                    <option value="4-8 hours">4-8 hours</option>
-                    <option value="8+ hours">More than 8 hours</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
 

@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { InvoiceService, InvoiceType } from '@/services/invoice.service';
+import { InvoiceService, InvoiceType, termDays } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 import { MasterDataService } from '@/services/master-data.service';
 import {
@@ -20,6 +20,8 @@ import {
   Mail,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart, useOptionList } from '@/lib/option-lists';
 
 interface LineItem {
   id: string;
@@ -59,16 +61,6 @@ interface InvoiceFormData {
   termsConditions: string;
 }
 
-const indianStates = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
-  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
-  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
-  'Uttarakhand', 'West Bengal',
-];
-
-const paymentTermsOptions = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Due on Receipt'];
-
 export default function AddInvoicePage() {
   // Product suggestions come from the product master; free text stays allowed for services.
   const [productNames, setProductNames] = useState<string[]>([]);
@@ -88,6 +80,7 @@ export default function AddInvoicePage() {
     };
   }, []);
   const router = useRouter();
+  const terms = useOptionList('payment_terms');
   const [showPreview, setShowPreview] = useState(false);
 
   const [formData, setFormData] = useState<InvoiceFormData>({
@@ -97,7 +90,7 @@ export default function AddInvoicePage() {
     invoiceDate: new Date().toISOString().split('T')[0],
     dueDate: '',
     poReference: '',
-    paymentTerms: 'Net 30',
+    paymentTerms: listStart('payment_terms'),
     billingAddress: {
       street: '',
       city: '',
@@ -155,7 +148,7 @@ export default function AddInvoicePage() {
       customerGST: party?.gstNumber ?? '',
       billingAddress: { ...prev.billingAddress, street: party?.billingAddress ?? prev.billingAddress.street, state: party?.billingState ?? prev.billingAddress.state },
       paymentTerms:
-        party?.creditDays === undefined ? prev.paymentTerms : party.creditDays === 0 ? 'Due on Receipt' : `Net ${party.creditDays}`,
+        terms?.values.find((t) => t.isActive && termDays(t.value) === party?.creditDays)?.value ?? prev.paymentTerms,
     }));
     setSelectedCompanyInfo(party ? { email: party.email ?? '', phone: party.phone ?? '' } : null);
   };
@@ -379,15 +372,10 @@ export default function AddInvoicePage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-                    <select
+                    <ListSelect list="payment_terms"
                       value={formData.paymentTerms}
                       onChange={(e) => updateFormData('paymentTerms', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {paymentTermsOptions.map(term => (
-                        <option key={term} value={term}>{term}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div className="md:col-span-3">
@@ -506,15 +494,10 @@ export default function AddInvoicePage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-                      <select
+                      <ListSelect list="states" keepEmpty
                         value={formData.billingAddress.state}
                         onChange={(e) => updateAddress('billingAddress', 'state', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {indianStates.map(state => (
-                          <option key={state} value={state}>{state}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
                 </div>
@@ -560,15 +543,10 @@ export default function AddInvoicePage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-                      <select
+                      <ListSelect list="states" keepEmpty
                         value={formData.shippingAddress.state}
                         onChange={(e) => updateAddress('shippingAddress', 'state', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {indianStates.map(state => (
-                          <option key={state} value={state}>{state}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
                 </div>
@@ -658,17 +636,10 @@ export default function AddInvoicePage() {
 
                         <div className="col-span-6 md:col-span-1">
                           <label className="block text-xs font-medium text-gray-700 mb-1">Tax%</label>
-                          <select
+                          <ListSelect list="tax_rate"
                             value={item.taxRate}
                             onChange={(e) => updateLineItem(index, 'taxRate', e.target.value)}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                          >
-                            <option value="0">0%</option>
-                            <option value="5">5%</option>
-                            <option value="12">12%</option>
-                            <option value="18">18%</option>
-                            <option value="28">28%</option>
-                          </select>
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </div>
 
                         <div className="col-span-12 flex items-end space-x-2">

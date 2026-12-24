@@ -6,9 +6,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, EmergencySpareRequest } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface EmergencySparesProps {
     projectId: string;
@@ -129,20 +129,9 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="urgency">Urgency</Label>
-                                <Select
+                                <ListSelect list="projects_spares_urgency"
                                     value={urgency}
-                                    onValueChange={(value: any) => setUrgency(value)}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select urgency" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Low">Low</SelectItem>
-                                        <SelectItem value="Medium">Medium</SelectItem>
-                                        <SelectItem value="High">High</SelectItem>
-                                        <SelectItem value="Critical">Critical</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(e) => setUrgency((e.target.value as any))} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="reason">Reason</Label>

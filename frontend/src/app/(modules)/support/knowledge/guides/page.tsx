@@ -11,6 +11,9 @@ import {
   Star, Play, FileText, CheckCircle, ArrowRight, AlertCircle,
   Grid, List, BookMarked, Calendar, Tag, X, Loader2, Edit, Trash2
 } from 'lucide-react'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
+import { useListValues } from '@/lib/option-lists'
 
 interface Guide {
   id: string
@@ -52,8 +55,8 @@ const EMPTY_FORM: GuideForm = {
   title: '',
   description: '',
   content: '',
-  category: 'Getting Started',
-  difficulty: 'Beginner',
+  category: listStart('support_guides_category'),
+  difficulty: listStart('support_guides_difficulty'),
   readTime: '',
   author: '',
   tags: '',
@@ -61,8 +64,6 @@ const EMPTY_FORM: GuideForm = {
   format: 'Article',
 }
 
-const CATEGORY_OPTIONS = ['Getting Started', 'Advanced Features', 'Best Practices', 'Integration', 'Administration']
-const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced']
 const FORMATS = ['Article', 'Video', 'Interactive']
 
 const mapGuide = (r: SupportGuideRecord): Guide => ({
@@ -134,8 +135,10 @@ export default function Guides() {
 
   useEffect(() => { load() }, [load])
 
-  const categories = ['all', ...Array.from(new Set([...CATEGORY_OPTIONS, ...guides.map(g => g.category).filter(Boolean)]))]
-  const difficulties = ['all', ...DIFFICULTIES]
+  const guideCategories = useListValues('support_guides_category')
+  const guideLevels = useListValues('support_guides_difficulty')
+  const categories = ['all', ...Array.from(new Set([...guideCategories, ...guides.map(g => g.category).filter(Boolean)]))]
+  const difficulties = ['all', ...guideLevels]
 
   const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000
   const readMinutes = guides.map(g => parseInt(g.readTime, 10)).filter(n => !Number.isNaN(n))
@@ -672,12 +675,8 @@ export default function Guides() {
                 className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
               />
               <div className="grid grid-cols-3 gap-2">
-                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                  {CATEGORY_OPTIONS.map(c => <option key={c}>{c}</option>)}
-                </select>
-                <select value={form.difficulty} onChange={e => setForm({ ...form, difficulty: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                  {DIFFICULTIES.map(c => <option key={c}>{c}</option>)}
-                </select>
+                <ListSelect list="support_guides_category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                <ListSelect list="support_guides_difficulty" value={form.difficulty} onChange={e => setForm({ ...form, difficulty: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                 <select value={form.format} onChange={e => setForm({ ...form, format: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   {FORMATS.map(c => <option key={c}>{c}</option>)}
                 </select>

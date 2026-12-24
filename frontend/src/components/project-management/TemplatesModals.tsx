@@ -3,6 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Plus, Edit, Copy, Trash2, Star, FileText, Settings, Share2, Archive } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Modal 1: Create Template Modal (Blue Gradient)
 interface CreateTemplateModalProps {
@@ -14,9 +16,9 @@ interface CreateTemplateModalProps {
 export function CreateTemplateModal({ isOpen, onClose, onCreate }: CreateTemplateModalProps) {
   const [formData, setFormData] = useState({
     templateName: '',
-    projectType: 'Commercial Kitchen',
-    category: 'Standard',
-    complexity: 'Medium',
+    projectType: listStart('projects_milestone_templates_project_type'),
+    category: listStart('projects_templates_category'),
+    complexity: listStart('projects_templates_complexity'),
     description: '',
     estimatedDuration: '',
     estimatedBudget: '',
@@ -44,29 +46,16 @@ export function CreateTemplateModal({ isOpen, onClose, onCreate }: CreateTemplat
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Project Type *</label>
-              <select value={formData.projectType} onChange={(e) => setFormData({ ...formData, projectType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option>Commercial Kitchen</option>
-                <option>Cold Room</option>
-                <option>Switchgear</option>
-                <option>Industrial Kitchen</option>
-              </select>
+              <ListSelect list="projects_milestone_templates_project_type" value={formData.projectType} onChange={(e) => setFormData({ ...formData, projectType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category *</label>
-              <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option>Standard</option>
-                <option>Custom</option>
-                <option>Industry</option>
-              </select>
+              <ListSelect list="projects_templates_category" value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Complexity *</label>
-            <select value={formData.complexity} onChange={(e) => setFormData({ ...formData, complexity: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              <option>Simple</option>
-              <option>Medium</option>
-              <option>Complex</option>
-            </select>
+            <ListSelect list="projects_templates_complexity" value={formData.complexity} onChange={(e) => setFormData({ ...formData, complexity: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>

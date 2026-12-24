@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { AlertCircle, Upload, FileText, User, X } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MissingDocument {
   id: string;
@@ -235,16 +236,13 @@ export default function MissingDocumentsPage() {
           </div>
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select
+            <ListSelect list="priority_urgent" keepEmpty
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="high">High Priority</option>
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

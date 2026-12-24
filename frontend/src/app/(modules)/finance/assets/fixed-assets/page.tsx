@@ -8,6 +8,8 @@ import { Package, TrendingDown, Calendar, Wrench, AlertCircle, Plus, Search, Fil
 import { FinanceService } from '@/services/finance.service';
 import { lookup } from '@/lib/lookup';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface FixedAsset {
   id: string;
@@ -49,13 +51,13 @@ export default function FixedAssetsPage() {
     id: '',
     assetCode: '',
     assetName: '',
-    category: 'Office Equipment',
+    category: listStart('finance_fixed_assets_category'),
     location: '',
     purchaseDate: '',
     purchaseValue: 0,
     salvageValue: 0,
     usefulLife: 0,
-    depreciationMethod: 'Straight Line',
+    depreciationMethod: listStart('depreciation_method'),
     accumulatedDepreciation: 0,
     netBookValue: 0,
     status: 'Active',
@@ -389,19 +391,13 @@ export default function FixedAssetsPage() {
 
                 <div className="flex items-center gap-2">
                   <Filter className="w-4 h-4 text-gray-400" />
-                  <select
+                  <ListSelect list="finance_fixed_assets_category" keepEmpty
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
                     className="h-8 text-gray-900 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
-                    <option value="Land & Building">Land & Building</option>
-                    <option value="Plant & Machinery">Plant & Machinery</option>
-                    <option value="Furniture & Fixtures">Furniture & Fixtures</option>
-                    <option value="Vehicles">Vehicles</option>
-                    <option value="Computers">Computers</option>
-                    <option value="Office Equipment">Office Equipment</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -615,12 +611,8 @@ export default function FixedAssetsPage() {
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Category</span>
-                <select value={formAsset.category} onChange={(e) => setFormAsset({ ...formAsset, category: e.target.value as FixedAsset['category'] })}
-                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  {['Land & Building', 'Plant & Machinery', 'Furniture & Fixtures', 'Vehicles', 'Computers', 'Office Equipment'].map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                <ListSelect list="finance_fixed_assets_category" value={formAsset.category} onChange={(e) => setFormAsset({ ...formAsset, category: e.target.value as FixedAsset['category'] })}
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Location</span>
@@ -634,12 +626,8 @@ export default function FixedAssetsPage() {
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Depreciation Method</span>
-                <select value={formAsset.depreciationMethod} onChange={(e) => setFormAsset({ ...formAsset, depreciationMethod: e.target.value as FixedAsset['depreciationMethod'] })}
-                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  {['Straight Line', 'Written Down Value', 'Double Declining', 'Units of Production', 'Sum of Years Digits'].map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
+                <ListSelect list="depreciation_method" value={formAsset.depreciationMethod} onChange={(e) => setFormAsset({ ...formAsset, depreciationMethod: e.target.value as FixedAsset['depreciationMethod'] })}
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Purchase Value</span>

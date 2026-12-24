@@ -7,6 +7,8 @@ import { MasterDataService, MDVendor, mdLabel } from '@/services/master-data.ser
 import { InvoiceService, InvoiceType } from '@/services/invoice.service';
 import { ArrowLeft, Save, Plus, Trash2, FileCheck } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { listStartNumber } from '@/lib/option-lists'
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface BillLineItem {
@@ -64,9 +66,6 @@ const billTypes = [
   { value: 'credit_note', label: 'Credit Note' },
 ];
 
-const gstRates = [0, 5, 12, 18, 28];
-const units = ['MT', 'KG', 'PC', 'BOX', 'SET', 'LTR', 'SQM', 'RM', 'NOS', 'FT', 'CUM'];
-
 export default function AddPayablePage() {
   const router = useRouter();
 
@@ -100,7 +99,7 @@ export default function AddPayablePage() {
         unitPrice: 0,
         discount: 0,
         taxableAmount: 0,
-        gstRate: 18,
+        gstRate: listStartNumber('tax_rate'),
         cgst: 0,
         sgst: 0,
         igst: 0,
@@ -217,7 +216,7 @@ export default function AddPayablePage() {
       unitPrice: 0,
       discount: 0,
       taxableAmount: 0,
-      gstRate: 18,
+      gstRate: listStartNumber('tax_rate'),
       cgst: 0,
       sgst: 0,
       igst: 0,
@@ -563,16 +562,11 @@ export default function AddPayablePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Unit <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="units"
                       value={item.unit}
                       onChange={(e) => handleLineItemChange(index, 'unit', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      required
-                    >
-                      {units.map((unit) => (
-                        <option key={unit} value={unit}>{unit}</option>
-                      ))}
-                    </select>
+                      required />
                   </div>
 
                   {/* Unit Price */}
@@ -614,16 +608,11 @@ export default function AddPayablePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       GST Rate (%) <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="tax_rate"
                       value={item.gstRate}
                       onChange={(e) => handleLineItemChange(index, 'gstRate', parseFloat(e.target.value))}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      required
-                    >
-                      {gstRates.map((rate) => (
-                        <option key={rate} value={rate}>{rate}%</option>
-                      ))}
-                    </select>
+                      required />
                   </div>
 
                   {/* Description */}

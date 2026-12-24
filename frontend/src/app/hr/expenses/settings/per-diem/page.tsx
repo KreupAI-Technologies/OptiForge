@@ -9,6 +9,8 @@ import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
 import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PerDiemRate {
   id: string;
@@ -128,7 +130,7 @@ export default function Page() {
   // Form state
   const [formData, setFormData] = useState({
     locationName: '',
-    locationType: 'domestic' as 'domestic' | 'international',
+    locationType: listStart('hr_per_diem_location_type') as 'domestic' | 'international',
     country: '',
     state: '',
     city: '',
@@ -166,7 +168,7 @@ export default function Page() {
   const resetForm = () => {
     setFormData({
       locationName: '',
-      locationType: 'domestic',
+      locationType: listStart('hr_per_diem_location_type'),
       country: '',
       state: '',
       city: '',
@@ -490,15 +492,13 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Type:</label>
-            <select
+            <ListSelect list="hr_per_diem_location_type" keepEmpty
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="domestic">Domestic</option>
-              <option value="international">International</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Status:</label>
@@ -567,15 +567,11 @@ export default function Page() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Location Type *</label>
-                      <select
+                      <ListSelect list="hr_per_diem_location_type"
                         required
                         value={formData.locationType}
                         onChange={(e) => setFormData({ ...formData, locationType: e.target.value as 'domestic' | 'international' })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="domestic">Domestic</option>
-                        <option value="international">International</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Country *</label>

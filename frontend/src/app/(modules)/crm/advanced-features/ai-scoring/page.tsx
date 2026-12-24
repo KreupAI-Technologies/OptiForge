@@ -31,7 +31,7 @@ interface ScoringRule {
 
 const RULE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Rule name', required: true, wide: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['demographic', 'firmographic', 'engagement', 'behavior', 'source'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_lead_scoring_category' },
   {
     key: 'field',
     label: 'Lead field',

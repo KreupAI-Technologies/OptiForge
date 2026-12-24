@@ -7,6 +7,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User, X, Mail, Printer, Send } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Form16Record {
   id: string;
@@ -31,7 +33,7 @@ interface Form16Record {
 
 export default function Form16Page() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedFinancialYear, setSelectedFinancialYear] = useState('2024-25');
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -145,8 +147,6 @@ export default function Form16Page() {
       return matchesSearch && matchesDepartment && matchesStatus && matchesFY;
     });
   }, [form16Records, searchTerm, selectedDepartment, selectedStatus, selectedFinancialYear]);
-
-  const departments = ['all', 'Production', 'Quality', 'Maintenance', 'Logistics', 'HR'];
   const statuses = ['all', 'draft', 'generated', 'issued', 'downloaded'];
   const financialYears = ['2024-25', '2023-24', '2022-23'];
 
@@ -311,17 +311,10 @@ export default function Form16Page() {
               </option>
             ))}
           </select>
-          <select
+          <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {departments.map(dept => (
-              <option key={dept} value={dept}>
-                {dept === 'all' ? 'All Departments' : dept}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm" />
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}

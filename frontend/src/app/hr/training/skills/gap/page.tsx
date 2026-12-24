@@ -17,6 +17,7 @@ import {
   Legend,
   Tooltip
 } from 'recharts';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface SkillGap {
   id: number | string;
@@ -168,17 +169,13 @@ export default function GapAnalysisPage() {
           <p className="text-gray-500 mt-1">Identify and bridge competency gaps across the organization</p>
         </div>
         <div className="flex gap-3">
-          <select
+          <ListSelect list="departments" keepEmpty
             className="h-8 text-gray-700 block w-full rounded border border-gray-300 px-2 text-sm"
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
           >
             <option>All Departments</option>
-            <option>Engineering</option>
-            <option>Sales</option>
-            <option>Marketing</option>
-            <option>Human Resources</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

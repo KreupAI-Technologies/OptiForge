@@ -7,6 +7,8 @@ import { Calendar, CheckCircle, AlertCircle, Clock, FileText, Upload, RefreshCw 
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { lookup } from '@/lib/lookup';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface LicenseRenewal {
   id: string;
@@ -72,7 +74,7 @@ export default function Page() {
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<{ name: string; applicationNumber: string; renewalDueDate: string; submissionDeadline: string; priority: string; assignedTo: string; renewalCost: string; status: string }>({
-    name: '', applicationNumber: '', renewalDueDate: '', submissionDeadline: '', priority: 'medium', assignedTo: '', renewalCost: '', status: 'upcoming',
+    name: '', applicationNumber: '', renewalDueDate: '', submissionDeadline: '', priority: listStart('priority_basic'), assignedTo: '', renewalCost: '', status: 'upcoming',
   });
 
   const handleSave = async () => {
@@ -90,7 +92,7 @@ export default function Page() {
         status: form.status || undefined,
       });
       setShowAdd(false);
-      setForm({ name: '', applicationNumber: '', renewalDueDate: '', submissionDeadline: '', priority: 'medium', assignedTo: '', renewalCost: '', status: 'upcoming' });
+      setForm({ name: '', applicationNumber: '', renewalDueDate: '', submissionDeadline: '', priority: listStart('priority_basic'), assignedTo: '', renewalCost: '', status: 'upcoming' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to add renewal');
@@ -258,12 +260,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="priority_urgent" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -468,11 +467,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
+                <ListSelect list="priority_basic" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Assigned To</label>

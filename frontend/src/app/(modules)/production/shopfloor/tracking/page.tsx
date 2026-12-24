@@ -9,6 +9,7 @@ import { ArrowLeft, RefreshCw, Filter, Activity, Clock, CheckCircle, AlertTriang
 import { StationDetailModal, StationDetail } from '@/components/shopfloor/ShopFloorDetailModals';
 import { productionMesService, ShopFloorEntry } from '@/services/production/production-mes.service';
 import { isToday } from '@/lib/local-day';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface WorkStation {
   id: string;
@@ -306,19 +307,13 @@ export default function ShopFloorTrackingPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="departments" keepEmpty
             value={filterDepartment}
             onChange={(e) => setFilterDepartment(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Departments</option>
-            <option value="Cutting">Cutting</option>
-            <option value="Welding">Welding</option>
-            <option value="Finishing">Finishing</option>
-            <option value="Assembly">Assembly</option>
-            <option value="Quality Control">Quality Control</option>
-            <option value="Packaging">Packaging</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

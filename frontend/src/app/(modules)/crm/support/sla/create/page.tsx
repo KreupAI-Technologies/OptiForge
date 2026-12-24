@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X, Clock, Target } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function CreateSLAPolicyPage() {
   const router = useRouter();
@@ -14,7 +16,7 @@ export default function CreateSLAPolicyPage() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    priority: 'medium' as 'critical' | 'high' | 'medium' | 'low',
+    priority: listStart('priority') as 'critical' | 'high' | 'medium' | 'low',
     category: 'all' as 'technical' | 'billing' | 'general' | 'all',
     firstResponseTime: '',
     resolutionTime: '',
@@ -158,32 +160,23 @@ export default function CreateSLAPolicyPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Priority Level *
                       </label>
-                      <select
+                      <ListSelect list="priority"
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="critical">Critical</option>
-                        <option value="high">High</option>
-                        <option value="medium">Medium</option>
-                        <option value="low">Low</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Category *
                       </label>
-                      <select
+                      <ListSelect list="crm_sla_category" keepEmpty
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="all">All Categories</option>
-                        <option value="technical">Technical</option>
-                        <option value="billing">Billing</option>
-                        <option value="general">General</option>
-                      </select>
+                      </ListSelect>
                     </div>
                   </div>
                 </div>

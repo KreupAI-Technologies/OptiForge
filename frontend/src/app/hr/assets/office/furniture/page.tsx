@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Armchair, User, MapPin } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface FurnitureAsset {
   id: string;
@@ -35,7 +37,7 @@ export default function Page() {
   const [selected, setSelected] = useState<FurnitureAsset | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [allocateTarget, setAllocateTarget] = useState<FurnitureAsset | null>(null);
-  const [addForm, setAddForm] = useState({ item: '', brand: '', cost: '', location: '', category: 'chair' as FurnitureAsset['category'] });
+  const [addForm, setAddForm] = useState({ item: '', brand: '', cost: '', location: '', category: listStart('hr_furniture_category') as FurnitureAsset['category'] });
   const [allocForm, setAllocForm] = useState({ employeeName: '', employeeCode: '', department: '' });
   const [saving, setSaving] = useState(false);
 
@@ -64,7 +66,7 @@ export default function Page() {
       };
       setLoadedFurniture((prev) => [newRow, ...prev]);
       setShowAdd(false);
-      setAddForm({ item: '', brand: '', cost: '', location: '', category: 'chair' });
+      setAddForm({ item: '', brand: '', cost: '', location: '', category: listStart('hr_furniture_category') });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to add furniture');
     } finally {
@@ -223,14 +225,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_furniture_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="desk">Desk</option>
-              <option value="chair">Chair</option>
-              <option value="cabinet">Cabinet</option>
-              <option value="table">Table</option>
-              <option value="storage">Storage</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -358,14 +355,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as FurnitureAsset['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="desk">Desk</option>
-                  <option value="chair">Chair</option>
-                  <option value="cabinet">Cabinet</option>
-                  <option value="table">Table</option>
-                  <option value="storage">Storage</option>
-                  <option value="other">Other</option>
-                </select>
+                <ListSelect list="hr_furniture_category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as FurnitureAsset['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-3">

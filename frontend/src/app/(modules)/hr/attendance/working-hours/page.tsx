@@ -13,6 +13,8 @@ import {
   Users,
 } from 'lucide-react';
 import { AttendanceService } from '@/services/attendance.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface WorkingHours {
     id: string;
@@ -37,7 +39,7 @@ export default function WorkingHoursPage() {
 
     const [showForm, setShowForm] = useState(false);
     const [banner, setBanner] = useState<string | null>(null);
-    const emptyForm = { name: '', description: '', startTime: '09:00', endTime: '18:00', breakDuration: '60', type: 'Regular' };
+    const emptyForm = { name: '', description: '', startTime: '09:00', endTime: '18:00', breakDuration: '60', type: listStart('hr_working_hours_type') };
     const [form, setForm] = useState({ ...emptyForm });
     const [saving, setSaving] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -177,13 +179,7 @@ export default function WorkingHoursPage() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <input type="text" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
                             <input type="text" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
-                            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                                <option value="Regular">Regular</option>
-                                <option value="Morning">Morning</option>
-                                <option value="Evening">Evening</option>
-                                <option value="Night">Night</option>
-                                <option value="Flexible">Flexible</option>
-                            </select>
+                            <ListSelect list="hr_working_hours_type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                             <input type="time" value={form.startTime} onChange={(e) => setForm({ ...form, startTime: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                             <input type="time" value={form.endTime} onChange={(e) => setForm({ ...form, endTime: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                             <input type="number" placeholder="Break (minutes)" value={form.breakDuration} onChange={(e) => setForm({ ...form, breakDuration: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />

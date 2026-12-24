@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { bomService, type BomItemOption } from '@/services/bom.service'
 import { X, Plus, CheckCircle, AlertCircle } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Interfaces
 export interface PlannedOrder {
@@ -68,7 +70,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
     plannedReleaseDate: '',
     plannedReceiptDate: '',
     supplier: '',
-    priority: 'medium',
+    priority: listStart('priority_urgent'),
     notes: ''
   })
 
@@ -123,7 +125,7 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
       plannedReleaseDate: '',
       plannedReceiptDate: '',
       supplier: '',
-      priority: 'medium',
+      priority: listStart('priority_urgent'),
       notes: ''
     })
     setErrors({})
@@ -294,16 +296,10 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="priority_urgent"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="urgent">Urgent</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>

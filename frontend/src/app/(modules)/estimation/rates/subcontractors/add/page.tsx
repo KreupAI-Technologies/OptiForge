@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, Phone, Mail, AlertCircle, X } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const companyId = 'default-company-id'
 
@@ -35,35 +36,6 @@ export default function AddSubcontractorPage() {
   const [bankDetails, setBankDetails] = useState('')
   const [insuranceDetails, setInsuranceDetails] = useState('')
   const [notes, setNotes] = useState('')
-
-  const serviceTypes = [
-    'Installation',
-    'Plumbing',
-    'Electrical',
-    'Stone Fabrication',
-    'Painting & Finishing',
-    'Glass Work',
-    'Demolition',
-    'Tiling',
-    'HVAC',
-    'Carpentry',
-    'Masonry',
-    'Waterproofing',
-    'Other'
-  ]
-
-  const paymentTermsList = [
-    'COD',
-    'Net 7',
-    'Net 10',
-    'Net 15',
-    'Net 30',
-    '50% Advance, 50% on completion',
-    '40% Advance, 60% on completion',
-    '60% Advance, 40% on completion',
-    '30-60-10 (30% Advance, 60% on Progress, 10% on Completion)',
-    'Custom'
-  ]
 
   const handleBack = () => {
     router.push('/estimation/rates/subcontractors')
@@ -250,16 +222,13 @@ export default function AddSubcontractorPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Service Type <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="estimation_subcontractors_service_type"
                       value={serviceType}
                       onChange={(e) => setServiceType(e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Service Type</option>
-                      {serviceTypes.map(type => (
-                        <option key={type} value={type}>{type}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div className="col-span-2">
@@ -417,16 +386,13 @@ export default function AddSubcontractorPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Payment Terms
                     </label>
-                    <select
+                    <ListSelect list="payment_terms"
                       value={paymentTerms}
                       onChange={(e) => setPaymentTerms(e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Payment Terms</option>
-                      {paymentTermsList.map(term => (
-                        <option key={term} value={term}>{term}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>

@@ -12,7 +12,6 @@ const list = <T,>(data: unknown): T[] => (Array.isArray(data) ? (data as T[]) : 
 // ---- PPE -------------------------------------------------------------------
 
 export const PPE_CATEGORIES = ['Head', 'Eye & face', 'Hearing', 'Respiratory', 'Hand', 'Foot', 'Body', 'Fall protection', 'Other'];
-export const PPE_CONDITIONS = ['New', 'Good', 'Fair', 'Poor', 'Damaged'];
 
 export interface PpeRecord {
   id: string;
@@ -209,7 +208,6 @@ export const SafetyEmergencyService = {
 // ---- Risk (HIRA) -------------------------------------------------------------
 
 export const HAZARD_CATEGORIES = ['Mechanical', 'Electrical', 'Chemical', 'Physical', 'Ergonomic', 'Fire', 'Biological', 'Psychosocial', 'Other'];
-export const CONTROL_HIERARCHY = ['Elimination', 'Substitution', 'Engineering', 'Administrative', 'PPE'];
 
 export function riskLevel(score: number): 'Low' | 'Medium' | 'High' | 'Critical' {
   if (score >= 17) return 'Critical';

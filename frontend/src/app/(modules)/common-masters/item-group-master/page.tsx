@@ -21,6 +21,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ItemGroup, getItemGroupStats, getChildGroups } from '@/data/common-masters/item-groups';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function ItemGroupMasterPage() {
   const [itemGroups, setItemGroups] = useState<ItemGroup[]>([]);
@@ -552,19 +553,13 @@ export default function ItemGroupMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Category
               </label>
-              <select
+              <ListSelect list="masters_item_group_master_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="raw_material">Raw Materials</option>
-                <option value="semi_finished">Semi-Finished Goods</option>
-                <option value="finished_goods">Finished Goods</option>
-                <option value="consumables">Consumables</option>
-                <option value="tools">Tools</option>
-                <option value="spare_parts">Spare Parts</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">

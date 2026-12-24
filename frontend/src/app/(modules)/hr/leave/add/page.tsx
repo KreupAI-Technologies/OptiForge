@@ -126,15 +126,12 @@ export default function AddLeavePage() {
     return () => { cancelled = true; };
   }, []);
 
-  const leaveTypes = [
-    { value: 'Casual Leave', balance: 'casualLeave' },
-    { value: 'Sick Leave', balance: 'sickLeave' },
-    { value: 'Privilege Leave', balance: 'privilegeLeave' },
-    { value: 'Maternity Leave', balance: null },
-    { value: 'Paternity Leave', balance: null },
-    { value: 'Compassionate Leave', balance: null },
-    { value: 'Loss of Pay', balance: null },
-  ];
+  /** The balance an employee record holds for a leave type; other types have none. */
+  const BALANCE_OF: Record<string, keyof Employee['leaveBalance']> = {
+    'Casual Leave': 'casualLeave',
+    'Sick Leave': 'sickLeave',
+    'Privilege Leave': 'privilegeLeave',
+  };
 
   const filteredEmployees = allEmployees.filter(
     (emp) =>
@@ -174,10 +171,8 @@ export default function AddLeavePage() {
   const getLeaveBalance = () => {
     if (!selectedEmployee || !formData.leaveType) return null;
 
-    const leaveType = leaveTypes.find((lt) => lt.value === formData.leaveType);
-    if (!leaveType || !leaveType.balance) return null;
-
-    return selectedEmployee.leaveBalance[leaveType.balance as keyof typeof selectedEmployee.leaveBalance];
+    const balance = BALANCE_OF[formData.leaveType];
+    return balance ? selectedEmployee.leaveBalance[balance] : null;
   };
 
   const handleAddAttachment = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -453,13 +448,8 @@ export default function AddLeavePage() {
                   }`}
                 >
                   <option value="">Select Leave Type</option>
-                  {(leaveTypeOptions.length > 0
-                    ? leaveTypeOptions.map((t) => ({ value: t.name }))
-                    : leaveTypes
-                  ).map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.value}
-                    </option>
+                  {leaveTypeOptions.map((type) => (
+                    <option key={type.name} value={type.name}>{type.name}</option>
                   ))}
                 </select>
                 {errors.leaveType && (

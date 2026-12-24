@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useState } from 'react'
 import { Search, Plus, AlertCircle, CheckCircle, Clock, Database, Server, Network, Shield, Loader2, X, Eye } from 'lucide-react'
 import { itil, type KnownErrorInput, type KnownErrorRecord } from '@/services/support-itil.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 const STATUSES = ['Active', 'Monitoring', 'Resolved']
-const SEVERITIES = ['low', 'medium', 'high', 'critical']
 const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm'
 
 const severityTone = (s: string) => ({
@@ -44,7 +45,7 @@ interface Form {
   affectedUsers: string
 }
 
-const EMPTY: Form = { id: null, title: '', description: '', workaround: '', status: 'Active', category: '', severity: 'medium', affectedSystems: '', relatedProblems: '', affectedUsers: '0' }
+const EMPTY: Form = { id: null, title: '', description: '', workaround: '', status: 'Active', category: '', severity: listStart('severity'), affectedSystems: '', relatedProblems: '', affectedUsers: '0' }
 const list = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
 
 export default function KnownErrors() {
@@ -253,7 +254,7 @@ export default function KnownErrors() {
               <textarea className={field} rows={3} placeholder="Workaround" value={form.workaround} onChange={e => setForm({ ...form, workaround: e.target.value })} />
               <div className="grid grid-cols-3 gap-2">
                 <select className={field} value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
-                <select className={field} value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })}>{SEVERITIES.map(s => <option key={s} value={s}>{s}</option>)}</select>
+                <ListSelect list="severity" className={field} value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })} />
                 <input className={field} placeholder="Category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
               </div>
               <input className={field} placeholder="Affected systems (comma separated)" value={form.affectedSystems} onChange={e => setForm({ ...form, affectedSystems: e.target.value })} />

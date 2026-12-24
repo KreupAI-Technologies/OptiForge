@@ -8,11 +8,12 @@ import Link from 'next/link';
 import { ArrowLeft, Upload, Loader2, AlertCircle, ScanText, RefreshCw, ExternalLink, X } from 'lucide-react';
 import {
     advancedFeaturesService,
-    OCR_DOC_TYPES,
     type OcrDocument,
     type OcrStats,
 } from '@/services/advanced-features.service';
 import { AttachmentsService } from '@/services/attachments.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const STATUS_STYLES: Record<string, string> = {
     completed: 'bg-green-100 text-green-700',
@@ -39,7 +40,7 @@ export default function OCRPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [docType, setDocType] = useState<string>('invoice');
+    const [docType, setDocType] = useState<string>(() => listStart('doc_type'));
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [dragOver, setDragOver] = useState(false);
@@ -171,16 +172,11 @@ export default function OCRPage() {
                     <div className="bg-white rounded-lg border border-gray-200 p-3">
                         <h2 className="text-base font-semibold text-gray-900 mb-2">Upload Document</h2>
                         <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="ocr-doc-type">Document type</label>
-                        <select
+                        <ListSelect list="doc_type"
                             id="ocr-doc-type"
                             value={docType}
                             onChange={(e) => setDocType(e.target.value)}
-                            className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm"
-                        >
-                            {OCR_DOC_TYPES.map((t) => (
-                                <option key={t.value} value={t.value}>{t.label}</option>
-                            ))}
-                        </select>
+                            className="h-8 w-full mb-3 rounded border border-gray-300 px-2 text-sm" />
                         <div
                             onClick={() => !uploading && inputRef.current?.click()}
                             onDragOver={(e) => {

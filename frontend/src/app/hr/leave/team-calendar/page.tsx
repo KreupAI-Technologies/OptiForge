@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Filter, X, Clock, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface TeamLeave {
   id: string;
@@ -21,8 +23,6 @@ interface TeamLeave {
   isHalfDay: boolean;
   session?: 'morning' | 'afternoon';
 }
-
-const departments = ['All Departments', 'Production', 'Quality', 'Maintenance', 'HR', 'Stores'];
 
 /** Derive a stable calendar colour + short code from a leave type name. */
 function leaveTypeMeta(name: string): { code: string; color: string } {
@@ -47,8 +47,8 @@ const leaveTypes = [
 
 export default function TeamCalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 9, 25)); // October 25, 2025
-  const [selectedDepartment, setSelectedDepartment] = useState('All Departments');
-  const [selectedLeaveType, setSelectedLeaveType] = useState('ALL');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedLeaveType, setSelectedLeaveType] = useState(() => listStart('leave_types'));
   const [showFilters, setShowFilters] = useState(false);
   const [teamLeaves, setTeamLeaves] = useState<TeamLeave[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -190,8 +190,8 @@ export default function TeamCalendarPage() {
   };
 
   const clearFilters = () => {
-    setSelectedDepartment('All Departments');
-    setSelectedLeaveType('ALL');
+    setSelectedDepartment(listStart('departments'));
+    setSelectedLeaveType(listStart('leave_types'));
   };
 
   const activeFilterCount = [selectedDepartment !== 'All Departments', selectedLeaveType !== 'ALL'].filter(Boolean).length;
@@ -263,15 +263,11 @@ export default function TeamCalendarPage() {
           <div className="pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
-              </select>
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
-              <select value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {leaveTypes.map(type => <option key={type.code} value={type.code}>{type.name}</option>)}
-              </select>
+              <ListSelect list="leave_types" value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         )}

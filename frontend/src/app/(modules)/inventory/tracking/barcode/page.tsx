@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, QrCode, Scan, Package, MapPin, Calendar, Upload, Printer, CheckCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BarcodeItem {
   id: string;
@@ -459,17 +460,13 @@ export default function BarcodeTrackingPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="inventory_barcode_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Barcode Types</option>
-            <option value="EAN-13">EAN-13</option>
-            <option value="Code-128">Code-128</option>
-            <option value="QR Code">QR Code</option>
-            <option value="Data Matrix">Data Matrix</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

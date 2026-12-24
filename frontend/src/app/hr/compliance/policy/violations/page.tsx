@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { AlertCircle, Search, Eye, FileText } from 'lucide-react';
 import { HrComplianceDocsService, PolicyViolation as PolicyViolationDto } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PolicyViolation {
   id: string;
@@ -71,7 +73,7 @@ export default function Page() {
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<{ employeeName: string; employeeId: string; department: string; policyName: string; violationType: string; severity: string; violationDate: string; reportedBy: string; description: string; status: string }>({
-    employeeName: '', employeeId: '', department: '', policyName: '', violationType: '', severity: 'low', violationDate: '', reportedBy: '', description: '', status: 'open',
+    employeeName: '', employeeId: '', department: '', policyName: '', violationType: '', severity: listStart('severity'), violationDate: '', reportedBy: '', description: '', status: 'open',
   });
 
   const handleSave = async () => {
@@ -90,7 +92,7 @@ export default function Page() {
         status: form.status || undefined,
       });
       setShowAdd(false);
-      setForm({ employeeName: '', employeeId: '', department: '', policyName: '', violationType: '', severity: 'low', violationDate: '', reportedBy: '', description: '', status: 'open' });
+      setForm({ employeeName: '', employeeId: '', department: '', policyName: '', violationType: '', severity: listStart('severity'), violationDate: '', reportedBy: '', description: '', status: 'open' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to report violation');
@@ -230,13 +232,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-            <select value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_incidents_severity" keepEmpty value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Severity</option>
-              <option value="minor">Minor</option>
-              <option value="moderate">Moderate</option>
-              <option value="serious">Serious</option>
-              <option value="critical">Critical</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -403,12 +401,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-                <select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="critical">Critical</option>
-                </select>
+                <ListSelect list="severity" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Violation Date</label>

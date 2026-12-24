@@ -7,6 +7,8 @@ import { Award, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { openCertificateLetter } from '@/lib/hr-certificate-letter';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ExperienceCertificateRequest {
   id: string;
@@ -32,7 +34,7 @@ export default function ExperienceCertificatePage() {
 
   const [purpose, setPurpose] = useState('');
   const [addressedTo, setAddressedTo] = useState('');
-  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>('email');
+  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>(() => listStart('hr_employment_delivery_mode'));
   const [copies, setCopies] = useState('1');
   const [remarks, setRemarks] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,7 +75,7 @@ export default function ExperienceCertificatePage() {
   const resetForm = () => {
     setPurpose('');
     setAddressedTo('');
-    setDeliveryMode('email');
+    setDeliveryMode(listStart<'email' | 'physical' | 'both'>('hr_employment_delivery_mode'));
     setCopies('1');
     setRemarks('');
   };
@@ -221,15 +223,10 @@ export default function ExperienceCertificatePage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Mode</label>
-              <select
+              <ListSelect list="hr_employment_delivery_mode"
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as 'email' | 'physical' | 'both')}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="email">Email Only</option>
-                <option value="physical">Physical Copy Only</option>
-                <option value="both">Both Email & Physical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Quantity (if physical)</label>

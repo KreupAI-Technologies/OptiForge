@@ -7,6 +7,7 @@ import { ArrowLeft, Save, X, Mail, Users, Activity, BarChart3, Calendar } from '
 import Link from 'next/link';
 import { crmService } from '@/services/crm.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Campaign {
   id: string;
@@ -346,20 +347,13 @@ export default function CampaignEditPage() {
                     Campaign Type *
                   </label>
                   <div className="relative">
-                    <select
+                    <ListSelect list="crm_campaigns_type" keepEmpty
                       id="type"
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
                       className={`w-full px-4 py-2 border rounded-lg appearance-none ${
                         errors.type ? 'border-red-500' : 'border-gray-300'
-                      }`}
-                    >
-                      <option value="email">Email Campaign</option>
-                      <option value="social">Social Media</option>
-                      <option value="webinar">Webinar</option>
-                      <option value="content">Content Marketing</option>
-                      <option value="event">Event</option>
-                    </select>
+                      }`} />
                     <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                       {getTypeIcon(formData.type)}
                     </div>

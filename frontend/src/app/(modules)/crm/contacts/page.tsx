@@ -13,6 +13,8 @@ import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ContactList {
   id: string;
@@ -58,7 +60,6 @@ const roleColors: Record<ContactRole, string> = {
 };
 
 const allRoles: ContactRole[] = ['Decision Maker', 'Influencer', 'User', 'Gatekeeper', 'Technical Buyer', 'Economic Buyer'];
-const allDepartments: Department[] = ['Sales', 'Marketing', 'IT', 'Finance', 'Operations', 'HR', 'Executive'];
 
 export default function ContactsPage() {
   const router = useRouter();
@@ -91,8 +92,8 @@ export default function ContactsPage() {
   const [showRoleDropdown, setShowRoleDropdown] = useState<string | null>(null);
   const [showAddRoleDialog, setShowAddRoleDialog] = useState<string | null>(null);
   const [newRoleData, setNewRoleData] = useState<{ role: ContactRole; department: Department }>({
-    role: 'User',
-    department: 'Sales'
+    role: listStart('crm_contacts_role'),
+    department: listStart('department')
   });
 
 
@@ -349,7 +350,7 @@ export default function ContactsPage() {
     );
     if (!saved) return;
     setShowAddRoleDialog(null);
-    setNewRoleData({ role: 'User', department: 'Sales' });
+    setNewRoleData({ role: listStart('crm_contacts_role'), department: listStart('department') });
   };
 
   const handleSaveFilter = () => {
@@ -711,29 +712,23 @@ export default function ContactsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                <select
+                <ListSelect list="crm_contacts_role" keepEmpty
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
-                  {allRoles.map(role => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <select
+                <ListSelect list="department" keepEmpty
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Departments</option>
-                  {allDepartments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Customer/Account</label>
@@ -1260,27 +1255,17 @@ export default function ContactsPage() {
             <div className="space-y-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                <select
+                <ListSelect list="crm_contacts_role"
                   value={newRoleData.role}
                   onChange={(e) => setNewRoleData({ ...newRoleData, role: e.target.value as ContactRole })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {allRoles.map(role => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                <select
+                <ListSelect list="department"
                   value={newRoleData.department}
                   onChange={(e) => setNewRoleData({ ...newRoleData, department: e.target.value as Department })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {allDepartments.map(dept => (
-                    <option key={dept} value={dept}>{dept}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="flex items-center justify-end space-x-2">
                 <Button

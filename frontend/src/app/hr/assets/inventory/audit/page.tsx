@@ -5,6 +5,8 @@ import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ClipboardCheck, Calendar, CheckCircle, AlertCircle, XCircle, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AuditRecord {
   id: string;
@@ -58,7 +60,7 @@ export default function Page() {
   const emptyForm = {
     auditId: '',
     auditDate: new Date().toISOString().slice(0, 10),
-    auditType: 'scheduled',
+    auditType: listStart('hr_audit_type'),
     location: '',
     auditor: '',
     totalAssets: '',
@@ -230,13 +232,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_audit_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="surprise">Surprise</option>
-              <option value="annual">Annual</option>
-              <option value="spot">Spot</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -452,12 +450,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-                  <select value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="scheduled">Scheduled</option>
-                    <option value="surprise">Surprise</option>
-                    <option value="annual">Annual</option>
-                    <option value="spot">Spot</option>
-                  </select>
+                  <ListSelect list="hr_audit_type" value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Audit Date</label>

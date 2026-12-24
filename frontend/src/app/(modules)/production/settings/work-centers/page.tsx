@@ -19,9 +19,7 @@ const WC_FIELDS: RecordField[] = [
     name: 'workCenterType',
     label: 'Type',
     type: 'select',
-    options: ['Machine', 'Manual', 'Assembly Line', 'Inspection', 'Packaging', 'Warehouse', 'Testing', 'Maintenance'].map(
-      (v) => ({ value: v, label: v }),
-    ),
+    list: 'production_work_center_type',
   },
   { name: 'department', label: 'Department' },
   { name: 'location', label: 'Location' },

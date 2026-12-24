@@ -4,8 +4,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
-import { apiError, CONTROL_HIERARCHY, HAZARD_CATEGORIES, HazardRecord, riskLevel, SafetyRiskService } from '@/services/safety-workflows.service';
+import { apiError, HazardRecord, riskLevel, SafetyRiskService } from '@/services/safety-workflows.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export type RiskView = 'hazards' | 'evaluation' | 'controls' | 'register';
 
@@ -356,7 +358,7 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
 type P<T> = { busy: boolean; error: string | null; onClose: () => void; onSave: (b: T) => void };
 
 function IdentifyDialog(p: P<{ title: string; category: string; location: string; department?: string; description?: string; activity?: string }>) {
-  const [f, setF] = useState({ title: '', category: HAZARD_CATEGORIES[0], location: '', department: '', activity: '', description: '' });
+  const [f, setF] = useState({ title: '', category: listStart('hr_risk_category'), location: '', department: '', activity: '', description: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -381,11 +383,7 @@ function IdentifyDialog(p: P<{ title: string; category: string; location: string
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {HAZARD_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_risk_category" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Location">
           <input className={inputCls} required value={f.location} onChange={set('location')} />
@@ -428,22 +426,10 @@ function ScoreDialog({
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Severity">
-          <select className={inputCls} value={severity} onChange={(e) => setSeverity(Number(e.target.value))}>
-            {SEVERITY.map((s, i) => (
-              <option key={s} value={i + 1}>
-                {i + 1} · {s}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="hr_risk_severity" className={inputCls} value={severity} onChange={(e) => setSeverity(Number(e.target.value))} />
         </Field>
         <Field label="Likelihood">
-          <select className={inputCls} value={likelihood} onChange={(e) => setLikelihood(Number(e.target.value))}>
-            {LIKELIHOOD.map((s, i) => (
-              <option key={s} value={i + 1}>
-                {i + 1} · {s}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="likelihood" className={inputCls} value={likelihood} onChange={(e) => setLikelihood(Number(e.target.value))} />
         </Field>
       </div>
       <div className="text-sm">
@@ -463,7 +449,7 @@ function ScoreDialog({
 
 function ControlDialog({ hazards, busy, error, onClose, onSave }: { hazards: HazardRecord[]; busy: boolean; error: string | null; onClose: () => void; onSave: (id: string, b: { control: string; hierarchy: string; owner: string; dueDate: string }) => void }) {
   const [hazardId, setHazardId] = useState(hazards[0]?.id ?? '');
-  const [f, setF] = useState({ control: '', hierarchy: 'Engineering', owner: '', dueDate: today() });
+  const [f, setF] = useState({ control: '', hierarchy: listStart('hierarchy'), owner: '', dueDate: today() });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -489,11 +475,7 @@ function ControlDialog({ hazards, busy, error, onClose, onSave }: { hazards: Haz
       </Field>
       <div className="grid grid-cols-3 gap-2">
         <Field label="Hierarchy">
-          <select className={inputCls} value={f.hierarchy} onChange={set('hierarchy')}>
-            {CONTROL_HIERARCHY.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hierarchy" className={inputCls} value={f.hierarchy} onChange={set('hierarchy')} />
         </Field>
         <Field label="Owner">
           <input className={inputCls} required value={f.owner} onChange={set('owner')} />

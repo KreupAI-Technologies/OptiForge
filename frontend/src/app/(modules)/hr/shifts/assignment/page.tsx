@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { HrShiftsService } from '@/services/hr-shifts.service';
 import { readable } from '@/lib/readable';
+import { RecordOptions, useRecords } from '@/components/ui/RecordOptions';
 
 interface ShiftAssignment {
     id: string;
@@ -38,11 +39,12 @@ export default function ShiftAssignmentPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
+    const { rows: shifts } = useRecords('shifts');
     const [showForm, setShowForm] = useState(false);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const emptyForm = {
-        employeeId: '', employeeName: '', department: '', shiftCode: 'DAY',
+        employeeId: '', employeeName: '', department: '', shiftCode: '',
         shiftName: '', effectiveFrom: new Date().toISOString().split('T')[0],
     };
     const [form, setForm] = useState({ ...emptyForm });
@@ -51,7 +53,7 @@ export default function ShiftAssignmentPage() {
 
     const startEdit = (a: ShiftAssignment) => {
         setEditingId(a.id);
-        setForm({ employeeId: a.employeeId, employeeName: a.employeeName, department: a.department, shiftCode: a.shiftCode || 'DAY', shiftName: a.shiftName, effectiveFrom: (a.effectiveFrom || '').slice(0, 10) });
+        setForm({ employeeId: a.employeeId, employeeName: a.employeeName, department: a.department, shiftCode: a.shiftCode || '', shiftName: a.shiftName, effectiveFrom: (a.effectiveFrom || '').slice(0, 10) });
         setFormError(null);
         setShowForm(true);
     };
@@ -177,17 +179,15 @@ export default function ShiftAssignmentPage() {
                             <input type="text" placeholder="Employee ID" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
                             <input type="text" placeholder="Employee Name" value={form.employeeName} onChange={(e) => setForm({ ...form, employeeName: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
                             <input type="text" placeholder="Department" value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
-                            <select value={form.shiftCode} onChange={(e) => setForm({ ...form, shiftCode: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                                <option value="DAY">DAY</option>
-                                <option value="MOR">MOR</option>
-                                <option value="EVE">EVE</option>
-                                <option value="NGT">NGT</option>
+                            <select value={form.shiftCode} onChange={(e) => setForm({ ...form, shiftCode: e.target.value, shiftName: shifts.find((s) => s.code === e.target.value)?.name ?? form.shiftName })} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                                <option value="">Select Shift</option>
+                              <RecordOptions of="shifts" value={form.shiftCode} by="code" />
                             </select>
                             <input type="text" placeholder="Shift Name" value={form.shiftName} onChange={(e) => setForm({ ...form, shiftName: e.target.value })} className="h-8 placeholder-gray-400 rounded border border-gray-300 px-2 text-sm" />
                             <input type="date" value={form.effectiveFrom} onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                         </div>
                         <div className="flex gap-2">
-                            <Button onClick={handleCreate} disabled={saving || !form.employeeId}>
+                            <Button onClick={handleCreate} disabled={saving || !form.employeeId || !form.shiftCode}>
                                 {saving ? 'Saving…' : editingId ? 'Save' : 'Create'}
                             </Button>
                             <Button variant="outline" onClick={() => { setShowForm(false); setEditingId(null); setForm({ ...emptyForm }); }}>

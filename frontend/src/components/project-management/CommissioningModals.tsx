@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // 1. Schedule Commissioning Modal (Blue)
 export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any) {
@@ -27,9 +28,7 @@ export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any)
               </select>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Commissioning Type</label>
-              <select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option value="Pre-Commissioning">Pre-Commissioning</option><option value="Commissioning">Commissioning</option><option value="Performance Test">Performance Test</option><option value="Final Acceptance">Final Acceptance</option>
-              </select>
+              <ListSelect list="projects_commissioning_type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Equipment/System *</label>
               <input type="text" value={formData.equipmentSystem} onChange={(e) => setFormData({ ...formData, equipmentSystem: e.target.value })} placeholder="e.g., Gas Cooking Range System" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
@@ -70,7 +69,7 @@ export function EditActivityModal({ isOpen, onClose, onEdit, activity }: any) {
         </div>
         <div className="p-3 space-y-2">
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Type</label><select value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="Pre-Commissioning">Pre-Commissioning</option><option value="Commissioning">Commissioning</option><option value="Performance Test">Performance Test</option><option value="Final Acceptance">Final Acceptance</option></select></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Type</label><ListSelect list="projects_commissioning_type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Scheduled Date</label><input type="date" value={formData.scheduledDate} onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Duration (hours)</label><input type="number" value={formData.duration} onChange={(e) => setFormData({ ...formData, duration: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Engineer</label><input type="text" value={formData.engineer} onChange={(e) => setFormData({ ...formData, engineer: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>

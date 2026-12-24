@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { CornerUpLeft, User, Calendar, CheckCircle, AlertTriangle, XCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AssetReturn {
   id: string;
@@ -65,14 +67,14 @@ export default function Page() {
   const emptyForm = {
     assetTag: '',
     assetType: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     returnedBy: '',
     employeeCode: '',
     department: '',
     assignedDate: '',
     returnDate: new Date().toISOString().slice(0, 10),
-    returnReason: 'resignation',
-    condition: 'good',
+    returnReason: listStart('hr_return_reason'),
+    condition: listStart('hr_return_condition'),
   };
   const [form, setForm] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -282,14 +284,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-            <select value={selectedCondition} onChange={(e) => setSelectedCondition(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_return_condition" keepEmpty value={selectedCondition} onChange={(e) => setSelectedCondition(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Conditions</option>
-              <option value="excellent">Excellent</option>
-              <option value="good">Good</option>
-              <option value="fair">Fair</option>
-              <option value="poor">Poor</option>
-              <option value="damaged">Damaged</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -574,16 +571,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="tablet">Tablet</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="printer">Printer</option>
-                    <option value="furniture">Furniture</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Returned By</label>
@@ -607,24 +595,11 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Return Reason</label>
-                  <select value={form.returnReason} onChange={(e) => setForm({ ...form, returnReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="resignation">Resignation</option>
-                    <option value="transfer">Department Transfer</option>
-                    <option value="upgrade">Equipment Upgrade</option>
-                    <option value="damaged">Damaged Equipment</option>
-                    <option value="end_of_project">Project Completion</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="hr_return_reason" value={form.returnReason} onChange={(e) => setForm({ ...form, returnReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="excellent">Excellent</option>
-                    <option value="good">Good</option>
-                    <option value="fair">Fair</option>
-                    <option value="poor">Poor</option>
-                    <option value="damaged">Damaged</option>
-                  </select>
+                  <ListSelect list="hr_return_condition" value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div className="flex gap-2 mt-3">

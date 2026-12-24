@@ -42,6 +42,8 @@ import {
  ViewDetailsModal,
 } from '@/components/project-management/ProgressModals';
 import { openUrl } from '@/lib/safe-url';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProgressEntry {
  id: string;
@@ -84,7 +86,7 @@ export default function DailyProgressPage() {
   materialUsed: '',
   equipmentUsed: '',
   issues: '',
-  weather: 'Clear',
+  weather: listStart('weather'),
   safetyIncidents: 0,
  });
 
@@ -633,16 +635,13 @@ export default function DailyProgressPage() {
         </div>
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Work Package</label>
-         <select
+         <ListSelect list="work_package"
           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           value={newEntry.workPackage}
           onChange={(e) => setNewEntry({ ...newEntry, workPackage: e.target.value })}
          >
-          <option value="">Select...</option>
-          <option>Equipment Installation</option>
-          <option>Civil Work</option>
-          <option>Testing & Commissioning</option>
-         </select>
+           <option value="">Select...</option>
+         </ListSelect>
         </div>
        </div>
 
@@ -750,16 +749,10 @@ export default function DailyProgressPage() {
        <div className="grid grid-cols-2 gap-2">
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Weather Conditions</label>
-         <select
+         <ListSelect list="weather"
           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           value={newEntry.weather}
-          onChange={(e) => setNewEntry({ ...newEntry, weather: e.target.value })}
-         >
-          <option>Clear</option>
-          <option>Cloudy</option>
-          <option>Rain</option>
-          <option>Heavy Rain</option>
-         </select>
+          onChange={(e) => setNewEntry({ ...newEntry, weather: e.target.value })} />
         </div>
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-2">Safety Incidents</label>

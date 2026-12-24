@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== 1. Add Consumption Modal ====================
 interface AddConsumptionModalProps {
@@ -19,12 +21,12 @@ export function AddConsumptionModal({ isOpen, onClose, onAdd }: AddConsumptionMo
     workPackage: '',
     materialCode: '',
     materialName: '',
-    category: 'Raw Materials',
-    unit: 'KG',
+    category: listStart('projects_material_consumption_category'),
+    unit: listStart('units'),
     plannedQty: '',
     consumedQty: '',
     unitCost: '',
-    source: 'Stock',
+    source: listStart('projects_material_consumption_source'),
     issuedBy: '',
     receivedBy: '',
     warehouseLocation: '',
@@ -108,34 +110,18 @@ export function AddConsumptionModal({ isOpen, onClose, onAdd }: AddConsumptionMo
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select
+              <ListSelect list="projects_material_consumption_category"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option>Raw Materials</option>
-                <option>Insulation Materials</option>
-                <option>Plumbing Materials</option>
-                <option>Electrical Materials</option>
-                <option>Civil Materials</option>
-                <option>HVAC Materials</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Unit</label>
-              <select
+              <ListSelect list="units"
                 value={formData.unit}
                 onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option>KG</option>
-                <option>MTR</option>
-                <option>SQM</option>
-                <option>SFT</option>
-                <option>BAG</option>
-                <option>NOS</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
@@ -173,15 +159,10 @@ export function AddConsumptionModal({ isOpen, onClose, onAdd }: AddConsumptionMo
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Source</label>
-              <select
+              <ListSelect list="projects_material_consumption_source"
                 value={formData.source}
                 onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option>Stock</option>
-                <option>Direct Purchase</option>
-                <option>Subcontractor</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

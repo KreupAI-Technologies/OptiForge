@@ -90,7 +90,7 @@ export default function SoftwareAssets() {
     }).length,
   }
 
-  const categories = ['All', ...Array.from(new Set([...Object.keys(categoryIcons), ...items.map(s => s.category).filter(Boolean)]))]
+  const categories = ['All', ...Array.from(new Set(items.map(s => s.category).filter(Boolean)))]
   const q = searchQuery.toLowerCase()
   const filtered = items.filter(s => {
     const matchesCategory = selectedCategory === 'All' || s.category === selectedCategory

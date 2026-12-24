@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { X, Calendar, User, Flag, AlignLeft, Tag } from 'lucide-react'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 export interface Task {
   id?: string
@@ -202,10 +203,7 @@ export default function TaskModal({ isOpen, onClose, onSave, task, mode = 'add' 
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Unassigned</option>
-                <option value="John Doe">John Doe</option>
-                <option value="Jane Smith">Jane Smith</option>
-                <option value="Mike Johnson">Mike Johnson</option>
-                <option value="Sarah Williams">Sarah Williams</option>
+                <EmployeeOptions value={formData.assignee} />
               </select>
             </div>
 

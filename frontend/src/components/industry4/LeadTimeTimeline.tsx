@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ============================================================================
 // Types
@@ -594,17 +595,13 @@ export function LeadTimeTimeline({
                 <option value="delayed">Delayed</option>
               </select>
 
-              <select
+              <ListSelect list="production_downtime_rca_priority" keepEmpty
                 value={filterPriority}
                 onChange={e => setFilterPriority(e.target.value as Order['priority'] | 'all')}
                 className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         </CardHeader>

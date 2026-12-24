@@ -11,7 +11,6 @@ const list = <T,>(data: unknown): T[] => (Array.isArray(data) ? (data as T[]) : 
 
 export const POLICY_CATEGORIES = ['Operational Safety', 'Emergency Response', 'Health & Wellness', 'Compliance', 'Environmental', 'Other'];
 export const TRAINING_CATEGORIES = ['Induction', 'Fire safety', 'First aid', 'Machine safety', 'Electrical', 'Chemical handling', 'Working at height', 'Forklift', 'Other'];
-export const COMMITTEE_ROLES = ['Chairperson', 'Secretary', 'Management representative', 'Worker representative', 'Safety officer', 'Medical officer', 'Member'];
 
 export interface ManagementRecord {
   id: string;

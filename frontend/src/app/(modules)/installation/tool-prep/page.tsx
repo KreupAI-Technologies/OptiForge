@@ -12,8 +12,6 @@ import { projectManagementService, Project } from '@/services/ProjectManagementS
 import {
     toolDeploymentService,
     InstallationTool,
-    TOOL_CATEGORIES,
-    TOOL_CONDITIONS,
     toolErrorMessage,
 } from '@/services/ToolDeploymentService';
 import { Shell } from '@/components/sales/DialogShell';
@@ -26,6 +24,8 @@ import {
   FolderKanban,
   Building2,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectInfo {
     id: string;
@@ -111,7 +111,7 @@ function ToolPrepPageContent() {
 
     // Register a new tool in stores
     const [registerOpen, setRegisterOpen] = useState(false);
-    const [registerForm, setRegisterForm] = useState({ code: '', name: '', category: 'Hand Tool', condition: 'Good' });
+    const [registerForm, setRegisterForm] = useState({ code: '', name: '', category: listStart('projects_tool_prep_category'), condition: listStart('projects_tools_condition') });
     const [registerBusy, setRegisterBusy] = useState(false);
     const [registerError, setRegisterError] = useState<string | null>(null);
 
@@ -126,7 +126,7 @@ function ToolPrepPageContent() {
             await toolDeploymentService.createTool({ ...registerForm, code: (registerForm.code ?? '').trim(), name: (registerForm.name ?? '').trim() });
             toast({ title: 'Tool Registered', description: `${(registerForm.code ?? '').trim().toUpperCase()} added to stores.` });
             setRegisterOpen(false);
-            setRegisterForm({ code: '', name: '', category: 'Hand Tool', condition: 'Good' });
+            setRegisterForm({ code: '', name: '', category: listStart('projects_tool_prep_category'), condition: listStart('projects_tools_condition') });
             if (selectedProject) await loadTools(selectedProject.id);
         } catch (error) {
             setRegisterError(toolErrorMessage(error, 'Could not register the tool.'));
@@ -472,23 +472,17 @@ function ToolPrepPageContent() {
                     <div className="grid grid-cols-2 gap-3">
                         <label className="block text-sm text-gray-700">
                             Category
-                            <select
+                            <ListSelect list="projects_tool_prep_category"
                                 value={registerForm.category}
                                 onChange={(e) => setRegisterForm({ ...registerForm, category: e.target.value })}
-                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
-                            >
-                                {TOOL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                            </select>
+                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                         </label>
                         <label className="block text-sm text-gray-700">
                             Condition
-                            <select
+                            <ListSelect list="projects_tools_condition"
                                 value={registerForm.condition}
                                 onChange={(e) => setRegisterForm({ ...registerForm, condition: e.target.value })}
-                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
-                            >
-                                {TOOL_CONDITIONS.map((c) => <option key={c}>{c}</option>)}
-                            </select>
+                                className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                         </label>
                     </div>
                 </Shell>

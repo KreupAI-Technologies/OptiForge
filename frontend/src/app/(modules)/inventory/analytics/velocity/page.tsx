@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import { Zap, TrendingUp, Package, Download, Calendar, ArrowUpRight, ArrowDownRight, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ItemVelocity {
   itemCode: string;
@@ -176,17 +177,13 @@ export default function InventoryVelocityPage() {
             <option value="last-year">Last Year</option>
           </select>
 
-          <select
+          <ListSelect list="customer_classification" keepEmpty
             value={selectedVelocity}
             onChange={(e) => setSelectedVelocity(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Velocity Classes</option>
-            <option value="A">Class A - Very Fast</option>
-            <option value="B">Class B - Fast</option>
-            <option value="C">Class C - Slow</option>
-            <option value="D">Class D - Very Slow</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

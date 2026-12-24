@@ -10,6 +10,8 @@ import { crmService } from '@/services/crm.service'
 import { errorText } from '@/services/cpq/http'
 import { money, inputCls } from '@/components/cpq/CpqUi'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Line {
   key: string
@@ -29,8 +31,6 @@ interface CustomerOpt {
   contact: string
 }
 
-const PAYMENT_TERMS = ['Net 15', 'Net 30', 'Net 45', 'Net 60', '50% advance, 50% on delivery', '100% advance']
-const DELIVERY_TERMS = ['Ex-Works', 'FOB', 'CIF', 'DAP', 'Delivered to site']
 
 const newLine = (): Line => ({
   key: Math.random().toString(36).slice(2),
@@ -66,7 +66,7 @@ function QuoteEditor() {
     validityDays: 30,
     taxPercentage: 18,
     shippingAmount: 0,
-    paymentTerms: 'Net 30',
+    paymentTerms: listStart('payment_terms'),
     deliveryTerms: 'Ex-Works',
     termsAndConditions: '',
     notes: '',
@@ -345,15 +345,11 @@ function QuoteEditor() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <label className="block text-sm font-medium text-gray-700">
                 Payment terms
-                <select value={form.paymentTerms} onChange={(e) => set('paymentTerms', e.target.value)} className={inputCls}>
-                  {[...new Set([form.paymentTerms, ...PAYMENT_TERMS].filter(Boolean))].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                <ListSelect list="payment_terms" value={form.paymentTerms} onChange={(e) => set('paymentTerms', e.target.value)} className={inputCls} />
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Delivery terms
-                <select value={form.deliveryTerms} onChange={(e) => set('deliveryTerms', e.target.value)} className={inputCls}>
-                  {[...new Set([form.deliveryTerms, ...DELIVERY_TERMS].filter(Boolean))].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                <ListSelect list="cpq_delivery_terms" value={form.deliveryTerms} onChange={(e) => set('deliveryTerms', e.target.value)} className={inputCls} />
               </label>
               <label className="block text-sm font-medium text-gray-700">
                 Valid for (days)

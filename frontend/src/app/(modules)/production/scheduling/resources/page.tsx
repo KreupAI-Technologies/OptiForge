@@ -13,6 +13,7 @@ import {
   Clock,
   CheckCircle2,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ResourceAllocation {
   id: string;
@@ -73,8 +74,6 @@ export default function ResourceSchedulingPage() {
     })();
     return () => { cancelled = true; };
   }, []);
-
-  const types = ['all', 'labor', 'equipment', 'material'];
 
   const filteredResources = filterType === 'all'
     ? resources
@@ -152,17 +151,12 @@ export default function ResourceSchedulingPage() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <select
+        <ListSelect list="production_resources_type" keepEmpty
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="h-8 rounded border border-gray-300 px-2 text-sm"
-        >
-          {types.map(type => (
-            <option key={type} value={type}>
-              {type === 'all' ? 'All Resources' : type.charAt(0).toUpperCase() + type.slice(1)}
-            </option>
-          ))}
-        </select>
+          className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All types</option>
+              </ListSelect>
       </div>
 
       <div className="space-y-2">

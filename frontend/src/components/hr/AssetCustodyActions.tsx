@@ -4,6 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import React, { useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { Field, ReasonDialog, Shell, day, errText, input } from '@/components/hr/recruitment/ui';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export interface CustodyItem {
   id: string;
@@ -244,7 +246,7 @@ function AllocateDialog({ item, label, onClose, onDone }: { item: CustodyItem; l
 }
 
 function ReturnDialog({ item, label, onClose, onDone }: { item: CustodyItem; label: string; onClose: () => void; onDone: (i: CustodyItem) => void }) {
-  const [condition, setCondition] = useState<'good' | 'fair' | 'damaged'>('good');
+  const [condition, setCondition] = useState<'good' | 'fair' | 'damaged'>(() => listStart('hr_asset_custody_condition'));
   const [returnReason, setReason] = useState('');
   const [remarks, setRemarks] = useState('');
   const [accessories, setAccessories] = useState('');
@@ -281,11 +283,7 @@ function ReturnDialog({ item, label, onClose, onDone }: { item: CustodyItem; lab
       }}
     >
       <Field label="Condition on return">
-        <select className={input} value={condition} onChange={(e) => setCondition(e.target.value as any)}>
-          <option value="good">Good</option>
-          <option value="fair">Fair (normal wear)</option>
-          <option value="damaged">Damaged (goes to maintenance)</option>
-        </select>
+        <ListSelect list="hr_asset_custody_condition" className={input} value={condition} onChange={(e) => setCondition(e.target.value as any)} />
       </Field>
       <Field label="Reason for return">
         <input className={input} value={returnReason} onChange={(e) => setReason(e.target.value)} placeholder="Exit, upgrade, project end…" />

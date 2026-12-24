@@ -8,11 +8,9 @@ import { n, supplierView, SupplierRecord } from './sustainability-insights';
 import { fmt, label, Panel, RecordForm, Stat, num } from './sustainability-ui';
 import { today, useRecords } from './useRecords';
 
-const TIERS = ['platinum', 'gold', 'silver', 'bronze', 'standard'];
 const TIER_STYLE: Record<string, string> = {
   platinum: 'bg-slate-200 text-slate-900', gold: 'bg-yellow-500 text-black', silver: 'bg-gray-400 text-black', bronze: 'bg-orange-700 text-white', standard: 'bg-gray-100 text-gray-700',
 };
-const CERTS = ['iso14001', 'iso50001', 'leed', 'energy_star', 'fsc', 'rainforest_alliance', 'fair_trade', 'b_corp', 'carbon_neutral', 'other'];
 
 export interface GreenSupplierBadgesProps {
   className?: string;
@@ -39,12 +37,12 @@ export function GreenSupplierBadges({ className = '' }: GreenSupplierBadgesProps
             title="Add supplier profile"
             fields={[
               { key: 'vendor', label: 'Vendor', type: 'select', options: vendorNames },
-              { key: 'tier', label: 'Tier', type: 'select', options: TIERS, initial: 'standard' },
+              { key: 'tier', label: 'Tier', type: 'select', list: 'production_green_tier' },
               { key: 'sustainabilityScore', label: 'Overall score (0-100)', type: 'number', required: true },
               { key: 'environmentalScore', label: 'Environmental', type: 'number' },
               { key: 'socialScore', label: 'Social', type: 'number' },
               { key: 'governanceScore', label: 'Governance', type: 'number' },
-              { key: 'certType', label: 'Certification', type: 'select', options: ['', ...CERTS] },
+              { key: 'certType', label: 'Certification', type: 'select', list: 'production_green_certification', optional: true },
               { key: 'certExpiry', label: 'Certificate expiry', type: 'date', initial: '' },
               { key: 'nextAssessmentDate', label: 'Next assessment', type: 'date', initial: '' },
             ]}

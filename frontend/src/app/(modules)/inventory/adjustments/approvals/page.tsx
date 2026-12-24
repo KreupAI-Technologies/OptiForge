@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ApprovalItem {
   id: number;
@@ -314,16 +315,13 @@ export default function AdjustmentApprovalsPage() {
             <option value="rejected">Rejected</option>
           </select>
 
-          <select
+          <ListSelect list="priority_basic" keepEmpty
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="high">High Priority</option>
-            <option value="medium">Medium Priority</option>
-            <option value="low">Low Priority</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedType}

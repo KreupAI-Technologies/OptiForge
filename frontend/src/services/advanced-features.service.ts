@@ -56,14 +56,6 @@ export interface OcrField {
   source: string;
 }
 
-export const OCR_DOC_TYPES = [
-  { value: 'invoice', label: 'Invoice' },
-  { value: 'purchase_order', label: 'Purchase order' },
-  { value: 'receipt', label: 'Receipt' },
-  { value: 'delivery_challan', label: 'Delivery challan' },
-  { value: 'other', label: 'Other' },
-] as const;
-
 export interface OcrDocument {
   id: string;
   fileName: string;

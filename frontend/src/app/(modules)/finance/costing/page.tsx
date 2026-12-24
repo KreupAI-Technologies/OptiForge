@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface JobCosting {
   id: string;
@@ -275,17 +276,13 @@ export default function JobCostingListPage() {
           </select>
 
           {/* Type Filter */}
-          <select
+          <ListSelect list="projects_dashboard_type" keepEmpty
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="All">All Types</option>
-            <option value="Commercial Kitchen">Commercial Kitchen</option>
-            <option value="Cold Room">Cold Room</option>
-            <option value="Switchgear">Switchgear</option>
-            <option value="Modular Kitchen">Modular Kitchen</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

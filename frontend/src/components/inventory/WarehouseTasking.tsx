@@ -20,6 +20,8 @@ import {
   stockLocationService,
   WarehouseOption,
 } from '@/services/stock-location.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export type { WarehouseTask };
 export type TaskType = WarehouseTaskType;
@@ -264,7 +266,7 @@ export default function WarehouseTasking() {
             <RefreshCw className={`h-4 w-4 ${busy === 'sync' ? 'animate-spin' : ''}`} /> Pull receipts
           </Button>
           <Button
-            onClick={() => setNewPick({ key: '', quantity: '', priority: 'MEDIUM' })}
+            onClick={() => setNewPick({ key: '', quantity: '', priority: listStart('inventory_warehouse_tasking_priority') })}
             disabled={!warehouseId}
             title={warehouseId ? 'Create a pick task' : 'Choose a warehouse first'}
           >
@@ -310,18 +312,11 @@ export default function WarehouseTasking() {
                 placeholder="Quantity"
                 className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
               />
-              <select
+              <ListSelect list="inventory_warehouse_tasking_priority"
                 value={newPick.priority}
                 onChange={(e) => setNewPick({ ...newPick, priority: e.target.value as WarehouseTaskPriority })}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
-                aria-label="Priority"
-              >
-                {(['LOW', 'MEDIUM', 'HIGH', 'URGENT'] as WarehouseTaskPriority[]).map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+                aria-label="Priority" />
               <Button
                 onClick={handleCreatePick}
                 disabled={busy === 'new-pick'}

@@ -5,6 +5,8 @@ import { useState, useEffect } from 'react';
 import { Calendar, Clock, CheckCircle, TrendingUp, X, FileText } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type Probationer, type ProbationReviewType } from '@/services/hr-probation.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Review {
   id: string;
@@ -41,7 +43,7 @@ export default function Page() {
   const [rescheduleReason, setRescheduleReason] = useState('');
   const [probationers, setProbationers] = useState<Probationer[]>([]);
   const [planFor, setPlanFor] = useState('');
-  const [planType, setPlanType] = useState<ProbationReviewType>('1_month');
+  const [planType, setPlanType] = useState<ProbationReviewType>(() => listStart('plan_type'));
   const [planDate, setPlanDate] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const reload = () => setReloadKey((k) => k + 1);
@@ -217,12 +219,7 @@ export default function Page() {
               Schedule standard reviews
             </Button>
             <span className="text-sm text-gray-500">or one review:</span>
-            <select value={planType} onChange={(e) => setPlanType(e.target.value as ProbationReviewType)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-              <option value="1_month">1 month</option>
-              <option value="3_month">3 month</option>
-              <option value="6_month">6 month</option>
-              <option value="final">Final</option>
-            </select>
+            <ListSelect list="plan_type" value={planType} onChange={(e) => setPlanType(e.target.value as ProbationReviewType)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
             <input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
             <Button
               variant="outline"

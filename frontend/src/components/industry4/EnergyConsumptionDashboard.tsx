@@ -6,7 +6,6 @@ import { energyView, EnergyRecord } from './sustainability-insights';
 import { BarList, Change, fmt, Panel, RecordForm, Stat, Trend, num } from './sustainability-ui';
 import { today, useRecords } from './useRecords';
 
-const TYPES = ['electricity', 'natural_gas', 'diesel', 'solar', 'wind', 'other_renewable', 'other'];
 
 export interface EnergyConsumptionDashboardProps {
   className?: string;
@@ -22,9 +21,9 @@ export function EnergyConsumptionDashboard({ className = '' }: EnergyConsumption
       title="Record energy reading"
       fields={[
         { key: 'recordDate', label: 'Date', type: 'date', required: true },
-        { key: 'energyType', label: 'Type', type: 'select', options: TYPES },
+        { key: 'energyType', label: 'Type', type: 'select', list: 'production_energy_type' },
         { key: 'consumptionAmount', label: 'Consumption', type: 'number', required: true },
-        { key: 'consumptionUnit', label: 'Unit', type: 'select', options: ['kWh', 'MWh', 'm3', 'L', 'kg'] },
+        { key: 'consumptionUnit', label: 'Unit', type: 'select', list: 'production_energy_unit' },
         { key: 'cost', label: 'Cost', type: 'number' },
         { key: 'peakDemand', label: 'Peak demand (kW)', type: 'number' },
         { key: 'zoneName', label: 'Zone / meter', type: 'text' },

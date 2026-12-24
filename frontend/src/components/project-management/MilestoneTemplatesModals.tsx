@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { projectPortfolioService, type ProjectRow } from '@/services/project-portfolio.service';
 import { X, Edit, Trash2, Upload } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== 1. Create Milestone Template Modal ====================
 interface CreateMilestoneTemplateModalProps {
@@ -15,7 +17,7 @@ interface CreateMilestoneTemplateModalProps {
 export function CreateMilestoneTemplateModal({ isOpen, onClose, onCreate }: CreateMilestoneTemplateModalProps) {
   const [formData, setFormData] = useState({
     templateName: '',
-    projectType: 'Commercial Kitchen',
+    projectType: listStart('projects_milestone_templates_project_type'),
     description: '',
     estimatedDuration: '',
   });
@@ -56,16 +58,10 @@ export function CreateMilestoneTemplateModal({ isOpen, onClose, onCreate }: Crea
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Project Type *</label>
-              <select
+              <ListSelect list="projects_milestone_templates_project_type"
                 value={formData.projectType}
                 onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option>Commercial Kitchen</option>
-                <option>Cold Room</option>
-                <option>Switchgear</option>
-                <option>General</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

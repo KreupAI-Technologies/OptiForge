@@ -18,6 +18,8 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // Interfaces
 interface ApproveActionModalProps {
@@ -235,11 +237,7 @@ export function ApproveActionModal({ isOpen, onClose, onApprove, actionMessage }
                   }`}
                 >
                   <option value="">Select a user...</option>
-                  <option value="procurement_manager">Procurement Manager</option>
-                  <option value="production_planner">Production Planner</option>
-                  <option value="materials_coordinator">Materials Coordinator</option>
-                  <option value="purchasing_agent">Purchasing Agent</option>
-                  <option value="inventory_manager">Inventory Manager</option>
+                  <EmployeeOptions value={formData.assignedTo} />
                 </select>
               </div>
               {errors.assignedTo && (
@@ -399,7 +397,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Rejection Reason <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="production_action_message_reason"
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -407,15 +405,7 @@ export function RejectActionModal({ isOpen, onClose, onReject, actionMessage }: 
                 }`}
               >
                 <option value="">Select a reason...</option>
-                <option value="Incorrect Data">Incorrect Data</option>
-                <option value="Alternative Solution Available">Alternative Solution Available</option>
-                <option value="Budget Constraints">Budget Constraints</option>
-                <option value="Supplier Issues">Supplier Issues</option>
-                <option value="Timeline Not Feasible">Timeline Not Feasible</option>
-                <option value="Inventory Already Available">Inventory Already Available</option>
-                <option value="Work Order Cancelled">Work Order Cancelled</option>
-                <option value="Other">Other</option>
-              </select>
+              </ListSelect>
               {errors.reason && (
                 <p className="text-xs text-red-600 mt-1">{errors.reason}</p>
               )}

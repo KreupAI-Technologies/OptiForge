@@ -7,6 +7,7 @@ import { Plus, Search, Eye, Edit, FileText, Banknote, Calendar, AlertCircle, Che
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Contract {
   id: string;
@@ -256,19 +257,13 @@ export default function ContractsPage() {
               <option value="terminated">Terminated</option>
             </select>
 
-            <select
+            <ListSelect list="crm_contracts_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="service">Service</option>
-              <option value="subscription">Subscription</option>
-              <option value="license">License</option>
-              <option value="support">Support</option>
-              <option value="maintenance">Maintenance</option>
-              <option value="custom">Custom</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

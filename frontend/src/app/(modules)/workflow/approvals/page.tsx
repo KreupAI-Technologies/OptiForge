@@ -37,6 +37,8 @@ import {
 import { openUrl } from '@/lib/safe-url';
 import { lookup } from '@/lib/lookup';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { PeopleOptions } from '@/components/ui/MasterOptions';
 
 interface ApprovalRequest {
   id: string;
@@ -453,7 +455,7 @@ export default function ApprovalsPage() {
       await loadApprovals();
       setActionFeedback({
         kind: 'success',
-        message: `"${approval.title}" delegated to ${target}.`,
+        message: `"${approval.title}" delegated.`,
       });
     } catch (error) {
       setActionFeedback({
@@ -655,17 +657,13 @@ export default function ApprovalsPage() {
               <option value="project">Project</option>
               <option value="invoice">Invoice</option>
             </select>
-            <select
+            <ListSelect list="priority_urgent" keepEmpty
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            </ListSelect>
           </div>
         )}
       </div>
@@ -1258,11 +1256,7 @@ export default function ApprovalsPage() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select a user...</option>
-                  <option value="john_doe">John Doe - Finance Manager</option>
-                  <option value="sarah_williams">Sarah Williams - Department Head</option>
-                  <option value="mike_johnson">Mike Johnson - Procurement Manager</option>
-                  <option value="emily_brown">Emily Brown - Finance Director</option>
-                  <option value="david_miller">David Miller - CEO</option>
+                  <PeopleOptions />
                 </select>
               </div>
 

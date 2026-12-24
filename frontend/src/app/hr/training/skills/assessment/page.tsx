@@ -23,6 +23,8 @@ import {
 } from 'recharts';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { rowMatches } from '@/lib/row-search';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Assessment {
   id: number | string;
@@ -46,7 +48,7 @@ export default function AssessmentPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [form, setForm] = useState({
     employeeName: '',
-    category: 'Technical',
+    category: listStart('hr_programs_category'),
     skillName: '',
     score: 3,
     feedback: '',
@@ -107,7 +109,7 @@ export default function AssessmentPage() {
         status: 'pending',
       });
       setShowNewAssessmentModal(false);
-      setForm({ employeeName: '', category: 'Technical', skillName: '', score: 3, feedback: '' });
+      setForm({ employeeName: '', category: listStart('hr_programs_category'), skillName: '', score: 3, feedback: '' });
       await load();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save assessment.');
@@ -357,15 +359,10 @@ export default function AssessmentPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Skill Category</label>
-                <select
+                <ListSelect list="hr_programs_category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option>Technical</option>
-                  <option>Soft Skills</option>
-                  <option>Leadership</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

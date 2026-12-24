@@ -47,7 +47,7 @@ interface CategoryBreakdown {
 
 export default function DowntimeAnalysisPage() {
   const router = useRouter();
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('current-month');
+  const [selectedPeriod, setSelectedPeriod] = useState('');
 
   // Modal states
   const [isEquipmentAnalysisOpen, setIsEquipmentAnalysisOpen] = useState(false);
@@ -201,7 +201,7 @@ export default function DowntimeAnalysisPage() {
     period: '—', totalDowntime: 0, breakdownHours: 0, maintenanceHours: 0,
     changeoverHours: 0, otherHours: 0, avgMTBF: 0, avgMTTR: 0, availability: 0,
   };
-  const currentPeriod = monthlyAnalytics[0] ?? emptyPeriod;
+  const currentPeriod = monthlyAnalytics.find((m) => m.period === selectedPeriod) ?? monthlyAnalytics[0] ?? emptyPeriod;
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
@@ -238,7 +238,7 @@ export default function DowntimeAnalysisPage() {
       equipmentId: equipment.equipment,
       equipmentName: equipment.equipment,
       type: '',
-      period: selectedPeriod,
+      period: currentPeriod.period,
       metrics: {
         totalDowntime: equipment.totalDowntime,
         eventCount: equipment.breakdownCount,
@@ -414,14 +414,12 @@ export default function DowntimeAnalysisPage() {
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-gray-400" />
           <select
-            value={selectedPeriod}
+            value={currentPeriod === emptyPeriod ? '' : currentPeriod.period}
             onChange={(e) => setSelectedPeriod(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
-            <option value="current-month">Current Month (Oct 2025)</option>
-            <option value="last-month">Last Month (Sep 2025)</option>
-            <option value="last-quarter">Last Quarter (Jul-Sep 2025)</option>
-            <option value="ytd">Year to Date (2025)</option>
+            {monthlyAnalytics.length === 0 && <option value="">No downtime recorded</option>}
+            {monthlyAnalytics.map((m) => <option key={m.period} value={m.period}>{m.period}</option>)}
           </select>
         </div>
       </div>

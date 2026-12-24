@@ -13,6 +13,8 @@ import {
   HandoverDocument,
   salesHandoverService,
 } from '@/services/sales-handover.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
 const day = (s?: string) => (s ? String(s).slice(0, 10) : '—');
@@ -331,7 +333,7 @@ function ProvideModal({
 
 function AddDocumentModal({ handoverId, onClose, onDone }: { handoverId: string; onClose: () => void; onDone: (name: string) => void }) {
   const [name, setName] = useState('');
-  const [type, setType] = useState('Technical');
+  const [type, setType] = useState(() => listStart('sales_package_type'));
   const [required, setRequired] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -359,11 +361,7 @@ function AddDocumentModal({ handoverId, onClose, onDone }: { handoverId: string;
         </label>
         <label className="block text-sm">
           <span className="block font-medium text-gray-700 mb-1">Type</span>
-          <select value={type} onChange={(e) => setType(e.target.value)} className={input}>
-            {['Commercial', 'Technical', 'Site', 'Quality', 'Other'].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="sales_package_type" value={type} onChange={(e) => setType(e.target.value)} className={input} />
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} />

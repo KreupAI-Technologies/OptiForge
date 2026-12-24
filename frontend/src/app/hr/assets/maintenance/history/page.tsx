@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Wrench, Clock, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MaintenanceRecord {
   id: string;
@@ -189,26 +190,15 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_allocation_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="mobile">Mobile</option>
-              <option value="monitor">Monitor</option>
-              <option value="printer">Printer</option>
-              <option value="server">Server</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-            <select value={selectedIssueType} onChange={(e) => setSelectedIssueType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_history_issue_type" keepEmpty value={selectedIssueType} onChange={(e) => setSelectedIssueType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="hardware_failure">Hardware Failure</option>
-              <option value="software_issue">Software Issue</option>
-              <option value="preventive">Preventive</option>
-              <option value="breakdown">Breakdown</option>
-              <option value="upgrade">Upgrade</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

@@ -26,6 +26,8 @@ import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { companyCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface WorkCenter {
   id: string;
@@ -182,12 +184,12 @@ export default function WorkCenterMaster() {
   const [form, setForm] = useState<{
     code: string; name: string; type: string; status: string;
     department: string; location: string; dailyCapacity: number; unitOfMeasure: string; efficiency: number;
-  }>({ code: '', name: '', type: 'Production', status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
+  }>({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
 
   const openCreateModal = () => {
     setSelectedWorkCenter(null);
     setDraft(emptyWorkCenter({}));
-    setForm({ code: '', name: '', type: 'Production', status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
+    setForm({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
     setIsModalOpen(true);
     setCurrentTab('basic');
   };
@@ -375,18 +377,13 @@ export default function WorkCenterMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_work_center_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
-                <option value="Production">Production</option>
-                <option value="Assembly">Assembly</option>
-                <option value="Quality">Quality</option>
-                <option value="Packaging">Packaging</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
+              </ListSelect>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -572,15 +569,9 @@ export default function WorkCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Type *
                       </label>
-                      <select value={form.type}
+                      <ListSelect list="masters_work_center_type" value={form.type}
                         onChange={(e) => setForm({ ...form, type: e.target.value })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="Production">Production</option>
-                        <option value="Assembly">Assembly</option>
-                        <option value="Quality">Quality</option>
-                        <option value="Packaging">Packaging</option>
-                        <option value="Maintenance">Maintenance</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">

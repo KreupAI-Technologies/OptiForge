@@ -26,6 +26,8 @@ import {
   onboardingError,
   supplierOnboardingService,
 } from '@/services/supplier-onboarding.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 const STAGE_LABEL: Record<OnboardingStatus, string> = {
   submitted: 'Submitted',
@@ -84,7 +86,7 @@ const emptyForm = {
   gstNumber: '',
   panNumber: '',
   address: '',
-  priority: 'medium' as 'high' | 'medium' | 'low',
+  priority: listStart('priority_basic') as 'high' | 'medium' | 'low',
   assignedTo: '',
   notes: '',
 }
@@ -521,11 +523,7 @@ export default function SupplierOnboarding() {
               </div>
               <div>
                 <label className={labelCls}>Priority</label>
-                <select className={inputCls} value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as typeof form.priority })}>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                <ListSelect list="priority_basic" className={inputCls} value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value as typeof form.priority })} />
               </div>
               <div>
                 <label className={labelCls}>Assigned To</label>

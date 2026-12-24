@@ -7,6 +7,7 @@ import { Download, Plus, Search } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { csvDownload, feedbackApi, NpsData } from '@/services/after-sales-feedback.service';
 import { customerBody, CustomerPicker, PickedCustomer } from './CustomerPicker';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const TONE = { promoter: 'bg-green-100 text-green-700', passive: 'bg-yellow-100 text-yellow-800', detractor: 'bg-red-100 text-red-700' };
@@ -59,12 +60,9 @@ function NewResponse({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm">
           Service
-          <select className={input} value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
+          <ListSelect list="after_sales_nps_service_type" keepEmpty className={input} value={serviceType} onChange={(e) => setServiceType(e.target.value)}>
             <option value="">Not specified</option>
-            {['AMC', 'Service Call', 'Installation', 'Spare Parts'].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          </ListSelect>
         </label>
         <label className="text-sm">
           Region

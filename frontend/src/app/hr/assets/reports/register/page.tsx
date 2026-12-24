@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { Calendar, Banknote, Tag } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface AssetRegister {
   assetTag: string;
@@ -145,13 +146,7 @@ export default function Page() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
             <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="Laptop">Laptop</option>
-              <option value="Desktop">Desktop</option>
-              <option value="Mobile">Mobile</option>
-              <option value="Monitor">Monitor</option>
-              <option value="Printer">Printer</option>
-              <option value="Server">Server</option>
-              <option value="Furniture">Furniture</option>
+              <ColumnOptions rows={reportData} column="category" />
             </select>
           </div>
           <div>

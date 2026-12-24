@@ -23,6 +23,8 @@ import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface OpportunityFormData {
   // Step 1: Basic Info
@@ -90,7 +92,7 @@ export default function AddOpportunityPage() {
     name: '',
     account: '',
     contact: '',
-    type: 'new_business',
+    type: listStart('crm_opportunities_type'),
     amount: '',
     currency: companyCurrency(),
     probability: '50',
@@ -358,15 +360,10 @@ export default function AddOpportunityPage() {
 
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Opportunity Type</label>
-                    <select
+                    <ListSelect list="crm_opportunities_type"
                       value={formData.type}
                       onChange={(e) => updateFormData('type', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="new_business">New Business</option>
-                      <option value="existing_business">Existing Business</option>
-                      <option value="renewal">Renewal</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -476,19 +473,13 @@ export default function AddOpportunityPage() {
 
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Lead Source</label>
-                    <select
+                    <ListSelect list="lead_source"
                       value={formData.leadSource}
                       onChange={(e) => updateFormData('leadSource', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Lead Source</option>
-                      <option value="website">Website</option>
-                      <option value="referral">Referral</option>
-                      <option value="trade_show">Trade Show</option>
-                      <option value="cold_call">Cold Call</option>
-                      <option value="partner">Partner</option>
-                      <option value="other">Other</option>
-                    </select>
+                    </ListSelect>
                   </div>
                 </div>
 

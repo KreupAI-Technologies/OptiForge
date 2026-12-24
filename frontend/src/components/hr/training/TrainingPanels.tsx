@@ -22,6 +22,8 @@ import {
   AttendanceMark,
 } from '@/services/hr-training.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ---------------------------------------------------------------------------
 // Shared bits
@@ -362,7 +364,7 @@ export function ProgramCatalog({
 }
 
 export function ProgramForm({ onSaved }: { onSaved: () => void }) {
-  const blank = { title: '', code: '', category: 'technical', mode: 'classroom', duration: '', capacity: '', instructor: '', cost: '', description: '', level: 'beginner', certification: false };
+  const blank = { title: '', code: '', category: listStart('hr_training_category'), mode: 'classroom', duration: '', capacity: '', instructor: '', cost: '', description: '', level: 'beginner', certification: false };
   const [f, setF] = useState(blank);
   const [done, setDone] = useState<string | null>(null);
   const act = useAction();
@@ -410,13 +412,7 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
         </div>
         <div>
           <label className={label}>Category</label>
-          <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input}>
-            <option value="technical">Technical</option>
-            <option value="soft_skills">Soft Skills</option>
-            <option value="leadership">Leadership</option>
-            <option value="compliance">Compliance</option>
-            <option value="safety">Safety</option>
-          </select>
+          <ListSelect list="hr_training_category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input} />
         </div>
         <div>
           <label className={label}>Training Type</label>

@@ -9,6 +9,9 @@ import {
   ChevronDown, ChevronUp, Tag, Eye, ThumbsUp, Wrench, X, Loader2, Edit, Trash2,
   Zap, Database, Network, Shield, Settings, BookOpen
 } from 'lucide-react'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
+import { useListValues } from '@/lib/option-lists'
 
 interface TroubleshootingArticle {
   id: string
@@ -46,11 +49,10 @@ interface ArticleForm {
   relatedArticles: string
 }
 
-const CATEGORY_OPTIONS = ['Login Issues', 'Performance', 'Errors', 'Configuration', 'Reports', 'Network']
 const SEVERITIES = ['low', 'medium', 'high', 'critical']
 
 const EMPTY_FORM: ArticleForm = {
-  id: null, title: '', problem: '', solution: '', category: 'Errors', severity: 'medium',
+  id: null, title: '', problem: '', solution: '', category: listStart('support_troubleshooting_category'), severity: listStart('severity'),
   steps: '', causes: '', prevention: '', tags: '', author: '', relatedArticles: '',
 }
 
@@ -127,7 +129,8 @@ export default function Troubleshooting() {
     updatedThisWeek: articles.filter(a => a.updatedAt && new Date(a.updatedAt).getTime() > weekAgo).length,
   }
 
-  const categories = ['all', ...Array.from(new Set([...CATEGORY_OPTIONS, ...articles.map(a => a.category).filter(Boolean)]))]
+  const articleCategories = useListValues('support_troubleshooting_category')
+  const categories = ['all', ...Array.from(new Set([...articleCategories, ...articles.map(a => a.category).filter(Boolean)]))]
   const severities = ['all', ...SEVERITIES]
 
   const q = searchQuery.toLowerCase()
@@ -564,12 +567,8 @@ export default function Troubleshooting() {
             <div className="p-3 space-y-3">
               <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="Title *" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               <div className="grid grid-cols-2 gap-2">
-                <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                  {CATEGORY_OPTIONS.map(c => <option key={c}>{c}</option>)}
-                </select>
-                <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                  {SEVERITIES.map(c => <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>)}
-                </select>
+                <ListSelect list="support_troubleshooting_category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                <ListSelect list="severity" value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <textarea value={form.problem} onChange={e => setForm({ ...form, problem: e.target.value })} placeholder="Problem" rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />
               <textarea value={form.solution} onChange={e => setForm({ ...form, solution: e.target.value })} placeholder="Quick solution" rows={2} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" />

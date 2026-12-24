@@ -10,6 +10,8 @@ import { exportToCsv } from '@/lib/export'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
 import { readable } from '@/lib/readable';
 import { useNames } from '@/lib/names';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface FloorActivity {
   id: string
@@ -232,27 +234,19 @@ const ProductionFloorPage = () => {
                     onChange={(e) => setWorkCenterFilter(e.target.value)}
                   >
                     <option value="all">All Work Centers</option>
-                    <option value="Assembly Line 1">Assembly Line 1</option>
-                    <option value="Assembly Line 2">Assembly Line 2</option>
-                    <option value="Machining Center">Machining Center</option>
-                    <option value="Welding Shop">Welding Shop</option>
-                    <option value="Paint Shop">Paint Shop</option>
-                    <option value="Quality Station">Quality Station</option>
+                    <RecordOptions of="workCenters" value={workCenterFilter === 'all' ? '' : workCenterFilter} />
                   </select>
                 </div>
 
                 <div className="relative">
                   <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <select
+                  <ListSelect list="production_quality_shift" keepEmpty
                     className="h-8 pl-8 pr-8 appearance-none rounded border border-gray-300 px-2 text-sm"
                     value={shiftFilter}
                     onChange={(e) => setShiftFilter(e.target.value)}
                   >
                     <option value="all">All Shifts</option>
-                    <option value="Morning">Morning (6AM-2PM)</option>
-                    <option value="Afternoon">Afternoon (2PM-10PM)</option>
-                    <option value="Night">Night (10PM-6AM)</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
             </div>

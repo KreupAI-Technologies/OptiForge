@@ -26,6 +26,8 @@ import { exportToCsv } from '@/lib/export';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from 'recharts';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PortalSupplier {
   id: string;
@@ -166,7 +168,7 @@ const SupplierCollaboration: React.FC = () => {
   const [projectForm, setProjectForm] = useState<{
     open: boolean; title: string; supplierId: string; description: string; priority: 'high' | 'medium' | 'low';
     startDate: string; endDate: string; targetSavings: string; team: string;
-  }>({ open: false, title: '', supplierId: '', description: '', priority: 'medium', startDate: '', endDate: '', targetSavings: '', team: '' });
+  }>({ open: false, title: '', supplierId: '', description: '', priority: listStart('priority_basic'), startDate: '', endDate: '', targetSavings: '', team: '' });
   const [openProject, setOpenProject] = useState<CollabProject | null>(null);
   const [projectNote, setProjectNote] = useState('');
   const [projectProgress, setProjectProgress] = useState('');
@@ -176,7 +178,7 @@ const SupplierCollaboration: React.FC = () => {
 
   const newProject = (supplierId = '') => {
     setModalError(null);
-    setProjectForm({ open: true, title: '', supplierId, description: '', priority: 'medium', startDate: '', endDate: '', targetSavings: '', team: '' });
+    setProjectForm({ open: true, title: '', supplierId, description: '', priority: listStart('priority_basic'), startDate: '', endDate: '', targetSavings: '', team: '' });
   };
 
   const createProject = async (input?: {
@@ -568,12 +570,9 @@ const SupplierCollaboration: React.FC = () => {
             <input type="text" value={threadSearch} onChange={(e) => setThreadSearch(e.target.value)} placeholder="Search discussions..." className="outline-none flex-1" />
           </div>
           <select value={threadSupplier} onChange={(e) => setThreadSupplier(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">{supplierOptions}</select>
-          <select value={threadPriority} onChange={(e) => setThreadPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="procurement_quality_assurance_risk_level" keepEmpty value={threadPriority} onChange={(e) => setThreadPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Priorities</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
         </div>
         <div className="divide-y">
           {threads.length === 0 && <p className="p-3 text-sm text-gray-500">No messages.</p>}
@@ -740,11 +739,7 @@ const SupplierCollaboration: React.FC = () => {
             </select>
             <textarea rows={2} className={inputCls} placeholder="Description / objective" value={projectForm.description} onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })} />
             <div className="grid grid-cols-2 gap-2">
-              <select className={inputCls} value={projectForm.priority} onChange={(e) => setProjectForm({ ...projectForm, priority: e.target.value as 'high' | 'medium' | 'low' })}>
-                <option value="high">High priority</option>
-                <option value="medium">Medium priority</option>
-                <option value="low">Low priority</option>
-              </select>
+              <ListSelect list="priority_basic" className={inputCls} value={projectForm.priority} onChange={(e) => setProjectForm({ ...projectForm, priority: e.target.value as 'high' | 'medium' | 'low' })} />
               <input type="number" min={0} className={inputCls} placeholder="Target savings" value={projectForm.targetSavings} onChange={(e) => setProjectForm({ ...projectForm, targetSavings: e.target.value })} />
               <label className="text-sm text-gray-600">Start<input type="date" className={inputCls} value={projectForm.startDate} onChange={(e) => setProjectForm({ ...projectForm, startDate: e.target.value })} /></label>
               <label className="text-sm text-gray-600">End<input type="date" className={inputCls} value={projectForm.endDate} onChange={(e) => setProjectForm({ ...projectForm, endDate: e.target.value })} /></label>

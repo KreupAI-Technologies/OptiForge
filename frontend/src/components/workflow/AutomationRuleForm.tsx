@@ -14,6 +14,7 @@ import {
   inAutomationScope,
 } from '@/services/workflow-automation.service';
 import { ItAdminService, type RoleDto } from '@/services/it-admin.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const OPERATOR_LABEL: Record<AutomationConditionDTO['operator'], string> = {
   equals: 'equals',
@@ -31,7 +32,6 @@ function splitList(text: string): string[] {
 }
 
 const CATEGORIES = ['procurement', 'production', 'finance', 'hr', 'inventory', 'sales', 'quality', 'logistics'];
-const PRIORITIES = ['low', 'medium', 'high', 'critical'];
 
 export interface RuleFormValue {
   name: string;
@@ -161,13 +161,7 @@ export function AutomationRuleForm({
           </label>
           <label className="text-sm text-gray-700">
             Priority (sets the notification priority)
-            <select className={input} value={form.priority} onChange={(e) => set('priority', e.target.value)}>
-              {PRIORITIES.map((p) => (
-                <option key={p} value={p}>
-                  {p[0].toUpperCase() + p.slice(1)}
-                </option>
-              ))}
-            </select>
+            <ListSelect list="priority" className={input} value={form.priority} onChange={(e) => set('priority', e.target.value)} />
           </label>
         </div>
         <label className="text-sm text-gray-700 block">

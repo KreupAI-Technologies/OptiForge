@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, Banknote, AlertCircle, Plus, X } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TemplateFormData {
   name: string;
@@ -234,18 +235,10 @@ export default function EditTemplatePage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="crm_contracts_category" keepEmpty
                     value={formData.category}
                     onChange={(e) => handleChange('category', e.target.value as TemplateFormData['category'])}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="service">Service</option>
-                    <option value="subscription">Subscription</option>
-                    <option value="license">License</option>
-                    <option value="support">Support</option>
-                    <option value="maintenance">Maintenance</option>
-                    <option value="custom">Custom</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -320,16 +313,10 @@ export default function EditTemplatePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Billing Cycle <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="crm_contracts_billing_cycle" keepEmpty
                       value={formData.billingCycle}
                       onChange={(e) => handleChange('billingCycle', e.target.value as TemplateFormData['billingCycle'])}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="monthly">Monthly</option>
-                      <option value="quarterly">Quarterly</option>
-                      <option value="annually">Annually</option>
-                      <option value="one-time">One-time</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>

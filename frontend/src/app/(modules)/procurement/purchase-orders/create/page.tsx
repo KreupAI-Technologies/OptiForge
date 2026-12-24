@@ -27,6 +27,9 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface POItem {
   id: string
@@ -83,8 +86,8 @@ function CreatePurchaseOrderForm() {
 
   // Form State
   const [formData, setFormData] = useState({
-    poType: 'standard',
-    priority: 'medium',
+    poType: listStart('po_type'),
+    priority: listStart('priority_urgent'),
     requisitionNumber: '',
     projectCode: '',
     department: '',
@@ -104,14 +107,14 @@ function CreatePurchaseOrderForm() {
     deliveryCity: '',
     deliveryCountry: '',
     deliveryInstructions: '',
-    shippingMethod: 'standard',
-    incoterms: 'DDP',
+    shippingMethod: listStart('shipping_method'),
+    incoterms: listStart('incoterms'),
     insuranceRequired: false
   })
 
   const [paymentTerms, setPaymentTerms] = useState({
-    paymentTerm: 'net30',
-    paymentMethod: 'bank_transfer',
+    paymentTerm: listStart('payment_terms'),
+    paymentMethod: listStart('procurement_purchase_orders_payment_method'),
     downPayment: 0,
     currency: companyCurrency(),
     bankDetails: '',
@@ -156,7 +159,7 @@ function CreatePurchaseOrderForm() {
               address: addr.addressLine1 ?? '',
               city: addr.city ?? '',
               country: addr.country ?? '',
-              paymentTerms: terms.netDays ? `Net ${terms.netDays}` : (terms.discountTerms ?? 'Net 30'),
+              paymentTerms: terms.netDays ? `Net ${terms.netDays}` : (terms.discountTerms ?? ''),
               currency: companyCurrency(),
               taxId: v.gstNumber ?? '',
               rating: Number(v.rating ?? 0),
@@ -220,7 +223,7 @@ function CreatePurchaseOrderForm() {
     setVendor(selectedVendor)
     setPaymentTerms((prev) => ({
       ...prev,
-      paymentTerm: (selectedVendor.paymentTerms ?? '').toLowerCase().replace(' ', ''),
+      paymentTerm: selectedVendor.paymentTerms || prev.paymentTerm,
       currency: selectedVendor.currency
     }))
     setShowVendorSearch(false)
@@ -351,7 +354,7 @@ function CreatePurchaseOrderForm() {
     prNumber: formData.requisitionNumber || undefined,
     prId: prLookup.prId,
     deliveryDate: deliveryDetails.deliveryDate || new Date().toISOString().split('T')[0],
-    paymentTerms: paymentTerms.paymentTerm || vendor!.paymentTerms || 'net30',
+    paymentTerms: paymentTerms.paymentTerm || vendor!.paymentTerms,
     currency: paymentTerms.currency || vendor!.currency || companyCurrency(),
     notes: deliveryDetails.deliveryInstructions || undefined,
     terms: paymentTerms.specialTerms || undefined,
@@ -565,32 +568,20 @@ function CreatePurchaseOrderForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   PO Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="po_type"
                   value={formData.poType}
                   onChange={(e) => setFormData({ ...formData, poType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="standard">Standard PO</option>
-                  <option value="blanket">Blanket PO</option>
-                  <option value="contract">Contract PO</option>
-                  <option value="planned">Planned PO</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="priority_urgent"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -635,19 +626,13 @@ function CreatePurchaseOrderForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Department</option>
-                  <option value="it">IT</option>
-                  <option value="hr">Human Resources</option>
-                  <option value="finance">Finance</option>
-                  <option value="operations">Operations</option>
-                  <option value="sales">Sales</option>
-                  <option value="marketing">Marketing</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -660,10 +645,7 @@ function CreatePurchaseOrderForm() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Cost Center</option>
-                  <option value="cc001">CC001 - Administration</option>
-                  <option value="cc002">CC002 - Production</option>
-                  <option value="cc003">CC003 - R&D</option>
-                  <option value="cc004">CC004 - Sales</option>
+                  <RecordOptions of="costCenters" value={formData.costCenter} by="code" />
                 </select>
               </div>
             </div>
@@ -920,17 +902,10 @@ function CreatePurchaseOrderForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Shipping Method
                 </label>
-                <select
+                <ListSelect list="shipping_method"
                   value={deliveryDetails.shippingMethod}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, shippingMethod: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="standard">Standard Shipping</option>
-                  <option value="express">Express Shipping</option>
-                  <option value="air">Air Freight</option>
-                  <option value="sea">Sea Freight</option>
-                  <option value="courier">Courier Service</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -973,23 +948,10 @@ function CreatePurchaseOrderForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Incoterms
                 </label>
-                <select
+                <ListSelect list="incoterms"
                   value={deliveryDetails.incoterms}
                   onChange={(e) => setDeliveryDetails({ ...deliveryDetails, incoterms: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="EXW">EXW - Ex Works</option>
-                  <option value="FCA">FCA - Free Carrier</option>
-                  <option value="CPT">CPT - Carriage Paid To</option>
-                  <option value="CIP">CIP - Carriage and Insurance Paid To</option>
-                  <option value="DAP">DAP - Delivered At Place</option>
-                  <option value="DPU">DPU - Delivered At Place Unloaded</option>
-                  <option value="DDP">DDP - Delivered Duty Paid</option>
-                  <option value="FAS">FAS - Free Alongside Ship</option>
-                  <option value="FOB">FOB - Free On Board</option>
-                  <option value="CFR">CFR - Cost and Freight</option>
-                  <option value="CIF">CIF - Cost, Insurance and Freight</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div className="col-span-2">
@@ -1030,36 +992,20 @@ function CreatePurchaseOrderForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Payment Term <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="payment_terms"
                   value={paymentTerms.paymentTerm}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, paymentTerm: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="immediate">Immediate</option>
-                  <option value="net15">Net 15</option>
-                  <option value="net30">Net 30</option>
-                  <option value="net45">Net 45</option>
-                  <option value="net60">Net 60</option>
-                  <option value="net90">Net 90</option>
-                  <option value="cod">Cash on Delivery</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Payment Method
                 </label>
-                <select
+                <ListSelect list="procurement_purchase_orders_payment_method"
                   value={paymentTerms.paymentMethod}
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, paymentMethod: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="credit_card">Credit Card</option>
-                  <option value="check">Check</option>
-                  <option value="cash">Cash</option>
-                  <option value="letter_of_credit">Letter of Credit</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

@@ -5,12 +5,14 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, Clock, Mail, FileText } from 'lucide-react';
 import { estimationReportScheduleService } from '@/services/estimation-report-schedule.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 export default function ScheduleReportPage() {
   const router = useRouter()
 
   const [reportType, setReportType] = useState('')
-  const [frequency, setFrequency] = useState('weekly')
+  const [frequency, setFrequency] = useState(() => listStart('estimation_reports_frequency'))
   const [dayOfWeek, setDayOfWeek] = useState('monday')
   const [dayOfMonth, setDayOfMonth] = useState('1')
   const [time, setTime] = useState('09:00')
@@ -149,16 +151,10 @@ export default function ScheduleReportPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Frequency
                 </label>
-                <select
+                <ListSelect list="estimation_reports_frequency"
                   value={frequency}
                   onChange={(e) => setFrequency(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="quarterly">Quarterly</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               {frequency === 'weekly' && (

@@ -6,13 +6,10 @@ import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import {
   afterSalesRequests,
-  humanise,
   ServiceRequest,
-  SR_CHANNELS,
-  SR_PRIORITIES,
-  SR_TYPES,
   SrPriority,
 } from '@/services/after-sales-requests.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -130,33 +127,15 @@ export function ServiceRequestForm({ existing, presetCustomerId }: { existing?: 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <label className="text-sm">
           Priority
-          <select className={input} value={f.priority} onChange={set('priority')}>
-            {SR_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="priority" className={input} value={f.priority} onChange={set('priority')} />
         </label>
         <label className="text-sm">
           Service type
-          <select className={input} value={f.serviceType} onChange={set('serviceType')}>
-            {SR_TYPES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="after_sales_service_request_type" className={input} value={f.serviceType} onChange={set('serviceType')} />
         </label>
         <label className="text-sm">
           Received via
-          <select className={input} value={f.channel} onChange={set('channel')}>
-            {SR_CHANNELS.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="after_sales_service_request_channel" className={input} value={f.channel} onChange={set('channel')} />
         </label>
       </div>
       <label className="text-sm block">

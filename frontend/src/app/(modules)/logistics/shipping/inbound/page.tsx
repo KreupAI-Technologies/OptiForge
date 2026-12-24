@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { ArrowLeft, Search, Package, Truck, MapPin, Calendar, CheckCircle, Clock, AlertTriangle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InboundShipment {
   id: string;
@@ -209,16 +210,13 @@ export default function InboundShippingPage() {
             <option value="delayed">Delayed</option>
             <option value="completed">Completed</option>
           </select>
-          <select
+          <ListSelect list="priority_basic" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

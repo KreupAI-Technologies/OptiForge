@@ -23,6 +23,8 @@ import {
   Plus,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================
 // INTERFACES
@@ -296,7 +298,7 @@ interface ScheduleReportModalProps {
 export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleReportModalProps) {
   const [reportName, setReportName] = useState('');
   const [template, setTemplate] = useState('Executive Dashboard');
-  const [frequency, setFrequency] = useState('Monthly');
+  const [frequency, setFrequency] = useState(() => listStart('projects_reports_frequency'));
   const [scheduleDay, setScheduleDay] = useState('1');
   const [scheduleTime, setScheduleTime] = useState('09:00');
   const [format, setFormat] = useState('PDF');
@@ -376,16 +378,10 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
           {/* Schedule Settings */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Frequency *</label>
-            <select
+            <ListSelect list="projects_reports_frequency"
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option>Daily</option>
-              <option>Weekly</option>
-              <option>Monthly</option>
-              <option>Quarterly</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div className="grid grid-cols-3 gap-2">

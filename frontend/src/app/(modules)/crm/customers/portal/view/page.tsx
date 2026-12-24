@@ -14,6 +14,8 @@ import { Shell } from '@/components/sales/DialogShell';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { Package, FileText, Banknote, MessageSquare, Download, TrendingUp, LogOut, Search, Eye, ChevronRight, Clock, CheckCircle, AlertCircle, XCircle, Receipt, FileSpreadsheet, Printer } from 'lucide-react';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Order {
   id: string;
@@ -1706,8 +1708,8 @@ function PortalNewTicketDialog({
 }) {
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
-  const [priority, setPriority] = useState('medium');
-  const [type, setType] = useState('issue');
+  const [priority, setPriority] = useState(() => listStart('priority_basic'));
+  const [type, setType] = useState(() => listStart('crm_portal_type'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -1749,21 +1751,11 @@ function PortalNewTicketDialog({
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm">
           <span className="block font-medium text-gray-700 mb-1">Type</span>
-          <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="issue">Issue</option>
-            <option value="question">Question</option>
-            <option value="feature_request">Feature request</option>
-            <option value="complaint">Complaint</option>
-            <option value="feedback">Feedback</option>
-          </select>
+          <ListSelect list="crm_portal_type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={type} onChange={(e) => setType(e.target.value)} />
         </label>
         <label className="block text-sm">
           <span className="block font-medium text-gray-700 mb-1">Priority</span>
-          <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={priority} onChange={(e) => setPriority(e.target.value)}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </select>
+          <ListSelect list="priority_basic" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={priority} onChange={(e) => setPriority(e.target.value)} />
         </label>
       </div>
     </Shell>

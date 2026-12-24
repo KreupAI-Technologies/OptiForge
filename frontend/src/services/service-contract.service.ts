@@ -27,8 +27,6 @@ export const CONTRACT_STATE_TONE: Record<ContractState, string> = {
   renewed: 'bg-blue-100 text-blue-700',
 };
 export const CONTRACT_TYPES = ['amc', 'cmc', 'pay_per_visit', 'parts_and_labor', 'extended_warranty'];
-export const CONTRACT_COVERAGE = ['comprehensive', 'labor_only', 'parts_only', 'preventive_only'];
-export const BILLING_FREQUENCIES = ['upfront', 'monthly', 'quarterly', 'half_yearly', 'annual'];
 
 export interface ServiceContract {
   id: string;

@@ -17,6 +17,9 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface ContactFormData {
   // Step 1: Basic Info
@@ -56,9 +59,6 @@ interface ContactFormData {
   preferredContactMethod: string;
 }
 
-const salutations = ['Mr.', 'Mrs.', 'Ms.', 'Dr.', 'Prof.'];
-const contactMethods = ['Email', 'Phone', 'Mobile', 'In-Person Meeting'];
-
 export default function AddContactPage() {
   const router = useRouter();
   const { addToast } = useToast();
@@ -81,7 +81,7 @@ export default function AddContactPage() {
     country: '',
     companyName: '',
     accountLink: '',
-    contactType: 'primary',
+    contactType: listStart('contact_type'),
     reportsTo: '',
     birthday: '',
     assistant: '',
@@ -91,7 +91,7 @@ export default function AddContactPage() {
     facebook: '',
     notes: '',
     tags: [],
-    preferredContactMethod: 'Email',
+    preferredContactMethod: listStart('crm_contacts_preferred_contact_method'),
   });
 
   const [newTag, setNewTag] = useState('');
@@ -251,16 +251,13 @@ export default function AddContactPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Salutation</label>
-                    <select
+                    <ListSelect list="salutation" keepEmpty
                       value={formData.salutation}
                       onChange={(e) => updateFormData('salutation', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Salutation</option>
-                      {salutations.map(sal => (
-                        <option key={sal} value={sal}>{sal}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div></div>
@@ -501,9 +498,7 @@ export default function AddContactPage() {
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Account</option>
-                      <option value="acc1">Premier Kitchen Designs Ltd</option>
-                      <option value="acc2">Urban Kitchen Solutions</option>
-                      <option value="acc3">Metro Manufacturing Inc</option>
+                      <RecordOptions of="customers" value={formData.accountLink} by="id" />
                     </select>
                   </div>
 
@@ -511,16 +506,10 @@ export default function AddContactPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Contact Type <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="contact_type"
                       value={formData.contactType}
                       onChange={(e) => updateFormData('contactType', e.target.value as any)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="primary">Primary Contact</option>
-                      <option value="secondary">Secondary Contact</option>
-                      <option value="billing">Billing Contact</option>
-                      <option value="technical">Technical Contact</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
@@ -575,15 +564,10 @@ export default function AddContactPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Contact Method</label>
-                    <select
+                    <ListSelect list="crm_contacts_preferred_contact_method"
                       value={formData.preferredContactMethod}
                       onChange={(e) => updateFormData('preferredContactMethod', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {contactMethods.map(method => (
-                        <option key={method} value={method}>{method}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>

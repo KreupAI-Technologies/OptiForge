@@ -42,6 +42,7 @@ import {
  FavoriteTemplateModal,
 } from '@/components/project-management/TemplatesModals';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectTemplate {
  id: string;
@@ -539,26 +540,20 @@ export default function ProjectTemplatesPage() {
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
-     <select
+     <ListSelect list="projects_templates_category" keepEmpty
       value={categoryFilter}
       onChange={(e) => setCategoryFilter(e.target.value)}
       className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
-      <option value="all">All Categories</option>
-      <option value="Standard">Standard</option>
-      <option value="Custom">Custom</option>
-      <option value="Industry">Industry</option>
-     </select>
-     <select
+       <option value="all">All Categories</option>
+     </ListSelect>
+     <ListSelect list="projects_templates_complexity" keepEmpty
       value={complexityFilter}
       onChange={(e) => setComplexityFilter(e.target.value)}
       className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
-      <option value="all">All Complexity</option>
-      <option value="Simple">Simple</option>
-      <option value="Medium">Medium</option>
-      <option value="Complex">Complex</option>
-     </select>
+       <option value="all">All Complexity</option>
+     </ListSelect>
     </div>
    </div>
 

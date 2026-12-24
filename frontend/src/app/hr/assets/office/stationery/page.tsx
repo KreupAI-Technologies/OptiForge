@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Pen, Package, AlertTriangle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface StationeryItem {
   id: string;
@@ -41,7 +43,7 @@ export default function Page() {
   const [showAdd, setShowAdd] = useState(false);
   const [issueTarget, setIssueTarget] = useState<StationeryItem | null>(null);
   const [reorderTarget, setReorderTarget] = useState<StationeryItem | null>(null);
-  const [addForm, setAddForm] = useState({ itemName: '', itemCode: '', brand: '', category: 'writing' as StationeryItem['category'], unit: 'pcs' as StationeryItem['unit'], totalQuantity: '', unitCost: '', location: '', supplier: '' });
+  const [addForm, setAddForm] = useState({ itemName: '', itemCode: '', brand: '', category: listStart('hr_stationery_category') as StationeryItem['category'], unit: listStart('hr_stationery_unit') as StationeryItem['unit'], totalQuantity: '', unitCost: '', location: '', supplier: '' });
   const [issueQty, setIssueQty] = useState('');
   const [reorderQty, setReorderQty] = useState('');
 
@@ -85,7 +87,7 @@ export default function Page() {
       };
       setStationery(prev => [created, ...prev]);
       setShowAdd(false);
-      setAddForm({ itemName: '', itemCode: '', brand: '', category: 'writing', unit: 'pcs', totalQuantity: '', unitCost: '', location: '', supplier: '' });
+      setAddForm({ itemName: '', itemCode: '', brand: '', category: listStart('hr_stationery_category'), unit: listStart('hr_stationery_unit'), totalQuantity: '', unitCost: '', location: '', supplier: '' });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to save');
     }
@@ -263,14 +265,9 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_stationery_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="writing">Writing</option>
-              <option value="paper">Paper</option>
-              <option value="filing">Filing</option>
-              <option value="desk">Desk Accessories</option>
-              <option value="binding">Binding</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -420,24 +417,11 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as StationeryItem['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="writing">Writing</option>
-                  <option value="paper">Paper</option>
-                  <option value="filing">Filing</option>
-                  <option value="desk">Desk Accessories</option>
-                  <option value="binding">Binding</option>
-                  <option value="other">Other</option>
-                </select>
+                <ListSelect list="hr_stationery_category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as StationeryItem['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-                <select value={addForm.unit} onChange={(e) => setAddForm({ ...addForm, unit: e.target.value as StationeryItem['unit'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="pcs">pcs</option>
-                  <option value="box">box</option>
-                  <option value="pack">pack</option>
-                  <option value="ream">ream</option>
-                  <option value="set">set</option>
-                </select>
+                <ListSelect list="hr_stationery_unit" value={addForm.unit} onChange={(e) => setAddForm({ ...addForm, unit: e.target.value as StationeryItem['unit'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Total Quantity</label>

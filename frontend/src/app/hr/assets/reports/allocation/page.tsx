@@ -17,7 +17,6 @@ interface AllocationSummary {
 }
 
 export default function Page() {
-  const [selectedLocation, setSelectedLocation] = useState('all');
   const [reportData, setReportData] = useState<AllocationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -112,16 +111,6 @@ export default function Page() {
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-            <select value={selectedLocation} onChange={(e) => setSelectedLocation(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              <option value="all">All Locations</option>
-              <option value="mumbai">Mumbai Office</option>
-              <option value="delhi">Delhi Office</option>
-              <option value="bangalore">Bangalore Office</option>
-              <option value="pune">Pune Office</option>
-            </select>
-          </div>
           <div className="flex items-end">
             <Button
               type="button"

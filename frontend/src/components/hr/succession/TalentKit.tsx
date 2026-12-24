@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { HrTalentService, type TalentRow } from '@/services/hr-talent.service';
 import { useEmployees } from '@/components/hr/performance/PerformancePanels';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export const BOX_TONE: Record<string, string> = {
   Star: 'bg-green-600 text-white',
@@ -111,11 +112,7 @@ export function AssessTalentDialog({ existing, onClose, onSaved }: { existing?: 
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Potential
-            <select value={f.potential} onChange={(e) => setF({ ...f, potential: e.target.value as typeof f.potential })} className={field}>
-              <option value="high">High: can move up two levels</option>
-              <option value="medium">Medium: can move up one level</option>
-              <option value="low">Low: best in the current role</option>
-            </select>
+            <ListSelect list="potential" value={f.potential} onChange={(e) => setF({ ...f, potential: e.target.value as typeof f.potential })} className={field} />
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Strengths

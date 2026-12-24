@@ -19,6 +19,8 @@ import {
   GitBranch,
 } from 'lucide-react'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================================
 // 1. CREATE DELIVERABLE MODAL
@@ -33,17 +35,14 @@ interface CreateDeliverableModalProps {
 export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeliverableModalProps) {
   const [deliverableName, setDeliverableName] = useState('')
   const [deliverableNumber, setDeliverableNumber] = useState('')
-  const [type, setType] = useState('Equipment')
+  const [type, setType] = useState(() => listStart('projects_type'))
   const [description, setDescription] = useState('')
   const [assignedTo, setAssignedTo] = useState('')
   const [plannedDate, setPlannedDate] = useState('')
   const [quantity, setQuantity] = useState('')
-  const [unit, setUnit] = useState('Units')
+  const [unit, setUnit] = useState(() => listStart('projects_deliverables_unit'))
   const [linkedTasks, setLinkedTasks] = useState<string[]>([])
   const [attachments, setAttachments] = useState<File[]>([])
-
-  const deliverableTypes = ['Equipment', 'Installation', 'Documentation', 'Training', 'Service']
-  const units = ['Units', 'Phase', 'Set', 'Items', 'Panels', 'Staff', 'Project', 'Documents']
 
   const handleCreate = () => {
     const deliverable = {
@@ -99,17 +98,10 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Type *
               </label>
-              <select
+              <ListSelect list="projects_type"
                 value={type}
                 onChange={(e) => setType(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {deliverableTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
 
@@ -158,17 +150,10 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Unit *
               </label>
-              <select
+              <ListSelect list="projects_deliverables_unit"
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {units.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

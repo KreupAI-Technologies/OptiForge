@@ -11,6 +11,8 @@ import { cpqContractService } from '@/services/cpq/cpq-contract.service';
 import { cpqQuoteService } from '@/services/cpq/cpq-quote.service';
 import { errorText } from '@/services/cpq/http';
 import { Field, inputCls, Shell } from './CpqUi';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export interface RaiseReviewConfig {
   category: Extract<ApprovalCategory, 'legal' | 'executive'>;
@@ -43,7 +45,7 @@ export function RaiseReviewDialog({
   const [records, setRecords] = useState<RecordOption[]>([]);
   const [recordKey, setRecordKey] = useState('');
   const [reviewType, setReviewType] = useState(config.reviewTypes[0]?.value ?? '');
-  const [priority, setPriority] = useState<ApprovalItemPriority>('medium');
+  const [priority, setPriority] = useState<ApprovalItemPriority>(() => listStart('priority_urgent'));
   const [reason, setReason] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,12 +145,7 @@ export function RaiseReviewDialog({
           </Field>
         )}
         <Field label="Priority">
-          <select className={inputCls} value={priority} onChange={(e) => setPriority(e.target.value as ApprovalItemPriority)}>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="urgent">Urgent</option>
-          </select>
+          <ListSelect list="priority_urgent" className={inputCls} value={priority} onChange={(e) => setPriority(e.target.value as ApprovalItemPriority)} />
         </Field>
         <Field label="Due date">
           <input type="date" className={inputCls} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />

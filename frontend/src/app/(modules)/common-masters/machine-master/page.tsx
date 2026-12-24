@@ -9,6 +9,8 @@ import { Machine } from '@/data/common-masters/machines';
 import { manufacturingMastersService, Machine as BackendMachine } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -28,7 +30,7 @@ export default function MachineMasterPage() {
   const [form, setForm] = useState({
     machineCode: '',
     machineName: '',
-    machineType: 'cutting',
+    machineType: listStart('machine_type'),
     manufacturer: '',
     model: '',
     capacity: '',
@@ -132,7 +134,7 @@ export default function MachineMasterPage() {
     setForm({
       machineCode: '',
       machineName: '',
-      machineType: 'cutting',
+      machineType: listStart('machine_type'),
       manufacturer: '',
       model: '',
       capacity: '',
@@ -578,21 +580,13 @@ export default function MachineMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Machine Type
               </label>
-              <select
+              <ListSelect list="machine_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="cutting">Cutting</option>
-                <option value="bending">Bending</option>
-                <option value="welding">Welding</option>
-                <option value="finishing">Finishing</option>
-                <option value="assembly">Assembly</option>
-                <option value="cnc">CNC</option>
-                <option value="laser">Laser</option>
-                <option value="press">Press</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -709,20 +703,10 @@ export default function MachineMasterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Machine Type</label>
-                <select
+                <ListSelect list="machine_type"
                   value={form.machineType}
                   onChange={(e) => setForm({ ...form, machineType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="cutting">Cutting</option>
-                  <option value="bending">Bending</option>
-                  <option value="welding">Welding</option>
-                  <option value="finishing">Finishing</option>
-                  <option value="assembly">Assembly</option>
-                  <option value="cnc">CNC</option>
-                  <option value="laser">Laser</option>
-                  <option value="press">Press</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

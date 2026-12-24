@@ -6,6 +6,8 @@ import { Target, Plus, Search, Filter, Edit, Trash2, TrendingUp } from 'lucide-r
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { PerformanceManagementService } from '@/services/performance-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface KPI {
   id: string;
@@ -43,9 +45,9 @@ function mapKpi(r: any): KPI {
 const emptyKpiForm = {
   kpiName: '',
   description: '',
-  category: 'production',
-  measurementUnit: 'number',
-  measurementFrequency: 'monthly',
+  category: listStart('hr_kpi_category'),
+  measurementUnit: listStart('measurement_unit'),
+  measurementFrequency: listStart('measurement_frequency'),
   defaultTarget: '',
   department: '',
 };
@@ -374,19 +376,13 @@ export default function KPIMasterPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select
+              <ListSelect list="hr_kpi_category" keepEmpty
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="production">Production</option>
-                <option value="quality">Quality</option>
-                <option value="safety">Safety</option>
-                <option value="efficiency">Efficiency</option>
-                <option value="customer">Customer</option>
-                <option value="financial">Financial</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
@@ -437,35 +433,17 @@ export default function KPIMasterPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="production">Production</option>
-                    <option value="quality">Quality</option>
-                    <option value="safety">Safety</option>
-                    <option value="efficiency">Efficiency</option>
-                    <option value="customer">Customer</option>
-                    <option value="financial">Financial</option>
-                  </select>
+                  <ListSelect list="hr_kpi_category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Measurement Unit</label>
-                  <select value={form.measurementUnit} onChange={(e) => setForm({ ...form, measurementUnit: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="number">Number</option>
-                    <option value="percentage">Percentage</option>
-                    <option value="currency">Currency</option>
-                    <option value="rating">Rating</option>
-                  </select>
+                  <ListSelect list="measurement_unit" value={form.measurementUnit} onChange={(e) => setForm({ ...form, measurementUnit: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                  <select value={form.measurementFrequency} onChange={(e) => setForm({ ...form, measurementFrequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="yearly">Yearly</option>
-                  </select>
+                  <ListSelect list="measurement_frequency" value={form.measurementFrequency} onChange={(e) => setForm({ ...form, measurementFrequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Target</label>

@@ -10,6 +10,7 @@ import { useToast, ConfirmDialog } from '@/components/ui';
 import { asArray, crmService } from '@/services/crm.service';
 import { lookup } from '@/lib/lookup';
 import { readable } from '@/lib/readable';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Interaction {
   id: string;
@@ -247,20 +248,13 @@ export default function InteractionsPage() {
             className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select
+        <ListSelect list="crm_interactions_type" keepEmpty
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Types</option>
-          <option value="call">Call</option>
-          <option value="email">Email</option>
-          <option value="meeting">Meeting</option>
-          <option value="site_visit">Site Visit</option>
-          <option value="support">Support</option>
-          <option value="complaint">Complaint</option>
-          <option value="feedback">Feedback</option>
-        </select>
+        </ListSelect>
         <select
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}

@@ -26,6 +26,8 @@ export interface BOMComponent {
   notes?: string;
   unitCost: number;
   totalCost: number;
+  itemType?: string;
+  supplier?: string;
 }
 
 export interface BOMOperation {
@@ -90,6 +92,10 @@ export interface ExplodedBOMItem {
   isPhantom: boolean;
   leadTime: number;
   bomId?: string;
+  totalCost?: number;
+  itemType?: string;
+  leadTimeDays?: number;
+  preferredVendorName?: string | null;
 }
 
 export interface CostRollupResult {
@@ -206,6 +212,8 @@ interface ApiBOM {
     itemId: string;
     itemCode: string;
     itemName: string;
+    itemType?: string;
+    preferredVendorName?: string | null;
     quantity: number | string;
     uom: string;
     scrapPercentage?: number | string;
@@ -255,6 +263,8 @@ export function mapApiBOM(b: ApiBOM): BOM {
       notes: o(i.notes),
       unitCost: n(i.unitCost),
       totalCost: n(i.totalCost),
+      itemType: o(i.itemType),
+      supplier: o(i.preferredVendorName),
     })),
     operations: [],
     totalMaterialCost: n(b.materialCost),
@@ -433,8 +443,8 @@ class BOMService {
   }
 
   async explodeBOM(id: string): Promise<ExplodedBOMItem[]> {
-    const response = await apiClient.get<ExplodedBOMItem[]>(`/production/bom/${id}/explode`);
-    return response.data;
+    const response = await apiClient.get<{ explodedItems?: ExplodedBOMItem[] }>(`/production/bom/${id}/explode`);
+    return response.data?.explodedItems ?? [];
   }
 
   async costRollup(id: string): Promise<CostRollupResult> {

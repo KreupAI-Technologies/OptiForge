@@ -8,7 +8,6 @@ import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
   EmployeeSalary,
-  REVISION_TYPES,
   SalaryRevision,
   SalaryRevisionService,
 } from '@/services/payroll-revisions.service';
@@ -27,6 +26,8 @@ import {
   useBoardAction,
 } from '@/components/hr/safety/BoardKit';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 /**
  * Salary revisions and increments, one record per change of gross salary.
@@ -523,7 +524,7 @@ function ProposeDialog({
   onSubmit: (b: Parameters<typeof SalaryRevisionService.propose>[0]) => void;
 }) {
   const [employeeId, setEmployeeId] = useState(employee?.id ?? '');
-  const [revisionType, setRevisionType] = useState<string>('annual');
+  const [revisionType, setRevisionType] = useState<string>(() => listStart('revision_type'));
   const [mode, setMode] = useState<'percent' | 'gross'>('percent');
   const [value, setValue] = useState('');
   const [effectiveDate, setEffectiveDate] = useState(today());
@@ -574,13 +575,7 @@ function ProposeDialog({
           )}
         </Field>
         <Field label="Type">
-          <select className={inputCls} value={revisionType} onChange={(e) => setRevisionType(e.target.value)}>
-            {REVISION_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="revision_type" className={inputCls} value={revisionType} onChange={(e) => setRevisionType(e.target.value)} />
         </Field>
         <Field label="Change by">
           <select className={inputCls} value={mode} onChange={(e) => setMode(e.target.value as 'percent' | 'gross')}>

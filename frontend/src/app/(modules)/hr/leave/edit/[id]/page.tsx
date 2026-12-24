@@ -17,6 +17,7 @@ import {
   Download,
   AlertCircle,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface LeaveRequest {
   id: string;
@@ -144,16 +145,6 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
       cancelled = true;
     };
   }, [params.id]);
-
-  const leaveTypes = [
-    'Casual Leave',
-    'Sick Leave',
-    'Privilege Leave',
-    'Maternity Leave',
-    'Paternity Leave',
-    'Compassionate Leave',
-    'Loss of Pay',
-  ];
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -339,7 +330,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Leave Type *
                 </label>
-                <select
+                <ListSelect list="leave_types" keepEmpty
                   value={formData.leaveType}
                   onChange={(e) => handleInputChange('leaveType', e.target.value)}
                   className={`w-full px-4 py-2 border rounded-lg ${
@@ -347,12 +338,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
                   }`}
                 >
                   <option value="">Select Leave Type</option>
-                  {leaveTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
+                </ListSelect>
                 {errors.leaveType && (
                   <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
                     <AlertCircle className="w-4 h-4" />

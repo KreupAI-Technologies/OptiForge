@@ -19,6 +19,7 @@ import {
     ArrowLeft,
 } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Shutter {
     id: string;
@@ -233,16 +234,13 @@ export default function ShutterTrackerPage() {
                 {/* Filters */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex gap-2">
-                        <select
+                        <ListSelect list="production_shutters_type" keepEmpty
                             value={filterType}
                             onChange={(e) => setFilterType(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="all">All Types</option>
-                            <option value="Glass">Glass</option>
-                            <option value="Wood">Wood</option>
-                            <option value="Steel">Steel</option>
-                        </select>
+                          <option value="all">All Types</option>
+                        </ListSelect>
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}

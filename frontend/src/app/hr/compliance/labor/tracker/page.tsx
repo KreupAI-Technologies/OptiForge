@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { CheckSquare, AlertCircle, CheckCircle, Clock, FileText, Calendar, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ComplianceItem {
   id: string;
@@ -34,7 +36,7 @@ export default function Page() {
   const [form, setForm] = useState({
     registerName: '',
     act: '',
-    frequency: 'monthly',
+    frequency: listStart('hr_preventive_frequency'),
     responsibility: '',
     nextDue: '',
     status: 'compliant',
@@ -95,7 +97,7 @@ export default function Page() {
         status: form.status || undefined,
       });
       setShowAdd(false);
-      setForm({ registerName: '', act: '', frequency: 'monthly', responsibility: '', nextDue: '', status: 'compliant' });
+      setForm({ registerName: '', act: '', frequency: listStart('hr_preventive_frequency'), responsibility: '', nextDue: '', status: 'compliant' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to create compliance item');
@@ -241,14 +243,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Frequency</label>
-            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_preventive_frequency" keepEmpty value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Frequencies</option>
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="half_yearly">Half-Yearly</option>
-              <option value="annual">Annual</option>
-              <option value="as_needed">As Needed</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>
@@ -443,13 +440,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="monthly">Monthly</option>
-                  <option value="quarterly">Quarterly</option>
-                  <option value="half_yearly">Half-Yearly</option>
-                  <option value="annual">Annual</option>
-                  <option value="as_needed">As Needed</option>
-                </select>
+                <ListSelect list="hr_preventive_frequency" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Responsibility</label>

@@ -34,6 +34,7 @@ import {
   RiskAssessmentModal,
 } from '@/components/project-management/ProfitabilityModals';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectProfitability {
   id: string;
@@ -419,16 +420,13 @@ export default function ProfitabilityAnalysisPage() {
             <option value="On Hold">On Hold</option>
             <option value="Cancelled">Cancelled</option>
           </select>
-          <select
+          <ListSelect list="projects_milestone_templates_project_type" keepEmpty
             value={projectTypeFilter}
             onChange={(e) => setProjectTypeFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="Commercial Kitchen">Commercial Kitchen</option>
-            <option value="Cold Room">Cold Room</option>
-            <option value="Switchgear">Switchgear</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

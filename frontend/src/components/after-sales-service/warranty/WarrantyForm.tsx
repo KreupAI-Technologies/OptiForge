@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
-import { COVERAGE_HINT, humanise, isoDay, Warranty, WARRANTY_COVERAGE, warrantyService } from '@/services/warranty.service';
+import { isoDay, Warranty, warrantyService } from '@/services/warranty.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const list = (v: string) => v.split(',').map((s) => s.trim()).filter(Boolean);
@@ -121,11 +122,7 @@ export function WarrantyForm({ existing }: { existing?: Warranty }) {
         <label className="text-sm">Months<input type="number" min={1} className={input} value={f.durationMonths} onChange={set('durationMonths')} required disabled={!!existing} /></label>
         <label className="text-sm">
           Coverage
-          <select className={input} value={f.coverageType} onChange={set('coverageType')}>
-            {WARRANTY_COVERAGE.map((c) => (
-              <option key={c} value={c}>{humanise(c)} ({COVERAGE_HINT[c]})</option>
-            ))}
-          </select>
+          <ListSelect list="after_sales_warranty_coverage_type" className={input} value={f.coverageType} onChange={set('coverageType')} />
         </label>
         <label className="text-sm">Max claims (blank: no limit)<input type="number" min={1} className={input} value={f.maxClaimsAllowed} onChange={set('maxClaimsAllowed')} /></label>
         <label className="text-sm">Max claim value (blank: no cap)<input type="number" min={0} className={input} value={f.maxClaimAmount} onChange={set('maxClaimAmount')} /></label>

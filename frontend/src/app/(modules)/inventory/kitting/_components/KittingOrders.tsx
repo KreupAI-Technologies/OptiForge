@@ -14,6 +14,8 @@ import {
 } from '@/services/kitting.service';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
 import { stockLocationService, WarehouseOption } from '@/services/stock-location.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const statusColor: Record<string, string> = {
   completed: 'text-green-600 bg-green-50 border-green-200',
@@ -201,7 +203,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={() => setCreating({ kitId: '', quantityOrdered: '1', priority: 'normal', warehouse: '', handledBy: '', expectedDate: '', reason: '' })}
+            onClick={() => setCreating({ kitId: '', quantityOrdered: '1', priority: listStart('inventory_kitting_orders_priority'), warehouse: '', handledBy: '', expectedDate: '', reason: '' })}
             className={`px-4 py-2 text-white rounded-lg flex items-center gap-2 ${isAssembly ? 'bg-green-600 hover:bg-green-700' : 'bg-orange-600 hover:bg-orange-700'}`}
           >
             <Plus className="w-4 h-4" /> Create {isAssembly ? 'Assembly' : 'Disassembly'} Order
@@ -244,14 +246,9 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
             </option>
           ))}
         </select>
-        <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+        <ListSelect list="inventory_kitting_orders_priority" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All Priority</option>
-          {['normal', 'high', 'urgent'].map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+        </ListSelect>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
@@ -400,11 +397,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
               </label>
               <label className="block text-sm">
                 Priority
-                <select value={creating.priority} onChange={(e) => setCreating({ ...creating, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                <ListSelect list="inventory_kitting_orders_priority" value={creating.priority} onChange={(e) => setCreating({ ...creating, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm">
                 Warehouse (stock moves here on completion)

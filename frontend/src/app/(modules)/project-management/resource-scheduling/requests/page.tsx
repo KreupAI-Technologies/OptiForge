@@ -13,6 +13,8 @@ import {
   ProjectOption,
   ResourceRequest,
 } from '@/services/pm-planning.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const STATUSES = ['pending', 'approved', 'rejected', ''] as const;
 const label = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : 'All');
@@ -62,7 +64,7 @@ export default function ResourceRequestsPage() {
     setFormError(null);
     setForm(
       d.kind === 'new'
-        ? { quantity: '1', allocationPercentage: '100', priority: 'medium' }
+        ? { quantity: '1', allocationPercentage: '100', priority: listStart('priority') }
         : d.kind === 'approve'
           ? { allocationPercentage: String(d.request.allocationPercentage ?? 100) }
           : {},
@@ -297,13 +299,7 @@ export default function ResourceRequestsPage() {
             </label>
             <label className="text-sm">
               Priority
-              <select className={input} value={form.priority ?? 'medium'} onChange={set('priority')}>
-                {['low', 'medium', 'high', 'critical'].map((p) => (
-                  <option key={p} value={p}>
-                    {label(p)}
-                  </option>
-                ))}
-              </select>
+              <ListSelect list="priority" className={input} value={form.priority ?? ''} onChange={set('priority')} />
             </label>
           </div>
           <label className="text-sm block">

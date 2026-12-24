@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Upload, Image as ImageIcon, X, ArrowLeft, Eye } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function UploadRendersPage() {
   const router = useRouter();
@@ -105,33 +106,12 @@ export default function UploadRendersPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="viewType">View Type</Label>
-                <Select value={viewType} onValueChange={setViewType}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select view type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="perspective">Perspective View</SelectItem>
-                    <SelectItem value="isometric">Isometric View</SelectItem>
-                    <SelectItem value="top">Top Down / Plan View</SelectItem>
-                    <SelectItem value="walkthrough">Walkthrough Video</SelectItem>
-                    <SelectItem value="detail">Detail Shot</SelectItem>
-                  </SelectContent>
-                </Select>
+                <ListSelect list="projects_render_view" value={viewType} onChange={(e) => setViewType(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="stage">Design Stage</Label>
-                <Select value={stage} onValueChange={setStage}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select stage" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Concept Design">Concept Design</SelectItem>
-                    <SelectItem value="Schematic Design">Schematic Design</SelectItem>
-                    <SelectItem value="Detailed Design">Detailed Design</SelectItem>
-                    <SelectItem value="Final Presentation">Final Presentation</SelectItem>
-                  </SelectContent>
-                </Select>
+                <ListSelect list="projects_design_stage" value={stage} onChange={(e) => setStage(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div className="space-y-2">

@@ -11,6 +11,8 @@ import {
   MyConcerns as MyConcernsData,
   MySelfServiceApi,
 } from '@/services/employee-self-service.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export const GRIEVANCE_CATEGORIES: Array<{ value: string; label: string }> = [
   { value: 'workplace', label: 'Workplace or working conditions' },
@@ -23,8 +25,6 @@ export const GRIEVANCE_CATEGORIES: Array<{ value: string; label: string }> = [
   { value: 'other', label: 'Something else' },
 ];
 
-const PRIORITIES: Array<FileGrievanceInput['priority']> = ['low', 'medium', 'high', 'critical'];
-
 const errText = (err: unknown, fallback: string) => {
   const m = (err as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
   if (Array.isArray(m)) return m.join('; ');
@@ -35,7 +35,7 @@ const label = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ') : '');
 const tone = (s: string) =>
   ['resolved', 'closed'].includes(s) ? 'bg-green-100 text-green-800' : s === 'filed' || s === 'registered' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800';
 
-const emptyGrievance = (): FileGrievanceInput => ({ category: 'workplace', description: '', priority: 'medium', isAnonymous: false });
+const emptyGrievance = (): FileGrievanceInput => ({ category: listStart('hr_my_concerns_category'), description: '', priority: listStart('priority'), isAnonymous: false });
 const emptyPosh = (): FilePoshComplaintInput => ({ subject: '', description: '', respondentName: '', respondentDepartment: '', incidentDate: '' });
 
 /**
@@ -168,15 +168,11 @@ export default function MyConcerns() {
           <div className="space-y-3">
             <label className="block text-sm font-medium text-gray-700">
               What is it about?
-              <select className={input} value={grievance.category} onChange={(e) => setGrievance({ ...grievance, category: e.target.value })}>
-                {GRIEVANCE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-              </select>
+              <ListSelect list="hr_my_concerns_category" className={input} value={grievance.category} onChange={(e) => setGrievance({ ...grievance, category: e.target.value })} />
             </label>
             <label className="block text-sm font-medium text-gray-700">
               How urgent is it?
-              <select className={input} value={grievance.priority} onChange={(e) => setGrievance({ ...grievance, priority: e.target.value as FileGrievanceInput['priority'] })}>
-                {PRIORITIES.map((p) => <option key={p} value={p} className="capitalize">{p}</option>)}
-              </select>
+              <ListSelect list="priority" className={input} value={grievance.priority} onChange={(e) => setGrievance({ ...grievance, priority: e.target.value as FileGrievanceInput['priority'] })} />
             </label>
             <label className="block text-sm font-medium text-gray-700">
               What happened?

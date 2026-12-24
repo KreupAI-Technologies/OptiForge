@@ -38,9 +38,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { currentActorName } from '@/lib/current-actor';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
 
 
 export default function MEPManagementPage() {
@@ -376,36 +377,15 @@ export default function MEPManagementPage() {
                         <Label htmlFor="project" className="text-right">
                           Project
                         </Label>
-                        <Select
-                          onValueChange={(value) => setNewDrawing({ ...newDrawing, projectName: value })}
-                        >
-                          <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder="Select Project" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Taj Hotels - Commercial Kitchen Setup">Taj Hotels</SelectItem>
-                            <SelectItem value="BigBasket Cold Storage Facility">BigBasket</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <select
+                          onChange={(e) => setNewDrawing({ ...newDrawing, projectName: e.target.value })} className="col-span-3 h-9 w-full rounded border border-gray-300 px-2 text-sm"><option value="">Select Project</option><ProjectOptions valueKey="name" /></select>
                       </div>
                       <div className="grid grid-cols-4 items-center gap-2">
                         <Label htmlFor="type" className="text-right">
                           Type
                         </Label>
-                        <Select
-                          onValueChange={(value) => setNewDrawing({ ...newDrawing, drawingType: value })}
-                        >
-                          <SelectTrigger className="col-span-3">
-                            <SelectValue placeholder="Select Type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Electrical">Electrical</SelectItem>
-                            <SelectItem value="Plumbing">Plumbing</SelectItem>
-                            <SelectItem value="HVAC">HVAC</SelectItem>
-                            <SelectItem value="Fire Safety">Fire Safety</SelectItem>
-                            <SelectItem value="Drainage">Drainage</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <ListSelect list="projects_mep_drawing_type"
+                          onChange={(e) => setNewDrawing({ ...newDrawing, drawingType: e.target.value })} className="col-span-3 h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <div className="grid grid-cols-4 items-center gap-2">
                         <Label htmlFor="name" className="text-right">
@@ -489,18 +469,13 @@ export default function MEPManagementPage() {
             <div className="bg-white p-3 rounded-lg border border-gray-200">
               <div className="flex items-center gap-2">
                 <label className="text-sm font-medium text-gray-700">Type:</label>
-                <select
+                <ListSelect list="projects_mep_type" keepEmpty
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="All">All Types</option>
-                  <option value="Electrical">Electrical</option>
-                  <option value="Plumbing">Plumbing</option>
-                  <option value="HVAC">HVAC</option>
-                  <option value="Fire Safety">Fire Safety</option>
-                  <option value="Drainage">Drainage</option>
-                </select>
+                </ListSelect>
 
                 <label className="text-sm font-medium text-gray-700 ml-4">Status:</label>
                 <select

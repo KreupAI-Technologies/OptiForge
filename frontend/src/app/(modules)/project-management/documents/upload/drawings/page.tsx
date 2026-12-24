@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { FileImage, X, ArrowLeft, Layers, PenTool } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function UploadDrawingsPage() {
   const router = useRouter();
@@ -127,19 +128,7 @@ export default function UploadDrawingsPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="discipline">Discipline</Label>
-                <Select value={discipline} onValueChange={setDiscipline}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select discipline" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="architectural">Architectural</SelectItem>
-                    <SelectItem value="structural">Structural</SelectItem>
-                    <SelectItem value="mechanical">Mechanical (HVAC)</SelectItem>
-                    <SelectItem value="electrical">Electrical</SelectItem>
-                    <SelectItem value="plumbing">Plumbing</SelectItem>
-                    <SelectItem value="fire">Fire Fighting</SelectItem>
-                  </SelectContent>
-                </Select>
+                <ListSelect list="projects_drawing_discipline" value={discipline} onChange={(e) => setDiscipline(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div className="space-y-2">
@@ -149,17 +138,7 @@ export default function UploadDrawingsPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="status">Drawing Status</Label>
-                <Select value={drawingStatus} onValueChange={setDrawingStatus}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Draft / For Review">Draft / For Review</SelectItem>
-                    <SelectItem value="Tender Purpose">Tender Purpose</SelectItem>
-                    <SelectItem value="Good For Construction (GFC)">Good For Construction (GFC)</SelectItem>
-                    <SelectItem value="As-Built">As-Built</SelectItem>
-                  </SelectContent>
-                </Select>
+                <ListSelect list="projects_drawing_issue" value={drawingStatus} onChange={(e) => setDrawingStatus(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div className="space-y-2">

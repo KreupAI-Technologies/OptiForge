@@ -12,7 +12,6 @@ export type Recommendation = 'Strong Hire' | 'Hire' | 'Hold' | 'No Hire';
 export type OfferStatus = 'Draft' | 'Sent' | 'Accepted' | 'Declined' | 'Withdrawn' | 'Expired';
 
 export const EMPLOYMENT_TYPES = ['Full Time', 'Part Time', 'Contract', 'Intern', 'Consultant', 'Temporary'];
-export const CANDIDATE_SOURCES = ['Direct', 'Referral', 'Job Portal', 'LinkedIn', 'Agency', 'Campus', 'Walk-in', 'Other'];
 export const PIPELINE: CandidateStage[] = ['Applied', 'Screening', 'Interview', 'Offer', 'Hired'];
 
 export interface Requisition {

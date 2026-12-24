@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -59,7 +61,7 @@ const JOURNAL_TYPES = ['Standard', 'Adjusting', 'Accrual', 'Closing', 'Reversing
 export default function AddJournalEntryPage() {
   const router = useRouter();
   const [entryDate, setEntryDate] = useState(new Date().toISOString().split('T')[0]);
-  const [entryType, setEntryType] = useState<(typeof JOURNAL_TYPES)[number]>('Standard');
+  const [entryType, setEntryType] = useState<(typeof JOURNAL_TYPES)[number]>(() => listStart('entry_type'));
   const [templates, setTemplates] = useState<JournalTemplate[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -542,15 +544,10 @@ export default function AddJournalEntryPage() {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Entry Type *
             </label>
-            <select
+            <ListSelect list="entry_type"
               value={entryType}
               onChange={(e) => setEntryType(e.target.value as any)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              {JOURNAL_TYPES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>

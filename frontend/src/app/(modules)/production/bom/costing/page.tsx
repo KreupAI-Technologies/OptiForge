@@ -18,8 +18,7 @@ import {
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
-import { bomService } from '@/services/bom.service';
+import { bomService, type BOM } from '@/services/bom.service';
 import { RecalculateCostsModal } from '@/components/production/bom/BOMCostingModals';
 import { ExportCostingModal } from '@/components/production/bom/BOMExportModals';
 import { compactMoney, currencySign } from '@/lib/currency';
@@ -53,17 +52,11 @@ export default function BOMCostingPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCostType, setFilterCostType] = useState<'all' | 'material' | 'labor' | 'overhead' | 'subcontract'>('all');
-  const [selectedProduct, setSelectedProduct] = useState('KIT-SINK-001');
+  const [selectedProduct, setSelectedProduct] = useState('');
   const [isRecalculateOpen, setIsRecalculateOpen] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
 
-  const products = [
-    { code: 'KIT-SINK-001', name: 'Premium SS304 Kitchen Sink - Double Bowl' },
-    { code: 'KIT-APPL-001', name: 'Auto-Clean Kitchen Chimney - 90cm' },
-    { code: 'KIT-CAB-001', name: 'Modular Base Cabinet - 3 Drawer' },
-    { code: 'KIT-FAUC-001', name: 'Chrome Finish Kitchen Faucet - Single Lever' }
-  ];
-
+  const [boms, setBoms] = useState<BOM[]>([]);
   // Cost components — primary table, wired to production/bom
   const [costComponents, setCostComponents] = useState<CostComponent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -72,44 +65,54 @@ export default function BOMCostingPage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    bomService
+      .getAllBOMs()
+      .then((rows) => {
+        setBoms(rows);
+        setSelectedProduct((now) => now || String(rows[0]?.id ?? ''));
+        if (!rows.length) setIsLoading(false);
+      })
+      .catch((err) => {
+        setLoadError(err instanceof Error ? err.message : 'Failed to load the BOMs');
+        setIsLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!selectedProduct) return;
     let cancelled = false;
     const load = async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const res: any = await ProductionOrphanService.getBoms();
-        const raw: any[] = Array.isArray(res) ? res : (res?.data ?? res?.items ?? []);
-        // BOM records may expose line items under components/items/lines; fall back
-        // to treating each BOM record itself as a costed row.
-        const rows: any[] = raw.flatMap((b) => {
-          const lines = b.components ?? b.items ?? b.lines ?? b.costComponents;
-          return Array.isArray(lines) && lines.length ? lines : [b];
-        });
-        const mapped: CostComponent[] = rows.map((c, idx) => {
-          const quantity = Number(c.quantity ?? c.qty ?? 0);
-          const unitCost = Number(c.unitCost ?? c.rate ?? c.cost ?? 0);
-          const totalCost = Number(c.totalCost ?? c.amount ?? quantity * unitCost);
-          const rawType = String(c.costType ?? c.type ?? 'material').toLowerCase();
-          const costType: CostComponent['costType'] =
-            rawType === 'labor' || rawType === 'overhead' || rawType === 'subcontract'
-              ? (rawType as CostComponent['costType'])
-              : 'material';
-          return {
-            id: String(c.id ?? c.bomId ?? idx + 1),
-            itemCode: c.itemCode ?? c.code ?? c.bomCode ?? c.materialCode ?? '-',
-            itemName: c.itemName ?? c.name ?? c.description ?? c.productName ?? '-',
-            category: c.category ?? '-',
-            quantity,
-            unit: c.unit ?? c.uom ?? '',
-            unitCost,
-            totalCost,
-            costType,
-            percentage: Number(c.percentage ?? 0),
-            supplier: c.supplier ?? c.vendor ?? '-',
-            lastUpdated: (c.lastUpdated ?? c.updatedAt ?? c.createdAt ?? '').toString().slice(0, 10), currency: c.currency,
-          };
-        });
-        if (!cancelled) setCostComponents(mapped);
+        const bom = await bomService.getBOMById(selectedProduct);
+        const updated = String(bom.updatedAt ?? '').slice(0, 10);
+        const total = bom.totalCost;
+        const share = (cost: number) => (total > 0 ? Math.round((cost / total) * 1000) / 10 : 0);
+        const materials: CostComponent[] = bom.components.map((line) => ({
+          id: line.id,
+          itemCode: line.itemCode,
+          itemName: line.itemName,
+          category: line.itemType ?? '-',
+          quantity: line.quantity,
+          unit: line.uom,
+          unitCost: line.unitCost,
+          totalCost: line.totalCost,
+          costType: 'material',
+          percentage: share(line.totalCost),
+          supplier: line.supplier ?? '-',
+          lastUpdated: updated,
+        }));
+        const added = (id: string, name: string, cost: number, costType: CostComponent['costType']): CostComponent[] =>
+          cost > 0
+            ? [{ id, itemCode: bom.bomCode, itemName: name, category: '-', quantity: 1, unit: '', unitCost: cost, totalCost: cost, costType, percentage: share(cost), supplier: '-', lastUpdated: updated }]
+            : [];
+        if (!cancelled)
+          setCostComponents([
+            ...materials,
+            ...added('operations', 'Operations', bom.totalLaborCost, 'labor'),
+            ...added('overhead', 'Overhead', bom.totalOverheadCost, 'overhead'),
+          ]);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load BOM cost components');
@@ -123,7 +126,7 @@ export default function BOMCostingPage() {
     return () => {
       cancelled = true;
     };
-  }, [refreshKey]);
+  }, [refreshKey, selectedProduct]);
 
   const costSummary: CostSummary = {
     totalMaterialCost: costComponents.filter(c => c.costType === 'material').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
@@ -175,10 +178,8 @@ export default function BOMCostingPage() {
   const handleRecalculateSubmit = async () => {
     setIsRecalculateOpen(false);
     try {
-      const res: any = await ProductionOrphanService.getBoms();
-      const boms: any[] = Array.isArray(res) ? res : (res?.data ?? res?.items ?? []);
-      for (const bom of boms) await bomService.costRollup(String(bom.id));
-      toast({ title: 'Costs recalculated', description: `${boms.length} BOM(s) were added up again.` });
+      await bomService.costRollup(selectedProduct);
+      toast({ title: 'Costs recalculated', description: 'The material lines of this BOM were added up again.' });
     } catch (err) {
       toast({
         title: 'Costs not recalculated',
@@ -244,9 +245,9 @@ export default function BOMCostingPage() {
           onChange={(e) => setSelectedProduct(e.target.value)}
           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
         >
-          {products.map(product => (
-            <option key={product.code} value={product.code}>
-              {product.code} - {product.name}
+          {boms.map((bom) => (
+            <option key={bom.id} value={bom.id}>
+              {bom.productCode} - {bom.productName} (version {bom.version})
             </option>
           ))}
         </select>

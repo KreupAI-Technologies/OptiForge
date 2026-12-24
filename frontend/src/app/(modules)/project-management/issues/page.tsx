@@ -46,6 +46,7 @@ import {
  IssueBoardModal,
 } from '@/components/project-management/IssueModals';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface IssueRisk {
  id: string;
@@ -449,15 +450,13 @@ export default function IssuesRisksPage() {
      </div>
 
      {/* Type Filter */}
-     <select
+     <ListSelect list="projects_issues_type" keepEmpty
       value={typeFilter}
       onChange={(e) => setTypeFilter(e.target.value)}
       className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
-      <option value="All">All Types</option>
-      <option value="Issue">Issues</option>
-      <option value="Risk">Risks</option>
-     </select>
+       <option value="All">All Types</option>
+     </ListSelect>
 
      {/* Status Filter */}
      <select
@@ -474,17 +473,13 @@ export default function IssuesRisksPage() {
      </select>
 
      {/* Impact Filter */}
-     <select
+     <ListSelect list="projects_issue_impact" keepEmpty
       value={impactFilter}
       onChange={(e) => setImpactFilter(e.target.value)}
       className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
-      <option value="All">All Impact</option>
-      <option value="Critical">Critical</option>
-      <option value="High">High</option>
-      <option value="Medium">Medium</option>
-      <option value="Low">Low</option>
-     </select>
+       <option value="All">All Impact</option>
+     </ListSelect>
     </div>
    </div>
 

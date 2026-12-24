@@ -44,6 +44,7 @@ import { useProjectContext } from '@/context/ProjectContext';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useProjectFormOptions } from '@/components/project-management/project-form-options';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Field help content
 const FIELD_HELP = {
@@ -77,14 +78,6 @@ const FIELD_HELP = {
   },
 };
 
-const PROJECT_TYPES = [
-  { label: 'Commercial Kitchen', value: 'Commercial Kitchen' },
-  { label: 'Cold Room', value: 'Cold Room' },
-  { label: 'Switchgear', value: 'Switchgear' },
-  { label: 'HVAC System', value: 'HVAC System' },
-  { label: 'Modular Kitchen', value: 'Modular Kitchen' },
-  { label: 'Food Processing', value: 'Food Processing' },
-];
 
 // Types
 interface TeamMember {
@@ -145,7 +138,7 @@ const STEPS = [
 
 const initialFormData: FormData = {
   projectName: '',
-  projectType: 'Commercial Kitchen',
+  projectType: '',
   salesOrderNumber: '',
   customerId: '',
   customerName: '',
@@ -549,13 +542,10 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
                   Project Type <span className="text-red-500">*</span>
                   <HelpIcon content={FIELD_HELP.projectType.content} title={FIELD_HELP.projectType.title} />
                 </label>
-                <SearchableSelect
-                  options={PROJECT_TYPES}
+                <ListSelect list="projects_project_type" keepEmpty
                   value={formData.projectType}
-                  onChange={(val) => updateFormData('projectType', val)}
-                  placeholder="Select Project Type"
-                  addNewLabel="Add Project Type"
-                  addNewHref="/project-management/project-types"
+                  onChange={(e) => updateFormData('projectType', e.target.value)}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 

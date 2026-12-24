@@ -11,6 +11,8 @@ import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ContractEmployee {
   id: string;
@@ -40,8 +42,8 @@ interface ContractEmployee {
 
 export default function ContractEmployeesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
-  const [selectedContractType, setSelectedContractType] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedContractType, setSelectedContractType] = useState(() => listStart('hr_contract_type'));
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [contractEmployees, setContractEmployees] = useState<ContractEmployee[]>([]);
@@ -113,9 +115,6 @@ export default function ContractEmployeesPage() {
       cancelled = true;
     };
   }, []);
-
-  const departments = ['all', 'Production', 'Quality', 'IT', 'Human Resources', 'Logistics', 'Marketing', 'Security', 'Research'];
-  const contractTypes = ['all', 'fixed_term', 'project_based', 'seasonal', 'consultant'];
 
   const filteredData = useMemo(() => {
     return contractEmployees.filter(emp => {
@@ -414,27 +413,17 @@ export default function ContractEmployeesPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select
+              <ListSelect list="departments"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {departments.map(dept => (
-                  <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Contract Type</label>
-              <select
+              <ListSelect list="hr_contract_type"
                 value={selectedContractType}
                 onChange={(e) => setSelectedContractType(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {contractTypes.map(type => (
-                  <option key={type} value={type}>{type === 'all' ? 'All Types' : type.replace('_', ' ').toUpperCase()}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

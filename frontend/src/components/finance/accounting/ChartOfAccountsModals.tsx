@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Upload, Download, Edit, FileText } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // 1. Add Account Modal (Blue) - Create new account
 export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
@@ -105,11 +107,7 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">No Parent (Top Level)</option>
-                <option value="1000">1000 - Current Assets</option>
-                <option value="1010">1010 - Cash and Cash Equivalents</option>
-                <option value="2000">2000 - Current Liabilities</option>
-                <option value="4000">4000 - Revenue</option>
-                <option value="5000">5000 - Operating Expenses</option>
+                <RecordOptions of="accounts" value={formData.parentAccount} by="code" />
               </select>
             </div>
             <div>
@@ -239,19 +237,13 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
             {formData.taxApplicable && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tax Category</label>
-                <select
+                <ListSelect list="finance_chart_of_accounts_tax_category"
                   value={formData.taxCategory}
                   onChange={(e) => setFormData({...formData, taxCategory: e.target.value})}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Tax Category</option>
-                  <option value="GST-5">GST 5%</option>
-                  <option value="GST-12">GST 12%</option>
-                  <option value="GST-18">GST 18%</option>
-                  <option value="GST-28">GST 28%</option>
-                  <option value="TDS-194C">TDS 194C - Contractor</option>
-                  <option value="TDS-194J">TDS 194J - Professional</option>
-                </select>
+                </ListSelect>
               </div>
             )}
           </div>

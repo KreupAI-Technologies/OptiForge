@@ -21,6 +21,7 @@ import { commonMastersService, Plant as ApiPlant } from '@/services/common-maste
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Plant {
   id: string;
@@ -427,18 +428,13 @@ export default function PlantMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_plant_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Assembly">Assembly</option>
-                <option value="Processing">Processing</option>
-                <option value="Packaging">Packaging</option>
-                <option value="Distribution">Distribution</option>
-              </select>
+              </ListSelect>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -644,14 +640,8 @@ export default function PlantMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Plant Type *
                       </label>
-                      <select data-field="type" defaultValue={draft?.type || 'Manufacturing'}
-                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="Manufacturing">Manufacturing</option>
-                        <option value="Assembly">Assembly</option>
-                        <option value="Processing">Processing</option>
-                        <option value="Packaging">Packaging</option>
-                        <option value="Distribution">Distribution</option>
-                      </select>
+                      <ListSelect list="masters_plant_type" data-field="type" defaultValue={draft?.type ?? ''}
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1300,13 +1290,8 @@ export default function PlantMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Maintenance Type
                     </label>
-                    <select data-field="equipment.maintenanceType" defaultValue={draft?.equipment.maintenanceType || 'Preventive'}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="Preventive">Preventive</option>
-                      <option value="Predictive">Predictive</option>
-                      <option value="Reactive">Reactive</option>
-                      <option value="Mixed">Mixed</option>
-                    </select>
+                    <ListSelect list="masters_plant_maintenance_type" data-field="equipment.maintenanceType" defaultValue={draft?.equipment.maintenanceType ?? ''}
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
               )}

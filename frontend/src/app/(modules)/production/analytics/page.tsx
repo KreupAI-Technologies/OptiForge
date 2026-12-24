@@ -13,7 +13,6 @@ import {
   Users,
   Package,
   Download,
-  Filter,
   RefreshCw,
   Target,
   Zap,
@@ -95,9 +94,6 @@ interface OperatorProductivity {
 
 export default function ProductionAnalyticsPage() {
   const router = useRouter();
-  const [dateRange, setDateRange] = useState('thisMonth');
-  const [selectedPlant, setSelectedPlant] = useState('all');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Live sources: OEE records, work orders, downtime records and NCRs
@@ -413,61 +409,6 @@ export default function ProductionAnalyticsPage() {
             <Download />
             Export Dashboard
           </Button>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-500" />
-          <div className="flex-1 grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
-              <select
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
-              >
-                <option value="today">Today</option>
-                <option value="yesterday">Yesterday</option>
-                <option value="thisWeek">This Week</option>
-                <option value="lastWeek">Last Week</option>
-                <option value="thisMonth">This Month</option>
-                <option value="lastMonth">Last Month</option>
-                <option value="thisQuarter">This Quarter</option>
-                <option value="thisYear">This Year</option>
-                <option value="custom">Custom Range</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Plant</label>
-              <select
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                value={selectedPlant}
-                onChange={(e) => setSelectedPlant(e.target.value)}
-              >
-                <option value="all">All Plants</option>
-                <option value="plant1">Pune Manufacturing Unit</option>
-                <option value="plant2">Bangalore Assembly Plant</option>
-                <option value="plant3">Chennai Fabrication Unit</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-              <select
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                value={selectedDepartment}
-                onChange={(e) => setSelectedDepartment(e.target.value)}
-              >
-                <option value="all">All Departments</option>
-                <option value="machining">Machining</option>
-                <option value="assembly">Assembly</option>
-                <option value="welding">Welding</option>
-                <option value="painting">Painting</option>
-                <option value="quality">Quality Control</option>
-              </select>
-            </div>
-          </div>
         </div>
       </div>
 

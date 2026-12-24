@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { TrendingUp, Users, Calendar, CreditCard, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DeptRow { name: string; trips: number; expenses: number; avgCost: number }
 interface TravelerRow { name: string; trips: number; expenses: number }
@@ -185,17 +186,13 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Department:</label>
-            <select
+            <ListSelect list="departments" keepEmpty
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
-              <option value="sales">Sales</option>
-              <option value="engineering">Engineering</option>
-              <option value="operations">Operations</option>
-              <option value="quality">Quality</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="md:col-span-2 flex items-end gap-2">
             <Button variant="destructive" onClick={() => window.print()} className="flex-1">

@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Save, X, AlertCircle, ShoppingCart } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PartsRequisition {
   id: string;
@@ -195,17 +196,13 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select
+              <ListSelect list="priority_urgent" keepEmpty
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">—</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

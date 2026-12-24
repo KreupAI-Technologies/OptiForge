@@ -9,6 +9,7 @@ import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, TrendingUp, User, MapPin, FileText, Download, Filter, AlertTriangle, CheckCircle } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PartsConsumption {
   id: string;
@@ -390,45 +391,29 @@ export default function PartsConsumptionPage() {
 
         {showFilters && (
           <div className="bg-gray-50 p-3 rounded-lg grid grid-cols-1 md:grid-cols-4 gap-2">
-            <select
+            <ListSelect list="departments" keepEmpty
               className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
             >
               <option value="all">All Departments</option>
-              <option value="Service Operations">Service Operations</option>
-              <option value="Field Service">Field Service</option>
-              <option value="Installation">Installation</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Quality Assurance">Quality Assurance</option>
-            </select>
+            </ListSelect>
             
-            <select
+            <ListSelect list="after_sales_field_job_type" keepEmpty
               className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedJobType}
               onChange={(e) => setSelectedJobType(e.target.value)}
             >
               <option value="all">All Job Types</option>
-              <option value="repair">Repair</option>
-              <option value="maintenance">Maintenance</option>
-              <option value="installation">Installation</option>
-              <option value="replacement">Replacement</option>
-              <option value="upgrade">Upgrade</option>
-              <option value="inspection">Inspection</option>
-            </select>
+            </ListSelect>
             
-            <select
+            <ListSelect list="after_sales_consumption_type" keepEmpty
               className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedConsumptionType}
               onChange={(e) => setSelectedConsumptionType(e.target.value)}
             >
               <option value="all">All Consumption Types</option>
-              <option value="planned">Planned</option>
-              <option value="unplanned">Unplanned</option>
-              <option value="emergency">Emergency</option>
-              <option value="warranty">Warranty</option>
-              <option value="preventive">Preventive</option>
-            </select>
+            </ListSelect>
             
             <div className="flex gap-2">
               <Button

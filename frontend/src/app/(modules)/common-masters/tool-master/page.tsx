@@ -9,6 +9,8 @@ import { Tool, getToolStats, getLowStockTools } from '@/data/common-masters/tool
 import { manufacturingMastersService, Tool as BackendTool } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function ToolMasterPage() {
   const [tools, setTools] = useState<Tool[]>([]);
@@ -22,7 +24,7 @@ export default function ToolMasterPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [form, setForm] = useState({ code: '', name: '', description: '', category: 'durable', status: 'available' });
+  const [form, setForm] = useState({ code: '', name: '', description: '', category: listStart('masters_tool_master_category'), status: 'available' });
 
   useEffect(() => {
     fetchTools();
@@ -81,7 +83,7 @@ export default function ToolMasterPage() {
   };
 
   const openCreateModal = () => {
-    setForm({ code: '', name: '', description: '', category: 'durable', status: 'available' });
+    setForm({ code: '', name: '', description: '', category: listStart('masters_tool_master_category'), status: 'available' });
     setEditingId(null);
     setIsModalOpen(true);
   };
@@ -501,35 +503,25 @@ export default function ToolMasterPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Tool Type
                   </label>
-                  <select
+                  <ListSelect list="masters_tool_master_type" keepEmpty
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
-                    <option value="cutting">Cutting</option>
-                    <option value="measuring">Measuring</option>
-                    <option value="holding">Holding</option>
-                    <option value="power">Power</option>
-                    <option value="hand">Hand</option>
-                    <option value="jigs_fixtures">Jigs & Fixtures</option>
-                    <option value="safety">Safety</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category
                   </label>
-                  <select
+                  <ListSelect list="masters_tool_master_category" keepEmpty
                     value={filterCategory}
                     onChange={(e) => setFilterCategory(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Categories</option>
-                    <option value="consumable">Consumable</option>
-                    <option value="durable">Durable</option>
-                    <option value="precision_instrument">Precision Instrument</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -616,15 +608,10 @@ export default function ToolMasterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select
+                <ListSelect list="masters_tool_master_category"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="consumable">Consumable</option>
-                  <option value="durable">Durable</option>
-                  <option value="precision_instrument">Precision Instrument</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

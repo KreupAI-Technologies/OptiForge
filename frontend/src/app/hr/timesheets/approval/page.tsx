@@ -7,6 +7,7 @@ import { CheckCircle, Clock, Check, X, Eye, AlertCircle, Search, Filter, Calenda
 import DataTable from '@/components/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TimesheetService } from '@/services/timesheet.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TimesheetSubmission {
   id: string;
@@ -320,20 +321,13 @@ export default function TimesheetApprovalPage() {
           <div className="mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="h-8 w-full md:w-64 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Production">Production</option>
-                <option value="Quality">Quality</option>
-                <option value="IT">IT</option>
-                <option value="HR">HR</option>
-                <option value="Finance">Finance</option>
-                <option value="Logistics">Logistics</option>
-                <option value="Marketing">Marketing</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

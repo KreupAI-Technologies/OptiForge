@@ -27,6 +27,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================
 // INTERFACES
@@ -72,14 +74,14 @@ interface CreateChangeOrderModalProps {
 export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChangeOrderModalProps) {
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [projectId, setProjectId] = useState('');
-  const [changeType, setChangeType] = useState('Scope Change');
+  const [changeType, setChangeType] = useState(() => listStart('projects_change_order_type'));
   const [priority, setPriority] = useState('Medium');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [reason, setReason] = useState('');
   const [impactOnCost, setImpactOnCost] = useState('');
   const [impactOnSchedule, setImpactOnSchedule] = useState('');
-  const [requestedByRole, setRequestedByRole] = useState('Project Manager');
+  const [requestedByRole, setRequestedByRole] = useState(() => listStart('requested_by_role'));
   const { busy, error, run, setError } = useAction();
 
   useEffect(() => {
@@ -141,26 +143,18 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Priority *</label>
-              <select value={priority} onChange={(e) => setPriority(e.target.value)} className={input}>
-                {['Low', 'Medium', 'High', 'Critical'].map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
+              <ListSelect list="priority_planning" value={priority} onChange={(e) => setPriority(e.target.value)} className={input} />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Change Type *</label>
-              <select value={changeType} onChange={(e) => setChangeType(e.target.value)} className={input}>
-                {['Scope Change', 'Design Change', 'Material Change', 'Schedule Change', 'Other'].map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
+              <ListSelect list="projects_change_order_type" value={changeType} onChange={(e) => setChangeType(e.target.value)} className={input} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Requested By (role)</label>
-              <select value={requestedByRole} onChange={(e) => setRequestedByRole(e.target.value)} className={input}>
-                {['Client', 'Project Manager', 'Engineer', 'Site Supervisor'].map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              <ListSelect list="requested_by_role" value={requestedByRole} onChange={(e) => setRequestedByRole(e.target.value)} className={input} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Title *</label>
@@ -242,7 +236,7 @@ export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditC
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [reason, setReason] = useState('');
-  const [priority, setPriority] = useState('Medium');
+  const [priority, setPriority] = useState(() => listStart('priority_planning'));
   const [impactOnCost, setImpactOnCost] = useState('');
   const [impactOnSchedule, setImpactOnSchedule] = useState('');
   const { busy, error, run } = useAction();
@@ -297,9 +291,7 @@ export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditC
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Priority</label>
-              <select disabled={!editable} value={priority} onChange={(e) => setPriority(e.target.value)} className={input}>
-                {['Low', 'Medium', 'High', 'Critical'].map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
+              <ListSelect list="priority_planning" disabled={!editable} value={priority} onChange={(e) => setPriority(e.target.value)} className={input} />
             </div>
           </div>
           <div>

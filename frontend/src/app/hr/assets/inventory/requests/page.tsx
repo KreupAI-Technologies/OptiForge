@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ShoppingBag, User, Calendar, Package, XCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AssetRequest {
   id: string;
@@ -27,9 +29,9 @@ interface AssetRequest {
 
 const emptyCreateForm = {
   assetName: '',
-  assetType: 'laptop' as AssetRequest['assetType'],
+  assetType: listStart('hr_requests_asset_type') as AssetRequest['assetType'],
   quantity: '1',
-  priority: 'medium' as AssetRequest['priority'],
+  priority: listStart('priority_urgent') as AssetRequest['priority'],
   purpose: '',
   department: '',
   requester: '',
@@ -239,23 +241,15 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="priority_urgent" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="departments" keepEmpty value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Departments</option>
-              <option value="Sales">Sales</option>
-              <option value="IT">IT</option>
-              <option value="HR">HR</option>
-              <option value="Marketing">Marketing</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowCreateForm(true)} className="w-full">
@@ -406,14 +400,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Type</label>
-                  <select value={createForm.assetType} onChange={(e) => setCreateForm({ ...createForm, assetType: e.target.value as AssetRequest['assetType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="furniture">Furniture</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="hr_requests_asset_type" value={createForm.assetType} onChange={(e) => setCreateForm({ ...createForm, assetType: e.target.value as AssetRequest['assetType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
@@ -421,12 +408,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select value={createForm.priority} onChange={(e) => setCreateForm({ ...createForm, priority: e.target.value as AssetRequest['priority'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
+                  <ListSelect list="priority_urgent" value={createForm.priority} onChange={(e) => setCreateForm({ ...createForm, priority: e.target.value as AssetRequest['priority'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Requester</label>
@@ -438,13 +420,9 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-                  <select value={createForm.department} onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+                  <ListSelect list="departments" value={createForm.department} onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                     <option value="">Select Department</option>
-                    <option value="Sales">Sales</option>
-                    <option value="IT">IT</option>
-                    <option value="HR">HR</option>
-                    <option value="Marketing">Marketing</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Purpose</label>

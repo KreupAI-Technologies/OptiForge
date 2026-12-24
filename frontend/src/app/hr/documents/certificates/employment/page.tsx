@@ -7,6 +7,8 @@ import { Briefcase, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { openCertificateLetter } from '@/lib/hr-certificate-letter';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface EmploymentCertificateRequest {
   id: string;
@@ -69,7 +71,7 @@ export default function EmploymentCertificatePage() {
   const [includeJoiningDate, setIncludeJoiningDate] = useState(true);
   const [includeSalary, setIncludeSalary] = useState(false);
   const [includeReportingManager, setIncludeReportingManager] = useState(false);
-  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>('email');
+  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>(() => listStart('hr_employment_delivery_mode'));
   const [copies, setCopies] = useState('1');
   const [remarks, setRemarks] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -116,7 +118,7 @@ export default function EmploymentCertificatePage() {
     setIncludeJoiningDate(true);
     setIncludeSalary(false);
     setIncludeReportingManager(false);
-    setDeliveryMode('email');
+    setDeliveryMode(listStart<'email' | 'physical' | 'both'>('hr_employment_delivery_mode'));
     setCopies('1');
     setRemarks('');
   };
@@ -325,15 +327,10 @@ export default function EmploymentCertificatePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Mode</label>
-              <select
+              <ListSelect list="hr_employment_delivery_mode"
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as 'email' | 'physical' | 'both')}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="email">Email Only</option>
-                <option value="physical">Physical Copy Only</option>
-                <option value="both">Both Email & Physical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Quantity (if physical)</label>

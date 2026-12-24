@@ -8,11 +8,12 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertCircle, ArrowLeft, Loader2, PackageX } from 'lucide-react';
 import {
   purchaseReturnService,
-  RETURN_REASONS,
   type ReturnableGoodsReceipt,
   type ReturnReason,
 } from '@/services/purchase-return.service'
 import { formatDay, formatMoney } from '@/components/procurement/purchase-returns/shared'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 function NewPurchaseReturn() {
   const router = useRouter()
@@ -21,7 +22,7 @@ function NewPurchaseReturn() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [grnId, setGrnId] = useState(params.get('grnId') ?? '')
-  const [returnReason, setReturnReason] = useState<ReturnReason>('Quality Issue')
+  const [returnReason, setReturnReason] = useState<ReturnReason>(() => listStart('procurement_returns_return_reason'))
   const [reason, setReason] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -115,17 +116,10 @@ function NewPurchaseReturn() {
             </label>
             <label className="text-sm">
               <span className="block text-gray-700 font-medium mb-1">Return reason</span>
-              <select
+              <ListSelect list="procurement_returns_return_reason"
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value as ReturnReason)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {RETURN_REASONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </label>
           </div>
 

@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function CreateTicketPage() {
   const router = useRouter();
@@ -19,8 +21,8 @@ export default function CreateTicketPage() {
     contactEmail: '',
     contactPhone: '',
     status: 'open' as 'open' | 'in_progress' | 'pending_customer' | 'resolved' | 'closed' | 'cancelled',
-    priority: 'medium' as 'low' | 'medium' | 'high' | 'critical',
-    category: 'technical' as 'technical' | 'billing' | 'feature_request' | 'bug' | 'access' | 'training' | 'other',
+    priority: listStart('priority') as 'low' | 'medium' | 'high' | 'critical',
+    category: listStart('crm_tickets_category') as 'technical' | 'billing' | 'feature_request' | 'bug' | 'access' | 'training' | 'other',
     assignedTo: '',
     relatedContract: '',
   });
@@ -154,35 +156,20 @@ export default function CreateTicketPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Priority *
                       </label>
-                      <select
+                      <ListSelect list="priority"
                         value={formData.priority}
                         onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                        <option value="critical">Critical</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Category *
                       </label>
-                      <select
+                      <ListSelect list="crm_tickets_category"
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="technical">Technical</option>
-                        <option value="billing">Billing</option>
-                        <option value="feature_request">Feature Request</option>
-                        <option value="bug">Bug</option>
-                        <option value="access">Access</option>
-                        <option value="training">Training</option>
-                        <option value="other">Other</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
                 </div>

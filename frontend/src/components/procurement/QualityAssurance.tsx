@@ -56,6 +56,8 @@ import {
 import { apiClient } from '@/services/api/client';
 import { dateText } from '@/lib/date-text';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface QualityAssuranceProps {}
 
@@ -112,12 +114,6 @@ const NCR_STATUS_STYLE: Record<string, string> = {
   closed: 'bg-green-100 text-green-800',
   cancelled: 'bg-gray-100 text-gray-700',
 };
-const DISPOSITIONS: Array<{ value: NcrDisposition; label: string }> = [
-  { value: 'use_as_is', label: 'Use as is' },
-  { value: 'rework', label: 'Rework' },
-  { value: 'return_to_supplier', label: 'Return to supplier' },
-  { value: 'scrap', label: 'Scrap' },
-];
 const REPORT_TYPES = [
   { value: 'inspections', label: 'Inspection Summary', tab: 'inspections' },
   { value: 'suppliers', label: 'Supplier Quality Report', tab: 'overview' },
@@ -281,11 +277,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
 
   // ---- form state ----
   const emptyInspection = {
-    poNumber: '', supplier: '', items: '', quantity: '', priority: 'medium', dueDate: '', riskLevel: 'medium', templateId: '',
+    poNumber: '', supplier: '', items: '', quantity: '', priority: listStart('priority'), dueDate: '', riskLevel: listStart('procurement_quality_assurance_risk_level'), templateId: '',
   };
   const emptyResults = { result: 'pass', defectsFound: '', inspector: '', resultNotes: '' };
   const emptyTemplate = { name: '', category: '', checkpoints: '', description: '' };
-  const emptyNcr = { title: '', description: '', severity: 'minor', supplier: '', rootCause: '', containmentAction: '', quantityAffected: '', dueDate: '' };
+  const emptyNcr = { title: '', description: '', severity: listStart('severity_defect'), supplier: '', rootCause: '', containmentAction: '', quantityAffected: '', dueDate: '' };
   const [inspectionForm, setInspectionForm] = useState(emptyInspection);
   const [resultsForm, setResultsForm] = useState(emptyResults);
   const [rejectReason, setRejectReason] = useState('');
@@ -1598,15 +1594,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
           </div>
           <div>
             <label className={labelCls}>Priority</label>
-            <select className={inputCls} value={inspectionForm.priority} onChange={(e) => setInspectionForm({ ...inspectionForm, priority: e.target.value })}>
-              <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical</option>
-            </select>
+            <ListSelect list="priority" className={inputCls} value={inspectionForm.priority} onChange={(e) => setInspectionForm({ ...inspectionForm, priority: e.target.value })} />
           </div>
           <div>
             <label className={labelCls}>Risk Level</label>
-            <select className={inputCls} value={inspectionForm.riskLevel} onChange={(e) => setInspectionForm({ ...inspectionForm, riskLevel: e.target.value })}>
-              <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
-            </select>
+            <ListSelect list="procurement_quality_assurance_risk_level" className={inputCls} value={inspectionForm.riskLevel} onChange={(e) => setInspectionForm({ ...inspectionForm, riskLevel: e.target.value })} />
           </div>
           <div>
             <label className={labelCls}>Due Date</label>
@@ -1720,9 +1712,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
           </div>
           <div>
             <label className={labelCls}>Severity</label>
-            <select className={inputCls} value={ncrForm.severity} onChange={(e) => setNcrForm({ ...ncrForm, severity: e.target.value })}>
-              <option value="minor">Minor</option><option value="major">Major</option><option value="critical">Critical</option>
-            </select>
+            <ListSelect list="severity_defect" className={inputCls} value={ncrForm.severity} onChange={(e) => setNcrForm({ ...ncrForm, severity: e.target.value })} />
           </div>
           <div>
             <label className={labelCls}>Supplier</label>
@@ -1821,10 +1811,9 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             </div>
             <div>
               <label className={labelCls}>Disposition</label>
-              <select className={inputCls} disabled={!editable} value={transitionForm.disposition} onChange={(e) => setTransitionForm({ ...transitionForm, disposition: e.target.value })}>
+              <ListSelect list="procurement_quality_assurance_disposition" keepEmpty className={inputCls} disabled={!editable} value={transitionForm.disposition} onChange={(e) => setTransitionForm({ ...transitionForm, disposition: e.target.value })}>
                 <option value="">Not decided</option>
-                {DISPOSITIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-              </select>
+              </ListSelect>
             </div>
             {n.status === 'verification' || n.verificationNotes ? (
               <div className="md:col-span-2">

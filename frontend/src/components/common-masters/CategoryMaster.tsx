@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Folder, FolderTree, Banknote, List, Ch
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Category {
   id: string;
@@ -43,9 +44,6 @@ interface Category {
   createdAt: string;
   updatedAt: string;
 }
-
-const categoryTypes = ['product', 'item', 'service', 'general'];
-const taxCategories = ['Standard', 'Exempt', 'Reduced', 'Zero-rated'];
 const icons = ['cabinet', 'base-cabinet', 'wall-cabinet', 'hardware', 'hinge', 'handle', 'slide'];
 
 export default function CategoryMaster() {
@@ -374,16 +372,13 @@ export default function CategoryMaster() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="category_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            {categoryTypes.map(type => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -686,15 +681,10 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category Type</label>
-                  <select
+                  <ListSelect list="category_type"
                     value={formData.categoryType}
                     onChange={(e) => setFormData({...formData, categoryType: e.target.value as any})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {categoryTypes.map(type => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -777,15 +767,10 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Tax Category</label>
-                  <select
+                  <ListSelect list="masters_category_tax"
                     value={formData.businessRules.taxCategory}
                     onChange={(e) => setFormData({...formData, businessRules: {...formData.businessRules, taxCategory: e.target.value}})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {taxCategories.map(category => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Accounting Code</label>

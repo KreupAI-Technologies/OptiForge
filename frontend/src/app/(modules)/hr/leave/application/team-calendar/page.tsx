@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 import { LeaveService, leaveStatusKey } from '@/services/leave.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const capitalizeStatus = (s: any): TeamLeave['status'] =>
     String(s ?? '').toUpperCase() === 'APPROVED' ? 'Approved' : 'Pending';
@@ -53,8 +54,6 @@ export default function TeamLeaveCalendarPage() {
         })();
         return () => { cancelled = true; };
     }, []);
-
-    const departments = ['Human Resources', 'Production', 'IT', 'Quality Assurance', 'Finance'];
 
     const getDaysInMonth = (date: Date) => {
         return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -108,16 +107,13 @@ export default function TeamLeaveCalendarPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <Filter className="w-4 h-4 text-gray-600" />
-                        <select
+                        <ListSelect list="departments" keepEmpty
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="all">All Departments</option>
-                            {departments.map(dept => (
-                                <option key={dept} value={dept}>{dept}</option>
-                            ))}
-                        </select>
+                          <option value="all">All Departments</option>
+                        </ListSelect>
                     </div>
                 </div>
 

@@ -7,6 +7,8 @@ import { ArrowLeft, Users, Banknote, ShoppingCart, TrendingUp, TrendingDown, Sta
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CustomerAnalytics {
   id: string
@@ -33,8 +35,8 @@ interface CustomerAnalytics {
 
 export default function CustomersAnalyticsPage() {
   const router = useRouter()
-  const [selectedType, setSelectedType] = useState('all')
-  const [selectedRegion, setSelectedRegion] = useState('all')
+  const [selectedType, setSelectedType] = useState(() => listStart('sales_customers_type'))
+  const [selectedRegion, setSelectedRegion] = useState(() => listStart('region'))
   const [sortBy, setSortBy] = useState('revenue')
 
   const [customers, setCustomers] = useState<CustomerAnalytics[]>([])
@@ -81,9 +83,6 @@ export default function CustomersAnalyticsPage() {
     load()
     return () => { cancelled = true }
   }, [])
-
-  const customerTypes = ['all', 'contractor', 'dealer', 'builder', 'vip', 'institutional', 'retail']
-  const regions = ['all', 'North India', 'South India', 'East India', 'West India']
   const sortOptions = [
     { value: 'revenue', label: 'Total Revenue (High to Low)' },
     { value: 'orders', label: 'Total Orders (High to Low)' },
@@ -240,31 +239,17 @@ export default function CustomersAnalyticsPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Customer Type</label>
-            <select
+            <ListSelect list="sales_customers_type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              {customerTypes.map(type => (
-                <option key={type} value={type}>
-                  {type === 'all' ? 'All Types' : type.charAt(0).toUpperCase() + type.slice(1)}
-                </option>
-              ))}
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Region</label>
-            <select
+            <ListSelect list="region"
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              {regions.map(region => (
-                <option key={region} value={region}>
-                  {region === 'all' ? 'All Regions' : region}
-                </option>
-              ))}
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>

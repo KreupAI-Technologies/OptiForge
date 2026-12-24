@@ -11,6 +11,7 @@ import { commonMastersService } from '@/services/common-masters.service';
 import type { CounterMaterial as ApiCounterMaterial } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';
 
@@ -264,20 +265,13 @@ export default function CounterMaterialMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_counter_material_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Granite">Granite</option>
-                <option value="Quartz">Quartz</option>
-                <option value="Marble">Marble</option>
-                <option value="Solid Surface">Solid Surface</option>
-                <option value="Laminate">Laminate</option>
-                <option value="Wood">Wood</option>
-                <option value="Stainless Steel">Stainless Steel</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -453,19 +447,10 @@ export default function CounterMaterialMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_counter_material_category"
                       id="cm-category"
-                      defaultValue={selectedMaterial?.category || 'Granite'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Granite">Granite</option>
-                      <option value="Quartz">Quartz</option>
-                      <option value="Marble">Marble</option>
-                      <option value="Solid Surface">Solid Surface</option>
-                      <option value="Laminate">Laminate</option>
-                      <option value="Wood">Wood</option>
-                      <option value="Stainless Steel">Stainless Steel</option>
-                    </select>
+                      defaultValue={selectedMaterial?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -486,46 +471,28 @@ export default function CounterMaterialMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Hardness
                     </label>
-                    <select
+                    <ListSelect list="hardness"
                       id="cm-hardness"
-                      defaultValue={selectedMaterial?.properties.hardness || 'High'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Very High">Very High</option>
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
-                    </select>
+                      defaultValue={selectedMaterial?.properties.hardness ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Heat Resistance
                     </label>
-                    <select
+                    <ListSelect list="heat_resistance"
                       id="cm-heat"
-                      defaultValue={selectedMaterial?.properties.heatResistance || 'Good'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Excellent">Excellent</option>
-                      <option value="Good">Good</option>
-                      <option value="Fair">Fair</option>
-                      <option value="Poor">Poor</option>
-                    </select>
+                      defaultValue={selectedMaterial?.properties.heatResistance ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Scratch Resistance
                     </label>
-                    <select
+                    <ListSelect list="scratch_resistance"
                       id="cm-scratch"
-                      defaultValue={selectedMaterial?.properties.scratchResistance || 'Good'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Excellent">Excellent</option>
-                      <option value="Good">Good</option>
-                      <option value="Fair">Fair</option>
-                      <option value="Poor">Poor</option>
-                    </select>
+                      defaultValue={selectedMaterial?.properties.scratchResistance ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

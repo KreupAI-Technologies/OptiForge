@@ -18,6 +18,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface RFQItem {
@@ -67,19 +68,6 @@ interface RFQFormData {
   notesToVendors: string;
   attachments: string[];
 }
-
-const categories = [
-  { value: 'raw_materials', label: 'Raw Materials' },
-  { value: 'components', label: 'Components' },
-  { value: 'services', label: 'Services' },
-  { value: 'equipment', label: 'Equipment' },
-];
-
-const units = ['Nos', 'Pcs', 'Sets', 'Kg', 'Liters', 'Meters', 'Sheets', 'Drums', 'Boxes', 'Rolls', 'Hours', 'Days'];
-
-const paymentTermsOptions = ['Advance Payment', 'Net 15 days', 'Net 30 days', 'Net 45 days', 'Net 60 days', 'Against Delivery'];
-const deliveryTermsOptions = ['Door Delivery', 'Ex-Works', 'FOB', 'CIF', 'C&F'];
-const incotermsOptions = ['EXW', 'FCA', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'];
 
 export default function EditRFQPage() {
   const router = useRouter();
@@ -370,17 +358,14 @@ export default function EditRFQPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Category <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="sales_category" keepEmpty
                 value={formData.category}
                 onChange={(e) => updateFormData('category', e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select Category</option>
-                {categories.map((cat) => (
-                  <option key={cat.value} value={cat.value}>{cat.label}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -492,15 +477,10 @@ export default function EditRFQPage() {
                         className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                         min="0"
                       />
-                      <select
+                      <ListSelect list="units" keepEmpty
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {units.map((u) => (
-                          <option key={u} value={u}>{u}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 
@@ -563,15 +543,10 @@ export default function EditRFQPage() {
                     className="h-8 w-2/3 rounded border border-gray-300 px-2 text-sm"
                     min="0"
                   />
-                  <select
+                  <ListSelect list="units" keepEmpty
                     value={newItem.unit}
                     onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {units.map((u) => (
-                      <option key={u} value={u}>{u}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
 
@@ -673,41 +648,26 @@ export default function EditRFQPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-              <select
+              <ListSelect list="payment_terms" keepEmpty
                 value={formData.commercialTerms.paymentTerms}
                 onChange={(e) => updateCommercialTerms('paymentTerms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {paymentTermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Delivery Terms</label>
-              <select
+              <ListSelect list="delivery_terms" keepEmpty
                 value={formData.commercialTerms.deliveryTerms}
                 onChange={(e) => updateCommercialTerms('deliveryTerms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {deliveryTermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Incoterms</label>
-              <select
+              <ListSelect list="incoterms" keepEmpty
                 value={formData.commercialTerms.incoterms}
                 onChange={(e) => updateCommercialTerms('incoterms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {incotermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

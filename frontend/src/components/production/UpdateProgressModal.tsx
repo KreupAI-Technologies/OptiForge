@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import { X, TrendingUp, Package, AlertTriangle, CheckCircle } from 'lucide-react'
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface InProgressWorkOrder {
   id: string
@@ -151,14 +152,8 @@ export function UpdateProgressModal({ isOpen, onClose, workOrder, onUpdate }: Up
                 onChange={(e) => setFormData({ ...formData, currentStation: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="Cutting & Sizing">Cutting & Sizing</option>
-                <option value="Welding">Welding</option>
-                <option value="Assembly">Assembly</option>
-                <option value="Polishing & Finishing">Polishing & Finishing</option>
-                <option value="Painting">Painting</option>
-                <option value="Quality Inspection">Quality Inspection</option>
-                <option value="Packaging">Packaging</option>
-                <option value="Final QC">Final QC</option>
+                <option value="">Select station</option>
+                <RecordOptions of="operations" value={formData.currentStation} />
               </select>
             </div>
 

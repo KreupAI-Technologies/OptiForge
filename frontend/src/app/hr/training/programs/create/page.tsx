@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save, Clock, Trash2 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Module {
   id: string;
@@ -18,8 +20,8 @@ export default function CreateProgramPage() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    type: 'Internal',
-    category: 'Technical',
+    type: listStart('hr_programs_type'),
+    category: listStart('hr_programs_category'),
     modules: [] as Module[],
     audienceMap: [] as string[]
   });
@@ -109,28 +111,17 @@ export default function CreateProgramPage() {
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                  <select
+                  <ListSelect list="hr_programs_type"
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.type}
-                    onChange={e => setFormData({ ...formData, type: e.target.value })}
-                  >
-                    <option>Internal</option>
-                    <option>External Workshop</option>
-                    <option>Online Course</option>
-                  </select>
+                    onChange={e => setFormData({ ...formData, type: e.target.value })} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select
+                  <ListSelect list="hr_programs_category"
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     value={formData.category}
-                    onChange={e => setFormData({ ...formData, category: e.target.value })}
-                  >
-                    <option>Technical</option>
-                    <option>Soft Skills</option>
-                    <option>Compliance</option>
-                    <option>Leadership</option>
-                  </select>
+                    onChange={e => setFormData({ ...formData, category: e.target.value })} />
                 </div>
               </div>
 

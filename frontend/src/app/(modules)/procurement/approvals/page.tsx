@@ -41,6 +41,7 @@ import {
 
 import { approvalService, ApprovalRequest } from '@/services/ApprovalService'
 import { useAuth } from '@/context/AuthContext'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 interface ApprovalStats {
   pending: number
@@ -429,17 +430,13 @@ export default function ApprovalsPage() {
                 <option value="vendor">Vendor</option>
                 <option value="payment">Payment</option>
               </select>
-              <select
+              <ListSelect list="priority_urgent" keepEmpty
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         </div>

@@ -8,6 +8,8 @@ import { Plus, Search, Edit, Trash2, Eye, Building2, Users, Phone, Mail, Chevron
 import { DepartmentService, DepartmentStatus } from '@/services/department.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface Department {
   id: string;
@@ -48,9 +50,6 @@ interface Department {
   createdAt: string;
   updatedAt: string; currency?: string;
 }
-
-const departmentTypes = ['operational', 'administrative', 'support', 'production', 'service'];
-const locations = ['Head Office - Floor 1', 'Head Office - Floor 2', 'Head Office - Floor 3', 'Manufacturing Plant', 'Warehouse', 'Branch Office'];
 
 export default function DepartmentMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -414,16 +413,13 @@ export default function DepartmentMaster() {
                 className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <select
+            <ListSelect list="department_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              {departmentTypes.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
+            </ListSelect>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
@@ -764,15 +760,10 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Department Type</label>
-                  <select
+                  <ListSelect list="department_type"
                     value={formData.departmentType}
                     onChange={(e) => setFormData({...formData, departmentType: e.target.value as any})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {departmentTypes.map(type => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Head of Department</label>
@@ -791,9 +782,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Location</option>
-                    {locations.map(location => (
-                      <option key={location} value={location}>{location}</option>
-                    ))}
+                    <RecordOptions of="branches" value={formData.location} />
                   </select>
                 </div>
                 <div>

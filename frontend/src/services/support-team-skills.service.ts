@@ -2,7 +2,6 @@
 import { apiClient, call } from './crm-api';
 
 export const SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced', 'Expert'] as const;
-export const GAP_PRIORITIES = ['High', 'Medium', 'Low'] as const;
 
 export interface AgentSkill {
   skillName: string;

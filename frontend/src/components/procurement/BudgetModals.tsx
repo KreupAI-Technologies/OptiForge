@@ -22,6 +22,8 @@ import {
   ArrowDownRight,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== TYPES ====================
 
@@ -657,7 +659,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
   const [alertThreshold, setAlertThreshold] = useState('85')
   const [alertType, setAlertType] = useState<'utilization' | 'remaining' | 'overrun'>('utilization')
   const [recipients, setRecipients] = useState<string[]>(['budget_owner'])
-  const [alertFrequency, setAlertFrequency] = useState('immediate')
+  const [alertFrequency, setAlertFrequency] = useState(() => listStart('alert_frequency'))
   const [escalation, setEscalation] = useState(false)
   const [escalationThreshold, setEscalationThreshold] = useState('95')
 
@@ -767,16 +769,10 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Notification Frequency
             </label>
-            <select
+            <ListSelect list="alert_frequency"
               value={alertFrequency}
               onChange={(e) => setAlertFrequency(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="immediate">Immediate (Real-time)</option>
-              <option value="daily">Daily Digest</option>
-              <option value="weekly">Weekly Summary</option>
-              <option value="threshold">Only at Threshold</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           {/* Recipients */}

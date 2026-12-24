@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { ClipboardCheck, Calendar, Search, Users, CheckCircle, Plus } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceAudit as ComplianceAuditDto } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ComplianceAudit {
   id: string;
@@ -36,7 +38,7 @@ export default function Page() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     title: '',
-    auditType: 'internal',
+    auditType: listStart('hr_audits_audit_type'),
     auditor: '',
     scheduledDate: '',
     status: 'scheduled',
@@ -85,7 +87,7 @@ export default function Page() {
         nextAuditDue: form.nextAuditDue || undefined,
       });
       setShowAdd(false);
-      setForm({ title: '', auditType: 'internal', auditor: '', scheduledDate: '', status: 'scheduled', nextAuditDue: '' });
+      setForm({ title: '', auditType: listStart('hr_audits_audit_type'), auditor: '', scheduledDate: '', status: 'scheduled', nextAuditDue: '' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to schedule audit');
@@ -225,13 +227,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_audits_audit_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="internal">Internal</option>
-              <option value="external">External</option>
-              <option value="statutory">Statutory</option>
-              <option value="third_party">Third Party</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -422,11 +420,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Audit Type</label>
-                <select value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="internal">Internal</option>
-                  <option value="external">External</option>
-                  <option value="statutory">Statutory</option>
-                </select>
+                <ListSelect list="hr_audits_audit_type" value={form.auditType} onChange={(e) => setForm({ ...form, auditType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Auditor</label>

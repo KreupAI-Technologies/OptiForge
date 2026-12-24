@@ -22,6 +22,7 @@ import {
 import { inventoryService } from '@/services/InventoryService';
 import { exportToCsv } from '@/lib/export';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ItemTurnover {
   itemCode: string;
@@ -264,21 +265,13 @@ export default function InventoryTurnoverPage() {
             <option value="ytd">Year to Date</option>
           </select>
 
-          <select
+          <ListSelect list="inventory_turnover_category" keepEmpty
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Hydraulics">Hydraulics</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Raw Materials">Raw Materials</option>
-            <option value="Components">Components</option>
-            <option value="Finished Goods">Finished Goods</option>
-            <option value="Spares">Spares</option>
-            <option value="Consumables">Consumables</option>
-            <option value="Sub-Assembly">Sub-Assembly</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

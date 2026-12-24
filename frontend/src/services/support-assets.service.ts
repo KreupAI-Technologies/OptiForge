@@ -89,14 +89,7 @@ export interface MovementInput {
   scheduledDate?: string;
   notes?: string;
 }
-
-export const MAINTENANCE_TYPES = ['Preventive', 'Corrective', 'Predictive', 'Emergency'];
-export const MAINTENANCE_PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
-export const MAINTENANCE_FREQUENCIES = ['One-time', 'Weekly', 'Monthly', 'Quarterly', 'Semi-Annual', 'Annual'];
-export const MOVEMENT_TYPES = ['Transfer', 'Assignment', 'Return', 'Maintenance', 'Storage', 'Disposal'];
-export const HARDWARE_CATEGORIES = ['Desktop', 'Laptop', 'Server', 'Printer', 'Network Device', 'Storage', 'Other'];
 export const HARDWARE_STATUSES = ['Active', 'In Use', 'In Storage', 'Under Maintenance', 'Retired', 'Disposed'];
-export const HARDWARE_CONDITIONS = ['Excellent', 'Good', 'Fair', 'Poor'];
 
 const base = '/support/assets';
 

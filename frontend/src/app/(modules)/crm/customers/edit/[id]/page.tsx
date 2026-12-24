@@ -26,6 +26,7 @@ import { useToast } from '@/components/ui';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Comprehensive TypeScript Interface matching Enterprise ERP Systems
 interface Address {
@@ -178,78 +179,6 @@ interface CustomerFormData {
   marketingConsent: boolean;
 }
 
-// Enterprise-level dropdown options
-const industries = [
-  'Kitchen Cabinet Manufacturing',
-  'Custom Cabinetry',
-  'Modular Kitchen Systems',
-  'Commercial Kitchen Equipment',
-  'Residential Kitchen Solutions',
-  'Interior Design & Fit-Out',
-  'Construction & General Contracting',
-  'Real Estate Development',
-  'Property Management',
-  'Home Improvement Retail',
-  'Wholesale Distribution',
-  'Hospitality & Hotels',
-  'Restaurant & Food Service',
-  'Healthcare Facilities',
-  'Educational Institutions',
-  'Government & Public Sector',
-  'Corporate Office Fit-Out',
-  'Architecture & Design Firms',
-  'Other',
-];
-
-const companySizes = ['1-10', '11-50', '51-200', '201-500', '501-1000', '1000+'];
-
-const paymentTermsOptions = [
-  'Advance Payment',
-  'Net 15 days',
-  'Net 30 days',
-  'Net 45 days',
-  '30-60-90 days',
-  'PDC (Post Dated Cheque)',
-  'Against Delivery',
-];
-
-const paymentMethodOptions = [
-  'NEFT/RTGS',
-  'UPI',
-  'Cheque',
-  'Cash',
-  'Demand Draft',
-  'LC (Letter of Credit)',
-];
-
-
-const incotermsOptions = [
-  'EXW (Ex Works)',
-  'FCA (Free Carrier)',
-  'FOB (Free on Board)',
-  'CFR (Cost and Freight)',
-  'CIF (Cost, Insurance and Freight)',
-  'CPT (Carriage Paid To)',
-  'CIP (Carriage and Insurance Paid To)',
-  'DAP (Delivered at Place)',
-  'DPU (Delivered at Place Unloaded)',
-  'DDP (Delivered Duty Paid)',
-];
-
-const shippingMethodOptions = [
-  'Ground',
-  'Air Freight',
-  'Sea Freight',
-  'Express',
-  'LTL (Less Than Truckload)',
-  'FTL (Full Truckload)',
-  'Courier',
-  'Rail',
-  'Intermodal',
-];
-
-const freightTermsOptions = ['Prepaid', 'Collect', 'Third Party'];
-
 const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const certificationOptions = [
@@ -262,36 +191,6 @@ const certificationOptions = [
   'Green Building Certified',
   'Energy Star',
 ];
-
-const indianStates = [
-  'Maharashtra',
-  'Karnataka',
-  'Tamil Nadu',
-  'Delhi',
-  'Gujarat',
-  'West Bengal',
-  'Rajasthan',
-  'Uttar Pradesh',
-  'Telangana',
-  'Kerala',
-  'Andhra Pradesh',
-  'Madhya Pradesh',
-  'Haryana',
-  'Punjab',
-  'Bihar',
-];
-
-const indianBanks = [
-  'HDFC Bank',
-  'ICICI Bank',
-  'State Bank of India',
-  'Axis Bank',
-  'Kotak Mahindra Bank',
-  'Punjab National Bank',
-  'Bank of Baroda',
-];
-
-const gstTypes = ['Regular', 'Composition', 'Unregistered'];
 
 // Empty form shape used to initialise controlled inputs before the real
 // customer is loaded from the API on mount.
@@ -309,7 +208,7 @@ const emptyCustomerData: CustomerFormData = {
   gstNumber: '',
   panNumber: '',
   tanNumber: '',
-  gstRegistrationType: 'regular',
+  gstRegistrationType: '',
   website: '',
   generalEmail: '',
   generalPhone: '',
@@ -747,62 +646,48 @@ export default function EditCustomerPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Customer Group <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="customer_group" keepEmpty
                       value={formData.customerGroup}
                       onChange={(e) => updateFormData('customerGroup', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Group</option>
-                      <option value="wholesale">Wholesale</option>
-                      <option value="retail">Retail</option>
-                      <option value="distributor">Distributor</option>
-                      <option value="oem">OEM</option>
-                      <option value="end_user">End User</option>
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Customer Classification</label>
-                    <select
+                    <ListSelect list="customer_classification" keepEmpty
                       value={formData.customerClassification}
                       onChange={(e) => updateFormData('customerClassification', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Classification</option>
-                      <option value="A">A - High Value</option>
-                      <option value="B">B - Medium Value</option>
-                      <option value="C">C - Low Value</option>
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Industry Sector <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="industry_sector" keepEmpty
                       value={formData.industrySector}
                       onChange={(e) => updateFormData('industrySector', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Industry</option>
-                      {industries.map(ind => (
-                        <option key={ind} value={ind}>{ind}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Company Size</label>
-                    <select
+                    <ListSelect list="company_size" keepEmpty
                       value={formData.companySize}
                       onChange={(e) => updateFormData('companySize', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Size</option>
-                      {companySizes.map(size => (
-                        <option key={size} value={size}>{size} employees</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
@@ -865,16 +750,13 @@ export default function EditCustomerPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">GST Registration Type</label>
-                    <select
+                    <ListSelect list="gst_registration_type" keepEmpty
                       value={formData.gstRegistrationType}
                       onChange={(e) => updateFormData('gstRegistrationType', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Type</option>
-                      {gstTypes.map((type) => (
-                        <option key={type} value={type.toLowerCase()}>{type}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
@@ -995,16 +877,10 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Address Type</label>
-                      <select
+                      <ListSelect list="address_type" keepEmpty
                         value={newAddress.addressType}
                         onChange={(e) => setNewAddress({...newAddress, addressType: e.target.value as any})}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="billing">Billing</option>
-                        <option value="shipping">Shipping</option>
-                        <option value="correspondence">Correspondence</option>
-                        <option value="warehouse">Warehouse</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div className="md:col-span-2">
@@ -1042,16 +918,13 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-                      <select
+                      <ListSelect list="states" keepEmpty
                         value={newAddress.state}
                         onChange={(e) => setNewAddress({...newAddress, state: e.target.value})}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select State</option>
-                        {indianStates.map((state) => (
-                          <option key={state} value={state}>{state}</option>
-                        ))}
-                      </select>
+                      </ListSelect>
                     </div>
 
                     <div>
@@ -1196,18 +1069,10 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Role</label>
-                      <select
+                      <ListSelect list="crm_customers_role" keepEmpty
                         value={newContact.role}
                         onChange={(e) => setNewContact({...newContact, role: e.target.value as any})}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="primary">Primary</option>
-                        <option value="billing">Billing</option>
-                        <option value="technical">Technical</option>
-                        <option value="purchasing">Purchasing</option>
-                        <option value="decision_maker">Decision Maker</option>
-                        <option value="shipping">Shipping</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -1289,15 +1154,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Preferred Contact Method</label>
-                      <select
+                      <ListSelect list="crm_customers_preferred_contact_method" keepEmpty
                         value={newContact.preferredContactMethod}
                         onChange={(e) => setNewContact({...newContact, preferredContactMethod: e.target.value as any})}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="email">Email</option>
-                        <option value="phone">Phone</option>
-                        <option value="mobile">Mobile</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div className="md:col-span-2">
@@ -1429,28 +1289,18 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-                      <select
+                      <ListSelect list="payment_terms" keepEmpty
                         value={formData.paymentTerms}
                         onChange={(e) => updateFormData('paymentTerms', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {paymentTermsOptions.map(term => (
-                          <option key={term} value={term}>{term}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-                      <select
+                      <ListSelect list="crm_customers_payment_method" keepEmpty
                         value={formData.paymentMethod}
                         onChange={(e) => updateFormData('paymentMethod', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {paymentMethodOptions.map(method => (
-                          <option key={method} value={method}>{method}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -1484,16 +1334,13 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Bank Name</label>
-                      <select
+                      <ListSelect list="bank_name" keepEmpty
                         value={formData.bankDetails.bankName}
                         onChange={(e) => updateFormData('bankDetails', {...formData.bankDetails, bankName: e.target.value})}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Bank</option>
-                        {indianBanks.map((bank) => (
-                          <option key={bank} value={bank}>{bank}</option>
-                        ))}
-                      </select>
+                      </ListSelect>
                     </div>
 
                     <div>
@@ -1759,9 +1606,7 @@ export default function EditCustomerPage() {
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Sales Rep</option>
-                        <option value="john-williams">John Williams</option>
-                        <option value="lisa-anderson">Lisa Anderson</option>
-                        <option value="robert-brown">Robert Brown</option>
+                        <EmployeeOptions value={formData.salesRepresentative} />
                       </select>
                     </div>
 
@@ -1789,16 +1634,13 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">ABC Classification (Sales)</label>
-                      <select
+                      <ListSelect list="abc_classification_sales" keepEmpty
                         value={formData.abcClassificationSales}
                         onChange={(e) => updateFormData('abcClassificationSales', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Classification</option>
-                        <option value="A">A - High Volume</option>
-                        <option value="B">B - Medium Volume</option>
-                        <option value="C">C - Low Volume</option>
-                      </select>
+                      </ListSelect>
                     </div>
 
                     <div>
@@ -1899,15 +1741,10 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Incoterms</label>
-                      <select
+                      <ListSelect list="incoterms" keepEmpty
                         value={formData.incoterms}
                         onChange={(e) => updateFormData('incoterms', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {incotermsOptions.map(term => (
-                          <option key={term} value={term}>{term}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -1923,15 +1760,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Delivery Priority</label>
-                      <select
+                      <ListSelect list="delivery_priority" keepEmpty
                         value={formData.deliveryPriority}
                         onChange={(e) => updateFormData('deliveryPriority', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="high">High</option>
-                        <option value="medium">Medium</option>
-                        <option value="low">Low</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -1991,15 +1823,10 @@ export default function EditCustomerPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Shipping Method</label>
-                      <select
+                      <ListSelect list="shipping_method" keepEmpty
                         value={formData.shippingMethod}
                         onChange={(e) => updateFormData('shippingMethod', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {shippingMethodOptions.map(method => (
-                          <option key={method} value={method}>{method}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -2015,15 +1842,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Freight Terms</label>
-                      <select
+                      <ListSelect list="freight_terms" keepEmpty
                         value={formData.freightTerms}
                         onChange={(e) => updateFormData('freightTerms', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {freightTermsOptions.map(term => (
-                          <option key={term} value={term}>{term}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -2256,15 +2078,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Business Relationship Type</label>
-                      <select
+                      <ListSelect list="business_relationship_type" keepEmpty
                         value={formData.businessRelationshipType}
                         onChange={(e) => updateFormData('businessRelationshipType', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="b2b">B2B (Business to Business)</option>
-                        <option value="b2c">B2C (Business to Consumer)</option>
-                        <option value="b2g">B2G (Business to Government)</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -2285,15 +2102,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Risk Rating</label>
-                      <select
+                      <ListSelect list="risk_rating" keepEmpty
                         value={formData.riskRating}
                         onChange={(e) => updateFormData('riskRating', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="low">Low Risk</option>
-                        <option value="medium">Medium Risk</option>
-                        <option value="high">High Risk</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>

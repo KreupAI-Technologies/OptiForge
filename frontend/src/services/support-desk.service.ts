@@ -49,8 +49,6 @@ export const PRIORITY_TONE: Record<TicketPriority, string> = {
   low: 'bg-gray-100 text-gray-700',
 };
 export const TICKET_PRIORITIES: TicketPriority[] = ['urgent', 'high', 'medium', 'low'];
-export const TICKET_CHANNELS = ['email', 'phone', 'chat', 'web', 'portal', 'social', 'walk_in'];
-export const TICKET_TYPES = ['question', 'incident', 'problem', 'request', 'complaint'];
 export const OPEN_STATUSES: TicketStatus[] = ['new', 'assigned', 'in_progress', 'pending'];
 
 export interface TicketComment {

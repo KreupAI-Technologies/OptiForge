@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
 import {
   ArrowLeft,
@@ -20,6 +19,7 @@ import {
   Save,
   Ruler,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function SiteMeasurementsPage() {
   const router = useRouter();
@@ -313,20 +313,9 @@ export default function SiteMeasurementsPage() {
                               </div>
                               <div className="col-span-2">
                                 <label className="text-xs font-medium text-gray-500 mb-1 block">Unit</label>
-                                <Select
+                                <ListSelect list="projects_measurement_unit"
                                   value={measurement.unit}
-                                  onValueChange={(value) => handleMeasurementChange(room.id, measurement.id, 'unit', value)}
-                                >
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Unit" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="mm">mm</SelectItem>
-                                    <SelectItem value="cm">cm</SelectItem>
-                                    <SelectItem value="m">m</SelectItem>
-                                    <SelectItem value="sqm">sqm</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                                  onChange={(e) => handleMeasurementChange(room.id, measurement.id, 'unit', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                               </div>
                               <div className="col-span-4">
                                 <label className="text-xs font-medium text-gray-500 mb-1 block">Description</label>

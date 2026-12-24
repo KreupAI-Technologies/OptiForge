@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { AlertTriangle, CheckCircle, Plus, Shield, Trash2 } from 'lucide-react';
 import { poshCommitteeIssues, poshCommitteeService, type PoshCommitteeMember } from '@/services/hr-posh-committee.service';
 import { useLoader } from '@/components/ui/LiveTabShell';
-
-const ROLES = ['Presiding Officer', 'Member', 'External Member'];
-const blank = { name: '', designation: '', role: 'Member', gender: 'Female', termFrom: '', termTo: '' };
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+const blank = { name: '', designation: '', role: listStart('hr_posh_committee_role'), gender: '', termFrom: '', termTo: '' };
 
 /** The company's POSH Internal Committee: roster, statutory composition check, add / remove. */
 export default function PoshCommittee({ onChange }: { onChange?: (count: number, compliant: boolean) => void }) {
@@ -81,12 +81,8 @@ export default function PoshCommittee({ onChange }: { onChange?: (count: number,
             <div className="mb-3 grid grid-cols-1 gap-2 rounded-lg bg-white p-3 md:grid-cols-3">
               <input className={input} placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               <input className={input} placeholder="Designation / organisation" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} />
-              <select className={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                {ROLES.map((r) => <option key={r}>{r}</option>)}
-              </select>
-              <select className={input} value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
-                <option>Female</option><option>Male</option><option>Other</option>
-              </select>
+              <ListSelect list="hr_posh_committee_role" className={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
+              <ListSelect list="gender" keepEmpty className={input} value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
               <label className="text-xs text-gray-600">Term from<input type="date" className={input} value={form.termFrom} onChange={(e) => setForm({ ...form, termFrom: e.target.value })} /></label>
               <label className="text-xs text-gray-600">Term to<input type="date" className={input} value={form.termTo} onChange={(e) => setForm({ ...form, termTo: e.target.value })} /></label>
               <div className="flex gap-2 md:col-span-3">

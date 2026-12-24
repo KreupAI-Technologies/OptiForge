@@ -6,8 +6,6 @@ import { wasteView, WasteRecord } from './sustainability-insights';
 import { BarList, fmt, Panel, RecordForm, Stat, Trend, num } from './sustainability-ui';
 import { today, useRecords } from './useRecords';
 
-const TYPES = ['hazardous', 'non_hazardous', 'recyclable', 'organic', 'electronic', 'construction', 'other'];
-const METHODS = ['recycled', 'landfill', 'incinerated', 'composted', 'reused', 'treated', 'other'];
 
 export interface WasteReductionMetricsProps {
   className?: string;
@@ -29,10 +27,10 @@ export function WasteReductionMetrics({ className = '' }: WasteReductionMetricsP
           title="Record waste"
           fields={[
             { key: 'recordDate', label: 'Date', type: 'date', required: true },
-            { key: 'wasteType', label: 'Type', type: 'select', options: TYPES },
-            { key: 'disposalMethod', label: 'Disposal', type: 'select', options: METHODS },
+            { key: 'wasteType', label: 'Type', type: 'select', list: 'production_waste_type' },
+            { key: 'disposalMethod', label: 'Disposal', type: 'select', list: 'production_waste_disposal' },
             { key: 'wasteAmount', label: 'Quantity', type: 'number', required: true },
-            { key: 'wasteUnit', label: 'Unit', type: 'select', options: ['kg', 't'] },
+            { key: 'wasteUnit', label: 'Unit', type: 'select', list: 'production_waste_unit' },
             { key: 'recycledAmount', label: 'Recycled quantity', type: 'number' },
             { key: 'disposalCost', label: 'Disposal cost', type: 'number' },
             { key: 'recyclingRevenue', label: 'Recycling revenue', type: 'number' },

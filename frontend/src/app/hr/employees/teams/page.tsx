@@ -10,6 +10,8 @@ import { CreateTeamModal } from '@/components/hr/CreateTeamModal';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { readable } from '@/lib/readable';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface TeamMember {
   id: string;
@@ -44,7 +46,7 @@ interface Team {
 
 export default function TeamsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
@@ -148,8 +150,6 @@ export default function TeamsPage() {
       setActionError(err instanceof Error ? err.message : 'Failed to create team');
     }
   };
-
-  const departments = ['all', 'Production', 'Quality', 'Maintenance', 'Logistics', 'Research', 'Safety', 'IT', 'Customer Service'];
 
   const filteredData = useMemo(() => {
     return teams.filter(team => {
@@ -423,15 +423,10 @@ export default function TeamsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select
+              <ListSelect list="departments"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {departments.map(dept => (
-                  <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

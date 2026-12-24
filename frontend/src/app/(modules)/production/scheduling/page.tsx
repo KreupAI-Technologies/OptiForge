@@ -8,6 +8,7 @@ import { Search, Filter, Download, Eye, Edit2, Play, Calendar, Clock, CheckCircl
 import { exportToCsv } from '@/lib/export'
 import { ProductionOrphanService } from '@/services/production/production-orphan.service'
 import { useNames } from '@/lib/names';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface ProductionSchedule {
   id: string
@@ -298,12 +299,7 @@ const ProductionSchedulingPage = () => {
                     onChange={(e) => setWorkCenterFilter(e.target.value)}
                   >
                     <option value="all">All Work Centers</option>
-                    <option value="Assembly Line 1">Assembly Line 1</option>
-                    <option value="Assembly Line 2">Assembly Line 2</option>
-                    <option value="Machining Center">Machining Center</option>
-                    <option value="Welding Shop">Welding Shop</option>
-                    <option value="Paint Shop">Paint Shop</option>
-                    <option value="Quality Station">Quality Station</option>
+                    <RecordOptions of="workCenters" value={workCenterFilter === 'all' ? '' : workCenterFilter} />
                   </select>
                 </div>
               </div>

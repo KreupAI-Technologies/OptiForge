@@ -48,8 +48,6 @@ export const PRIORITY_TONE: Record<string, string> = {
   medium: 'bg-yellow-100 text-yellow-800',
   low: 'bg-gray-100 text-gray-700',
 };
-export const FIELD_JOB_TYPES = ['repair', 'installation', 'maintenance', 'inspection', 'emergency', 'follow_up'];
-export const FIELD_PRIORITIES: FieldJobPriority[] = ['critical', 'high', 'medium', 'low'];
 export const TIME_SLOTS = ['08:00-10:00', '10:00-12:00', '12:00-14:00', '14:00-16:00', '16:00-18:00'];
 
 export interface FieldJobPart {

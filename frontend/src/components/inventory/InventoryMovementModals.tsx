@@ -28,6 +28,8 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================================
 // INTERFACES
@@ -464,15 +466,10 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
                         />
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="inventory_movement_condition"
                           value={item.condition}
                           onChange={(e) => updateItem(index, 'condition', e.target.value)}
-                          className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="good">Good</option>
-                          <option value="damaged">Damaged</option>
-                          <option value="partial">Partial</option>
-                        </select>
+                          className="h-8 w-28 rounded border border-gray-300 px-2 text-sm" />
                       </td>
                       <td>
                         <div className="space-y-1">
@@ -712,7 +709,7 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
   const handleClose = () => {
     setFormData({
       issueDate: new Date().toISOString().split('T')[0],
-      issueType: 'production',
+      issueType: listStart('inventory_movement_issue_type'),
       departmentWorkOrder: '',
       issuedTo: '',
       items: [],
@@ -745,16 +742,10 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
           </FormField>
 
           <FormField label="Issue Type" required>
-            <select
+            <ListSelect list="inventory_movement_issue_type"
               value={formData.issueType}
               onChange={(e) => setFormData({ ...formData, issueType: e.target.value as any })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="production">Production</option>
-              <option value="sales">Sales</option>
-              <option value="consumption">Consumption</option>
-              <option value="other">Other</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </FormField>
 
           <FormField label="Work Order / Department" required error={errors.departmentWorkOrder}>
@@ -1164,18 +1155,13 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
           </FormField>
 
           <FormField label="Return Reason" required error={errors.returnReason}>
-            <select
+            <ListSelect list="inventory_movement_return_reason"
               value={formData.returnReason}
               onChange={(e) => setFormData({ ...formData, returnReason: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select reason</option>
-              <option value="unused">Unused</option>
-              <option value="defective">Defective</option>
-              <option value="excess">Excess</option>
-              <option value="production_scrap">Production Scrap</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </FormField>
         </div>
 
@@ -1222,15 +1208,10 @@ export const RecordReturnModal: React.FC<RecordReturnModalProps> = ({
                         )}
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="inventory_movement_condition_2"
                           value={item.condition}
                           onChange={(e) => updateItem(index, 'condition', e.target.value)}
-                          className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="good">Good</option>
-                          <option value="damaged">Damaged</option>
-                          <option value="scrap">Scrap</option>
-                        </select>
+                          className="h-8 w-28 rounded border border-gray-300 px-2 text-sm" />
                       </td>
                       <td>
                         <div className="space-y-1">

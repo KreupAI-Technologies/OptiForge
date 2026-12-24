@@ -6,6 +6,7 @@ import { HrExpensesService } from '@/services/hr-expenses.service';
 import { Building, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface HotelBooking {
   id: string;
@@ -497,30 +498,15 @@ export default function HotelBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Room Type</label>
-                    <select name="roomType" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="standard">Standard</option>
-                      <option value="deluxe">Deluxe</option>
-                      <option value="executive">Executive</option>
-                      <option value="suite">Suite</option>
-                    </select>
+                    <ListSelect list="room_type" name="roomType" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Meal Plan</label>
-                    <select name="mealPlan" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="room-only">Room Only</option>
-                      <option value="breakfast">Breakfast Included</option>
-                      <option value="half-board">Half Board</option>
-                      <option value="full-board">Full Board</option>
-                    </select>
+                    <ListSelect list="meal_plan" name="mealPlan" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Source</label>
-                    <select name="bookingSource" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="corporate-agent">Corporate Agent</option>
-                      <option value="hotel-direct">Hotel Direct</option>
-                      <option value="online-portal">Online Portal</option>
-                      <option value="other">Other</option>
-                    </select>
+                    <ListSelect list="booking_source" name="bookingSource" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Status</label>

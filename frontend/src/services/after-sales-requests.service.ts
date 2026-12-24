@@ -42,18 +42,6 @@ export const SLA_TONE: Record<SlaState, string> = {
   met: 'text-green-700 bg-green-50',
   paused: 'text-gray-500 bg-gray-50',
 };
-export const SR_PRIORITIES: SrPriority[] = ['critical', 'high', 'medium', 'low'];
-export const SR_TYPES = [
-  'repair',
-  'breakdown',
-  'installation',
-  'preventive_maintenance',
-  'inspection',
-  'consultation',
-  'training',
-  'complaint',
-];
-export const SR_CHANNELS = ['phone', 'email', 'web_portal', 'mobile_app', 'whatsapp', 'chat', 'walk_in'];
 
 export interface ServiceRequestEvent {
   id: string;

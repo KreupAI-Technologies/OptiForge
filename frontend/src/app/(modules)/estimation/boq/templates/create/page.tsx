@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { toSections } from '@/lib/boq-template';
 import { estimationTemplateService } from '@/services/estimation-template.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const companyId = 'default-company-id';
 
@@ -21,33 +22,6 @@ interface BOQItem {
   amount: number;
   specifications: string;
 }
-
-const categoryOptions = [
-  'Civil Works',
-  'Electrical Works',
-  'Plumbing Works',
-  'HVAC Works',
-  'Finishing Works',
-  'Structural Works',
-  'Landscaping',
-  'Interior Works',
-  'Other',
-];
-
-const unitOptions = [
-  'nos',
-  'sq.m',
-  'cu.m',
-  'm',
-  'kg',
-  'ton',
-  'ls',
-  'rm',
-  'sqft',
-  'cft',
-  'bag',
-  'lit',
-];
 
 export default function CreateBOQTemplate() {
   const router = useRouter();
@@ -224,20 +198,13 @@ export default function CreateBOQTemplate() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="estimation_templates_category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Category</option>
-                  <option value="Construction">Construction</option>
-                  <option value="Infrastructure">Infrastructure</option>
-                  <option value="Manufacturing">Manufacturing</option>
-                  <option value="Industrial">Industrial</option>
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
-                  <option value="Other">Other</option>
-                </select>
+                </ListSelect>
               </div>
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
@@ -311,18 +278,13 @@ export default function CreateBOQTemplate() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Category <span className="text-red-500">*</span>
                       </label>
-                      <select
+                      <ListSelect list="estimation_templates_category_2"
                         value={item.category}
                         onChange={(e) => updateItem(item.id, 'category', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select</option>
-                        {categoryOptions.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
+                      </ListSelect>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
@@ -344,17 +306,10 @@ export default function CreateBOQTemplate() {
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Unit <span className="text-red-500">*</span>
                       </label>
-                      <select
+                      <ListSelect list="units"
                         value={item.unit}
                         onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {unitOptions.map((unit) => (
-                          <option key={unit} value={unit}>
-                            {unit}
-                          </option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">

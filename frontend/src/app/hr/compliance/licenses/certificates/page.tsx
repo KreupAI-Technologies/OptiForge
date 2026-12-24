@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { FileCheck, Search, CheckCircle, Download, Eye, Upload } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { openUrl } from '@/lib/safe-url';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Certificate {
   id: string;
@@ -218,14 +219,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_certificates_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="compliance">Compliance</option>
-              <option value="training">Training</option>
-              <option value="inspection">Inspection</option>
-              <option value="audit">Audit</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>

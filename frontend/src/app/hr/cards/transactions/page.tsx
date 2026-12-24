@@ -9,6 +9,7 @@ import { CardControls, RECEIPT_REQUIRED_FROM } from '@/services/hr-card-controls
 import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface Transaction {
   id: string;
@@ -242,12 +243,7 @@ export default function Page() {
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="fuel">Fuel</option>
-              <option value="food">Food</option>
-              <option value="travel">Travel</option>
-              <option value="supplies">Supplies</option>
-              <option value="accommodation">Accommodation</option>
-              <option value="other">Other</option>
+              <ColumnOptions rows={rows} column="category" />
             </select>
           </div>
           <div className="flex items-end">

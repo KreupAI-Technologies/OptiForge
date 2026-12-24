@@ -8,9 +8,10 @@ import { Calendar, Plus, Download, Filter, Link2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
 import { apiError, ScheduleTask, taskService } from '@/services/pm-planning.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const STATUSES = ['not_started', 'in_progress', 'completed', 'on_hold'];
-const PRIORITIES = ['low', 'medium', 'high', 'critical'];
 const label = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
@@ -151,7 +152,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
         <Button
           variant="outline"
           onClick={() => {
-            setForm({ status: 'not_started', priority: 'medium' });
+            setForm({ status: 'not_started', priority: listStart('priority') });
             setFormError(null);
             setAdding(true);
           }}
@@ -210,7 +211,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
             <p className="mb-2">No tasks scheduled yet.</p>
             <Button
               onClick={() => {
-                setForm({ status: 'not_started', priority: 'medium' });
+                setForm({ status: 'not_started', priority: listStart('priority') });
                 setAdding(true);
               }}
             >
@@ -327,13 +328,7 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
             </label>
             <label className="text-sm">
               Priority
-              <select className={input} value={form.priority} onChange={set('priority')}>
-                {PRIORITIES.map((s) => (
-                  <option key={s} value={s}>
-                    {label(s)}
-                  </option>
-                ))}
-              </select>
+              <ListSelect list="priority" className={input} value={form.priority} onChange={set('priority')} />
             </label>
             <label className="text-sm">
               Parent task

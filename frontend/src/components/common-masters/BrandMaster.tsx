@@ -8,6 +8,7 @@ import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Brand {
   id: string;
@@ -47,11 +48,6 @@ interface Brand {
   createdAt: string;
   updatedAt: string;
 }
-
-const brandCategories = ['Cabinetry', 'Hardware', 'Appliances', 'Countertops', 'Flooring', 'Lighting', 'Plumbing', 'Tools'];
-const qualityRatings = ['premium', 'standard', 'economy'];
-const marketSegments = ['luxury', 'mid-range', 'budget', 'commercial'];
-const origins = ['USA', 'Germany', 'Italy', 'Austria', 'Sweden', 'China', 'Canada', 'Other'];
 
 /** The API keeps a brand's name and whether it is in use; the rest of the card stays blank until recorded. */
 const toBrand = (row: object): Brand => {
@@ -216,26 +212,20 @@ export default function BrandMaster() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="masters_brand_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            {brandCategories.map(category => (
-              <option key={category} value={category}>{category}</option>
-            ))}
-          </select>
-          <select
+          </ListSelect>
+          <ListSelect list="quality_rating" keepEmpty
             value={filterQuality}
             onChange={(e) => setFilterQuality(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Quality</option>
-            {qualityRatings.map(quality => (
-              <option key={quality} value={quality}>{quality}</option>
-            ))}
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -532,16 +522,13 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select
+                  <ListSelect list="masters_brand_category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
-                    {brandCategories.map(category => (
-                      <option key={category} value={category}>{category}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -580,16 +567,13 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Origin</label>
-                  <select
+                  <ListSelect list="origin"
                     value={formData.origin}
                     onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Origin</option>
-                    {origins.map(origin => (
-                      <option key={origin} value={origin}>{origin}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Website</label>
@@ -602,15 +586,10 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Quality Rating</label>
-                  <select
+                  <ListSelect list="quality_rating"
                     value={formData.qualityRating}
                     onChange={(e) => setFormData({ ...formData, qualityRating: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {qualityRatings.map(rating => (
-                      <option key={rating} value={rating}>{rating}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Warranty Terms</label>
@@ -674,15 +653,10 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Market Segment</label>
-                  <select
+                  <ListSelect list="market_segment"
                     value={formData.marketSegment}
                     onChange={(e) => setFormData({ ...formData, marketSegment: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {marketSegments.map(segment => (
-                      <option key={segment} value={segment}>{segment}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
             )}

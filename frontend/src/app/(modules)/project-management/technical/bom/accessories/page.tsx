@@ -19,8 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { projectManagementService, Project, AccessoryItem } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function AccessoriesBOMPage() {
   const router = useRouter();
@@ -311,22 +311,9 @@ export default function AccessoriesBOMPage() {
               <CardContent className="space-y-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-gray-400 pl-1">Category</Label>
-                  <Select
+                  <ListSelect list="projects_accessory_category"
                     value={newItem.category}
-                    onValueChange={(val) => setNewItem({ ...newItem, category: val })}
-                  >
-                    <SelectTrigger className="h-11 bg-gray-50/50 border-gray-200 focus:ring-purple-500">
-                      <SelectValue placeholder="Select Category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Hinges">Hinges</SelectItem>
-                      <SelectItem value="Handles">Handles</SelectItem>
-                      <SelectItem value="Runners">Drawer Runners</SelectItem>
-                      <SelectItem value="Lift Systems">Lift Systems</SelectItem>
-                      <SelectItem value="Locks">Locks</SelectItem>
-                      <SelectItem value="Lighting">Cabinet Lighting</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onChange={(e) => setNewItem({ ...newItem, category: e.target.value })} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold text-gray-400 pl-1">Item Name</Label>
@@ -350,20 +337,9 @@ export default function AccessoriesBOMPage() {
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-gray-400 pl-1">Unit</Label>
-                    <Select
+                    <ListSelect list="projects_accessory_unit"
                       value={newItem.unit}
-                      onValueChange={(val) => setNewItem({ ...newItem, unit: val })}
-                    >
-                      <SelectTrigger className="h-11 bg-gray-50/50 border-gray-200 focus:ring-purple-500">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pcs">Pieces</SelectItem>
-                        <SelectItem value="sets">Sets</SelectItem>
-                        <SelectItem value="pairs">Pairs</SelectItem>
-                        <SelectItem value="meters">Meters</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
                 <div className="space-y-1.5">

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Save, X, AlertCircle, RotateCcw } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PartsReturn {
   id: string;
@@ -26,9 +27,6 @@ interface PartsReturn {
   notes?: string;
   [key: string]: unknown;
 }
-
-const REASONS = ['unused', 'defective', 'wrong_part', 'excess_stock', 'warranty_return', 'expired', 'damaged', 'customer_cancelled'];
-const TYPES = ['full_return', 'partial_return', 'exchange', 'credit_note'];
 const STATUSES = ['pending', 'inspected', 'approved', 'rejected', 'restocked', 'scrapped', 'completed'];
 const QUALITY = ['pending', 'passed', 'failed', 'acceptable', 'not_applicable'];
 const optionLabel = (v: string) => (v.charAt(0).toUpperCase() + v.slice(1)).replace(/_/g, ' ');
@@ -269,29 +267,23 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Return Reason</label>
-              <select
+              <ListSelect list="after_sales_returns_return_reason" keepEmpty
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
-                {REASONS.map((o) => (
-                  <option key={o} value={o}>{optionLabel(o)}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Return Type</label>
-              <select
+              <ListSelect list="after_sales_part_return_type" keepEmpty
                 value={returnType}
                 onChange={(e) => setReturnType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select</option>
-                {TYPES.map((o) => (
-                  <option key={o} value={o}>{optionLabel(o)}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>

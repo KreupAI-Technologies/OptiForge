@@ -170,8 +170,6 @@ export interface TrainingCost {
   paymentStatus: string;
 }
 
-export const TRAINING_COST_TYPES = ['program', 'venue', 'trainer', 'material', 'travel', 'certification', 'other'] as const;
-
 export type CostRangeKind = 'ytd' | 'last-quarter' | 'last-year';
 
 export interface TrainingCostAnalytics {

@@ -10,6 +10,8 @@ import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '
 import { isToday } from '@/lib/local-day';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ShipmentOrder Interface for UI display
 interface ShipmentOrder {
@@ -108,7 +110,7 @@ export default function LogisticsShippingPage() {
     weight_kg: 0,
     shipping_cost: 0,
     declared_value: 0,
-    priority: 'medium' as ShipmentOrder['priority'],
+    priority: listStart('priority_urgent') as ShipmentOrder['priority'],
     notes: ''
   });
 
@@ -246,7 +248,7 @@ export default function LogisticsShippingPage() {
       weight_kg: 0,
       shipping_cost: 0,
       declared_value: 0,
-      priority: 'medium',
+      priority: listStart('priority_urgent'),
       notes: ''
     });
   };
@@ -564,17 +566,13 @@ export default function LogisticsShippingPage() {
             {/* Priority Filter */}
             <div className="relative">
               <BoxSelect className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <select
+              <ListSelect list="priority_urgent" keepEmpty
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
+              </ListSelect>
             </div>
 
             {/* Export Button */}
@@ -1303,17 +1301,11 @@ export default function LogisticsShippingPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Priority <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="priority_urgent"
                       value={createFormData.priority}
                       onChange={(e) => setCreateFormData({...createFormData, priority: e.target.value as ShipmentOrder['priority']})}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      required
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="urgent">Urgent</option>
-                    </select>
+                      required />
                   </div>
                 </div>
               </div>

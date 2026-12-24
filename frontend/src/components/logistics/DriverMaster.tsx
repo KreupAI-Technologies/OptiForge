@@ -4,10 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { User, Plus, Search, Edit2, Trash2, CheckCircle2, Phone, Eye, X, Calendar, Mail, Filter, TrendingUp, Users, AlertTriangle, Star } from 'lucide-react';
-import { fleetService, Driver as ApiDriver, DRIVER_LICENSE_TYPES, DRIVER_STATUSES } from '@/services/fleet.service';
+import { fleetService, Driver as ApiDriver, DRIVER_STATUSES } from '@/services/fleet.service';
 import {
   DriverForm, EMPTY_DRIVER_FORM, driverCreatePayload, driverFormFromApi, driverUpdatePayload, validateDriverForm,
 } from './driver-form';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Driver {
   id: string;
@@ -341,14 +342,13 @@ export default function DriverMaster() {
                 {DRIVER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
               </select>
 
-              <select
+              <ListSelect list="logistics_driver_license_type" keepEmpty
                 value={licenseTypeFilter}
                 onChange={(e) => setLicenseTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All License Types</option>
-                {DRIVER_LICENSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              </ListSelect>
             </div>
           )}
         </div>
@@ -639,12 +639,9 @@ export default function DriverMaster() {
                 <Field label="Last name *"><input className={inputCls} value={form.lastName} onChange={setField('lastName')} /></Field>
                 <Field label="Date of birth *"><input type="date" className={inputCls} value={form.dateOfBirth} onChange={setField('dateOfBirth')} /></Field>
                 <Field label="Gender *">
-                  <select className={inputCls} value={form.gender} onChange={setField('gender')}>
+                  <ListSelect list="gender" keepEmpty className={inputCls} value={form.gender} onChange={setField('gender')}>
                     <option value="">Select</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
+                  </ListSelect>
                 </Field>
               </FormSection>
               <FormSection title="Contact">
@@ -661,22 +658,18 @@ export default function DriverMaster() {
               <FormSection title="Licence and employment">
                 <Field label="Licence number *"><input className={inputCls} value={form.licenseNumber} onChange={setField('licenseNumber')} /></Field>
                 <Field label="Licence type *">
-                  <select className={inputCls} value={form.licenseType} onChange={setField('licenseType')}>
+                  <ListSelect list="logistics_driver_license_type" className={inputCls} value={form.licenseType} onChange={setField('licenseType')}>
                     <option value="">Select</option>
-                    {DRIVER_LICENSE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
+                  </ListSelect>
                 </Field>
                 <Field label="Issued on *"><input type="date" className={inputCls} value={form.licenseIssueDate} onChange={setField('licenseIssueDate')} /></Field>
                 <Field label="Expires on *"><input type="date" className={inputCls} value={form.licenseExpiryDate} onChange={setField('licenseExpiryDate')} /></Field>
                 <Field label="Joined on *"><input type="date" className={inputCls} value={form.joiningDate} onChange={setField('joiningDate')} /></Field>
                 <Field label="Experience (years) *"><input type="number" min={0} step={1} className={inputCls} value={form.experienceYears} onChange={setField('experienceYears')} /></Field>
                 <Field label="Employment type">
-                  <select className={inputCls} value={form.employmentType} onChange={setField('employmentType')}>
+                  <ListSelect list="logistics_driver_employment_type" className={inputCls} value={form.employmentType} onChange={setField('employmentType')}>
                     <option value="">Select</option>
-                    <option value="Full-time">Full-time</option>
-                    <option value="Part-time">Part-time</option>
-                    <option value="Contract">Contract</option>
-                  </select>
+                  </ListSelect>
                 </Field>
                 {showEditModal && (
                   <Field label="Status">

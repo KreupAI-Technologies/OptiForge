@@ -19,6 +19,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MaterialGrade {
   id: string;
@@ -241,17 +242,13 @@ export default function MaterialGradeMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="grade" keepEmpty
                 value={filterGrade}
                 onChange={(e) => setFilterGrade(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Grades</option>
-                <option value="Premium">Premium</option>
-                <option value="Standard">Standard</option>
-                <option value="Economy">Economy</option>
-                <option value="Export Quality">Export Quality</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -417,34 +414,19 @@ export default function MaterialGradeMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_material_grade_category"
                       ref={categoryRef}
-                      defaultValue={selectedGrade?.category || 'Plywood'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Plywood">Plywood</option>
-                      <option value="MDF">MDF</option>
-                      <option value="Particle Board">Particle Board</option>
-                      <option value="HDF">HDF</option>
-                      <option value="Solid Wood">Solid Wood</option>
-                      <option value="Laminates">Laminates</option>
-                      <option value="Hardware">Hardware</option>
-                    </select>
+                      defaultValue={selectedGrade?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Grade *
                     </label>
-                    <select
+                    <ListSelect list="grade"
                       ref={gradeRef}
-                      defaultValue={selectedGrade?.grade || 'Standard'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Premium">Premium</option>
-                      <option value="Standard">Standard</option>
-                      <option value="Economy">Economy</option>
-                      <option value="Export Quality">Export Quality</option>
-                    </select>
+                      defaultValue={selectedGrade?.grade ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

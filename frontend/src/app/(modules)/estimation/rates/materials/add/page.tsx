@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const companyId = 'default-company-id'
 
@@ -16,7 +18,7 @@ export default function AddMaterialRatePage() {
   const [materialCode, setMaterialCode] = useState('')
   const [materialName, setMaterialName] = useState('')
   const [category, setCategory] = useState('')
-  const [unit, setUnit] = useState('Kilogram')
+  const [unit, setUnit] = useState(() => listStart('units'))
   const [currentRate, setCurrentRate] = useState('')
   const [effectiveFrom, setEffectiveFrom] = useState('')
   const [supplier, setSupplier] = useState('')
@@ -24,34 +26,6 @@ export default function AddMaterialRatePage() {
   const [minimumOrderQty, setMinimumOrderQty] = useState('')
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
   const [notes, setNotes] = useState('')
-
-  const categories = [
-    'Raw Material - Sinks',
-    'Raw Material - Faucets',
-    'Raw Material - Countertops',
-    'Raw Material - Cookware',
-    'Raw Material - Cabinets',
-    'Finishing - Faucets',
-    'Finishing - Cookware',
-    'Finishing - Appliances',
-    'Components - Appliances',
-    'Components - Sinks',
-    'Components - Faucets',
-    'Other'
-  ]
-
-  const units = [
-    'Each',
-    'Piece',
-    'Kilogram',
-    'Ton',
-    'Meter',
-    'Square Meter',
-    'Cubic Meter',
-    'Liter',
-    'Gallon',
-    'Lump Sum'
-  ]
 
   const handleBack = () => {
     router.push('/estimation/rates/materials')
@@ -188,31 +162,23 @@ export default function AddMaterialRatePage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="estimation_materials_category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Category</option>
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Unit of Measurement <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="units"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {units.map(u => (
-                    <option key={u} value={u}>{u}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

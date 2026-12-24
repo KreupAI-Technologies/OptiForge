@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { LeaveService } from '@/services/leave.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface LeaveSummary {
     leaveType: string;
@@ -23,7 +24,7 @@ interface MonthlyTrend {
 }
 
 export default function LeaveSummaryPage() {
-    const [selectedYear, setSelectedYear] = useState('2025');
+    const [selectedYear, setSelectedYear] = useState(() => String(new Date().getFullYear()));
     const [departmentFilter, setDepartmentFilter] = useState('all');
 
     const [leaveSummary, setLeaveSummary] = useState<LeaveSummary[]>([]);
@@ -37,7 +38,9 @@ export default function LeaveSummaryPage() {
             setIsLoading(true); setLoadError(null);
             try {
                 const raw = await LeaveService.getAllLeaveApplicationsRaw();
-                const apps = Array.isArray(raw) ? raw : [];
+                const apps = (Array.isArray(raw) ? raw : []).filter((a: any) =>
+                    String(a?.fromDate ?? '').startsWith(selectedYear) &&
+                    (departmentFilter === 'all' || a?.employee?.department?.name === departmentFilter));
 
                 // Derive summary rows grouped by leave type
                 const byType: Record<string, { used: number; pending: number; total: number; emps: Set<string> }> = {};
@@ -48,7 +51,7 @@ export default function LeaveSummaryPage() {
                     if (!byType[type]) byType[type] = { used: 0, pending: 0, total: 0, emps: new Set() };
                     byType[type].total += days;
                     if (status === 'APPROVED') byType[type].used += days;
-                    else if (status === 'PENDING') byType[type].pending += days;
+                    else if (status === 'PENDING' || status === 'SUBMITTED') byType[type].pending += days;
                     if (a?.employeeId) byType[type].emps.add(String(a.employeeId));
                 });
                 const summary: LeaveSummary[] = Object.entries(byType).map(([leaveType, v]) => ({
@@ -64,11 +67,11 @@ export default function LeaveSummaryPage() {
                 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                 const byMonth: Record<string, MonthlyTrend> = {};
                 apps.forEach((a: any) => {
-                    const d = a?.startDate ? new Date(a.startDate) : null;
+                    const d = a?.fromDate ? new Date(a.fromDate) : null;
                     if (!d || isNaN(d.getTime())) return;
                     const m = monthNames[d.getMonth()];
                     if (!byMonth[m]) byMonth[m] = { month: m, annual: 0, sick: 0, casual: 0, other: 0 };
-                    const code = String(a?.leaveTypeCode ?? a?.leaveType?.code ?? a?.leaveTypeName ?? '').toUpperCase();
+                    const code = String(a?.leaveType?.name ?? a?.leaveTypeName ?? '').toUpperCase();
                     const days = Number(a?.totalDays) || 0;
                     if (code.includes('ANNUAL')) byMonth[m].annual += days;
                     else if (code.includes('SICK')) byMonth[m].sick += days;
@@ -83,9 +86,7 @@ export default function LeaveSummaryPage() {
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
-    }, []);
-
-    const departments = ['Human Resources', 'Production', 'IT', 'Finance', 'Quality Assurance', 'Warehouse'];
+    }, [selectedYear, departmentFilter]);
 
     const totalUsed = leaveSummary.reduce((sum, l) => sum + (Number(l.usedDays) || 0), 0);
     const totalPending = leaveSummary.reduce((sum, l) => sum + (Number(l.pendingDays) || 0), 0);
@@ -115,19 +116,15 @@ export default function LeaveSummaryPage() {
                             onChange={(e) => setSelectedYear(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
+                          {[0, 1, 2].map((k) => String(new Date().getFullYear() - k)).map((y) => <option key={y} value={y}>{y}</option>)}
                         </select>
-                        <select
+                        <ListSelect list="departments" keepEmpty
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="all">All Departments</option>
-                            {departments.map(dept => (
-                                <option key={dept} value={dept}>{dept}</option>
-                            ))}
-                        </select>
+                          <option value="all">All Departments</option>
+                        </ListSelect>
                     </div>
                 </div>
 

@@ -7,12 +7,12 @@ import { Plus, Search, Edit, Trash2, Eye, Calculator, Percent, FileText, Globe, 
 import { commonMastersService, Tax } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const taxTypes = ['sales', 'purchase', 'service', 'vat', 'gst', 'excise', 'custom', 'withholding'];
 const rateTypes = ['percentage', 'fixed'];
 const calculationMethods = ['exclusive', 'inclusive'];
 const roundingMethods = ['round', 'round_up', 'round_down'];
-const filingFrequencies = ['monthly', 'quarterly', 'yearly', 'none'];
 const territories = ['All States', 'Inter-State', 'Local', 'International'];
 const customerTypes = ['B2B', 'B2C', 'Government', 'Export'];
 
@@ -158,16 +158,13 @@ export default function TaxMaster() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="masters_tax_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            {taxTypes.map(type => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -844,15 +841,10 @@ function TaxModal({ tax, onSave, onClose, activeTab, setActiveTab }: TaxModalPro
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Filing Frequency</label>
-                  <select
+                  <ListSelect list="filing_frequency"
                     value={formData.compliance.filingFrequency}
                     onChange={(e) => setFormData({ ...formData, compliance: { ...formData.compliance, filingFrequency: e.target.value as any } })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {filingFrequencies.map(freq => (
-                      <option key={freq} value={freq}>{freq}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="flex items-center">

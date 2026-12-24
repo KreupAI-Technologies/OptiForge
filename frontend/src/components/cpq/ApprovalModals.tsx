@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { ApprovalThreshold, CONDITION_LABEL, OPERATOR_LABEL } from './ApprovalMatrix';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export interface RoleOption {
   code: string;
@@ -24,7 +26,7 @@ const blank = (roles: RoleOption[]): ApprovalThreshold => ({
   description: '',
   condition: { type: 'discount_percent', operator: 'greater_than', value: 10 },
   requiredApprovers: [{ role: roles[0]?.code ?? '', count: 1 }],
-  priority: 'medium',
+  priority: listStart('priority'),
   isActive: true,
 });
 
@@ -152,10 +154,8 @@ export const ThresholdModal: React.FC<ThresholdModalProps> = ({ isOpen, onClose,
           <div className="flex flex-wrap items-center gap-3">
             <label className="text-sm">
               <span className="mr-2 font-medium text-gray-700">Priority</span>
-              <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={form.priority}
-                onChange={(e) => setForm({ ...form, priority: e.target.value as ApprovalThreshold['priority'] })}>
-                {['low', 'medium', 'high', 'critical'].map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
+              <ListSelect list="priority" className="h-8 rounded border border-gray-300 px-2 text-sm" value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: e.target.value as ApprovalThreshold['priority'] })} />
             </label>
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />

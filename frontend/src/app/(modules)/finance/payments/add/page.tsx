@@ -27,6 +27,7 @@ import {
   ChevronUp,
   Check,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PaymentFormData {
   paymentType: 'received' | 'made';
@@ -868,17 +869,13 @@ function PaymentAddForm() {
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Card Type <span className="text-red-500">*</span>
                         </label>
-                        <select
+                        <ListSelect list="finance_payments_card_type"
                           value={formData.cardType || ''}
                           onChange={(e) => handleInputChange('cardType', e.target.value)}
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select card type</option>
-                          <option value="Visa">Visa</option>
-                          <option value="Mastercard">Mastercard</option>
-                          <option value="RuPay">RuPay</option>
-                          <option value="American Express">American Express</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">

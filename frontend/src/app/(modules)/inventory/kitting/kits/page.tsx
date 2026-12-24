@@ -8,6 +8,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { Kit as KitRecord } from '@/services/kitting.service';
 import { KitFormDialog, KitViewDialog } from '../_components/KitDialogs';
 import { Package, Boxes, Calendar, Search, Eye, Edit2, Plus, CheckCircle, BarChart3 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Kit {
   id: string;
@@ -181,19 +182,13 @@ export default function KitsPage() {
             />
           </div>
 
-          <select
+          <ListSelect list="inventory_kits_category" keepEmpty
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Sub-Assembly">Sub-Assembly</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Maintenance">Maintenance</option>
-            <option value="Consumables">Consumables</option>
-            <option value="Spares">Spares</option>
-            <option value="Safety">Safety</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

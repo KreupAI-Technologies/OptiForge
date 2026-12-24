@@ -8,6 +8,7 @@ import { Attachment, AttachmentsService } from '@/services/attachments.service';
 export const INSTALLATION_PHOTO_ENTITY = 'installation_activity';
 import { X, Upload, AlertTriangle } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== 1. Add Installation Activity Modal ====================
 interface AddInstallationActivityModalProps {
@@ -98,16 +99,10 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Installation Type</label>
-              <select
+              <ListSelect list="installation_type"
                 value={formData.installationType}
                 onChange={(e) => setFormData({ ...formData, installationType: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="New Installation">New Installation</option>
-                <option value="Replacement">Replacement</option>
-                <option value="Modification">Modification</option>
-                <option value="Upgrade">Upgrade</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Location *</label>
@@ -833,31 +828,17 @@ export function ReportIssueModal({ isOpen, onClose, onReport, activity }: Report
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-              <select
+              <ListSelect list="projects_site_issues_issue_type"
                 value={formData.issueType}
                 onChange={(e) => setFormData({ ...formData, issueType: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Technical">Technical</option>
-                <option value="Material">Material</option>
-                <option value="Safety">Safety</option>
-                <option value="Quality">Quality</option>
-                <option value="Resource">Resource</option>
-                <option value="Other">Other</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-              <select
+              <ListSelect list="severity_planning"
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
 
@@ -1204,16 +1185,10 @@ export function ScheduleActivityModal({ isOpen, onClose, onSchedule, activity }:
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Shift Type</label>
-            <select
+            <ListSelect list="projects_installation_tracking_shift_type"
               value={formData.shiftType}
               onChange={(e) => setFormData({ ...formData, shiftType: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Day">Day Shift</option>
-              <option value="Night">Night Shift</option>
-              <option value="Both">Both Shifts</option>
-              <option value="Flexible">Flexible</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>

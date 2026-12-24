@@ -7,6 +7,7 @@ import { X, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck, Eye, E
 import { PurchaseOrderOptions, WarehouseOptions } from '@/components/ui/MasterOptions'
 import { currentActorName } from '@/lib/current-actor';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== INTERFACES ====================
 
@@ -428,16 +429,10 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                             </span>
                           </td>
                           <td className="border border-gray-300">
-                            <select
+                            <ListSelect list="procurement_grn_condition"
                               value={item.condition}
                               onChange={(e) => updateItemReceived(index, 'condition', e.target.value)}
-                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                            >
-                              <option value="good">Good</option>
-                              <option value="damaged">Damaged</option>
-                              <option value="defective">Defective</option>
-                              <option value="partial">Partial</option>
-                            </select>
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                           </td>
                           <td className="border border-gray-300">
                             <input
@@ -631,31 +626,18 @@ export const QualityInspectionModal: React.FC<QualityInspectionModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Type</label>
-              <select
+              <ListSelect list="procurement_grn_inspection_type"
                 value={formData.inspectionType}
                 onChange={(e) => setFormData({ ...formData, inspectionType: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="visual">Visual Inspection</option>
-                <option value="dimensional">Dimensional Check</option>
-                <option value="functional">Functional Testing</option>
-                <option value="laboratory">Laboratory Testing</option>
-                <option value="comprehensive">Comprehensive</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Sampling Method</label>
-              <select
+              <ListSelect list="sampling_method"
                 value={formData.samplingMethod}
                 onChange={(e) => setFormData({ ...formData, samplingMethod: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="random">Random Sampling</option>
-                <option value="batch">Batch Sampling</option>
-                <option value="full">Full Inspection</option>
-                <option value="statistical">Statistical Sampling</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

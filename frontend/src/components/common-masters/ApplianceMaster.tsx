@@ -19,6 +19,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Appliance {
   id: string;
@@ -262,20 +263,13 @@ export default function ApplianceMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_appliance_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Hob">Hob</option>
-                <option value="Chimney">Chimney</option>
-                <option value="Oven">Oven</option>
-                <option value="Microwave">Microwave</option>
-                <option value="Dishwasher">Dishwasher</option>
-                <option value="Refrigerator">Refrigerator</option>
-                <option value="Water Purifier">Water Purifier</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -446,19 +440,10 @@ export default function ApplianceMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_appliance_category"
                       ref={categoryRef}
-                      defaultValue={selectedAppliance?.category || 'Hob'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Hob">Hob</option>
-                      <option value="Chimney">Chimney</option>
-                      <option value="Oven">Oven</option>
-                      <option value="Microwave">Microwave</option>
-                      <option value="Dishwasher">Dishwasher</option>
-                      <option value="Refrigerator">Refrigerator</option>
-                      <option value="Water Purifier">Water Purifier</option>
-                    </select>
+                      defaultValue={selectedAppliance?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -552,15 +537,10 @@ export default function ApplianceMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Availability
                     </label>
-                    <select
+                    <ListSelect list="masters_appliance_availability"
                       ref={availabilityRef}
-                      defaultValue={selectedAppliance?.availability || 'In Stock'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="In Stock">In Stock</option>
-                      <option value="Out of Stock">Out of Stock</option>
-                      <option value="On Order">On Order</option>
-                    </select>
+                      defaultValue={selectedAppliance?.availability ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

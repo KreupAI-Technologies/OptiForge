@@ -36,6 +36,8 @@ import {
 import { warrantyService, Warranty } from '@/services/warranty.service';
 import { contractService } from '@/services/service-contract.service';
 import { AfterSalesKnowledgeService, apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const BASE = '/after-sales-service';
 const OPEN_STATES = ['open', 'acknowledged', 'in_progress', 'on_hold'];
@@ -84,7 +86,7 @@ export default function CustomerSelfServicePortal() {
     const [form, setForm] = useState<RequestForm>({
         subject: '',
         description: '',
-        priority: 'medium',
+        priority: listStart('priority'),
         productName: '',
         serialNumber: '',
         preferredServiceDate: '',
@@ -568,16 +570,10 @@ export default function CustomerSelfServicePortal() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div>
                             <label className="text-sm font-medium text-gray-700 mb-1 block">Priority</label>
-                            <select
+                            <ListSelect list="priority"
                                 value={form.priority}
                                 onChange={(e) => setForm({ ...form, priority: e.target.value as SrPriority })}
-                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                            >
-                                <option value="low">Low</option>
-                                <option value="medium">Medium</option>
-                                <option value="high">High</option>
-                                <option value="critical">Critical</option>
-                            </select>
+                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </div>
                         <div>
                             <label className="text-sm font-medium text-gray-700 mb-1 block">Preferred date</label>

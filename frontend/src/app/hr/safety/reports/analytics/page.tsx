@@ -43,6 +43,7 @@ import {
   rowsToCsv,
   downloadTextFile,
 } from '@/services/hr-safety.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RecentIncidentRow {
   id: string;
@@ -261,12 +262,9 @@ export default function IncidentAnalyticsPage() {
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs">
           <label className="flex items-center gap-1">
             Severity
-            <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="severity_planning" keepEmpty value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="">All</option>
-              <option>High</option>
-              <option>Medium</option>
-              <option>Low</option>
-            </select>
+            </ListSelect>
           </label>
           <label className="flex items-center gap-1">
             Status

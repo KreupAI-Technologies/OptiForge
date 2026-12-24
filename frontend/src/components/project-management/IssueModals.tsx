@@ -48,6 +48,7 @@ import {
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { currentActorName } from '@/lib/current-actor';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -172,20 +173,11 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="projects_issue_category"
                   required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Technical">Technical</option>
-                  <option value="Financial">Financial</option>
-                  <option value="Resource">Resource</option>
-                  <option value="Schedule">Schedule</option>
-                  <option value="Quality">Quality</option>
-                  <option value="Safety">Safety</option>
-                  <option value="Client">Client</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 
@@ -214,33 +206,21 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Impact Level <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="projects_issue_impact"
                   required
                   value={formData.impact}
                   onChange={(e) => setFormData({ ...formData, impact: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                  <option value="Critical">Critical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="projects_priority"
                   required
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="P4">P4 - Low</option>
-                  <option value="P3">P3 - Medium</option>
-                  <option value="P2">P2 - High</option>
-                  <option value="P1">P1 - Critical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -411,17 +391,11 @@ export function EditIssueModal({ isOpen, onClose, issue, onSubmit }: EditIssueMo
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select
+              <ListSelect list="projects_priority"
                 required
                 value={formData.priority}
                 onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="P4">P4 - Low</option>
-                <option value="P3">P3 - Medium</option>
-                <option value="P2">P2 - High</option>
-                <option value="P1">P1 - Critical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
@@ -1006,18 +980,10 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: L
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Relationship</label>
-                <select
+                <ListSelect list="relationship_type"
                   value={formData.relationshipType}
                   onChange={(e) => setFormData({ ...formData, relationshipType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Relates to">Relates to</option>
-                  <option value="Blocks">Blocks</option>
-                  <option value="Blocked by">Blocked by</option>
-                  <option value="Duplicates">Duplicates</option>
-                  <option value="Causes">Causes</option>
-                  <option value="Caused by">Caused by</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 
@@ -1107,34 +1073,25 @@ export function EscalateIssueModal({ isOpen, onClose, issue, onSubmit }: Escalat
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Escalate To <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="projects_issue_escalate_to"
               required
               value={formData.escalateTo}
               onChange={(e) => setFormData({ ...formData, escalateTo: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select escalation level</option>
-              <option value="Senior Project Manager">Senior Project Manager</option>
-              <option value="Program Director">Program Director</option>
-              <option value="VP Operations">VP Operations</option>
-              <option value="CEO">CEO</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Urgency Level <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="projects_issue_urgency"
               required
               value={formData.urgency}
               onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Medium">Medium - Standard escalation</option>
-              <option value="High">High - Urgent attention required</option>
-              <option value="Critical">Critical - Immediate action needed</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>
@@ -1766,17 +1723,13 @@ export function IssueReportModal({ isOpen, onClose, onSubmit }: IssueReportModal
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Impact Filter</label>
-              <select
+              <ListSelect list="projects_issue_impact" keepEmpty
                 value={formData.impact}
                 onChange={(e) => setFormData({ ...formData, impact: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Impact Levels</option>
-                <option value="Critical">Critical Only</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 
@@ -1885,17 +1838,13 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
               </select>
             )}
             {formData.action === 'priority' && (
-              <select
+              <ListSelect list="projects_priority" keepEmpty
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select priority</option>
-                <option value="P1">P1 - Critical</option>
-                <option value="P2">P2 - High</option>
-                <option value="P3">P3 - Medium</option>
-                <option value="P4">P4 - Low</option>
-              </select>
+              </ListSelect>
             )}
             {formData.action === 'assignee' && (
               <input
@@ -1907,20 +1856,13 @@ export function BulkUpdateModal({ isOpen, onClose, selectedIssues, onSubmit }: B
               />
             )}
             {formData.action === 'category' && (
-              <select
+              <ListSelect list="projects_issue_category" keepEmpty
                 value={formData.value}
                 onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select category</option>
-                <option value="Technical">Technical</option>
-                <option value="Financial">Financial</option>
-                <option value="Resource">Resource</option>
-                <option value="Schedule">Schedule</option>
-                <option value="Quality">Quality</option>
-                <option value="Safety">Safety</option>
-                <option value="Client">Client</option>
-              </select>
+              </ListSelect>
             )}
           </div>
 

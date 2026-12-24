@@ -6,6 +6,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { Banknote, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BudgetItem {
   id: string;
@@ -310,19 +311,13 @@ export default function ProjectBudgetPage() {
             </select>
           </div>
           <div>
-            <select
+            <ListSelect list="projects_budget_category" keepEmpty
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="labor">Labor</option>
-              <option value="materials">Materials</option>
-              <option value="equipment">Equipment</option>
-              <option value="subcontractor">Subcontractor</option>
-              <option value="overhead">Overhead</option>
-              <option value="contingency">Contingency</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <select

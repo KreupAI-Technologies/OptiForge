@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Briefcase, AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface AddDesignationModalProps {
   isOpen: boolean;
@@ -145,7 +146,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   name="department"
                   value={formData.department}
                   onChange={handleChange}
@@ -153,18 +154,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                   required
                 >
                   <option value="">Select Department</option>
-                  <option value="Production">Production</option>
-                  <option value="Quality">Quality</option>
-                  <option value="IT">IT</option>
-                  <option value="Human Resources">Human Resources</option>
-                  <option value="Logistics">Logistics</option>
-                  <option value="Safety">Safety</option>
-                  <option value="Research">Research</option>
-                  <option value="Finance">Finance</option>
-                  <option value="Maintenance">Maintenance</option>
-                  <option value="Sales">Sales</option>
-                  <option value="Marketing">Marketing</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -195,7 +185,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                 </label>
                 {!showCustomGrade ? (
                   <div className="space-y-2">
-                    <select
+                    <ListSelect list="hr_designation_grade"
                       name="grade"
                       value={formData.grade}
                       onChange={(e) => {
@@ -210,35 +200,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                       required
                     >
                       <option value="">Select Grade</option>
-                      <optgroup label="Employee Grades">
-                        <option value="E1">E1 - Entry Level Employee</option>
-                        <option value="E2">E2 - Junior Employee</option>
-                        <option value="E3">E3 - Senior Employee</option>
-                        <option value="E4">E4 - Principal Employee</option>
-                      </optgroup>
-                      <optgroup label="Supervisor Grades">
-                        <option value="S1">S1 - Junior Supervisor</option>
-                        <option value="S2">S2 - Senior Supervisor</option>
-                      </optgroup>
-                      <optgroup label="Manager Grades">
-                        <option value="M1">M1 - Assistant Manager</option>
-                        <option value="M2">M2 - Manager</option>
-                        <option value="M3">M3 - Senior Manager</option>
-                      </optgroup>
-                      <optgroup label="Director Grades">
-                        <option value="D1">D1 - Deputy Director</option>
-                        <option value="D2">D2 - Director</option>
-                        <option value="D3">D3 - Senior Director</option>
-                      </optgroup>
-                      <optgroup label="Executive Grades">
-                        <option value="EX1">EX1 - VP Level</option>
-                        <option value="EX2">EX2 - SVP Level</option>
-                        <option value="EX3">EX3 - CXO Level</option>
-                      </optgroup>
-                      <optgroup label="Custom">
-                        <option value="custom">Add Custom Grade</option>
-                      </optgroup>
-                    </select>
+                    </ListSelect>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -285,7 +247,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                 </label>
                 {!showCustomLabourCategory ? (
                   <div className="space-y-2">
-                    <select
+                    <ListSelect list="labour_category"
                       name="labourCategory"
                       value={formData.labourCategory}
                       onChange={(e) => {
@@ -300,17 +262,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                       required
                     >
                       <option value="">Select Labour Category</option>
-                      <option value="skilled">Skilled Labour</option>
-                      <option value="semi-skilled">Semi-Skilled Labour</option>
-                      <option value="unskilled">Unskilled Labour</option>
-                      <option value="professional">Professional</option>
-                      <option value="technical">Technical</option>
-                      <option value="clerical">Clerical</option>
-                      <option value="administrative">Administrative</option>
-                      <option value="managerial">Managerial</option>
-                      <option value="executive">Executive</option>
-                      <option value="custom">Add Custom Category</option>
-                    </select>
+                    </ListSelect>
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -356,7 +308,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                 </label>
                 {!showCustomLabourGrade ? (
                   <div className="space-y-2">
-                    <select
+                    <ListSelect list="hr_labour_grade"
                       name="labourGrade"
                       value={formData.labourGrade}
                       onChange={(e) => {
@@ -371,33 +323,7 @@ export function AddDesignationModal({ isOpen, onClose, onSubmit }: AddDesignatio
                       required
                     >
                       <option value="">Select Labour Grade</option>
-                      <optgroup label="Grade A (Highest)">
-                        <option value="A1">A1 - Executive Management</option>
-                        <option value="A2">A2 - Senior Management</option>
-                        <option value="A3">A3 - Middle Management</option>
-                      </optgroup>
-                      <optgroup label="Grade B (Professional)">
-                        <option value="B1">B1 - Senior Professional</option>
-                        <option value="B2">B2 - Professional</option>
-                        <option value="B3">B3 - Junior Professional</option>
-                      </optgroup>
-                      <optgroup label="Grade C (Skilled)">
-                        <option value="C1">C1 - Highly Skilled Technician</option>
-                        <option value="C2">C2 - Skilled Technician</option>
-                        <option value="C3">C3 - Skilled Worker</option>
-                      </optgroup>
-                      <optgroup label="Grade D (Semi-Skilled)">
-                        <option value="D1">D1 - Semi-Skilled Worker Level 1</option>
-                        <option value="D2">D2 - Semi-Skilled Worker Level 2</option>
-                      </optgroup>
-                      <optgroup label="Grade E (Support)">
-                        <option value="E1">E1 - General Worker</option>
-                        <option value="E2">E2 - Helper</option>
-                      </optgroup>
-                      <optgroup label="Custom">
-                        <option value="custom">Add Custom Labour Grade</option>
-                      </optgroup>
-                    </select>
+                    </ListSelect>
                     <p className="text-xs text-gray-500">As per GCC Labour Law classification</p>
                   </div>
                 ) : (

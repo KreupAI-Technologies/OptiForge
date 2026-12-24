@@ -26,31 +26,17 @@ import {
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEAM_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Team name', required: true },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: [
-    { value: 'sales', label: 'Sales' },
-    { value: 'account_management', label: 'Account management' },
-    { value: 'customer_success', label: 'Customer success' },
-    { value: 'business_development', label: 'Business development' },
-    { value: 'sales_ops', label: 'Sales ops' },
-  ] },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'crm_team_type' },
   { key: 'manager', label: 'Manager' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'inactive'] },
   { key: 'territories', label: 'Territories', type: 'tags', wide: true },
   { key: 'description', label: 'Description', type: 'textarea' },
 ];
 
-const ROLE_OPTIONS = [
-  { value: 'sales_rep', label: 'Sales rep' },
-  { value: 'account_executive', label: 'Account executive' },
-  { value: 'sdr', label: 'SDR' },
-  { value: 'team_lead', label: 'Team lead' },
-  { value: 'sales_manager', label: 'Sales manager' },
-  { value: 'director', label: 'Director' },
-  { value: 'vp_sales', label: 'VP sales' },
-];
 
 const initials = (name: string) =>
   name
@@ -171,7 +157,7 @@ export default function TeamsPage() {
     { key: 'name', label: 'Name', required: true },
     { key: 'email', label: 'Email (matches lead / activity owner)', type: 'email' },
     { key: 'phone', label: 'Phone' },
-    { key: 'role', label: 'Role', type: 'select', required: true, options: ROLE_OPTIONS },
+    { key: 'role', label: 'Role', type: 'select', required: true, list: 'crm_team_role' },
     { key: 'teamId', label: 'Team', type: 'select', options: [] as { value: string; label: string }[] },
     { key: 'status', label: 'Status', type: 'select', required: true, options: [
       { value: 'active', label: 'Active' },
@@ -560,19 +546,13 @@ export default function TeamsPage() {
                   <Filter className="w-4 h-4 inline mr-1" />
                   Role
                 </label>
-                <select
+                <ListSelect list="crm_teams_role" keepEmpty
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
-                  <option value="director">Director</option>
-                  <option value="sales_manager">Sales Manager</option>
-                  <option value="team_lead">Team Lead</option>
-                  <option value="account_executive">Account Executive</option>
-                  <option value="sales_rep">Sales Rep</option>
-                  <option value="sdr">SDR</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

@@ -5,18 +5,13 @@ import { useState, type ReactNode } from 'react'
 import { X, AlertCircle } from 'lucide-react'
 import {
   supportAssets,
-  HARDWARE_CATEGORIES,
-  HARDWARE_CONDITIONS,
   HARDWARE_STATUSES,
-  MAINTENANCE_FREQUENCIES,
-  MAINTENANCE_PRIORITIES,
-  MAINTENANCE_TYPES,
-  MOVEMENT_TYPES,
   type MaintenanceRecord,
   type MovementRecord,
   type SupportHardwareAssetRecord,
   type SupportSoftwareAssetRecord,
 } from '@/services/support-assets.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm'
 const label = 'block text-xs font-medium text-gray-600 mb-1'
@@ -171,9 +166,9 @@ export function HardwareAssetModal({
       <div className="grid grid-cols-3 gap-2">
         <div><label className={label}>Asset tag</label><input className={input} value={f.assetTag} onChange={set('assetTag')} placeholder="HW-2026-001" /></div>
         <div className="col-span-2"><label className={label}>Name *</label><input className={input} value={f.name} onChange={set('name')} /></div>
-        <div><label className={label}>Category</label><select className={input} value={f.category} onChange={set('category')}>{HARDWARE_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><label className={label}>Category</label><ListSelect list="support_asset_category" className={input} value={f.category} onChange={set('category')} /></div>
         <div><label className={label}>Status</label><select className={input} value={f.status} onChange={set('status')}>{HARDWARE_STATUSES.map(c => <option key={c}>{c}</option>)}</select></div>
-        <div><label className={label}>Condition</label><select className={input} value={f.condition} onChange={set('condition')}>{HARDWARE_CONDITIONS.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><label className={label}>Condition</label><ListSelect list="support_asset_condition" className={input} value={f.condition} onChange={set('condition')} /></div>
         <div><label className={label}>Manufacturer</label><input className={input} value={f.manufacturer} onChange={set('manufacturer')} /></div>
         <div><label className={label}>Model</label><input className={input} value={f.model} onChange={set('model')} /></div>
         <div><label className={label}>Serial number</label><input className={input} value={f.serialNumber} onChange={set('serialNumber')} /></div>
@@ -294,9 +289,9 @@ export function MaintenanceModal({
             {selectable.map(a => <option key={a.id} value={a.id}>{a.assetTag ? `${a.assetTag} — ` : ''}{a.name}</option>)}
           </select>
         </div>
-        <div><label className={label}>Type</label><select className={input} value={f.maintenanceType} onChange={set('maintenanceType')}>{MAINTENANCE_TYPES.map(c => <option key={c}>{c}</option>)}</select></div>
-        <div><label className={label}>Priority</label><select className={input} value={f.priority} onChange={set('priority')}>{MAINTENANCE_PRIORITIES.map(c => <option key={c}>{c}</option>)}</select></div>
-        <div><label className={label}>Repeats</label><select className={input} value={f.frequency} onChange={set('frequency')}>{MAINTENANCE_FREQUENCIES.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><label className={label}>Type</label><ListSelect list="support_asset_maintenance_type" className={input} value={f.maintenanceType} onChange={set('maintenanceType')} /></div>
+        <div><label className={label}>Priority</label><ListSelect list="priority_planning" className={input} value={f.priority} onChange={set('priority')} /></div>
+        <div><label className={label}>Repeats</label><ListSelect list="support_asset_frequency" className={input} value={f.frequency} onChange={set('frequency')} /></div>
         <div><label className={label}>Due date *</label><input className={input} type="date" value={f.dueDate} onChange={set('dueDate')} /></div>
         <div><label className={label}>Estimated duration</label><input className={input} value={f.estimatedDuration} onChange={set('estimatedDuration')} placeholder="2 hours" /></div>
         <div><label className={label}>Estimated cost</label><input className={input} type="number" min="0" value={f.estimatedCost} onChange={set('estimatedCost')} /></div>
@@ -414,7 +409,7 @@ export function MovementModal({
             ))}
           </select>
         </div>
-        <div><label className={label}>Type</label><select className={input} value={f.movementType} onChange={set('movementType')}>{MOVEMENT_TYPES.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><label className={label}>Type</label><ListSelect list="movement_type" className={input} value={f.movementType} onChange={set('movementType')} /></div>
         {current && (
           <p className="col-span-3 text-xs text-gray-500">
             Now at {[current.location?.building, current.location?.floor, current.location?.room].filter(Boolean).join(', ') || 'no recorded location'}
@@ -509,23 +504,19 @@ export function SoftwareModal({
         <div><label className={label}>Version</label><input className={input} value={f.version} onChange={set('version')} /></div>
         <div><label className={label}>Vendor</label><input className={input} value={f.vendor} onChange={set('vendor')} /></div>
         <div><label className={label}>Category</label>
-          <select className={input} value={f.category} onChange={set('category')}>
-            {['Operating System', 'Productivity', 'Development', 'Security', 'Database', 'Design', 'Communication', 'Other'].map(c => <option key={c}>{c}</option>)}
-          </select>
+          <ListSelect list="support_asset_category_2" className={input} value={f.category} onChange={set('category')} />
         </div>
         <div><label className={label}>Licence type</label>
-          <select className={input} value={f.licenseType} onChange={set('licenseType')}>
-            {['Perpetual', 'Subscription', 'Volume', 'Site', 'Open Source'].map(c => <option key={c}>{c}</option>)}
-          </select>
+          <ListSelect list="support_asset_license_type" className={input} value={f.licenseType} onChange={set('licenseType')} />
         </div>
         <div><label className={label}>Licences total</label><input className={input} type="number" min="0" value={f.total} onChange={set('total')} /></div>
         <div><label className={label}>Licences in use</label><input className={input} type="number" min="0" value={f.used} onChange={set('used')} /></div>
         <div><label className={label}>Cost per licence</label><input className={input} type="number" min="0" value={f.perLicense} onChange={set('perLicense')} /></div>
         <div><label className={label}>Billing cycle</label>
-          <select className={input} value={f.billingCycle} onChange={set('billingCycle')}>{['Monthly', 'Annual', 'One-time'].map(c => <option key={c}>{c}</option>)}</select>
+          <ListSelect list="support_asset_billing_cycle" className={input} value={f.billingCycle} onChange={set('billingCycle')} />
         </div>
         <div><label className={label}>Deployment</label>
-          <select className={input} value={f.deploymentType} onChange={set('deploymentType')}>{['Cloud', 'On-Premise', 'Hybrid'].map(c => <option key={c}>{c}</option>)}</select>
+          <ListSelect list="deployment_type" className={input} value={f.deploymentType} onChange={set('deploymentType')} />
         </div>
         <div><label className={label}>Support level</label><input className={input} value={f.supportLevel} onChange={set('supportLevel')} /></div>
         <div><label className={label}>Contract start</label><input className={input} type="date" value={f.startDate} onChange={set('startDate')} /></div>

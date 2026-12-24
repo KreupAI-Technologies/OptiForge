@@ -9,6 +9,7 @@ import type { Grade } from '@/data/common-masters/grades';
 import { exportToCsv } from '@/lib/export';
 import { commonMastersService } from '@/services/common-masters.service';
 import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function GradeMasterPage() {
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -433,18 +434,13 @@ export default function GradeMasterPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category
                   </label>
-                <select
+                <ListSelect list="masters_grade_master_category" keepEmpty
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
-                  <option value="executive">Executive</option>
-                  <option value="management">Management</option>
-                  <option value="supervisory">Supervisory</option>
-                  <option value="staff">Staff</option>
-                  <option value="worker">Worker</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
             )}

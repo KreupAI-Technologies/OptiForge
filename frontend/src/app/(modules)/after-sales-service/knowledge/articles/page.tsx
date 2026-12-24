@@ -23,12 +23,13 @@ import {
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
 import {
-  ARTICLE_CATEGORIES,
   AfterSalesKnowledgeService,
   ArticleCategory,
   KbArticle,
   apiErrorMessage,
 } from '@/services/after-sales-knowledge.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ArticleForm {
   title: string;
@@ -45,7 +46,7 @@ const EMPTY_FORM: ArticleForm = {
   title: '',
   summary: '',
   content: '',
-  category: 'Repair Guide',
+  category: listStart('after_sales_articles_category'),
   tags: '',
   productModel: '',
   featured: false,
@@ -284,18 +285,13 @@ export default function ArticlesPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Category</label>
-              <select
+              <ListSelect list="after_sales_articles_category" keepEmpty
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                {ARTICLE_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Status</label>
@@ -517,17 +513,10 @@ export default function ArticlesPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
-              <select
+              <ListSelect list="after_sales_articles_category"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value as ArticleCategory })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {ARTICLE_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Product model</label>

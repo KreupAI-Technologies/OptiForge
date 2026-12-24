@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { Headphones, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AccessoryAsset {
   id: string;
@@ -31,7 +33,7 @@ export default function Page() {
 
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [addForm, setAddForm] = useState({ name: '', brand: '', model: '', quantity: '', unitCost: '', location: '', category: 'keyboard' as AccessoryAsset['category'] });
+  const [addForm, setAddForm] = useState({ name: '', brand: '', model: '', quantity: '', unitCost: '', location: '', category: listStart('hr_accessories_category') as AccessoryAsset['category'] });
 
   const handleAdd = async () => {
     setSaving(true);
@@ -66,7 +68,7 @@ export default function Page() {
       };
       setAccessories((prev) => [newRow, ...prev]);
       setShowAdd(false);
-      setAddForm({ name: '', brand: '', model: '', quantity: '', unitCost: '', location: '', category: 'keyboard' });
+      setAddForm({ name: '', brand: '', model: '', quantity: '', unitCost: '', location: '', category: listStart('hr_accessories_category') });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to add accessory');
     } finally {
@@ -189,14 +191,9 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_accessories_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="keyboard">Keyboard</option>
-              <option value="mouse">Mouse</option>
-              <option value="headset">Headset</option>
-              <option value="webcam">Webcam</option>
-              <option value="docking_station">Docking Station</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -299,14 +296,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as AccessoryAsset['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="keyboard">Keyboard</option>
-                  <option value="mouse">Mouse</option>
-                  <option value="headset">Headset</option>
-                  <option value="webcam">Webcam</option>
-                  <option value="docking_station">Docking Station</option>
-                  <option value="other">Other</option>
-                </select>
+                <ListSelect list="hr_accessories_category" value={addForm.category} onChange={(e) => setAddForm({ ...addForm, category: e.target.value as AccessoryAsset['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>

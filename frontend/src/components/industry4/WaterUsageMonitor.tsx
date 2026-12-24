@@ -6,8 +6,6 @@ import { waterView, WaterRecord } from './sustainability-insights';
 import { BarList, Change, fmt, label, Panel, RecordForm, Stat, Trend, num } from './sustainability-ui';
 import { today, useRecords } from './useRecords';
 
-const SOURCES = ['municipal', 'groundwater', 'rainwater', 'recycled', 'surface_water', 'other'];
-const USES = ['process', 'cooling', 'cleaning', 'sanitary', 'landscape', 'other'];
 
 export interface WaterUsageMonitorProps {
   className?: string;
@@ -29,10 +27,10 @@ export function WaterUsageMonitor({ className = '' }: WaterUsageMonitorProps) {
           title="Record water reading"
           fields={[
             { key: 'recordDate', label: 'Date', type: 'date', required: true },
-            { key: 'waterSource', label: 'Source', type: 'select', options: SOURCES },
-            { key: 'useType', label: 'Use', type: 'select', options: USES },
+            { key: 'waterSource', label: 'Source', type: 'select', list: 'production_water_source' },
+            { key: 'useType', label: 'Use', type: 'select', list: 'production_water_use' },
             { key: 'consumptionAmount', label: 'Consumption', type: 'number', required: true },
-            { key: 'consumptionUnit', label: 'Unit', type: 'select', options: ['m3', 'kL', 'L'] },
+            { key: 'consumptionUnit', label: 'Unit', type: 'select', list: 'production_water_unit' },
             { key: 'recycledAmount', label: 'Recycled', type: 'number' },
             { key: 'dischargeAmount', label: 'Discharged', type: 'number' },
             { key: 'cost', label: 'Cost', type: 'number' },

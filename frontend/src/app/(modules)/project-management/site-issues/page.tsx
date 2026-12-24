@@ -24,6 +24,7 @@ import {
  ViewFullDetailsModal,
 } from '@/components/project-management/SiteIssuesModals';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface SiteIssue {
  id: string;
@@ -472,35 +473,23 @@ export default function SiteIssuesPage() {
      </div>
      <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-      <select
+      <ListSelect list="severity_planning" keepEmpty
        value={filterSeverity}
        onChange={(e) => setFilterSeverity(e.target.value)}
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
-       <option value="all">All Severity</option>
-       <option value="Critical">Critical</option>
-       <option value="High">High</option>
-       <option value="Medium">Medium</option>
-       <option value="Low">Low</option>
-      </select>
+        <option value="all">All Severity</option>
+      </ListSelect>
      </div>
      <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-      <select
+      <ListSelect list="projects_site_issues_issue_type" keepEmpty
        value={filterType}
        onChange={(e) => setFilterType(e.target.value)}
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
-       <option value="all">All Types</option>
-       <option value="Safety">Safety</option>
-       <option value="Quality">Quality</option>
-       <option value="Technical">Technical</option>
-       <option value="Material">Material</option>
-       <option value="Resource">Resource</option>
-       <option value="Schedule">Schedule</option>
-       <option value="Client">Client</option>
-       <option value="Other">Other</option>
-      </select>
+        <option value="all">All Types</option>
+      </ListSelect>
      </div>
     </div>
    </div>

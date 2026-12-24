@@ -142,8 +142,6 @@ export const expenseWorkflow = {
   settleAdvance: (id: string, expensesSubmitted: number) =>
     call<Advance>(() => apiClient.post(`${A}/${id}/settle`, { expensesSubmitted }), 'Could not settle the advance'),
 };
-
-export const CLAIM_CATEGORIES = ['Travel', 'Meals', 'Accommodation', 'Local conveyance', 'Fuel', 'Communication', 'Office supplies', 'Training', 'Medical', 'Other'];
 export const CLAIM_STATUS_LABEL: Record<ClaimStatus, string> = {
   draft: 'Draft',
   pending: 'Awaiting approval',

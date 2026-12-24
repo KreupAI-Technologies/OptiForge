@@ -11,7 +11,7 @@ import ViewDialog from '@/components/sales/ViewDialog'
 
 const TERMS_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: ['general', 'warranty', 'return', 'delivery', 'payment', 'custom'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'sales_term_type' },
   { key: 'category', label: 'Category' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'draft', 'archived'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) },
   { key: 'applicableTo', label: 'Applies to', type: 'list', wide: true, placeholder: 'Quotations, Sales orders' },

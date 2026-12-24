@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -172,43 +173,27 @@ export function AddResourceModal({ isOpen, onClose, onSubmit }: AddResourceModal
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Role <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="projects_resource_role"
                   required
                   value={formData.role}
                   onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select role</option>
-                  <option value="Project Manager">Project Manager</option>
-                  <option value="Electrical Engineer">Electrical Engineer</option>
-                  <option value="Senior Designer">Senior Designer</option>
-                  <option value="Installation Supervisor">Installation Supervisor</option>
-                  <option value="Project Coordinator">Project Coordinator</option>
-                  <option value="Installation Technician">Installation Technician</option>
-                  <option value="Quality Inspector">Quality Inspector</option>
-                  <option value="Commissioning Engineer">Commissioning Engineer</option>
-                  <option value="Site Supervisor">Site Supervisor</option>
-                  <option value="Civil Engineer">Civil Engineer</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   required
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department</option>
-                  <option value="Project Management">Project Management</option>
-                  <option value="Engineering">Engineering</option>
-                  <option value="Design">Design</option>
-                  <option value="Operations">Operations</option>
-                  <option value="Quality Control">Quality Control</option>
-                  <option value="Commissioning">Commissioning</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
           </div>
@@ -1228,18 +1213,14 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Role Required <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="projects_resource_role_2"
                 required
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select role</option>
-                <option value="Project Manager">Project Manager</option>
-                <option value="Electrical Engineer">Electrical Engineer</option>
-                <option value="Installation Supervisor">Installation Supervisor</option>
-                <option value="Quality Inspector">Quality Inspector</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 
@@ -1330,17 +1311,11 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] 
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Urgency <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="finance_anticipated_payments_urgency"
               required
               value={formData.urgency}
               onChange={(e) => setFormData({ ...formData, urgency: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Low">Low - Planning ahead</option>
-              <option value="Medium">Medium - Standard timeline</option>
-              <option value="High">High - Urgent requirement</option>
-              <option value="Critical">Critical - Immediate need</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>
@@ -1819,20 +1794,14 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="leave_type"
                   required
                   value={leaveData.leaveType}
                   onChange={(e) => setLeaveData({ ...leaveData, leaveType: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select type</option>
-                  <option value="Annual Leave">Annual Leave</option>
-                  <option value="Sick Leave">Sick Leave</option>
-                  <option value="Training">Training</option>
-                  <option value="Conference">Conference</option>
-                  <option value="Public Holiday">Public Holiday</option>
-                  <option value="Other">Other</option>
-                </select>
+                </ListSelect>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>

@@ -7,6 +7,7 @@ import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { Mail, Plus, Search, Send, Inbox, Clock, User, Eye, TrendingUp, BarChart3, Calendar, Edit, Trash2, FileText, Paperclip } from 'lucide-react';
 import { readable } from '@/lib/readable';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Email {
   id: string;
@@ -310,16 +311,13 @@ export default function EmailsPage() {
                 <option value="draft">Draft</option>
               </select>
 
-              <select
+              <ListSelect list="priority" keepEmpty
                 value={filterPriority}
                 onChange={(e) => setFilterPriority(e.target.value as any)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
+              </ListSelect>
 
               <select
                 value={sortBy}

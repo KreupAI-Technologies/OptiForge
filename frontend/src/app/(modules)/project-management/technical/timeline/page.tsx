@@ -10,9 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function DrawingTimelinePage() {
   const router = useRouter();
@@ -245,17 +245,7 @@ export default function DrawingTimelinePage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Design Complexity</Label>
-                    <Select value={complexity} onValueChange={(v: any) => setComplexity(v)} disabled={isConfirmed}>
-                      <SelectTrigger className="h-11">
-                        <SelectValue placeholder="Select complexity" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Low">Low - Standard Modular Layout</SelectItem>
-                        <SelectItem value="Medium">Medium - Semi-Custom Units</SelectItem>
-                        <SelectItem value="High">High - Bespoke Luxury Joinery</SelectItem>
-                        <SelectItem value="Complex">Complex - Full Architectural Woodwork</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <ListSelect list="projects_complexity" value={complexity} onChange={(e) => setComplexity((e.target.value as any))} disabled={isConfirmed} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Assigned Drafters</Label>

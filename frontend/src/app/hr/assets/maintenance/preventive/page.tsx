@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Clock, CheckCircle, AlertTriangle, RefreshCw, AlertCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PreventiveMaintenance {
   id: string;
@@ -114,15 +116,15 @@ export default function Page() {
   const emptyForm = {
     assetTag: '',
     assetName: '',
-    assetCategory: 'laptop',
-    maintenanceType: 'inspection',
-    frequency: 'monthly',
+    assetCategory: listStart('asset_category'),
+    maintenanceType: listStart('hr_preventive_maintenance_type'),
+    frequency: listStart('hr_preventive_frequency'),
     lastMaintenanceDate: '',
     nextMaintenanceDate: '',
     assignedTo: '',
     estimatedDuration: '',
     location: '',
-    priority: 'low',
+    priority: listStart('priority_basic'),
   };
   const [form, setForm] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -318,26 +320,15 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="asset_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="server">Server</option>
-              <option value="printer">Printer</option>
-              <option value="network">Network</option>
-              <option value="hvac">HVAC</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-            <select value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_preventive_frequency" keepEmpty value={selectedFrequency} onChange={(e) => setSelectedFrequency(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Frequencies</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="half_yearly">Half-Yearly</option>
-              <option value="annual">Annual</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -579,44 +570,19 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="server">Server</option>
-                    <option value="printer">Printer</option>
-                    <option value="network">Network</option>
-                    <option value="hvac">HVAC</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Maintenance Type</label>
-                  <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="cleaning">Cleaning</option>
-                    <option value="inspection">Inspection</option>
-                    <option value="calibration">Calibration</option>
-                    <option value="lubrication">Lubrication</option>
-                    <option value="software_update">Software Update</option>
-                    <option value="comprehensive">Comprehensive</option>
-                  </select>
+                  <ListSelect list="hr_preventive_maintenance_type" value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Frequency</label>
-                  <select value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="half_yearly">Half-Yearly</option>
-                    <option value="annual">Annual</option>
-                  </select>
+                  <ListSelect list="hr_preventive_frequency" value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                  </select>
+                  <ListSelect list="priority_basic" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Last Maintenance Date</label>

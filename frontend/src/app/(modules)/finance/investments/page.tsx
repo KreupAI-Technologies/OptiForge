@@ -7,6 +7,7 @@ import { AlertCircle, Edit, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { FinanceService } from '@/services/finance.service';
 import { isoDay, money } from '@/services/finance-banking.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Investment {
   id: string;
@@ -34,8 +35,6 @@ type Form = {
   status: string;
   notes: string;
 };
-
-const TYPES = ['Fixed Deposit', 'Recurring Deposit', 'Mutual Fund', 'Government Bond', 'Corporate Bond', 'Treasury Bill', 'Equity', 'Other'];
 const STATUSES = ['active', 'matured', 'redeemed', 'closed'];
 const INPUT = 'w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm';
 const empty: Form = {
@@ -230,7 +229,7 @@ export default function InvestmentsPage() {
         <Shell title={editing.id ? 'Edit investment' : 'Add investment'} onClose={() => setEditing(null)} onSubmit={save} submitLabel={editing.id ? 'Save' : 'Add'} busy={busy} error={formError} wide>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <label className="col-span-2">Name *<input value={editing.form.name} onChange={(e) => set({ name: e.target.value })} className={INPUT} /></label>
-            <label>Type<select value={editing.form.investmentType} onChange={(e) => set({ investmentType: e.target.value })} className={INPUT}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+            <label>Type<ListSelect list="investment_type" value={editing.form.investmentType} onChange={(e) => set({ investmentType: e.target.value })} className={INPUT} /></label>
             <label>Institution<input value={editing.form.institution} onChange={(e) => set({ institution: e.target.value })} className={INPUT} /></label>
             <label>Principal *<input type="number" step="0.01" min="0" value={editing.form.principalAmount} onChange={(e) => set({ principalAmount: e.target.value })} className={INPUT} /></label>
             <label>Current value<input type="number" step="0.01" min="0" value={editing.form.currentValue} onChange={(e) => set({ currentValue: e.target.value })} className={INPUT} /></label>

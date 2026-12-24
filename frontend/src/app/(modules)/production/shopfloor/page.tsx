@@ -30,6 +30,7 @@ import { QualityAlertModal, SupervisorCallModal, QuickDowntimeModal, QualityAler
 import { workOrderService, WorkOrder as ServiceWorkOrder } from '@/services/work-order.service';
 import { workCenterService, WorkCenter as ServiceWorkCenter } from '@/services/work-center.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface Operator {
@@ -176,8 +177,6 @@ export default function ShopfloorTerminalPage() {
   // Work centers loaded from the service; empty until loaded (login button is
   // disabled while loadingWorkCenters is true).
   const workCenters = workCenterOptions;
-
-  const shifts = ['Shift 1 (06:00-14:00)', 'Shift 2 (14:00-22:00)', 'Shift 3 (22:00-06:00)'];
 
   const downtimeCategories = [
     {
@@ -737,18 +736,13 @@ export default function ShopfloorTerminalPage() {
 
             <div>
               <label className="block text-xl font-semibold text-gray-700 mb-3">Shift</label>
-              <select
+              <ListSelect list="production_shopfloor_shift"
                 value={selectedShift}
                 onChange={(e) => setSelectedShift(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Shift</option>
-                {shifts.map((shift) => (
-                  <option key={shift} value={shift}>
-                    {shift}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <Button

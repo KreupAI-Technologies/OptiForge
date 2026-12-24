@@ -3,7 +3,8 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Save } from 'lucide-react';
-import { PRICE_LIST_STATUSES, PRICE_LIST_TYPES, type PriceListFormValues, validatePriceList } from './price-list-form';
+import { PRICE_LIST_STATUSES, type PriceListFormValues, validatePriceList } from './price-list-form';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -45,9 +46,7 @@ export default function PriceListForm({
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-          <select value={v.priceType} onChange={set('priceType')} className={field}>
-            {PRICE_LIST_TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
-          </select>
+          <ListSelect list="price_type" value={v.priceType} onChange={set('priceType')} className={field} />
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

@@ -12,6 +12,8 @@ import {
   type FeedbackType,
 } from '@/services/hr-performance.service';
 import { useEmployees } from './PerformancePanels';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export const TYPE_META: Record<FeedbackType, { label: string; tone: string; icon: React.ComponentType<{ className?: string }> }> = {
   praise: { label: 'Praise', tone: 'bg-green-100 text-green-800', icon: ThumbsUp },
@@ -59,7 +61,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
         anonymous: f.anonymous,
         requestId: request?.id,
       });
-      setF({ to: '', type: 'praise', category: 'general', message: '', anonymous: false });
+      setF({ to: '', type: 'praise', category: listStart('hr_feedback_category'), message: '', anonymous: false });
       onSent(`Feedback sent to ${sent.toName ?? 'your colleague'}.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to send feedback');
@@ -113,13 +115,7 @@ export function GiveFeedbackForm({ request, onSent, onCancel }: { request?: Feed
       </div>
       <label className="block text-sm font-medium text-gray-700">
         Category
-        <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as FeedbackCategory })} className={field}>
-          {FEEDBACK_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {categoryLabel(c)}
-            </option>
-          ))}
-        </select>
+        <ListSelect list="hr_feedback_category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as FeedbackCategory })} className={field} />
       </label>
       <label className="block text-sm font-medium text-gray-700">
         Feedback

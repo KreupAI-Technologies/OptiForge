@@ -12,6 +12,8 @@ import { crmService } from '@/services/crm.service'
 import { errorText } from '@/services/cpq/http'
 import { Shell, inputCls, money, day } from '@/components/cpq/CpqUi'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function CPQContractsGeneratePage() {
   return (
@@ -35,7 +37,7 @@ function Generator() {
     name: '',
     customerId: '',
     customerName: '',
-    contractType: 'standard' as ContractType,
+    contractType: listStart('sales_quotes_generate_contract_type') as ContractType,
     totalValue: 0,
     currency: companyCurrency(),
     startDate: today,
@@ -176,9 +178,7 @@ function Generator() {
                 </select>
               </label>
               <label className="text-sm font-medium text-gray-700">Type
-                <select className={inputCls} value={form.contractType} disabled={!!template} onChange={(e) => set('contractType', e.target.value as ContractType)}>
-                  {CONTRACT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-                </select>
+                <ListSelect list="sales_quotes_generate_contract_type" className={inputCls} value={form.contractType} disabled={!!template} onChange={(e) => set('contractType', e.target.value as ContractType)} />
               </label>
               <label className="text-sm font-medium text-gray-700">Value<input type="number" min={0} className={inputCls} value={form.totalValue} onChange={(e) => set('totalValue', Number(e.target.value))} /></label>
               <label className="text-sm font-medium text-gray-700">Currency<input className={inputCls} value={form.currency} onChange={(e) => set('currency', e.target.value.toUpperCase().slice(0, 3))} /></label>

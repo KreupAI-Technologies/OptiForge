@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { useState, useEffect } from 'react'
 import { TrendingUp, TrendingDown, Star, CheckCircle, BarChart3, Target, Award, AlertCircle } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface TeamPerformanceData {
   agentId: string
@@ -300,12 +301,7 @@ export default function TeamPerformance() {
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="All">All Teams</option>
-          <option value="Infrastructure">Infrastructure</option>
-          <option value="Application Support">Application Support</option>
-          <option value="Security">Security</option>
-          <option value="Network">Network</option>
-          <option value="Desktop Support">Desktop Support</option>
-          <option value="Database">Database</option>
+          <ColumnOptions rows={performanceData} column="team" />
         </select>
       </div>
 

@@ -17,6 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useNames } from '@/lib/names';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -710,25 +711,20 @@ const ProductionSchedulingAddPage = () => {
                 <option value="released">Released</option>
                 <option value="planned">Planned</option>
               </select>
-              <select
+              <ListSelect list="production_scheduling_priority" keepEmpty
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
-                <option value="1">Priority 1</option>
-                <option value="2">Priority 2</option>
-                <option value="3">Priority 3</option>
-              </select>
-              <select
+              </ListSelect>
+              <ListSelect list="procurement_requisitions_urgency" keepEmpty
                 value={dueDateFilter}
                 onChange={(e) => setDueDateFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Due Dates</option>
-                <option value="urgent">Urgent (Within 7 days)</option>
-                <option value="normal">Normal (After 7 days)</option>
-              </select>
+              </ListSelect>
             </div>
 
             {/* Select All */}

@@ -25,6 +25,7 @@ import {
   Indent,
   Outdent,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BOMComponent {
   id: string;
@@ -997,16 +998,10 @@ export default function BOMEditPage() {
           {/* BOM Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">BOM Type</label>
-            <select
+            <ListSelect list="bom_type" keepEmpty
               value={bom.bomType}
               onChange={(e) => setBom({ ...bom, bomType: e.target.value as any })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="manufacturing">Manufacturing BOM</option>
-              <option value="engineering">Engineering BOM</option>
-              <option value="planning">Planning BOM</option>
-              <option value="costing">Costing BOM</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           {/* Effective Date */}

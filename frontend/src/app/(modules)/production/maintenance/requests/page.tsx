@@ -19,6 +19,8 @@ import {
   X as XIcon,
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface MaintenanceRequest {
   id: string;
@@ -56,8 +58,8 @@ export default function MaintenanceRequestsPage() {
     equipmentCode: '',
     equipmentName: '',
     location: '',
-    requestType: 'breakdown',
-    priority: 'medium',
+    requestType: listStart('production_requests_request_type'),
+    priority: listStart('priority'),
     requestedBy: '',
     description: '',
     estimatedCost: 0,
@@ -297,17 +299,13 @@ export default function MaintenanceRequestsPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <select
+            <ListSelect list="production_downtime_rca_priority" keepEmpty
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value)}
               className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>
@@ -528,29 +526,17 @@ export default function MaintenanceRequestsPage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Request Type</label>
-                <select
+                <ListSelect list="production_requests_request_type"
                   value={form.requestType}
                   onChange={(e) => setForm({ ...form, requestType: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="breakdown">Breakdown</option>
-                  <option value="preventive">Preventive</option>
-                  <option value="corrective">Corrective</option>
-                  <option value="inspection">Inspection</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Priority</label>
-                <select
+                <ListSelect list="priority"
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Requested By</label>

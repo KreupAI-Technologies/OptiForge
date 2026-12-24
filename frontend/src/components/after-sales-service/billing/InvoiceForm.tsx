@@ -7,6 +7,8 @@ import { Plus, Trash2 } from 'lucide-react';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import { LINE_KINDS, LineKind, ServiceInvoice, serviceBilling } from '@/services/service-billing.service';
 import { fmtMoney, humanise } from '@/services/warranty.service';
+import { listStart } from '@/lib/option-lists';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 type Row = { description: string; kind: LineKind; partNumber: string; quantity: string; unitPrice: string };
@@ -28,7 +30,7 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
   const [supply, setSupply] = useState<'intra' | 'inter'>(existing && Number(existing.igst ?? 0) > 0 ? 'inter' : 'intra');
   const [discount, setDiscount] = useState(existing ? String(Number(existing.discountPercent ?? 0)) : '0');
   const [dueDate, setDueDate] = useState(existing?.dueDate?.slice(0, 10) ?? '');
-  const [terms, setTerms] = useState(existing?.paymentTerms ?? 'Net 30');
+  const [terms, setTerms] = useState(() => existing?.paymentTerms ?? listStart('payment_terms'));
   const [remarks, setRemarks] = useState(existing?.remarks ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
           </select>
         </label>
         <label className="text-sm">Due date<input type="date" className={input} value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></label>
-        <label className="text-sm">Payment terms<input className={input} value={terms} onChange={(e) => setTerms(e.target.value)} /></label>
+        <label className="text-sm">Payment terms<ListSelect list="payment_terms" className={input} value={terms} onChange={(e) => setTerms(e.target.value)} /></label>
       </div>
       <label className="text-sm block">Remarks<input className={input} value={remarks} onChange={(e) => setRemarks(e.target.value)} /></label>
       {!contract && (

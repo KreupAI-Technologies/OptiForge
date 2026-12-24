@@ -36,6 +36,8 @@ import {
   SavedReport,
 } from '@/services/after-sales-analytics.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const ICONS: Record<ReportTemplateKey, React.ReactNode> = {
   sla: <Clock className="w-4 h-4 text-blue-600" />,
@@ -97,7 +99,7 @@ function blankForm(t: ReportTemplate): FormState {
     from: isoDay(new Date(to.getTime() - 30 * 86400000)),
     to: isoDay(to),
     format: 'pdf',
-    frequency: 'on_demand',
+    frequency: listStart('after_sales_reports_frequency'),
     periodDays: 30,
     recipients: '',
     isActive: true,
@@ -673,17 +675,10 @@ export default function ReportsPage() {
                 </label>
                 <label className="text-xs text-gray-500">
                   Schedule
-                  <select
+                  <ListSelect list="after_sales_reports_frequency"
                     value={form.frequency}
                     onChange={(e) => setForm({ ...form, frequency: e.target.value as ReportFrequency })}
-                    className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {FREQUENCIES.map((f) => (
-                      <option key={f.value} value={f.value}>
-                        {f.label}
-                      </option>
-                    ))}
-                  </select>
+                    className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm" />
                 </label>
                 <label className="text-xs text-gray-500">
                   Covers the last (days)

@@ -33,6 +33,7 @@ import { exportToCsv } from '@/lib/export';
 import { ReportBuilderDialog, REPORT_SOURCES } from '@/components/crm/ReportBuilderDialog';
 import { ReportResultTable, reportColumnLabel } from '@/components/crm/ReportResultTable';
 import { ReportScheduleDialog } from '@/components/crm/ReportScheduleDialog';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const statusOf = (r: SavedReportRecord) => r.definition?.status ?? 'active';
 const sourceOf = (r: SavedReportRecord) => r.definition?.dataSource ?? r.module ?? 'leads';
@@ -250,19 +251,13 @@ export default function CustomReportsPage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-            <select
+            <ListSelect list="crm_custom_category" keepEmpty
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="sales">Sales</option>
-              <option value="customers">Customers</option>
-              <option value="revenue">Revenue</option>
-              <option value="activities">Activities</option>
-              <option value="performance">Performance</option>
-              <option value="custom">Custom</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

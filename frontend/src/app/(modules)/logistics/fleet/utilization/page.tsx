@@ -19,6 +19,7 @@ import { RecordDialogHost, type DialogState } from '@/components/logistics/Recor
 import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 import { useRouter } from 'next/navigation';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface VehicleUtilization {
   id: number;
   vehicleId: string;
@@ -263,31 +264,21 @@ export default function FleetUtilizationPage() {
             <option value="offline">Offline</option>
           </select>
 
-          <select
+          <ListSelect list="logistics_utilization_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Vehicle Types</option>
-            <option value="18-Ft Truck">18-Ft Truck</option>
-            <option value="20-Ft Container">20-Ft Container</option>
-            <option value="24-Ft Truck">24-Ft Truck</option>
-            <option value="28-Ft Truck">28-Ft Truck</option>
-            <option value="32-Ft Truck">32-Ft Truck</option>
-            <option value="40-Ft Truck">40-Ft Truck</option>
-          </select>
+          </ListSelect>
 
-          <select
+          <ListSelect list="hr_allocation_condition" keepEmpty
             value={selectedPerformance}
             onChange={(e) => setSelectedPerformance(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Performance</option>
-            <option value="excellent">Excellent</option>
-            <option value="good">Good</option>
-            <option value="average">Average</option>
-            <option value="poor">Poor</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

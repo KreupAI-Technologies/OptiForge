@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { X, ShoppingCart, AlertTriangle, CheckCircle, Calendar, User, Send } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Material {
   itemCode: string
@@ -30,7 +32,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
     requestedBy: '',
     department: 'Production',
     requiredDate: '',
-    priority: 'high',
+    priority: listStart('priority_urgent'),
     justification: `Material shortage for Work Order ${woNumber}`,
     items: shortageItems.map(item => ({
       itemCode: item.itemCode,
@@ -149,16 +151,10 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
 
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Priority</label>
-                <select
+                <ListSelect list="priority_urgent"
                   value={prFormData.priority}
                   onChange={(e) => setPrFormData({ ...prFormData, priority: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

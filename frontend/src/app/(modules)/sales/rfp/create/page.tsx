@@ -8,6 +8,8 @@ import { RFPService } from '@/services/rfp.service';
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ItemRow {
   key: string;
@@ -47,8 +49,8 @@ export default function RegisterCustomerRFPPage() {
   const [contactPhone, setContactPhone] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [type, setType] = useState('product');
-  const [priority, setPriority] = useState('medium');
+  const [type, setType] = useState(() => listStart('sales_rfp_type'));
+  const [priority, setPriority] = useState(() => listStart('priority_urgent'));
   const [issueDate, setIssueDate] = useState(today());
   const [deadline, setDeadline] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -200,23 +202,11 @@ export default function RegisterCustomerRFPPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <label>
                 <span className="text-xs text-gray-600">Type</span>
-                <select className={input} value={type} onChange={(e) => setType(e.target.value)}>
-                  {TYPES.map(([v, l]) => (
-                    <option key={v} value={v}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
+                <ListSelect list="sales_rfp_type" className={input} value={type} onChange={(e) => setType(e.target.value)} />
               </label>
               <label>
                 <span className="text-xs text-gray-600">Priority</span>
-                <select className={input} value={priority} onChange={(e) => setPriority(e.target.value)}>
-                  {['low', 'medium', 'high', 'urgent'].map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                <ListSelect list="priority_urgent" className={input} value={priority} onChange={(e) => setPriority(e.target.value)} />
               </label>
               <label>
                 <span className="text-xs text-gray-600">Issued on</span>

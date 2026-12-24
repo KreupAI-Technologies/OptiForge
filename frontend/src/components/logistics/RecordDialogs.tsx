@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
@@ -14,6 +15,8 @@ export interface FieldDef {
   type?: FieldType;
   required?: boolean;
   options?: Array<string | { value: string; label: string }>;
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   /** Options loaded from the API when the form opens (e.g. vehicles). */
   optionsFrom?: () => Promise<Array<{ value: string; label: string }>>;
   placeholder?: string;
@@ -31,6 +34,12 @@ const toInput = (type: FieldType | undefined, v: unknown): string | boolean => {
   if (type === 'date') return String(v).slice(0, 10);
   if (type === 'datetime-local') return String(v).slice(0, 16);
   return String(v);
+};
+
+/** A new record starts on the first of a field's fixed choices. */
+const firstOption = (f: FieldDef): string | undefined => {
+  const first = f.type === 'select' ? f.options?.[0] : undefined;
+  return typeof first === 'string' ? first : first?.value;
 };
 
 /** Values typed into the form, converted to what the API expects. */
@@ -71,7 +80,7 @@ export function RecordFormDialog({
   onClose: () => void;
 }) {
   const [raw, setRaw] = useState<Record<string, string | boolean>>(() =>
-    Object.fromEntries(fields.map((f) => [f.name, toInput(f.type, initial?.[f.name])])),
+    Object.fromEntries(fields.map((f) => [f.name, toInput(f.type, initial?.[f.name] ?? (initial?.id ? undefined : firstOption(f)))])),
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +129,17 @@ export function RecordFormDialog({
               {f.label}
               {f.required && <span className="text-red-500"> *</span>}
             </span>
-            {f.type === 'select' ? (
+            {f.list ? (
+              <ListSelect
+                list={f.list}
+                keepEmpty={Boolean(initial?.id) || f.name === 'gender'}
+                value={String(raw[f.name] ?? '')}
+                onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+              >
+                <option value="">Select…</option>
+              </ListSelect>
+            ) : f.type === 'select' ? (
               <select
                 value={String(raw[f.name] ?? '')}
                 onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}

@@ -20,6 +20,7 @@ import {
   Paperclip,
   Tag,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export interface Task {
   id: string;
@@ -363,17 +364,13 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
             {showFilters && (
               <>
                 {/* Priority Filter */}
-                <select
+                <ListSelect list="priority" keepEmpty
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Priorities</option>
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                </ListSelect>
 
                 {/* Assignee Filter */}
                 <select

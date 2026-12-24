@@ -16,6 +16,8 @@ import {
   Percent
 } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface StorageLocation {
   id: string;
@@ -35,11 +37,6 @@ interface StorageLocation {
   raw?: any;
 }
 
-const LOCATION_TYPES = [
-  'Bin', 'Rack', 'Shelf', 'Pallet', 'Floor', 'Zone', 'Aisle',
-  'Receiving Area', 'Dispatch Area', 'Quarantine', 'Staging Area',
-];
-
 interface LocationForm {
   warehouseId: string;
   locationCode: string;
@@ -53,7 +50,7 @@ interface LocationForm {
 }
 
 const EMPTY_LOCATION: LocationForm = {
-  warehouseId: '', locationCode: '', locationName: '', locationType: 'Bin',
+  warehouseId: '', locationCode: '', locationName: '', locationType: listStart('inventory_storage_location_type'),
   zone: '', aisle: '', rack: '', bin: '', maxCapacity: '',
 };
 
@@ -289,18 +286,13 @@ export default function StorageLocationsPage() {
             <WarehouseOptions valueKey="name" />
           </select>
 
-          <select
+          <ListSelect list="zone_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="storage">Storage</option>
-            <option value="picking">Picking</option>
-            <option value="receiving">Receiving</option>
-            <option value="shipping">Shipping</option>
-            <option value="quarantine">Quarantine</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 
@@ -413,9 +405,7 @@ export default function StorageLocationsPage() {
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Type</span>
-                <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })}>
-                  {LOCATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
+                <ListSelect list="inventory_storage_location_type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })} />
               </label>
               <label className="text-sm">
                 <span className="mb-1 block font-medium text-gray-700">Code</span>

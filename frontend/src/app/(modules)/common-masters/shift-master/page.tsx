@@ -10,6 +10,7 @@ import { Shift } from '@/data/common-masters/shifts';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -529,34 +530,25 @@ export default function ShiftMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Shift Type
               </label>
-              <select
+              <ListSelect list="hr_create_team_shift" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="general">General</option>
-                <option value="production">Production</option>
-                <option value="rotational">Rotational</option>
-                <option value="flexible">Flexible</option>
-                <option value="night">Night</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Applicable For
               </label>
-              <select
+              <ListSelect list="procurement_vendors_type" keepEmpty
                 value={filterApplicable}
                 onChange={(e) => setFilterApplicable(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="office">Office</option>
-                <option value="factory">Factory</option>
-                <option value="showroom">Showroom</option>
-                <option value="warehouse">Warehouse</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

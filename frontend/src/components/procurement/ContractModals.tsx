@@ -8,6 +8,8 @@ import { currentActorName } from '@/lib/current-actor';
 import { openUrl } from '@/lib/safe-url';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== INTERFACES ====================
 
@@ -260,31 +262,18 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Contract Type *</label>
-                  <select
+                  <ListSelect list="procurement_contract_type"
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="purchase">Purchase Agreement</option>
-                    <option value="service">Service Contract</option>
-                    <option value="maintenance">Maintenance Contract</option>
-                    <option value="lease">Lease Agreement</option>
-                    <option value="nda">Non-Disclosure Agreement</option>
-                    <option value="framework">Framework Agreement</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Risk Level</label>
-                  <select
+                  <ListSelect list="risk"
                     value={formData.risk}
                     onChange={(e) => setFormData({ ...formData, risk: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -383,19 +372,13 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-                  <select
+                  <ListSelect list="payment_terms"
                     value={formData.paymentTerms}
                     onChange={(e) => setFormData({ ...formData, paymentTerms: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Payment Terms</option>
-                    <option value="Net 30">Net 30</option>
-                    <option value="Net 60">Net 60</option>
-                    <option value="Monthly">Monthly</option>
-                    <option value="Quarterly">Quarterly</option>
-                    <option value="Annually">Annually</option>
-                    <option value="On Delivery">On Delivery</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>
@@ -1176,17 +1159,10 @@ export const AmendContractModal: React.FC<AmendContractModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Amendment Type</label>
-              <select
+              <ListSelect list="procurement_contract_amendment_type"
                 value={formData.amendmentType}
                 onChange={(e) => setFormData({ ...formData, amendmentType: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="value">Contract Value</option>
-                <option value="terms">Terms & Conditions</option>
-                <option value="dates">Contract Dates</option>
-                <option value="scope">Scope of Work</option>
-                <option value="other">Other</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
@@ -1386,7 +1362,7 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
   const [formData, setFormData] = useState<TerminateContractData>({
     contractNumber: contract?.contractNumber || '',
     terminationDate: new Date().toISOString().split('T')[0],
-    terminationType: 'mutual',
+    terminationType: listStart('termination_type'),
     reason: '',
     noticePeriodMet: true,
     penaltyApplicable: false,
@@ -1472,16 +1448,10 @@ export const TerminateContractModal: React.FC<TerminateContractModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Termination Type</label>
-              <select
+              <ListSelect list="termination_type"
                 value={formData.terminationType}
                 onChange={(e) => setFormData({ ...formData, terminationType: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="mutual">Mutual Agreement</option>
-                <option value="breach">Breach of Contract</option>
-                <option value="convenience">Termination for Convenience</option>
-                <option value="expiration">Natural Expiration</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

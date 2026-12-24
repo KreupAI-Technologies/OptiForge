@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Package, Tru
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface WarehouseLocation {
   id: string;
@@ -90,10 +91,7 @@ interface WarehouseLocation {
   createdAt: string;
   updatedAt: string;
 }
-
-const warehouseTypes = ['main', 'distribution', 'transit', 'cold_storage', 'bonded'];
 const pickingMethods = ['fifo', 'lifo', 'fefo', 'manual'];
-const cycleCountFrequencies = ['daily', 'weekly', 'monthly', 'quarterly'];
 const automationLevels = ['manual', 'semi_automated', 'fully_automated'];
 
 export default function WarehouseMaster() {
@@ -321,16 +319,13 @@ export default function WarehouseMaster() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="masters_warehouse_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            {warehouseTypes.map(type => (
-              <option key={type} value={type}>{type.replace('_', ' ')}</option>
-            ))}
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -686,15 +681,10 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Warehouse Type</label>
-                  <select
+                  <ListSelect list="masters_warehouse_type"
                     value={formData.warehouseType}
                     onChange={(e) => setFormData({...formData, warehouseType: e.target.value as any})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {warehouseTypes.map(type => (
-                      <option key={type} value={type}>{type.replace('_', ' ')}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -819,14 +809,10 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Area Unit</label>
-                  <select
+                  <ListSelect list="area_unit"
                     value={formData.capacity.areaUnit}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, areaUnit: e.target.value as any}})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="sqft">Square Feet</option>
-                    <option value="sqm">Square Meters</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Storage Capacity</label>
@@ -839,15 +825,10 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Capacity Unit</label>
-                  <select
+                  <ListSelect list="capacity_unit"
                     value={formData.capacity.capacityUnit}
                     onChange={(e) => setFormData({...formData, capacity: {...formData.capacity, capacityUnit: e.target.value as any}})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="pallets">Pallets</option>
-                    <option value="cubic_ft">Cubic Feet</option>
-                    <option value="cubic_m">Cubic Meters</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Current Utilization (%)</label>
@@ -1134,15 +1115,10 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Cycle Count Frequency</label>
-                  <select
+                  <ListSelect list="cycle_count_frequency"
                     value={formData.inventory.cycleCountFrequency}
                     onChange={(e) => setFormData({...formData, inventory: {...formData.inventory, cycleCountFrequency: e.target.value as any}})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {cycleCountFrequencies.map(freq => (
-                      <option key={freq} value={freq}>{freq}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

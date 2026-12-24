@@ -10,7 +10,8 @@ import {
   type AnalyticsFilters,
   type SupportAnalytics,
 } from '@/services/support-analytics.service'
-import { supportDesk, TICKET_CHANNELS, TICKET_PRIORITIES, humanise } from '@/services/support-desk.service'
+import { supportDesk } from '@/services/support-desk.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const PRESETS: Array<[string, number]> = [['7 days', 7], ['30 days', 30], ['90 days', 90], ['12 months', 365]]
 
@@ -120,14 +121,12 @@ export function AnalyticsToolbar({ title, subtitle, filters, onChange, onReload,
       )}
       {showFilters && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-white p-3">
-          <select className={input} value={filters.priority ?? ''} onChange={e => onChange({ ...filters, priority: e.target.value || undefined })}>
+          <ListSelect list="priority_urgent" keepEmpty className={input} value={filters.priority ?? ''} onChange={e => onChange({ ...filters, priority: e.target.value || undefined })}>
             <option value="">All priorities</option>
-            {TICKET_PRIORITIES.map(p => <option key={p} value={p}>{humanise(p)}</option>)}
-          </select>
-          <select className={input} value={filters.channel ?? ''} onChange={e => onChange({ ...filters, channel: e.target.value || undefined })}>
+          </ListSelect>
+          <ListSelect list="support_ticket_channel" keepEmpty className={input} value={filters.channel ?? ''} onChange={e => onChange({ ...filters, channel: e.target.value || undefined })}>
             <option value="">All channels</option>
-            {TICKET_CHANNELS.map(c => <option key={c} value={c}>{humanise(c)}</option>)}
-          </select>
+          </ListSelect>
           <select className={input} value={filters.categoryId ?? ''} onChange={e => onChange({ ...filters, categoryId: e.target.value || undefined })}>
             <option value="">All categories</option>
             {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

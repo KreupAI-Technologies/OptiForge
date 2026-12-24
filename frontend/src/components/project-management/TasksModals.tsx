@@ -3,6 +3,7 @@ import { PeopleOptions, ProjectOptions } from '@/components/ui/MasterOptions';
 import { useRef, useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { AttachmentsService } from '@/services/attachments.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export const PROJECT_TASK_ATTACHMENT_ENTITY = 'project_task';
 
@@ -25,7 +26,7 @@ export function CreateTaskModal({ isOpen, onClose, onCreate }: any) {
             <div><label className="block text-sm font-medium mb-1">Assigned To *</label><select value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="">Select a person</option><PeopleOptions /></select></div>
             <div><label className="block text-sm font-medium mb-1">Start Date</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Due Date</label><input type="date" value={formData.dueDate} onChange={(e) => setFormData({...formData, dueDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium mb-1">Priority</label><select value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+            <div><label className="block text-sm font-medium mb-1">Priority</label><ListSelect list="priority_planning" value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Status</label><select value={formData.status} onChange={(e) => setFormData({...formData, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option>Not Started</option><option>In Progress</option><option>On Hold</option><option>Completed</option></select></div>
             <div className="col-span-2"><label className="block text-sm font-medium mb-1">Description</label><textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           </div>
@@ -54,7 +55,7 @@ export function EditTaskModal({ isOpen, onClose, onEdit, task }: any) {
           <div className="grid grid-cols-2 gap-2">
             <div className="col-span-2"><label className="block text-sm font-medium mb-1">Task Name</label><input type="text" value={formData.taskName} onChange={(e) => setFormData({...formData, taskName: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Assigned To</label><select value={formData.assignedTo} onChange={(e) => setFormData({...formData, assignedTo: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="">Select a person</option><PeopleOptions /></select></div>
-            <div><label className="block text-sm font-medium mb-1">Priority</label><select value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+            <div><label className="block text-sm font-medium mb-1">Priority</label><ListSelect list="priority_planning" value={formData.priority} onChange={(e) => setFormData({...formData, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Start Date</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Due Date</label><input type="date" value={formData.dueDate} onChange={(e) => setFormData({...formData, dueDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           </div>
@@ -396,7 +397,9 @@ export function FilterTasksModal({ isOpen, onClose, onApply }: any) {
         <div className="p-3">
           <div className="grid grid-cols-2 gap-2">
             <div><label className="block text-sm font-medium mb-1">Status</label><select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All</option><option>Not Started</option><option>In Progress</option><option>Completed</option></select></div>
-            <div><label className="block text-sm font-medium mb-1">Priority</label><select value={filters.priority} onChange={(e) => setFilters({...filters, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>
+            <div><label className="block text-sm font-medium mb-1">Priority</label><ListSelect list="severity_planning" keepEmpty value={filters.priority} onChange={(e) => setFilters({...filters, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <option value="all">All</option>
+            </ListSelect></div>
             <div><label className="block text-sm font-medium mb-1">Assignee</label><input type="text" value={filters.assignee} onChange={(e) => setFilters({...filters, assignee: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Date Range</label><select value={filters.dateRange} onChange={(e) => setFilters({...filters, dateRange: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Time</option><option>Today</option><option>This Week</option><option>This Month</option></select></div>
           </div>
@@ -424,7 +427,9 @@ export function BulkUpdateModal({ isOpen, onClose, onUpdate, selectedTasks }: an
         <div className="p-3 space-y-2">
           <p className="text-sm text-gray-600">Update {selectedTasks?.length || 0} selected tasks</p>
           <div><label className="block text-sm font-medium mb-1">Status</label><select value={updates.status} onChange={(e) => setUpdates({...updates, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="">No Change</option><option>In Progress</option><option>Completed</option></select></div>
-          <div><label className="block text-sm font-medium mb-1">Priority</label><select value={updates.priority} onChange={(e) => setUpdates({...updates, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="">No Change</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+          <div><label className="block text-sm font-medium mb-1">Priority</label><ListSelect list="priority_quality" keepEmpty value={updates.priority} onChange={(e) => setUpdates({...updates, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="">No Change</option>
+          </ListSelect></div>
           <div><label className="block text-sm font-medium mb-1">Assignee</label><input type="text" value={updates.assignee} onChange={(e) => setUpdates({...updates, assignee: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Leave empty for no change" /></div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">

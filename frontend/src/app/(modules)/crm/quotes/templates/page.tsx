@@ -9,7 +9,7 @@ import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDial
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['standard', 'custom', 'recurring', 'project', 'service'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_quote_template_category' },
   { key: 'validityDays', label: 'Validity (days)', type: 'number', min: 1 },
   { key: 'discount', label: 'Default discount %', type: 'number', min: 0 },
   { key: 'items', label: 'Typical line items', type: 'number', min: 0 },
@@ -22,6 +22,7 @@ const TEMPLATE_FIELDS: FieldDef[] = [
 ];
 import { Plus, Search, Eye, Edit, Copy, Trash2, Star, FileText, Banknote, Clock, TrendingUp } from 'lucide-react';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface QuoteTemplate {
   id: string;
@@ -215,18 +216,13 @@ export default function QuoteTemplatesPage() {
               </div>
             </div>
 
-            <select
+            <ListSelect list="crm_quote_template_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="standard">Standard</option>
-              <option value="custom">Custom</option>
-              <option value="recurring">Recurring</option>
-              <option value="project">Project</option>
-              <option value="service">Service</option>
-            </select>
+            </ListSelect>
 
             <button
               onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}

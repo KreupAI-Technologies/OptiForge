@@ -6,6 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Shield, Plus, Trash2, CheckCircle2, XCircle, Globe, MapPin, Building, User, Clock, Download, Save } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService } from '@/services/it-admin.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface IPWhitelistEntry {
   id: string;
@@ -49,7 +50,7 @@ const IPWhitelistPage = () => {
 
   // Add-entry form state
   const [formIp, setFormIp] = useState('');
-  const [formType, setFormType] = useState('');
+  const [formType, setFormType] = useState('single');
   const [formDescription, setFormDescription] = useState('');
   const [formCategory, setFormCategory] = useState('');
   const [formExpiresAt, setFormExpiresAt] = useState('');
@@ -138,8 +139,6 @@ const IPWhitelistPage = () => {
     blockedToday: accessLogs.filter(l => (l.timestamp ?? '').startsWith(todayKey) && l.status === 'Blocked').length,
   };
 
-  const categories = ['All', 'Office', 'VIP', 'Remote', 'Infrastructure', 'Partner', 'Temporary'];
-
   const filteredEntries = entries.filter(entry => {
     const matchesCategory = filterCategory === 'all' || (entry.category ?? '').toLowerCase() === filterCategory.toLowerCase();
     const matchesStatus = filterStatus === 'all' || (entry.status ?? '').toLowerCase() === filterStatus.toLowerCase();
@@ -186,7 +185,7 @@ const IPWhitelistPage = () => {
 
   const handleAddEntry = () => {
     setFormIp('');
-    setFormType('');
+    setFormType('single');
     setFormDescription('');
     setFormCategory('');
     setFormExpiresAt('');
@@ -372,15 +371,12 @@ const IPWhitelistPage = () => {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="admin_ip_whitelist_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                {categories.map(cat => (
-                  <option key={cat} value={cat.toLowerCase()}>{cat}</option>
-                ))}
-              </select>
+                className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All categories</option>
+              </ListSelect>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -571,7 +567,6 @@ const IPWhitelistPage = () => {
                     onChange={(e) => setFormType(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    <option value="">Select type</option>
                     <option value="single">Single IP</option>
                     <option value="range">IP Range</option>
                   </select>
@@ -595,20 +590,14 @@ const IPWhitelistPage = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category *
                   </label>
-                  <select
+                  <ListSelect list="form_category"
                     required
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select category</option>
-                    <option value="office">Office</option>
-                    <option value="vip">VIP</option>
-                    <option value="remote">Remote</option>
-                    <option value="infrastructure">Infrastructure</option>
-                    <option value="partner">Partner</option>
-                    <option value="temporary">Temporary</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>

@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from 'next/link';
 import { openUrl } from '@/lib/safe-url';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Document {
   id: string;
@@ -530,18 +531,13 @@ export default function DocumentsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Document Type</label>
-              <select
+              <ListSelect list="projects_documents_category" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="Drawing">Drawings</option>
-                <option value="Specification">Specifications</option>
-                <option value="Confirmation">Confirmation</option>
-                <option value="Contract">Contracts</option>
-                <option value="Report">Reports</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>

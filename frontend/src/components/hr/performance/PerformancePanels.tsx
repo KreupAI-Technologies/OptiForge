@@ -8,7 +8,6 @@ import apiClient from '@/lib/api-client';
 import {
   FeedbackItem,
   FeedbackType,
-  RECOGNITION_CATEGORIES,
   RecognitionCategory,
   GoalRecord,
   HrPerformanceService,
@@ -19,6 +18,7 @@ import {
   ReviewCycleRow,
   ReviewRow,
 } from '@/services/hr-performance.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full bg-gray-100 text-gray-900 rounded-lg px-3 py-2 border border-gray-300 text-sm';
 const label = 'block text-sm text-gray-600 mb-1';
@@ -238,11 +238,7 @@ export function GoalForm({ onSaved }: { onSaved: () => void }) {
         <div><label className={label}>Weight (%)</label><input type="number" min={1} max={100} value={f.weight} onChange={(e) => setF({ ...f, weight: e.target.value })} className={input} /></div>
         <div>
           <label className={label}>Priority</label>
-          <select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} className={input}>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          <ListSelect list="priority_basic" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} className={input} />
         </div>
       </div>
       <Banner error={act.error} />
@@ -422,11 +418,7 @@ export function CyclesPanel({ cycles, reviews, onChanged }: { cycles: ReviewCycl
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={label}>Type</label>
-              <select value={f.cycleType} onChange={(e) => setF({ ...f, cycleType: e.target.value })} className={input}>
-                <option value="annual">Annual</option>
-                <option value="half_yearly">Half-yearly</option>
-                <option value="quarterly">Quarterly</option>
-              </select>
+              <ListSelect list="hr_performance_cycle_type" value={f.cycleType} onChange={(e) => setF({ ...f, cycleType: e.target.value })} className={input} />
             </div>
             <div><label className={label}>Fiscal year</label><input value={f.fiscalYear} onChange={(e) => setF({ ...f, fiscalYear: e.target.value })} className={input} /></div>
             <div><label className={label}>Period from</label><input type="date" value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} className={input} /></div>
@@ -705,11 +697,7 @@ export function RecognitionPanel({ recognitions, onChanged }: { recognitions: Re
           <div><label className={label}>To</label><EmployeeSelect value={f.to} onChange={(to) => setF({ ...f, to })} employees={employees} required /></div>
           <div>
             <label className={label}>For</label>
-            <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as RecognitionCategory })} className={input}>
-              {RECOGNITION_CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
-              ))}
-            </select>
+            <ListSelect list="hr_recognition_category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as RecognitionCategory })} className={input} />
           </div>
           <div><label className={label}>Title</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={input} required /></div>
           <div><label className={label}>Message</label><textarea value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className={`${input} h-20`} required /></div>
@@ -782,25 +770,18 @@ export function KpiPanel({ kpis, onChanged }: { kpis: KpiRow[]; onChanged: () =>
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={label}>Category</label>
-              <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input}>
-                {['productivity', 'quality', 'safety', 'delivery', 'cost', 'customer', 'people'].map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              <ListSelect list="hr_performance_category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={input} />
             </div>
             <div>
               <label className={label}>Type</label>
-              <select value={f.kpiType} onChange={(e) => setF({ ...f, kpiType: e.target.value })} className={input}>
-                <option value="quantitative">Quantitative</option>
-                <option value="qualitative">Qualitative</option>
-              </select>
+              <ListSelect list="kpi_type" value={f.kpiType} onChange={(e) => setF({ ...f, kpiType: e.target.value })} className={input} />
             </div>
             <div><label className={label}>Target</label><input type="number" value={f.defaultTarget} onChange={(e) => setF({ ...f, defaultTarget: e.target.value })} className={input} /></div>
             <div><label className={label}>Unit</label><input value={f.measurementUnit} onChange={(e) => setF({ ...f, measurementUnit: e.target.value })} className={input} /></div>
           </div>
           <div>
             <label className={label}>Measured</label>
-            <select value={f.measurementFrequency} onChange={(e) => setF({ ...f, measurementFrequency: e.target.value })} className={input}>
-              {['daily', 'weekly', 'monthly', 'quarterly', 'annually'].map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <ListSelect list="measurement_frequency" value={f.measurementFrequency} onChange={(e) => setF({ ...f, measurementFrequency: e.target.value })} className={input} />
           </div>
           <div><label className={label}>Description</label><textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className={`${input} h-16`} /></div>
         </Dialog>

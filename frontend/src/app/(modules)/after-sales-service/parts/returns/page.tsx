@@ -8,6 +8,7 @@ import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, RotateCcw, CheckCircle, XCircle, Clock, User, Calendar, FileText, TrendingDown, Banknote } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PartsReturn {
   id: string;
@@ -276,21 +277,13 @@ export default function PartsReturnsPage() {
           </div>
 
           <div>
-            <select
+            <ListSelect list="after_sales_returns_return_reason" keepEmpty
               value={reasonFilter}
               onChange={(e) => setReasonFilter(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Reasons</option>
-              <option value="unused">Unused</option>
-              <option value="defective">Defective</option>
-              <option value="wrong_part">Wrong Part</option>
-              <option value="excess_stock">Excess Stock</option>
-              <option value="warranty_return">Warranty Return</option>
-              <option value="expired">Expired</option>
-              <option value="damaged">Damaged</option>
-              <option value="customer_cancelled">Customer Cancelled</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

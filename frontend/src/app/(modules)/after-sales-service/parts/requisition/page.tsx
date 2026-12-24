@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, Clock, XCircle, AlertTriangle, User, MapPin, FileText, Filter, ShoppingCart, Truck } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PartsRequisition {
   id: string;
@@ -417,30 +418,21 @@ export default function PartsRequisitionPage() {
               <option value="completed">Completed</option>
             </select>
             
-            <select
+            <ListSelect list="priority_urgent" keepEmpty
               className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
             >
               <option value="all">All Priorities</option>
-              <option value="urgent">Urgent</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
             
-            <select
+            <ListSelect list="departments" keepEmpty
               className="h-8 rounded border border-gray-300 px-2 text-sm"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
             >
               <option value="all">All Departments</option>
-              <option value="Service Operations">Service Operations</option>
-              <option value="Field Service">Field Service</option>
-              <option value="Installation">Installation</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Quality Assurance">Quality Assurance</option>
-            </select>
+            </ListSelect>
             
             <div className="flex gap-2">
               <Button variant="outline" onClick={resetFilters} className="flex-1">

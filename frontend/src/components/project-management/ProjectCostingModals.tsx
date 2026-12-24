@@ -20,6 +20,8 @@ import {
   Lock,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectCost {
   id: string;
@@ -211,18 +213,13 @@ export function AddCostEntryModal({ isOpen, onClose, project, onAdd }: AddCostEn
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-              <select
+              <ListSelect list="projects_project_costing_category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select category</option>
-                <option value="Materials">Materials</option>
-                <option value="Labor">Labor</option>
-                <option value="Equipment">Equipment</option>
-                <option value="Subcontractors">Subcontractors</option>
-                <option value="Overheads">Overheads</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Amount ({currencySign()}) *</label>
@@ -584,7 +581,7 @@ interface CostForecastModalProps {
 }
 
 export function CostForecastModal({ isOpen, onClose, project }: CostForecastModalProps) {
-  const [forecastMethod, setForecastMethod] = useState('Earned Value');
+  const [forecastMethod, setForecastMethod] = useState(() => listStart('forecast_method'));
 
   if (!isOpen || !project) return null;
 
@@ -611,15 +608,10 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Forecast Method</label>
-            <select
+            <ListSelect list="forecast_method"
               value={forecastMethod}
               onChange={(e) => setForecastMethod(e.target.value)}
-              className="h-8 w-full max-w-xs rounded border border-gray-300 px-2 text-sm"
-            >
-              <option>Earned Value</option>
-              <option>Linear Projection</option>
-              <option>Historical Average</option>
-            </select>
+              className="h-8 w-full max-w-xs rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div className="grid grid-cols-3 gap-2">

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface BOQItem {
   id: string;
@@ -41,9 +42,6 @@ interface BOQFormData {
   notes: string;
   items: BOQItem[];
 }
-
-const units = ['MT', 'Kg', 'Cum', 'Sqm', 'Sqft', 'Rmt', 'No', 'Set', 'Ltr', 'Box', 'Pcs', 'Hrs', 'Days'];
-const categories = ['Structural', 'Civil Works', 'HVAC', 'Electrical', 'Plumbing', 'Finishes', 'Equipment', 'Labour', 'Other'];
 
 export default function AddBOQPage() {
   const router = useRouter();
@@ -414,26 +412,16 @@ export default function AddBOQPage() {
                         />
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="estimation_boq_category"
                           value={item.category}
                           onChange={(e) => updateItem(index, 'category', e.target.value)}
-                          className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {categories.map(cat => (
-                            <option key={cat} value={cat}>{cat}</option>
-                          ))}
-                        </select>
+                          className="h-8 w-32 rounded border border-gray-300 px-2 text-sm" />
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="units"
                           value={item.unit}
                           onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {units.map(unit => (
-                            <option key={unit} value={unit}>{unit}</option>
-                          ))}
-                        </select>
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                       </td>
                       <td>
                         <input

@@ -85,7 +85,7 @@ export default function APAgingReport() {
                 />
                 <ClickableKPICard
                     title="Vendors with Balance"
-                    value="12"
+                    value={String(data.topVendors.filter((v) => Number(v.total) > 0).length)}
                     color="orange"
                 />
             </div>

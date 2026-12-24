@@ -22,6 +22,7 @@ import {
  StakeholderNotificationModal,
 } from '@/components/project-management/ChangeOrderModals';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type ChangeOrder = ChangeOrderRecord;
 
@@ -394,17 +395,13 @@ export default function ChangeOrdersPage() {
      </div>
      <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-      <select
+      <ListSelect list="severity_planning" keepEmpty
        value={filterPriority}
        onChange={(e) => setFilterPriority(e.target.value)}
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
-       <option value="all">All Priority</option>
-       <option value="Critical">Critical</option>
-       <option value="High">High</option>
-       <option value="Medium">Medium</option>
-       <option value="Low">Low</option>
-      </select>
+        <option value="all">All Priority</option>
+      </ListSelect>
      </div>
     </div>
    </div>

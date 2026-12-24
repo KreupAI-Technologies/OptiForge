@@ -89,6 +89,8 @@ const ACTIVITY_ICON = {
 import apiClient from '@/lib/api-client'
 import { exportToCsv } from '@/lib/export'
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PortalSupplier {
   id: string
@@ -369,7 +371,7 @@ export default function SupplierPortal() {
   const [showDocModal, setShowDocModal] = useState(false)
   const [docForm, setDocForm] = useState({ documentType: '', fileName: '', fileUrl: '', expiryDate: '' })
   const [showMessageModal, setShowMessageModal] = useState(false)
-  const [messageForm, setMessageForm] = useState({ subject: '', message: '', type: 'support' })
+  const [messageForm, setMessageForm] = useState({ subject: '', message: '', type: listStart('procurement_supplier_portal_type') })
   const [modalBusy, setModalBusy] = useState(false)
   const [modalError, setModalError] = useState<string | null>(null)
   const submitDocument = async () => {
@@ -415,7 +417,7 @@ export default function SupplierPortal() {
         message: (messageForm.message ?? '').trim(),
       })
       setShowMessageModal(false)
-      setMessageForm({ subject: '', message: '', type: 'support' })
+      setMessageForm({ subject: '', message: '', type: listStart('procurement_supplier_portal_type') })
       await reloadSupplierRecords()
     } catch (err: any) {
       setModalError(err?.message ?? 'Failed to send the message')
@@ -1650,12 +1652,7 @@ export default function SupplierPortal() {
             {showMessageModal && (
               <>
                 <h3 className="text-sm font-semibold">Message about {supplierInfo.name}</h3>
-                <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={messageForm.type} onChange={(e) => setMessageForm({ ...messageForm, type: e.target.value })}>
-                  <option value="support">Support</option>
-                  <option value="order">Order</option>
-                  <option value="invoice">Invoice</option>
-                  <option value="general">General</option>
-                </select>
+                <ListSelect list="procurement_supplier_portal_type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={messageForm.type} onChange={(e) => setMessageForm({ ...messageForm, type: e.target.value })} />
                 <input className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Subject" value={messageForm.subject} onChange={(e) => setMessageForm({ ...messageForm, subject: e.target.value })} />
                 <textarea rows={4} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" placeholder="Message" value={messageForm.message} onChange={(e) => setMessageForm({ ...messageForm, message: e.target.value })} />
                 <div className="flex justify-end gap-2">

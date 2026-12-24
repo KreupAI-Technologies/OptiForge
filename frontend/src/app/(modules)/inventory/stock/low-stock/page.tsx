@@ -24,6 +24,7 @@ import {
   StockItem, LowStockItem as LowStockItemModal, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface LowStockItem {
   id: number;
@@ -462,16 +463,13 @@ export default function LowStockPage() {
             />
           </div>
 
-          <select
+          <ListSelect list="production_downtime_rca_priority" keepEmpty
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

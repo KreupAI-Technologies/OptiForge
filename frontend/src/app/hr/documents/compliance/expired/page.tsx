@@ -7,6 +7,7 @@ import { XCircle, AlertTriangle, Upload, FileText, X } from 'lucide-react';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { openUrl } from '@/lib/safe-url';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ExpiredDocument {
   id: string;
@@ -256,16 +257,13 @@ export default function ExpiredDocumentsPage() {
           </div>
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-            <select
+            <ListSelect list="severity" keepEmpty
               value={selectedSeverity}
               onChange={(e) => setSelectedSeverity(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Severities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

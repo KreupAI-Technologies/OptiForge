@@ -6,6 +6,7 @@ import { TrendingUp, Download, Filter, Users, Clock, AlertCircle, CheckCircle } 
 import DataTable, { Column } from '@/components/DataTable';
 import { exportToCsv } from '@/lib/export';
 import { HrAttendanceService } from '@/services/hr-payroll.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DepartmentReport {
   department: string;
@@ -155,18 +156,13 @@ export default function AttendanceReportsPage() {
               <option value="this_quarter">This Quarter</option>
               <option value="this_year">This Year</option>
             </select>
-            <select
+            <ListSelect list="departments" keepEmpty
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
-              <option value="production">Production</option>
-              <option value="quality">Quality</option>
-              <option value="it">IT</option>
-              <option value="hr">HR</option>
-              <option value="finance">Finance</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex gap-2">
             <button

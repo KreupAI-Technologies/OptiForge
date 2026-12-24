@@ -23,6 +23,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { FUEL_FIELDS } from '@/components/logistics/record-fields';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface FuelRecord {
   id: number;
   fuelId: string;
@@ -262,17 +263,13 @@ export default function FleetFuelPage() {
             ))}
           </select>
 
-          <select
+          <ListSelect list="hr_list_fuel_type" keepEmpty
             value={selectedFuelType}
             onChange={(e) => setSelectedFuelType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Fuel Types</option>
-            <option value="diesel">Diesel</option>
-            <option value="petrol">Petrol</option>
-            <option value="cng">CNG</option>
-            <option value="electric">Electric</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

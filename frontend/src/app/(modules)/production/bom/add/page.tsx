@@ -30,6 +30,8 @@ import {
   FileSpreadsheet,
   BookTemplate,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface BOMComponent {
   id: string;
@@ -129,7 +131,7 @@ export default function BOMAddPage() {
     drawingNumber: '',
     version: 'V1.0',
     revision: 'R1',
-    bomType: 'manufacturing',
+    bomType: listStart('bom_type'),
     effectiveDate: new Date().toISOString().split('T')[0],
     expiryDate: '',
     batchSize: 1,
@@ -1181,16 +1183,10 @@ export default function BOMAddPage() {
           {/* BOM Type */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">BOM Type</label>
-            <select
+            <ListSelect list="bom_type"
               value={bom.bomType}
               onChange={(e) => setBom({ ...bom, bomType: e.target.value as any })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="manufacturing">Manufacturing BOM</option>
-              <option value="engineering">Engineering BOM</option>
-              <option value="planning">Planning BOM (MRP)</option>
-              <option value="costing">Costing BOM</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           {/* Version */}

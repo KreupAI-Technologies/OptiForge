@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { compactMoney, companyCurrency, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface VendorBill {
   billId: string;
@@ -349,18 +350,13 @@ export default function VendorBillsPage() {
                   <option value="cancelled">Cancelled</option>
                 </select>
 
-                <select
+                <ListSelect list="finance_bills_category" keepEmpty
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
-                  <option value="Raw Materials">Raw Materials</option>
-                  <option value="Equipment">Equipment</option>
-                  <option value="Services">Services</option>
-                  <option value="Utilities">Utilities</option>
-                  <option value="Other">Other</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
           )}

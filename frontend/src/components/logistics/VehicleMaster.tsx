@@ -8,6 +8,7 @@ import { fleetService, Vehicle as ServiceVehicle } from '@/services/fleet.servic
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface Vehicle {
   id: string;
   code: string;
@@ -263,19 +264,13 @@ export default function VehicleMaster() {
                 <div className="flex gap-2 p-3 bg-gray-50 rounded-lg">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-                    <select
+                    <ListSelect list="logistics_vehicle_type" keepEmpty
                       value={typeFilter}
                       onChange={(e) => setTypeFilter(e.target.value)}
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="all">All Types</option>
-                      <option value="Truck">Truck</option>
-                      <option value="Van">Van</option>
-                      <option value="Trailer">Trailer</option>
-                      <option value="Container">Container</option>
-                      <option value="Tanker">Tanker</option>
-                      <option value="Pickup">Pickup</option>
-                    </select>
+                    </ListSelect>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

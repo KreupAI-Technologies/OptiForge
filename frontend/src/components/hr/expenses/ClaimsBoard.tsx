@@ -5,7 +5,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import {
-  CLAIM_CATEGORIES,
   CLAIM_STATUS_LABEL,
   Claim,
   ClaimStatus,
@@ -14,6 +13,7 @@ import {
 } from '@/services/hr-expense-workflow.service';
 import { Field, ReasonDialog, Shell, day, errText, input, money, useAction } from '@/components/hr/recruitment/ui';
 import { StatusPill, Tiles, Toolbar, btn, matches, sum } from './common';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const ALL: ClaimStatus[] = ['draft', 'pending', 'approved', 'rejected', 'paid'];
 
@@ -386,11 +386,7 @@ function ClaimDialog({
           <input className={input} value={f.department} onChange={set('department')} />
         </Field>
         <Field label="Category">
-          <select className={input} value={f.category} onChange={set('category')}>
-            {CLAIM_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_claims_category" className={input} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Amount (INR)">
           <input className={input} type="number" min="0" step="0.01" value={f.amount} onChange={set('amount')} />

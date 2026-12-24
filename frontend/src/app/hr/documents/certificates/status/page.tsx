@@ -8,6 +8,7 @@ import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
 import { openUrl } from '@/lib/safe-url';
 import { escapeHtml as esc } from '@/lib/html';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CertificateRequest {
   id: string;
@@ -226,16 +227,13 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
         <div className="flex flex-col md:flex-row gap-2">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Type</label>
-            <select
+            <ListSelect list="hr_status_type" keepEmpty
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="experience">Experience Certificate</option>
-              <option value="salary">Salary Certificate</option>
-              <option value="employment">Employment Certificate</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

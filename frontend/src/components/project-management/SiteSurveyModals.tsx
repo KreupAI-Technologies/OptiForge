@@ -6,6 +6,8 @@ import { X, Camera, FileText, AlertTriangle, CheckCircle, Download } from 'lucid
 import { exportToCsv } from '@/lib/export';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== 1. Schedule Survey Modal ====================
 interface ScheduleSurveyModalProps {
@@ -142,15 +144,10 @@ export function ScheduleSurveyModal({ isOpen, onClose, onSchedule }: ScheduleSur
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Site Accessibility</label>
-              <select
+              <ListSelect list="accessibility"
                 value={formData.accessibility}
                 onChange={(e) => setFormData({ ...formData, accessibility: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Good">Good</option>
-                <option value="Moderate">Moderate</option>
-                <option value="Difficult">Difficult</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Additional Notes</label>
@@ -311,15 +308,10 @@ export function EditSurveyModal({ isOpen, onClose, onEdit, survey }: EditSurveyM
             </div>
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">Site Accessibility</label>
-              <select
+              <ListSelect list="accessibility"
                 value={formData.accessibility}
                 onChange={(e) => setFormData({ ...formData, accessibility: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Good">Good</option>
-                <option value="Moderate">Moderate</option>
-                <option value="Difficult">Difficult</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>
@@ -533,19 +525,10 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, survey }: UploadP
         <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Photo Category</label>
-            <select
+            <ListSelect list="projects_site_survey_category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="General">General Site View</option>
-              <option value="Measurements">Measurements & Dimensions</option>
-              <option value="Equipment">Existing Equipment</option>
-              <option value="Infrastructure">Infrastructure (Power, Water, Drainage)</option>
-              <option value="Obstacles">Obstacles & Challenges</option>
-              <option value="Access">Access Points</option>
-              <option value="Other">Other</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
@@ -615,7 +598,7 @@ interface AddDrawingsModalProps {
 
 export function AddDrawingsModal({ isOpen, onClose, onAdd, survey }: AddDrawingsModalProps) {
   const [selectedFiles, setSelectedFiles] = useState<FileList | null>(null);
-  const [drawingType, setDrawingType] = useState('Floor Plan');
+  const [drawingType, setDrawingType] = useState(() => listStart('drawing_type'));
 
   if (!isOpen || !survey) return null;
 
@@ -643,19 +626,10 @@ export function AddDrawingsModal({ isOpen, onClose, onAdd, survey }: AddDrawings
         <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Drawing Type</label>
-            <select
+            <ListSelect list="drawing_type"
               value={drawingType}
               onChange={(e) => setDrawingType(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Floor Plan">Floor Plan</option>
-              <option value="Elevation">Elevation Drawing</option>
-              <option value="Electrical">Electrical Layout</option>
-              <option value="Plumbing">Plumbing Layout</option>
-              <option value="HVAC">HVAC Layout</option>
-              <option value="Section">Section Drawing</option>
-              <option value="Other">Other</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
@@ -866,7 +840,7 @@ interface AddIssuesModalProps {
 
 export function AddIssuesModal({ isOpen, onClose, onAdd, survey }: AddIssuesModalProps) {
   const [issue, setIssue] = useState('');
-  const [severity, setSeverity] = useState('Medium');
+  const [severity, setSeverity] = useState(() => listStart('severity_planning'));
 
   if (!isOpen || !survey) return null;
 
@@ -888,16 +862,10 @@ export function AddIssuesModal({ isOpen, onClose, onAdd, survey }: AddIssuesModa
         <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Issue Severity</label>
-            <select
+            <ListSelect list="severity_planning"
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Low">Low - Minor inconvenience</option>
-              <option value="Medium">Medium - Moderate impact</option>
-              <option value="High">High - Significant impact</option>
-              <option value="Critical">Critical - Blocks progress</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>
@@ -950,7 +918,7 @@ interface AddRecommendationsModalProps {
 
 export function AddRecommendationsModal({ isOpen, onClose, onAdd, survey }: AddRecommendationsModalProps) {
   const [recommendation, setRecommendation] = useState('');
-  const [category, setCategory] = useState('General');
+  const [category, setCategory] = useState(() => listStart('projects_site_survey_category'));
 
   if (!isOpen || !survey) return null;
 
@@ -972,19 +940,10 @@ export function AddRecommendationsModal({ isOpen, onClose, onAdd, survey }: AddR
         <div className="p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select
+            <ListSelect list="projects_site_survey_category_2"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="General">General</option>
-              <option value="Structural">Structural Changes</option>
-              <option value="Electrical">Electrical Work</option>
-              <option value="Plumbing">Plumbing</option>
-              <option value="HVAC">HVAC</option>
-              <option value="Safety">Safety Measures</option>
-              <option value="Equipment">Equipment Selection</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>

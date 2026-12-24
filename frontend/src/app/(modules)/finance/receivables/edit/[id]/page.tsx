@@ -18,7 +18,7 @@ const FIELDS: AccountField[] = [
     options: ['approved', 'on-watch', 'on-hold', 'suspended'],
   },
   { name: 'collectionAgent', label: 'Collection Agent' },
-  { name: 'collectionPriority', label: 'Collection Priority', options: ['low', 'medium', 'high'] },
+  { name: 'collectionPriority', label: 'Collection Priority', list: 'collection_priority' },
   ...ACCOUNT_FIELDS,
 ];
 

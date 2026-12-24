@@ -3,6 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Save, Calendar, AlertCircle } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface LeaveTypeFormData {
   code: string;
@@ -45,7 +47,7 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
       carryForwardLimit: 0,
       encashable: false,
       encashmentLimit: 0,
-      accrualType: 'none',
+      accrualType: listStart('accrual_type'),
       accrualRate: 0,
       applicableFor: 'all',
       requiresApproval: true,
@@ -176,15 +178,10 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Accrual Type
                 </label>
-                <select
+                <ListSelect list="accrual_type"
                   value={formData.accrualType}
                   onChange={(e) => setFormData({ ...formData, accrualType: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="none">No Accrual (Fixed Allocation)</option>
-                  <option value="monthly">Monthly Accrual</option>
-                  <option value="yearly">Yearly Allocation</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               {formData.accrualType === 'monthly' && (
@@ -329,16 +326,13 @@ export function AddLeaveTypeModal({ isOpen, onClose, onSubmit, editData }: AddLe
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Applicable For
                 </label>
-                <select
+                <ListSelect list="hr_templates_employment_type" keepEmpty
                   value={formData.applicableFor}
                   onChange={(e) => setFormData({ ...formData, applicableFor: e.target.value as any })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Employees</option>
-                  <option value="permanent">Permanent Only</option>
-                  <option value="contract">Contract Only</option>
-                  <option value="probation">Probation Only</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>

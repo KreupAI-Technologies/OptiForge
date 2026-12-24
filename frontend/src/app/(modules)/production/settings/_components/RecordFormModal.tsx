@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -9,6 +10,8 @@ export interface RecordField {
   label: string;
   type?: 'text' | 'number' | 'select' | 'textarea' | 'time' | 'date';
   options?: { value: string; label: string }[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   required?: boolean;
   placeholder?: string;
 }
@@ -97,7 +100,16 @@ export default function RecordFormModal({
                 {f.label}
                 {f.required && <span className="text-red-500"> *</span>}
               </label>
-              {f.type === 'select' ? (
+              {f.list ? (
+                <ListSelect
+                  list={f.list}
+                  keepEmpty={Boolean(initial?.id)}
+                  className={inputClass}
+                  value={values[f.name] ?? ''}
+                  required={f.required}
+                  onChange={(e) => setValues((s) => ({ ...s, [f.name]: e.target.value }))}
+                />
+              ) : f.type === 'select' ? (
                 <select
                   className={inputClass}
                   value={values[f.name] ?? ''}

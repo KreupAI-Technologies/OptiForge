@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';
 
@@ -723,15 +724,8 @@ export default function LocationMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Time Zone *
                     </label>
-                    <select data-field="timeZone" defaultValue={selectedLocation?.operational.timeZone || 'America/New_York'}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="America/New_York">America/New_York</option>
-                      <option value="America/Los_Angeles">America/Los_Angeles</option>
-                      <option value="America/Chicago">America/Chicago</option>
-                      <option value="Europe/London">Europe/London</option>
-                      <option value="Asia/Tokyo">Asia/Tokyo</option>
-                      <option value="Asia/Shanghai">Asia/Shanghai</option>
-                    </select>
+                    <ListSelect list="time_zone" data-field="timeZone" defaultValue={selectedLocation?.operational.timeZone ?? ''}
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>

@@ -19,6 +19,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import { currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface VarianceItem {
   id: string;
@@ -316,17 +317,13 @@ export default function VariancePage() {
             />
           </div>
 
-          <select
+          <ListSelect list="severity" keepEmpty
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Severity Levels</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

@@ -27,10 +27,11 @@ import {
 import { useToast } from '@/components/ui';
 import { useRouter } from 'next/navigation';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['welcome', 'follow-up', 'nurture', 'promotional', 'transactional'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_email_template_category' },
   { key: 'subject', label: 'Subject line', required: true, wide: true },
   { key: 'previewText', label: 'Preview text', wide: true },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'active', 'inactive'] },
@@ -443,18 +444,13 @@ export default function EmailTemplatesPage() {
           </div>
 
           <div className="flex gap-2">
-            <select
+            <ListSelect list="crm_email_template_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="welcome">Welcome</option>
-              <option value="follow-up">Follow-up</option>
-              <option value="nurture">Nurture</option>
-              <option value="promotional">Promotional</option>
-              <option value="transactional">Transactional</option>
-            </select>
+            </ListSelect>
 
             <select
               value={filterStatus}

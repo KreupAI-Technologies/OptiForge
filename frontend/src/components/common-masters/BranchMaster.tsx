@@ -23,6 +23,7 @@ import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { compactMoney, companyCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Branch {
   id: string;
@@ -302,18 +303,13 @@ export default function BranchMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_branch_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
-                <option value="Head Office">Head Office</option>
-                <option value="Branch">Branch</option>
-                <option value="Regional Office">Regional Office</option>
-                <option value="Sales Office">Sales Office</option>
-                <option value="Service Center">Service Center</option>
-              </select>
+              </ListSelect>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
@@ -515,14 +511,8 @@ export default function BranchMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Branch Type *
                       </label>
-                      <select data-field="type" defaultValue={draft?.type || 'Branch'}
-                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="Head Office">Head Office</option>
-                        <option value="Branch">Branch</option>
-                        <option value="Regional Office">Regional Office</option>
-                        <option value="Sales Office">Sales Office</option>
-                        <option value="Service Center">Service Center</option>
-                      </select>
+                      <ListSelect list="masters_branch_type" data-field="type" defaultValue={draft?.type ?? ''}
+                              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 

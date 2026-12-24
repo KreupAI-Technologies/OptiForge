@@ -24,6 +24,8 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Collection {
   id: string;
@@ -70,7 +72,7 @@ export default function CollectionsPage() {
   // Record Collection modal
   const emptyActivityForm = {
     receivableId: '',
-    activityType: 'call' as 'call' | 'email' | 'meeting' | 'note',
+    activityType: listStart('activity_type') as 'call' | 'email' | 'meeting' | 'note',
     notes: '',
     followUpDate: '',
     outcome: '',
@@ -576,16 +578,10 @@ export default function CollectionsPage() {
               </label>
               <label className="block text-sm">
                 <span className="text-gray-700">Activity Type</span>
-                <select
+                <ListSelect list="activity_type"
                   value={activityForm.activityType}
                   onChange={(e) => setActivityForm({ ...activityForm, activityType: e.target.value as any })}
-                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="call">Call</option>
-                  <option value="email">Email</option>
-                  <option value="meeting">Meeting</option>
-                  <option value="note">Note</option>
-                </select>
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm">
                 <span className="text-gray-700">Notes</span>

@@ -26,6 +26,7 @@ import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Budget {
   id: string;
@@ -568,17 +569,13 @@ export default function BudgetsPage() {
 
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-gray-600" />
-              <select
+              <ListSelect list="finance_budgets_type" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="Operating">Operating</option>
-                <option value="Capital">Capital</option>
-                <option value="Cash">Cash</option>
-                <option value="Master">Master</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-center gap-2">
@@ -599,21 +596,13 @@ export default function BudgetsPage() {
 
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-gray-600" />
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Operations">Operations</option>
-                <option value="Finance">Finance</option>
-                <option value="Marketing">Marketing</option>
-                <option value="IT">IT</option>
-                <option value="Sales">Sales</option>
-                <option value="Human Resources">Human Resources</option>
-                <option value="Engineering">Engineering</option>
-                <option value="Facilities">Facilities</option>
-              </select>
+              </ListSelect>
             </div>
 
             <Button

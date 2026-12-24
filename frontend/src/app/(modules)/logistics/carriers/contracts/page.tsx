@@ -52,11 +52,7 @@ const CONTRACT_FIELDS: FieldDef[] = [
             (await LogisticsService.getCarriers()).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })),
     },
     { name: 'contractName', label: 'Contract name', required: true },
-    { name: 'contractType', label: 'Type', type: 'select', required: true, options: [
-        { value: 'annual', label: 'Annual' },
-        { value: 'spot', label: 'Spot' },
-        { value: 'project', label: 'Project' },
-    ] },
+    { name: 'contractType', label: 'Type', type: 'select', required: true, list: 'logistics_carrier_contract_type' },
     { name: 'startDate', label: 'Start date', type: 'date', required: true },
     { name: 'endDate', label: 'End date', type: 'date', required: true },
     { name: 'minimumGuarantee', label: 'Contract value (minimum guarantee)', type: 'number' },

@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, ArrowLeft, Save } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { ncrService, NCRCategory, NCRSeverity, NCRPriority, type CreateNCRDto } from '@/services/ncr.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function CreateNCRPage() {
     const router = useRouter();
@@ -120,39 +120,18 @@ export default function CreateNCRPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="severity">Severity *</Label>
-                                <Select
+                                <ListSelect list="quality_new_ncr_severity"
                                     value={formData.severity}
-                                    onValueChange={(value: string) => handleSelectChange('severity', value)}
-                                    required
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select severity" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="critical">Critical</SelectItem>
-                                        <SelectItem value="major">Major</SelectItem>
-                                        <SelectItem value="minor">Minor</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(e) => handleSelectChange('severity', e.target.value)}
+                                    required className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="source">Source *</Label>
-                                <Select
+                                <ListSelect list="quality_new_ncr_source"
                                     value={formData.source}
-                                    onValueChange={(value: string) => handleSelectChange('source', value)}
-                                    required
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select source" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="inspection">Inspection</SelectItem>
-                                        <SelectItem value="customer-complaint">Customer Complaint</SelectItem>
-                                        <SelectItem value="internal-audit">Internal Audit</SelectItem>
-                                        <SelectItem value="production">Production</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(e) => handleSelectChange('source', e.target.value)}
+                                    required className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
 
                             <div className="space-y-2">

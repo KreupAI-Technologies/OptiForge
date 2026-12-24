@@ -20,6 +20,7 @@ import {
 import { exportReport } from '@/lib/report-export';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { useRouter } from 'next/navigation';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface Report {
   id: number;
   reportName: string;
@@ -321,19 +322,13 @@ export default function ReportsPage() {
             <option value="Safety">Safety</option>
           </select>
 
-          <select
+          <ListSelect list="production_preventive_frequency" keepEmpty
             value={selectedFrequency}
             onChange={(e) => setSelectedFrequency(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Frequencies</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-            <option value="quarterly">Quarterly</option>
-            <option value="yearly">Yearly</option>
-            <option value="on-demand">On-Demand</option>
-          </select>
+          </ListSelect>
 
           <Button variant="outline" onClick={() => router.push('/reports/advanced-features?tab=export')}>
             <Calendar />

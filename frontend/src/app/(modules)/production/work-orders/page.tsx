@@ -9,6 +9,7 @@ import { ExportWorkOrdersModal } from '@/components/production/WorkOrderModals';
 import { exportToCsv } from '@/lib/export';
 import { loadWorkOrders, runWorkOrderAction, WorkOrderRow } from './_lib/work-order-api';
 import WorkOrderActions from './_lib/WorkOrderActions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type WorkOrder = WorkOrderRow;
 
@@ -240,17 +241,13 @@ export default function WorkOrdersPage() {
           <option value="completed">Completed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <select
+        <ListSelect list="priority_basic" keepEmpty
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Priority</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="urgent">Urgent</option>
-        </select>
+        </ListSelect>
         <Button
           variant="outline"
           onClick={() => setIsExportModalOpen(true)}

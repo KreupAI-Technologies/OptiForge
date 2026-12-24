@@ -7,6 +7,7 @@ import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
 import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, Banknote, Search } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface RequisitionItem {
@@ -39,48 +40,11 @@ interface RequisitionFormData {
   attachments: string[];
 }
 
-const departments = [
-  'Production',
-  'Maintenance',
-  'Quality Control',
-  'R&D',
-  'Administration',
-  'IT',
-  'Sales & Marketing',
-  'Finance',
-  'HR',
-  'Logistics',
-  'Warehouse',
-];
-
 const priorities = [
   { value: 'low', label: 'Low', description: 'Can wait, no urgent need', color: 'green' },
   { value: 'medium', label: 'Medium', description: 'Required for regular operations', color: 'yellow' },
   { value: 'high', label: 'High', description: 'Important for production continuity', color: 'orange' },
   { value: 'urgent', label: 'Urgent', description: 'Critical - Immediate action required', color: 'red' },
-];
-
-const categories = [
-  'raw_materials',
-  'spare_parts',
-  'consumables',
-  'capital_goods',
-  'services',
-];
-
-const units = [
-  'Nos',
-  'Pcs',
-  'Sets',
-  'Kg',
-  'Liters',
-  'Meters',
-  'Sheets',
-  'Drums',
-  'Boxes',
-  'Rolls',
-  'Hours',
-  'Days',
 ];
 
 export default function EditRequisitionPage() {
@@ -351,17 +315,14 @@ export default function EditRequisitionPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Department <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={formData.requesterDepartment}
                 onChange={(e) => updateFormData('requesterDepartment', e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select Department</option>
-                {departments.map((dept) => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -549,19 +510,14 @@ export default function EditRequisitionPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Category <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="procurement_requisitions_category" keepEmpty
                       value={item.category}
                       onChange={(e) => updateItem(index, 'category', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       required
                     >
                       <option value="">Select</option>
-                      {categories.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat.replace(/_/g, ' ').toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
@@ -578,15 +534,10 @@ export default function EditRequisitionPage() {
                         min="0"
                         step="0.01"
                       />
-                      <select
+                      <ListSelect list="units" keepEmpty
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {units.map((u) => (
-                          <option key={u} value={u}>{u}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 
@@ -677,18 +628,13 @@ export default function EditRequisitionPage() {
 
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Category</label>
-                <select
+                <ListSelect list="procurement_requisitions_category" keepEmpty
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value as any })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select</option>
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat.replace(/_/g, ' ').toUpperCase()}
-                    </option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -702,15 +648,10 @@ export default function EditRequisitionPage() {
                     min="0"
                     step="0.01"
                   />
-                  <select
+                  <ListSelect list="units" keepEmpty
                     value={newItem.unit}
                     onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {units.map((u) => (
-                      <option key={u} value={u}>{u}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
 

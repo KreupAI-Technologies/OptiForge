@@ -8,6 +8,7 @@ import { Plus, Search, Eye, Edit, Trash2, ShoppingCart, Package, Clock, CheckCir
 import { purchaseOrderService } from '@/services/purchase-order.service';
 import { readable } from '@/lib/readable';
 import { compactMoney, companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PurchaseOrder {
   id: string;
@@ -296,17 +297,13 @@ export default function PurchaseOrdersPage() {
           <option value="fully_received">Fully Received</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <select
+        <ListSelect list="priority_urgent" keepEmpty
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Priority</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="urgent">Urgent</option>
-        </select>
+        </ListSelect>
       </div>
 
       {/* Table */}

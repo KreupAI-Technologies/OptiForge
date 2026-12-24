@@ -19,6 +19,8 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { Shell } from '@/components/sales/DialogShell';
 import { useToast } from '@/hooks/use-toast';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 type TaskStatus = 'todo' | 'in_progress' | 'done' | 'blocked';
 
@@ -58,7 +60,7 @@ export default function FieldAgentInstallerUI() {
     const [progressTask, setProgressTask] = useState<FieldTask | null>(null);
     const [progressValue, setProgressValue] = useState(0);
     const [snagOpen, setSnagOpen] = useState(false);
-    const [snag, setSnag] = useState({ taskId: '', title: '', severity: 'Medium', description: '' });
+    const [snag, setSnag] = useState({ taskId: '', title: '', severity: listStart('severity_planning'), description: '' });
     const [newTaskOpen, setNewTaskOpen] = useState(false);
     const [newTaskName, setNewTaskName] = useState('');
     const [completeOpen, setCompleteOpen] = useState(false);
@@ -183,7 +185,7 @@ export default function FieldAgentInstallerUI() {
             }
             toast({ title: 'Snag logged', description: `${(snag.title ?? '').trim()} recorded as a site issue.` });
             setSnagOpen(false);
-            setSnag({ taskId: '', title: '', severity: 'Medium', description: '' });
+            setSnag({ taskId: '', title: '', severity: listStart('severity_planning'), description: '' });
         } catch (e) {
             setDialogError(errorText(e, 'Could not log the snag.'));
         } finally {
@@ -420,13 +422,10 @@ export default function FieldAgentInstallerUI() {
                     </label>
                     <label className="block text-sm text-gray-700">
                         Severity
-                        <select
+                        <ListSelect list="severity_planning"
                             value={snag.severity}
                             onChange={(e) => setSnag({ ...snag, severity: e.target.value })}
-                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
-                        >
-                            {['Low', 'Medium', 'High', 'Critical'].map((s) => <option key={s}>{s}</option>)}
-                        </select>
+                            className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                     </label>
                     <label className="block text-sm text-gray-700">
                         Details

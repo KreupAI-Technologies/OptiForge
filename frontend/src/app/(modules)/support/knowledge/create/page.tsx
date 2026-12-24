@@ -28,6 +28,7 @@ import {
 import { KnowledgeBaseService } from '@/services/support.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
 
@@ -288,16 +289,13 @@ export default function CreateKnowledgeArticle() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category *
                   </label>
-                  <select
+                  <ListSelect list="support_knowledge_category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value, subcategory: '' })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Category</option>
-                    {categories.map(cat => (
-                      <option key={cat.id} value={cat.id}>{cat.name}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>

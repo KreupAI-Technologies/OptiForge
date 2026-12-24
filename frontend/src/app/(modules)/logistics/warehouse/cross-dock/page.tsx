@@ -7,6 +7,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { ArrowLeft, Search, Package, Truck, ArrowRight, Clock, CheckCircle, AlertTriangle, TrendingUp, Filter } from 'lucide-react';
 
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface CrossDockOperation {
   id: string;
   operationNo: string;
@@ -258,16 +259,13 @@ export default function CrossDockPage() {
               <option value="delayed">Delayed</option>
             </select>
 
-            <select
+            <ListSelect list="priority_basic" keepEmpty
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div className="flex items-center gap-2 text-sm text-gray-600">

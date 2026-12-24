@@ -48,6 +48,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -261,7 +263,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
       problemStatement: '',
       targetCloseDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       estimatedCost: 0,
-      priority: 'medium'
+      priority: listStart('production_downtime_rca_priority')
     })
     setErrors({})
     setTeamMemberInput('')
@@ -429,18 +431,13 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="production_downtime_rca_priority"
                   value={formData.priority}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
                     priority: e.target.value as 'critical' | 'high' | 'medium'
                   }))}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -1435,7 +1432,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
         action: '',
         assignedTo: '',
         targetDate: '',
-        priority: 'medium',
+        priority: listStart('production_downtime_rca_priority'),
         resourcesNeeded: '',
         estimatedCost: 0
       })
@@ -1450,7 +1447,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
       action: '',
       assignedTo: '',
       targetDate: '',
-      priority: 'medium',
+      priority: listStart('production_downtime_rca_priority'),
       resourcesNeeded: '',
       estimatedCost: 0
     })
@@ -1531,15 +1528,10 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="priority_basic"
                   value={formData.priority}
                   onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -1694,7 +1686,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
         action: '',
         assignedTo: '',
         targetDate: '',
-        priority: 'medium',
+        priority: listStart('production_downtime_rca_priority'),
         resourcesNeeded: '',
         estimatedCost: 0,
         recurrenceType: 'one-time',
@@ -1711,7 +1703,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
       action: '',
       assignedTo: '',
       targetDate: '',
-      priority: 'medium',
+      priority: listStart('production_downtime_rca_priority'),
       resourcesNeeded: '',
       estimatedCost: 0,
       recurrenceType: 'one-time',
@@ -1794,15 +1786,10 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="priority_basic"
                   value={formData.priority}
                   onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -1865,7 +1852,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Frequency <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="estimation_reports_frequency"
                   value={formData.frequency}
                   onChange={(e) => setFormData(prev => ({ ...prev, frequency: e.target.value }))}
                   className={`w-full px-4 py-2 border rounded-lg ${
@@ -1873,11 +1860,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                   }`}
                 >
                   <option value="">Select frequency...</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="quarterly">Quarterly</option>
-                </select>
+                </ListSelect>
                 {errors.frequency && (
                   <p className="mt-1 text-sm text-red-600">{errors.frequency}</p>
                 )}

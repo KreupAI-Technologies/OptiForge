@@ -27,6 +27,8 @@ import {
   Save,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================================
 // 1. ADVANCED FILTER MODAL
@@ -479,16 +481,13 @@ export function BulkUpdateModal({ isOpen, onClose, selectedProjects, onUpdate }:
           {updateField === 'priority' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">New Priority</label>
-              <select
+              <ListSelect list="new_priority"
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Priority</option>
-                <option value="P1">P1 - High</option>
-                <option value="P2">P2 - Medium</option>
-                <option value="P3">P3 - Low</option>
-              </select>
+              </ListSelect>
             </div>
           )}
 
@@ -1745,7 +1744,6 @@ interface TeamMembersModalProps {
   onUpdateTeam?: (members: any[]) => void
 }
 
-const TEAM_ROLES = ['Project Manager', 'Lead Engineer', 'Site Supervisor', 'QA Specialist', 'Procurement Officer', 'Designer', 'Technician']
 
 /** The project's team (project resources): add, change role / allocation, remove, export. */
 export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: TeamMembersModalProps) {
@@ -1753,7 +1751,7 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
   const [employees, setEmployees] = useState<EmployeeOption[]>([])
   const [showAddMember, setShowAddMember] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
-  const [newRole, setNewRole] = useState(TEAM_ROLES[1])
+  const [newRole, setNewRole] = useState(() => listStart('new_role'))
   const [newAllocation, setNewAllocation] = useState(100)
   const [edits, setEdits] = useState<Record<string, { role?: string; allocationPercentage?: number }>>({})
   const [busy, setBusy] = useState(false)
@@ -1832,9 +1830,7 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-purple-900">Add as</span>
-                <select value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                  {TEAM_ROLES.map((r) => <option key={r}>{r}</option>)}
-                </select>
+                <ListSelect list="new_role" value={newRole} onChange={(e) => setNewRole(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                 <span>at</span>
                 <input type="number" min={5} max={100} step={5} value={newAllocation}
                   onChange={(e) => setNewAllocation(Number(e.target.value))} className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
@@ -1872,13 +1868,10 @@ export function TeamMembersModal({ isOpen, onClose, project, onUpdateTeam }: Tea
                     {Number(m.totalHoursSpent ?? 0)}h logged of {Number(m.totalHoursAllocated ?? 0)}h allocated
                   </p>
                 </div>
-                <select
+                <ListSelect list="new_role" keepEmpty
                   value={edit.role ?? m.role ?? ''}
                   onChange={(e) => setEdits({ ...edits, [m.id]: { ...edit, role: e.target.value } })}
-                  className="h-8 rounded border border-gray-300 px-2 text-sm"
-                >
-                  {[m.role, ...TEAM_ROLES].filter((r, i, a) => r && a.indexOf(r) === i).map((r) => <option key={r}>{r}</option>)}
-                </select>
+                  className="h-8 rounded border border-gray-300 px-2 text-sm" />
                 <input
                   type="number" min={0} max={100} step={5}
                   value={edit.allocationPercentage ?? m.allocationPercentage}
@@ -1941,14 +1934,6 @@ interface QuickNotesModalProps {
   onDeleteNote?: (noteId: string) => Promise<ProjectNote[] | void>
 }
 
-const NOTE_CATEGORIES = [
-  { value: 'General', icon: '' },
-  { value: 'Client Communication', icon: '' },
-  { value: 'Technical', icon: '' },
-  { value: 'Financial', icon: '' },
-  { value: 'Logistics', icon: '' },
-  { value: 'Risk/Issue', icon: '' },
-]
 
 /** Notes stored on the project; add, pin, delete, export. */
 export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDeleteNote }: QuickNotesModalProps) {
@@ -2008,9 +1993,7 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
               className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
             <div className="flex items-center gap-3 text-sm">
-              <select value={noteCategory} onChange={(e) => setNoteCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                {NOTE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.value}</option>)}
-              </select>
+              <ListSelect list="projects_note_category" value={noteCategory} onChange={(e) => setNoteCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
               <label className="flex items-center gap-1">
                 <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} /> Pin
               </label>
@@ -2034,10 +2017,9 @@ export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDelete
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex items-center gap-2 text-sm">
             <span className="text-gray-600">Show</span>
-            <select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="projects_note_category" value={filter} onChange={(e) => setFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All categories</option>
-              {NOTE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.value}</option>)}
-            </select>
+            </ListSelect>
           </div>
           {shown.length === 0 && <p className="text-sm text-gray-500">No notes yet.</p>}
           {shown.map((n) => (

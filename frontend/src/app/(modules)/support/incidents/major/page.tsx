@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { AlertCircle, Users, Activity, TrendingUp, Eye, CheckCircle2, XCircle, Filter, Search } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -245,18 +246,13 @@ const MajorIncidentsPage = () => {
             <option value="Monitoring">Monitoring</option>
             <option value="Resolved">Resolved</option>
           </select>
-          <select
+          <ListSelect list="support_incidents_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Performance Issue">Performance Issue</option>
-            <option value="Application Error">Application Error</option>
-            <option value="Data Issue">Data Issue</option>
-            <option value="Network Problem">Network Problem</option>
-            <option value="Integration Failure">Integration Failure</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

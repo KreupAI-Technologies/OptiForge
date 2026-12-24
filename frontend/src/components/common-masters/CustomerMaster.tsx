@@ -9,6 +9,8 @@ import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 /** Names for the pick lists, with the record's current value kept as an option. */
 const withCurrent = (names: string[], current?: string) =>
@@ -196,16 +198,13 @@ const CustomerMaster: React.FC = () => {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="masters_customer_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="individual">Individual</option>
-            <option value="business">Business</option>
-            <option value="government">Government</option>
-          </select>
+          </ListSelect>
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
@@ -450,7 +449,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
     },
     creditInfo: customer?.creditInfo || {
       creditLimit: 0,
-      paymentTerms: 'Net 30',
+      paymentTerms: listStart('payment_terms'),
       creditRating: 'good'
     },
     pricing: customer?.pricing || {
@@ -540,15 +539,10 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Customer Type</label>
-                  <select
+                  <ListSelect list="masters_customer_type"
                     value={formData.customerType}
                     onChange={(e) => setFormData({ ...formData, customerType: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="individual">Individual</option>
-                    <option value="business">Business</option>
-                    <option value="government">Government</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
@@ -711,17 +705,13 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Tax Classification</label>
-                  <select
+                  <ListSelect list="tax_classification"
                     value={formData.taxInfo.taxClassification}
                     onChange={(e) => setFormData({ ...formData, taxInfo: { ...formData.taxInfo, taxClassification: e.target.value } })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Classification</option>
-                    <option value="Individual">Individual</option>
-                    <option value="Business">Business</option>
-                    <option value="Non-Profit">Non-Profit</option>
-                    <option value="Government">Government</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
             )}
@@ -739,31 +729,17 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-                  <select
+                  <ListSelect list="payment_terms"
                     value={formData.creditInfo.paymentTerms}
                     onChange={(e) => setFormData({ ...formData, creditInfo: { ...formData.creditInfo, paymentTerms: e.target.value } })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Net 15">Net 15</option>
-                    <option value="Net 30">Net 30</option>
-                    <option value="Net 45">Net 45</option>
-                    <option value="Net 60">Net 60</option>
-                    <option value="COD">COD</option>
-                    <option value="Prepaid">Prepaid</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">Credit Rating</label>
-                  <select
+                  <ListSelect list="credit_rating"
                     value={formData.creditInfo.creditRating}
                     onChange={(e) => setFormData({ ...formData, creditInfo: { ...formData.creditInfo, creditRating: e.target.value as any } })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="excellent">Excellent</option>
-                    <option value="good">Good</option>
-                    <option value="fair">Fair</option>
-                    <option value="poor">Poor</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
             )}

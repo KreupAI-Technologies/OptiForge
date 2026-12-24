@@ -6,6 +6,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, Download, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, Banknote } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 function downloadCharter(charter: object & { charterNumber?: string }) {
   const blob = new Blob([JSON.stringify(charter, null, 2)], { type: 'application/json' });
@@ -333,18 +334,13 @@ export default function ProjectCharterPage() {
             />
           </div>
           <div>
-            <select
+            <ListSelect list="projects_charter_category" keepEmpty
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="construction">Construction</option>
-              <option value="it">IT</option>
-              <option value="manufacturing">Manufacturing</option>
-              <option value="infrastructure">Infrastructure</option>
-              <option value="r&d">R&D</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <select
@@ -361,17 +357,13 @@ export default function ProjectCharterPage() {
             </select>
           </div>
           <div>
-            <select
+            <ListSelect list="projects_planning_risk_level" keepEmpty
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

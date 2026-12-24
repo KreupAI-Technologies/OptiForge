@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Scale, Search, FileText, AlertTriangle, Clock } from 'lucide-react';
 import { HrComplianceDocsService, DisciplinaryAction as DisciplinaryActionDto } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DisciplinaryAction {
   id: string;
@@ -254,13 +255,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-            <select value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_incidents_severity" keepEmpty value={selectedSeverity} onChange={(e) => setSelectedSeverity(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Severity</option>
-              <option value="minor">Minor</option>
-              <option value="moderate">Moderate</option>
-              <option value="serious">Serious</option>
-              <option value="critical">Critical</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>

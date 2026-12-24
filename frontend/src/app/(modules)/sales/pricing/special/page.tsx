@@ -10,10 +10,11 @@ import apiClient from '@/lib/api-client'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const SPECIAL_FIELDS: Field[] = [
   { key: 'customerName', label: 'Customer', required: true, help: 'As named on the customer master' },
-  { key: 'customerType', label: 'Customer type', type: 'select', required: true, options: ['contractor', 'dealer', 'builder', 'vip', 'institutional'].map((v) => ({ value: v, label: v })) },
+  { key: 'customerType', label: 'Customer type', type: 'select', required: true, list: 'sales_special_price_customer_type' },
   { key: 'productCode', label: 'Product code', required: true, help: 'Must match the price list' },
   { key: 'productName', label: 'Product name' },
   { key: 'category', label: 'Category' },
@@ -106,7 +107,6 @@ export default function SpecialPricingPage() {
     return () => { cancelled = true }
   }, [reloadKey])
 
-  const customerTypes = ['all', 'contractor', 'dealer', 'builder', 'vip', 'institutional']
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -238,17 +238,12 @@ export default function SpecialPricingPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <select
+            <ListSelect list="sales_special_price_customer_type" keepEmpty
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
               className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
-            >
-              {customerTypes.map(type => (
-                <option key={type} value={type}>
-                  {type === 'all' ? 'All Customer Types' : type.charAt(0).toUpperCase() + type.slice(1)}
-                </option>
-              ))}
-            </select>
+            ><option value="all">All</option>
+            </ListSelect>
           </div>
         </div>
       </div>

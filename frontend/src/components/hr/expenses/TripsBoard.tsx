@@ -8,6 +8,7 @@ import { TRIP_STATUS_LABEL, Trip, TripStatus, expenseWorkflow as api } from '@/s
 import { Field, ReasonDialog, Shell, day, errText, input, money, useAction } from '@/components/hr/recruitment/ui';
 import { StatusPill, Tiles, Toolbar, btn, matches, sum } from './common';
 import { AdvanceDialog } from './AdvancesBoard';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const ALL: TripStatus[] = ['draft', 'pending', 'approved', 'rejected', 'cancelled', 'completed'];
 
@@ -324,11 +325,7 @@ function TripDialog({ trip, onClose, onSaved }: { trip: Trip | null; onClose: ()
           <input className={input} value={f.department} onChange={set('department')} />
         </Field>
         <Field label="Travel type">
-          <select className={input} value={f.travelType} onChange={set('travelType')}>
-            <option>Domestic</option>
-            <option>International</option>
-            <option>Local</option>
-          </select>
+          <ListSelect list="travel_type" className={input} value={f.travelType} onChange={set('travelType')} />
         </Field>
         <Field label="From">
           <input className={input} value={f.fromLocation} onChange={set('fromLocation')} />

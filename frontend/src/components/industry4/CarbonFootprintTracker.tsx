@@ -6,7 +6,6 @@ import { carbonView, CarbonRecord } from './sustainability-insights';
 import { BarList, fmt, label, Panel, RecordForm, Stat, Trend, num } from './sustainability-ui';
 import { today, useRecords } from './useRecords';
 
-const SOURCES = ['electricity', 'fuel', 'transportation', 'manufacturing', 'waste', 'supply_chain', 'other'];
 
 export interface CarbonFootprintTrackerProps {
   className?: string;
@@ -29,11 +28,11 @@ export function CarbonFootprintTracker({ className = '' }: CarbonFootprintTracke
           fields={[
             { key: 'recordDate', label: 'Date', type: 'date', required: true },
             { key: 'scope', label: 'Scope', type: 'select', options: ['scope1', 'scope2', 'scope3'] },
-            { key: 'source', label: 'Source', type: 'select', options: SOURCES },
+            { key: 'source', label: 'Source', type: 'select', list: 'production_emission_source' },
             { key: 'emissionAmount', label: 'Emissions', type: 'number', required: true },
-            { key: 'emissionUnit', label: 'Unit', type: 'select', options: ['kgCO2e', 'tCO2e'] },
+            { key: 'emissionUnit', label: 'Unit', type: 'select', list: 'production_emission_unit' },
             { key: 'targetAmount', label: 'Target for the period', type: 'number' },
-            { key: 'dataType', label: 'Data', type: 'select', options: ['actual', 'estimated', 'projected'] },
+            { key: 'dataType', label: 'Data', type: 'select', list: 'production_emission_data_type' },
             { key: 'facilityName', label: 'Facility', type: 'text' },
           ]}
           onSubmit={async (f) => {

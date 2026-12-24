@@ -13,6 +13,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = 'default-company-id';
 
@@ -212,19 +213,13 @@ export default function UOMPage() {
             />
           </div>
 
-          <select
+          <ListSelect list="uom_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="quantity">Quantity</option>
-            <option value="weight">Weight</option>
-            <option value="length">Length</option>
-            <option value="volume">Volume</option>
-            <option value="area">Area</option>
-            <option value="time">Time</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

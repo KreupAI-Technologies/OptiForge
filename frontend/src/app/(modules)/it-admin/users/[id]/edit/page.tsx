@@ -11,9 +11,8 @@ import {
   UserStatus,
   UpdateUserDto,
 } from '@/services/user-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
-const departments = ['Operations', 'Sales', 'IT', 'HR', 'Finance', 'Marketing', 'Procurement', 'Production', 'Quality', 'Warehouse', 'Human Resources'];
-const roles = ['Administrator', 'Manager', 'Executive', 'Specialist', 'Analyst', 'Technician', 'Operator'];
 
 export default function EditUserPage() {
   const router = useRouter();
@@ -216,20 +215,14 @@ export default function EditUserPage() {
                     <Building2 className="w-4 h-4" />
                     Department *
                   </label>
-                  <select
+                  <ListSelect list="departments" keepEmpty
                     name="department"
                     value={formData.department}
                     onChange={handleChange}
                     className={`w-full px-4 py-2 border rounded-lg ${errors.department ? 'border-red-500' : 'border-slate-300'}`}
                   >
                     <option value="">Select Department</option>
-                    {(formData.department && !departments.includes(formData.department)
-                      ? [formData.department, ...departments]
-                      : departments
-                    ).map((d) => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                   {errors.department && <p className="text-red-600 text-sm mt-1">{errors.department}</p>}
                 </div>
                 <div>
@@ -251,20 +244,14 @@ export default function EditUserPage() {
                     <Shield className="w-4 h-4" />
                     Role
                   </label>
-                  <select
+                  <ListSelect list="it_user_job_role" keepEmpty
                     name="roleId"
                     value={formData.roleId}
                     onChange={handleChange}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Role</option>
-                    {(formData.roleId && !roles.includes(formData.roleId)
-                      ? [formData.roleId, ...roles]
-                      : roles
-                    ).map((r) => (
-                      <option key={r} value={r}>{r}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-2">Status</label>

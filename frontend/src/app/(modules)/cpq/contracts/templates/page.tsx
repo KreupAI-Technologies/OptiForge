@@ -10,6 +10,7 @@ import {
 import { errorText } from '@/services/cpq/http'
 import { exportToCsv } from '@/lib/export'
 import { Notice, NoticeState, Shell, ConfirmDialog, inputCls, day } from '@/components/cpq/CpqUi'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 type Dialog = null | { kind: 'edit'; template: Partial<ContractTemplate> } | { kind: 'preview' | 'delete'; template: ContractTemplate }
 
@@ -185,9 +186,7 @@ function TemplateDialog({ template, onClose, onSaved }: { template: Partial<Cont
       <label className="block text-sm font-medium text-gray-700">Description<textarea rows={2} className={inputCls} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
       <div className="grid grid-cols-3 gap-3">
         <label className="block text-sm font-medium text-gray-700">Type
-          <select className={inputCls} value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value as ContractType })}>
-            {CONTRACT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
+          <ListSelect list="sales_quotes_generate_contract_type" className={inputCls} value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value as ContractType })} />
         </label>
         <label className="block text-sm font-medium text-gray-700">Default term (months)<input type="number" min={1} className={inputCls} value={form.defaultTermMonths ?? 12} onChange={(e) => setForm({ ...form, defaultTermMonths: Number(e.target.value) })} /></label>
         <div className="space-y-1 pt-3 text-sm">

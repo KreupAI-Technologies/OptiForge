@@ -5,19 +5,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { MessageCircle, Plus, ThumbsUp, Trash2, X } from 'lucide-react';
 import {
   HrPerformanceService,
-  RECOGNITION_CATEGORIES,
   type RecognitionCategory,
   type RecognitionCommentRow,
   type RecognitionRow,
 } from '@/services/hr-performance.service';
 import { useEmployees } from '@/components/hr/performance/PerformancePanels';
 import { Notice, categoryLabel } from '@/components/hr/performance/FeedbackKit';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm';
 
 function GiveDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const employees = useEmployees();
-  const [f, setF] = useState({ to: '', category: 'teamwork' as RecognitionCategory, title: '', message: '', visibility: 'public' as 'public' | 'private' });
+  const [f, setF] = useState({ to: '', category: listStart('hr_recognition_category') as RecognitionCategory, title: '', message: '', visibility: 'public' as 'public' | 'private' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
@@ -67,13 +68,7 @@ function GiveDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
           </label>
           <label className="block text-sm font-medium text-gray-700">
             For
-            <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as RecognitionCategory })} className={field}>
-              {RECOGNITION_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {categoryLabel(c)}
-                </option>
-              ))}
-            </select>
+            <ListSelect list="hr_recognition_category" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as RecognitionCategory })} className={field} />
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Title
@@ -213,14 +208,9 @@ export default function RecognitionPage() {
         ))}
       </div>
       <div className="mb-3">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Category">
+        <ListSelect list="hr_recognition_category" keepEmpty value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" aria-label="Category">
           <option value="all">All categories</option>
-          {RECOGNITION_CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {categoryLabel(c)}
-            </option>
-          ))}
-        </select>
+        </ListSelect>
       </div>
       {loading && <Notice kind="info">Loading…</Notice>}
       {error && <Notice kind="error">{error}</Notice>}

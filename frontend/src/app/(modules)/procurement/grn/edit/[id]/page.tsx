@@ -15,6 +15,8 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // TypeScript Interfaces
 interface PurchaseOrder {
@@ -109,29 +111,6 @@ interface GRNFormData {
   status: 'draft' | 'under_inspection' | 'partially_accepted' | 'accepted' | 'rejected';
   notes: string;
 }
-
-const REJECTION_REASONS = [
-  { value: 'damaged', label: 'Damaged' },
-  { value: 'wrong_spec', label: 'Wrong Specification' },
-  { value: 'expired', label: 'Expired/Near Expiry' },
-  { value: 'quantity_short', label: 'Quantity Shortage' },
-  { value: 'quality_issue', label: 'Quality Issue' },
-  { value: 'wrong_item', label: 'Wrong Item' },
-  { value: 'packaging_issue', label: 'Packaging Issue' },
-  { value: 'other', label: 'Other' }
-];
-
-const STORAGE_LOCATIONS = [
-  'WH-A-RACK-12-BIN-05',
-  'WH-A-RACK-13-BIN-02',
-  'WH-A-RACK-14-BIN-01',
-  'WH-B-RACK-01-BIN-03',
-  'WH-B-RACK-02-BIN-04',
-  'WH-C-RACK-05-BIN-01',
-  'YARD-01',
-  'YARD-02',
-  'COLD-STORAGE-01'
-];
 
 const GRNEditPage = () => {
   const params = useParams();
@@ -643,14 +622,10 @@ const GRNEditPage = () => {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Freight Paid By</label>
-              <select
+              <ListSelect list="freight_paid_by" keepEmpty
                 value={formData.freight_paid_by}
                 onChange={(e) => handleInputChange('freight_paid_by', e.target.value as 'vendor' | 'company')}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="vendor">Vendor</option>
-                <option value="company">Company</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>
@@ -721,17 +696,14 @@ const GRNEditPage = () => {
                     </td>
                     <td>
                       {item.rejected_quantity > 0 && (
-                        <select
+                        <ListSelect list="procurement_grn_rejection_reason" keepEmpty
                           value={item.rejection_reason || ''}
                           onChange={(e) => handleLineItemChange(index, 'rejection_reason', e.target.value)}
                           className={`w-full px-2 py-1 border rounded ${errors[`line_item_${index}_rejection`] ? 'border-red-500' : 'border-gray-300'
                             }`}
                         >
                           <option value="">Select reason...</option>
-                          {REJECTION_REASONS.map(reason => (
-                            <option key={reason.value} value={reason.value}>{reason.label}</option>
-                          ))}
-                        </select>
+                        </ListSelect>
                       )}
                     </td>
                     <td>
@@ -740,9 +712,8 @@ const GRNEditPage = () => {
                         onChange={(e) => handleLineItemChange(index, 'storage_location', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
-                        {STORAGE_LOCATIONS.map(location => (
-                          <option key={location} value={location}>{location}</option>
-                        ))}
+                        <option value="">Select location...</option>
+                        <RecordOptions of="storageLocations" value={item.storage_location} by="id" />
                       </select>
                     </td>
                     <td className="text-center">

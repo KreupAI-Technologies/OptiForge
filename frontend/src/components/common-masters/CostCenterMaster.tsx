@@ -27,6 +27,7 @@ import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { compactMoney, companyCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CostCenter {
   id: string;
@@ -374,29 +375,20 @@ export default function CostCenterMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_cost_center_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
-                <option value="Main">Main</option>
-                <option value="Support">Support</option>
-                <option value="Production">Production</option>
-                <option value="Service">Service</option>
-                <option value="Administrative">Administrative</option>
-              </select>
-              <select
+              </ListSelect>
+              <ListSelect list="masters_cost_center_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Revenue">Revenue</option>
-                <option value="Cost">Cost</option>
-                <option value="Profit">Profit</option>
-                <option value="Investment">Investment</option>
-              </select>
+              </ListSelect>
             </div>
             <div className="flex gap-2">
               <div className="flex bg-gray-100 rounded-lg p-1">
@@ -592,26 +584,15 @@ export default function CostCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Type *
                       </label>
-                      <select data-field="type" defaultValue={draft?.type || 'Main'}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="Main">Main</option>
-                        <option value="Support">Support</option>
-                        <option value="Production">Production</option>
-                        <option value="Service">Service</option>
-                        <option value="Administrative">Administrative</option>
-                      </select>
+                      <ListSelect list="masters_cost_center_type" data-field="type" defaultValue={draft?.type ?? ''}
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Category *
                       </label>
-                      <select data-field="category" defaultValue={draft?.category || 'Cost'}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="Revenue">Revenue</option>
-                        <option value="Cost">Cost</option>
-                        <option value="Profit">Profit</option>
-                        <option value="Investment">Investment</option>
-                      </select>
+                      <ListSelect list="masters_cost_center_category" data-field="category" defaultValue={draft?.category || 'Cost'}
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 

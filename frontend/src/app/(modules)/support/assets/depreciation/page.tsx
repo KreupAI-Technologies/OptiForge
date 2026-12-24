@@ -7,12 +7,12 @@ import { Wrench, Calendar, CheckCircle, AlertCircle, Clock, Banknote, User, Eye,
 import {
   supportAssets,
   daysUntil,
-  MAINTENANCE_PRIORITIES,
   type MaintenanceRecord,
   type SupportHardwareAssetRecord,
 } from '@/services/support-assets.service'
 import { CompleteMaintenanceModal, MaintenanceModal } from '@/components/support/assets/AssetModals'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type DisplayStatus = MaintenanceRecord['status'] | 'Overdue'
 
@@ -192,10 +192,9 @@ export default function AssetMaintenance() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="priority_planning" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Priorities</option>
-            {MAINTENANCE_PRIORITIES.map(p => <option key={p}>{p}</option>)}
-          </select>
+          </ListSelect>
           <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Statuses</option>
             {['Scheduled', 'Overdue', 'In Progress', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}

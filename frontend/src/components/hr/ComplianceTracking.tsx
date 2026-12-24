@@ -7,6 +7,8 @@ import { Shield, AlertTriangle, CheckCircle, Clock, FileText, Calendar, Bell, Tr
 import { HRComplianceService, type ComplianceAlert as BackendAlert, type ComplianceTracker } from '@/services/hr-compliance.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export type ComplianceStatus = 'compliant' | 'at-risk' | 'non-compliant' | 'pending-review';
 export type ComplianceCategory = 'labor-law' | 'tax' | 'statutory' | 'data-privacy' | 'safety' | 'contractual';
@@ -87,7 +89,7 @@ export default function ComplianceTracking() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ registerName: '', act: '', frequency: 'monthly', responsibility: '', nextDue: '' });
+  const [form, setForm] = useState({ registerName: '', act: '', frequency: listStart('hr_preventive_frequency'), responsibility: '', nextDue: '' });
   const [saving, setSaving] = useState(false);
   const [busyReport, setBusyReport] = useState<string | null>(null);
 
@@ -126,7 +128,7 @@ export default function ComplianceTracking() {
         status: 'pending',
       });
       setShowAdd(false);
-      setForm({ registerName: '', act: '', frequency: 'monthly', responsibility: '', nextDue: '' });
+      setForm({ registerName: '', act: '', frequency: listStart('hr_preventive_frequency'), responsibility: '', nextDue: '' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to add the requirement');
@@ -307,9 +309,7 @@ export default function ComplianceTracking() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <input className={input} placeholder="Requirement *" value={form.registerName} onChange={(e) => setForm({ ...form, registerName: e.target.value })} />
                     <input className={input} placeholder="Act / regulation" value={form.act} onChange={(e) => setForm({ ...form, act: e.target.value })} />
-                    <select className={input} value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })}>
-                      {['monthly', 'quarterly', 'half-yearly', 'annual', 'weekly'].map((f) => <option key={f} value={f}>{f}</option>)}
-                    </select>
+                    <ListSelect list="hr_preventive_frequency" className={input} value={form.frequency} onChange={(e) => setForm({ ...form, frequency: e.target.value })} />
                     <input className={input} placeholder="Owner" value={form.responsibility} onChange={(e) => setForm({ ...form, responsibility: e.target.value })} />
                     <input className={input} type="date" value={form.nextDue} onChange={(e) => setForm({ ...form, nextDue: e.target.value })} />
                   </div>

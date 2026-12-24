@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, QualityParameter as BackendQualityParameter } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface QualityParameter {
   id: string;
@@ -100,11 +102,11 @@ export default function QualityParameterMaster() {
   const [form, setForm] = useState<{
     code: string; name: string; category: string; measurementType: string; unit: string;
     criticality: string; frequency: string; status: string; acceptanceCriteria: string; inspectionMethod: string;
-  }>({ code: '', name: '', category: 'Dimensional', measurementType: 'Variable', unit: '', criticality: 'Major', frequency: 'Sample', status: 'Active', acceptanceCriteria: '', inspectionMethod: '' });
+  }>({ code: '', name: '', category: listStart('masters_quality_parameter_category'), measurementType: listStart('measurement_type'), unit: '', criticality: listStart('masters_quality_parameter_criticality'), frequency: listStart('masters_quality_parameter_frequency'), status: 'Active', acceptanceCriteria: '', inspectionMethod: '' });
 
   const openCreateModal = () => {
     setSelectedParameter(null);
-    setForm({ code: '', name: '', category: 'Dimensional', measurementType: 'Variable', unit: '', criticality: 'Major', frequency: 'Sample', status: 'Active', acceptanceCriteria: '', inspectionMethod: '' });
+    setForm({ code: '', name: '', category: listStart('masters_quality_parameter_category'), measurementType: listStart('measurement_type'), unit: '', criticality: listStart('masters_quality_parameter_criticality'), frequency: listStart('masters_quality_parameter_frequency'), status: 'Active', acceptanceCriteria: '', inspectionMethod: '' });
     setIsModalOpen(true);
   };
 
@@ -271,29 +273,20 @@ export default function QualityParameterMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_quality_parameter_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Dimensional">Dimensional</option>
-                <option value="Visual">Visual</option>
-                <option value="Functional">Functional</option>
-                <option value="Material">Material</option>
-                <option value="Performance">Performance</option>
-                <option value="Environmental">Environmental</option>
-              </select>
-              <select
+              </ListSelect>
+              <ListSelect list="masters_quality_parameter_criticality" keepEmpty
                 value={filterCriticality}
                 onChange={(e) => setFilterCriticality(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Criticality</option>
-                <option value="Critical">Critical</option>
-                <option value="Major">Major</option>
-                <option value="Minor">Minor</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={openCreateModal}
@@ -443,31 +436,19 @@ export default function QualityParameterMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_quality_parameter_category"
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Dimensional">Dimensional</option>
-                      <option value="Visual">Visual</option>
-                      <option value="Functional">Functional</option>
-                      <option value="Material">Material</option>
-                      <option value="Performance">Performance</option>
-                      <option value="Environmental">Environmental</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Measurement Type *
                     </label>
-                    <select
+                    <ListSelect list="measurement_type"
                       value={form.measurementType}
                       onChange={(e) => setForm({ ...form, measurementType: e.target.value })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Variable">Variable</option>
-                      <option value="Attribute">Attribute</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -488,31 +469,19 @@ export default function QualityParameterMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Criticality *
                     </label>
-                    <select
+                    <ListSelect list="masters_quality_parameter_criticality"
                       value={form.criticality}
                       onChange={(e) => setForm({ ...form, criticality: e.target.value })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Critical">Critical</option>
-                      <option value="Major">Major</option>
-                      <option value="Minor">Minor</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Frequency *
                     </label>
-                    <select
+                    <ListSelect list="masters_quality_parameter_frequency"
                       value={form.frequency}
                       onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Every Unit">Every Unit</option>
-                      <option value="Sample">Sample</option>
-                      <option value="First/Last">First/Last</option>
-                      <option value="Periodic">Periodic</option>
-                      <option value="On Demand">On Demand</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

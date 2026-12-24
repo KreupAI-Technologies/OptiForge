@@ -10,6 +10,7 @@ import { RFPService } from '@/services/rfp.service';
 import { RFP as ServiceRFP, RFPStatus } from '@/types/rfp';
 import { currentActorName } from '@/lib/current-actor';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RFP {
   id: string;
@@ -37,16 +38,6 @@ const statusColors = {
   won: 'bg-green-100 text-green-700 border-green-300',
   lost: 'bg-red-100 text-red-700 border-red-300',
 };
-
-const industryOptions = [
-  { value: '', label: 'All Industries' },
-  { value: 'manufacturing', label: 'Manufacturing' },
-  { value: 'construction', label: 'Construction' },
-  { value: 'automotive', label: 'Automotive' },
-  { value: 'pharma', label: 'Pharmaceutical' },
-  { value: 'energy', label: 'Energy' },
-  { value: 'electronics', label: 'Electronics' },
-];
 
 const statusOptions = [
   { value: '', label: 'All Status' },
@@ -293,17 +284,10 @@ export default function RFPPage() {
             </div>
 
             <div>
-              <select
+              <ListSelect list="industry" keepEmpty
                 value={industryFilter}
                 onChange={(e) => setIndustryFilter(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {industryOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>

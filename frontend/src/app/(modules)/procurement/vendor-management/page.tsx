@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { procurementVendorScorecardService } from '@/services/procurement-vendor-scorecard.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { Building2, Star, AlertTriangle, Banknote, Package, Users, BarChart3, Activity, Plus, Search, Eye, Edit, Target, AlertCircle, ThumbsUp, ThumbsDown, ShoppingCart, FileCheck, CheckSquare } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface VendorPerformance {
@@ -325,20 +326,13 @@ const VendorManagementDashboard = () => {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Category</label>
-                <select
+                <ListSelect list="procurement_vendor_management_category" keepEmpty
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
-                  <option value="Raw Materials">Raw Materials</option>
-                  <option value="Components">Components</option>
-                  <option value="Packaging">Packaging</option>
-                  <option value="Logistics">Logistics</option>
-                  <option value="Chemicals">Chemicals</option>
-                  <option value="MRO Supplies">MRO Supplies</option>
-                  <option value="Services">Services</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Rating</label>

@@ -27,6 +27,8 @@ import {
   toNum,
   TrackingException,
 } from '@/services/gps-tracking.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const fmt = (v?: string | null) => (v ? dateTimeText(v) : '-');
 const SEVERITY: Record<string, string> = {
@@ -41,7 +43,6 @@ const STATUS_DOT: Record<ExceptionStatus, string> = {
   Escalated: 'bg-purple-500',
   Resolved: 'bg-green-500',
 };
-const TYPES = ['Delay', 'Damage', 'Route Deviation', 'Documentation', 'Temperature', 'Customer', 'Accident', 'Breakdown', 'Other'];
 
 type Action = { kind: 'acknowledge' | 'escalate' | 'resolve'; exc: TrackingException };
 
@@ -143,7 +144,7 @@ export default function TrackingExceptionsPage() {
   };
 
   const openReport = async () => {
-    setReport({ shipmentId: '', exceptionType: 'Delay', severity: 'Warning', description: '', locationName: '' });
+    setReport({ shipmentId: '', exceptionType: listStart('exception_type'), severity: listStart('logistics_exceptions_severity'), description: '', locationName: '' });
     if (!shipments.length) {
       try {
         setShipments(await gpsTrackingService.shipments());
@@ -331,15 +332,11 @@ export default function TrackingExceptionsPage() {
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
                 <span className="text-gray-700">Type</span>
-                <select value={report.exceptionType} onChange={(e) => setReport({ ...report, exceptionType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  {TYPES.map((t) => <option key={t}>{t}</option>)}
-                </select>
+                <ListSelect list="exception_type" value={report.exceptionType} onChange={(e) => setReport({ ...report, exceptionType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block">
                 <span className="text-gray-700">Severity</span>
-                <select value={report.severity} onChange={(e) => setReport({ ...report, severity: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  {['Info', 'Warning', 'Error', 'Critical'].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                <ListSelect list="logistics_exceptions_severity" value={report.severity} onChange={(e) => setReport({ ...report, severity: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
             </div>
             <label className="block">

@@ -22,6 +22,7 @@ import { CustomerCategory, getCustomerCategoryStats } from '@/data/common-master
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -514,18 +515,13 @@ export default function CustomerCategoryMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Business Type
               </label>
-              <select
+              <ListSelect list="masters_customer_category_master_business_type" keepEmpty
                 value={filterBusinessType}
                 onChange={(e) => setFilterBusinessType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="b2b">B2B - Business to Business</option>
-                <option value="b2c">B2C - Business to Consumer</option>
-                <option value="wholesale">Wholesale</option>
-                <option value="retail">Retail</option>
-                <option value="corporate">Corporate</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

@@ -6,16 +6,18 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, X, FileText, AlertCircle, Banknote, Calendar, Users, Scale } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function CreateContractAmendmentPage() {
   const router = useRouter();
 
   // Form state
   const [contractNumber, setContractNumber] = useState('');
-  const [amendmentType, setAmendmentType] = useState<'value_change' | 'scope_change' | 'term_extension' | 'term_reduction' | 'pricing_adjustment' | 'service_modification'>('value_change');
+  const [amendmentType, setAmendmentType] = useState<'value_change' | 'scope_change' | 'term_extension' | 'term_reduction' | 'pricing_adjustment' | 'service_modification'>(() => listStart('crm_amendments_amendment_type'));
   const [description, setDescription] = useState('');
   const [reason, setReason] = useState('');
-  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
+  const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'critical'>(() => listStart('priority'));
 
   // Value change fields
   const [originalValue, setOriginalValue] = useState('');
@@ -199,18 +201,10 @@ export default function CreateContractAmendmentPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Amendment Type <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="crm_amendments_amendment_type"
                       value={amendmentType}
                       onChange={(e) => setAmendmentType(e.target.value as any)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="value_change">Value Change</option>
-                      <option value="scope_change">Scope Change</option>
-                      <option value="term_extension">Term Extension</option>
-                      <option value="term_reduction">Term Reduction</option>
-                      <option value="pricing_adjustment">Pricing Adjustment</option>
-                      <option value="service_modification">Service Modification</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
@@ -253,16 +247,10 @@ export default function CreateContractAmendmentPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Priority <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="priority"
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as any)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="critical">Critical</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
               </div>
