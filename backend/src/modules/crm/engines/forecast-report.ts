@@ -40,6 +40,8 @@ const round = Math.round;
 
 export function monthKey(v: Date | string | null | undefined): string | null {
   if (!v) return null;
+  // A date column arrives as YYYY-MM-DD: its month must not depend on the time zone.
+  if (typeof v === 'string' && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(v)) return v.slice(0, 7);
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return null;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;

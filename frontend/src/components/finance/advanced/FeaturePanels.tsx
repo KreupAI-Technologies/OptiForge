@@ -7,7 +7,7 @@ import { DataGrid } from '@/components/data-grid';
 import { FinanceService } from '@/services/finance.service';
 import { FinanceBankingService } from '@/services/finance-banking.service';
 import { FinancialReportsService, type CashForecast, type TrialBalance } from '@/services/financial-reports.service';
-import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { compactMoney, currencySign, companyCurrency } from '@/lib/currency';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { localDay } from '@/lib/local-day';
 
@@ -147,7 +147,15 @@ export function ConsolidationPanel() {
   );
   if (!data) return <Loading error={error} />;
   const [transactions, consolidation] = data;
-  const currency = sharedCurrency(transactions);
+  const currencyOf = (t: { currency?: string }) => t.currency || companyCurrency();
+  const currencies = [...new Set(transactions.map(currencyOf))].sort();
+  // Amounts are not converted, so each currency keeps its own total.
+  const totals = (rows: typeof transactions) =>
+    currencies
+      .map((c) => ({ c, total: sum(rows.filter((t) => currencyOf(t) === c), (t) => t.amount) }))
+      .filter((x) => x.total !== 0)
+      .map((x) => compactMoney(x.total, x.c))
+      .join(' + ') || compactMoney(0);
   const entities = [...new Set(transactions.flatMap((t) => [t.entityFrom, t.entityTo]))].sort();
   const open = transactions.filter((t) => t.status !== 'settled');
   const balances: { type: string; balance: number }[] = consolidation?.balancesByType ?? [];
@@ -157,8 +165,8 @@ export function ConsolidationPanel() {
       link="Open consolidation"
       tiles={[
         { label: 'Entities', value: entities.length },
-        { label: 'Between entities', value: compactMoney(sum(transactions, (t) => t.amount), currency) },
-        { label: 'Still to settle', value: compactMoney(sum(open, (t) => t.amount), currency) },
+        { label: 'Between entities', value: totals(transactions) },
+        { label: 'Still to settle', value: totals(open) },
         { label: 'Accounts consolidated', value: consolidation?.accountCount ?? 0 },
       ]}
     >
@@ -168,20 +176,24 @@ export function ConsolidationPanel() {
           <tr><th>Entity</th><th className="text-right">Sent</th><th className="text-right">Received</th><th className="text-right">Net</th><th className="text-right">Not settled</th></tr>
         </thead>
         <tbody>
-          {entities.map((entity) => {
-            const sent = sum(transactions.filter((t) => t.entityFrom === entity), (t) => t.amount);
-            const received = sum(transactions.filter((t) => t.entityTo === entity), (t) => t.amount);
-            const waiting = sum(open.filter((t) => t.entityFrom === entity || t.entityTo === entity), (t) => t.amount);
-            return (
-              <tr key={entity}>
-                <td>{entity}</td>
-                <td className="text-right">{amount(sent, currency)}</td>
-                <td className="text-right">{amount(received, currency)}</td>
-                <td className="text-right">{amount(sent - received, currency)}</td>
-                <td className="text-right">{amount(waiting, currency)}</td>
-              </tr>
-            );
-          })}
+          {entities.flatMap((entity) =>
+            currencies.map((currency) => {
+              const own = transactions.filter((t) => currencyOf(t) === currency && (t.entityFrom === entity || t.entityTo === entity));
+              if (!own.length) return null;
+              const sent = sum(own.filter((t) => t.entityFrom === entity), (t) => t.amount);
+              const received = sum(own.filter((t) => t.entityTo === entity), (t) => t.amount);
+              const waiting = sum(own.filter((t) => t.status !== 'settled'), (t) => t.amount);
+              return (
+                <tr key={`${entity}-${currency}`}>
+                  <td>{entity}</td>
+                  <td className="text-right">{amount(sent, currency)}</td>
+                  <td className="text-right">{amount(received, currency)}</td>
+                  <td className="text-right">{amount(sent - received, currency)}</td>
+                  <td className="text-right">{amount(waiting, currency)}</td>
+                </tr>
+              );
+            }),
+          )}
         </tbody>
       </DataGrid>
       <Heading>Transactions to eliminate</Heading>
