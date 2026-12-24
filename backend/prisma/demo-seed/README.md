@@ -70,6 +70,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 46 | Named demo users and their roles |
 | 47 | Sample records for the 212 tables the other files leave empty (masters, HR, payroll, logistics, after-sales, support, …). Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day: a re-run adds what is missing and keeps edits |
 | 48 | 66 approvals of the last quarter with their steps, for the workflow overview, SLA and delay screens. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
+| 49 | Relabels the sample records of the other files from USD to INR (amounts unchanged) and keeps the old currency in `app_documents`; `undo_49_rupee_sample_records.sql` reverses it |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.
