@@ -19,6 +19,7 @@ import {
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface KitchenLayout {
   id: string;
@@ -332,7 +333,7 @@ export default function KitchenLayoutMaster() {
                   </div>
 
                   <div className="flex items-center gap-2 text-sm text-green-600 font-medium">
-                    ₹{(layout.estimatedCost ?? 0).toLocaleString()}
+                    {currencySign()}{(layout.estimatedCost ?? 0).toLocaleString()}
                   </div>
                 </div>
 
@@ -511,7 +512,7 @@ export default function KitchenLayoutMaster() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Estimated Cost (₹) *
+                    Estimated Cost ({currencySign()}) *
                   </label>
                   <input
                     ref={estimatedCostRef}

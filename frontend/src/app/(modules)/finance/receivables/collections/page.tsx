@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Collection {
   id: string;
@@ -47,7 +48,7 @@ interface Collection {
   createdBy: string;
   createdDate: string;
   followUpRequired: boolean;
-  collectionAgent: string;
+  collectionAgent: string; currency?: string;
 }
 
 export default function CollectionsPage() {
@@ -152,13 +153,13 @@ export default function CollectionsPage() {
             verifiedBy: undefined,
             verifiedDate: undefined,
             clearedDate: c.lastCollectionDate ?? undefined,
-            description: `Outstanding: ₹${Number(c.totalOutstanding ?? 0).toLocaleString()}`,
+            description: `Outstanding: ${currencySign()}${Number(c.totalOutstanding ?? 0).toLocaleString()}`,
             costCenter: undefined,
             department: undefined,
             createdBy: '-',
             createdDate: c.lastCollectionDate ?? '',
             followUpRequired: overdue > 0,
-            collectionAgent: c.collectionAgent ?? '-',
+            collectionAgent: c.collectionAgent ?? '-', currency: c.currency,
           };
         });
         if (!cancelled) setCollections(mapped);
@@ -302,7 +303,7 @@ export default function CollectionsPage() {
                 <p className="text-sm font-medium text-gray-600">Total Collections</p>
                 <Wallet className="h-4 w-4 text-gray-600" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalAmount) || 0, sharedCurrency(collections))}</p>
               <p className="text-xs text-gray-500 mt-1">{stats.totalCollections} transactions</p>
             </div>
 
@@ -455,9 +456,9 @@ export default function CollectionsPage() {
                         )}
                       </td>
                       <td className="text-right">
-                        <div className="font-semibold text-gray-900">₹{(collection.netCollection ?? 0).toLocaleString()}</div>
+                        <div className="font-semibold text-gray-900">{currencySign(collection.currency)}{(collection.netCollection ?? 0).toLocaleString()}</div>
                         {collection.tdsDeducted > 0 && (
-                          <div className="text-xs text-gray-500">TDS: ₹{(collection.tdsDeducted ?? 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">TDS: {currencySign(collection.currency)}{(collection.tdsDeducted ?? 0).toLocaleString()}</div>
                         )}
                       </td>
                       <td className="text-center">

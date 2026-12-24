@@ -9,6 +9,7 @@ import {
   estimationPricingLiveService,
   PricingRecord,
 } from '@/services/estimation-pricing-live.service'
+import { currencySign } from '@/lib/currency';
 
 interface CompetitivePrice {
   id: string
@@ -31,7 +32,7 @@ interface CompetitivePrice {
   priceIndex: number
   recommendation: 'increase' | 'decrease' | 'maintain' | 'monitor'
   priceDifferential: number
-  status: 'competitive' | 'overpriced' | 'underpriced'
+  status: 'competitive' | 'overpriced' | 'underpriced'; currency?: string;
 }
 
 interface CompetitorProfile {
@@ -83,7 +84,7 @@ export default function CompetitivePricingPage() {
           priceIndex: 100,
           recommendation: 'monitor',
           priceDifferential: 0,
-          status: 'competitive',
+          status: 'competitive', currency: p.currency,
         }
       })
       setCompetitivePrices(mapped)
@@ -340,14 +341,14 @@ export default function CompetitivePricingPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-semibold text-blue-600">₹{(product.ourPrice ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-blue-600">{currencySign(product.currency)}{(product.ourPrice ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">{Number(product.ourMargin ?? 0).toFixed(1)}% margin</p>
                   </td>
                   <td>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-gray-600">{product.competitor1}:</span>
-                        <span className="font-medium">₹{(product.competitor1Price ?? 0).toLocaleString()}</span>
+                        <span className="font-medium">{currencySign(product.currency)}{(product.competitor1Price ?? 0).toLocaleString()}</span>
                         {product.competitor1Position === 'higher' ? (
                           <TrendingUp className="h-3 w-3 text-red-500" />
                         ) : (
@@ -356,7 +357,7 @@ export default function CompetitivePricingPage() {
                       </div>
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-gray-600">{product.competitor2}:</span>
-                        <span className="font-medium">₹{(product.competitor2Price ?? 0).toLocaleString()}</span>
+                        <span className="font-medium">{currencySign(product.currency)}{(product.competitor2Price ?? 0).toLocaleString()}</span>
                         {product.competitor2Position === 'higher' ? (
                           <TrendingUp className="h-3 w-3 text-red-500" />
                         ) : (
@@ -366,7 +367,7 @@ export default function CompetitivePricingPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(product.marketAvg ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(product.currency)}{(product.marketAvg ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
                     <p className={`font-semibold ${
@@ -387,7 +388,7 @@ export default function CompetitivePricingPage() {
                       <span className={`font-semibold ${
                         product.priceDifferential > 0 ? 'text-red-600' : 'text-green-600'
                       }`}>
-                        {product.priceDifferential > 0 ? '+' : ''}₹{(product.priceDifferential ?? 0).toLocaleString()}
+                        {product.priceDifferential > 0 ? '+' : ''}{currencySign(product.currency)}{(product.priceDifferential ?? 0).toLocaleString()}
                       </span>
                     </div>
                   </td>

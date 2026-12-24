@@ -7,7 +7,7 @@ import {
   TrendingUp,
   Eye,
   Search,
-  DollarSign,
+  Banknote,
   AlertCircle,
   BarChart3,
   Activity,
@@ -18,6 +18,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 import { useRouter } from 'next/navigation';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 interface VehicleUtilization {
   id: number;
   vehicleId: string;
@@ -46,7 +47,7 @@ interface VehicleUtilization {
   driverName: string;
   currentStatus: 'active' | 'idle' | 'maintenance' | 'offline';
   performanceRating: 'excellent' | 'good' | 'average' | 'poor';
-  recommendations: string[];
+  recommendations: string[]; currency?: string;
 }
 
 export default function FleetUtilizationPage() {
@@ -99,7 +100,7 @@ export default function FleetUtilizationPage() {
           driverName: r?.driverName ?? '',
           currentStatus: (r?.currentStatus ?? 'idle') as VehicleUtilization['currentStatus'],
           performanceRating: (r?.performanceRating ?? 'average') as VehicleUtilization['performanceRating'],
-          recommendations: Array.isArray(r?.recommendations) ? r.recommendations : [],
+          recommendations: Array.isArray(r?.recommendations) ? r.recommendations : [], currency: r?.currency,
         }));
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setUtilizationData(mapped);
@@ -210,20 +211,20 @@ export default function FleetUtilizationPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalRevenue / 1000000).toFixed(1)}M</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalRevenue, sharedCurrency(utilizationData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Revenue</div>
-          <div className="text-xs text-gray-600 mt-1">₹{totalRevenue.toLocaleString()}</div>
+          <div className="text-xs text-gray-600 mt-1">{currencySign()}{totalRevenue.toLocaleString()}</div>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalProfitability / 1000000).toFixed(1)}M</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalProfitability, sharedCurrency(utilizationData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Profit</div>
-          <div className="text-xs text-gray-600 mt-1">₹{totalProfitability.toLocaleString()}</div>
+          <div className="text-xs text-gray-600 mt-1">{currencySign()}{totalProfitability.toLocaleString()}</div>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -344,17 +345,17 @@ export default function FleetUtilizationPage() {
                     <div className="text-xs text-gray-500 mt-1">Avg: {vehicle.avgTripDistance} km/trip</div>
                   </td>
                   <td>
-                    <div className="font-semibold text-gray-900">₹{(vehicle.totalRevenue ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-600">₹{vehicle.revenuePerKm}/km</div>
-                    <div className="text-xs text-gray-600">₹{vehicle.revenuePerDay}/day</div>
+                    <div className="font-semibold text-gray-900">{currencySign(vehicle.currency)}{(vehicle.totalRevenue ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">{currencySign(vehicle.currency)}{vehicle.revenuePerKm}/km</div>
+                    <div className="text-xs text-gray-600">{currencySign(vehicle.currency)}{vehicle.revenuePerDay}/day</div>
                   </td>
                   <td>
-                    <div className="text-gray-900">₹{(vehicle.operatingCost ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-600">Fuel: ₹{(vehicle.fuelCost ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-600">Maint: ₹{(vehicle.maintenanceCost ?? 0).toLocaleString()}</div>
+                    <div className="text-gray-900">{currencySign(vehicle.currency)}{(vehicle.operatingCost ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">Fuel: {currencySign(vehicle.currency)}{(vehicle.fuelCost ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">Maint: {currencySign(vehicle.currency)}{(vehicle.maintenanceCost ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
-                    <div className="font-semibold text-green-600">₹{(vehicle.profitability ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-green-600">{currencySign(vehicle.currency)}{(vehicle.profitability ?? 0).toLocaleString()}</div>
                     <div className={`font-medium ${getProfitMarginColor(vehicle.profitMargin)}`}>
                       {Number(vehicle.profitMargin ?? 0).toFixed(1)}% margin
                     </div>

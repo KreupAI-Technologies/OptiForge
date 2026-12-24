@@ -10,7 +10,7 @@ import {
  ArrowLeft,
  Edit,
  Calendar,
- DollarSign,
+ Banknote,
  Users,
  Package,
  AlertTriangle,
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { projectPortfolioService } from '@/services/project-portfolio.service';
 import { ProjectViewService, type ProjectTeamMember, type ProjectDeliverableItem } from '@/services/project-view.service';
+import { companyCurrency } from '@/lib/currency';
 
 // Map a raw backend status onto the page's display status vocabulary.
 function pct(part: number, whole: number): number {
@@ -200,7 +201,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
  const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
    style: 'currency',
-   currency: 'INR',
+   currency: companyCurrency(),
    minimumFractionDigits: 0,
   }).format(amount);
  };
@@ -324,7 +325,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
     <div className="bg-white rounded-lg border border-gray-200 p-3">
      <div className="flex items-center justify-between mb-2">
       <p className="text-sm text-gray-600">Budget Utilization</p>
-      <DollarSign className="w-4 h-4 text-green-600" />
+      <Banknote className="w-4 h-4 text-green-600" />
      </div>
      <p className="text-xl font-semibold text-gray-900">{formatCurrency(project.actualCost)}</p>
      <p className="text-sm text-gray-500 mt-1">of {formatCurrency(project.budget)}</p>

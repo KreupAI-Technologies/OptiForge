@@ -27,6 +27,7 @@ import {
   Filter,
   RefreshCw,
 } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // INTERFACES
@@ -1490,10 +1491,10 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
                       </td>
                       <td className="text-gray-700">{item.location}</td>
                       <td className="text-right text-gray-900">
-                        ${Number(item.cost ?? 0).toFixed(2)}
+                        {currencySign()}{Number(item.cost ?? 0).toFixed(2)}
                       </td>
                       <td className="text-right font-medium text-gray-900">
-                        ${(item.cost * item.quantity).toFixed(2)}
+                        {currencySign()}{(item.cost * item.quantity).toFixed(2)}
                       </td>
                     </tr>
                   ))}
@@ -1502,7 +1503,7 @@ export const ViewMovementDetailsModal: React.FC<ViewMovementDetailsModalProps> =
                       Total Cost:
                     </td>
                     <td className="text-right text-gray-900">
-                      ${totalCost.toFixed(2)}
+                      {currencySign()}{totalCost.toFixed(2)}
                     </td>
                   </tr>
                 </tbody>

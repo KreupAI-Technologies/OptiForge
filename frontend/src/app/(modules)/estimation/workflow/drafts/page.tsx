@@ -14,8 +14,9 @@ import {
   Plus,
   Calendar,
   User,
-  DollarSign,
+  Banknote,
 } from 'lucide-react'
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -32,7 +33,7 @@ interface DraftEstimate {
   createdDate: string
   lastModified: string
   completionPercent: number
-  notes: string
+  notes: string; currency?: string;
 }
 
 function mapEstimateToDraft(est: CostEstimate): DraftEstimate {
@@ -49,7 +50,7 @@ function mapEstimateToDraft(est: CostEstimate): DraftEstimate {
     createdDate: est.createdAt ? dateText(est.createdAt) : '',
     lastModified: est.updatedAt ? dateTimeText(est.updatedAt) : '',
     completionPercent: 100,
-    notes: est.description || '',
+    notes: est.description || '', currency: est.currency,
   }
 }
 
@@ -157,10 +158,10 @@ export default function EstimateWorkflowDraftsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue, sharedCurrency(drafts))}</p>
               <p className="text-xs text-gray-600 mt-1">Estimated pipeline</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -233,8 +234,8 @@ export default function EstimateWorkflowDraftsPage() {
                   <span className="text-gray-900 font-medium">{draft.customerName}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
-                  <DollarSign className="h-4 w-4 text-gray-400" />
-                  <span className="text-gray-900 font-semibold">₹{((Number(draft.estimatedValue) || 0) / 100000).toFixed(2)}L</span>
+                  <Banknote className="h-4 w-4 text-gray-400" />
+                  <span className="text-gray-900 font-semibold">{compactMoney(Number(draft.estimatedValue) || 0, draft.currency)}</span>
                   <span className="text-gray-600">• {draft.items} items</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">

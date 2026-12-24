@@ -8,7 +8,7 @@ import { crmService } from '@/services/crm.service';
 import {
   MapPin,
   Users,
-  DollarSign,
+  Banknote,
   TrendingUp,
   Plus,
   Edit,
@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface Territory {
   id: string;
@@ -68,7 +69,7 @@ interface Territory {
     customerSatisfaction: number;
   };
   createdAt: string;
-  lastModified: string;
+  lastModified: string; currency?: string;
 }
 
 export default function TerritoriesPage() {
@@ -123,7 +124,7 @@ export default function TerritoriesPage() {
             growth: { accountsChange: 0, revenueChange: 0 },
             metrics: { totalLeads: 0, convertedLeads: 0, customerSatisfaction: 0 },
             createdAt: t?.createdAt ? String(t.createdAt).slice(0, 10) : '',
-            lastModified: t?.updatedAt ? String(t.updatedAt).slice(0, 10) : '',
+            lastModified: t?.updatedAt ? String(t.updatedAt).slice(0, 10) : '', currency: t?.currency,
           };
         });
         if (!cancelled) setTerritories(mapped);
@@ -169,10 +170,10 @@ export default function TerritoriesPage() {
     },
     {
       label: 'Total Revenue',
-      value: '$' + (territories.reduce((sum, t) => sum + (Number(t.performance.revenue) || 0), 0) / 1000000).toFixed(1) + 'M',
+      value: currencySign() + (territories.reduce((sum, t) => sum + (Number(t.performance.revenue) || 0), 0) / 1000000).toFixed(1) + 'M',
       change: '+' + (territories.reduce((sum, t) => sum + (t.performance.revenue * t.growth.revenueChange / 100), 0) / 1000000).toFixed(1) + 'M',
       trend: 'up' as const,
-      icon: DollarSign,
+      icon: Banknote,
       color: 'bg-green-600'
     },
     {
@@ -505,7 +506,7 @@ export default function TerritoriesPage() {
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Revenue</p>
                     <p className="text-xl font-semibold text-gray-900">
-                      ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(1)}M
+                      {compactMoney(Number(territory.performance.revenue) || 0, territory.currency)}
                     </p>
                     <div className="flex items-center gap-1 mt-1">
                       <ArrowUpRight className="w-3 h-3 text-green-600" />
@@ -515,7 +516,7 @@ export default function TerritoriesPage() {
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Avg Deal Size</p>
                     <p className="text-xl font-semibold text-gray-900">
-                      ${((Number(territory.performance.avgDealSize) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(territory.performance.avgDealSize) || 0, territory.currency)}
                     </p>
                     <p className="text-xs text-gray-600 mt-1">Per deal</p>
                   </div>
@@ -560,10 +561,10 @@ export default function TerritoriesPage() {
                   </div>
                   <div className="flex items-center justify-between mt-1">
                     <span className="text-xs text-gray-600">
-                      ${((Number(territory.performance.revenue) || 0) / 1000000).toFixed(2)}M
+                      {compactMoney(Number(territory.performance.revenue) || 0, territory.currency)}
                     </span>
                     <span className="text-xs text-gray-600">
-                      ${((Number(territory.performance.quota) || 0) / 1000000).toFixed(2)}M
+                      {compactMoney(Number(territory.performance.quota) || 0, territory.currency)}
                     </span>
                   </div>
                 </div>

@@ -5,11 +5,12 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, DollarSign, Users, TrendingUp } from 'lucide-react';
+import { Download, Banknote, Users, TrendingUp } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface PayrollData {
     totalPayroll: number;
@@ -81,25 +82,25 @@ export default function PayrollReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Payroll"
-                    value={`$${((Number(data.totalPayroll) || 0) / 1000).toFixed(0)}K`}
-                    icon={DollarSign}
+                    value={`${compactMoney(Number(data.totalPayroll) || 0)}`}
+                    icon={Banknote}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
                 <ClickableKPICard
                     title="Total Deductions"
-                    value={`$${((Number(data.totalDeductions) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.totalDeductions) || 0)}`}
                     icon={TrendingUp}
                     onClick={() => router.push('/reports/hr/payroll/department?status=Deductions')}
                 />
                 <ClickableKPICard
                     title="Net Payroll"
-                    value={`$${((Number(data.netPayroll) || 0) / 1000).toFixed(0)}K`}
-                    icon={DollarSign}
+                    value={`${compactMoney(Number(data.netPayroll) || 0)}`}
+                    icon={Banknote}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
                 <ClickableKPICard
                     title="Avg Salary"
-                    value={`$${(data.avgSalary ?? 0).toLocaleString()}`}
+                    value={`${currencySign()}${(data.avgSalary ?? 0).toLocaleString()}`}
                     icon={Users}
                     onClick={() => router.push('/reports/hr/payroll/department')}
                 />
@@ -114,7 +115,7 @@ export default function PayrollReport() {
                                 <div key={idx}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.type}</span>
-                                        <span className="font-semibold">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold">{compactMoney(Number(item.amount) || 0)}</span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
                                         <div className="bg-red-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalDeductions || 1)) * 100}%` }} />
@@ -149,9 +150,9 @@ export default function PayrollReport() {
                                 >
                                     <td className="font-medium">{dept.dept}</td>
                                     <td className="text-center">{dept.employees}</td>
-                                    <td className="text-right text-blue-600">${((Number(dept.gross) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="text-right text-red-600">${((Number(dept.deductions) || 0) / 1000).toFixed(0)}K</td>
-                                    <td className="text-right font-semibold text-green-600">${((Number(dept.net) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right text-blue-600">{compactMoney(Number(dept.gross) || 0)}</td>
+                                    <td className="text-right text-red-600">{compactMoney(Number(dept.deductions) || 0)}</td>
+                                    <td className="text-right font-semibold text-green-600">{compactMoney(Number(dept.net) || 0)}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

@@ -2,6 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import React, { ReactNode } from 'react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Base PDF Template
@@ -238,7 +239,7 @@ export function QuoteTemplate({
                 {item.quantity} {item.unit || ''}
               </td>
               <td className="border border-gray-300 px-4 py-2 text-right">
-                ${Number(item.unitPrice ?? 0).toFixed(2)}
+                {currencySign()}{Number(item.unitPrice ?? 0).toFixed(2)}
               </td>
               {lineItems.some(i => i.discount) && (
                 <td className="border border-gray-300 px-4 py-2 text-right">
@@ -246,7 +247,7 @@ export function QuoteTemplate({
                 </td>
               )}
               <td className="border border-gray-300 px-4 py-2 text-right font-medium">
-                ${Number(item.total ?? 0).toFixed(2)}
+                {currencySign()}{Number(item.total ?? 0).toFixed(2)}
               </td>
             </tr>
           ))}
@@ -258,23 +259,23 @@ export function QuoteTemplate({
         <div className="w-64">
           <div className="flex justify-between py-2 border-b border-gray-200">
             <span>Subtotal:</span>
-            <span className="font-medium">${subtotal.toFixed(2)}</span>
+            <span className="font-medium">{currencySign()}{subtotal.toFixed(2)}</span>
           </div>
           {discount && discount > 0 && (
             <div className="flex justify-between py-2 border-b border-gray-200 text-green-600">
               <span>Discount:</span>
-              <span>-${discount.toFixed(2)}</span>
+              <span>-{currencySign()}{discount.toFixed(2)}</span>
             </div>
           )}
           {tax !== undefined && (
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span>Tax {taxRate ? `(${taxRate}%)` : ''}:</span>
-              <span>${tax.toFixed(2)}</span>
+              <span>{currencySign()}{tax.toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between py-3 text-lg font-bold">
             <span>Total:</span>
-            <span className="text-blue-600">${total.toFixed(2)}</span>
+            <span className="text-blue-600">{currencySign()}{total.toFixed(2)}</span>
           </div>
         </div>
       </div>
@@ -425,8 +426,8 @@ export function InvoiceTemplate({
             <tr key={item.id} className={index % 2 === 0 ? 'bg-gray-50' : ''}>
               <td className="px-4 py-3">{item.description}</td>
               <td className="px-4 py-3 text-center">{item.quantity}</td>
-              <td className="px-4 py-3 text-right">${Number(item.unitPrice ?? 0).toFixed(2)}</td>
-              <td className="px-4 py-3 text-right font-medium">${Number(item.total ?? 0).toFixed(2)}</td>
+              <td className="px-4 py-3 text-right">{currencySign()}{Number(item.unitPrice ?? 0).toFixed(2)}</td>
+              <td className="px-4 py-3 text-right font-medium">{currencySign()}{Number(item.total ?? 0).toFixed(2)}</td>
             </tr>
           ))}
         </tbody>
@@ -437,34 +438,34 @@ export function InvoiceTemplate({
         <div className="w-72 bg-gray-50 p-3 rounded-lg">
           <div className="flex justify-between py-2">
             <span>Subtotal:</span>
-            <span>${subtotal.toFixed(2)}</span>
+            <span>{currencySign()}{subtotal.toFixed(2)}</span>
           </div>
           {discount && discount > 0 && (
             <div className="flex justify-between py-2 text-green-600">
               <span>Discount:</span>
-              <span>-${discount.toFixed(2)}</span>
+              <span>-{currencySign()}{discount.toFixed(2)}</span>
             </div>
           )}
           {tax !== undefined && (
             <div className="flex justify-between py-2">
               <span>Tax {taxRate ? `(${taxRate}%)` : ''}:</span>
-              <span>${tax.toFixed(2)}</span>
+              <span>{currencySign()}{tax.toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between py-2 border-t border-gray-300 font-bold">
             <span>Total:</span>
-            <span>${total.toFixed(2)}</span>
+            <span>{currencySign()}{total.toFixed(2)}</span>
           </div>
           {amountPaid > 0 && (
             <div className="flex justify-between py-2 text-green-600">
               <span>Amount Paid:</span>
-              <span>-${amountPaid.toFixed(2)}</span>
+              <span>-{currencySign()}{amountPaid.toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between py-3 text-xl font-bold border-t border-gray-400">
             <span>Balance Due:</span>
             <span className={actualBalanceDue > 0 ? 'text-red-600' : 'text-green-600'}>
-              ${actualBalanceDue.toFixed(2)}
+              {currencySign()}{actualBalanceDue.toFixed(2)}
             </span>
           </div>
         </div>
@@ -548,7 +549,7 @@ export function POTemplate({
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(val);
   };

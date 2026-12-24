@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Users, TrendingUp, DollarSign, Target, Mail, Phone, Building2, MapPin, Edit, RefreshCw, Search, Eye } from 'lucide-react';
+import { ArrowLeft, Users, TrendingUp, Banknote, Target, Mail, Phone, Building2, MapPin, Edit, RefreshCw, Search, Eye } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { compact, criterionLabel, growthText } from '@/components/crm/segment-format';
@@ -224,7 +224,7 @@ export default function SegmentDetailPage() {
                 {compact(segment.totalRevenue)}
               </p>
             </div>
-            <DollarSign className="h-5 w-5 text-green-600" />
+            <Banknote className="h-5 w-5 text-green-600" />
           </div>
         </div>
 

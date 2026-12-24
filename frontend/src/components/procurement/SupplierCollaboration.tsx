@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Users, MessageCircle, FileText, Bell, Share2, Briefcase, Target, CheckCircle,
-  Search, Download, Upload, Eye, Star, DollarSign, Plus, ExternalLink,
+  Search, Download, Upload, Eye, Star, Banknote, Plus, ExternalLink,
 } from 'lucide-react';
 import {
   ShareForecastModal,
@@ -690,7 +690,7 @@ const SupplierCollaboration: React.FC = () => {
             <Share2 /> Share Forecast
           </Button>
           <Button variant="outline" onClick={() => setIsRequestQuotesModalOpen(true)}>
-            <DollarSign /> Request Quotes
+            <Banknote /> Request Quotes
           </Button>
           <Button variant="outline" onClick={() => setIsCollaborateDesignModalOpen(true)}>
             <Users /> Collaborate

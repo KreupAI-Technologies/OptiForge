@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Edit, Trash2 } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 // ==================== 1. Create Project Type Modal ====================
 interface CreateProjectTypeModalProps {
@@ -518,7 +519,7 @@ export function ViewTypeDetailsModal({ isOpen, onClose, type }: ViewTypeDetailsM
                   <p className="text-xs text-gray-600">Success Rate</p>
                 </div>
                 <div className="rounded-lg text-center px-3 py-2 bg-white border border-gray-200">
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(type.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(type.totalRevenue) || 0)}</p>
                   <p className="text-xs text-gray-600">Revenue</p>
                 </div>
               </div>

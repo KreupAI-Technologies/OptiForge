@@ -3,7 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { Building2, Star, DollarSign, Clock, Shield, Award, TrendingUp, TrendingDown, Minus, Check, X, ChevronDown, ChevronUp, Plus, Filter, ArrowUpDown } from 'lucide-react';
+import { Building2, Star, Banknote, Clock, Shield, Award, TrendingUp, TrendingDown, Minus, Check, X, ChevronDown, ChevronUp, Plus, Filter, ArrowUpDown } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // Types
 export interface VendorMetrics {
@@ -44,7 +45,7 @@ interface VendorComparisonMatrixProps {
 }
 
 const comparisonCriteria = [
-  { key: 'price', label: 'Unit Price', icon: DollarSign, format: 'currency', lowerIsBetter: true },
+  { key: 'price', label: 'Unit Price', icon: Banknote, format: 'currency', lowerIsBetter: true },
   { key: 'leadTime', label: 'Lead Time', icon: Clock, format: 'days', lowerIsBetter: true },
   { key: 'qualityScore', label: 'Quality Score', icon: Award, format: 'percent', lowerIsBetter: false },
   { key: 'deliveryReliability', label: 'Delivery Reliability', icon: TrendingUp, format: 'percent', lowerIsBetter: false },
@@ -150,7 +151,7 @@ export function VendorComparisonMatrix({
   const formatValue = (value: number | string, format: string): string => {
     switch (format) {
       case 'currency':
-        return `$${(value as number).toFixed(2)}`;
+        return `${currencySign()}${(value as number).toFixed(2)}`;
       case 'days':
         return `${value} days`;
       case 'percent':

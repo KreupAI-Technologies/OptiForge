@@ -17,6 +17,7 @@ import {
   Send,
   X,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface AdjustmentItem {
   id: number;
@@ -239,7 +240,7 @@ export default function CreateAdjustmentPage() {
           <div className="flex items-center justify-between mb-2">
             {totalValueImpact >= 0 ? <TrendingUp className="w-5 h-5 text-purple-600" /> : <TrendingDown className="w-5 h-5 text-orange-600" />}
             <span className={`text-xl font-semibold ${totalValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
-              ₹{Math.abs(totalValueImpact / 1000).toFixed(1)}K
+              {currencySign()}{Math.abs(totalValueImpact / 1000).toFixed(1)}K
             </span>
           </div>
           <div className={`text-sm font-medium ${totalValueImpact >= 0 ? 'text-purple-700' : 'text-orange-700'}`}>Value Impact</div>
@@ -396,7 +397,7 @@ export default function CreateAdjustmentPage() {
                   </td>
                   <td>
                     <span className={`font-medium ${item.valueImpact >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{Math.abs(item.valueImpact).toLocaleString()}
+                      {currencySign()}{Math.abs(item.valueImpact).toLocaleString()}
                     </span>
                   </td>
                   <td>
@@ -439,7 +440,7 @@ export default function CreateAdjustmentPage() {
           <div>
             <h4 className="text-sm font-medium text-yellow-900">High Value Adjustment Warning</h4>
             <p className="text-sm text-yellow-700 mt-1">
-              This adjustment has a significant negative impact on inventory value (₹{Math.abs(totalValueImpact / 1000).toFixed(1)}K). 
+              This adjustment has a significant negative impact on inventory value ({currencySign()}{Math.abs(totalValueImpact / 1000).toFixed(1)}K). 
               Additional approval may be required.
             </p>
           </div>

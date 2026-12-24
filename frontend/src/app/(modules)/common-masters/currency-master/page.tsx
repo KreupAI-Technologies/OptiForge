@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Currency } from '@/data/common-masters/currencies';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 export default function CurrencyMasterPage() {
   const [currencies, setCurrencies] = useState<Currency[]>([]);
@@ -539,7 +540,7 @@ export default function CurrencyMasterPage() {
                   value={form.symbol}
                   onChange={(e) => setForm({ ...form, symbol: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="e.g. $"
+                  placeholder={`e.g. ${currencySign()}`}
                 />
               </div>
               {editingCurrency && (

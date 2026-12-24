@@ -1,4 +1,5 @@
 import { apiClient } from './api/client';
+import { companyCurrency } from '@/lib/currency';
 
 // ============================================================================
 // INTERFACES
@@ -186,7 +187,7 @@ export function mapApiWorkCenter(w: ApiWorkCenter): WorkCenter {
       laborRate: num(w.laborCostPerHour),
       overheadRate: num(w.overheadCostPerHour),
       setupCost: num(w.setupCost),
-      currency: 'INR',
+      currency: companyCurrency(),
     },
     supervisor: opt(w.supervisorId),
     supervisorName: opt(w.supervisorName),

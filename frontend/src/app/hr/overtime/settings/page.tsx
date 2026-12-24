@@ -3,11 +3,12 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { DollarSign, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
+import { Banknote, Clock, Users, Calendar, CheckCircle, AlertCircle, Save, Edit, Plus, Trash2, X } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
 import { AddOTRateModal } from '@/components/hr/AddOTRateModal';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface OTRate {
   id: string;
@@ -16,7 +17,7 @@ interface OTRate {
   hourlyRate: number;
   multiplier: number;
   effectiveFrom: string;
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive'; currency?: string;
 }
 
 export default function OTSettingsPage() {
@@ -110,7 +111,7 @@ export default function OTSettingsPage() {
     hourlyRate: Number(r.hourly_rate ?? r.hourlyRate ?? 0),
     multiplier: Number(r.multiplier ?? 1),
     effectiveFrom: r.effective_from ? String(r.effective_from).slice(0, 10) : (r.effectiveFrom || ''),
-    status: (r.status === 'inactive' ? 'inactive' : 'active'),
+    status: (r.status === 'inactive' ? 'inactive' : 'active'), currency: r.currency,
   });
 
   useEffect(() => {
@@ -138,7 +139,7 @@ export default function OTSettingsPage() {
     },
     { key: 'hourlyRate', label: 'Base Hourly Rate', sortable: true,
       render: (v: number) => (
-        <div className="font-semibold text-green-700">₹{v.toLocaleString('en-IN')}/hr</div>
+        <div className="font-semibold text-green-700">{currencySign()}{v.toLocaleString('en-IN')}/hr</div>
       )
     },
     { key: 'multiplier', label: 'OT Multiplier', sortable: true,
@@ -150,7 +151,7 @@ export default function OTSettingsPage() {
       render: (_: any, row: OTRate) => {
         const otRate = row.hourlyRate * row.multiplier;
         return (
-          <div className="font-semibold text-indigo-700">₹{otRate.toLocaleString('en-IN')}/hr</div>
+          <div className="font-semibold text-indigo-700">{currencySign()}{otRate.toLocaleString('en-IN')}/hr</div>
         );
       }
     },
@@ -230,7 +231,7 @@ export default function OTSettingsPage() {
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               OT Rates
             </div>
           </button>
@@ -297,18 +298,18 @@ export default function OTSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Lowest OT Rate</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{Math.min(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{Math.min(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
                   <p className="text-xs text-gray-500 mt-1">Grade E1</p>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Highest OT Rate</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{Math.max(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{Math.max(...otRates.map(r => r.hourlyRate * r.multiplier)).toLocaleString('en-IN')}/hr</p>
                   <p className="text-xs text-gray-500 mt-1">Grade M3</p>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-1">Average OT Rate</p>
                   <p className="text-xl font-semibold text-gray-900">
-                    ₹{Math.round(otRates.reduce((sum, r) => sum + (r.hourlyRate * r.multiplier), 0) / (otRates.length || 1)).toLocaleString('en-IN')}/hr
+                    {currencySign(sharedCurrency(otRates))}{Math.round(otRates.reduce((sum, r) => sum + (r.hourlyRate * r.multiplier), 0) / (otRates.length || 1)).toLocaleString('en-IN')}/hr
                   </p>
                   <p className="text-xs text-gray-500 mt-1">Across all grades</p>
                 </div>
@@ -850,7 +851,7 @@ export default function OTSettingsPage() {
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-2">
-                <DollarSign className="w-4 h-4" />
+                <Banknote className="w-4 h-4" />
                 <h2 className="text-base font-semibold">Edit OT Rate</h2>
               </div>
               <button onClick={() => setEditRate(null)} className="text-gray-900 hover:bg-gray-100 p-1 rounded transition-colors">
@@ -876,7 +877,7 @@ export default function OTSettingsPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Base Hourly Rate (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Base Hourly Rate ({currencySign()})</label>
                   <input type="number" value={editForm.hourlyRate} onChange={(e) => setEditForm({ ...editForm, hourlyRate: e.target.value })} step="10" min="0" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>

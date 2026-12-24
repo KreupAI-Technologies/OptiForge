@@ -8,6 +8,7 @@ import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, TrendingUp, User, MapPin, FileText, Download, Filter, AlertTriangle, CheckCircle } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface PartsConsumption {
   id: string;
@@ -299,7 +300,7 @@ export default function PartsConsumptionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
             <TrendingUp className="w-5 h-5 text-green-600" />
           </div>
@@ -536,7 +537,7 @@ export default function PartsConsumptionPage() {
                         {consumption.totalItems} items
                       </div>
                       <div className="font-medium text-gray-900">
-                        ₹{((Number(consumption.totalValue) || 0) / 1000).toFixed(1)}K
+                        {compactMoney(Number(consumption.totalValue) || 0)}
                       </div>
                       <div className="text-xs text-gray-500">
                         Cost Center: {consumption.costCenter}
@@ -728,7 +729,7 @@ export default function PartsConsumptionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Value:</span>
-                    <span className="font-medium">₹{((Number(selectedConsumption.totalValue) || 0) / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">{compactMoney(Number(selectedConsumption.totalValue) || 0)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Cost Center:</span>
@@ -782,8 +783,8 @@ export default function PartsConsumptionPage() {
                           </td>
                           <td>
                             <div>
-                              <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
-                              <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
+                              <div>{currencySign()}{(item.unitCost ?? 0).toLocaleString()}</div>
+                              <div className="text-gray-500">Total: {currencySign()}{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
                           <td>

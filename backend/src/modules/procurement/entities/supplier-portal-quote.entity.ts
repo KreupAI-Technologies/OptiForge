@@ -39,7 +39,7 @@ export class SupplierPortalQuote {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   unitPrice: number;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ type: 'integer', nullable: true })

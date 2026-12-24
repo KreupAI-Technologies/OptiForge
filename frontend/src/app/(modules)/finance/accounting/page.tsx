@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, BookOpen, Calendar, AlertCircle, CheckCircle, Clock, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { JournalService } from '@/services/journal.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface JournalEntry {
   id: string;
@@ -20,7 +21,7 @@ interface JournalEntry {
   referenceNumber: string;
   postedBy: string;
   postedDate: string;
-  status: 'draft' | 'posted' | 'reversed';
+  status: 'draft' | 'posted' | 'reversed'; currency?: string;
 }
 
 const statusColors = {
@@ -104,7 +105,7 @@ export default function AccountingPage() {
               referenceNumber: e.reference ?? e.referenceNumber ?? '',
               postedBy: e.postedBy ?? e.submittedBy ?? '',
               postedDate,
-              status,
+              status, currency: e.currency,
             });
           });
         });
@@ -173,7 +174,7 @@ export default function AccountingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Credits</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalCredits) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalCredits) || 0, sharedCurrency(entries))}</p>
               </div>
               <ArrowDownCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -183,7 +184,7 @@ export default function AccountingPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Debits</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalDebits) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalDebits) || 0, sharedCurrency(entries))}</p>
               </div>
               <ArrowUpCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -194,7 +195,7 @@ export default function AccountingPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Balance</p>
                 <p className={`text-xl font-semibold mt-1 ${balance === 0 ? 'text-gray-600' : 'text-gray-600'}`}>
-                  ${Math.abs(balance).toLocaleString()}
+                  {currencySign(sharedCurrency(entries))}{Math.abs(balance).toLocaleString()}
                 </p>
                 <p className="text-xs text-gray-600 mt-1">{balance === 0 ? 'Balanced' : balance > 0 ? 'Debit' : 'Credit'}</p>
               </div>
@@ -322,14 +323,14 @@ export default function AccountingPage() {
                     </td>
                     <td>
                       {entry.debitAmount > 0 ? (
-                        <div className="font-semibold text-orange-700">${(entry.debitAmount ?? 0).toLocaleString()}</div>
+                        <div className="font-semibold text-orange-700">{currencySign(entry.currency)}{(entry.debitAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}
                     </td>
                     <td>
                       {entry.creditAmount > 0 ? (
-                        <div className="font-semibold text-green-700">${(entry.creditAmount ?? 0).toLocaleString()}</div>
+                        <div className="font-semibold text-green-700">{currencySign(entry.currency)}{(entry.creditAmount ?? 0).toLocaleString()}</div>
                       ) : (
                         <div className="text-gray-400">-</div>
                       )}

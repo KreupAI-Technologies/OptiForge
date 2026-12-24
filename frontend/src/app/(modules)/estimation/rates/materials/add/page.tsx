@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -91,7 +92,7 @@ export default function AddMaterialRatePage() {
         name: materialName,
         category,
         unit: unit as any,
-        currency: 'INR',
+        currency: companyCurrency(),
         standardRate: parseFloat(currentRate),
         isActive: status === 'active',
         effectiveFrom: effectiveFrom || undefined,
@@ -250,10 +251,10 @@ export default function AddMaterialRatePage() {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Current Rate (₹) <span className="text-red-500">*</span>
+                  Current Rate ({currencySign()}) <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                   <input
                     type="number"
                     value={currentRate}

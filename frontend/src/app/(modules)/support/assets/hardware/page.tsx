@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
-import { Monitor, Laptop, Server, Printer, HardDrive, Cpu, AlertCircle, CheckCircle, MapPin, User, DollarSign, Settings, Eye, Edit, Search, Plus, Loader2, Clock } from 'lucide-react'
+import { Monitor, Laptop, Server, Printer, HardDrive, Cpu, AlertCircle, CheckCircle, MapPin, User, Banknote, Settings, Eye, Edit, Search, Plus, Loader2, Clock } from 'lucide-react'
 import { supportAssets, lifecycleOf, HARDWARE_CATEGORIES, HARDWARE_STATUSES, type SupportHardwareAssetRecord, type MaintenanceRecord } from '@/services/support-assets.service'
 import { HardwareAssetModal, MaintenanceModal, RetireAssetModal } from '@/components/support/assets/AssetModals'
+import { currencySign } from '@/lib/currency';
 
 const categoryIcons: Record<string, typeof Monitor> = {
   Desktop: Monitor,
@@ -138,7 +139,7 @@ export default function HardwareAssets() {
           { label: 'In Use', value: stats.inUse, icon: CheckCircle, tone: 'text-green-600' },
           { label: 'Active', value: stats.active, icon: Server, tone: 'text-blue-600' },
           { label: 'Maintenance', value: stats.maintenance, icon: AlertCircle, tone: 'text-yellow-600' },
-          { label: 'Total Value', value: `$${((Number(stats.totalValue) || 0) / 1000).toFixed(1)}k`, icon: DollarSign, tone: 'text-green-600' },
+          { label: 'Total Value', value: `${currencySign()}${((Number(stats.totalValue) || 0) / 1000).toFixed(1)}k`, icon: Banknote, tone: 'text-green-600' },
           { label: 'Avg Age', value: stats.avgAge, icon: Clock, tone: 'text-purple-600' },
         ].map(card => (
           <div key={card.label} className="bg-white rounded-lg border p-3">
@@ -236,7 +237,7 @@ export default function HardwareAssets() {
                       </div>
                     </td>
                     <td>
-                      <p className="font-medium">${(asset.purchase?.cost ?? 0).toLocaleString()}</p>
+                      <p className="font-medium">{currencySign()}{(asset.purchase?.cost ?? 0).toLocaleString()}</p>
                       <p className="text-xs text-gray-600">{life.depreciation}% deprec.</p>
                     </td>
                     <td>
@@ -284,8 +285,8 @@ export default function HardwareAssets() {
                   ['Location', [selected.location?.building, selected.location?.floor, selected.location?.room].filter(Boolean).join(', ')],
                   ['Assigned To', selected.assignedTo?.name ? `${selected.assignedTo.name} (${selected.assignedTo.department || '—'})` : 'Unassigned'],
                   ['Purchased', selected.purchase?.date],
-                  ['Cost', `$${(selected.purchase?.cost ?? 0).toLocaleString()}`],
-                  ['Book value', `$${lifecycleOf(selected).bookValue.toLocaleString()}`],
+                  ['Cost', `${currencySign()}${(selected.purchase?.cost ?? 0).toLocaleString()}`],
+                  ['Book value', `${currencySign()}${lifecycleOf(selected).bookValue.toLocaleString()}`],
                   ['Warranty until', selected.purchase?.warrantyExpiry],
                   ['Expected life', selected.lifecycle?.expectedLife],
                   ['Last service', selected.maintenance?.lastService],
@@ -315,7 +316,7 @@ export default function HardwareAssets() {
                     {history.map(m => (
                       <li key={m.id} className="flex justify-between p-2">
                         <span>{m.maintenanceNumber} · {m.maintenanceType} · due {m.dueDate}</span>
-                        <span className="text-gray-600">{m.status}{m.actualCost != null ? ` · $${m.actualCost}` : ''}</span>
+                        <span className="text-gray-600">{m.status}{m.actualCost != null ? ` · ${currencySign()}${m.actualCost}` : ''}</span>
                       </li>
                     ))}
                   </ul>

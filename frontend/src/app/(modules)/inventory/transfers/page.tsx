@@ -12,7 +12,7 @@ import {
   CheckCircle,
   Package,
   Truck,
-  DollarSign,
+  Banknote,
   Plus,
   Filter,
   Trash2,
@@ -32,6 +32,7 @@ import {
 } from '@/components/inventory/InventoryTransferModals'
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv, printCurrentView } from '@/lib/export'
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface StockTransfer {
   id: string
@@ -167,8 +168,8 @@ const InventoryTransfersPage = () => {
     },
     {
       title: 'Total Value',
-      value: totalValue > 1000000 ? `₹${(totalValue / 1000000).toFixed(1)}M` : `₹${(totalValue / 1000).toFixed(0)}K`,
-      icon: DollarSign,
+      value: totalValue > 1000000 ? `${compactMoney(totalValue)}` : `${compactMoney(totalValue)}`,
+      icon: Banknote,
       gradient: 'bg-primary-600'
     }
   ]
@@ -187,7 +188,7 @@ const InventoryTransfersPage = () => {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount)
   }

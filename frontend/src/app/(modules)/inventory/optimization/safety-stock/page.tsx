@@ -19,6 +19,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface SafetyStockItem {
     id: string;
@@ -221,10 +222,10 @@ const SafetyStockPage = () => {
                 <div className="space-y-2">
                     <div className="bg-white p-3 rounded-lg border border-gray-200">
                         <p className="text-sm font-medium text-gray-500 mb-1">Total Safety Stock Investment</p>
-                        <p className="text-xl font-semibold text-gray-900">${totalProjectedInvestment.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-gray-900">{currencySign()}{totalProjectedInvestment.toLocaleString()}</p>
                         <div className={`text-sm mt-1 flex items-center gap-1 ${investmentDiff >= 0 ? 'text-red-600' : 'text-green-600'}`}>
                             {investmentDiff >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                            {investmentDiff >= 0 ? '+' : ''}${Math.abs(investmentDiff).toLocaleString()} vs Current
+                            {investmentDiff >= 0 ? '+' : ''}{currencySign()}{Math.abs(investmentDiff).toLocaleString()} vs Current
                         </div>
                     </div>
 
@@ -301,7 +302,7 @@ const SafetyStockPage = () => {
                                             </div>
                                         </td>
                                         <td className="text-right">
-                                            <span className="text-gray-600">${holdingCost}/yr</span>
+                                            <span className="text-gray-600">{currencySign()}{holdingCost}/yr</span>
                                         </td>
                                         <td className="text-right">
                                             <button

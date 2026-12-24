@@ -8,7 +8,7 @@ import {
   XCircle,
   User,
   Calendar,
-  DollarSign,
+  Banknote,
   FileText,
   MessageSquare,
   ChevronRight,
@@ -165,7 +165,7 @@ export default function ApprovalsPage() {
       case 'vendor':
         return <Building2 className="h-4 w-4" />
       case 'payment':
-        return <DollarSign className="h-4 w-4" />
+        return <Banknote className="h-4 w-4" />
       default:
         return <FileText className="h-4 w-4" />
     }
@@ -508,7 +508,7 @@ export default function ApprovalsPage() {
                         </span>
                         {request.amount > 0 && (
                           <span className="flex items-center gap-1 font-medium text-gray-700">
-                            <DollarSign className="h-3 w-3" />
+                            <Banknote className="h-3 w-3" />
                             {request.currency} {(request.amount ?? 0).toLocaleString()}
                           </span>
                         )}

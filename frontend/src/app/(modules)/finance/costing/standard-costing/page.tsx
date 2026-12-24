@@ -17,6 +17,7 @@ import {
   Clock,
   Layers,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface BreakdownItem {
   description: string
@@ -135,7 +136,7 @@ export default function StandardCostingPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }

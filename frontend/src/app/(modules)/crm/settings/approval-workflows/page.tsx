@@ -6,6 +6,7 @@ import { Plus, Edit2, Trash2, Play, Pause, CheckCircle, XCircle, Clock, Users, A
 import { useToast } from '@/components/ui'
 import crmService from '@/services/crm.service'
 import { ApprovalWorkflowDialog, type ApprovalWorkflowInput } from '@/components/crm/ApprovalWorkflowDialog'
+import { compactMoney } from '@/lib/currency';
 
 /** stages / conditions are stored as JSON text. */
 function jsonList(value: unknown): any[] {
@@ -172,7 +173,7 @@ export default function ApprovalWorkflowsPage() {
   const formatConditions = (conditions: WorkflowCondition[]) => {
     return conditions.map(c => {
       const value = typeof c.value === 'number' && c.value > 1000
-        ? `₹${((Number(c.value) || 0) / 100000).toFixed(2)}L`
+        ? `${compactMoney(Number(c.value) || 0)}`
         : c.value
       return `${(c.field ?? '').replace('_', ' ')} ${c.operator} ${value}`
     }).join(' AND ')

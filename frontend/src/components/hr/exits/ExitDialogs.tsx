@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { Exit, RESIGNATION_REASONS, exitsService as api } from '@/services/hr-exits.service';
 import { Field, Shell, errText, input, num } from '../recruitment/ui';
+import { currencySign } from '@/lib/currency';
 
 function useSubmit(onDone: (e?: Exit) => void, onClose: () => void) {
   const [busy, setBusy] = useState(false);
@@ -243,12 +244,12 @@ export function SettlementDialog({ x, onClose, onSaved }: { x: Exit; onClose: ()
       <div className="grid grid-cols-2 gap-3">
         <Field label="Days to pay in the last month (blank = up to last day)"><input type="number" min={0} max={31} className={input} value={f.salaryDays} onChange={set('salaryDays')} /></Field>
         <Field label="Leave days to encash (blank = encashable balance)"><input type="number" min={0} className={input} value={f.leaveEncashDays} onChange={set('leaveEncashDays')} /></Field>
-        <Field label="Bonus (₹)"><input type="number" min={0} className={input} value={f.bonus} onChange={set('bonus')} /></Field>
-        <Field label="Other earnings (₹)"><input type="number" min={0} className={input} value={f.otherEarnings} onChange={set('otherEarnings')} /></Field>
-        <Field label="Loan recovery (₹)"><input type="number" min={0} className={input} value={f.loanRecovery} onChange={set('loanRecovery')} /></Field>
-        <Field label="Advance recovery (₹)"><input type="number" min={0} className={input} value={f.advanceRecovery} onChange={set('advanceRecovery')} /></Field>
-        <Field label="Tax deduction (₹)"><input type="number" min={0} className={input} value={f.taxDeduction} onChange={set('taxDeduction')} /></Field>
-        <Field label="Other deductions (₹)"><input type="number" min={0} className={input} value={f.otherDeductions} onChange={set('otherDeductions')} /></Field>
+        <Field label={`Bonus (${currencySign()})`}><input type="number" min={0} className={input} value={f.bonus} onChange={set('bonus')} /></Field>
+        <Field label={`Other earnings (${currencySign()})`}><input type="number" min={0} className={input} value={f.otherEarnings} onChange={set('otherEarnings')} /></Field>
+        <Field label={`Loan recovery (${currencySign()})`}><input type="number" min={0} className={input} value={f.loanRecovery} onChange={set('loanRecovery')} /></Field>
+        <Field label={`Advance recovery (${currencySign()})`}><input type="number" min={0} className={input} value={f.advanceRecovery} onChange={set('advanceRecovery')} /></Field>
+        <Field label={`Tax deduction (${currencySign()})`}><input type="number" min={0} className={input} value={f.taxDeduction} onChange={set('taxDeduction')} /></Field>
+        <Field label={`Other deductions (${currencySign()})`}><input type="number" min={0} className={input} value={f.otherDeductions} onChange={set('otherDeductions')} /></Field>
         <Field label={`Waive notice shortfall (${x.shortfallDays ?? 0} days)`}>
           <select className={input} value={f.waive} onChange={set('waive')}><option value="no">No, recover it</option><option value="yes">Yes, waive</option></select>
         </Field>

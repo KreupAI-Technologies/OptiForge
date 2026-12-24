@@ -7,6 +7,7 @@ import { ArrowLeft, Eye, Plus, Save, Send, Trash2, X } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface ItemRow {
   key: string;
@@ -115,7 +116,7 @@ export default function RegisterCustomerRFPPage() {
         technicalSpecifications: techSpecs || undefined,
         evaluationCriteria: list(criteria),
         estimatedBudget: budget ? Number(budget) : undefined,
-        currency: 'INR',
+        currency: companyCurrency(),
         paymentTerms: paymentTerms || undefined,
         salesPerson: salesPerson || undefined,
         items: filled.map((i) => ({
@@ -234,7 +235,7 @@ export default function RegisterCustomerRFPPage() {
                 <input type="date" className={input} value={completionDate} onChange={(e) => setCompletionDate(e.target.value)} />
               </label>
               <label>
-                <span className="text-xs text-gray-600">Customer budget ₹</span>
+                <span className="text-xs text-gray-600">Customer budget {currencySign()}</span>
                 <input type="number" min={0} className={input} value={budget} onChange={(e) => setBudget(e.target.value)} />
               </label>
               <label>

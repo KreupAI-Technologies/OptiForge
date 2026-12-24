@@ -7,6 +7,7 @@ import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, Alert
 import { useToast } from '@/components/ui'
 import { crmService } from '@/services/crm.service'
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog'
+import { currencySign } from '@/lib/currency';
 
 const RULE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Rule name', required: true, wide: true },
@@ -252,7 +253,7 @@ export default function AssignmentRulesPage() {
     if (criteria.valueRange) {
       const min = (criteria.valueRange.min ?? 0).toLocaleString('en-IN')
       const max = criteria.valueRange.max === Infinity ? '∞' : (criteria.valueRange.max ?? 0).toLocaleString('en-IN')
-      parts.push(`Value: ₹${min} - ₹${max}`)
+      parts.push(`Value: ${currencySign()}${min} - ${currencySign()}${max}`)
     }
     if (criteria.territory?.length) {
       parts.push(`Territory: ${(criteria.territory ?? []).join(', ')}`)

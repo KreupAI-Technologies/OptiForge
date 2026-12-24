@@ -17,6 +17,7 @@ import {
   Info,
   AlertCircle,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface LineItem {
   id: string;
@@ -466,7 +467,7 @@ export default function EditPurchaseOrderPage() {
         vendorName: matchedVendor ? formData.vendorName : undefined,
         deliveryDate: formData.expectedDelivery || undefined,
         paymentTerms: formData.paymentTerms || undefined,
-        currency: 'INR',
+        currency: companyCurrency(),
         items: (formData.lineItems ?? []).map((it) => ({
           itemId: it.itemCode || it.description,
           itemCode: it.itemCode || it.description,
@@ -934,7 +935,7 @@ export default function EditPurchaseOrderPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Unit Price (₹)</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Unit Price ({currencySign()})</label>
                         <input
                           type="number"
                           value={item.unitPrice}
@@ -987,7 +988,7 @@ export default function EditPurchaseOrderPage() {
                     <div className="mt-3 pt-3 border-t border-gray-200 flex justify-end">
                       <div className="text-right">
                         <p className="text-xs text-gray-500">Line Total</p>
-                        <p className="text-base font-semibold text-blue-900">₹{calculateLineTotal(item).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                        <p className="text-base font-semibold text-blue-900">{currencySign()}{calculateLineTotal(item).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                       </div>
                     </div>
                   </div>
@@ -999,13 +1000,13 @@ export default function EditPurchaseOrderPage() {
                 <div className="max-w-md ml-auto space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{(totals.subtotal ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="font-semibold text-gray-900">{currencySign()}{(totals.subtotal ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
 
                   {totals.itemDiscounts > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Item Discounts:</span>
-                      <span className="font-semibold text-red-600">-₹{(totals.itemDiscounts ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-red-600">-{currencySign()}{(totals.itemDiscounts ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
@@ -1016,7 +1017,7 @@ export default function EditPurchaseOrderPage() {
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="percentage">Discount %</option>
-                      <option value="amount">Discount ₹</option>
+                      <option value="amount">Discount {currencySign()}</option>
                     </select>
                     <input
                       type="number"
@@ -1028,7 +1029,7 @@ export default function EditPurchaseOrderPage() {
                       step="0.01"
                     />
                     <span className="text-sm font-semibold text-red-600 min-w-[120px] text-right">
-                      -₹{(totals.additionalDiscount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      -{currencySign()}{(totals.additionalDiscount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
 
@@ -1036,11 +1037,11 @@ export default function EditPurchaseOrderPage() {
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(totals.cgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">{currencySign()}{(totals.cgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(totals.sgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">{currencySign()}{(totals.sgst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       </div>
                     </>
                   )}
@@ -1048,14 +1049,14 @@ export default function EditPurchaseOrderPage() {
                   {totals.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{(totals.igst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-gray-900">{currencySign()}{(totals.igst ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
                   <div className="border-t border-gray-300 pt-3 mt-3">
                     <div className="flex justify-between">
                       <span className="text-base font-semibold text-gray-900">Grand Total:</span>
-                      <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="text-xl font-semibold text-gray-900">{currencySign()}{(totals.total ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

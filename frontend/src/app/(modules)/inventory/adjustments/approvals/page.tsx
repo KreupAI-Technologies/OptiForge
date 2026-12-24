@@ -17,6 +17,7 @@ import {
   TrendingDown,
   AlertCircle,
 } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface ApprovalItem {
   id: number;
@@ -36,7 +37,7 @@ interface ApprovalItem {
   reviewDate?: string;
   comments?: string;
   /** Approved and already moved into stock. */
-  posted?: boolean;
+  posted?: boolean; currency?: string;
 }
 
 export default function AdjustmentApprovalsPage() {
@@ -92,7 +93,7 @@ export default function AdjustmentApprovalsPage() {
             approver: a.approvedByName ?? undefined,
             reviewDate: toDate(a.approvedAt) || undefined,
             comments: a.approvalRemarks ?? undefined,
-            posted: a.status === 'Posted' || a.isPosted === true,
+            posted: a.status === 'Posted' || a.isPosted === true, currency: a.currency,
           };
         });
       setApprovals(mapped);
@@ -391,7 +392,7 @@ export default function AdjustmentApprovalsPage() {
                   <td>
                     <div className={`flex items-center space-x-1 ${approval.impactType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {approval.impactType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span className="font-medium">₹{((Number(approval.valueImpact) || 0) / 1000).toFixed(1)}K</span>
+                      <span className="font-medium">{compactMoney(Number(approval.valueImpact) || 0, approval.currency)}</span>
                     </div>
                   </td>
                   <td>

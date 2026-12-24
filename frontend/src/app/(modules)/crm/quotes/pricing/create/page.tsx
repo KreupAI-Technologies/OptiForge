@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, X, Percent, DollarSign, TrendingUp, Users, Package, Calendar, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, X, Percent, Banknote, TrendingUp, Users, Package, Calendar, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 export default function CreatePricingRulePage() {
   const router = useRouter();
@@ -265,7 +266,7 @@ export default function CreatePricingRulePage() {
                         {formData.discountType === 'percentage' ? (
                           <Percent className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         ) : (
-                          <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                          <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         )}
                       </div>
                       {errors.discountValue && <p className="text-red-600 text-sm mt-1">{errors.discountValue}</p>}
@@ -484,11 +485,11 @@ export default function CreatePricingRulePage() {
                       {formData.discountType === 'percentage' ? (
                         <Percent className="w-4 h-4" />
                       ) : (
-                        <DollarSign className="w-4 h-4" />
+                        <Banknote className="w-4 h-4" />
                       )}
                       <span>
                         {formData.discountValue ? (
-                          formData.discountType === 'percentage' ? `${formData.discountValue}%` : `$${formData.discountValue}`
+                          formData.discountType === 'percentage' ? `${formData.discountValue}%` : `${currencySign()}${formData.discountValue}`
                         ) : (
                           '-'
                         )}

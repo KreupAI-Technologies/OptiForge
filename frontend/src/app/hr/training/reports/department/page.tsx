@@ -18,6 +18,7 @@ import {
   ComposedChart,
   Cell,
 } from 'recharts';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const DEPT_COLORS = ['var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-1)', 'var(--chart-4)'];
 
@@ -71,7 +72,7 @@ export default function DepartmentReportsPage() {
   }, []);
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: companyCurrency(), minimumFractionDigits: 0 }).format(value);
   };
 
   return (
@@ -134,7 +135,7 @@ export default function DepartmentReportsPage() {
               <ComposedChart data={departmentData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                 <CartesianGrid stroke="#f5f5f5" />
                 <XAxis dataKey="name" scale="band" />
-                <YAxis tickFormatter={(val) => `$${val / 1000}k`} />
+                <YAxis tickFormatter={(val) => `${currencySign()}${val / 1000}k`} />
                 <Tooltip formatter={(value: number) => formatCurrency(value)} />
                 <Legend />
                 <Bar dataKey="budget" barSize={20} fill="#e5e7eb" name="Allocated Budget" />

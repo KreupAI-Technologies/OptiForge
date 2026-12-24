@@ -7,7 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { procurementOperationsService } from '@/services/procurement-operations.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import {
-  DollarSign,
+  Banknote,
   TrendingUp,
   AlertCircle,
   Target,
@@ -38,6 +38,7 @@ import {
 } from '@/components/procurement/BudgetModals'
 import { exportToCsv } from '@/lib/export'
 import { money } from '@/components/ui/LiveTabShell'
+import { currencySign } from '@/lib/currency';
 
 export interface BudgetLine {
   id: string;
@@ -53,7 +54,7 @@ export interface BudgetLine {
   period: string;
   owner: string;
   status: 'healthy' | 'warning' | 'critical' | 'overspent';
-  lastModified: string;
+  lastModified: string; currency?: string;
 }
 
 const ProcurementBudget: React.FC = () => {
@@ -101,7 +102,7 @@ const ProcurementBudget: React.FC = () => {
             period: b.period ?? b.fiscalYear ?? '—',
             owner: b.owner ?? '—',
             status: utilizationPercent > 100 ? 'overspent' : utilizationPercent >= 90 ? 'critical' : utilizationPercent >= 75 ? 'warning' : 'healthy',
-            lastModified: (b.updatedAt ?? b.lastModified ?? '').toString().slice(0, 10),
+            lastModified: (b.updatedAt ?? b.lastModified ?? '').toString().slice(0, 10), currency: b.currency,
           };
         }));
       }
@@ -190,7 +191,7 @@ const ProcurementBudget: React.FC = () => {
   const handleSetBudget = async () => {
     const name = window.prompt('Budget name / category:');
     if (!name) return;
-    const budget = Number(window.prompt('Total budget amount ($):', '0') ?? 0) || 0;
+    const budget = Number(window.prompt(`Total budget amount (${currencySign()}):`, '0') ?? 0) || 0;
     const fiscalYear = window.prompt('Fiscal year (optional):', String(new Date().getFullYear())) ?? undefined;
     try {
       await procurementOperationsService.createBudget({
@@ -350,7 +351,7 @@ const ProcurementBudget: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-5 w-5 text-blue-500" />
+            <Banknote className="h-5 w-5 text-blue-500" />
             <span className="text-sm text-gray-500">Total</span>
           </div>
           <p className="text-xl font-semibold">{money(totalBudget)}</p>
@@ -436,7 +437,7 @@ const ProcurementBudget: React.FC = () => {
                   .slice(0, 4)
                   .map((l) => (
                     <div key={l.id} className="flex items-center gap-3 text-sm">
-                      <DollarSign className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                      <Banknote className="h-4 w-4 text-blue-600 flex-shrink-0" />
                       <span className="text-gray-700">
                         {l.category} · {money(l.spentAmount + l.committedAmount)} of {money(l.budgetAmount)} used ({l.utilizationPercent}%)
                       </span>
@@ -941,7 +942,7 @@ const ProcurementBudget: React.FC = () => {
                     <td>{line.category}</td>
                     <td>{line.owner}</td>
                     <td>{line.department}</td>
-                    <td>${(line.budgetAmount ?? 0).toLocaleString()}</td>
+                    <td>{currencySign(line.currency)}{(line.budgetAmount ?? 0).toLocaleString()}</td>
                     <td>{line.utilizationPercent}%</td>
                     <td><span className={`px-1.5 py-0.5 rounded text-xs ${getStatusColor(line.status)}`}>{line.status}</span></td>
                   </tr>

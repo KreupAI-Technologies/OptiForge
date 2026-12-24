@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
-  DollarSign,
+  Banknote,
   TrendingUp,
   Percent,
   Target,
@@ -31,6 +31,7 @@ import {
   ResponsiveContainer,
   ZAxis
 } from 'recharts'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface PricingDiscountTrendRow { month: string; avgDiscount: number; maxDiscount: number; minDiscount: number; margin: number }
 interface PricingMarginTrendRow { month: string; targetMargin: number; actualMargin: number; deals: number }
@@ -118,7 +119,7 @@ export default function CPQAnalyticsPricingPage() {
 
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-pricing-analytics-${timeRange}`, {
       discountTrend,
@@ -226,7 +227,7 @@ export default function CPQAnalyticsPricingPage() {
             <h3 className="text-sm font-semibold text-gray-900">Discount Distribution</h3>
             <p className="text-sm text-gray-600">Deal count by discount range with margin impact</p>
           </div>
-          <DollarSign className="h-4 w-4 text-blue-600" />
+          <Banknote className="h-4 w-4 text-blue-600" />
         </div>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={discountDistribution}>
@@ -350,7 +351,7 @@ export default function CPQAnalyticsPricingPage() {
           <ResponsiveContainer width="100%" height={300}>
             <ScatterChart>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="dealSize" name="Deal Size (₹Cr)" />
+              <XAxis dataKey="dealSize" name={`Deal Size (${currencySign()}Cr)`} />
               <YAxis dataKey="discount" name="Discount %" />
               <ZAxis dataKey="won" range={[100, 100]} />
               <Tooltip cursor={{ strokeDasharray: '3 3' }} />
@@ -369,7 +370,7 @@ export default function CPQAnalyticsPricingPage() {
             <h3 className="text-sm font-semibold text-gray-900">Pricing Tier Effectiveness</h3>
             <p className="text-sm text-gray-600">Performance metrics by price tier</p>
           </div>
-          <DollarSign className="h-4 w-4 text-green-600" />
+          <Banknote className="h-4 w-4 text-green-600" />
         </div>
         <div className="overflow-x-auto">
           <DataGrid>

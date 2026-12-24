@@ -11,7 +11,7 @@ import {
   Check,
   Clock,
   CreditCard,
-  DollarSign,
+  Banknote,
   Download,
   Edit,
   FileText,
@@ -48,6 +48,7 @@ import {
   MyTraining,
 } from '@/services/employee-self-service.service';
 import { openUrl } from '@/lib/safe-url';
+import { companyCurrency } from '@/lib/currency';
 
 type Tab = 'profile' | 'leave' | 'payroll' | 'attendance' | 'documents' | 'requests' | 'training' | 'concerns';
 
@@ -66,7 +67,7 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 const inr = (v: unknown) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(num(v));
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(num(v));
 const errText = (err: unknown, fallback: string) => {
   const e = err as { response?: { data?: { message?: unknown } }; message?: string };
   const m = e?.response?.data?.message;
@@ -352,7 +353,7 @@ export default function EmployeeSelfService() {
   const tabs: Array<{ id: Tab; label: string; icon: React.ElementType }> = [
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'leave', label: 'Leave', icon: Calendar },
-    { id: 'payroll', label: 'Payslips', icon: DollarSign },
+    { id: 'payroll', label: 'Payslips', icon: Banknote },
     { id: 'attendance', label: 'Attendance', icon: Clock },
     { id: 'documents', label: 'My Documents', icon: FileText },
     { id: 'requests', label: 'HR Requests', icon: AlertCircle },
@@ -603,7 +604,7 @@ export default function EmployeeSelfService() {
               <>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                    <div className="flex items-center gap-3 mb-2"><DollarSign className="h-4 w-4 text-gray-400" /><h3 className="font-semibold text-gray-900">Latest Gross Pay</h3></div>
+                    <div className="flex items-center gap-3 mb-2"><Banknote className="h-4 w-4 text-gray-400" /><h3 className="font-semibold text-gray-900">Latest Gross Pay</h3></div>
                     <p className="text-xl font-semibold text-gray-900">{inr(payslips[0].grossSalary)}</p>
                     <p className="text-sm text-gray-600 mt-1">{MONTHS[payslips[0].month - 1]} {payslips[0].year}</p>
                   </div>

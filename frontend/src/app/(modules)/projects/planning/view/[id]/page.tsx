@@ -13,11 +13,12 @@ import {
   Calendar,
   Clock,
   Users,
-  DollarSign,
+  Banknote,
   MapPin,
   Target,
   TrendingUp,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const statusColors: Record<string, string> = {
   planning: 'bg-blue-100 text-blue-700',
@@ -43,9 +44,9 @@ const riskLevelColors: Record<string, string> = {
 };
 
 function formatIndianCurrency(amount: number) {
-  if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(2)} Cr`;
-  if (amount >= 100000) return `₹${(amount / 100000).toFixed(2)} L`;
-  return `₹${amount.toLocaleString('en-IN')}`;
+  if (amount >= 10000000) return `${compactMoney(amount)}`;
+  if (amount >= 100000) return `${compactMoney(amount)}`;
+  return `${currencySign()}${amount.toLocaleString('en-IN')}`;
 }
 
 function titleCase(value: string) {
@@ -167,7 +168,7 @@ export default function ViewProjectPlanPage({ params: paramsPromise }: { params:
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm text-gray-600">Estimated Budget</p>
-                <DollarSign className="w-4 h-4 text-green-600" />
+                <Banknote className="w-4 h-4 text-green-600" />
               </div>
               <p className="text-xl font-semibold text-gray-900">{formatIndianCurrency(Number(plan.estimatedBudget ?? 0))}</p>
               <p className="text-xs text-gray-500 mt-1">Actual: {formatIndianCurrency(Number(plan.actualBudget ?? 0))}</p>

@@ -27,8 +27,10 @@ import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { useRecordActivity, useLinkedActivities, openMailTo } from '@/components/crm/use-record-activity';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface Lead {
+  currency?: string;
   id: string;
   name: string;
   company: string;
@@ -172,7 +174,7 @@ export default function ViewLeadPage() {
             value: Number(data.value ?? data.estimatedValue ?? data.dealValue ?? 0) || 0,
             assignedTo: data.assignedTo ?? data.owner ?? data.assignedToName ?? '',
             createdAt: data.createdAt ?? data.createdDate ?? '',
-            lastContact: data.lastContact ?? data.lastContactDate ?? data.updatedAt ?? '',
+            lastContact: data.lastContact ?? data.lastContactDate ?? data.updatedAt ?? '', currency: data.currency,
           });
         }
       } catch (e) {
@@ -305,7 +307,7 @@ export default function ViewLeadPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
-              <p className="text-xl font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(lead.currency)}{(lead.value ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
@@ -630,7 +632,7 @@ export default function ViewLeadPage() {
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
-                    <p className="text-base font-semibold text-blue-900">${(lead.value ?? 0).toLocaleString()}</p>
+                    <p className="text-base font-semibold text-blue-900">{currencySign(lead.currency)}{(lead.value ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Win Probability</p>

@@ -8,6 +8,7 @@ import { ArrowLeft, Download, Plus, Filter, AlertTriangle, CheckCircle, Clock, X
 import { RaiseNCRModal, ViewNCRDetailsModal, EditNCRModal } from '@/components/quality/NCRModals';
 import { ExportNCRModal } from '@/components/quality/QualityExportModals';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 interface NCR {
   id: string;
@@ -395,7 +396,7 @@ export default function NCRPage() {
                       </div>
                       <div>
                         <p className="text-gray-500">Cost Impact</p>
-                        <p className="font-semibold text-orange-600">₹{(ncr.costImpact ?? 0).toLocaleString()}</p>
+                        <p className="font-semibold text-orange-600">{currencySign()}{(ncr.costImpact ?? 0).toLocaleString()}</p>
                       </div>
                       <div>
                         <p className="text-gray-500 flex items-center gap-1">

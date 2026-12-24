@@ -19,6 +19,7 @@ import {
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 import { readable } from '@/lib/readable';
+import { currencySign } from '@/lib/currency';
 
 export interface Lead {
   id: string;
@@ -35,7 +36,7 @@ export interface Lead {
   engagementLevel: 'high' | 'medium' | 'low';
   lastActivity: string;
   dealValue: number;
-  probability: number;
+  probability: number; currency?: string;
 }
 
 const gradeColors: Record<string, string> = {
@@ -101,7 +102,7 @@ export default function LeadScoringQualification() {
             engagementLevel: (l.engagementLevel ?? 'low') as Lead['engagementLevel'],
             lastActivity: l.lastActivity ?? l.updatedAt ?? '',
             dealValue: Number(l.dealValue ?? l.estimatedValue ?? l.value ?? 0),
-            probability: Number(l.probability ?? 0),
+            probability: Number(l.probability ?? 0), currency: l.currency,
           };
         });
         // Rank leads by score (highest first) for prioritisation.
@@ -322,7 +323,7 @@ export default function LeadScoringQualification() {
                     </div>
                   </td>
                   <td>
-                    <span className="font-semibold text-gray-900">${(lead.dealValue ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">{currencySign(lead.currency)}{(lead.dealValue ?? 0).toLocaleString()}</span>
                   </td>
                   <td>
                     <span className="text-gray-900">{lead.probability}%</span>
@@ -428,7 +429,7 @@ export default function LeadScoringQualification() {
                     )}
                   </div>
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium text-gray-700">Deal Value ≥ $50,000</span>
+                    <span className="text-sm font-medium text-gray-700">Deal Value ≥ {currencySign()}50,000</span>
                     {selectedLead.dealValue >= 50000 ? (
                       <CheckCircle2 className="h-4 w-4 text-green-600" />
                     ) : (

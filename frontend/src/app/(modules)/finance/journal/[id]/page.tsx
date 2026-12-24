@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Printer, FileText, AlertCircle } from 'lucide-react';
 import { printCurrentView } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 export default function JournalEntryDetailPage() {
     const params = useParams();
@@ -141,17 +142,17 @@ export default function JournalEntryDetailPage() {
                                             <td className="font-medium">{line.account}</td>
                                             <td className="text-gray-600">{line.description}</td>
                                             <td className="text-right">
-                                                {line.debit > 0 ? `₹${(line.debit ?? 0).toLocaleString()}` : '-'}
+                                                {line.debit > 0 ? `${currencySign()}${(line.debit ?? 0).toLocaleString()}` : '-'}
                                             </td>
                                             <td className="text-right">
-                                                {line.credit > 0 ? `₹${(line.credit ?? 0).toLocaleString()}` : '-'}
+                                                {line.credit > 0 ? `${currencySign()}${(line.credit ?? 0).toLocaleString()}` : '-'}
                                             </td>
                                         </tr>
                                     ))}
                                     <tr className="bg-gray-50 font-semibold">
                                         <td colSpan={2}>Total</td>
-                                        <td className="text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
-                                        <td className="text-right">₹{(journal.total ?? 0).toLocaleString()}</td>
+                                        <td className="text-right">{currencySign()}{(journal.total ?? 0).toLocaleString()}</td>
+                                        <td className="text-right">{currencySign()}{(journal.total ?? 0).toLocaleString()}</td>
                                     </tr>
                                 </tbody>
                             </DataGrid>

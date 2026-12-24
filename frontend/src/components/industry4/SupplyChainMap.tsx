@@ -4,6 +4,7 @@ import React from 'react';
 import { AlertTriangle, ArrowRight, Factory, Package, Truck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { InboundSupplier, OutboundShipment, SupplyFlowView } from './supply-chain-insights';
+import { companyCurrency } from '@/lib/currency';
 
 /**
  * Supply chain flow from recorded documents: open purchase orders by
@@ -19,7 +20,7 @@ export interface SupplyChainMapProps {
   onShipmentClick?: (shipment: OutboundShipment) => void;
 }
 
-export function SupplyChainMap({ flow, loading = false, currency = 'INR', onSupplierClick, onShipmentClick }: SupplyChainMapProps) {
+export function SupplyChainMap({ flow, loading = false, currency = companyCurrency(), onSupplierClick, onShipmentClick }: SupplyChainMapProps) {
   const money = (v: number) => v.toLocaleString(undefined, { style: 'currency', currency, maximumFractionDigits: 0 });
   const { totals } = flow;
 

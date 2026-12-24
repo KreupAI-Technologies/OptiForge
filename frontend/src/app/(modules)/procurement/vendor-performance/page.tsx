@@ -8,7 +8,7 @@ import {
   TrendingDown,
   Award,
   Truck,
-  DollarSign,
+  Banknote,
   CheckCircle,
   Shield,
   Download,
@@ -263,7 +263,7 @@ export default function VendorPerformancePage() {
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-5 w-5 text-purple-500" />
+            <Banknote className="h-5 w-5 text-purple-500" />
             <Change value={spendChange} unit="%" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{money(stats?.totalSpend ?? 0)}</p>

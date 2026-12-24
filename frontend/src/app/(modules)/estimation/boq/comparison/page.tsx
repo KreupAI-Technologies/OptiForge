@@ -4,9 +4,10 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, GitCompare, CheckCircle, AlertTriangle, DollarSign, Percent } from 'lucide-react'
+import { ArrowLeft, GitCompare, CheckCircle, AlertTriangle, Banknote, Percent } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { estimationBOQService, type BOQ } from '@/services/estimation-boq.service'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface BOQComparison {
   projectName: string
@@ -28,7 +29,7 @@ interface BOQVersion {
   items: ComparisonItem[]
   notes: string
   submittedBy: string
-  submittedDate: string
+  submittedDate: string; currency?: string;
 }
 
 interface ComparisonItem {
@@ -92,7 +93,7 @@ export default function BOQComparisonPage() {
         submittedBy: b?.clientName ?? '-',
         submittedDate: b?.updatedAt ?? b?.createdAt ?? new Date().toISOString(),
         notes: b?.notes ?? '',
-        items: [],
+        items: [], currency: b?.currency,
       })
       const versions: BOQVersion[] = []
       if (b1) versions.push(mapVersion(b1, 0, 'internal'))
@@ -242,10 +243,10 @@ export default function BOQComparisonPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center gap-3 mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
             <h3 className="font-semibold text-gray-600">Lowest Cost</h3>
           </div>
-          <p className="text-xl font-semibold text-gray-900 mb-1">₹{(getLowestCost() / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mb-1">{compactMoney(getLowestCost())}</p>
           <p className="text-sm text-gray-600">{lowestCostVersion.versionName}</p>
           <p className="text-xs text-gray-600 mt-1">{lowestCostVersion.submittedBy}</p>
         </div>
@@ -255,7 +256,7 @@ export default function BOQComparisonPage() {
             <CheckCircle className="h-4 w-4 text-gray-400" />
             <h3 className="font-semibold text-gray-600">Best Value</h3>
           </div>
-          <p className="text-xl font-semibold text-gray-900 mb-1">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mb-1">{compactMoney(Number(bestValueVersion.totalCost) || 0, bestValueVersion.currency)}</p>
           <p className="text-sm text-gray-600">{bestValueVersion.versionName}</p>
           <p className="text-xs text-gray-600 mt-1">Optimal price-quality balance</p>
         </div>
@@ -267,7 +268,7 @@ export default function BOQComparisonPage() {
           </div>
           <p className="text-xl font-semibold text-gray-900 mb-1">{percentText(getHighestCost() - getLowestCost(), getLowestCost(), 1)}%</p>
           <p className="text-sm text-gray-600">Price Variation</p>
-          <p className="text-xs text-gray-600 mt-1">₹{((getHighestCost() - getLowestCost()) / 1000).toFixed(0)}K difference</p>
+          <p className="text-xs text-gray-600 mt-1">{compactMoney(getHighestCost() - getLowestCost())} difference</p>
         </div>
       </div>
 
@@ -307,7 +308,7 @@ export default function BOQComparisonPage() {
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="text-center">
                     <p className={`font-semibold ${version.totalCost === getLowestCost() ? 'text-green-600' : 'text-gray-900'}`}>
-                      ₹{((Number(version.totalCost) || 0) / 100000).toFixed(2)}L
+                      {compactMoney(Number(version.totalCost) || 0, version.currency)}
                     </p>
                     {version.totalCost !== getLowestCost() && (
                       <p className="text-xs text-red-600 mt-1">
@@ -323,7 +324,7 @@ export default function BOQComparisonPage() {
                 <td className="font-medium text-gray-700">Material Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="text-center">
-                    <p className="text-gray-900">₹{((Number(version.materialCost) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="text-gray-900">{compactMoney(Number(version.materialCost) || 0, version.currency)}</p>
                     <p className="text-xs text-gray-600">{percentText(version.materialCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
@@ -334,7 +335,7 @@ export default function BOQComparisonPage() {
                 <td className="font-medium text-gray-700">Labor Cost</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="text-center">
-                    <p className="text-gray-900">₹{((Number(version.laborCost) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="text-gray-900">{compactMoney(Number(version.laborCost) || 0, version.currency)}</p>
                     <p className="text-xs text-gray-600">{percentText(version.laborCost, version.totalCost, 0)}%</p>
                   </td>
                 ))}
@@ -345,7 +346,7 @@ export default function BOQComparisonPage() {
                 <td className="font-medium text-gray-700">Overhead</td>
                 {(selectedData.versions ?? []).map((version) => (
                   <td key={version.id} className="text-center text-gray-900">
-                    ₹{((Number(version.overheadCost) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(version.overheadCost) || 0, version.currency)}
                   </td>
                 ))}
               </tr>
@@ -413,7 +414,7 @@ export default function BOQComparisonPage() {
                     <div key={version.id} className={`p-3 rounded-lg border ${isLowest ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'}`}>
                       <p className="text-xs text-gray-600 mb-1">{version.versionName}</p>
                       <p className={`font-semibold ${isLowest ? 'text-green-600' : 'text-gray-900'}`}>
-                        ₹{(versionItem.rate ?? 0).toLocaleString('en-IN')}
+                        {currencySign()}{(versionItem.rate ?? 0).toLocaleString('en-IN')}
                       </p>
                       <p className="text-xs text-gray-600 mt-1">
                         {versionItem.quantity} {versionItem.unit}
@@ -439,7 +440,7 @@ export default function BOQComparisonPage() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-green-700">Cost:</span>
-              <span className="font-semibold text-green-900">₹{((Number(bestValueVersion.totalCost) || 0) / 100000).toFixed(2)}L</span>
+              <span className="font-semibold text-green-900">{compactMoney(Number(bestValueVersion.totalCost) || 0, bestValueVersion.currency)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-green-700">Delivery:</span>
@@ -460,7 +461,7 @@ export default function BOQComparisonPage() {
           <ul className="space-y-2 text-sm text-orange-800">
             <li className="flex items-start gap-2">
               <span className="text-orange-600">•</span>
-              <span>Price difference between lowest and highest: ₹{((getHighestCost() - getLowestCost()) / 1000).toFixed(0)}K</span>
+              <span>Price difference between lowest and highest: {compactMoney(getHighestCost() - getLowestCost())}</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-orange-600">•</span>

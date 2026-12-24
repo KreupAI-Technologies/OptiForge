@@ -7,6 +7,7 @@ import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, Layers, Chevr
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+import { currencySign } from '@/lib/currency';
 
 const FORM_FIELDS: RecordField[] = [
   { name: 'code', label: 'Routing Code', required: true },
@@ -26,7 +27,7 @@ interface RoutingOperation {
   operation: string;
   setupTime: number;
   cycleTime: number;
-  laborCost: number;
+  laborCost: number; currency?: string;
 }
 
 interface Routing {
@@ -44,7 +45,7 @@ interface Routing {
   status: 'active' | 'inactive' | 'draft' | 'archived';
   effectiveFrom: string;
   effectiveTo: string;
-  operations: RoutingOperation[];
+  operations: RoutingOperation[]; currency?: string;
 }
 
 export default function RoutingSettingsPage() {
@@ -108,9 +109,9 @@ export default function RoutingSettingsPage() {
                 operation: op?.operation ?? '',
                 setupTime: Number(op?.setupTime ?? 0),
                 cycleTime: Number(op?.cycleTime ?? 0),
-                laborCost: Number(op?.laborCost ?? 0),
+                laborCost: Number(op?.laborCost ?? 0), currency: op?.currency,
               }))
-            : [],
+            : [], currency: d?.currency,
         }));
         if (!cancelled) setRoutings(mapped);
       } catch (err) {
@@ -316,7 +317,7 @@ export default function RoutingSettingsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Total Cost</p>
-                      <p className="text-sm font-semibold text-green-600">${routing.totalCost}</p>
+                      <p className="text-sm font-semibold text-green-600">{currencySign(routing.currency)}{routing.totalCost}</p>
                     </div>
                   </div>
                 </div>
@@ -373,7 +374,7 @@ export default function RoutingSettingsPage() {
                           </div>
                           <div className="text-right">
                             <p className="text-xs text-gray-500">Labor Cost</p>
-                            <p className="text-sm font-semibold text-green-600">${op.laborCost}</p>
+                            <p className="text-sm font-semibold text-green-600">{currencySign(op.currency)}{op.laborCost}</p>
                           </div>
                         </div>
                       </div>
@@ -392,7 +393,7 @@ export default function RoutingSettingsPage() {
                     </div>
                     <div>
                       <p className="text-xs text-green-600 font-medium">Total Labor Cost</p>
-                      <p className="text-base font-semibold text-green-900">${routing.totalCost}</p>
+                      <p className="text-base font-semibold text-green-900">{currencySign(routing.currency)}{routing.totalCost}</p>
                     </div>
                   </div>
                 </div>

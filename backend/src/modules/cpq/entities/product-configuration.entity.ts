@@ -36,7 +36,7 @@ export class CPQProduct {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   basePrice: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -179,7 +179,7 @@ export class ProductBundle {
   @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
   discountPercentage: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ default: true })
@@ -419,7 +419,7 @@ export class ProductConfiguration {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalPrice: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({

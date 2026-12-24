@@ -21,6 +21,7 @@ import { commonMastersService, Branch as ApiBranch } from '@/services/common-mas
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface Branch {
   id: string;
@@ -146,7 +147,7 @@ const emptyBranch = (b: Partial<ApiBranch>): Branch => ({
     departments: [],
   },
   accounting: {
-    currency: 'INR',
+    currency: companyCurrency(),
     fiscalYear: 'April-March',
     taxRegion: '',
     chartOfAccounts: '',
@@ -418,7 +419,7 @@ export default function BranchMaster() {
                     {branch.performance?.revenue && (
                       <div>
                         <div className="font-medium">
-                          ₹{((Number(branch.performance.revenue) || 0) / 1000000).toFixed(1)}M
+                          {compactMoney(Number(branch.performance.revenue) || 0)}
                         </div>
                         <div className="text-xs text-gray-500">
                           Profit: {branch.performance.profit &&
@@ -905,7 +906,7 @@ export default function BranchMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Currency *
                       </label>
-                      <select data-field="accounting.currency" defaultValue={draft?.accounting.currency || 'INR'}
+                      <select data-field="accounting.currency" defaultValue={draft?.accounting.currency || companyCurrency()}
                               className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="INR">INR - Indian Rupee</option>
                         <option value="USD">USD - US Dollar</option>

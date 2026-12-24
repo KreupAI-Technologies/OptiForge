@@ -10,6 +10,7 @@ import { ShiftManager } from '@/components/production/ShiftManager';
 import { MaintenanceLogList } from '@/components/production/MaintenanceLogList';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+import { currencySign } from '@/lib/currency';
 
 const WC_FIELDS: RecordField[] = [
   { name: 'workCenterCode', label: 'Work Center Code', required: true },
@@ -345,7 +346,7 @@ export default function WorkCentersSettingsPage() {
                     <span className={`font-semibold ${getEfficiencyColor(wc.efficiency)}`}>{wc.efficiency}%</span>
                   </td>
                   <td className="text-gray-900 text-right font-semibold">
-                    ${wc.costPerHour}
+                    {currencySign()}{wc.costPerHour}
                   </td>
                   <td className="text-center">
                     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(wc.status)}`}>

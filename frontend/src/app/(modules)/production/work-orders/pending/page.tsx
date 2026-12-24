@@ -63,6 +63,7 @@ import {
   FileText,
   TrendingUp
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface PendingWorkOrder {
   id: string;
@@ -235,7 +236,7 @@ export default function PendingWorkOrdersPage() {
             <span className="text-sm font-medium text-gray-600">Total Value</span>
             <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(totalValue)}</div>
           <div className="text-xs text-gray-600 mt-1">Pending production</div>
         </div>
       </div>
@@ -342,7 +343,7 @@ export default function PendingWorkOrdersPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-sm text-gray-600">Est. Cost</div>
-                      <div className="text-base font-semibold text-blue-900">₹{(order.estimatedCost ?? 0).toLocaleString()}</div>
+                      <div className="text-base font-semibold text-blue-900">{currencySign()}{(order.estimatedCost ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
                 </div>

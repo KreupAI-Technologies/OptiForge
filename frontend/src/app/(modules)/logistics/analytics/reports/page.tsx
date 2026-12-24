@@ -12,7 +12,7 @@ import {
   TrendingUp,
   Package,
   Truck,
-  DollarSign,
+  Banknote,
   Users,
   MapPin,
 } from 'lucide-react';
@@ -223,7 +223,7 @@ export default function ReportsPage() {
     { name: 'Delivery', count: reports.filter((r) => r.category === 'Delivery').length, icon: Package, color: 'blue' },
     { name: 'Fleet', count: reports.filter((r) => r.category === 'Fleet').length, icon: Truck, color: 'green' },
     { name: 'Drivers', count: reports.filter((r) => r.category === 'Drivers').length, icon: Users, color: 'purple' },
-    { name: 'Spend', count: reports.filter((r) => r.category === 'Spend').length, icon: DollarSign, color: 'orange' },
+    { name: 'Spend', count: reports.filter((r) => r.category === 'Spend').length, icon: Banknote, color: 'orange' },
     { name: 'Routes', count: reports.filter((r) => r.category === 'Routes').length, icon: MapPin, color: 'red' },
     { name: 'Analytics', count: reports.filter((r) => r.category === 'Analytics').length, icon: BarChart3, color: 'indigo' },
     { name: 'Management', count: reports.filter((r) => r.category === 'Management').length, icon: TrendingUp, color: 'pink' }

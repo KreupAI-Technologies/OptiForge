@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Tag, Star, DollarSign, Grid, List, Building2 } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Tag, Star, Banknote, Grid, List, Building2 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface Brand {
   id: string;
@@ -58,7 +59,7 @@ const toBrand = (row: object): Brand => {
     ...(r as Brand),
     brandName: r.brandName ?? r.name ?? '',
     status: r.status ?? (r.isActive === false ? 'inactive' : 'active'),
-    priceRange: r.priceRange ?? { min: 0, max: 0, currency: 'USD' },
+    priceRange: r.priceRange ?? { min: 0, max: 0, currency: companyCurrency() },
     salesInfo: r.salesInfo ?? { totalSales: 0, itemCount: 0, averagePrice: 0, popularityRank: 0 },
   };
 };
@@ -302,16 +303,16 @@ export default function BrandMaster() {
                     </td>
                     <td>
                       <div className="text-gray-900">
-                        {brand.priceRange.max ? `$${brand.priceRange.min} - $${brand.priceRange.max}` : '—'}
+                        {brand.priceRange.max ? `${currencySign(brand.priceRange.currency)}${brand.priceRange.min} - ${currencySign(brand.priceRange.currency)}${brand.priceRange.max}` : '—'}
                       </div>
                       <span className={getSegmentBadge(brand.marketSegment)}>
                         {brand.marketSegment}
                       </span>
                     </td>
                     <td>
-                      <div className="text-gray-900">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-900">{currencySign()}{(brand.salesInfo.totalSales ?? 0).toLocaleString()}</div>
                       <div className="text-gray-500">{brand.salesInfo.itemCount} items</div>
-                      <div className="text-gray-500">Avg: ${brand.salesInfo.averagePrice}</div>
+                      <div className="text-gray-500">Avg: {currencySign()}{brand.salesInfo.averagePrice}</div>
                     </td>
                     <td>
                       <span className={getStatusBadge(brand.status)}>
@@ -384,11 +385,11 @@ export default function BrandMaster() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Price Range:</span>
-                  <span className="font-medium">${brand.priceRange.min}-${brand.priceRange.max}</span>
+                  <span className="font-medium">{currencySign(brand.priceRange.currency)}{brand.priceRange.min}-{currencySign(brand.priceRange.currency)}{brand.priceRange.max}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Sales:</span>
-                  <span className="font-medium">${(brand.salesInfo.totalSales ?? 0).toLocaleString()}</span>
+                  <span className="font-medium">{currencySign()}{(brand.salesInfo.totalSales ?? 0).toLocaleString()}</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
@@ -441,7 +442,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
     priceRange: brand?.priceRange || {
       min: 0,
       max: 0,
-      currency: 'USD'
+      currency: companyCurrency()
     },
     marketSegment: brand?.marketSegment || 'mid-range',
     warranty: brand?.warranty || {
@@ -470,7 +471,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
   const tabs = [
     { id: 'basic', label: 'Basic Info', icon: Tag },
     { id: 'details', label: 'Details', icon: Building2 },
-    { id: 'pricing', label: 'Pricing & Market', icon: DollarSign },
+    { id: 'pricing', label: 'Pricing & Market', icon: Banknote },
     { id: 'sales', label: 'Sales & Contact', icon: Star }
   ];
 

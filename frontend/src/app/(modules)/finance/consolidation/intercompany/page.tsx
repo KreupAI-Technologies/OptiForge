@@ -10,7 +10,7 @@ import { exportToCsv } from '@/lib/export'
 import {
   Building2,
   ArrowLeftRight,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   Clock,
   Search,
@@ -20,6 +20,7 @@ import {
   Plus,
   X,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface IntercompanyTransaction {
   id: string
@@ -63,7 +64,7 @@ export default function IntercompanyTransactionsPage() {
     entityTo: '',
     transactionType: 'sale',
     amount: 0,
-    currency: 'INR',
+    currency: companyCurrency(),
     date: new Date().toISOString().slice(0, 10),
     status: 'pending',
     description: '',
@@ -95,7 +96,7 @@ export default function IntercompanyTransactionsPage() {
           entityTo: String(r.entityTo ?? ''),
           transactionType: String(r.transactionType ?? ''),
           amount: Number(r.amount) || 0,
-          currency: String(r.currency ?? 'INR'),
+          currency: String(r.currency ?? companyCurrency()),
           date: String(r.date ?? ''),
           status: String(r.status ?? ''),
           description: String(r.description ?? ''),
@@ -134,7 +135,7 @@ export default function IntercompanyTransactionsPage() {
         entityTo: existing.entityTo,
         transactionType: existing.transactionType || 'sale',
         amount: existing.amount,
-        currency: existing.currency || 'INR',
+        currency: existing.currency || companyCurrency(),
         date: existing.date ? String(existing.date).slice(0, 10) : emptyForm.date,
         status: existing.status || 'pending',
         description: existing.description,
@@ -225,7 +226,7 @@ export default function IntercompanyTransactionsPage() {
           toCompany: type === 'sale' ? String(r.party ?? '') : 'This Company',
           transactionType: type,
           amount: Number(r.amount) || 0,
-          currency: String(r.currency ?? 'INR'),
+          currency: String(r.currency ?? companyCurrency()),
           status: 'posted',
           description: String(r.description ?? r.reference ?? ''),
           eliminationStatus: 'pending',
@@ -263,7 +264,7 @@ export default function IntercompanyTransactionsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }
@@ -331,7 +332,7 @@ export default function IntercompanyTransactionsPage() {
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalValue)}</p>
                 <p className="text-xs text-gray-600 mt-1">Aggregate amount</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 

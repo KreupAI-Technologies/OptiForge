@@ -6,13 +6,14 @@ import { dateText, percentText } from '@/lib/date-text';
 import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Invoice as ApiInvoice, InvoiceService, InvoiceType } from '@/services/invoice.service';
-import { FileText, Plus, Search, Filter, Send, Eye, Edit, CheckCircle, Clock, AlertTriangle, XCircle, Copy, Calendar, DollarSign, TrendingUp } from 'lucide-react';
+import { FileText, Plus, Search, Filter, Send, Eye, Edit, CheckCircle, Clock, AlertTriangle, XCircle, Copy, Calendar, Banknote, TrendingUp } from 'lucide-react';
 import {
   RecordPaymentModal,
   SendInvoiceModal,
   VoidInvoiceModal,
 } from '@/components/finance/ar/InvoiceActionModals';
 import { readable } from '@/lib/readable';
+import { companyCurrency } from '@/lib/currency';
 
 interface Invoice {
   id: string;
@@ -152,7 +153,7 @@ function InvoicesPageContent() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -265,7 +266,7 @@ function InvoicesPageContent() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue)}</div>
@@ -447,7 +448,7 @@ function InvoicesPageContent() {
                               className="h-7 w-7"
                               title="Record Payment"
                             >
-                              <DollarSign />
+                              <Banknote />
                             </Button>
                           )}
                           <Button

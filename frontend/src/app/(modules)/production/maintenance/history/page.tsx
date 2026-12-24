@@ -20,6 +20,7 @@ import {
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
 import { readable } from '@/lib/readable';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface MaintenanceHistory {
   id: string;
@@ -37,7 +38,7 @@ interface MaintenanceHistory {
   cost: number;
   downtime: number;
   remarks: string;
-  nextScheduled: string;
+  nextScheduled: string; currency?: string;
 }
 
 export default function MaintenanceHistoryPage() {
@@ -92,7 +93,7 @@ export default function MaintenanceHistoryPage() {
             cost: Number(m?.cost ?? 0),
             downtime: Number(m?.durationHours ?? 0),
             remarks: m?.technicianNotes ?? '',
-            nextScheduled: m?.scheduledDate ?? '',
+            nextScheduled: m?.scheduledDate ?? '', currency: m?.currency,
           };
         });
         if (!cancelled) setMaintenanceHistory(mapped);
@@ -249,7 +250,7 @@ export default function MaintenanceHistoryPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Cost</p>
-              <p className="text-xl font-semibold text-orange-600">₹{(totalCost / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-orange-600">{compactMoney(totalCost, sharedCurrency(maintenanceHistory))}</p>
             </div>
             <TrendingUp className="w-5 h-5 text-orange-600" />
           </div>
@@ -360,7 +361,7 @@ export default function MaintenanceHistoryPage() {
                     <span className="text-gray-900">{record.technician}</span>
                   </td>
                   <td>
-                    <span className="font-semibold text-gray-900">₹{((Number(record.cost) || 0) / 1000).toFixed(1)}K</span>
+                    <span className="font-semibold text-gray-900">{compactMoney(Number(record.cost) || 0, record.currency)}</span>
                   </td>
                   <td>
                     <span className={`font-semibold ${record.downtime > 0 ? 'text-red-600' : 'text-green-600'}`}>
@@ -441,7 +442,7 @@ export default function MaintenanceHistoryPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Cost</label>
-                  <p className="text-gray-900 font-semibold">₹{(selectedHistory.cost ?? 0).toLocaleString()}</p>
+                  <p className="text-gray-900 font-semibold">{currencySign(selectedHistory.currency)}{(selectedHistory.cost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Downtime</label>

@@ -6,6 +6,7 @@
  * in Finance and Sales both use this client.
  */
 import apiClient from '@/lib/api-client';
+import { companyCurrency } from '@/lib/currency';
 
 // ============================================================================
 // Type Definitions
@@ -345,7 +346,7 @@ export function fromApi(r: any): Invoice {
     invoiceDate: new Date(r.invoiceDate),
     dueDate: new Date(r.dueDate ?? r.invoiceDate),
     paymentTerms: r.paymentTerms ?? '',
-    currency: r.currency || 'INR',
+    currency: r.currency || companyCurrency(),
     subtotal: num(r.subtotal),
     totalDiscount: round2(num(r.discountAmount) + lines.reduce((s, l) => s + num(l.discountAmount), 0)),
     totalTax: num(r.taxAmount),

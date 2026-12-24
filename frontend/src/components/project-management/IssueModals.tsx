@@ -47,6 +47,7 @@ import {
 } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -243,7 +244,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Cost Impact (₹)
+                  Cost Impact ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -1221,7 +1222,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Actual Cost Impact (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Actual Cost Impact ({currencySign()})</label>
               <input
                 type="number"
                 min="0"
@@ -1229,7 +1230,7 @@ export function ResolveIssueModal({ isOpen, onClose, issue, onSubmit }: ResolveI
                 onChange={(e) => setFormData({ ...formData, actualCost: parseFloat(e.target.value) || 0 })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1">Estimated: ₹{(issue.costImpact ?? 0).toLocaleString()}</p>
+              <p className="text-xs text-gray-500 mt-1">Estimated: {currencySign()}{(issue.costImpact ?? 0).toLocaleString()}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Actual Schedule Impact (days)</label>
@@ -1466,19 +1467,19 @@ export function ImpactAnalysisModal({ isOpen, onClose, issue }: ImpactAnalysisMo
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Direct Cost</p>
-                <p className="text-base font-semibold text-blue-900">₹{(impactData.cost.directCost ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-blue-900">{currencySign()}{(impactData.cost.directCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Indirect Cost</p>
-                <p className="text-base font-semibold text-purple-900">₹{(impactData.cost.indirectCost ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-purple-900">{currencySign()}{(impactData.cost.indirectCost ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-yellow-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Contingency Used</p>
-                <p className="text-base font-semibold text-yellow-900">₹{(impactData.cost.contingencyUsed ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-yellow-900">{currencySign()}{(impactData.cost.contingencyUsed ?? 0).toLocaleString()}</p>
               </div>
               <div className="bg-red-50 rounded-lg p-3">
                 <p className="text-xs text-gray-600">Total Impact</p>
-                <p className="text-base font-semibold text-red-900">₹{(impactData.cost.totalImpact ?? 0).toLocaleString()}</p>
+                <p className="text-base font-semibold text-red-900">{currencySign()}{(impactData.cost.totalImpact ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>

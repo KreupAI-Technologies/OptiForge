@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { DollarSign, Plus, Search, Filter, Edit, Trash2, AlertCircle } from 'lucide-react';
+import { Banknote, Plus, Search, Filter, Edit, Trash2, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { PayrollService } from '@/services/payroll.service';
@@ -245,7 +245,7 @@ export default function ComponentsPage() {
               <p className="text-sm text-gray-600">Total Components</p>
               <p className="text-xl font-semibold text-gray-900">{stats.total}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-blue-400" />
+            <Banknote className="h-5 w-5 text-blue-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
@@ -254,7 +254,7 @@ export default function ComponentsPage() {
               <p className="text-sm text-gray-600">Earnings</p>
               <p className="text-xl font-semibold text-green-600">{stats.earnings}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-green-400" />
+            <Banknote className="h-5 w-5 text-green-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
@@ -263,7 +263,7 @@ export default function ComponentsPage() {
               <p className="text-sm text-gray-600">Deductions</p>
               <p className="text-xl font-semibold text-red-600">{stats.deductions}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-red-400" />
+            <Banknote className="h-5 w-5 text-red-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
@@ -272,7 +272,7 @@ export default function ComponentsPage() {
               <p className="text-sm text-gray-600">Statutory</p>
               <p className="text-xl font-semibold text-orange-600">{stats.statutory}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-orange-400" />
+            <Banknote className="h-5 w-5 text-orange-400" />
           </div>
         </div>
       </div>

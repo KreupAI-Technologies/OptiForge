@@ -22,7 +22,7 @@ import {
  Cell,
 } from 'recharts'
 import {
-  DollarSign,
+  Banknote,
   TrendingUp,
   TrendingDown,
   AlertTriangle,
@@ -31,6 +31,7 @@ import {
   Plus,
 } from 'lucide-react'
 import { projectManagementService, Project } from '@/services/ProjectManagementService'
+import { currencySign } from '@/lib/currency';
 
 interface BudgetCategory {
  category: string
@@ -211,12 +212,12 @@ export default function BudgetManagementPage() {
       <div>
        <p className="text-sm text-gray-500">Total Budget</p>
        <p className="text-xl font-semibold text-gray-900 mt-2">
-        ${(totalBudget / 1000).toFixed(0)}k
+        {currencySign()}{(totalBudget / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">Allocated</p>
       </div>
       <div className="flex-shrink-0 text-gray-400">
-       <DollarSign className="h-4 w-4" />
+       <Banknote className="h-4 w-4" />
       </div>
      </div>
     </div>
@@ -226,14 +227,14 @@ export default function BudgetManagementPage() {
       <div>
        <p className="text-sm text-gray-500">Total Spent</p>
        <p className="text-xl font-semibold text-gray-900 mt-2">
-        ${(totalSpent / 1000).toFixed(0)}k
+        {currencySign()}{(totalSpent / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">
         {utilizationPercent.toFixed(1)}% utilized
        </p>
       </div>
       <div className="flex-shrink-0 text-gray-400">
-       <DollarSign className="h-4 w-4" />
+       <Banknote className="h-4 w-4" />
       </div>
      </div>
     </div>
@@ -249,7 +250,7 @@ export default function BudgetManagementPage() {
         className={`text-xl font-semibold mt-2 ${totalVariance < 0 ? 'text-red-600' : 'text-green-600'
          }`}
        >
-        ${Math.abs(totalVariance / 1000).toFixed(1)}k
+        {currencySign()}{Math.abs(totalVariance / 1000).toFixed(1)}k
        </p>
        <p
         className={`text-sm mt-1 flex items-center gap-1 ${totalVariance < 0 ? 'text-red-600' : 'text-green-600'
@@ -274,7 +275,7 @@ export default function BudgetManagementPage() {
       <div>
        <p className="text-sm text-gray-500">Forecast (EAC)</p>
        <p className="text-xl font-semibold text-gray-900 mt-2">
-        ${(totalForecast / 1000).toFixed(0)}k
+        {currencySign()}{(totalForecast / 1000).toFixed(0)}k
        </p>
        <p className="text-sm text-gray-500 mt-1">Estimate at completion</p>
       </div>
@@ -306,7 +307,7 @@ export default function BudgetManagementPage() {
          <Cell key={`cell-${index}`} fill={COLORS[(entry.name ?? '').toLowerCase() as keyof typeof COLORS] || 'var(--chart-3)'} />
         ))}
        </Pie>
-       <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
+       <Tooltip formatter={(value: number) => `${currencySign()}${value.toLocaleString()}`} />
       </PieChart>
      </ResponsiveContainer>
     </div>
@@ -319,7 +320,7 @@ export default function BudgetManagementPage() {
        <CartesianGrid strokeDasharray="3 3" />
        <XAxis dataKey="category" />
        <YAxis />
-       <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
+       <Tooltip formatter={(value: number) => `${currencySign()}${value.toLocaleString()}`} />
        <Legend />
        <Bar dataKey="planned" fill="var(--chart-1)" name="Planned" />
        <Bar dataKey="actual" fill="var(--chart-4)" name="Actual" />
@@ -336,7 +337,7 @@ export default function BudgetManagementPage() {
       <CartesianGrid strokeDasharray="3 3" />
       <XAxis dataKey="month" />
       <YAxis />
-      <Tooltip formatter={(value: number) => `$${value.toLocaleString()}`} />
+      <Tooltip formatter={(value: number) => `${currencySign()}${value.toLocaleString()}`} />
       <Legend />
       <Line type="monotone" dataKey="planned" stroke="var(--chart-1)" strokeWidth={2} name="Planned" />
       <Line type="monotone" dataKey="actual" stroke="var(--chart-4)" strokeWidth={2} name="Actual" />
@@ -412,17 +413,17 @@ export default function BudgetManagementPage() {
           </div>
          </td>
          <td className="text-gray-900">
-          ${(cat.budgetAllocated ?? 0).toLocaleString()}
+          {currencySign()}{(cat.budgetAllocated ?? 0).toLocaleString()}
          </td>
          <td className="text-gray-900">
-          ${(cat.budgetSpent ?? 0).toLocaleString()}
+          {currencySign()}{(cat.budgetSpent ?? 0).toLocaleString()}
          </td>
          <td>
           <span
            className={`font-medium ${cat.variance > 0 ? 'text-green-600' : cat.variance < 0 ? 'text-red-600' : 'text-gray-600'
             }`}
           >
-           ${Math.abs(cat.variance).toLocaleString()}
+           {currencySign()}{Math.abs(cat.variance).toLocaleString()}
           </span>
          </td>
          <td>
@@ -437,7 +438,7 @@ export default function BudgetManagementPage() {
           </div>
          </td>
          <td className="text-gray-900">
-          ${(cat.forecast ?? 0).toLocaleString()}
+          {currencySign()}{(cat.forecast ?? 0).toLocaleString()}
          </td>
          <td>
           <span className={`inline-flex px-1.5 py-0.5 text-xs font-semibold rounded ${getVarianceColor(cat.variance)}`}>
@@ -450,17 +451,17 @@ export default function BudgetManagementPage() {
        <tr className="bg-gray-50 font-semibold">
         <td className="text-gray-900">TOTAL</td>
         <td className="text-gray-900">
-         ${totalBudget.toLocaleString()}
+         {currencySign()}{totalBudget.toLocaleString()}
         </td>
         <td className="text-gray-900">
-         ${totalSpent.toLocaleString()}
+         {currencySign()}{totalSpent.toLocaleString()}
         </td>
         <td>
          <span
           className={`font-medium ${totalVariance > 0 ? 'text-green-600' : totalVariance < 0 ? 'text-red-600' : 'text-gray-600'
            }`}
          >
-          ${Math.abs(totalVariance).toLocaleString()}
+          {currencySign()}{Math.abs(totalVariance).toLocaleString()}
          </span>
         </td>
         <td>
@@ -472,7 +473,7 @@ export default function BudgetManagementPage() {
          </span>
         </td>
         <td className="text-gray-900">
-         ${totalForecast.toLocaleString()}
+         {currencySign()}{totalForecast.toLocaleString()}
         </td>
         <td>
          <span

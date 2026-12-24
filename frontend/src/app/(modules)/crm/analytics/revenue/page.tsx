@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { DollarSign, TrendingUp, Target, BarChart3, Activity } from 'lucide-react';
+import { Banknote, TrendingUp, Target, BarChart3, Activity } from 'lucide-react';
 import crmService from '@/services/crm.service';
+import { compactMoney } from '@/lib/currency';
 
 export default function RevenueAnalyticsPage() {
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
@@ -101,10 +102,10 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Realized Revenue</span>
-              <DollarSign className="w-4 h-4 text-green-600" />
+              <Banknote className="w-4 h-4 text-green-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
-              ${(realizedRevenue / 1000000).toFixed(2)}M
+              {compactMoney(realizedRevenue)}
             </div>
             <div className="text-xs text-gray-500">Recognized to date</div>
           </div>
@@ -115,7 +116,7 @@ export default function RevenueAnalyticsPage() {
               <TrendingUp className="w-4 h-4 text-blue-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
-              ${(wonRevenue / 1000000).toFixed(2)}M
+              {compactMoney(wonRevenue)}
             </div>
             <div className="text-xs text-gray-500">{wonCount} deals won</div>
           </div>
@@ -126,7 +127,7 @@ export default function RevenueAnalyticsPage() {
               <BarChart3 className="w-4 h-4 text-purple-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
-              ${(pipelineValue / 1000000).toFixed(2)}M
+              {compactMoney(pipelineValue)}
             </div>
             <div className="text-xs text-gray-500">{openCount} open deals</div>
           </div>
@@ -137,7 +138,7 @@ export default function RevenueAnalyticsPage() {
               <Target className="w-4 h-4 text-teal-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
-              ${(weightedPipeline / 1000000).toFixed(2)}M
+              {compactMoney(weightedPipeline)}
             </div>
             <div className="text-xs text-gray-500">Probability-adjusted</div>
           </div>
@@ -156,10 +157,10 @@ export default function RevenueAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Avg Won Value</span>
-              <DollarSign className="w-4 h-4 text-green-600" />
+              <Banknote className="w-4 h-4 text-green-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
-              ${(avgWonValue / 1000).toFixed(0)}K
+              {compactMoney(avgWonValue)}
             </div>
             <div className="text-xs text-gray-500">Per won deal</div>
           </div>
@@ -199,15 +200,15 @@ export default function RevenueAnalyticsPage() {
                 <div key={index}>
                   <div className="flex justify-between text-sm mb-2">
                     <span className="font-medium text-gray-900">{data.month}</span>
-                    <span className="font-semibold text-gray-900">${((Number(data.total) || 0) / 1000).toFixed(0)}K</span>
+                    <span className="font-semibold text-gray-900">{compactMoney(Number(data.total) || 0)}</span>
                   </div>
                   <div className="flex w-full bg-gray-100 rounded-full h-8 overflow-hidden">
                     <div
                       className="bg-primary-600 flex items-center justify-end pr-3 text-xs text-white font-semibold"
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
-                      title={`Revenue: $${((Number(data.total) || 0) / 1000).toFixed(0)}K`}
+                      title={`Revenue: ${compactMoney(Number(data.total) || 0)}`}
                     >
-                      ${((Number(data.total) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(data.total) || 0)}
                     </div>
                   </div>
                 </div>
@@ -224,7 +225,7 @@ export default function RevenueAnalyticsPage() {
                       style={{ width: `${maxRevenue > 0 ? (data.total / maxRevenue) * 100 : 0}%` }}
                     >
                       <span className="text-xs font-semibold text-white">
-                        ${((Number(data.total) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(data.total) || 0)}
                       </span>
                     </div>
                   </div>
@@ -250,7 +251,7 @@ export default function RevenueAnalyticsPage() {
                     <div className="flex justify-between text-sm mb-2">
                       <span className="font-medium text-gray-900">{segment.segment}</span>
                       <div className="text-right">
-                        <span className="font-semibold text-gray-900">${((Number(segment.revenue) || 0) / 1000).toFixed(0)}K</span>
+                        <span className="font-semibold text-gray-900">{compactMoney(Number(segment.revenue) || 0)}</span>
                         <span className="text-gray-600 ml-2">({Number(segment.percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                     </div>
@@ -274,15 +275,15 @@ export default function RevenueAnalyticsPage() {
             <div className="space-y-2">
               <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Pipeline Value</span>
-                <span className="font-semibold text-gray-900">${(pipelineValue / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">{compactMoney(pipelineValue)}</span>
               </div>
               <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Weighted Pipeline</span>
-                <span className="font-semibold text-gray-900">${(weightedPipeline / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">{compactMoney(weightedPipeline)}</span>
               </div>
               <div className="p-3 bg-white rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Won Revenue</span>
-                <span className="font-semibold text-gray-900">${(wonRevenue / 1000000).toFixed(2)}M</span>
+                <span className="font-semibold text-gray-900">{compactMoney(wonRevenue)}</span>
               </div>
               <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-900">Deals (Won / Open)</span>

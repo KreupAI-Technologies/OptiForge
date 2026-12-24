@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -98,7 +99,7 @@ export default function AddEquipmentRatePage() {
         code: equipmentCode,
         name: equipmentName,
         category,
-        currency: 'INR',
+        currency: companyCurrency(),
         hourlyRate: parseFloat(hourlyRate),
         dailyRate: parseFloat(calculateDailyRate()),
         weeklyRate: parseFloat(calculateWeeklyRate()),
@@ -244,10 +245,10 @@ export default function AddEquipmentRatePage() {
                   <div className="grid grid-cols-2 gap-2">
                     <div className="col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Hourly Rate (₹) <span className="text-red-500">*</span>
+                        Hourly Rate ({currencySign()}) <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                         <input
                           type="number"
                           value={hourlyRate}
@@ -286,10 +287,10 @@ export default function AddEquipmentRatePage() {
 
                       <div className="col-span-2">
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Daily Rate (₹)
+                          Daily Rate ({currencySign()})
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                           <input
                             type="text"
                             value={calculateDailyRate()}
@@ -318,10 +319,10 @@ export default function AddEquipmentRatePage() {
 
                       <div className="col-span-2">
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Weekly Rate (₹)
+                          Weekly Rate ({currencySign()})
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                           <input
                             type="text"
                             value={calculateWeeklyRate()}
@@ -350,10 +351,10 @@ export default function AddEquipmentRatePage() {
 
                       <div className="col-span-2">
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Monthly Rate (₹)
+                          Monthly Rate ({currencySign()})
                         </label>
                         <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                           <input
                             type="text"
                             value={calculateMonthlyRate()}
@@ -482,25 +483,25 @@ export default function AddEquipmentRatePage() {
                 <div className="space-y-2">
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Hourly Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{hourlyRate || '0.00'}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{hourlyRate || '0.00'}</p>
                     <p className="text-xs text-gray-600 mt-1">per hour</p>
                   </div>
 
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Daily Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{calculateDailyRate()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{calculateDailyRate()}</p>
                     <p className="text-xs text-gray-600 mt-1">{dailyMultiplier} hours</p>
                   </div>
 
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Weekly Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{calculateWeeklyRate()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{calculateWeeklyRate()}</p>
                     <p className="text-xs text-gray-600 mt-1">{weeklyMultiplier} hours</p>
                   </div>
 
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Monthly Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{calculateMonthlyRate()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{calculateMonthlyRate()}</p>
                     <p className="text-xs text-gray-600 mt-1">{monthlyMultiplier} hours</p>
                   </div>
                 </div>

@@ -2,8 +2,9 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, TrendingUp, BarChart3, PieChart, Calendar, Download, RefreshCw, AlertCircle, DollarSign, Package } from 'lucide-react'
+import { X, TrendingUp, BarChart3, PieChart, Calendar, Download, RefreshCw, AlertCircle, Banknote, Package } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
+import { currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -123,7 +124,7 @@ export interface ReorderAnalysisData {
     criticalItems: number
     highPriorityItems: number
     totalReorderValue: number
-  }
+  }; currency?: string;
 }
 
 export interface CustomReportConfig {
@@ -389,7 +390,7 @@ export const ABCAnalysisModal: React.FC<ABCAnalysisModalProps> = ({
             <label className="block text-sm font-medium text-gray-700 mb-2">Analysis Criteria</label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { value: 'value', label: 'Annual Value', icon: DollarSign },
+                { value: 'value', label: 'Annual Value', icon: Banknote },
                 { value: 'quantity', label: 'Quantity', icon: Package },
                 { value: 'margin', label: 'Profit Margin', icon: TrendingUp }
               ].map((item) => (
@@ -541,7 +542,7 @@ export const ValuationReportModal: React.FC<ValuationReportModalProps> = ({
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
-            <DollarSign className="w-4 h-4" />
+            <Banknote className="w-4 h-4" />
             <div>
               <h2 className="text-base font-semibold">Inventory Valuation Report</h2>
               <p className="text-sm opacity-90">Calculate total inventory value</p>
@@ -769,7 +770,7 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
           {/* Minimum Value Filter */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Minimum Value ($)
+              Minimum Value ({currencySign()})
             </label>
             <input
               type="number"

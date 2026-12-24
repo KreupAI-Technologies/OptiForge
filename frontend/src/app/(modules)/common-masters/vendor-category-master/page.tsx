@@ -23,6 +23,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VendorCategory, getVendorCategoryStats } from '@/data/common-masters/vendor-categories';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -77,7 +78,7 @@ export default function VendorCategoryMasterPage() {
           pendingPayments: c.pendingPayments !== null && c.pendingPayments !== undefined ? Number(c.pendingPayments) : undefined,
           isActive: c.isActive ?? true,
           createdBy: c.createdBy ?? '',
-          createdDate: c.createdDate ?? c.createdAt ?? '',
+          createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
         }));
         if (!cancelled) setCategories(mapped);
       } catch (err) {
@@ -144,7 +145,7 @@ export default function VendorCategoryMasterPage() {
         pendingPayments: c.pendingPayments !== null && c.pendingPayments !== undefined ? Number(c.pendingPayments) : undefined,
         isActive: c.isActive ?? true,
         createdBy: c.createdBy ?? '',
-        createdDate: c.createdDate ?? c.createdAt ?? '',
+        createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
       }));
       setCategories(mapped);
     } catch (err) {
@@ -362,9 +363,9 @@ export default function VendorCategoryMasterPage() {
             <Truck className="w-3 h-3" />
             {value} vendors
           </div>
-          <div className="text-green-600">Purchases: ₹{((Number(row.totalPurchases) || 0) / 1000000).toFixed(1)}M</div>
-          <div className="text-orange-600">Pending: ₹{((row.pendingPayments || 0) / 1000000).toFixed(1)}M</div>
-          <div className="text-gray-500">Avg PO: ₹{((row.averagePOValue || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-green-600">Purchases: {compactMoney(Number(row.totalPurchases) || 0, row.currency)}</div>
+          <div className="text-orange-600">Pending: {compactMoney(row.pendingPayments || 0, row.currency)}</div>
+          <div className="text-gray-500">Avg PO: {compactMoney(row.averagePOValue || 0, row.currency)}</div>
         </div>
       )
     },
@@ -487,11 +488,11 @@ export default function VendorCategoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Purchases
           </div>
-          <div className="text-xl font-semibold text-green-600">₹{((Number(stats.totalPurchases) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-green-600">{compactMoney(Number(stats.totalPurchases) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Pending Payments</div>
-          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalPending) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalPending) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>

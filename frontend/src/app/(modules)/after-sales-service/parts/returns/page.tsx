@@ -6,7 +6,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
-import { Search, Eye, Edit, Plus, Package, RotateCcw, CheckCircle, XCircle, Clock, User, Calendar, FileText, TrendingDown, DollarSign } from 'lucide-react';
+import { Search, Eye, Edit, Plus, Package, RotateCcw, CheckCircle, XCircle, Clock, User, Calendar, FileText, TrendingDown, Banknote } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface PartsReturn {
   id: string;
@@ -163,7 +164,7 @@ export default function PartsReturnsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount);
   };
@@ -235,7 +236,7 @@ export default function PartsReturnsPage() {
               <p className="text-xl font-semibold text-gray-900 mt-2">{formatCurrency(totalRefundAmount)}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
           </div>
         </div>

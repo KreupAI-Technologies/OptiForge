@@ -7,6 +7,7 @@ import { ReportDetailPage } from '@/components/reports/ReportDetailPage';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fetchReportRows } from '@/services/reports-management.service';
+import { compactMoney } from '@/lib/currency';
 
 interface OrderRow {
     id: string;
@@ -100,7 +101,7 @@ function OrdersStatusContent() {
                                     <td className="font-medium text-blue-600">{order.number}</td>
                                     <td className="text-gray-500">{order.date}</td>
                                     <td className="text-gray-900">{order.customer}</td>
-                                    <td className="text-right font-medium">₹{((Number(order.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right font-medium">{compactMoney(Number(order.value) || 0)}</td>
                                     <td>
                                         <span className={`px-1.5 inline-flex text-xs leading-5 font-semibold rounded ${order.status === 'Delivered' ? 'bg-green-100 text-green-800' :
                                                 order.status === 'Processing' || order.status === 'Pending' ? 'bg-orange-100 text-orange-800' :

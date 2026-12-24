@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, X, FileText, AlertCircle, DollarSign, Calendar, Users, Scale } from 'lucide-react';
+import { ArrowLeft, Plus, X, FileText, AlertCircle, Banknote, Calendar, Users, Scale } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 export default function CreateContractAmendmentPage() {
   const router = useRouter();
@@ -270,7 +271,7 @@ export default function CreateContractAmendmentPage() {
               {(amendmentType === 'value_change' || amendmentType === 'pricing_adjustment') && (
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-4 w-4 text-green-600" />
+                    <Banknote className="h-4 w-4 text-green-600" />
                     <h2 className="text-base font-semibold text-gray-900">Value Changes</h2>
                   </div>
 
@@ -280,7 +281,7 @@ export default function CreateContractAmendmentPage() {
                         Original Value <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                         <input
                           type="number"
                           value={originalValue}
@@ -301,7 +302,7 @@ export default function CreateContractAmendmentPage() {
                         New Value <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                         <input
                           type="number"
                           value={newValue}
@@ -329,7 +330,7 @@ export default function CreateContractAmendmentPage() {
                         valueImpact < 0 ? 'text-red-700' :
                         'text-gray-700'
                       }`}>
-                        Value Impact: {valueImpact > 0 && '+'}{valueImpact >= 0 ? '$' : '-$'}{Math.abs(valueImpact).toLocaleString()}
+                        Value Impact: {valueImpact > 0 && '+'}{valueImpact >= 0 ? currencySign() : `-${currencySign()}`}{Math.abs(valueImpact).toLocaleString()}
                       </div>
                     </div>
                   )}

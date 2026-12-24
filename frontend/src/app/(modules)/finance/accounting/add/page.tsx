@@ -22,6 +22,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -42,7 +43,7 @@ interface Account {
   code: string;
   name: string;
   type: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
-  balance: number;
+  balance: number; currency?: string;
 }
 
 interface JournalTemplate {
@@ -109,7 +110,7 @@ export default function AddJournalEntryPage() {
             code: String(a.code ?? ''),
             name: String(a.name ?? ''),
             type: a.type as Account['type'],
-            balance: Number(a.balance ?? 0),
+            balance: Number(a.balance ?? 0), currency: a.currency,
           })),
         );
       } catch (err: any) {
@@ -427,7 +428,7 @@ export default function AddJournalEntryPage() {
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-green-900">Entry Balanced</h3>
               <p className="text-sm text-green-700 mt-1">
-                Total Debits (₹{totalDebit.toLocaleString()}) = Total Credits (₹{totalCredit.toLocaleString()})
+                Total Debits ({currencySign()}{totalDebit.toLocaleString()}) = Total Credits ({currencySign()}{totalCredit.toLocaleString()})
               </p>
             </div>
           </div>
@@ -438,7 +439,7 @@ export default function AddJournalEntryPage() {
               <div>
                 <h3 className="text-sm font-semibold text-red-900">Entry Not Balanced</h3>
                 <p className="text-sm text-red-700 mt-1">
-                  Difference: ₹{Math.abs(difference).toLocaleString()} ({difference > 0 ? 'Debit' : 'Credit'} excess)
+                  Difference: {currencySign()}{Math.abs(difference).toLocaleString()} ({difference > 0 ? 'Debit' : 'Credit'} excess)
                 </p>
               </div>
               <Button
@@ -627,8 +628,8 @@ export default function AddJournalEntryPage() {
                 <th className="w-16">#</th>
                 <th style={{ minWidth: '250px' }}>Account *</th>
                 <th style={{ minWidth: '200px' }}>Description</th>
-                <th className="text-right" style={{ minWidth: '150px' }}>Debit (₹)</th>
-                <th className="text-right" style={{ minWidth: '150px' }}>Credit (₹)</th>
+                <th className="text-right" style={{ minWidth: '150px' }}>Debit ({currencySign()})</th>
+                <th className="text-right" style={{ minWidth: '150px' }}>Credit ({currencySign()})</th>
                 <th style={{ minWidth: '120px' }}>Cost Center</th>
                 <th className="text-center w-24">Actions</th>
               </tr>
@@ -681,7 +682,7 @@ export default function AddJournalEntryPage() {
                               >
                                 <div className="font-mono font-semibold text-blue-600">{account.code}</div>
                                 <div className="text-gray-700">{account.name}</div>
-                                <div className="text-xs text-gray-500">{account.type} • Balance: ₹{(account.balance ?? 0).toLocaleString()}</div>
+                                <div className="text-xs text-gray-500">{account.type} • Balance: {currencySign(account.currency)}{(account.balance ?? 0).toLocaleString()}</div>
                               </button>
                             ))}
                           </div>
@@ -764,7 +765,7 @@ export default function AddJournalEntryPage() {
                   <div className="flex items-center justify-end space-x-2">
                     <ArrowUpCircle className="h-4 w-4 text-orange-600" />
                     <span className="font-semibold text-orange-700 text-base">
-                      ₹{totalDebit.toLocaleString()}
+                      {currencySign()}{totalDebit.toLocaleString()}
                     </span>
                   </div>
                 </td>
@@ -772,7 +773,7 @@ export default function AddJournalEntryPage() {
                   <div className="flex items-center justify-end space-x-2">
                     <ArrowDownCircle className="h-4 w-4 text-green-600" />
                     <span className="font-semibold text-green-700 text-base">
-                      ₹{totalCredit.toLocaleString()}
+                      {currencySign()}{totalCredit.toLocaleString()}
                     </span>
                   </div>
                 </td>
@@ -786,7 +787,7 @@ export default function AddJournalEntryPage() {
                     <div className="flex items-center justify-center">
                       <AlertCircle className="h-4 w-4 text-red-600 mr-2" />
                       <span className="text-red-700 font-semibold">
-                        Diff: ₹{Math.abs(difference).toLocaleString()}
+                        Diff: {currencySign()}{Math.abs(difference).toLocaleString()}
                       </span>
                     </div>
                   )}

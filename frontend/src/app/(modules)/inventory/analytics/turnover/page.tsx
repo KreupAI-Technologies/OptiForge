@@ -21,6 +21,7 @@ import {
 } from '@/components/inventory/InventoryAnalyticsModals';
 import { inventoryService } from '@/services/InventoryService';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 interface ItemTurnover {
   itemCode: string;
@@ -31,7 +32,7 @@ interface ItemTurnover {
   turnoverRatio: number;
   turnoverDays: number;
   trend: 'up' | 'down' | 'stable';
-  salesValue: number;
+  salesValue: number; currency?: string;
 }
 
 export default function InventoryTurnoverPage() {
@@ -58,7 +59,7 @@ export default function InventoryTurnoverPage() {
       turnoverRatio: ratio,
       turnoverDays: Number(raw?.daysInStock) || (ratio > 0 ? Math.round(365 / ratio) : 0),
       trend: (raw?.trend as ItemTurnover['trend']) ?? 'stable',
-      salesValue: Number(raw?.salesValue) || 0
+      salesValue: Number(raw?.salesValue) || 0, currency: raw?.currency
     };
   };
 
@@ -311,10 +312,10 @@ export default function InventoryTurnoverPage() {
                     {item.category}
                   </td>
                   <td className="font-medium text-gray-900">
-                    ₹{(item.avgInventory ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.avgInventory ?? 0).toLocaleString()}
                   </td>
                   <td className="font-medium text-gray-900">
-                    ₹{(item.cogs ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.cogs ?? 0).toLocaleString()}
                   </td>
                   <td>
                     <div className="flex items-center space-x-1">

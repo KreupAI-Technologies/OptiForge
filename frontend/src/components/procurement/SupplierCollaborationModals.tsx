@@ -11,12 +11,13 @@ import {
   Trash2,
   Bell,
   TrendingUp,
-  DollarSign,
+  Banknote,
   Send,
   CheckCircle,
   Video,
   Shield,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ========================
 // Type Definitions
@@ -363,7 +364,7 @@ export function RequestQuotesModal({ isOpen, onClose, supplier, onSubmit }: Requ
         <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <div>
                 <h2 className="text-base font-semibold">Request Quotes (RFQ)</h2>
                 <p className="text-gray-600 text-sm mt-1">
@@ -511,7 +512,7 @@ export function RequestQuotesModal({ isOpen, onClose, supplier, onSubmit }: Requ
                       setQuoteItems(newItems)
                     }}
                     className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
-                    placeholder="Target $"
+                    placeholder={`Target ${currencySign()}`}
                   />
                   {quoteItems.length > 1 && (
                     <Button
@@ -733,7 +734,7 @@ export function CollaborateDesignModal({ isOpen, onClose, supplier, onSubmit }: 
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="$50,000"
+                  placeholder="50,000"
                 />
               </div>
             </div>

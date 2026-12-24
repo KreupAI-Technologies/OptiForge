@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'escalated' | 'withdrawn';
 export type ApproverRole = 'estimator' | 'lead_estimator' | 'manager' | 'director' | 'vp' | 'cfo';
@@ -68,7 +69,7 @@ export interface ApprovalRequest {
   dueDate?: string;
   escalatedAt?: string;
   notes?: string;
-  attachments?: string[];
+  attachments?: string[]; currency?: string;
 }
 
 export interface WorkflowApprovalsProps {
@@ -265,7 +266,7 @@ export const WorkflowApprovals: React.FC<WorkflowApprovalsProps> = ({
                             <div className="grid grid-cols-3 gap-2 mb-2">
                               <div>
                                 <p className="text-xs text-gray-500">Estimate Value</p>
-                                <p className="text-sm font-semibold text-gray-900">${(request.estimateValue ?? 0).toLocaleString()}</p>
+                                <p className="text-sm font-semibold text-gray-900">{currencySign(request.currency)}{(request.estimateValue ?? 0).toLocaleString()}</p>
                               </div>
                               <div>
                                 <p className="text-xs text-gray-500">Margin</p>

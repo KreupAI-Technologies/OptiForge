@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Building2, Users, Phone, Mail, ChevronRight, ChevronDown, List, UserCheck } from 'lucide-react';
 import { DepartmentService, DepartmentStatus } from '@/services/department.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { currencySign } from '@/lib/currency';
 
 interface Department {
   id: string;
@@ -45,7 +46,7 @@ interface Department {
     collaboratesWith: string[];
   };
   createdAt: string;
-  updatedAt: string;
+  updatedAt: string; currency?: string;
 }
 
 const departmentTypes = ['operational', 'administrative', 'support', 'production', 'service'];
@@ -104,7 +105,7 @@ export default function DepartmentMaster() {
             collaboratesWith: [],
           },
           createdAt: d.createdAt ? String(d.createdAt) : '',
-          updatedAt: d.updatedAt ? String(d.updatedAt) : '',
+          updatedAt: d.updatedAt ? String(d.updatedAt) : '', currency: d.currency,
         }));
         setDepartments(mapped);
       } catch (err) {
@@ -322,7 +323,7 @@ export default function DepartmentMaster() {
                 {department.employeeInfo.totalEmployees} employees
               </div>
               <div className="text-sm text-gray-600">
-                Budget: ${(department.budgetAllocated ?? 0).toLocaleString()}
+                Budget: {currencySign(department.currency)}{(department.budgetAllocated ?? 0).toLocaleString()}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -522,10 +523,10 @@ export default function DepartmentMaster() {
                     </td>
                     <td>
                       <div className="text-gray-900">
-                        ${(department.budgetAllocated ?? 0).toLocaleString()}
+                        {currencySign(department.currency)}{(department.budgetAllocated ?? 0).toLocaleString()}
                       </div>
                       <div className="text-gray-500">
-                        Spent: ${(department.actualSpent ?? 0).toLocaleString()}
+                        Spent: {currencySign(department.currency)}{(department.actualSpent ?? 0).toLocaleString()}
                       </div>
                       <div className="text-gray-500">
                         {percentOf(department.actualSpent, department.budgetAllocated)}% utilized

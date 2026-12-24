@@ -25,6 +25,7 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 interface Budget {
   id: string;
@@ -397,7 +398,7 @@ export default function BudgetsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(Math.abs(amount));

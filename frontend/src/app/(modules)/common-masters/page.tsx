@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  Database, Building2, Package, Users, DollarSign, Globe, UserCog, Factory,
+  Database, Building2, Package, Users, Banknote, Globe, UserCog, Factory,
   ArrowRight, TrendingUp, FileText, CheckCircle, Clock, Search
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
@@ -103,7 +103,7 @@ export default function CommonMastersPage() {
     },
     {
       title: 'Financial',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-50',
       borderColor: 'border-yellow-200',

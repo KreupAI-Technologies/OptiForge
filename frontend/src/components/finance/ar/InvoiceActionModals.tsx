@@ -2,15 +2,16 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
-import { DollarSign, Mail, X, XCircle } from 'lucide-react';
+import { Banknote, Mail, X, XCircle } from 'lucide-react';
 import {
   Invoice,
   InvoiceService,
   PAYMENT_METHODS,
   RecordPaymentInput,
 } from '@/services/invoice.service';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(n || 0);
 
 function Shell({
@@ -113,7 +114,7 @@ export function RecordPaymentModal({ isOpen, onClose, invoice, onRecorded }: Rec
     <Shell
       title="Record Payment"
       subtitle={`Invoice ${invoice.invoiceNumber} · ${invoice.partyName}`}
-      icon={<DollarSign className="w-4 h-4" />}
+      icon={<Banknote className="w-4 h-4" />}
       tone="bg-gradient-to-r from-emerald-600 to-teal-600"
       onClose={onClose}
     >

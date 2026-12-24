@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { InvoiceParty, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 import { ArrowLeft, Save, Calendar, Plus, Copy, Trash2 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface LineItem {
   id: string;
@@ -599,7 +600,7 @@ export default function EditInvoicePage() {
                       </div>
 
                       <div className="col-span-6 md:col-span-3">
-                        <label className="block text-xs font-medium text-gray-700 mb-1">Unit Price (₹)</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Unit Price ({currencySign()})</label>
                         <input
                           type="number"
                           value={item.unitPrice}
@@ -639,7 +640,7 @@ export default function EditInvoicePage() {
                       <div className="col-span-6 md:col-span-2">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Line Total</label>
                         <div className="px-3 py-2 bg-gray-200 rounded-lg text-sm font-semibold text-gray-900">
-                          ₹{calculateLineTotal(item).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                          {currencySign()}{calculateLineTotal(item).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                         </div>
                       </div>
 
@@ -673,18 +674,18 @@ export default function EditInvoicePage() {
                 <div className="max-w-md ml-auto space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-700">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{(totals.subtotal ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                    <span className="font-semibold text-gray-900">{currencySign()}{(totals.subtotal ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                   </div>
 
                   {totals.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-700">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(totals.cgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">{currencySign()}{(totals.cgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-700">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(totals.sgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                        <span className="font-semibold text-gray-900">{currencySign()}{(totals.sgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                     </>
                   )}
@@ -692,7 +693,7 @@ export default function EditInvoicePage() {
                   {totals.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-700">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{(totals.igst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span className="font-semibold text-gray-900">{currencySign()}{(totals.igst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
 
@@ -704,7 +705,7 @@ export default function EditInvoicePage() {
                         onChange={(e) => updateFormData('discountType', e.target.value)}
                         className="h-8 rounded border border-gray-300 px-2 text-sm"
                       >
-                        <option value="amount">₹</option>
+                        <option value="amount">{currencySign()}</option>
                         <option value="percentage">%</option>
                       </select>
                       <input
@@ -720,7 +721,7 @@ export default function EditInvoicePage() {
                   <div className="border-t-2 border-blue-300 pt-3 mt-3">
                     <div className="flex justify-between items-center">
                       <span className="text-base font-semibold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-semibold text-gray-900">₹{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
+                      <span className="text-xl font-semibold text-gray-900">{currencySign()}{(totals.total ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                     </div>
                   </div>
                 </div>

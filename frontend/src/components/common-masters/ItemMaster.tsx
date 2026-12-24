@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Package, Plus, Search, Edit3, Eye, Trash2, DollarSign, AlertCircle, Save, X, Grid, List } from 'lucide-react';
+import { Package, Plus, Search, Edit3, Eye, Trash2, Banknote, AlertCircle, Save, X, Grid, List } from 'lucide-react';
 import { CoreService } from '@/services/core.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { currencySign } from '@/lib/currency';
 
 
 interface Item {
@@ -719,8 +720,8 @@ const ItemMaster: React.FC = () => {
                   </div>
                   {item.standardSellingPrice && (
                     <div className="flex items-center gap-1 text-sm">
-                      <DollarSign className="h-4 w-4 text-green-600" />
-                      <span className="text-green-600 font-medium">${item.standardSellingPrice}</span>
+                      <Banknote className="h-4 w-4 text-green-600" />
+                      <span className="text-green-600 font-medium">{currencySign()}{item.standardSellingPrice}</span>
                     </div>
                   )}
                 </div>
@@ -786,7 +787,7 @@ const ItemMaster: React.FC = () => {
                     </td>
                     <td>{item.primaryUOM}</td>
                     <td>
-                      {item.standardSellingPrice && `$${item.standardSellingPrice}`}
+                      {item.standardSellingPrice && `${currencySign()}${item.standardSellingPrice}`}
                     </td>
                     <td>
                       <span className={`px-1.5 py-0.5 rounded text-xs ${getStatusColor(item.status)}`}>

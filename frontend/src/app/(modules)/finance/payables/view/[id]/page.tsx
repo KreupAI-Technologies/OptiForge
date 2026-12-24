@@ -24,6 +24,7 @@ import {
   Send,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface AgingBucket {
@@ -297,16 +298,16 @@ export default function ViewPayablePage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
 
   const formatLakhsCrores = (amount: number) => {
     if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+      return `${compactMoney(amount)}`;
     } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
+      return `${compactMoney(amount)}`;
     } else {
       return formatCurrency(amount);
     }

@@ -30,6 +30,7 @@ import {
 } from '@/components/project-management/DashboardModals';
 import { StatStrip } from '@/components/dashboard/DashboardWidgets';
 import { ProjectProfitabilityGauge } from '@/components/project-management/ProjectProfitabilityGauge';
+import { companyCurrency } from '@/lib/currency';
 
 interface RecentProject {
   id: string;
@@ -154,7 +155,7 @@ export default function ProjectDashboardPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);

@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, FileText, Grid, List, Package } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, Banknote, FileText, Grid, List, Package } from 'lucide-react';
 import { commonMastersService, Vendor } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const VendorMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -250,7 +251,7 @@ const VendorMaster: React.FC = () => {
                       </td>
                       <td>
                         <div className="text-gray-900">Lead: {vendor.supplierInfo?.leadTime ?? 0} days</div>
-                        <div className="text-gray-500">Min: ${(vendor.supplierInfo?.minimumOrderValue ?? 0).toLocaleString()}</div>
+                        <div className="text-gray-500">Min: {currencySign(vendor.currency)}{(vendor.supplierInfo?.minimumOrderValue ?? 0).toLocaleString()}</div>
                         <div className="text-gray-500">{(vendor.supplierInfo?.suppliedCategories ?? []).length} categories</div>
                       </td>
                       <td>
@@ -412,7 +413,7 @@ const VendorMaster: React.FC = () => {
       supplierInfo: vendor?.supplierInfo || {
         leadTime: 0,
         minimumOrderValue: 0,
-        currency: 'USD',
+        currency: companyCurrency(),
         priceValidity: 30,
         suppliedCategories: []
       },
@@ -437,7 +438,7 @@ const VendorMaster: React.FC = () => {
       { id: 'tax', label: 'Tax & Payment', icon: FileText },
       { id: 'qualifications', label: 'Qualifications', icon: Star },
       { id: 'supply', label: 'Supply Info', icon: Package },
-      { id: 'performance', label: 'Performance', icon: DollarSign }
+      { id: 'performance', label: 'Performance', icon: Banknote }
     ];
 
     return (

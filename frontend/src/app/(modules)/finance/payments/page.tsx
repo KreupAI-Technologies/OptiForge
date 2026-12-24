@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, CreditCard, Calendar, CheckCircle, XCircle, Clock, AlertCircle, FileText, RefreshCw } from 'lucide-react';
 import { PaymentService, Payment as ServicePayment, PaymentStatus, PaymentMethod as ServicePaymentMethod, PaymentType } from '@/services/payment.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Payment {
   id: string;
@@ -19,7 +20,7 @@ interface Payment {
   referenceNumber: string;
   transactionId: string;
   processedBy: string;
-  notes: string;
+  notes: string; currency?: string;
 }
 
 // Map service payment status to UI status
@@ -66,7 +67,7 @@ function transformPayment(pay: ServicePayment): Payment {
     referenceNumber: pay.reference || '',
     transactionId: pay.transactionId || '',
     processedBy: String((pay as any).approvedBy ?? (pay as any).createdBy ?? ''),
-    notes: pay.notes || '',
+    notes: pay.notes || '', currency: pay.currency,
   };
 }
 
@@ -255,7 +256,7 @@ export default function PaymentsPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Completed</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.completed}</p>
-                <p className="text-xs text-gray-600 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K total</p>
+                <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(stats.totalAmount) || 0, sharedCurrency(payments))} total</p>
               </div>
               <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -374,7 +375,7 @@ export default function PaymentsPage() {
                     </div>
                   </td>
                   <td>
-                    <div className="font-semibold text-green-700">${(payment.amount ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-green-700">{currencySign(payment.currency)}{(payment.amount ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${methodColors[payment.paymentMethod]}`}>

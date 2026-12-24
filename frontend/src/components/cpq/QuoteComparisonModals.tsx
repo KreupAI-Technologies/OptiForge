@@ -4,7 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState } from 'react'
-import { X, Plus, Download, CheckCircle, TrendingDown, Package, DollarSign } from 'lucide-react'
+import { X, Plus, Download, CheckCircle, TrendingDown, Package, Banknote } from 'lucide-react'
+import { compactMoney } from '@/lib/currency';
 
 interface QuoteForComparison {
   id: string
@@ -110,7 +111,7 @@ export function AddQuoteModal({ isOpen, onClose, availableQuotes, selectedQuotes
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
-                        <span>₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L</span>
+                        <span>{compactMoney(Number(quote.value) || 0)}</span>
                         <span>•</span>
                         <span>{quote.discount}% discount</span>
                         <span>•</span>
@@ -163,10 +164,10 @@ export function ViewQuoteDetailsModal({ isOpen, onClose, quote }: ViewQuoteDetai
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
                 <p className="text-xs font-semibold text-gray-600">Quote Value</p>
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(quote.value) || 0)}</p>
             </div>
 
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

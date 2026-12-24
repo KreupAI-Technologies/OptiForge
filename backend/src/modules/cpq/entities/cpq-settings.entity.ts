@@ -23,7 +23,7 @@ export class CPQSettings {
   @Column({ type: 'int', default: 30 })
   defaultQuoteValidityDays: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   defaultCurrency: string;
 
   // Approval before a quote is sent (QuoteService.needsApproval)

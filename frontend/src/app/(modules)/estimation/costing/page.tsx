@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, FileText, Calendar, DollarSign, TrendingUp, AlertCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, FileText, Calendar, Banknote, TrendingUp, AlertCircle } from 'lucide-react';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
+import { compactMoney, companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CostEstimation {
   id: string;
@@ -83,7 +84,7 @@ export default function CostingPage() {
             finalPrice,
             status: STATUS_MAP[e.status] ?? 'draft',
             createdBy: e.submittedBy ?? e.createdBy ?? '',
-            currency: e.currency ?? 'USD',
+            currency: e.currency ?? companyCurrency(),
           };
         });
         if (!cancelled) setEstimations(mapped);
@@ -195,10 +196,10 @@ export default function CostingPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(estimations))}
                 </p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -265,8 +266,8 @@ export default function CostingPage() {
                 <td className="text-gray-600">{est.boqReference}</td>
                 <td>{est.estimationDate}</td>
                 <td>
-                  <div className="font-semibold text-gray-900">${(est.finalPrice ?? 0).toLocaleString()}</div>
-                  <div className="text-xs text-gray-500">Margin: ${(est.margin ?? 0).toLocaleString()}</div>
+                  <div className="font-semibold text-gray-900">{currencySign(est.currency)}{(est.finalPrice ?? 0).toLocaleString()}</div>
+                  <div className="text-xs text-gray-500">Margin: {currencySign(est.currency)}{(est.margin ?? 0).toLocaleString()}</div>
                 </td>
                 <td>
                   <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[est.status]}`}>

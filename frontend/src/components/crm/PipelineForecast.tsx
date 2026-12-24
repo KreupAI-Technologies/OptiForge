@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import {
   TrendingUp,
   TrendingDown,
-  DollarSign,
+  Banknote,
   Target,
   Calendar,
   Brain,
@@ -14,6 +14,7 @@ import {
   BarChart3,
   Info,
 } from 'lucide-react';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 export interface ForecastPeriod {
   month: string;
@@ -28,7 +29,7 @@ export interface ForecastPeriod {
     confidence: number;
     risk: 'low' | 'medium' | 'high';
     factors: string[];
-  };
+  }; currency?: string;
 }
 
 export interface ForecastScenario {
@@ -108,7 +109,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
             <p className="text-sm font-medium text-gray-600">Total Committed</p>
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${(totalCommitted / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(totalCommitted, sharedCurrency(periods))}</p>
           <div className="mt-2 flex items-center">
             <div
               className={`text-sm font-semibold ${getAttainmentColor(totalCommitted / (totalTarget || 1))}`}
@@ -139,7 +140,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
             <p className="text-sm font-medium text-gray-600">Total Target</p>
             <Target className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${(totalTarget / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(totalTarget, sharedCurrency(periods))}</p>
           <div className="mt-2 text-sm text-gray-600">
             {periods.length} period{periods.length > 1 ? 's' : ''}
           </div>
@@ -148,9 +149,9 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Total Closed</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${(totalClosed / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(totalClosed, sharedCurrency(periods))}</p>
           <div className="mt-2 text-sm text-gray-600">
             {percentText(totalClosed, totalTarget, 0)}% achieved
           </div>
@@ -190,14 +191,14 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                       <div>
                         <p className="text-xs text-gray-600">Target</p>
                         <p className="text-base font-semibold text-gray-900">
-                          ${((Number(period.target) || 0) / 1000).toFixed(0)}K
+                          {compactMoney(Number(period.target) || 0, period.currency)}
                         </p>
                       </div>
 
                       <div>
                         <p className="text-xs text-green-600">Committed</p>
                         <p className="text-sm font-semibold text-green-700">
-                          ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
+                          {compactMoney(Number(period.committed) || 0, period.currency)}
                         </p>
                       </div>
 
@@ -205,7 +206,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                         <div>
                           <p className="text-xs text-emerald-600">Closed</p>
                           <p className="text-sm font-semibold text-emerald-700">
-                            ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
+                            {compactMoney(Number(period.closed) || 0, period.currency)}
                           </p>
                         </div>
                       )}
@@ -255,7 +256,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">High confidence opportunities</p>
                 </div>
                 <p className="text-xl font-semibold text-gray-900">
-                  ${((Number(selectedPeriod.committed) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(selectedPeriod.committed) || 0, selectedPeriod.currency)}
                 </p>
               </div>
 
@@ -265,7 +266,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">Moderate confidence opportunities</p>
                 </div>
                 <p className="text-xl font-semibold text-gray-900">
-                  ${((Number(selectedPeriod.bestCase) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(selectedPeriod.bestCase) || 0, selectedPeriod.currency)}
                 </p>
               </div>
 
@@ -275,7 +276,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">All opportunities in pipeline</p>
                 </div>
                 <p className="text-xl font-semibold text-gray-900">
-                  ${((Number(selectedPeriod.pipeline) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(selectedPeriod.pipeline) || 0, selectedPeriod.currency)}
                 </p>
               </div>
 
@@ -286,7 +287,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                     <p className="text-xs text-gray-600 mt-1">Won deals this period</p>
                   </div>
                   <p className="text-xl font-semibold text-gray-900">
-                    ${((Number(selectedPeriod.closed) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(selectedPeriod.closed) || 0, selectedPeriod.currency)}
                   </p>
                 </div>
               )}
@@ -297,7 +298,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                   <p className="text-xs text-gray-600 mt-1">Goal for this period</p>
                 </div>
                 <p className="text-xl font-semibold text-gray-900">
-                  ${((Number(selectedPeriod.target) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(selectedPeriod.target) || 0, selectedPeriod.currency)}
                 </p>
               </div>
             </div>
@@ -320,7 +321,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                 <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2">Predicted Revenue</p>
                   <p className="text-xl font-semibold text-gray-900">
-                    ${((Number(selectedPeriod.aiPrediction.expectedRevenue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(selectedPeriod.aiPrediction.expectedRevenue) || 0, selectedPeriod.currency)}
                   </p>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs text-gray-600">vs Target</span>
@@ -408,7 +409,7 @@ export const PipelineForecast: React.FC<PipelineForecastProps> = ({
                     <BarChart3 className="h-4 w-4 text-gray-600" />
                   </div>
                   <p className="text-xl font-semibold text-gray-900 mb-2">
-                    ${((Number(scenario.revenue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(scenario.revenue) || 0)}
                   </p>
                   <div className="mb-2">
                     <div className="flex items-center justify-between mb-1">

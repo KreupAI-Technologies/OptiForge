@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface WarrantyData {
     totalClaims: number;
@@ -103,7 +104,7 @@ export default function WarrantyClaimsReport() {
                 />
                 <ClickableKPICard
                     title="Claim Value"
-                    value={`$${((Number(data.claimValue) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.claimValue) || 0)}`}
                     color="purple"
                 />
             </div>
@@ -129,7 +130,7 @@ export default function WarrantyClaimsReport() {
                                     <td className="font-medium text-blue-600">{prod.product}</td>
                                     <td className="text-center"><Badge variant="outline">{prod.claims}</Badge></td>
                                     <td className="text-center text-green-600 font-semibold">{prod.approved}</td>
-                                    <td className="text-right font-semibold">${((Number(prod.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right font-semibold">{compactMoney(Number(prod.value) || 0)}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

@@ -43,6 +43,7 @@ import {
   X,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface QualityParameter {
@@ -305,7 +306,7 @@ const GRNViewPage = () => {
           invoice_number: raw.deliveryNoteNumber ?? '',
           invoice_date: (raw.deliveryDate ?? '')?.toString().slice(0, 10),
           invoice_value: Number(raw.totalAmount ?? 0),
-          currency: 'INR',
+          currency: companyCurrency(),
           transporter: {
             name: '',
             vehicle_number: '',

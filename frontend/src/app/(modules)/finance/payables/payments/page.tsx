@@ -7,8 +7,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
 import { PaymentService } from '@/services/payment.service';
-import { CreditCard, Plus, Search, Filter, Eye, CheckCircle, Clock, AlertTriangle, XCircle, Calendar, DollarSign, TrendingDown } from 'lucide-react';
+import { CreditCard, Plus, Search, Filter, Eye, CheckCircle, Clock, AlertTriangle, XCircle, Calendar, Banknote, TrendingDown } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 interface Payment {
   id: string;
@@ -144,7 +145,7 @@ export default function PaymentsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -233,7 +234,7 @@ export default function PaymentsPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalAmount)}</div>

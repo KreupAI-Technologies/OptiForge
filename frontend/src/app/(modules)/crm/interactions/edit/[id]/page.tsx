@@ -26,6 +26,7 @@ import { crmService } from '@/services/crm.service';
 import { useCrmParties } from '@/components/crm/use-crm-parties';
 import { withValue } from '@/lib/use-employee-options';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { RecordOptions } from '@/components/crm/RecordOptions';
 
 interface InteractionFormData {
   type: string;
@@ -552,9 +553,7 @@ export default function EditInteractionPage() {
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Opportunity (Optional)</option>
-                        <option value="opp-001">Modular Kitchen Project - $45K</option>
-                        <option value="opp-002">Commercial Kitchen Setup - $120K</option>
-                        <option value="opp-003">Home Interior Renovation - $75K</option>
+                        <RecordOptions kind="opportunity" />
                       </select>
                     </div>
 
@@ -566,9 +565,7 @@ export default function EditInteractionPage() {
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select Order (Optional)</option>
-                        <option value="ord-001">Order #1001 - Kitchen Cabinets</option>
-                        <option value="ord-002">Order #1002 - Countertops Installation</option>
-                        <option value="ord-003">Order #1003 - Complete Kitchen Setup</option>
+                        <RecordOptions kind="order" />
                       </select>
                     </div>
                   </div>

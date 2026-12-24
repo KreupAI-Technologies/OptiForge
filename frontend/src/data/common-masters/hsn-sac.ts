@@ -28,7 +28,7 @@ export interface HSNSAC {
 
   isActive: boolean;
   createdBy: string;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 export function getHSNSACStats(rows: HSNSAC[]) {

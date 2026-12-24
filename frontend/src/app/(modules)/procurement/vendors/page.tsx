@@ -13,10 +13,11 @@ import {
   Mail,
   MoreVertical,
   FileText,
-  DollarSign,
+  Banknote,
   AlertCircle,
 } from 'lucide-react';
 import { vendorService } from '@/services/VendorService';
+import { currencySign } from '@/lib/currency';
 
 interface Vendor {
   id: string;
@@ -28,7 +29,7 @@ interface Vendor {
   phone: string;
   rating: number;
   status: string;
-  balance: number;
+  balance: number; currency?: string;
 }
 
 // Map the categorical rating labels used by the backend to a 0-5 numeric score.
@@ -62,7 +63,7 @@ function mapVendor(raw: any): Vendor {
     phone: raw?.phone ?? '',
     rating: Number(rating ?? 0),
     status: normalizedStatus,
-    balance: Number(raw?.outstandingPayables ?? raw?.balance ?? 0),
+    balance: Number(raw?.outstandingPayables ?? raw?.balance ?? 0), currency: raw?.currency,
   };
 }
 
@@ -239,7 +240,7 @@ export default function VendorManagementPage() {
                   </span>
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Outstanding</p>
-                    <p className="text-sm font-semibold text-gray-900">₹{(vendor.balance ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign(vendor.currency)}{(vendor.balance ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </div>
               </div>
@@ -256,7 +257,7 @@ export default function VendorManagementPage() {
                   href={`/finance/payments/add?type=made&vendorId=${encodeURIComponent(vendor.id)}`}
                   className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-2"
                 >
-                  <DollarSign className="w-4 h-4" />
+                  <Banknote className="w-4 h-4" />
                   Pay
                 </Link>
               </div>

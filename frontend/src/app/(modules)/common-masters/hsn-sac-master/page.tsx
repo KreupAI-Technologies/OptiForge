@@ -21,6 +21,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { HSNSAC, getHSNSACStats } from '@/data/common-masters/hsn-sac';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -68,7 +69,7 @@ export default function HSNSACMasterPage() {
             lastUsedDate: h.lastUsedDate ?? '',
             isActive: h.isActive ?? true,
             createdBy: h.createdBy ?? '',
-            createdDate: h.createdDate ?? h.createdAt ?? '',
+            createdDate: h.createdDate ?? h.createdAt ?? '', currency: h.currency,
           };
         });
         if (!cancelled) setHsnSacRecords(mapped);
@@ -127,7 +128,7 @@ export default function HSNSACMasterPage() {
           lastUsedDate: h.lastUsedDate ?? '',
           isActive: h.isActive ?? true,
           createdBy: h.createdBy ?? '',
-          createdDate: h.createdDate ?? h.createdAt ?? '',
+          createdDate: h.createdDate ?? h.createdAt ?? '', currency: h.currency,
         };
       });
       setHsnSacRecords(mapped);
@@ -305,10 +306,10 @@ export default function HSNSACMasterPage() {
           <div className="font-medium text-gray-900">{row.itemsCount} items</div>
           <div className="text-blue-600">{value.toLocaleString('en-IN')} transactions</div>
           <div className="text-gray-500 mt-1">
-            Taxable: ₹{((Number(row.totalTaxableAmount) || 0) / 1000000).toFixed(2)}M
+            Taxable: {compactMoney(Number(row.totalTaxableAmount) || 0, row.currency)}
           </div>
           <div className="text-green-600 font-medium">
-            Tax: ₹{((Number(row.totalTaxCollected) || 0) / 1000000).toFixed(2)}M
+            Tax: {compactMoney(Number(row.totalTaxCollected) || 0, row.currency)}
           </div>
         </div>
       )
@@ -463,13 +464,13 @@ export default function HSNSACMasterPage() {
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <TrendingUp className="w-3 h-3" /> Taxable
             </div>
-            <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalTaxableAmount) || 0) / 10000000).toFixed(1)}Cr</div>
+            <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalTaxableAmount) || 0)}</div>
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
               <Percent className="w-3 h-3" /> Tax Collected
             </div>
-            <div className="text-xl font-semibold text-red-600">₹{((Number(stats.totalTaxCollected) || 0) / 10000000).toFixed(1)}Cr</div>
+            <div className="text-xl font-semibold text-red-600">{compactMoney(Number(stats.totalTaxCollected) || 0)}</div>
           </div>
         </div>
       </div>

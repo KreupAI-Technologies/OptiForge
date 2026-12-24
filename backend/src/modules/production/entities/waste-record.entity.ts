@@ -64,7 +64,7 @@ export class WasteRecord {
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   recyclingRevenue: number;
 
-  @Column({ type: 'varchar', length: 10, default: 'USD' })
+  @Column({ type: 'varchar', length: 10, default: 'INR' })
   currency: string;
 
   @Column({ type: 'jsonb', nullable: true })

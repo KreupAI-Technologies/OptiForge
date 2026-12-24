@@ -108,7 +108,7 @@ export class ProductionLine {
   @Column({ name: 'cost_per_hour', type: 'decimal', precision: 10, scale: 2, nullable: true })
   costPerHour: number | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ name: 'supervisor_id', type: 'varchar', nullable: true })

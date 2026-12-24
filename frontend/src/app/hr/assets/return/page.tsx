@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CornerUpLeft, User, Calendar, CheckCircle, AlertTriangle, XCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface AssetReturn {
   id: string;
@@ -331,7 +332,7 @@ export default function Page() {
                 {returnItem.damageCharges && (
                   <div className="text-right">
                     <p className="text-xs text-red-500 font-medium mb-1">Damage Charges</p>
-                    <p className="text-xl font-semibold text-red-600">₹{(returnItem.damageCharges ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-red-600">{currencySign()}{(returnItem.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>
@@ -535,7 +536,7 @@ export default function Page() {
                 {detailReturn.damageCharges != null && (
                   <div>
                     <p className="text-xs text-gray-500">Damage Charges</p>
-                    <p className="font-semibold text-red-600">₹{(detailReturn.damageCharges ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="font-semibold text-red-600">{currencySign()}{(detailReturn.damageCharges ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>

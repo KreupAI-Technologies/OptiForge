@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, FileText, DollarSign, Calendar, User, Building2, TrendingUp, TrendingDown } from 'lucide-react';
+import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, FileText, Banknote, Calendar, User, Building2, TrendingUp, TrendingDown } from 'lucide-react';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { crmService, asArray } from '@/services/crm.service';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ContractAmendment {
   id: string;
@@ -39,7 +40,7 @@ interface ContractAmendment {
   internalApprovalStatus?: 'pending' | 'approved' | 'rejected';
   tags: string[];
   attachments: number;
-  notes: string;
+  notes: string; currency?: string;
 }
 
 const toAmendment = (a: any): ContractAmendment => ({
@@ -73,7 +74,7 @@ const toAmendment = (a: any): ContractAmendment => ({
     internalApprovalStatus: a?.internalApprovalStatus ?? undefined,
     tags: Array.isArray(a?.tags) ? a.tags : [],
     attachments: Number(a?.attachments ?? 0),
-    notes: a?.notes ?? '',
+    notes: a?.notes ?? '', currency: a?.currency,
 });
 
 const AMENDMENT_FIELDS: FieldDef[] = [
@@ -252,9 +253,9 @@ export default function ContractAmendmentsPage() {
           <div className={`rounded-lg p-3 text-white ${
             stats.totalValueImpact >= 0 ? 'bg-green-600' : 'bg-red-600'
           }`}>
-            <DollarSign className="w-5 h-5 opacity-80 mb-2" />
+            <Banknote className="w-5 h-5 opacity-80 mb-2" />
             <div className="text-xl font-semibold mb-1">
-              {stats.totalValueImpact >= 0 ? '+' : ''}${(Math.abs(stats.totalValueImpact) / 1000).toFixed(0)}K
+              {stats.totalValueImpact >= 0 ? '+' : ''}{compactMoney(Math.abs(stats.totalValueImpact), sharedCurrency(amendments))}
             </div>
             <div className={`text-sm ${stats.totalValueImpact >= 0 ? 'text-green-100' : 'text-red-100'}`}>
               Value Impact
@@ -384,18 +385,18 @@ export default function ContractAmendmentsPage() {
                   <div className={`flex items-center gap-1 mb-1 ${
                     amendment.valueImpact > 0 ? 'text-green-700' : amendment.valueImpact < 0 ? 'text-red-700' : 'text-gray-700'
                   }`}>
-                    {amendment.valueImpact > 0 ? <TrendingUp className="w-4 h-4" /> : amendment.valueImpact < 0 ? <TrendingDown className="w-4 h-4" /> : <DollarSign className="w-4 h-4" />}
+                    {amendment.valueImpact > 0 ? <TrendingUp className="w-4 h-4" /> : amendment.valueImpact < 0 ? <TrendingDown className="w-4 h-4" /> : <Banknote className="w-4 h-4" />}
                     <span className="text-xs font-medium">Value Impact</span>
                   </div>
                   <div className={`text-xl font-semibold ${
                     amendment.valueImpact > 0 ? 'text-green-900' : amendment.valueImpact < 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
-                    {amendment.valueImpact > 0 && '+'}${(Math.abs(amendment.valueImpact) / 1000).toFixed(0)}K
+                    {amendment.valueImpact > 0 && '+'}{compactMoney(Math.abs(amendment.valueImpact), amendment.currency)}
                   </div>
                   <div className="text-xs text-gray-600 mt-1">
                     {amendment.originalValue && amendment.newValue && (
                       <span>
-                        ${((Number(amendment.originalValue) || 0) / 1000).toFixed(0)}K → ${((Number(amendment.newValue) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(amendment.originalValue) || 0, amendment.currency)} → {compactMoney(Number(amendment.newValue) || 0, amendment.currency)}
                       </span>
                     )}
                   </div>

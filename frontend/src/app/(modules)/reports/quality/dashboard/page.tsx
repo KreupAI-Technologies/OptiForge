@@ -10,6 +10,7 @@ import { Download, ClipboardCheck, CheckCircle, AlertTriangle, TrendingUp } from
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 interface QualityDashboardData {
     totalInspections: number;
@@ -129,7 +130,7 @@ export default function QualityDashboardReport() {
                 />
                 <ClickableKPICard
                     title="Quality Cost"
-                    value={`$${((Number(data.qualityCost) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.qualityCost) || 0)}`}
                     subtext="Rework + scrap"
                     icon={TrendingUp}
                     color="orange"

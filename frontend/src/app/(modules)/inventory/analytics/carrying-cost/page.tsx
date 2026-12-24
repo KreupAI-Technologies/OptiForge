@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import { DollarSign, TrendingUp, Package, Warehouse, Download, Percent } from 'lucide-react';
+import { Banknote, TrendingUp, Package, Warehouse, Download, Percent } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CarryingCostItem {
   itemCode: string;
@@ -19,7 +20,7 @@ interface CarryingCostItem {
   obsolescenceCost: number;
   totalCarryingCost: number;
   carryingCostRate: number;
-  annualTurnover: number;
+  annualTurnover: number; currency?: string;
 }
 
 export default function CarryingCostPage() {
@@ -56,7 +57,7 @@ export default function CarryingCostPage() {
             obsolescenceCost,
             totalCarryingCost,
             carryingCostRate,
-            annualTurnover: Number(it?.annualTurnover ?? 0),
+            annualTurnover: Number(it?.annualTurnover ?? 0), currency: it?.currency,
           };
         });
         setCostData(mapped);
@@ -103,7 +104,7 @@ export default function CarryingCostPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Package className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalInventoryValue / 1000000).toFixed(1)}M</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalInventoryValue, sharedCurrency(costData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Inventory Value</div>
           <div className="text-xs text-gray-600 mt-1">Average Annual</div>
@@ -111,8 +112,8 @@ export default function CarryingCostPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalCarryingCost / 1000).toFixed(0)}K</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalCarryingCost, sharedCurrency(costData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Carrying Cost</div>
           <div className="text-xs text-gray-600 mt-1">Annual</div>
@@ -130,7 +131,7 @@ export default function CarryingCostPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{((Number(highestCostItem.totalCarryingCost) || 0) / 1000).toFixed(0)}K</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(Number(highestCostItem.totalCarryingCost) || 0, highestCostItem.currency)}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Highest Cost Item</div>
           <div className="text-xs text-gray-600 mt-1 truncate">{highestCostItem.itemCode}</div>
@@ -200,22 +201,22 @@ export default function CarryingCostPage() {
                     {item.category}
                   </td>
                   <td className="font-medium text-gray-900">
-                    ₹{(item.avgInventoryValue ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.avgInventoryValue ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-700">
-                    ₹{(item.storageCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.storageCost ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-700">
-                    ₹{(item.capitalCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.capitalCost ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-700">
-                    ₹{(item.insuranceCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.insuranceCost ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-700">
-                    ₹{(item.obsolescenceCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.obsolescenceCost ?? 0).toLocaleString()}
                   </td>
                   <td className="font-semibold text-red-600">
-                    ₹{(item.totalCarryingCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.totalCarryingCost ?? 0).toLocaleString()}
                   </td>
                   <td>
                     <div className="flex items-center space-x-1">
@@ -232,22 +233,22 @@ export default function CarryingCostPage() {
                   Total
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{totalInventoryValue.toLocaleString()}
+                  {currencySign()}{totalInventoryValue.toLocaleString()}
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
                 </td>
                 <td className="font-semibold text-red-600">
-                  ₹{totalCarryingCost.toLocaleString()}
+                  {currencySign()}{totalCarryingCost.toLocaleString()}
                 </td>
                 <td className="font-semibold text-purple-600">
                   {avgCarryingCostRate}%
@@ -266,7 +267,7 @@ export default function CarryingCostPage() {
             <Warehouse className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-xl font-semibold text-gray-900 mb-2">
-            ₹{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.storageCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Warehouse space, utilities, handling</div>
         </div>
@@ -274,10 +275,10 @@ export default function CarryingCostPage() {
         <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-semibold text-gray-900">Capital Cost</h3>
-            <DollarSign className="w-4 h-4 text-green-600" />
+            <Banknote className="w-4 h-4 text-green-600" />
           </div>
           <div className="text-xl font-semibold text-green-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.capitalCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Opportunity cost of tied-up capital</div>
         </div>
@@ -288,7 +289,7 @@ export default function CarryingCostPage() {
             <Package className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-xl font-semibold text-gray-900 mb-2">
-            ₹{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.insuranceCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Coverage for inventory risks</div>
         </div>
@@ -299,7 +300,7 @@ export default function CarryingCostPage() {
             <TrendingUp className="w-4 h-4 text-orange-600" />
           </div>
           <div className="text-xl font-semibold text-orange-600 mb-2">
-            ₹{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(costData))}{costData.reduce((sum, item) => sum + (Number(item.obsolescenceCost) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600">Depreciation, expiry, damage</div>
         </div>

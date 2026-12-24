@@ -10,6 +10,7 @@ import { FileText, Search, Filter, AlertCircle, CheckCircle, Clock, Building2, R
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ContractEmployee {
   id: string;
@@ -238,7 +239,7 @@ export default function ContractEmployeesPage() {
       sortable: true,
       render: (v: number, row: ContractEmployee) => (
         <div className="text-sm">
-          <div className="font-semibold text-gray-900">₹{v.toLocaleString()}</div>
+          <div className="font-semibold text-gray-900">{currencySign()}{v.toLocaleString()}</div>
           <div className="text-xs text-gray-500 capitalize">{row.paymentTerm}</div>
         </div>
       )
@@ -349,7 +350,7 @@ export default function ContractEmployeesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
             <Building2 className="w-5 h-5 text-blue-400" />
           </div>

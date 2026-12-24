@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { changeOrdersService, ChangeOrderRecord } from '@/services/project-change-orders.service';
-import { FileEdit, Plus, CheckCircle, Clock, XCircle, AlertTriangle, DollarSign, Calendar, Eye, Download, Edit, History, Upload, TrendingUp, Settings, Users, BarChart3 } from 'lucide-react';
+import { FileEdit, Plus, CheckCircle, Clock, XCircle, AlertTriangle, Banknote, Calendar, Eye, Download, Edit, History, Upload, TrendingUp, Settings, Users, BarChart3 } from 'lucide-react';
 import {
  CreateChangeOrderModal,
  EditChangeOrderModal,
@@ -21,6 +21,7 @@ import {
  ExportChangeOrdersModal,
  StakeholderNotificationModal,
 } from '@/components/project-management/ChangeOrderModals';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 type ChangeOrder = ChangeOrderRecord;
 
@@ -174,7 +175,7 @@ export default function ChangeOrdersPage() {
    : await changeOrdersService.reject(id, remarks);
   replace(row);
   setNotice(decision === 'Approved'
-   ? `${row.changeOrderNumber} approved: project budget is now ₹${(row.revisedBudget ?? 0).toLocaleString('en-IN')}`
+   ? `${row.changeOrderNumber} approved: project budget is now ${currencySign()}${(row.revisedBudget ?? 0).toLocaleString('en-IN')}`
    : `${row.changeOrderNumber} rejected`);
  };
 
@@ -346,9 +347,9 @@ export default function ChangeOrdersPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Cost Impact</p>
-       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
+       <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalCostImpact) || 0)}</p>
       </div>
-      <DollarSign className="h-5 w-5 text-purple-600" />
+      <Banknote className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -460,7 +461,7 @@ export default function ChangeOrdersPage() {
          </td>
          <td className="text-right">
           <div className="font-medium text-gray-900">
-           ₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L
+           {compactMoney(Number(order.impactOnCost) || 0)}
           </div>
          </td>
          <td className="text-center">
@@ -599,15 +600,15 @@ export default function ChangeOrdersPage() {
          <div className="space-y-2">
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Original Budget:</span>
-           <span className="font-medium">₹{((Number(selectedOrder.originalBudget) || 0) / 100000).toFixed(2)}L</span>
+           <span className="font-medium">{compactMoney(Number(selectedOrder.originalBudget) || 0)}</span>
           </div>
           <div className="flex justify-between text-sm">
            <span className="text-gray-600">Revised Budget:</span>
-           <span className="font-medium">₹{((Number(selectedOrder.revisedBudget) || 0) / 100000).toFixed(2)}L</span>
+           <span className="font-medium">{compactMoney(Number(selectedOrder.revisedBudget) || 0)}</span>
           </div>
           <div className="flex justify-between text-sm border-t pt-2">
            <span className="text-gray-900 font-semibold">Impact:</span>
-           <span className="font-semibold text-red-600">+₹{((Number(selectedOrder.impactOnCost) || 0) / 100000).toFixed(2)}L</span>
+           <span className="font-semibold text-red-600">+{compactMoney(Number(selectedOrder.impactOnCost) || 0)}</span>
           </div>
          </div>
         </div>

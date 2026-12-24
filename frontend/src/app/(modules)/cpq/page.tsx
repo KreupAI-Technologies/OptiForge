@@ -8,11 +8,12 @@ import { cpqAnalyticsLiveService, type CPQQuoteRow } from '@/services/cpq/cpq-an
 import {
   Settings,
   FileText,
-  DollarSign,
+  Banknote,
   CheckCircle,
   Clock,
   Target,
 } from 'lucide-react'
+import { compactMoney } from '@/lib/currency';
 
 interface DashboardMetric {
   label: string
@@ -28,7 +29,7 @@ interface RecentQuote {
   value: number
   products: number
   status: string
-  createdDate: string
+  createdDate: string; currency?: string;
 }
 
 export default function CPQDashboardPage() {
@@ -60,7 +61,7 @@ export default function CPQDashboardPage() {
           value: Number(q.totalAmount ?? 0),
           products: Array.isArray(q.items) ? (q.items ?? []).length : 0,
           status: statusMap[String(q.status ?? '').toLowerCase()] ?? String(q.status ?? 'draft'),
-          createdDate: (q.quoteDate || q.createdAt || '').toString().slice(0, 10),
+          createdDate: (q.quoteDate || q.createdAt || '').toString().slice(0, 10), currency: q.currency as string | undefined,
         }))
         if (!cancelled) setRecentQuotes(mapped)
       } catch (err) {
@@ -93,9 +94,9 @@ export default function CPQDashboardPage() {
     { label: 'Active Quotes', value: String(active.length), note: `${allQuotes.length} quotes in total`, icon: FileText, color: 'blue' },
     {
       label: 'Open Quote Value',
-      value: activeValue >= 10000000 ? `₹${(activeValue / 10000000).toFixed(2)}Cr` : `₹${(activeValue / 100000).toFixed(1)}L`,
+      value: activeValue >= 10000000 ? `${compactMoney(activeValue)}` : `${compactMoney(activeValue)}`,
       note: 'Quotes not yet won or lost',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'green',
     },
     {
@@ -132,7 +133,7 @@ export default function CPQDashboardPage() {
     {
       title: 'Pricing Rules',
       description: 'Manage pricing and discounts',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'green',
       path: '/cpq/pricing/rules'
     },
@@ -297,7 +298,7 @@ export default function CPQDashboardPage() {
                     </td>
                     <td className="text-right">
                       <span className="font-semibold text-gray-900">
-                        ₹{((Number(quote.value) || 0) / 100000).toFixed(2)}L
+                        {compactMoney(Number(quote.value) || 0, quote.currency)}
                       </span>
                     </td>
                     <td className="text-center">

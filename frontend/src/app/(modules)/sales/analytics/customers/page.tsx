@@ -3,9 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Users, DollarSign, ShoppingCart, TrendingUp, TrendingDown, Star, Calendar, Award, Package } from 'lucide-react'
+import { ArrowLeft, Users, Banknote, ShoppingCart, TrendingUp, TrendingDown, Star, Calendar, Award, Package } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import { compactMoney } from '@/lib/currency';
 
 interface CustomerAnalytics {
   id: string
@@ -193,10 +194,10 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.totalRevenue) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">From selected</p>
             </div>
-            <DollarSign className="h-5 w-5 text-gray-400" />
+            <Banknote className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
@@ -204,7 +205,7 @@ export default function CustomersAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg LTV</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.avgLifetimeValue) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.avgLifetimeValue) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">Lifetime value</p>
             </div>
             <Award className="h-5 w-5 text-gray-400" />
@@ -309,7 +310,7 @@ export default function CustomersAnalyticsPage() {
               <div className="grid grid-cols-3 gap-2 mb-2">
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Total Revenue</p>
-                  <p className="font-semibold text-green-900">₹{((Number(customer.totalRevenue) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">{compactMoney(Number(customer.totalRevenue) || 0)}</p>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Total Orders</p>
@@ -317,7 +318,7 @@ export default function CustomersAnalyticsPage() {
                 </div>
                 <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
                   <p className="text-xs text-purple-700 mb-1">Avg Order</p>
-                  <p className="font-semibold text-purple-900">₹{((Number(customer.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
+                  <p className="font-semibold text-purple-900">{compactMoney(Number(customer.avgOrderValue) || 0)}</p>
                 </div>
               </div>
 
@@ -326,7 +327,7 @@ export default function CustomersAnalyticsPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-xs text-orange-700 mb-1">Lifetime Value</p>
-                    <p className="font-semibold text-orange-900 text-base">₹{((Number(customer.lifetimeValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-semibold text-orange-900 text-base">{compactMoney(Number(customer.lifetimeValue) || 0)}</p>
                   </div>
                   <Award className="h-5 w-5 text-orange-600" />
                 </div>
@@ -378,8 +379,8 @@ export default function CustomersAnalyticsPage() {
               <div className="mb-2 text-sm space-y-1">
                 <p className="text-gray-600">Order Frequency: <span className="font-medium text-gray-900">{customer.orderFrequency}x/month</span></p>
                 <p className="text-gray-600">Payment Terms: <span className="font-medium text-gray-900">{customer.paymentTerms}</span></p>
-                <p className="text-gray-600">Credit Limit: <span className="font-medium text-gray-900">₹{((Number(customer.creditLimit) || 0) / 100000).toFixed(1)}L</span></p>
-                <p className="text-gray-600">Outstanding: <span className={`font-medium ${customer.outstandingBalance > customer.creditLimit * 0.7 ? 'text-red-600' : 'text-gray-900'}`}>₹{((Number(customer.outstandingBalance) || 0) / 100000).toFixed(2)}L</span></p>
+                <p className="text-gray-600">Credit Limit: <span className="font-medium text-gray-900">{compactMoney(Number(customer.creditLimit) || 0)}</span></p>
+                <p className="text-gray-600">Outstanding: <span className={`font-medium ${customer.outstandingBalance > customer.creditLimit * 0.7 ? 'text-red-600' : 'text-gray-900'}`}>{compactMoney(Number(customer.outstandingBalance) || 0)}</span></p>
               </div>
 
               {/* Timeline */}

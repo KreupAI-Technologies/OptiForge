@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { User, Laptop, Monitor, Smartphone, Package } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface EmployeeAsset {
   employeeName: string;
@@ -113,7 +114,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Value</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
         </div>
       </div>
 
@@ -174,7 +175,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Asset Value</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(emp.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(emp.totalValue ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600 mt-1">{emp.totalAssets} assets</p>
               </div>
             </div>

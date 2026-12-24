@@ -7,7 +7,7 @@ import {
   TrendingUp,
   Package,
   Users,
-  DollarSign,
+  Banknote,
   ArrowLeft,
   Download,
   RefreshCw,
@@ -23,6 +23,7 @@ import {
   WorkCenterSummary,
 } from '@/services/production/production-mes.service'
 import { exportToCsv } from '@/lib/export'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ProductivityMetrics {
   overallProductivity: number
@@ -326,10 +327,10 @@ export default function ProductivityAnalytics() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Cost per Labour Hour</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(metrics.valueAddedPerHour) || 0) / 1000).toFixed(1)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(metrics.valueAddedPerHour) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">per productive hour</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -372,10 +373,10 @@ export default function ProductivityAnalytics() {
                       <span className="text-xs text-gray-600"> units/hr</span>
                     </td>
                     <td className="text-gray-900 text-right">
-                      ₹{(month.revenue ?? 0).toLocaleString()}
+                      {currencySign()}{(month.revenue ?? 0).toLocaleString()}
                     </td>
                     <td className="text-gray-900 text-right">
-                      ₹{(month.costPerUnit ?? 0).toLocaleString()}
+                      {currencySign()}{(month.costPerUnit ?? 0).toLocaleString()}
                     </td>
                   </tr>
                 ))}
@@ -434,11 +435,11 @@ export default function ProductivityAnalytics() {
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
                     <p className="text-xs text-gray-600">Material Cost</p>
-                    <p className="font-semibold text-gray-900">₹{(line.revenue ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign()}{(line.revenue ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Labour Cost</p>
-                    <p className="font-semibold text-gray-900">₹{(line.costOfProduction ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign()}{(line.costOfProduction ?? 0).toLocaleString()}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-600">Utilization</p>

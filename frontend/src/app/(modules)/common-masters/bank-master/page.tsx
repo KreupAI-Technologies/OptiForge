@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Bank } from '@/data/common-masters/banks';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -50,7 +51,7 @@ export default function BankMasterPage() {
           accountNumber: b.accountNumber ?? '',
           accountType: (b.accountType ?? 'current') as Bank['accountType'],
           accountHolderName: b.accountHolderName ?? '',
-          accountCurrency: b.accountCurrency ?? b.currency ?? 'INR',
+          accountCurrency: b.accountCurrency ?? b.currency ?? companyCurrency(),
           ifscCode: b.ifscCode ?? '',
           micrCode: b.micrCode ?? undefined,
           swiftCode: b.swiftCode ?? undefined,
@@ -92,7 +93,7 @@ export default function BankMasterPage() {
           createdBy: b.createdBy ?? '',
           createdDate: b.createdDate ?? b.createdAt ?? '',
           modifiedBy: b.modifiedBy ?? '',
-          modifiedDate: b.modifiedDate ?? b.updatedAt ?? '',
+          modifiedDate: b.modifiedDate ?? b.updatedAt ?? '', currency: b.currency,
       }));
       setBanks(mapped);
     } catch (err) {
@@ -273,10 +274,10 @@ export default function BankMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className="font-semibold text-gray-900">₹{(value / 1000000).toFixed(2)}M</div>
-          <div className="text-xs text-green-600">Available: ₹{((Number(row.availableBalance) || 0) / 1000000).toFixed(2)}M</div>
+          <div className="font-semibold text-gray-900">{compactMoney(value)}</div>
+          <div className="text-xs text-green-600">Available: {compactMoney(Number(row.availableBalance) || 0, row.currency)}</div>
           {row.overdraftLimit && (
-            <div className="text-xs text-purple-600">OD: ₹{((Number(row.overdraftLimit) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xs text-purple-600">OD: {compactMoney(Number(row.overdraftLimit) || 0, row.currency)}</div>
           )}
         </div>
       )
@@ -300,8 +301,8 @@ export default function BankMasterPage() {
       render: (value, row) => (
         <div className="text-xs">
           <div className="font-medium text-gray-900">{value}</div>
-          <div className="text-green-600">In: ₹{((Number(row.totalDeposits) || 0) / 1000000).toFixed(1)}M</div>
-          <div className="text-red-600">Out: ₹{((Number(row.totalWithdrawals) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-green-600">In: {compactMoney(Number(row.totalDeposits) || 0, row.currency)}</div>
+          <div className="text-red-600">Out: {compactMoney(Number(row.totalWithdrawals) || 0, row.currency)}</div>
         </div>
       )
     },
@@ -428,21 +429,21 @@ export default function BankMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <CreditCard className="w-3 h-3" /> Total Balance
           </div>
-          <div className="text-xl font-semibold text-green-600">₹{((Number(stats.totalBalance) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-green-600">{compactMoney(Number(stats.totalBalance) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Available</div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalAvailableBalance) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalAvailableBalance) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Deposits
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalDeposits) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalDeposits) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Withdrawals</div>
-          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalWithdrawals) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalWithdrawals) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

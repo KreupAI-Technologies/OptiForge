@@ -18,7 +18,7 @@ import {
   Edit,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Package,
   Shield,
   Award,
@@ -329,7 +329,7 @@ export default function StrategicSourcing() {
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm font-medium">Spend Under Management</span>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
             <div className="text-xl font-semibold text-gray-900">{summary ? money(summary.spendUnderManagement) : '—'}</div>
             <div className="text-sm text-gray-600 mt-2">

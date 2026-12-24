@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Target,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface BudgetLine {
   category: string;
@@ -126,7 +127,7 @@ export default function BudgetVsActualPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(Math.abs(amount));

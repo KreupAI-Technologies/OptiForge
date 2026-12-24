@@ -20,6 +20,7 @@ import {
   Package,
 } from 'lucide-react';
 import { ExportComparisonModal } from '@/components/production/bom/BOMExportModals';
+import { currencySign } from '@/lib/currency';
 
 export default function BOMComparisonPage() {
   const router = useRouter();
@@ -114,7 +115,7 @@ export default function BOMComparisonPage() {
       <div className={`flex items-center gap-1 ${colorClass}`}>
         <Icon className="h-3 w-3" />
         <span className="text-xs font-medium">
-          {isIncrease ? '+' : ''}{type === 'cost' ? '₹' : ''}{Math.abs(change).toLocaleString()}
+          {isIncrease ? '+' : ''}{type === 'cost' ? currencySign() : ''}{Math.abs(change).toLocaleString()}
           {type === 'quantity' ? '' : ''} ({isIncrease ? '+' : ''}{changePercent.toFixed(1)}%)
         </span>
       </div>
@@ -258,7 +259,7 @@ export default function BOMComparisonPage() {
             {totalCostChange <= 0 ? <TrendingDown className="h-4 w-4 text-green-600" /> : <TrendingUp className="h-4 w-4 text-red-600" />}
           </div>
           <div className={`text-xl font-semibold ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>
-            {totalCostChange > 0 ? '+' : totalCostChange < 0 ? '-' : ''}₹{Math.abs(totalCostChange).toLocaleString('en-IN')}
+            {totalCostChange > 0 ? '+' : totalCostChange < 0 ? '-' : ''}{currencySign()}{Math.abs(totalCostChange).toLocaleString('en-IN')}
           </div>
           <div className={`text-xs ${totalCostChange <= 0 ? 'text-green-700' : 'text-red-700'} mt-1`}>
             {totalCostChange > 0 ? '+' : ''}{totalCostChangePercent.toFixed(1)}% vs version 2
@@ -329,7 +330,7 @@ export default function BOMComparisonPage() {
                     </td>
                     <td className="text-center">
                       {comp.version1TotalCost !== null ? (
-                        <span className="font-medium text-gray-900">₹{(comp.version1TotalCost ?? 0).toLocaleString()}</span>
+                        <span className="font-medium text-gray-900">{currencySign()}{(comp.version1TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
@@ -343,7 +344,7 @@ export default function BOMComparisonPage() {
                     </td>
                     <td className="text-center">
                       {comp.version2TotalCost !== null ? (
-                        <span className="font-medium text-gray-900">₹{(comp.version2TotalCost ?? 0).toLocaleString()}</span>
+                        <span className="font-medium text-gray-900">{currencySign()}{(comp.version2TotalCost ?? 0).toLocaleString()}</span>
                       ) : (
                         <span className="text-gray-400">-</span>
                       )}
@@ -364,18 +365,18 @@ export default function BOMComparisonPage() {
                   Total Manufacturing Cost:
                 </td>
                 <td className="text-center font-semibold text-gray-900">
-                  ₹{version1Total.toLocaleString()}
+                  {currencySign()}{version1Total.toLocaleString()}
                 </td>
                 <td></td>
                 <td className="text-center font-semibold text-gray-900">
-                  ₹{version2Total.toLocaleString()}
+                  {currencySign()}{version2Total.toLocaleString()}
                 </td>
                 <td></td>
                 <td>
                   <div className={`flex items-center gap-1 ${totalCostChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     {totalCostChange >= 0 ? <TrendingDown className="h-4 w-4" /> : <TrendingUp className="h-4 w-4" />}
                     <span className="font-semibold">
-                      {totalCostChange >= 0 ? '-' : '+'}₹{Math.abs(totalCostChange).toLocaleString()}
+                      {totalCostChange >= 0 ? '-' : '+'}{currencySign()}{Math.abs(totalCostChange).toLocaleString()}
                     </span>
                   </div>
                 </td>

@@ -66,7 +66,7 @@ export class ResourceRate {
   })
   unit: RateUnit;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'decimal', precision: 15, scale: 4 })
@@ -171,7 +171,7 @@ export class MaterialRateCard {
   @Column({ type: 'varchar', nullable: true })
   supplierName: string;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'json', nullable: true })
@@ -223,7 +223,7 @@ export class LaborRateCard {
   @Column({ type: 'varchar', nullable: true })
   region: string;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'json', nullable: true })
@@ -274,7 +274,7 @@ export class EquipmentRate {
   @Column({ type: 'varchar', nullable: true })
   model: string;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'decimal', precision: 15, scale: 2 })

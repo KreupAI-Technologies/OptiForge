@@ -4,6 +4,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Wrench, Clock, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface MaintenanceRecord {
   id: string;
@@ -176,7 +177,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Cost</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Avg Resolution</p>
@@ -249,7 +250,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Maintenance Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(record.cost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(record.cost ?? 0).toLocaleString('en-IN')}</p>
                 {record.cost === 0 && <p className="text-xs text-green-600 mt-1">Under AMC</p>}
               </div>
             </div>

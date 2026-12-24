@@ -12,7 +12,6 @@ import {
   X,
   CreditCard,
   Calendar,
-  DollarSign,
   FileText,
   Building,
   User,
@@ -551,7 +550,7 @@ function PaymentAddForm() {
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <DollarSign className="h-5 w-5 mb-3 text-green-600" />
+                <Banknote className="h-5 w-5 mb-3 text-green-600" />
                 <span className="text-base font-semibold">Payment Received</span>
                 <span className="text-sm text-gray-500 mt-1">From Customer</span>
               </button>
@@ -565,7 +564,7 @@ function PaymentAddForm() {
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >
-                <DollarSign className="h-5 w-5 mb-3 text-blue-600" />
+                <Banknote className="h-5 w-5 mb-3 text-blue-600" />
                 <span className="text-base font-semibold">Payment Made</span>
                 <span className="text-sm text-gray-500 mt-1">To Vendor</span>
               </button>

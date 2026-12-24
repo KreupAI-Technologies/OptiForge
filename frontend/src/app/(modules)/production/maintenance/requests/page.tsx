@@ -18,6 +18,7 @@ import {
   Eye,
   X as XIcon,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface MaintenanceRequest {
   id: string;
@@ -352,7 +353,7 @@ export default function MaintenanceRequestsPage() {
                     )}
                   </div>
                   <div>
-                    <span className="font-semibold">Est. Cost:</span> ₹{((Number(request.estimatedCost) || 0) / 1000).toFixed(0)}K
+                    <span className="font-semibold">Est. Cost:</span> {compactMoney(Number(request.estimatedCost) || 0)}
                   </div>
                 </div>
                 {request.assignedTo && (
@@ -451,12 +452,12 @@ export default function MaintenanceRequestsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Estimated Cost</label>
-                  <p className="text-gray-900">₹{(selectedRequest.estimatedCost ?? 0).toLocaleString()}</p>
+                  <p className="text-gray-900">{currencySign()}{(selectedRequest.estimatedCost ?? 0).toLocaleString()}</p>
                 </div>
                 {selectedRequest.actualCost && (
                   <div>
                     <label className="text-sm font-medium text-gray-700">Actual Cost</label>
-                    <p className="text-gray-900">₹{(selectedRequest.actualCost ?? 0).toLocaleString()}</p>
+                    <p className="text-gray-900">{currencySign()}{(selectedRequest.actualCost ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 <div>

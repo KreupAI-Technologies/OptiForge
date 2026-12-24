@@ -11,7 +11,7 @@ import {
   ChevronRight,
   FileText,
   ShoppingCart,
-  DollarSign,
+  Banknote,
   Users,
   Package,
   Truck,
@@ -22,6 +22,7 @@ import {
   CheckSquare,
 } from 'lucide-react';
 import Link from 'next/link';
+import { currencySign } from '@/lib/currency';
 
 interface PendingApproval {
     id: string;
@@ -49,7 +50,7 @@ const moduleIconFor = (module?: string): React.ElementType => {
     switch ((module || '').toLowerCase()) {
         case 'procurement': return ShoppingCart;
         case 'sales': return FileText;
-        case 'finance': return DollarSign;
+        case 'finance': return Banknote;
         case 'hr': return Users;
         case 'logistics': return Truck;
         case 'inventory': return Package;
@@ -393,7 +394,7 @@ export default function PendingApprovalsPage() {
                                             <div className="text-right flex-shrink-0">
                                                 {approval.amount && (
                                                     <p className="text-base font-semibold text-gray-900 italic">
-                                                        ${(approval.amount ?? 0).toLocaleString()}
+                                                        {currencySign()}{(approval.amount ?? 0).toLocaleString()}
                                                     </p>
                                                 )}
                                                 <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

@@ -87,7 +87,7 @@ export class Proposal {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalValue: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   // Dates
@@ -339,7 +339,7 @@ export class Contract {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalValue: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   // Dates

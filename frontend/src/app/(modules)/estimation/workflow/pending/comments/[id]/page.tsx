@@ -8,6 +8,7 @@ import { costEstimateService } from '@/services/estimation-cost-estimate.service
 import { estimationCommentService } from '@/services/estimation-comment.service'
 import { ArrowLeft, Send, User, Calendar } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -179,7 +180,7 @@ export default function EstimateCommentsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-gray-600">Estimated Value</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>

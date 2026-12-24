@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface ProjectProfitabilityGaugeProps {
     income: number;
@@ -29,7 +30,7 @@ export const ProjectProfitabilityGauge: React.FC<ProjectProfitabilityGaugeProps>
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'INR',
+            currency: companyCurrency(),
             notation: 'compact',
             minimumFractionDigits: 0,
             maximumFractionDigits: 1,

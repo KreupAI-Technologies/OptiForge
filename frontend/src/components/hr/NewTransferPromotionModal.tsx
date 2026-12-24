@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, TrendingUp, AlertCircle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface NewTransferPromotionModalProps {
   isOpen: boolean;
@@ -274,7 +275,7 @@ export function NewTransferPromotionModal({ isOpen, onClose, onSubmit }: NewTran
                     Current Salary (Annual) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                     <input
                       type="number"
                       name="currentSalary"
@@ -314,7 +315,7 @@ export function NewTransferPromotionModal({ isOpen, onClose, onSubmit }: NewTran
                     Proposed Salary (Annual)
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                     <input
                       type="text"
                       value={formData.proposedSalary}
@@ -328,7 +329,7 @@ export function NewTransferPromotionModal({ isOpen, onClose, onSubmit }: NewTran
               {formData.proposedSalary && (
                 <div className="mt-3 text-sm">
                   <p className="text-green-700 font-semibold">
-                    Salary Increase: ₹{(parseFloat(formData.proposedSalary) - parseFloat(formData.currentSalary)).toFixed(2)}
+                    Salary Increase: {currencySign()}{(parseFloat(formData.proposedSalary) - parseFloat(formData.currentSalary)).toFixed(2)}
                     ({formData.salaryIncrement}%)
                   </p>
                 </div>

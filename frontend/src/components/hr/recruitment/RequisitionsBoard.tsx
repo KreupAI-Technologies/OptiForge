@@ -15,6 +15,7 @@ import {
   recruitmentService as api,
 } from '@/services/hr-recruitment.service';
 import { Badge, Field, ReasonDialog, RecruitmentTabs, Shell, day, errText, input, money, num, useAction } from './ui';
+import { currencySign } from '@/lib/currency';
 
 type Option = { id: string; name?: string; title?: string };
 type Dialog = { kind: 'edit'; r?: Requisition } | { kind: 'reject' | 'cancel'; r: Requisition };
@@ -120,10 +121,10 @@ function RequisitionDialog({ r, onClose, onSaved }: { r?: Requisition; onClose: 
             {['Low', 'Medium', 'High', 'Urgent'].map((p) => <option key={p}>{p}</option>)}
           </select>
         </Field>
-        <Field label="Min annual salary (₹)">
+        <Field label={`Min annual salary (${currencySign()})`}>
           <input type="number" min={0} className={input} value={f.minSalary} onChange={set('minSalary')} />
         </Field>
-        <Field label="Max annual salary (₹)">
+        <Field label={`Max annual salary (${currencySign()})`}>
           <input type="number" min={0} className={input} value={f.maxSalary} onChange={set('maxSalary')} />
         </Field>
         <Field label="Min experience (years)">

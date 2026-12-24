@@ -9,6 +9,7 @@ import {
   StockAgingModal,
   StockAgingData
 } from '@/components/inventory/InventoryAnalyticsModals';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface AgingItem {
   id: number;
@@ -24,7 +25,7 @@ interface AgingItem {
   agingDays: number;
   agingBucket: '0-30' | '31-60' | '61-90' | '91-180' | '180+';
   movementVelocity: 'fast' | 'medium' | 'slow' | 'dead';
-  recommendation: string;
+  recommendation: string; currency?: string;
 }
 
 export default function StockAgingPage() {
@@ -58,7 +59,7 @@ export default function StockAgingPage() {
             agingDays: it.agingDays ?? 0,
             agingBucket: it.agingBucket,
             movementVelocity: it.movementVelocity,
-            recommendation: it.recommendation ?? ''
+            recommendation: it.recommendation ?? '', currency: it.currency
           })));
         }
       } catch { /* keep empty */ }
@@ -186,7 +187,7 @@ export default function StockAgingPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Package className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalValue, sharedCurrency(agingItems))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Aging Stock Value</div>
           <div className="text-xs text-gray-600 mt-1">{agingItems.length} Items</div>
@@ -195,7 +196,7 @@ export default function StockAgingPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Archive className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(deadStockValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(deadStockValue, sharedCurrency(agingItems))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Dead Stock Value</div>
           <div className="text-xs text-gray-600 mt-1">No Movement {'>'} 180 Days</div>
@@ -204,7 +205,7 @@ export default function StockAgingPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingDown className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(slowMovingValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(slowMovingValue, sharedCurrency(agingItems))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Slow Moving</div>
           <div className="text-xs text-gray-600 mt-1">Requires Attention</div>
@@ -213,7 +214,7 @@ export default function StockAgingPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <AlertCircle className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(over180DaysValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(over180DaysValue, sharedCurrency(agingItems))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Over 180 Days</div>
           <div className="text-xs text-gray-600 mt-1">Critical Action Needed</div>
@@ -321,7 +322,7 @@ export default function StockAgingPage() {
                     {item.quantity} {item.uom}
                   </td>
                   <td className="font-semibold text-gray-900">
-                    ₹{(item.totalValue ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.totalValue ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
@@ -366,7 +367,7 @@ export default function StockAgingPage() {
             <div>
               <h4 className="font-semibold text-red-900">Dead Stock (180+ days)</h4>
               <p className="text-sm text-red-700 mt-1">
-                Consider liquidation, return to supplier, or scrapping for {bucketDistribution['180+']} items worth ₹{(over180DaysValue / 100000).toFixed(1)}L
+                Consider liquidation, return to supplier, or scrapping for {bucketDistribution['180+']} items worth {compactMoney(over180DaysValue, sharedCurrency(agingItems))}
               </p>
             </div>
           </div>

@@ -10,9 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Upload, CheckCircle, XCircle, Clock, DollarSign } from 'lucide-react';
+import { Plus, Upload, CheckCircle, XCircle, Clock, Banknote } from 'lucide-react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
+import { currencySign } from '@/lib/currency';
 
 interface ExpenseClaim {
     id: string;
@@ -122,7 +123,7 @@ export default function ExpenseClaimsPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Total Claims</CardTitle>
-                        <DollarSign className="h-4 w-4 text-blue-600" />
+                        <Banknote className="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-xl font-semibold">{stats.total}</div>
@@ -155,10 +156,10 @@ export default function ExpenseClaimsPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Total Amount</CardTitle>
-                        <DollarSign className="h-4 w-4 text-purple-600" />
+                        <Banknote className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold">${(stats.totalAmount ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold">{currencySign()}{(stats.totalAmount ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">Total claimed</p>
                     </CardContent>
                 </Card>
@@ -184,7 +185,7 @@ export default function ExpenseClaimsPage() {
             ) : filteredClaims.length === 0 ? (
                 <Card>
                     <CardContent className="text-center py-12">
-                        <DollarSign className="mx-auto h-5 w-5 text-gray-400 mb-2" />
+                        <Banknote className="mx-auto h-5 w-5 text-gray-400 mb-2" />
                         <p className="text-gray-500 mb-2">No expense claims found</p>
                         <Button onClick={() => setShowForm(true)}>
                             <Plus className="mr-2 h-4 w-4" />
@@ -218,7 +219,7 @@ export default function ExpenseClaimsPage() {
                                                 {dateText(claim.claimDate)}
                                             </td>
                                             <td className="text-right font-medium">
-                                                ${Number(claim.totalAmount).toLocaleString()}
+                                                {currencySign()}{Number(claim.totalAmount).toLocaleString()}
                                             </td>
                                             <td className="text-center">
                                                 {getStatusBadge(claim.status)}

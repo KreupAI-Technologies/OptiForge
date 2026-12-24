@@ -13,7 +13,7 @@ import {
   Code,
   Zap,
   Filter,
-  DollarSign,
+  Banknote,
   Percent,
   Calendar,
   Users,
@@ -84,7 +84,7 @@ export const PricingRulesEngine: React.FC<PricingRulesEngineProps> = ({
       case 'discount':
         return { icon: Percent, color: 'text-green-600', bg: 'bg-green-50', label: 'Discount Rule' };
       case 'markup':
-        return { icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Markup Rule' };
+        return { icon: Banknote, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Markup Rule' };
       case 'price_override':
         return { icon: Code, color: 'text-purple-600', bg: 'bg-purple-50', label: 'Price Override' };
       case 'bundle':

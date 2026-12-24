@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
-import { Briefcase, Plus, Search, Filter, Users, Award, DollarSign } from 'lucide-react';
+import { Briefcase, Plus, Search, Filter, Users, Award, Banknote } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { AddDesignationModal } from '@/components/hr/AddDesignationModal';
@@ -237,7 +237,7 @@ export default function DesignationsPage() {
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Avg Salary</p><p className="text-xl font-semibold text-green-600">₹{(stats.avgSalaryOverall/100000).toFixed(1)}L</p></div>
-          <DollarSign className="w-5 h-5 text-green-400" /></div>
+          <Banknote className="w-5 h-5 text-green-400" /></div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between"><div><p className="text-sm text-gray-600">Active Roles</p><p className="text-xl font-semibold text-gray-900">{designations.filter(d => d.status === 'active').length}</p></div>

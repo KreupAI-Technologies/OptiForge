@@ -6,13 +6,14 @@ import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   Target,
   Award,
   AlertCircle,
   CheckCircle,
   ArrowUpRight,
 } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface ForecastPeriod {
   month: string;
@@ -56,7 +57,7 @@ export default function SalesForecastPage() {
           pipeline: Number(m?.value ?? 0),
           closed: 0,
           target: 0,
-          opportunities: Number(m?.count ?? 0),
+          opportunities: Number(m?.count ?? 0), currency: m?.currency,
         }));
         setError(null);
         setForecastData(mapped);
@@ -146,7 +147,7 @@ export default function SalesForecastPage() {
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">
-            ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
+            {compactMoney(Number(quarterlyStats.committed) || 0)}
           </p>
           <div className="mt-2 flex items-center">
             <div
@@ -163,7 +164,7 @@ export default function SalesForecastPage() {
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">
-            ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
+            {compactMoney(Number(quarterlyStats.bestCase) || 0)}
           </p>
           <div className="mt-2 flex items-center">
             <div className={`text-sm font-semibold ${getAttainmentColor(bestCaseAttainment)}`}>
@@ -178,7 +179,7 @@ export default function SalesForecastPage() {
             <Target className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">
-            ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
+            {compactMoney(Number(quarterlyStats.pipeline) || 0)}
           </p>
           <div className="mt-2 text-sm text-gray-600">
             {(quarterlyStats.target ? (quarterlyStats.pipeline / quarterlyStats.target) * 100 : 0).toFixed(0)}% of target
@@ -191,7 +192,7 @@ export default function SalesForecastPage() {
             <Award className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">
-            ${((Number(quarterlyStats.target) || 0) / 1000).toFixed(0)}K
+            {compactMoney(Number(quarterlyStats.target) || 0)}
           </p>
           <div className="mt-2 text-sm text-gray-600">Q4 2025 Goal</div>
         </div>
@@ -199,10 +200,10 @@ export default function SalesForecastPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Closed</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">
-            ${((Number(quarterlyStats.closed) || 0) / 1000).toFixed(0)}K
+            {compactMoney(Number(quarterlyStats.closed) || 0)}
           </p>
           <div className="mt-2 flex items-center">
             <div className={`text-sm font-semibold ${getAttainmentColor(currentAttainment)}`}>
@@ -220,7 +221,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Committed (75%+ prob)</span>
               <span className="text-sm font-semibold text-green-700">
-                ${((Number(quarterlyStats.committed) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(quarterlyStats.committed) || 0)}
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -236,7 +237,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Best Case (40%+ prob)</span>
               <span className="text-sm font-semibold text-blue-700">
-                ${((Number(quarterlyStats.bestCase) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(quarterlyStats.bestCase) || 0)}
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -252,7 +253,7 @@ export default function SalesForecastPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Pipeline (All)</span>
               <span className="text-sm font-semibold text-purple-700">
-                ${((Number(quarterlyStats.pipeline) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(quarterlyStats.pipeline) || 0)}
               </span>
             </div>
             <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
@@ -308,25 +309,25 @@ export default function SalesForecastPage() {
                 return (
                   <tr key={index}>
                     <td className="font-semibold text-gray-900">{period.month}</td>
-                    <td className="text-gray-700">${((Number(period.target) || 0) / 1000).toFixed(0)}K</td>
+                    <td className="text-gray-700">{compactMoney(Number(period.target) || 0)}</td>
                     <td>
                       <span className="font-semibold text-green-700">
-                        ${((Number(period.closed) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(period.closed) || 0)}
                       </span>
                     </td>
                     <td>
                       <span className="font-semibold text-green-600">
-                        ${((Number(period.committed) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(period.committed) || 0)}
                       </span>
                     </td>
                     <td>
                       <span className="font-semibold text-blue-600">
-                        ${((Number(period.bestCase) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(period.bestCase) || 0)}
                       </span>
                     </td>
                     <td>
                       <span className="font-semibold text-purple-600">
-                        ${((Number(period.pipeline) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(period.pipeline) || 0)}
                       </span>
                     </td>
                     <td className="text-center">
@@ -410,20 +411,20 @@ export default function SalesForecastPage() {
                         <span className="font-semibold text-gray-900">{member.name}</span>
                       </div>
                     </td>
-                    <td className="text-gray-700">${((Number(member.quota) || 0) / 1000).toFixed(0)}K</td>
+                    <td className="text-gray-700">{compactMoney(Number(member.quota) || 0)}</td>
                     <td>
                       <span className="font-semibold text-green-600">
-                        ${((Number(member.committed) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(member.committed) || 0)}
                       </span>
                     </td>
                     <td>
                       <span className="font-semibold text-blue-600">
-                        ${((Number(member.bestCase) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(member.bestCase) || 0)}
                       </span>
                     </td>
                     <td>
                       <span className="font-semibold text-purple-600">
-                        ${((Number(member.pipeline) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(member.pipeline) || 0)}
                       </span>
                     </td>
                     <td className="text-center">

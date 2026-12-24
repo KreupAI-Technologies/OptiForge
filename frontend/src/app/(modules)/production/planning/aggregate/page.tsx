@@ -9,6 +9,7 @@ import { ArrowLeft, Download, Plus, Calendar, Package, TrendingUp, Factory, Cloc
 import { exportToCsv } from '@/lib/export';
 import { NewPlanModal, ExportPlanModal, ScenarioComparisonModal } from '@/components/production/AggregatePlanningModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { compactMoney } from '@/lib/currency';
 
 interface AggregatePlan {
   id: string;
@@ -20,7 +21,7 @@ interface AggregatePlan {
   status: 'draft' | 'active' | 'approved' | 'completed';
   createdBy: string;
   createdDate: string;
-  months: MonthlyPlan[];
+  months: MonthlyPlan[]; currency?: string;
 }
 
 interface MonthlyPlan {
@@ -43,7 +44,7 @@ interface MonthlyPlan {
   hiringCost: number;
   layoffCost: number;
   overtimeCost: number;
-  subcontractingCost: number;
+  subcontractingCost: number; currency?: string;
 }
 
 export default function AggregatePlanningPage() {
@@ -92,9 +93,9 @@ export default function AggregatePlanningPage() {
           hiringCost: m?.hiringCost ?? 0,
           layoffCost: m?.layoffCost ?? 0,
           overtimeCost: m?.overtimeCost ?? 0,
-          subcontractingCost: m?.subcontractingCost ?? 0,
+          subcontractingCost: m?.subcontractingCost ?? 0, currency: m?.currency,
         }))
-      : [],
+      : [], currency: r?.currency,
   });
 
   const loadPlans = useCallback(async () => {
@@ -308,7 +309,7 @@ export default function AggregatePlanningPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Cost</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalCost / 10000000).toFixed(1)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalCost)}</p>
               <p className="text-xs text-gray-600 mt-1">{currentPlan.planningPeriod}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
@@ -394,7 +395,7 @@ export default function AggregatePlanningPage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <span className="font-medium text-gray-900">₹{((Number(month.totalCost) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="font-medium text-gray-900">{compactMoney(Number(month.totalCost) || 0, month.currency)}</span>
                   </td>
                 </tr>
               ))}
@@ -414,7 +415,7 @@ export default function AggregatePlanningPage() {
                   {(currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingProduction) || 0), 0).toLocaleString()}
                 </td>
                 <td></td>
-                <td className="text-gray-900 text-right">₹{(totalCost / 10000000).toFixed(2)}Cr</td>
+                <td className="text-gray-900 text-right">{compactMoney(totalCost)}</td>
               </tr>
             </tbody>
           </DataGrid>
@@ -447,58 +448,58 @@ export default function AggregatePlanningPage() {
                     <span className="font-medium text-gray-900">{month.month}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-gray-700">₹{((Number(month.productionCost) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="text-gray-700">{compactMoney(Number(month.productionCost) || 0, month.currency)}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-gray-700">₹{((Number(month.inventoryCost) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="text-gray-700">{compactMoney(Number(month.inventoryCost) || 0, month.currency)}</span>
                   </td>
                   <td className="text-right">
                     <span className={` ${month.overtimeCost > 0 ? 'text-orange-600' : 'text-gray-400'}`}>
-                      ₹{((Number(month.overtimeCost) || 0) / 100000).toFixed(1)}L
+                      {compactMoney(Number(month.overtimeCost) || 0, month.currency)}
                     </span>
                   </td>
                   <td className="text-right">
                     <span className={` ${month.subcontractingCost > 0 ? 'text-purple-600' : 'text-gray-400'}`}>
-                      ₹{((Number(month.subcontractingCost) || 0) / 100000).toFixed(1)}L
+                      {compactMoney(Number(month.subcontractingCost) || 0, month.currency)}
                     </span>
                   </td>
                   <td className="text-right">
                     <span className={` ${month.hiringCost > 0 ? 'text-green-600' : 'text-gray-400'}`}>
-                      ₹{((Number(month.hiringCost) || 0) / 100000).toFixed(1)}L
+                      {compactMoney(Number(month.hiringCost) || 0, month.currency)}
                     </span>
                   </td>
                   <td className="text-right">
                     <span className={` ${month.layoffCost > 0 ? 'text-red-600' : 'text-gray-400'}`}>
-                      ₹{((Number(month.layoffCost) || 0) / 100000).toFixed(1)}L
+                      {compactMoney(Number(month.layoffCost) || 0, month.currency)}
                     </span>
                   </td>
                   <td className="text-right">
-                    <span className="font-medium text-gray-900">₹{((Number(month.totalCost) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="font-medium text-gray-900">{compactMoney(Number(month.totalCost) || 0, month.currency)}</span>
                   </td>
                 </tr>
               ))}
               <tr className="bg-gray-50 font-semibold">
                 <td className="text-gray-900">TOTAL</td>
                 <td className="text-gray-900 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionCost) || 0), 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-gray-900 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.inventoryCost) || 0), 0) / 100000).toFixed(1)}L
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.inventoryCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-orange-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.overtimeCost) || 0), 0) / 100000).toFixed(1)}L
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.overtimeCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-purple-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingCost) || 0), 0) / 100000).toFixed(1)}L
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-green-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.hiringCost) || 0), 0) / 100000).toFixed(1)}L
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.hiringCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-red-600 text-right">
-                  ₹{((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.layoffCost) || 0), 0) / 100000).toFixed(1)}L
+                  {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.layoffCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-gray-900 text-right">
-                  ₹{(totalCost / 10000000).toFixed(2)}Cr
+                  {compactMoney(totalCost)}
                 </td>
               </tr>
             </tbody>

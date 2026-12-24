@@ -13,7 +13,7 @@ import {
   CheckCircle,
   FileText,
   AlertCircle,
-  DollarSign,
+  Banknote,
   Plus,
   ClipboardCheck,
   Package,
@@ -37,6 +37,7 @@ import {
 } from '@/components/procurement/GRNModals'
 import { goodsReceiptService, GRStatus } from '@/services/goods-receipt.service'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency } from '@/lib/currency';
 
 interface GRN {
   id: string
@@ -190,7 +191,7 @@ export default function ProcurementGRNPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(value)
   }
@@ -408,7 +409,7 @@ export default function ProcurementGRNPage() {
                 <p className="text-sm font-medium text-gray-600">Total Value Received</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalValueReceived)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>

@@ -5,7 +5,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
-import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, DollarSign, Search } from 'lucide-react';
+import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, Banknote, Search } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface RequisitionItem {
@@ -220,7 +221,7 @@ export default function EditRequisitionPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
@@ -763,7 +764,7 @@ export default function EditRequisitionPage() {
           <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
                 <span className="text-base font-semibold text-gray-900">Estimated Total Value:</span>
               </div>
               <span className="text-xl font-semibold text-gray-900">{formatCurrency(calculateTotal())}</span>

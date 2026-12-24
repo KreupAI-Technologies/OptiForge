@@ -7,6 +7,7 @@
  * move orders on, so the pages reflect the shop floor without re-keying.
  */
 import apiClient from '@/lib/api-client';
+import { companyCurrency } from '@/lib/currency';
 
 export type OrderStatus =
   | 'draft'
@@ -201,7 +202,7 @@ function toOrder(r: any): FulfilmentOrder {
     totalDiscount: Number(r.totalDiscount) || 0,
     totalTax: Number(r.totalTax) || 0,
     totalAmount: Number(r.totalAmount) || 0,
-    currency: r.currency || 'INR',
+    currency: r.currency || companyCurrency(),
     paymentTerms: r.paymentTerms ?? '',
     paymentStatus: r.paymentStatus ?? 'pending',
     priority: r.priority,

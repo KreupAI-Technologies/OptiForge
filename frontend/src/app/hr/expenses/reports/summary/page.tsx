@@ -4,10 +4,11 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Download, TrendingUp, TrendingDown, Calendar, Users, Receipt, DollarSign, AlertCircle } from 'lucide-react';
+import { Download, TrendingUp, TrendingDown, Calendar, Users, Receipt, Banknote, AlertCircle } from 'lucide-react';
 import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface MonthlySummary {
   month: string;
@@ -16,7 +17,7 @@ interface MonthlySummary {
   approvedAmount: number;
   rejectedAmount: number;
   pendingAmount: number;
-  avgClaimAmount: number;
+  avgClaimAmount: number; currency?: string;
 }
 
 interface CategorySummary {
@@ -53,7 +54,7 @@ export default function ExpenseSummaryPage() {
             pendingAmount: Number(r.pendingAmount ?? r.pending ?? 0),
             avgClaimAmount: Number(
               r.avgClaimAmount ?? (totalClaims > 0 ? Math.round(totalAmount / totalClaims) : 0),
-            ),
+            ), currency: r.currency,
           };
         });
         if (!cancelled) setMonthlyData(mapped);
@@ -228,9 +229,9 @@ export default function ExpenseSummaryPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm text-gray-600">Total Amount</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(yearlyTotals.totalAmount) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">All categories</p>
         </div>
 
@@ -240,7 +241,7 @@ export default function ExpenseSummaryPage() {
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{approvalRate}%</p>
-          <p className="text-xs text-gray-600 mt-1">₹{((Number(yearlyTotals.approvedAmount) || 0) / 100000).toFixed(1)}L approved</p>
+          <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(yearlyTotals.approvedAmount) || 0)} approved</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -248,7 +249,7 @@ export default function ExpenseSummaryPage() {
             <p className="text-sm text-gray-600">Avg Claim</p>
             <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{(avgClaimAmount / 1000).toFixed(1)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{(avgClaimAmount / 1000).toFixed(1)}k</p>
           <p className="text-xs text-gray-600 mt-1">Per expense claim</p>
         </div>
       </div>
@@ -308,19 +309,19 @@ export default function ExpenseSummaryPage() {
                   <td className="font-medium text-gray-900">{month.month}</td>
                   <td className="text-gray-700">{month.totalClaims}</td>
                   <td className="font-semibold text-gray-900">
-                    ₹{((Number(month.totalAmount) || 0) / 100000).toFixed(1)}L
+                    {compactMoney(Number(month.totalAmount) || 0, month.currency)}
                   </td>
                   <td className="text-green-600">
-                    ₹{((Number(month.approvedAmount) || 0) / 100000).toFixed(1)}L
+                    {compactMoney(Number(month.approvedAmount) || 0, month.currency)}
                   </td>
                   <td className="text-red-600">
-                    ₹{((Number(month.rejectedAmount) || 0) / 1000).toFixed(0)}k
+                    {currencySign(month.currency)}{((Number(month.rejectedAmount) || 0) / 1000).toFixed(0)}k
                   </td>
                   <td className="text-orange-600">
-                    ₹{((Number(month.pendingAmount) || 0) / 1000).toFixed(0)}k
+                    {currencySign(month.currency)}{((Number(month.pendingAmount) || 0) / 1000).toFixed(0)}k
                   </td>
                   <td className="text-gray-700">
-                    ₹{((Number(month.avgClaimAmount) || 0) / 1000).toFixed(1)}k
+                    {currencySign(month.currency)}{((Number(month.avgClaimAmount) || 0) / 1000).toFixed(1)}k
                   </td>
                 </tr>
               ))}
@@ -330,19 +331,19 @@ export default function ExpenseSummaryPage() {
                 <td className="font-semibold text-gray-900">TOTAL</td>
                 <td className="font-semibold text-gray-900">{yearlyTotals.totalClaims}</td>
                 <td className="font-semibold text-gray-900">
-                  ₹{((Number(yearlyTotals.totalAmount) || 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney(Number(yearlyTotals.totalAmount) || 0)}
                 </td>
                 <td className="font-semibold text-green-700">
-                  ₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney(Number(yearlyTotals.approvedAmount) || 0)}
                 </td>
                 <td className="font-semibold text-red-700">
-                  ₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L
+                  {compactMoney(Number(yearlyTotals.rejectedAmount) || 0)}
                 </td>
                 <td className="font-semibold text-orange-700">
-                  ₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L
+                  {compactMoney(Number(yearlyTotals.pendingAmount) || 0)}
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{(avgClaimAmount / 1000).toFixed(1)}k
+                  {currencySign()}{(avgClaimAmount / 1000).toFixed(1)}k
                 </td>
               </tr>
             </tfoot>
@@ -364,7 +365,7 @@ export default function ExpenseSummaryPage() {
                   <span className="text-xs text-gray-500 ml-2">({cat.totalClaims} claims)</span>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-semibold text-gray-900">₹{((Number(cat.totalAmount) || 0) / 100000).toFixed(1)}L</div>
+                  <div className="text-sm font-semibold text-gray-900">{compactMoney(Number(cat.totalAmount) || 0)}</div>
                   <div className="text-xs text-gray-500">{cat.percentageOfTotal}%</div>
                 </div>
               </div>
@@ -386,7 +387,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-gray-600">Approved</h3>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.approvedAmount) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(yearlyTotals.approvedAmount) || 0)}</p>
           <p className="text-sm text-gray-600 mt-1">{approvalRate}% of total claims</p>
         </div>
 
@@ -395,7 +396,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-gray-600">Rejected</h3>
             <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.rejectedAmount) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(yearlyTotals.rejectedAmount) || 0)}</p>
           <p className="text-sm text-gray-600 mt-1">{rejectionRate}% of total claims</p>
         </div>
 
@@ -404,7 +405,7 @@ export default function ExpenseSummaryPage() {
             <h3 className="text-sm font-semibold text-gray-600">Pending</h3>
             <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(yearlyTotals.pendingAmount) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(yearlyTotals.pendingAmount) || 0)}</p>
           <p className="text-sm text-gray-600 mt-1">{yearlyTotals.totalAmount > 0 ? percentOf(yearlyTotals.pendingAmount, yearlyTotals.totalAmount) : 0}% of total claims</p>
         </div>
       </div>

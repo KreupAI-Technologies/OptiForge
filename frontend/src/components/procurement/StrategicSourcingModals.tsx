@@ -129,7 +129,7 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
                   value={targetSavings}
                   onChange={(e) => setTargetSavings(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="$50,000"
+                  placeholder="50,000"
                 />
               </div>
             </div>

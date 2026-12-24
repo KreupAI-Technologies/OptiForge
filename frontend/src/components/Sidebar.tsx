@@ -12,7 +12,7 @@ import {
   Users,
   Package,
   Factory,
-  DollarSign,
+  Banknote,
   UserCog,
   ShoppingBag,
   Calculator,
@@ -469,7 +469,7 @@ export const menuItems: MenuItem[] = [
   {
     id: 'finance',
     name: 'Finance',
-    icon: DollarSign,
+    icon: Banknote,
     permission: 'FINANCE_VIEW',
     subItems: [
       { id: 'finance-dashboard-main', name: 'Finance Dashboard', href: '/finance/dashboard', description: 'Financial overview' },

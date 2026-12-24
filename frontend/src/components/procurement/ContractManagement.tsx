@@ -11,7 +11,7 @@ import { byType, deadlines, lifecycle, valueTrend } from './contract-insights'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   Clock,
   CheckCircle,
@@ -49,6 +49,7 @@ import {
   RadialBar,
   ComposedChart,
 } from 'recharts'
+import { compactMoney } from '@/lib/currency';
 
 interface Contract {
   id: string
@@ -355,7 +356,7 @@ export default function ContractManagement() {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
           {[
             { label: 'Live Contracts', value: sum ? String(sum.live) : '—', sub: `${contracts.length} in the register`, Icon: FileText, cls: 'bg-primary-50 text-blue-600' },
-            { label: 'Live Value', value: sum ? money(sum.liveValue) : '—', sub: 'Active and suspended', Icon: DollarSign, cls: 'bg-green-50 text-green-600' },
+            { label: 'Live Value', value: sum ? money(sum.liveValue) : '—', sub: 'Active and suspended', Icon: Banknote, cls: 'bg-green-50 text-green-600' },
             { label: 'Ordered Under Contract', value: sum ? money(sum.orderedUnderContract) : '—', sub: 'Committed POs with the vendor in term', Icon: TrendingUp, cls: 'bg-green-50 text-emerald-600' },
             { label: 'Ending in 30 Days', value: sum ? String(sum.endingIn30Days) : '—', sub: `${insights?.renewals.length ?? 0} in the renewal window`, Icon: Clock, cls: 'bg-amber-50 text-amber-600' },
             { label: 'Checks Passed', value: sum?.averageCompliance != null ? `${sum.averageCompliance}%` : '—', sub: `${sum?.openIssues ?? 0} open issues`, Icon: Shield, cls: 'bg-primary-50 text-purple-600' },
@@ -496,7 +497,7 @@ export default function ContractManagement() {
                       <div className="text-right">
                         <div className="text-sm font-medium text-gray-900">{milestone.dueDate}</div>
                         {milestone.value && (
-                          <div className="text-sm text-gray-600">${((Number(milestone.value) || 0) / 1000).toFixed(0)}K impact</div>
+                          <div className="text-sm text-gray-600">{compactMoney(Number(milestone.value) || 0)} impact</div>
                         )}
                       </div>
                     </div>

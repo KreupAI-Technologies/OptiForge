@@ -4,10 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, PieChart, DollarSign } from 'lucide-react';
+import { Download, PieChart, Banknote } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface SpendAnalysisData {
     totalSpend: number;
@@ -70,7 +71,7 @@ export default function SpendAnalysisReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Spend"
-                    value={`₹${((Number(data.totalSpend) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.totalSpend) || 0)}`}
                     color="blue"
                     onClick={() => router.push('/reports/procurement/spend-analysis/category')}
                 />
@@ -87,7 +88,7 @@ export default function SpendAnalysisReport() {
                 />
                 <ClickableKPICard
                     title="Savings"
-                    value={`₹${((Number(data.savings) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.savings) || 0)}`}
                     color="green"
                 />
             </div>
@@ -111,7 +112,7 @@ export default function SpendAnalysisReport() {
                     <CardContent>
                         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-300">
                             <div className="text-center">
-                                <DollarSign className="w-5 h-5 text-gray-500 mb-2" />
+                                <Banknote className="w-5 h-5 text-gray-500 mb-2" />
                                 <p className="text-gray-700 font-medium">View All Transactions</p>
                                 <p className="text-sm text-gray-600">Click to see PO list</p>
                             </div>

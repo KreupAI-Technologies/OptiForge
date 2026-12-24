@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Package, AlertTriangle, TrendingUp, IndianRupee, X } from 'lucide-react';
+import { Package, AlertTriangle, TrendingUp, Banknote, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface StockItem {
   id: string;
@@ -223,9 +224,9 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -319,7 +320,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Total Value</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -343,7 +344,7 @@ export default function Page() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Unit Cost</p>
-                <p className="text-base font-semibold text-gray-900">₹{(item.unitCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{(item.unitCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -423,8 +424,8 @@ export default function Page() {
                 <div><p className="text-xs text-gray-500">Allocated</p><p className="font-medium text-gray-900">{detailItem.allocated}</p></div>
                 <div><p className="text-xs text-gray-500">Available</p><p className="font-medium text-gray-900">{detailItem.available}</p></div>
                 <div><p className="text-xs text-gray-500">Min / Reorder Level</p><p className="font-medium text-gray-900">{detailItem.minStockLevel} / {detailItem.reorderLevel}</p></div>
-                <div><p className="text-xs text-gray-500">Unit Cost</p><p className="font-medium text-gray-900">₹{(detailItem.unitCost ?? 0).toLocaleString('en-IN')}</p></div>
-                <div><p className="text-xs text-gray-500">Total Value</p><p className="font-medium text-gray-900">₹{(detailItem.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
+                <div><p className="text-xs text-gray-500">Unit Cost</p><p className="font-medium text-gray-900">{currencySign()}{(detailItem.unitCost ?? 0).toLocaleString('en-IN')}</p></div>
+                <div><p className="text-xs text-gray-500">Total Value</p><p className="font-medium text-gray-900">{currencySign()}{(detailItem.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
                 <div><p className="text-xs text-gray-500">Location</p><p className="font-medium text-gray-900">{detailItem.location}</p></div>
                 <div><p className="text-xs text-gray-500">Supplier</p><p className="font-medium text-gray-900">{detailItem.supplier}</p></div>
               </div>

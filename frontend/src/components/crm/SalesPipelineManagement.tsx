@@ -4,7 +4,7 @@ import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   Target,
   Award,
   Calendar,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 export interface Deal {
   id: string;
@@ -26,7 +27,7 @@ export interface Deal {
   expectedCloseDate: string;
   owner: string;
   daysInStage: number;
-  lastActivity: string;
+  lastActivity: string; currency?: string;
 }
 
 const STAGE_IDS = ['prospecting', 'qualification', 'proposal', 'negotiation', 'closing', 'won', 'lost'] as const;
@@ -77,7 +78,7 @@ export default function SalesPipelineManagement() {
           expectedCloseDate: o.expectedCloseDate ?? '',
           owner: o.ownerName ?? o.owner ?? '',
           daysInStage: Number(o.daysInStage ?? 0),
-          lastActivity: o.lastActivity ?? o.updatedAt ?? '',
+          lastActivity: o.lastActivity ?? o.updatedAt ?? '', currency: o.currency,
         }));
         if (mounted) { setDeals(mapped); setError(null); }
       } catch (e) {
@@ -157,9 +158,9 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pipeline Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(activeDeals))}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -167,7 +168,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Weighted Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.weightedValue) || 0, sharedCurrency(activeDeals))}</p>
             </div>
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
@@ -177,7 +178,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(activeDeals))}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -197,7 +198,7 @@ export default function SalesPipelineManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Won This Month</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.wonValue) || 0, sharedCurrency(wonDeals))}</p>
             </div>
             <Award className="h-4 w-4 text-gray-400" />
           </div>
@@ -245,7 +246,7 @@ export default function SalesPipelineManagement() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">{getStageDeals(stage.id).length} deals</span>
-                  <span className="font-semibold text-gray-900">${(getStageValue(stage.id) / 1000).toFixed(0)}K</span>
+                  <span className="font-semibold text-gray-900">{compactMoney(getStageValue(stage.id))}</span>
                 </div>
                 <div className={`mt-2 h-1 rounded-full ${stage.color}`}></div>
               </div>
@@ -261,7 +262,7 @@ export default function SalesPipelineManagement() {
                     <div className="font-semibold text-gray-900 text-sm mb-1">{deal.name}</div>
                     <div className="text-xs text-gray-500 mb-2">{deal.company}</div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-blue-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</span>
+                      <span className="text-sm font-semibold text-blue-600">{compactMoney(Number(deal.value) || 0, deal.currency)}</span>
                       <span className="text-xs text-gray-500">{deal.probability}%</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
@@ -364,7 +365,7 @@ export default function SalesPipelineManagement() {
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-semibold text-green-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-semibold text-green-600">{compactMoney(Number(deal.value) || 0, deal.currency)}</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>
@@ -386,7 +387,7 @@ export default function SalesPipelineManagement() {
                     <div className="text-xs text-gray-500">{deal.company}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-semibold text-red-600">${((Number(deal.value) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-sm font-semibold text-red-600">{compactMoney(Number(deal.value) || 0, deal.currency)}</div>
                     <div className="text-xs text-gray-500">{deal.owner}</div>
                   </div>
                 </div>

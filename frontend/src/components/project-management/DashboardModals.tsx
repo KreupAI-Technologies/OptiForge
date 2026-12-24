@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // 1. Create Project Modal (Blue)
 export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {
@@ -22,7 +23,7 @@ export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><select value={formData.type} onChange={(e) => setFormData({...formData, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option>Commercial Kitchen</option><option>Cold Room</option><option>Modular Kitchen</option><option>Industrial Kitchen</option></select></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">End Date</label><input type="date" value={formData.endDate} onChange={(e) => setFormData({...formData, endDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Budget</label><input type="text" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="₹" /></div>
+            <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Budget</label><input type="text" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder={currencySign()} /></div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
@@ -219,7 +220,7 @@ export function ViewDetailsModal({ isOpen, onClose, project }: any) {
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-blue-50 p-3 rounded-lg"><p className="text-sm text-blue-600 font-medium">Customer</p><p className="text-base font-semibold text-gray-900">{project.customer || 'N/A'}</p></div>
             <div className="bg-green-50 p-3 rounded-lg"><p className="text-sm text-green-600 font-medium">Status</p><p className="text-base font-semibold text-gray-900">{project.status || 'Active'}</p></div>
-            <div className="bg-purple-50 p-3 rounded-lg"><p className="text-sm text-purple-600 font-medium">Budget</p><p className="text-base font-semibold text-gray-900">{project.budget || '₹0'}</p></div>
+            <div className="bg-purple-50 p-3 rounded-lg"><p className="text-sm text-purple-600 font-medium">Budget</p><p className="text-base font-semibold text-gray-900">{project.budget || `${currencySign()}0`}</p></div>
             <div className="bg-orange-50 p-3 rounded-lg"><p className="text-sm text-orange-600 font-medium">Progress</p><p className="text-base font-semibold text-gray-900">{project.progress || '0'}%</p></div>
           </div>
         </div>

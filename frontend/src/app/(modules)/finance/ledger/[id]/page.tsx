@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { FinanceService } from '@/services/finance.service';
+import { currencySign } from '@/lib/currency';
 
 interface LedgerTransaction {
     id: string;
@@ -15,7 +16,7 @@ interface LedgerTransaction {
     description: string;
     debit: number;
     credit: number;
-    balance: number;
+    balance: number; currency?: string;
 }
 
 export default function AccountLedgerPage() {
@@ -23,7 +24,7 @@ export default function AccountLedgerPage() {
     const router = useRouter();
     const accountId = params.id as string;
 
-    const [account, setAccount] = useState<{ id: string; code: string; name: string; type: string; balance: number }>({
+    const [account, setAccount] = useState<{ id: string; code: string; name: string; type: string; balance: number; currency?: string }>({
         id: accountId,
         code: '',
         name: '',
@@ -67,7 +68,7 @@ export default function AccountLedgerPage() {
                         description: t.description ?? t.narration ?? '-',
                         debit,
                         credit,
-                        balance: Number(t.balance ?? t.runningBalance ?? running),
+                        balance: Number(t.balance ?? t.runningBalance ?? running), currency: t.currency,
                     };
                 });
                 if (!cancelled) {
@@ -78,7 +79,7 @@ export default function AccountLedgerPage() {
                         type: typeMap[match?.accountType] ?? String(match?.accountType ?? ''),
                         balance: Number(
                             match?.currentBalance ?? txnRes?.summary?.netBalance ?? 0,
-                        ),
+                        ), currency: match?.currency,
                     });
                     setTransactions(mapped);
                     setTotalDebits(Number(txnRes?.summary?.totalDebit ?? mapped.reduce((s, t) => s + (Number(t.debit) || 0), 0)));
@@ -126,19 +127,19 @@ export default function AccountLedgerPage() {
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Current Balance</p>
-                        <p className="text-xl font-semibold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-gray-900">{currencySign(account.currency)}{(account.balance ?? 0).toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Debits (This Month)</p>
-                        <p className="text-xl font-semibold text-green-600">₹{totalDebits.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-green-600">{currencySign(account.currency)}{totalDebits.toLocaleString()}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Credits (This Month)</p>
-                        <p className="text-xl font-semibold text-red-600">₹{totalCredits.toLocaleString()}</p>
+                        <p className="text-xl font-semibold text-red-600">{currencySign(account.currency)}{totalCredits.toLocaleString()}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -167,13 +168,13 @@ export default function AccountLedgerPage() {
                                     <td className="font-medium text-blue-600">{tx.id}</td>
                                     <td>{tx.description}</td>
                                     <td className="text-right text-green-600">
-                                        {tx.debit > 0 ? `₹${(tx.debit ?? 0).toLocaleString()}` : '-'}
+                                        {tx.debit > 0 ? `${currencySign(tx.currency)}${(tx.debit ?? 0).toLocaleString()}` : '-'}
                                     </td>
                                     <td className="text-right text-red-600">
-                                        {tx.credit > 0 ? `₹${(tx.credit ?? 0).toLocaleString()}` : '-'}
+                                        {tx.credit > 0 ? `${currencySign(tx.currency)}${(tx.credit ?? 0).toLocaleString()}` : '-'}
                                     </td>
                                     <td className="text-right font-semibold">
-                                        ₹{(tx.balance ?? 0).toLocaleString()}
+                                        {currencySign(tx.currency)}{(tx.balance ?? 0).toLocaleString()}
                                     </td>
                                 </ClickableTableRow>
                             ))}

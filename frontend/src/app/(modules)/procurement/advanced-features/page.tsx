@@ -21,7 +21,7 @@ import {
   Shield,
   CheckCircle2,
   BarChart3,
-  DollarSign,
+  Banknote,
   FileText,
   Send,
   Activity,
@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ProcurementKpis {
     purchaseOrders: number;
@@ -47,7 +48,6 @@ interface FeatureCard {
     title: string;
     description: string;
     icon: React.ReactNode;
-    stats?: { label: string; value: string }[];
     link?: string;
     status?: 'active' | 'beta' | 'coming-soon';
 }
@@ -101,9 +101,9 @@ export default function AdvancedFeaturesPage() {
 
     const formatSpend = (v: number | null): string => {
         if (v == null) return '—';
-        if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`;
-        if (v >= 1_000) return `$${(v / 1_000).toFixed(1)}K`;
-        return `$${v.toLocaleString()}`;
+        if (v >= 1_000_000) return `${compactMoney(v)}`;
+        if (v >= 1_000) return `${compactMoney(v)}`;
+        return `${currencySign()}${v.toLocaleString()}`;
     };
 
     const portalFeatures: FeatureCard[] = [
@@ -112,10 +112,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Vendor Self-Service Portal',
             description: 'Enable vendors to manage their profiles, submit quotes, and track orders',
             icon: <Building2 className="h-4 w-4 text-blue-600" />,
-            stats: [
-                { label: 'Active Vendors', value: '156' },
-                { label: 'Portal Logins Today', value: '42' },
-            ],
             link: '/procurement/supplier-portal',
             status: 'active',
         },
@@ -124,10 +120,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Online Quote Submission',
             description: 'Vendors can respond to RFQs directly through the portal',
             icon: <Send className="h-4 w-4 text-green-600" />,
-            stats: [
-                { label: 'Pending Quotes', value: '23' },
-                { label: 'Avg Response Time', value: '2.3 days' },
-            ],
             link: '/procurement/rfq',
             status: 'active',
         },
@@ -136,10 +128,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Document Management',
             description: 'Centralized storage for vendor certifications, contracts, and compliance docs',
             icon: <FileText className="h-4 w-4 text-purple-600" />,
-            stats: [
-                { label: 'Total Documents', value: '1,245' },
-                { label: 'Expiring Soon', value: '18' },
-            ],
             status: 'active',
         },
     ];
@@ -150,10 +138,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Contract Lifecycle Management',
             description: 'Track contracts from creation through expiration with automated alerts',
             icon: <FileCheck className="h-4 w-4 text-indigo-600" />,
-            stats: [
-                { label: 'Active Contracts', value: '89' },
-                { label: 'Expiring in 30 Days', value: '7' },
-            ],
             link: '/procurement/contract-management',
             status: 'active',
         },
@@ -162,10 +146,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Compliance Monitoring',
             description: 'Ensure vendor compliance with contract terms and regulatory requirements',
             icon: <Shield className="h-4 w-4 text-emerald-600" />,
-            stats: [
-                { label: 'Compliance Rate', value: '94.5%' },
-                { label: 'Issues Open', value: '12' },
-            ],
             link: '/procurement/compliance',
             status: 'active',
         },
@@ -174,10 +154,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Automated Renewals',
             description: 'Set up automatic renewal workflows and reminders for key contracts',
             icon: <GitBranch className="h-4 w-4 text-orange-600" />,
-            stats: [
-                { label: 'Auto-Renewals Set', value: '34' },
-                { label: 'Due This Quarter', value: '8' },
-            ],
             status: 'active',
         },
     ];
@@ -188,10 +164,6 @@ export default function AdvancedFeaturesPage() {
             title: 'RFQ/RFP Management',
             description: 'Create, distribute, and manage requests for quotes and proposals',
             icon: <Gavel className="h-4 w-4 text-blue-600" />,
-            stats: [
-                { label: 'Open RFQs', value: '15' },
-                { label: 'Responses Pending', value: '47' },
-            ],
             link: '/procurement/rfq',
             status: 'active',
         },
@@ -200,10 +172,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Reverse Auctions',
             description: 'Run competitive bidding events to achieve best pricing',
             icon: <TrendingUp className="h-4 w-4 text-green-600" />,
-            stats: [
-                { label: 'Avg Savings', value: '12.5%' },
-                { label: 'Events This Month', value: '3' },
-            ],
             status: 'beta',
         },
         {
@@ -211,10 +179,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Strategic Sourcing',
             description: 'Develop long-term sourcing strategies and supplier relationships',
             icon: <Target className="h-4 w-4 text-purple-600" />,
-            stats: [
-                { label: 'Categories Managed', value: '24' },
-                { label: 'Strategic Suppliers', value: '45' },
-            ],
             link: '/procurement/strategic-sourcing',
             status: 'active',
         },
@@ -226,10 +190,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Multi-Level Approval Workflows',
             description: 'Configure approval chains based on amount, category, or department',
             icon: <GitBranch className="h-4 w-4 text-blue-600" />,
-            stats: [
-                { label: 'Active Workflows', value: '8' },
-                { label: 'Pending Approvals', value: '23' },
-            ],
             link: '/procurement/approvals',
             status: 'active',
         },
@@ -238,9 +198,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Approval Delegation',
             description: 'Set up out-of-office delegation for approval continuity',
             icon: <Users className="h-4 w-4 text-green-600" />,
-            stats: [
-                { label: 'Active Delegations', value: '5' },
-            ],
             status: 'active',
         },
         {
@@ -248,9 +205,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Mobile Approvals',
             description: 'Approve purchase orders and requisitions from any device',
             icon: <Zap className="h-4 w-4 text-yellow-600" />,
-            stats: [
-                { label: 'Mobile Approvals Today', value: '12' },
-            ],
             status: 'active',
         },
     ];
@@ -261,10 +215,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Supplier Risk Scoring',
             description: 'Automated risk assessment based on financial, operational, and compliance factors',
             icon: <AlertTriangle className="h-4 w-4 text-red-600" />,
-            stats: [
-                { label: 'High Risk Suppliers', value: '8' },
-                { label: 'Avg Risk Score', value: '2.3/5' },
-            ],
             link: '/procurement/risk-management',
             status: 'active',
         },
@@ -273,10 +223,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Credit Monitoring',
             description: 'Track supplier financial health and creditworthiness',
             icon: <Activity className="h-4 w-4 text-orange-600" />,
-            stats: [
-                { label: 'Monitored Suppliers', value: '89' },
-                { label: 'Alerts This Month', value: '3' },
-            ],
             status: 'beta',
         },
         {
@@ -284,10 +230,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Supply Chain Risk Analysis',
             description: 'Identify and mitigate supply chain vulnerabilities',
             icon: <Shield className="h-4 w-4 text-indigo-600" />,
-            stats: [
-                { label: 'Risk Categories', value: '12' },
-                { label: 'Mitigation Plans', value: '24' },
-            ],
             status: 'active',
         },
     ];
@@ -297,11 +239,7 @@ export default function AdvancedFeaturesPage() {
             id: 'savings-dashboard',
             title: 'Savings Dashboard',
             description: 'Real-time visibility into procurement cost savings and avoidance',
-            icon: <DollarSign className="h-4 w-4 text-green-600" />,
-            stats: [
-                { label: 'YTD Savings', value: '$1.2M' },
-                { label: 'Savings Rate', value: '8.2%' },
-            ],
+            icon: <Banknote className="h-4 w-4 text-green-600" />,
             link: '/procurement/savings-tracker',
             status: 'active',
         },
@@ -310,10 +248,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Negotiation Tracking',
             description: 'Track price reductions and value improvements from negotiations',
             icon: <Percent className="h-4 w-4 text-blue-600" />,
-            stats: [
-                { label: 'Avg Discount', value: '15%' },
-                { label: 'Negotiations Closed', value: '34' },
-            ],
             status: 'active',
         },
         {
@@ -321,10 +255,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Price Benchmarking',
             description: 'Compare pricing against market benchmarks and historical data',
             icon: <BarChart3 className="h-4 w-4 text-purple-600" />,
-            stats: [
-                { label: 'Categories Benchmarked', value: '18' },
-                { label: 'Below Market', value: '72%' },
-            ],
             status: 'active',
         },
     ];
@@ -335,10 +265,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Spend Analytics Dashboard',
             description: 'Deep insights into procurement spending patterns and trends',
             icon: <PieChart className="h-4 w-4 text-blue-600" />,
-            stats: [
-                { label: 'Total Spend YTD', value: '$45M' },
-                { label: 'Categories Analyzed', value: '32' },
-            ],
             link: '/procurement/spend-analysis',
             status: 'active',
         },
@@ -347,10 +273,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Category Analysis',
             description: 'Detailed breakdown of spending by category and subcategory',
             icon: <BarChart3 className="h-4 w-4 text-green-600" />,
-            stats: [
-                { label: 'Top Category', value: 'Raw Materials' },
-                { label: 'Categories', value: '24' },
-            ],
             link: '/procurement/category-management',
             status: 'active',
         },
@@ -359,10 +281,6 @@ export default function AdvancedFeaturesPage() {
             title: 'Vendor Consolidation Opportunities',
             description: 'Identify opportunities to consolidate spending with fewer vendors',
             icon: <Users className="h-4 w-4 text-purple-600" />,
-            stats: [
-                { label: 'Potential Savings', value: '$320K' },
-                { label: 'Consolidation Opportunities', value: '8' },
-            ],
             status: 'active',
         },
     ];
@@ -393,16 +311,6 @@ export default function AdvancedFeaturesPage() {
                         <CardDescription>{feature.description}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {feature.stats && (
-                            <div className="grid grid-cols-2 gap-2 mb-2">
-                                {(feature.stats ?? []).map((stat, idx) => (
-                                    <div key={idx} className="text-center p-2 bg-gray-50 rounded-lg">
-                                        <p className="text-base font-semibold text-gray-900">{stat.value}</p>
-                                        <p className="text-xs text-gray-500">{stat.label}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                         {feature.link && (
                             <Link href={feature.link}>
                                 <Button variant="outline" className="w-full">
@@ -466,7 +374,7 @@ export default function AdvancedFeaturesPage() {
                                     <p className="text-green-100 text-sm">Total Spend</p>
                                     <p className="text-xl font-semibold">{kpis ? formatSpend(kpis.totalSpend) : '—'}</p>
                                 </div>
-                                <DollarSign className="h-5 w-5 text-green-200" />
+                                <Banknote className="h-5 w-5 text-green-200" />
                             </div>
                         </CardContent>
                     </Card>

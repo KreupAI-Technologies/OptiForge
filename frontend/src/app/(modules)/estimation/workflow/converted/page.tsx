@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
-import { CheckCircle2, Eye, FileText, TrendingUp, ExternalLink, Search, Filter, DollarSign, Calendar } from 'lucide-react';
+import { CheckCircle2, Eye, FileText, TrendingUp, ExternalLink, Search, Filter, Banknote, Calendar } from 'lucide-react';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ConvertedEstimate {
   id: string
@@ -27,7 +28,7 @@ interface ConvertedEstimate {
   conversionTime: number
   paymentTerms: string
   deliveryTimeline: string
-  status: 'order-confirmed' | 'in-production' | 'partial-delivered' | 'completed'
+  status: 'order-confirmed' | 'in-production' | 'partial-delivered' | 'completed'; currency?: string;
 }
 
 const companyId = 'default-company-id'
@@ -70,7 +71,7 @@ export default function EstimateWorkflowConvertedPage() {
             conversionTime: 0,
             paymentTerms: '',
             deliveryTimeline: '',
-            status: 'order-confirmed',
+            status: 'order-confirmed', currency: e.currency,
           }
         })
         if (mounted) setConvertedEstimates(mapped)
@@ -200,10 +201,10 @@ export default function EstimateWorkflowConvertedPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Order Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalOrderValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalOrderValue, sharedCurrency(filteredEstimates))}</p>
               <p className="text-xs text-gray-600 mt-1">Total revenue</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -297,15 +298,15 @@ export default function EstimateWorkflowConvertedPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-medium text-gray-600">{compactMoney(Number(estimate.estimatedValue) || 0, estimate.currency)}</p>
                   </td>
                   <td>
-                    <p className="font-semibold text-green-600">₹{((Number(estimate.finalOrderValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-semibold text-green-600">{compactMoney(Number(estimate.finalOrderValue) || 0, estimate.currency)}</p>
                   </td>
                   <td>
                     <div>
                       <p className={`font-semibold ${getVarianceColor(estimate.variance)}`}>
-                        {estimate.variance > 0 ? '+' : ''}₹{(Math.abs(estimate.variance) / 1000).toFixed(0)}K
+                        {estimate.variance > 0 ? '+' : ''}{compactMoney(Math.abs(estimate.variance), estimate.currency)}
                       </p>
                       <p className={`text-xs ${getVarianceColor(estimate.variance)}`}>
                         {estimate.variancePercent > 0 ? '+' : ''}{Number(estimate.variancePercent ?? 0).toFixed(1)}%

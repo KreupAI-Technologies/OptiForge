@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Eye, Edit, RefreshCw, Download, Trash2, FilePlus } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 import { openUrl } from '@/lib/safe-url';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -124,7 +125,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
     type: 'service',
     status: 'draft',
     value: 0,
-    currency: 'USD',
+    currency: companyCurrency(),
     startDate: '',
     endDate: '',
     department: '',
@@ -721,7 +722,7 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
                     </div>
                     <div className="flex items-center gap-3">
                       {milestone.value && (
-                        <span className="text-sm font-semibold text-gray-700">${(milestone.value ?? 0).toLocaleString()}</span>
+                        <span className="text-sm font-semibold text-gray-700">{currencySign()}{(milestone.value ?? 0).toLocaleString()}</span>
                       )}
                       <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                         milestone.status === 'completed' ? 'bg-green-100 text-green-700' :
@@ -821,7 +822,7 @@ export const RenewContractModal: React.FC<RenewContractModalProps> = ({
     newStartDate: '',
     newEndDate: '',
     newValue: contract?.value || 0,
-    currency: contract?.currency || 'USD',
+    currency: contract?.currency || companyCurrency(),
     valueChange: 0,
     valueChangeReason: '',
     termsChanged: false,

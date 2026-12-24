@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
 import { TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface QuantityAdjustment {
   id: number;
@@ -23,7 +24,7 @@ interface QuantityAdjustment {
   reason: string;
   createdBy: string;
   status: 'draft' | 'approved' | 'rejected';
-  batchNumber?: string;
+  batchNumber?: string; currency?: string;
 }
 
 export default function QuantityAdjustmentsPage() {
@@ -142,7 +143,7 @@ export default function QuantityAdjustmentsPage() {
             reason: l.adjustmentReason ?? header.reason,
             createdBy: header.createdBy,
             status: header.status,
-            batchNumber: l.batchNumber ?? l.batchNo ?? undefined,
+            batchNumber: l.batchNumber ?? l.batchNo ?? undefined, currency: l.currency,
           });
         }
       }
@@ -252,7 +253,7 @@ export default function QuantityAdjustmentsPage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className={`w-8 h-8 ${netValueImpact >= 0 ? 'text-purple-600' : 'text-orange-600'}`} />
             <span className={`text-xl font-semibold ${netValueImpact >= 0 ? 'text-purple-900' : 'text-orange-900'}`}>
-              ₹{Math.abs(netValueImpact / 100000).toFixed(1)}L
+              {currencySign(sharedCurrency(adjustments))}{Math.abs(netValueImpact / 100000).toFixed(1)}L
             </span>
           </div>
           <div className={`text-sm font-medium ${netValueImpact >= 0 ? 'text-purple-700' : 'text-orange-700'}`}>Net Value Impact</div>
@@ -366,7 +367,7 @@ export default function QuantityAdjustmentsPage() {
                   </td>
                   <td>
                     <span className={`font-medium ${adj.valueImpact >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{Math.abs((Number(adj.valueImpact) || 0) / 1000).toFixed(1)}K
+                      {currencySign(adj.currency)}{Math.abs((Number(adj.valueImpact) || 0) / 1000).toFixed(1)}K
                     </span>
                   </td>
                   <td className="text-gray-900">

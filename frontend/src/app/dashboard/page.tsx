@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BarChart3, Calculator, ChevronDown, DollarSign, Factory, FolderKanban, Headphones, Package, Settings, ShoppingBag, ShoppingCart, Truck, UserCog, Users, Workflow, Wrench } from 'lucide-react';
+import { BarChart3, Calculator, ChevronDown, Banknote, Factory, FolderKanban, Headphones, Package, Settings, ShoppingBag, ShoppingCart, Truck, UserCog, Users, Workflow, Wrench } from 'lucide-react';
 import { ModuleLink, StatStrip } from '@/components/dashboard/DashboardWidgets';
 import { ActivityFeed, ProductionPanel } from '@/components/dashboard/OverviewPanels';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ const modules = [
   { id: 'production', name: 'Production', description: 'Production Planning & Control', icon: Factory, href: '/production' },
   { id: 'procurement', name: 'Procurement', description: 'Purchase Order Management', icon: ShoppingBag, href: '/procurement' },
   { id: 'project-management', name: 'Project Management', description: 'Manufacturing Project Execution', icon: FolderKanban, href: '/project-management/dashboard' },
-  { id: 'finance', name: 'Finance', description: 'Financial Accounting', icon: DollarSign, href: '/finance' },
+  { id: 'finance', name: 'Finance', description: 'Financial Accounting', icon: Banknote, href: '/finance' },
   { id: 'hr', name: 'HR', description: 'Human Resource Management', icon: UserCog, href: '/hr' },
   { id: 'workflow', name: 'Workflow', description: 'Workflow Automation', icon: Workflow, href: '/workflow' },
   { id: 'reports', name: 'Reports', description: 'Report Generation & Analytics', icon: BarChart3, href: '/reports' },

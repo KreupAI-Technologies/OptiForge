@@ -22,7 +22,7 @@ import {
   FileText,
   Package,
   Truck,
-  DollarSign,
+  Banknote,
   Building2,
   MoreVertical,
   ArrowUpDown,
@@ -35,6 +35,7 @@ import {
 import { purchaseOrderService, POStatus } from '@/services/purchase-order.service'
 import { exportToCsv, printCurrentView } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface PurchaseOrder {
   id: string
@@ -465,10 +466,10 @@ export default function PurchaseOrdersPage() {
             <div>
               <p className="text-sm text-gray-500">Total Value</p>
               <p className="text-xl font-semibold text-gray-900">
-                ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
+                {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(purchaseOrders))}
               </p>
             </div>
-            <DollarSign className="h-5 w-5 text-indigo-400" />
+            <Banknote className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
       </div>
@@ -782,7 +783,7 @@ export default function PurchaseOrdersPage() {
                     <td>
                       <div>
                         <div className="font-medium text-gray-900">
-                          ${(order.totalAmount ?? 0).toLocaleString()}
+                          {currencySign(order.currency)}{(order.totalAmount ?? 0).toLocaleString()}
                         </div>
                         <div className="text-xs text-gray-500">{order.itemCount} items</div>
                       </div>
@@ -922,7 +923,7 @@ export default function PurchaseOrdersPage() {
                     <div>
                       <p className="text-xs text-gray-500">Amount</p>
                       <p className="text-base font-semibold text-gray-900">
-                        ${((Number(order.totalAmount) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(order.totalAmount) || 0, order.currency)}
                       </p>
                     </div>
                     <div>

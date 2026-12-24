@@ -10,6 +10,7 @@ import { salesConfigService } from '@/services/sales-config.service'
 import apiClient from '@/lib/api-client'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const PROMO_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -20,8 +21,8 @@ const PROMO_FIELDS: Field[] = [
   { key: 'discountValue', label: 'Discount value', type: 'number', required: true, min: 0 },
   { key: 'startDate', label: 'Starts', type: 'date', required: true },
   { key: 'endDate', label: 'Ends', type: 'date', required: true },
-  { key: 'minPurchase', label: 'Minimum line value ₹', type: 'number', min: 0 },
-  { key: 'maxDiscount', label: 'Maximum discount ₹', type: 'number', min: 0 },
+  { key: 'minPurchase', label: 'Minimum line value', type: 'number', min: 0 },
+  { key: 'maxDiscount', label: 'Maximum discount amount', type: 'number', min: 0 },
   { key: 'category', label: 'Category', help: 'Applies to this price-list category when no products are listed' },
   { key: 'targetAudience', label: 'Target audience' },
   { key: 'targetCount', label: 'Target claims', type: 'number', min: 0, step: 1 },
@@ -215,7 +216,7 @@ export default function PromotionsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.totalRevenue) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">From promotions</p>
             </div>
             <TrendingUp className="h-5 w-5 text-gray-400" />
@@ -317,14 +318,14 @@ export default function PromotionsPage() {
                     <p className="text-sm text-gray-600 font-medium">Discount Offer</p>
                     <p className="text-xl font-semibold text-gray-900 mt-1">
                       {promo.discountType === 'percentage' ? `${promo.discountValue}% OFF` :
-                       promo.discountType === 'fixed' ? `₹${promo.discountValue} OFF` :
+                       promo.discountType === 'fixed' ? `${currencySign()}${promo.discountValue} OFF` :
                        'Bundle Offer'}
                     </p>
                   </div>
                   <Gift className="h-4 w-4 text-gray-400" />
                 </div>
                 {promo.maxDiscount && (
-                  <p className="text-xs text-gray-600 mt-2">Max discount: ₹{(promo.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-gray-600 mt-2">Max discount: {currencySign()}{(promo.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
                 )}
               </div>
 
@@ -332,7 +333,7 @@ export default function PromotionsPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Min Purchase</p>
-                  <p className="font-semibold text-gray-900">₹{((Number(promo.minPurchase) || 0) / 1000).toFixed(0)}K</p>
+                  <p className="font-semibold text-gray-900">{compactMoney(Number(promo.minPurchase) || 0)}</p>
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Target Audience</p>
@@ -387,7 +388,7 @@ export default function PromotionsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-purple-700 mb-1">Revenue Generated</p>
-                      <p className="font-semibold text-purple-900">₹{((Number(promo.revenue) || 0) / 100000).toFixed(2)}L</p>
+                      <p className="font-semibold text-purple-900">{compactMoney(Number(promo.revenue) || 0)}</p>
                     </div>
                     <TrendingUp className="h-4 w-4 text-purple-600" />
                   </div>
@@ -443,7 +444,7 @@ export default function PromotionsPage() {
                   ['Period', `${analytics.data.from} to ${analytics.data.to}`],
                   ['Orders', analytics.data.orders],
                   ['Units', (analytics.data.units ?? 0).toLocaleString('en-IN')],
-                  ['Net sales', `₹${(analytics.data.revenue ?? 0).toLocaleString('en-IN')}`],
+                  ['Net sales', `${currencySign()}${(analytics.data.revenue ?? 0).toLocaleString('en-IN')}`],
                 ]}
               />
               {(analytics.data.products ?? []).length > 0 && (
@@ -460,7 +461,7 @@ export default function PromotionsPage() {
                       <tr key={p.code} className="border-t">
                         <td>{p.code} {p.name}</td>
                         <td className="text-right">{(p.units ?? 0).toLocaleString('en-IN')}</td>
-                        <td className="text-right">₹{(p.revenue ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-right">{currencySign()}{(p.revenue ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>

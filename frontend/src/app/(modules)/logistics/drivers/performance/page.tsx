@@ -18,6 +18,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { DRIVER_FIELDS } from '@/components/logistics/record-fields';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 interface DriverPerformance {
   id: number;
   driverId: string;
@@ -61,7 +62,7 @@ interface DriverPerformance {
   improvements: string[];
   awards: string[];
   penalties: string[];
-  status: 'active' | 'probation' | 'suspended' | 'terminated';
+  status: 'active' | 'probation' | 'suspended' | 'terminated'; currency?: string;
 }
 
 export default function DriverPerformancePage() {
@@ -128,7 +129,7 @@ export default function DriverPerformancePage() {
           improvements: Array.isArray(r?.improvements) ? r.improvements : [],
           awards: Array.isArray(r?.awards) ? r.awards : [],
           penalties: Array.isArray(r?.penalties) ? r.penalties : [],
-          status: (r?.status ?? 'active') as DriverPerformance['status'],
+          status: (r?.status ?? 'active') as DriverPerformance['status'], currency: r?.currency,
         }));
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setPerformanceData(mapped);
@@ -380,9 +381,9 @@ export default function DriverPerformancePage() {
                     <div className="text-xs text-blue-600">Rest: {driver.restCompliance}%</div>
                   </td>
                   <td>
-                    <div className="font-semibold text-gray-900">₹{((Number(driver.totalRevenue) || 0) / 1000).toFixed(0)}K</div>
-                    <div className="text-xs text-gray-600">₹{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
-                    <div className="text-xs text-gray-600">₹{driver.revenuePerKm}/km</div>
+                    <div className="font-semibold text-gray-900">{compactMoney(Number(driver.totalRevenue) || 0, driver.currency)}</div>
+                    <div className="text-xs text-gray-600">{currencySign(driver.currency)}{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
+                    <div className="text-xs text-gray-600">{currencySign(driver.currency)}{driver.revenuePerKm}/km</div>
                     <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>
                   </td>
                   <td>

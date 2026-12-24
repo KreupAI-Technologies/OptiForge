@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Package, TrendingUp, TrendingDown, DollarSign, Star, AlertCircle, BarChart3 } from 'lucide-react'
+import { ArrowLeft, Package, TrendingUp, TrendingDown, Banknote, Star, AlertCircle, BarChart3 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ProductAnalytics {
   code: string
@@ -160,10 +161,10 @@ export default function ProductsAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.totalRevenue) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">From selected</p>
             </div>
-            <DollarSign className="h-5 w-5 text-gray-400" />
+            <Banknote className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
@@ -269,10 +270,10 @@ export default function ProductsAnalyticsPage() {
                     <span className="font-medium text-gray-900">{(product.unitsSold ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="text-right">
-                    <span className="font-semibold text-green-600">₹{((Number(product.revenue) || 0) / 100000).toFixed(2)}L</span>
+                    <span className="font-semibold text-green-600">{compactMoney(Number(product.revenue) || 0)}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
+                    <span className="text-gray-700">{currencySign()}{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="text-right">
                     <span className={`font-semibold ${product.margin >= 40 ? 'text-green-600' : product.margin >= 30 ? 'text-blue-600' : 'text-orange-600'}`}>

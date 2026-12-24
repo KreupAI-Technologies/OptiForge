@@ -3,9 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, BarChart3, PieChart, TrendingUp, TrendingDown, DollarSign, Percent, Package, FileText, AlertCircle } from 'lucide-react'
+import { ArrowLeft, BarChart3, PieChart, TrendingUp, TrendingDown, Banknote, Percent, Package, FileText, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { estimationBOQService } from '@/services/estimation-boq.service'
+import { compactMoney } from '@/lib/currency';
 
 // Maps the backend BOQ status vocabulary onto this page's status set.
 const STATUS_MAP: Record<string, BOQAnalysis['status']> = {
@@ -28,7 +29,7 @@ interface BOQAnalysis {
   laborCost: number
   contingency: number
   createdDate: string
-  status: 'draft' | 'submitted' | 'approved'
+  status: 'draft' | 'submitted' | 'approved'; currency?: string;
 }
 
 interface CategoryBreakdown {
@@ -67,7 +68,7 @@ export default function BOQAnalysisPage() {
           profitMargin: Number(b.profitMargin ?? 0),
           categories: Array.isArray(b.categories) ? b.categories : [],
           createdDate: (b.createdAt ?? '').toString().slice(0, 10),
-          status: STATUS_MAP[b.status] ?? 'draft',
+          status: STATUS_MAP[b.status] ?? 'draft', currency: b.currency,
         }))
         if (!cancelled) {
           setProjects(mapped)
@@ -192,22 +193,22 @@ export default function BOQAnalysisPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Total Project Value</p>
-            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
+            <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(selectedProjectData.totalValue) || 0, selectedProjectData.currency)}</p>
           </div>
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Material Cost</p>
-            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.materialCost) || 0) / 100000).toFixed(2)}L</p>
+            <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(selectedProjectData.materialCost) || 0, selectedProjectData.currency)}</p>
             <p className="text-xs text-gray-600 mt-1">{percentText(selectedProjectData.materialCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Labor Cost</p>
-            <p className="text-xl font-semibold text-gray-900">₹{((Number(selectedProjectData.laborCost) || 0) / 100000).toFixed(2)}L</p>
+            <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(selectedProjectData.laborCost) || 0, selectedProjectData.currency)}</p>
             <p className="text-xs text-gray-600 mt-1">{percentText(selectedProjectData.laborCost, selectedProjectData.totalValue, 1)}% of total</p>
           </div>
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <p className="text-sm text-gray-600 mb-1">Profit Margin</p>
             <p className="text-xl font-semibold text-gray-900">{selectedProjectData.profitMargin}%</p>
-            <p className="text-xs text-gray-600 mt-1">₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K profit</p>
+            <p className="text-xs text-gray-600 mt-1">{compactMoney((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100, selectedProjectData.currency)} profit</p>
           </div>
         </div>
       </div>
@@ -224,7 +225,7 @@ export default function BOQAnalysisPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-700">{item.label}</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-600">₹{((Number(item.value) || 0) / 100000).toFixed(2)}L</span>
+                  <span className="text-gray-600">{compactMoney(Number(item.value) || 0)}</span>
                   <span className="font-semibold text-gray-900 w-16 text-right">{Number(item.percentage ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
@@ -262,7 +263,7 @@ export default function BOQAnalysisPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-2 border border-blue-200">
                   <p className="text-xs text-blue-700">Value</p>
-                  <p className="font-semibold text-blue-900">₹{((Number(category.value) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">{compactMoney(Number(category.value) || 0)}</p>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-2 border border-purple-200">
                   <p className="text-xs text-purple-700">% of Total</p>
@@ -292,14 +293,14 @@ export default function BOQAnalysisPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center gap-3 mb-2">
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
             <h3 className="font-semibold text-gray-600">Total Investment</h3>
           </div>
-          <p className="text-xl font-semibold text-gray-900 mb-2">₹{((Number(selectedProjectData.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mb-2">{compactMoney(Number(selectedProjectData.totalValue) || 0, selectedProjectData.currency)}</p>
           <div className="space-y-1 text-sm">
-            <p className="text-gray-600">Direct Costs: ₹{((selectedProjectData.materialCost + selectedProjectData.laborCost) / 100000).toFixed(2)}L</p>
-            <p className="text-gray-600">Indirect Costs: ₹{((selectedProjectData.overheadCost + selectedProjectData.contingency) / 100000).toFixed(2)}L</p>
+            <p className="text-gray-600">Direct Costs: {compactMoney(selectedProjectData.materialCost + selectedProjectData.laborCost, selectedProjectData.currency)}</p>
+            <p className="text-gray-600">Indirect Costs: {compactMoney(selectedProjectData.overheadCost + selectedProjectData.contingency, selectedProjectData.currency)}</p>
           </div>
         </div>
 
@@ -312,7 +313,7 @@ export default function BOQAnalysisPage() {
           </div>
           <p className="text-xl font-semibold text-gray-900 mb-2">{selectedProjectData.profitMargin}%</p>
           <div className="space-y-1 text-sm">
-            <p className="text-gray-600">Profit Amount: ₹{((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100 / 1000).toFixed(0)}K</p>
+            <p className="text-gray-600">Profit Amount: {compactMoney((selectedProjectData.totalValue * selectedProjectData.profitMargin) / 100, selectedProjectData.currency)}</p>
             <p className="text-gray-600">ROI: {(selectedProjectData.profitMargin / (100 - selectedProjectData.profitMargin) * 100).toFixed(1)}%</p>
           </div>
         </div>
@@ -324,10 +325,10 @@ export default function BOQAnalysisPage() {
             </div>
             <h3 className="font-semibold text-gray-600">Risk Buffer</h3>
           </div>
-          <p className="text-xl font-semibold text-gray-900 mb-2">₹{((Number(selectedProjectData.contingency) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900 mb-2">{compactMoney(Number(selectedProjectData.contingency) || 0, selectedProjectData.currency)}</p>
           <div className="space-y-1 text-sm">
             <p className="text-gray-600">Contingency: {percentText(selectedProjectData.contingency, selectedProjectData.totalValue, 1)}%</p>
-            <p className="text-gray-600">Overhead: ₹{((Number(selectedProjectData.overheadCost) || 0) / 1000).toFixed(0)}K</p>
+            <p className="text-gray-600">Overhead: {compactMoney(Number(selectedProjectData.overheadCost) || 0, selectedProjectData.currency)}</p>
           </div>
         </div>
       </div>

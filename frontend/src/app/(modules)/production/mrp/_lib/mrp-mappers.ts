@@ -115,7 +115,7 @@ export function buildPurchaseSuggestions(plannedOrders: any[], requirements: Map
         leadTimeDays: num(p?.leadTimeDays),
         orderByDate: day(p?.plannedStartDate),
         priority: (prio >= 8 ? 'High' : prio >= 4 ? 'Medium' : 'Low') as 'High' | 'Medium' | 'Low',
-        selected: false,
+        selected: false, currency: p?.currency,
       };
     });
   }

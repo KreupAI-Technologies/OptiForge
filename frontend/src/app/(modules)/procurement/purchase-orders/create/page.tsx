@@ -25,6 +25,7 @@ import {
   Trash2,
   FileSpreadsheet,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface POItem {
   id: string
@@ -42,7 +43,7 @@ interface POItem {
   requisitionRef?: string
   specifications?: string
   deliveryDate?: string
-  warehouse?: string
+  warehouse?: string; currency?: string;
 }
 
 interface Vendor {
@@ -111,7 +112,7 @@ function CreatePurchaseOrderForm() {
     paymentTerm: 'net30',
     paymentMethod: 'bank_transfer',
     downPayment: 0,
-    currency: 'INR',
+    currency: companyCurrency(),
     bankDetails: '',
     specialTerms: ''
   })
@@ -155,7 +156,7 @@ function CreatePurchaseOrderForm() {
               city: addr.city ?? '',
               country: addr.country ?? '',
               paymentTerms: terms.netDays ? `Net ${terms.netDays}` : (terms.discountTerms ?? 'Net 30'),
-              currency: 'INR',
+              currency: companyCurrency(),
               taxId: v.gstNumber ?? '',
               rating: Number(v.rating ?? 0),
             } as Vendor
@@ -237,7 +238,7 @@ function CreatePurchaseOrderForm() {
       discount: 0,
       discountType: 'percentage',
       tax: catalogItem.tax,
-      totalPrice: catalogItem.unitPrice * (1 + catalogItem.tax / 100)
+      totalPrice: catalogItem.unitPrice * (1 + catalogItem.tax / 100), currency: catalogItem.currency
     }
     setItems([...items, newItem])
     setShowItemCatalog(false)
@@ -350,7 +351,7 @@ function CreatePurchaseOrderForm() {
     prId: prLookup.prId,
     deliveryDate: deliveryDetails.deliveryDate || new Date().toISOString().split('T')[0],
     paymentTerms: paymentTerms.paymentTerm || vendor!.paymentTerms || 'net30',
-    currency: paymentTerms.currency || vendor!.currency || 'INR',
+    currency: paymentTerms.currency || vendor!.currency || companyCurrency(),
     notes: deliveryDetails.deliveryInstructions || undefined,
     terms: paymentTerms.specialTerms || undefined,
     items: items.map((it) => ({
@@ -809,7 +810,7 @@ function CreatePurchaseOrderForm() {
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                           >
                             <option value="percentage">%</option>
-                            <option value="fixed">$</option>
+                            <option value="fixed">{currencySign()}</option>
                           </select>
                         </div>
                       </td>
@@ -827,7 +828,7 @@ function CreatePurchaseOrderForm() {
                       </td>
                       <td>
                         <p className="font-semibold text-gray-900">
-                          ₹{Number(item.totalPrice ?? 0).toFixed(2)}
+                          {currencySign(item.currency)}{Number(item.totalPrice ?? 0).toFixed(2)}
                         </p>
                       </td>
                       <td>
@@ -861,15 +862,15 @@ function CreatePurchaseOrderForm() {
                   <div className="w-64 space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Subtotal:</span>
-                      <span className="font-medium">₹{Number(totals.subtotal ?? 0).toFixed(2)}</span>
+                      <span className="font-medium">{currencySign()}{Number(totals.subtotal ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Total Tax:</span>
-                      <span className="font-medium">₹{Number(totals.totalTax ?? 0).toFixed(2)}</span>
+                      <span className="font-medium">{currencySign()}{Number(totals.totalTax ?? 0).toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-base font-semibold pt-2 border-t">
                       <span>Grand Total:</span>
-                      <span className="text-blue-600">₹{Number(totals.total ?? 0).toFixed(2)}</span>
+                      <span className="text-blue-600">{currencySign()}{Number(totals.total ?? 0).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
@@ -1269,7 +1270,7 @@ function CreatePurchaseOrderForm() {
                     <div className="flex-1">
                       <p className="font-medium text-gray-900">{item.itemName}</p>
                       <p className="text-sm text-gray-500">
-                        {item.itemCode} • {item.category} • ₹{item.unitPrice}/{item.unit}
+                        {item.itemCode} • {item.category} • {currencySign()}{item.unitPrice}/{item.unit}
                       </p>
                       <p className="text-sm text-gray-600 mt-1">{item.description}</p>
                     </div>

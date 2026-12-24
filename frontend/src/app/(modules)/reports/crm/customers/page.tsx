@@ -15,10 +15,11 @@ import {
     BarChart3,
     Calendar,
     AlertTriangle,
-    DollarSign
+    Banknote
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CustomerGrowthData {
     totalCustomers: number;
@@ -161,15 +162,11 @@ export default function CustomerGrowthReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-xs font-semibold text-gray-400">Avg LTV</p>
-                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">${((Number(data.ltv) || 0) / 1000).toFixed(1)}K</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{compactMoney(Number(data.ltv) || 0)}</p>
                                 </div>
                                 <div className="flex-shrink-0 text-gray-400">
-                                    <DollarSign className="h-4 w-4" />
+                                    <Banknote className="h-4 w-4" />
                                 </div>
-                            </div>
-                            <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-green-600">
-                                <TrendingUp className="w-4 h-4" />
-                                <span>+$1.2K per customer</span>
                             </div>
                         </CardContent>
                     </Card>

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { WorkflowService } from '@/services/workflow.service';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 // Order status types matching backend
 type OrderTrackingStatus =
@@ -191,7 +192,7 @@ export default function WorkflowDashboardPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };

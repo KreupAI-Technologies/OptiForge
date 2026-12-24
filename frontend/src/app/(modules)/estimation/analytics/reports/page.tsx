@@ -8,7 +8,7 @@ import {
   Download,
   Calendar,
   TrendingUp,
-  DollarSign,
+  Banknote,
   Target,
   Users,
   BarChart3,
@@ -229,7 +229,7 @@ export default function EstimationAnalyticsReportsPage() {
       case 'Sales Reports':
         return <BarChart3 className="h-4 w-4 text-red-600" />
       case 'Financial Reports':
-        return <DollarSign className="h-4 w-4 text-emerald-600" />
+        return <Banknote className="h-4 w-4 text-emerald-600" />
       case 'Customer Reports':
         return <PieChart className="h-4 w-4 text-pink-600" />
       default:

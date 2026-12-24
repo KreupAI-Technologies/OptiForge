@@ -6,11 +6,12 @@ import { AlertCircle, Edit2, Plus, Trash2, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { ExpenseSettingsService } from '@/services/expense-settings.service';
 import { EncashmentRule, LeaveEncashment, LeaveEncashmentService } from '@/services/leave-encashment.service';
+import { currencySign } from '@/lib/currency';
 
 type Draft = { name: string; description: string; minAmount: number; maxAmount: number | null; levels: { level: number; role: string }[]; isActive: boolean };
 const EMPTY: Draft = { name: '', description: '', minAmount: 0, maxAmount: null, levels: [{ level: 1, role: '' }], isActive: true };
 const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v));
-const inr = (v: unknown) => `₹${Number(v ?? 0).toLocaleString('en-IN')}`;
+const inr = (v: unknown) => `${currencySign()}${Number(v ?? 0).toLocaleString('en-IN')}`;
 const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 const input = 'mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -198,8 +199,8 @@ export default function EncashmentRules() {
               <label className="block text-sm font-medium text-gray-700">Name<input required className={input} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
               <label className="block text-sm font-medium text-gray-700">Description<textarea className={input} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
               <div className="grid grid-cols-2 gap-3">
-                <label className="block text-sm font-medium text-gray-700">From (₹)<input type="number" min={0} className={input} value={form.minAmount} onChange={(e) => setForm({ ...form, minAmount: Number(e.target.value) || 0 })} /></label>
-                <label className="block text-sm font-medium text-gray-700">Up to (₹)<input type="number" min={0} className={input} value={form.maxAmount ?? ''} placeholder="No upper limit" onChange={(e) => setForm({ ...form, maxAmount: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+                <label className="block text-sm font-medium text-gray-700">From ({currencySign()})<input type="number" min={0} className={input} value={form.minAmount} onChange={(e) => setForm({ ...form, minAmount: Number(e.target.value) || 0 })} /></label>
+                <label className="block text-sm font-medium text-gray-700">Up to ({currencySign()})<input type="number" min={0} className={input} value={form.maxAmount ?? ''} placeholder="No upper limit" onChange={(e) => setForm({ ...form, maxAmount: e.target.value === '' ? null : Number(e.target.value) })} /></label>
               </div>
               <div>
                 <div className="text-sm font-medium text-gray-700">Approval levels</div>

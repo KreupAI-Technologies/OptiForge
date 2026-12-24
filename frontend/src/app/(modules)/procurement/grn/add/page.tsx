@@ -22,6 +22,7 @@ import {
   RefreshCw,
   ChevronRight,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface PurchaseOrder {
@@ -224,7 +225,7 @@ const GRNAddPage = () => {
           vendor_code: po.vendorCode,
           status: mapStatus(po.status),
           total_value: Number(po.totalAmount ?? 0),
-          currency: po.currency ?? 'INR',
+          currency: po.currency ?? companyCurrency(),
           pending_items: Array.isArray(po.items)
             ? (po.items ?? []).filter((it: any) => Number(it.quantity ?? 0) - Number(it.receivedQuantity ?? 0) > 0).length
             : 0,

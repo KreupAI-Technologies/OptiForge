@@ -31,6 +31,7 @@ import {
 } from '@/services/warehouse.service'
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency } from '@/lib/currency';
 
 interface Warehouse {
   id: string
@@ -214,7 +215,7 @@ const InventoryWarehousePage = () => {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount)
   }

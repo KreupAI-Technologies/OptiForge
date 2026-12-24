@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
 import { ChevronLeft, Save, Loader2 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface FormState {
   projectCode: string;
@@ -166,7 +167,7 @@ export default function CreateProjectPlanPage() {
             {fieldErrors.endDate && <p className="mt-1 text-xs text-red-600">{fieldErrors.endDate}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Budget (₹)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Budget ({currencySign()})</label>
             <input type="number" min="0" className={inputClass} value={form.estimatedBudget} onChange={(e) => update('estimatedBudget', e.target.value)} placeholder="0" />
             {fieldErrors.estimatedBudget && <p className="mt-1 text-xs text-red-600">{fieldErrors.estimatedBudget}</p>}
           </div>

@@ -30,7 +30,7 @@ import {
   TrendingDown,
   Users,
   Package,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   Activity,
   Download,
@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { currencySign } from '@/lib/currency';
 
 interface AnalyticsMetric {
   id: string;
@@ -151,7 +152,7 @@ export default function AnalyticsPage() {
       title: 'Total Revenue',
       value: m('revenue').value.toLocaleString(undefined, { maximumFractionDigits: 0 }),
       ...trend('revenue'),
-      icon: <DollarSign className="w-4 h-4" />,
+      icon: <Banknote className="w-4 h-4" />,
       color: 'bg-green-500',
       href: '/reports/finance/revenue-analysis',
     },
@@ -476,29 +477,6 @@ export default function AnalyticsPage() {
                 <Line type="monotone" dataKey="output" stroke="var(--chart-1)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Summary Statistics */}
-        <div className="bg-white rounded-lg p-3">
-          <h2 className="text-base font-semibold text-gray-900 mb-2">Quick Statistics</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-            <div className="text-center">
-              <div className="text-xl font-semibold text-gray-900">98.5%</div>
-              <div className="text-gray-600 mt-1">System Uptime</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl font-semibold text-green-600">2.4h</div>
-              <div className="text-gray-600 mt-1">Avg Response Time</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl font-semibold text-gray-900">$8.5M</div>
-              <div className="text-gray-600 mt-1">Annual Revenue</div>
-            </div>
-            <div className="text-center">
-              <div className="text-xl font-semibold text-orange-600">156</div>
-              <div className="text-gray-600 mt-1">Active Projects</div>
-            </div>
           </div>
         </div>
       </div>

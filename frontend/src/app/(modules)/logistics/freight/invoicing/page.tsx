@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, FileText, DollarSign, CheckCircle, Clock, XCircle, AlertTriangle, AlertCircle, Filter, Download, Eye } from 'lucide-react';
+import { ArrowLeft, Search, FileText, Banknote, CheckCircle, Clock, XCircle, AlertTriangle, AlertCircle, Filter, Download, Eye } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -205,7 +205,7 @@ export default function FreightInvoicingPage() {
 
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-4 h-4" />
+            <Banknote className="w-4 h-4" />
             <span className="text-base font-semibold">�{((Number(invoiceStats.totalBilled) || 0) / 1000000).toFixed(1)}M</span>
           </div>
           <p className="text-xs font-medium">Total Billed</p>

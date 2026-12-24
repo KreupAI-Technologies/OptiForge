@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useState, useMemo } from 'react';
-import { FileText, Download, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, DollarSign } from 'lucide-react';
+import { FileText, Download, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, Banknote } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney } from '@/lib/currency';
 
 function downloadCharter(charter: object & { charterNumber?: string }) {
   const blob = new Blob([JSON.stringify(charter, null, 2)], { type: 'application/json' });
@@ -58,7 +59,7 @@ interface ProjectCharter {
   createdBy: string;
   createdDate: string;
   lastModified: string;
-  approvedDate?: string;
+  approvedDate?: string; currency?: string;
 }
 
 const VALID_CHARTER_CATEGORIES: ProjectCharter['category'][] = ['construction', 'it', 'manufacturing', 'infrastructure', 'r&d'];
@@ -136,7 +137,7 @@ export default function ProjectCharterPage() {
             createdBy: r.createdBy ?? '',
             createdDate: r.createdDate ?? '',
             lastModified: r.lastModified ?? '',
-            approvedDate: r.approvedDate ?? undefined,
+            approvedDate: r.approvedDate ?? undefined, currency: r.currency,
           };
         });
         if (!cancelled) {
@@ -312,10 +313,10 @@ export default function ProjectCharterPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-gray-600 text-sm font-medium">Total Budget</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
-          <p className="text-xs text-gray-600 mt-1">₹{((Number(stats.approvedBudget) || 0) / 10000000).toFixed(1)}Cr approved</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalBudget) || 0)}</p>
+          <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(stats.approvedBudget) || 0)} approved</p>
         </div>
       </div>
 
@@ -433,10 +434,10 @@ export default function ProjectCharterPage() {
 
               <div className="bg-green-50 rounded-lg p-3 border border-green-100">
                 <p className="text-xs text-green-600 font-medium mb-1 flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" />
+                  <Banknote className="h-3 w-3" />
                   Budget
                 </p>
-                <p className="text-sm font-semibold text-green-900">₹{((Number(charter.budget) || 0) / 10000000).toFixed(2)}Cr</p>
+                <p className="text-sm font-semibold text-green-900">{compactMoney(Number(charter.budget) || 0, charter.currency)}</p>
                 <p className="text-xs text-green-700 mt-1">Approved amount</p>
               </div>
 

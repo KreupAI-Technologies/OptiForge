@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ExpenseClaimsData {
     totalClaims: number;
@@ -96,7 +97,7 @@ export default function ExpenseClaimsReport() {
                 />
                 <ClickableKPICard
                     title="Total Amount"
-                    value={`$${((Number(data.totalAmount) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.totalAmount) || 0)}`}
                     color="green"
                     onClick={() => router.push('/reports/accounts/expense-claims/status?status=All')}
                 />
@@ -123,7 +124,7 @@ export default function ExpenseClaimsReport() {
                                 <div key={idx} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/expense-claims/status?status=${item.status}`)}>
                                     <div className="flex justify-between mb-2">
                                         <Badge variant="outline">{item.status}</Badge>
-                                        <span className="text-sm"><span className="font-semibold">{item.count} claims</span><span className="text-gray-500 ml-2">(${((Number(item.amount) || 0) / 1000).toFixed(0)}K)</span></span>
+                                        <span className="text-sm"><span className="font-semibold">{item.count} claims</span><span className="text-gray-500 ml-2">({compactMoney(Number(item.amount) || 0)})</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
                                         <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(item.count / (data.totalClaims || 1)) * 100}%` }} />
@@ -145,7 +146,7 @@ export default function ExpenseClaimsReport() {
                                         <div className="w-24 bg-gray-200 rounded-full h-2">
                                             <div className="bg-green-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalAmount || 1)) * 100}%` }} />
                                         </div>
-                                        <span className="font-semibold w-16 text-right">${((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold w-16 text-right">{compactMoney(Number(item.amount) || 0)}</span>
                                     </div>
                                 </div>
                             ))}
@@ -175,7 +176,7 @@ export default function ExpenseClaimsReport() {
                                     <td className="font-medium">{emp.name}</td>
                                     <td>{emp.dept}</td>
                                     <td className="text-center"><Badge variant="outline">{emp.claims}</Badge></td>
-                                    <td className="text-right font-semibold text-green-600">${(emp.amount ?? 0).toLocaleString()}</td>
+                                    <td className="text-right font-semibold text-green-600">{currencySign()}{(emp.amount ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Clock, FileText, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
+import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Clock, FileText, Target, TrendingUp, Banknote, Users } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
@@ -777,7 +777,7 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
   const [selectedWidgets, setSelectedWidgets] = useState<DashboardWidget[]>(currentWidgets)
 
   const availableWidgets = [
-    { id: 'total-spend', title: 'Total Spend', type: 'kpi' as const, icon: DollarSign },
+    { id: 'total-spend', title: 'Total Spend', type: 'kpi' as const, icon: Banknote },
     { id: 'order-count', title: 'Total Orders', type: 'kpi' as const, icon: FileText },
     { id: 'supplier-count', title: 'Active Suppliers', type: 'kpi' as const, icon: Users },
     { id: 'savings', title: 'Cost Savings', type: 'kpi' as const, icon: Target },

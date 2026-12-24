@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Copy, Trash2, Star, FileText, Calendar, DollarSign, TrendingUp, Clock, CheckCircle, RefreshCw } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Copy, Trash2, Star, FileText, Calendar, Banknote, TrendingUp, Clock, CheckCircle, RefreshCw } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ContractTemplate {
   id: string;
@@ -28,7 +29,7 @@ interface ContractTemplate {
   includesSLA: boolean;
   includesTermination: boolean;
   includesIPRights: boolean;
-  includesConfidentiality: boolean;
+  includesConfidentiality: boolean; currency?: string;
 }
 
 export default function ContractTemplatesPage() {
@@ -71,7 +72,7 @@ export default function ContractTemplatesPage() {
           includesSLA: t.includesSLA ?? false,
           includesTermination: t.includesTermination ?? false,
           includesIPRights: t.includesIPRights ?? false,
-          includesConfidentiality: t.includesConfidentiality ?? false,
+          includesConfidentiality: t.includesConfidentiality ?? false, currency: t.currency,
         })));
       } catch (e: any) {
         if (!mounted) return;
@@ -185,8 +186,8 @@ export default function ContractTemplatesPage() {
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.avgValue) || 0) / 1000).toFixed(0)}K</div>
+            <Banknote className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.avgValue) || 0, sharedCurrency(templates))}</div>
             <div className="text-gray-600">Avg Value</div>
           </div>
         </div>
@@ -262,11 +263,11 @@ export default function ContractTemplatesPage() {
               <div className="grid grid-cols-2 gap-2 mb-2 pb-3 border-b border-gray-100">
                 <div>
                   <div className="flex items-center gap-1 text-xs text-gray-600 mb-1">
-                    <DollarSign className="w-3 h-3" />
+                    <Banknote className="w-3 h-3" />
                     <span>Default Value</span>
                   </div>
                   <div className="text-base font-semibold text-gray-900">
-                    ${((Number(template.defaultValue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(template.defaultValue) || 0, template.currency)}
                   </div>
                 </div>
                 <div>

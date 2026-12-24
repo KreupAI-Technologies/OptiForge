@@ -17,6 +17,7 @@ import {
 import { logisticsService } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 /** Fields of the transport company DTO (POST/PUT /logistics/transport-companies). */
 const TRANSPORTER_FIELDS: FieldDef[] = [
@@ -117,7 +118,7 @@ export default function TransporterMaster() {
           baseRate: Number(r.rates?.baseRate ?? r.baseRate) || 0,
           perKmRate: Number(r.rates?.perKmRate ?? r.perKmRate) || 0,
           perKgRate: Number(r.rates?.perKgRate ?? r.perKgRate) || 0,
-          currency: r.rates?.currency || r.currency || 'INR',
+          currency: r.rates?.currency || r.currency || companyCurrency(),
         },
         performance: {
           onTimeDelivery: Number(r.performance?.onTimeDelivery ?? r.onTimeDelivery) || 0,

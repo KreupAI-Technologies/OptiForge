@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { bucketOf } from '@/components/sales/SalesInvoicesBoard';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 type Bucket = 'pending' | 'paid' | 'overdue';
 
@@ -28,7 +29,7 @@ interface RecentInvoice {
   customerName: string;
   dueDate: Date;
   amount: number;
-  status: Bucket;
+  status: Bucket; currency?: string;
 }
 
 const empty = () => ({
@@ -99,7 +100,7 @@ export default function InvoicesPage() {
         customerName: i.partyName,
         dueDate: i.dueDate,
         amount: i.totalAmount,
-        status: bucketOf(i)!,
+        status: bucketOf(i)!, currency: i.currency,
       }));
   }, [invoices, searchQuery]);
 
@@ -202,7 +203,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Pending Invoices</p>
-                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.pending.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.pending.total) || 0)}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.pending.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -217,7 +218,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Paid Invoices</p>
-                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.paid.total) || 0) / 10000000).toFixed(2)}Cr</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.paid.total) || 0)}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.paid.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -232,7 +233,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Overdue Invoices</p>
-                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.overdue.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.overdue.total) || 0)}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.overdue.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -247,7 +248,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Credit Notes</p>
-                  <p className="text-xl font-semibold mt-2">₹{((Number(summaryData.creditNotes.total) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.creditNotes.total) || 0)}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -338,7 +339,7 @@ export default function InvoicesPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-semibold text-gray-900">₹{(invoice.amount ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(invoice.currency)}{(invoice.amount ?? 0).toLocaleString('en-IN')}</p>
                     <p className="text-sm text-gray-600">Due: {dateText(invoice.dueDate, 'en-IN')}</p>
                   </div>
                 </Link>
@@ -355,7 +356,7 @@ export default function InvoicesPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Total Invoiced</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(invoices.reduce((t, i) => t + (Number(i.totalAmount) || 0), 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(invoices.reduce((t, i) => t + (Number(i.totalAmount) || 0), 0), sharedCurrency(invoices))}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Collection Rate</p>
@@ -367,7 +368,7 @@ export default function InvoicesPage() {
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Outstanding</p>
-              <p className="text-xl font-semibold text-orange-600">₹{((summaryData.pending.total + summaryData.overdue.total) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-orange-600">{compactMoney(summaryData.pending.total + summaryData.overdue.total)}</p>
             </div>
           </div>
         </div>

@@ -4,9 +4,10 @@ import React, { useState } from 'react';
 import { RFP } from '@/types/rfp';
 import { RFPService } from '@/services/rfp.service';
 import { Shell } from '@/components/sales/DialogShell';
+import { companyCurrency } from '@/lib/currency';
 
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
 const today = () => new Date().toISOString().slice(0, 10);
 

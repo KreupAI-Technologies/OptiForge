@@ -7,12 +7,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle, Printer, Send, Upload, XCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 import { printCurrentView } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 const errorText = (err: unknown, fallback: string) =>
   (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : fallback);
 
 const money = (n: unknown) =>
-  `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `${currencySign()}${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
  * One stock adjustment with its lines and the approval workflow:

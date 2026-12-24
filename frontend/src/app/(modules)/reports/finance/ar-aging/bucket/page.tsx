@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { fetchReportRows } from '@/services/reports-management.service';
 
 import { Suspense } from 'react';
+import { compactMoney } from '@/lib/currency';
 
 interface InvoiceRow {
     id: string;
@@ -77,7 +78,7 @@ function ARAgingBucketDetailContent() {
                 <Card>
                     <CardContent className="pt-3">
                         <p className="text-sm text-gray-600">Total Amount</p>
-                        <p className="text-xl font-semibold text-gray-900">₹{(invoicesData.reduce((s, i) => s + (Number(i.amount) || 0), 0) / 100000).toFixed(2)}L</p>
+                        <p className="text-xl font-semibold text-gray-900">{compactMoney(invoicesData.reduce((s, i) => s + (Number(i.amount) || 0), 0))}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -140,7 +141,7 @@ function ARAgingBucketDetailContent() {
                                         <Badge variant="outline">{item.age} days</Badge>
                                     </td>
                                     <td className="text-right font-semibold">
-                                        ₹{((Number(item.amount) || 0) / 1000).toFixed(0)}K
+                                        {compactMoney(Number(item.amount) || 0)}
                                     </td>
                                 </ClickableTableRow>
                             ))}

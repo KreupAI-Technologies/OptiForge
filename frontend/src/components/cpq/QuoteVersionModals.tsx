@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { X, GitBranch, TrendingUp, TrendingDown, FileText, Copy, Clock } from 'lucide-react'
 import { useState } from 'react'
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
 
 export interface QuoteVersion {

@@ -21,6 +21,7 @@ import {
   WaitlistEntry,
   AttendanceMark,
 } from '@/services/hr-training.service';
+import { currencySign } from '@/lib/currency';
 
 // ---------------------------------------------------------------------------
 // Shared bits
@@ -331,7 +332,7 @@ export function ProgramCatalog({
               ['Instructor', details.instructor],
               ['Duration', `${num(details.duration)} hours`],
               ['Seats', `${num(details.enrolled)} taken${num(details.capacity) ? ` of ${num(details.capacity)}` : ''}`],
-              ['Cost / participant', details.cost != null ? `₹${num(details.cost).toLocaleString('en-IN')}` : '-'],
+              ['Cost / participant', details.cost != null ? `${currencySign()}${num(details.cost).toLocaleString('en-IN')}` : '-'],
               ['Certificate', details.certification ? 'Yes, on passing' : 'No'],
             ].map(([k, v]) => (
               <div key={k as string}>
@@ -440,7 +441,7 @@ export function ProgramForm({ onSaved }: { onSaved: () => void }) {
           <input value={f.instructor} onChange={(e) => setF({ ...f, instructor: e.target.value })} className={input} placeholder="Instructor name" />
         </div>
         <div>
-          <label className={label}>Cost per participant (₹)</label>
+          <label className={label}>Cost per participant ({currencySign()})</label>
           <input type="number" min={0} value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value })} className={input} />
         </div>
         <div className="md:col-span-2">
@@ -1039,7 +1040,7 @@ export function CertificationsPanel({ certifications, onChanged }: { certificati
         <DarkDialog title="Renew certification" subtitle={`${renewing.name} · ${renewing.employeeName}`} onClose={() => setRenewing(null)} onSubmit={renew} submitLabel="Renew" busy={act.busy} error={act.error}>
           <div className="grid grid-cols-2 gap-2">
             <div><label className={label}>New expiry</label><input type="date" min={todayIso()} value={f.newExpiry} onChange={(e) => setF({ ...f, newExpiry: e.target.value })} className={input} required /></div>
-            <div><label className={label}>Renewal cost (₹)</label><input type="number" min={0} value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value })} className={input} /></div>
+            <div><label className={label}>Renewal cost ({currencySign()})</label><input type="number" min={0} value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value })} className={input} /></div>
           </div>
           <div><label className={label}>Remarks</label><input value={f.remarks} onChange={(e) => setF({ ...f, remarks: e.target.value })} className={input} /></div>
         </DarkDialog>
@@ -1236,9 +1237,9 @@ export function BudgetPanel({ budgets, onChanged }: { budgets: TrainingBudget[];
                   <Pill status={b.status} text={b.status} />
                 </div>
                 <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div><p className="text-xs text-gray-600">Allocated</p><p className="text-base text-blue-700 font-semibold">₹{alloc.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-600">Used</p><p className="text-base text-yellow-700 font-semibold">₹{used.toLocaleString('en-IN')}</p></div>
-                  <div><p className="text-xs text-gray-600">Remaining</p><p className="text-base text-green-700 font-semibold">₹{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-600">Allocated</p><p className="text-base text-blue-700 font-semibold">{currencySign()}{alloc.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-600">Used</p><p className="text-base text-yellow-700 font-semibold">{currencySign()}{used.toLocaleString('en-IN')}</p></div>
+                  <div><p className="text-xs text-gray-600">Remaining</p><p className="text-base text-green-700 font-semibold">{currencySign()}{num(b.remainingAmount).toLocaleString('en-IN')}</p></div>
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden"><div className="h-full bg-blue-500" style={{ width: `${pct}%` }} /></div>
               </div>
@@ -1259,7 +1260,7 @@ export function BudgetPanel({ budgets, onChanged }: { budgets: TrainingBudget[];
             </div>
           </div>
           {f.budgetType === 'department' && <div><label className={label}>Department</label><input value={f.departmentName} onChange={(e) => setF({ ...f, departmentName: e.target.value })} className={input} /></div>}
-          <div><label className={label}>Amount (₹)</label><input type="number" min={0} value={f.allocatedAmount} onChange={(e) => setF({ ...f, allocatedAmount: e.target.value })} className={input} required /></div>
+          <div><label className={label}>Amount ({currencySign()})</label><input type="number" min={0} value={f.allocatedAmount} onChange={(e) => setF({ ...f, allocatedAmount: e.target.value })} className={input} required /></div>
           <div className="grid grid-cols-2 gap-2">
             <div><label className={label}>From</label><input type="date" value={f.periodStart} onChange={(e) => setF({ ...f, periodStart: e.target.value })} className={input} /></div>
             <div><label className={label}>To</label><input type="date" value={f.periodEnd} onChange={(e) => setF({ ...f, periodEnd: e.target.value })} className={input} /></div>

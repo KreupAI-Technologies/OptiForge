@@ -8,6 +8,7 @@ import { Download, PieChart, TrendingUp } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface InventoryValuationData {
     totalValue: number;
@@ -70,25 +71,25 @@ export default function InventoryValuationReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Inventory Value"
-                    value={`₹${((Number(data.totalValue) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.totalValue) || 0)}`}
                     color="blue"
                     onClick={() => router.push('/reports/inventory/valuation/category')}
                 />
                 <ClickableKPICard
                     title="Raw Materials"
-                    value={`₹${((Number(data.rawMaterials) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.rawMaterials) || 0)}`}
                     color="green"
                     onClick={() => router.push('/reports/inventory/stock/category?class=Raw%20Materials')}
                 />
                 <ClickableKPICard
                     title="Work in Progress"
-                    value={`₹${((Number(data.wip) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.wip) || 0)}`}
                     color="orange"
                     onClick={() => router.push('/reports/inventory/stock/category?class=WIP')}
                 />
                 <ClickableKPICard
                     title="Finished Goods"
-                    value={`₹${((Number(data.finishedGoods) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.finishedGoods) || 0)}`}
                     color="purple"
                     onClick={() => router.push('/reports/inventory/stock/category?class=Finished%20Goods')}
                 />

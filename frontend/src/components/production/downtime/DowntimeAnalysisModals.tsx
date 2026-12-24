@@ -13,7 +13,7 @@ import {
   PieChart,
   Calendar,
   Clock,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   CheckCircle,
   Download,
@@ -30,6 +30,7 @@ import {
   Settings,
   Award,
 } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 // =====================================================
 // INTERFACES
@@ -75,7 +76,7 @@ export interface EquipmentAnalysisData {
     average: number
     trend: number
   }
-  recommendations: string[]
+  recommendations: string[]; currency?: string;
 }
 
 export interface CategoryTrendData {
@@ -98,7 +99,7 @@ export interface CategoryTrendData {
     totalHours: number
     percentage: number
     trend: 'improving' | 'stable' | 'worsening'
-  }>
+  }>; currency?: string;
 }
 
 export interface PeriodComparisonData {
@@ -565,20 +566,20 @@ export function EquipmentAnalysisModal({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-4 w-4 text-green-600" />
+                    <Banknote className="h-4 w-4 text-green-600" />
                     <span className="text-sm text-gray-500">Total Cost Impact</span>
                   </div>
                   <p className="text-xl font-semibold text-gray-900">
-                    ${(data.costImpact.total ?? 0).toLocaleString()}
+                    {currencySign(data.currency)}{(data.costImpact.total ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign className="h-4 w-4 text-blue-600" />
+                    <Banknote className="h-4 w-4 text-blue-600" />
                     <span className="text-sm text-gray-500">Average per Event</span>
                   </div>
                   <p className="text-xl font-semibold text-gray-900">
-                    ${(data.costImpact.average ?? 0).toLocaleString()}
+                    {currencySign(data.currency)}{(data.costImpact.average ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
@@ -762,11 +763,11 @@ export function CategoryTrendModal({
 
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="h-4 w-4 text-green-600" />
+                  <Banknote className="h-4 w-4 text-green-600" />
                   <span className="text-sm text-gray-500">Total Cost Impact</span>
                 </div>
                 <p className="text-xl font-semibold text-gray-900">
-                  ${(data.totalCost ?? 0).toLocaleString()}
+                  {currencySign(data.currency)}{(data.totalCost ?? 0).toLocaleString()}
                 </p>
               </div>
 
@@ -952,10 +953,10 @@ export function CategoryTrendModal({
                             {month.month}
                           </td>
                           <td className="text-gray-900">
-                            ${(month.cost ?? 0).toLocaleString()}
+                            {currencySign()}{(month.cost ?? 0).toLocaleString()}
                           </td>
                           <td className="text-gray-900">
-                            ${(month.cost / (month.count || 1)).toLocaleString()}
+                            {currencySign()}{(month.cost / (month.count || 1)).toLocaleString()}
                           </td>
                         </tr>
                       ))}
@@ -1313,7 +1314,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 1</p>
                       <p className="text-xl font-semibold text-gray-900">
-                        ${(data.period1.metrics.totalCost ?? 0).toLocaleString()}
+                        {currencySign()}{(data.period1.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
                     <div className="flex items-center justify-center">
@@ -1322,7 +1323,7 @@ export function PeriodComparisonModal({
                     <div className="text-center">
                       <p className="text-sm text-gray-500 mb-2">Period 2</p>
                       <p className="text-xl font-semibold text-gray-900">
-                        ${(data.period2.metrics.totalCost ?? 0).toLocaleString()}
+                        {currencySign()}{(data.period2.metrics.totalCost ?? 0).toLocaleString()}
                       </p>
                     </div>
                   </div>

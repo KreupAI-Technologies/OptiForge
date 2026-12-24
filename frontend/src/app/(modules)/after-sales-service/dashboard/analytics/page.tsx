@@ -24,6 +24,7 @@ import { exportToCsv } from '@/lib/export';
 import { useToast } from '@/hooks/use-toast';
 import { AfterSalesAnalyticsService, type AnalyticsDashboard as DashboardData } from '@/services/after-sales-analytics.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { companyCurrency } from '@/lib/currency';
 
 const RANGES: Array<{ label: string; months: number }> = [
   { label: 'Last 3 Months', months: 3 },
@@ -42,7 +43,7 @@ const TYPE_HEX = ['var(--chart-1)', 'var(--chart-4)', 'var(--chart-2)', 'var(--c
 const TYPE_BG = ['bg-blue-500', 'bg-green-500', 'bg-yellow-500', 'bg-red-500', 'bg-violet-500', 'bg-cyan-500'];
 
 const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount || 0);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(amount || 0);
 
 /** Last two non-null values of a series, for the month-on-month change. */
 function trend(values: Array<number | null>): number | null {

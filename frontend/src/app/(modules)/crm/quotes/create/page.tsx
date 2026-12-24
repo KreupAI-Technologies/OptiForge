@@ -22,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 interface QuoteItem {
   id: string;
@@ -46,7 +47,7 @@ interface ProductOption {
   id: string;
   name: string;
   price: number;
-  description: string;
+  description: string; currency?: string;
 }
 
 export default function CreateQuotePage() {
@@ -130,7 +131,7 @@ function CreateQuoteForm() {
               id: p.id ?? String(i),
               name: p.name ?? p.productName ?? 'Product',
               price: Number(p.basePrice ?? p.price ?? p.unitPrice ?? 0),
-              description: p.description ?? '',
+              description: p.description ?? '', currency: p.currency,
             })),
           );
         }
@@ -479,7 +480,7 @@ function CreateQuoteForm() {
                         <div>
                           <label className="block text-xs text-gray-600 mb-1">Total</label>
                           <div className="px-2 py-1 text-sm font-semibold text-gray-900 bg-gray-50 rounded border border-gray-200">
-                            ${(item.total ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            {currencySign()}{(item.total ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                           </div>
                         </div>
                       </div>
@@ -527,7 +528,7 @@ function CreateQuoteForm() {
                             <div className="text-sm text-gray-600">{product.description}</div>
                           </div>
                           <div className="text-base font-semibold text-blue-600">
-                            ${(product.price ?? 0).toLocaleString()}
+                            {currencySign(product.currency)}{(product.price ?? 0).toLocaleString()}
                           </div>
                         </div>
                       </button>
@@ -578,14 +579,14 @@ function CreateQuoteForm() {
                 {/* Subtotal */}
                 <div className="flex justify-between text-gray-700">
                   <span>Subtotal</span>
-                  <span className="font-medium">${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="font-medium">{currencySign()}{subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
 
                 {/* Item Discounts */}
                 {itemDiscounts > 0 && (
                   <div className="flex justify-between text-orange-600">
                     <span>Item Discounts</span>
-                    <span className="font-medium">-${itemDiscounts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                    <span className="font-medium">-{currencySign()}{itemDiscounts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                 )}
 
@@ -607,13 +608,13 @@ function CreateQuoteForm() {
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="percentage">%</option>
-                      <option value="fixed">$</option>
+                      <option value="fixed">{currencySign()}</option>
                     </select>
                   </div>
                   {globalDiscountAmount > 0 && (
                     <div className="flex justify-between text-orange-600 text-sm">
                       <span>Discount Amount</span>
-                      <span className="font-medium">-${globalDiscountAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                      <span className="font-medium">-{currencySign()}{globalDiscountAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
                 </div>
@@ -621,13 +622,13 @@ function CreateQuoteForm() {
                 {/* After Discounts */}
                 <div className="flex justify-between text-gray-700 pt-3 border-t border-gray-200">
                   <span>After Discounts</span>
-                  <span className="font-medium">${afterAllDiscounts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="font-medium">{currencySign()}{afterAllDiscounts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
 
                 {/* Tax */}
                 <div className="flex justify-between text-gray-700">
                   <span>Total Tax</span>
-                  <span className="font-medium">${totalTax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="font-medium">{currencySign()}{totalTax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
 
                 {/* Grand Total */}
@@ -635,7 +636,7 @@ function CreateQuoteForm() {
                   <div className="flex justify-between items-center">
                     <span className="text-base font-semibold text-gray-900">Grand Total</span>
                     <span className="text-xl font-semibold text-gray-900">
-                      ${grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {currencySign()}{grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 </div>
@@ -646,7 +647,7 @@ function CreateQuoteForm() {
                     <div className="flex justify-between items-center text-green-700">
                       <span className="text-sm font-medium">Total Savings</span>
                       <span className="text-base font-semibold">
-                        ${(itemDiscounts + globalDiscountAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {currencySign()}{(itemDiscounts + globalDiscountAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="text-xs text-green-600 mt-1">

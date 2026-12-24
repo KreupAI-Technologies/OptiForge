@@ -13,6 +13,7 @@ import {
   EeoTrainingDataDto,
 } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 type EEOCategory = EEOCategoryDto;
 
@@ -156,8 +157,8 @@ export default function Page() {
       escape('Female Promoted') + ',' + escape(String(promotionData.femalePromoted)) + ',' + escape(promotionData.femalePromotionRate + '%'),
       '',
       'Compensation Equity',
-      escape('Avg Male Salary') + ',' + escape('₹' + ((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1) + 'L'),
-      escape('Avg Female Salary') + ',' + escape('₹' + ((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1) + 'L'),
+      escape('Avg Male Salary') + ',' + escape(currencySign() + ((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1) + 'L'),
+      escape('Avg Female Salary') + ',' + escape(currencySign() + ((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1) + 'L'),
       escape('Gender Pay Gap') + ',' + escape(compensationData.genderPayGap + '%'),
       '',
       'Training & Development',
@@ -422,11 +423,11 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 font-medium mb-1">Avg Male Salary</p>
-                <p className="text-xl font-semibold text-gray-900">₹{((Number(compensationData.avgMaleSalary) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(compensationData.avgMaleSalary) || 0)}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 font-medium mb-1">Avg Female Salary</p>
-                <p className="text-xl font-semibold text-gray-900">₹{((Number(compensationData.avgFemaleSalary) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(compensationData.avgFemaleSalary) || 0)}</p>
               </div>
             </div>
             <div className={`rounded-lg p-3 border ${compensationData.compliant ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>

@@ -43,7 +43,7 @@ export class BOQ {
   @Column({ type: 'varchar', nullable: true })
   projectDuration: string;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'float', default: 0 })

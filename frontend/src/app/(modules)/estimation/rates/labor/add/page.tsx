@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -86,7 +87,7 @@ export default function AddLaborRatePage() {
         name: skillName,
         category: department,
         unit: 'Hour',
-        currency: 'INR',
+        currency: companyCurrency(),
         standardRate: parseFloat(standardRate),
         overtimeRate: parseFloat(calculateOvertimeRate()),
         isActive: status === 'active',
@@ -244,10 +245,10 @@ export default function AddLaborRatePage() {
                 <div className="grid grid-cols-3 gap-2">
                   <div className="col-span-3">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Standard Hourly Rate (₹) <span className="text-red-500">*</span>
+                      Standard Hourly Rate ({currencySign()}) <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                       <input
                         type="number"
                         value={standardRate}
@@ -279,10 +280,10 @@ export default function AddLaborRatePage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Overtime Rate (₹)
+                      Overtime Rate ({currencySign()})
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                       <input
                         type="text"
                         value={calculateOvertimeRate()}
@@ -311,10 +312,10 @@ export default function AddLaborRatePage() {
 
                   <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Holiday Rate (₹)
+                      Holiday Rate ({currencySign()})
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                       <input
                         type="text"
                         value={calculateHolidayRate()}
@@ -388,19 +389,19 @@ export default function AddLaborRatePage() {
                 <div className="space-y-2">
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Standard Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{standardRate || '0.00'}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{standardRate || '0.00'}</p>
                     <p className="text-xs text-gray-600 mt-1">per hour</p>
                   </div>
 
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Overtime Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{calculateOvertimeRate()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{calculateOvertimeRate()}</p>
                     <p className="text-xs text-gray-600 mt-1">{overtimeMultiplier}x standard</p>
                   </div>
 
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600 font-medium mb-1">Holiday Rate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{calculateHolidayRate()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{calculateHolidayRate()}</p>
                     <p className="text-xs text-gray-600 mt-1">{holidayMultiplier}x standard</p>
                   </div>
                 </div>

@@ -7,6 +7,7 @@ import { inventoryService } from '@/services/InventoryService'
 import { X, TruckIcon, Package, ArrowRight, CheckCircle, Clock, MapPin, AlertCircle, FileText, User, Edit, Printer, Download } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 import { ItemPicker } from '@/components/inventory/StockPickers'
+import { currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -759,7 +760,7 @@ export const ViewTransferDetailsModal: React.FC<ViewTransferDetailsModalProps> =
             <div className="text-right text-sm text-gray-600">
               <div><span className="font-medium">Transfer Date:</span> {transfer.transferDate}</div>
               <div><span className="font-medium">Expected Delivery:</span> {transfer.expectedDelivery}</div>
-              {transfer.value && <div className="text-base font-semibold text-gray-900 mt-2">${(transfer.value ?? 0).toLocaleString()}</div>}
+              {transfer.value && <div className="text-base font-semibold text-gray-900 mt-2">{currencySign()}{(transfer.value ?? 0).toLocaleString()}</div>}
             </div>
           </div>
 
@@ -1027,7 +1028,7 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
               </div>
               <div>
                 <span className="text-gray-600">Total Value:</span>
-                <span className="ml-2 font-medium text-gray-900">${transfer.value?.toLocaleString() || '0'}</span>
+                <span className="ml-2 font-medium text-gray-900">{currencySign()}{transfer.value?.toLocaleString() || '0'}</span>
               </div>
             </div>
           </div>
@@ -1717,7 +1718,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
               </div>
               <div>
                 <div className="text-gray-600">Total Value</div>
-                <div className="text-xl font-semibold text-gray-900">${totalValue.toLocaleString()}</div>
+                <div className="text-xl font-semibold text-gray-900">{currencySign()}{totalValue.toLocaleString()}</div>
               </div>
             </div>
           </div>
@@ -1938,7 +1939,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
             </div>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <div className="text-sm text-gray-700 mb-1">Total Value</div>
-              <div className="text-xl font-semibold text-gray-900">${totalValue.toLocaleString()}</div>
+              <div className="text-xl font-semibold text-gray-900">{currencySign()}{totalValue.toLocaleString()}</div>
             </div>
           </div>
 
@@ -1977,7 +1978,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                       <td>
                         <PriorityBadge priority={transfer.priority} />
                       </td>
-                      <td className="font-medium text-gray-900">${transfer.value?.toLocaleString() || '0'}</td>
+                      <td className="font-medium text-gray-900">{currencySign()}{transfer.value?.toLocaleString() || '0'}</td>
                       <td>
                         <button
                           onClick={() => onViewDetails(transfer)}

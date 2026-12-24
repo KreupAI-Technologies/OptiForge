@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PaymentTerm } from '@/data/common-masters/payment-terms';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -70,7 +71,7 @@ export default function PaymentTermsMasterPage() {
         createdBy: t.createdBy ?? '',
         createdDate: t.createdDate ?? t.createdAt ?? '',
         modifiedBy: t.modifiedBy ?? '',
-        modifiedDate: t.modifiedDate ?? t.updatedAt ?? '',
+        modifiedDate: t.modifiedDate ?? t.updatedAt ?? '', currency: t.currency,
       }));
       setTerms(mapped);
     } catch (err) {
@@ -285,7 +286,7 @@ export default function PaymentTermsMasterPage() {
           <div className="font-medium text-gray-900">{value} txns</div>
           <div className="text-green-600">Customers: {row.customersUsing}</div>
           <div className="text-blue-600">Vendors: {row.vendorsUsing}</div>
-          <div className="text-gray-500">₹{((Number(row.totalAmount) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-gray-500">{compactMoney(Number(row.totalAmount) || 0, row.currency)}</div>
         </div>
       )
     },
@@ -394,7 +395,7 @@ export default function PaymentTermsMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Amount
           </div>
-          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalAmount) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalAmount) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">With Discount</div>

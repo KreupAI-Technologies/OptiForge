@@ -19,6 +19,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import type { DocumentTemplate, GeneratedDocument, DocumentType } from './DocumentGenerator'
+import { currencySign } from '@/lib/currency';
 
 interface CreateTemplateModalProps {
   isOpen: boolean
@@ -267,7 +268,7 @@ export const GenerateDocumentModal: React.FC<GenerateDocumentModalProps> = ({ is
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Deal Value ($)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Deal Value ({currencySign()})</label>
               <input
                 type="number"
                 value={formData.dealValue}

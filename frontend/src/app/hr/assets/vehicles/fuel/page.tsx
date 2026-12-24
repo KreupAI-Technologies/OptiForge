@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Fuel, Calendar, TrendingUp, IndianRupee } from 'lucide-react';
+import { Fuel, Calendar, TrendingUp, Banknote } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface FuelRecord {
   id: string;
@@ -229,13 +230,13 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Cost</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalCost ?? 0).toLocaleString('en-IN')}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Price/L</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{Number(stats.avgCostPerLiter ?? 0).toFixed(2)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{Number(stats.avgCostPerLiter ?? 0).toFixed(2)}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -298,7 +299,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Total Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(record.totalCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(record.totalCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -310,7 +311,7 @@ export default function Page() {
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Price/Liter</p>
                 <p className="text-base font-semibold text-gray-900 flex items-center gap-1">
-                  <IndianRupee className="h-4 w-4 text-gray-500" />
+                  <Banknote className="h-4 w-4 text-gray-500" />
                   {Number(record.pricePerLiter ?? 0).toFixed(2)}
                 </p>
               </div>
@@ -368,8 +369,8 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 font-medium">Fuel Date</p><p className="font-semibold text-gray-900">{selected.fuelDate}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Fuel Type</p><p className="font-semibold text-gray-900">{selected.fuelType}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Quantity</p><p className="font-semibold text-gray-900">{selected.quantity} L</p></div>
-              <div><p className="text-xs text-gray-500 font-medium">Price/Liter</p><p className="font-semibold text-gray-900">₹{Number(selected.pricePerLiter ?? 0).toFixed(2)}</p></div>
-              <div><p className="text-xs text-gray-500 font-medium">Total Cost</p><p className="font-semibold text-gray-900">₹{(selected.totalCost ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Price/Liter</p><p className="font-semibold text-gray-900">{currencySign()}{Number(selected.pricePerLiter ?? 0).toFixed(2)}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Total Cost</p><p className="font-semibold text-gray-900">{currencySign()}{(selected.totalCost ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Odometer</p><p className="font-semibold text-gray-900">{(selected.odometer ?? 0).toLocaleString('en-IN')} km</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Fuel Station</p><p className="font-semibold text-gray-900">{selected.fuelStation}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Bill Number</p><p className="font-semibold text-gray-900">{selected.billNumber}</p></div>

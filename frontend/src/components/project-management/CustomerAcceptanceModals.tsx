@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X, Upload, Plus, Trash2 } from 'lucide-react';
 import { AttachmentsService, type Attachment } from '@/services/attachments.service';
+import { currencySign } from '@/lib/currency';
 
 /** Files of an acceptance are stored under this entity type. */
 export const ACCEPTANCE_FILES = 'pm-customer-acceptance';
@@ -223,7 +224,7 @@ export function UpdateWarrantyModal({ isOpen, onClose, onUpdate, acceptance }: a
               {warranty.amcOffered && (
                 <div className="grid grid-cols-2 gap-2">
                   <div><label className="block text-sm font-medium text-gray-700 mb-1">AMC Duration</label><input type="text" value={warranty.amcDuration} onChange={(e) => setWarranty({...warranty, amcDuration: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="e.g., 24 months" /></div>
-                  <div><label className="block text-sm font-medium text-gray-700 mb-1">AMC Cost</label><input type="text" value={warranty.amcCost} onChange={(e) => setWarranty({...warranty, amcCost: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="₹" /></div>
+                  <div><label className="block text-sm font-medium text-gray-700 mb-1">AMC Cost</label><input type="text" value={warranty.amcCost} onChange={(e) => setWarranty({...warranty, amcCost: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder={currencySign()} /></div>
                 </div>
               )}
             </div>

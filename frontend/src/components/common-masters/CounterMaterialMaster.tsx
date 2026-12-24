@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Layers, Plus, Search, Edit2, Trash2, CheckCircle2,
-  XCircle, Ruler, DollarSign, Droplet, Shield, Star
+  XCircle, Ruler, Banknote, Droplet, Shield, Star
 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import type { CounterMaterial as ApiCounterMaterial } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = 'default-company-id';
 
@@ -371,11 +372,11 @@ export default function CounterMaterialMaster() {
                   <td>
                     <div>
                       <div className="flex items-center gap-1 text-green-600 font-medium">
-                        <DollarSign className="h-3 w-3" />
-                        ₹{material.pricePerSqFt}
+                        <Banknote className="h-3 w-3" />
+                        {currencySign()}{material.pricePerSqFt}
                       </div>
                       <div className="text-xs text-gray-500">
-                        + ₹{material.installation.costPerSqFt} install
+                        + {currencySign()}{material.installation.costPerSqFt} install
                       </div>
                       <div className="text-xs text-gray-400">Lead: {material.leadTime}</div>
                     </div>
@@ -531,7 +532,7 @@ export default function CounterMaterialMaster() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Price per Sq.Ft (₹) *
+                      Price per Sq.Ft ({currencySign()}) *
                     </label>
                     <input
                       id="cm-price"
@@ -542,7 +543,7 @@ export default function CounterMaterialMaster() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Installation Cost/Sq.Ft (₹)
+                      Installation Cost/Sq.Ft ({currencySign()})
                     </label>
                     <input
                       id="cm-install-cost"

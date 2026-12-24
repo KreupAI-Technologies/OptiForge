@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Package, BarChart3, History } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 /** Opens a one-label print view (item code, name, location) and prints it. */
 function printItemLabel(item: any) {
@@ -212,11 +213,11 @@ export default function ItemDetailPage() {
                             <div className="border-t pt-3 mt-3">
                                 <div className="flex justify-between mb-2">
                                     <span className="text-gray-600">Valuation Rate</span>
-                                    <span className="font-medium">₹{Number(valuationRate).toLocaleString()}</span>
+                                    <span className="font-medium">{currencySign()}{Number(valuationRate).toLocaleString()}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-gray-600">Total Value</span>
-                                    <span className="font-semibold text-green-600">₹{Number(stockValue).toLocaleString()}</span>
+                                    <span className="font-semibold text-green-600">{currencySign()}{Number(stockValue).toLocaleString()}</span>
                                 </div>
                             </div>
                         </CardContent>

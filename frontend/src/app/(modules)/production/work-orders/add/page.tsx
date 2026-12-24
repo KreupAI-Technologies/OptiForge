@@ -13,7 +13,7 @@ import {
   Trash2,
   Calendar,
   AlertCircle,
-  IndianRupee,
+  Banknote,
   Clock,
   CheckCircle,
   Upload,
@@ -23,6 +23,7 @@ import { PurchaseRequisitionModal } from '@/components/production/PurchaseRequis
 import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface MaterialRequirement {
@@ -604,7 +605,7 @@ export default function AddWorkOrderPage() {
         department: 'Production',
         priority: 'High',
         requiredDate: formData.dueDate || new Date().toISOString().split('T')[0],
-        currency: 'INR',
+        currency: companyCurrency(),
         justification: `Material shortage for new work order (${formData.productCode || 'unsaved'})`,
         items: (prData.items || []).map((item: any) => ({
           itemId: item.itemId || resolvedByCode[item.itemCode] || item.itemCode,
@@ -615,7 +616,7 @@ export default function AddWorkOrderPage() {
         })),
       });
       setIsPRModalOpen(false);
-      setNotice(`Purchase Requisition created (₹${totalCost.toLocaleString('en-IN')}) and submitted for approval.`);
+      setNotice(`Purchase Requisition created (${currencySign()}${totalCost.toLocaleString('en-IN')}) and submitted for approval.`);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to create Purchase Requisition');
     }
@@ -624,7 +625,7 @@ export default function AddWorkOrderPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
@@ -1375,7 +1376,7 @@ export default function AddWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Material Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedMaterialCost}
@@ -1389,7 +1390,7 @@ export default function AddWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Labor Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedLaborCost}
@@ -1403,7 +1404,7 @@ export default function AddWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Overhead Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedOverheadCost}
@@ -1423,7 +1424,7 @@ export default function AddWorkOrderPage() {
                   </span>
                 </div>
                 <div className="mt-2 text-xs text-gray-600">
-                  Cost per unit: {formData.quantity ? formatCurrency(calculateTotalCost() / parseFloat(formData.quantity)) : '₹0'}
+                  Cost per unit: {formData.quantity ? formatCurrency(calculateTotalCost() / parseFloat(formData.quantity)) : `${currencySign()}0`}
                 </div>
               </div>
             </div>

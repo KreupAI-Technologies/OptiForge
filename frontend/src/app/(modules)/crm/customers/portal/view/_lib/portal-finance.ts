@@ -67,7 +67,7 @@ export function toPortalInvoices(invoices: FinanceInvoice[], today: string = day
         dueDate,
         amount: num(i.totalAmount),
         amountDue,
-        status,
+        status, currency: i.currency,
       };
     })
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));

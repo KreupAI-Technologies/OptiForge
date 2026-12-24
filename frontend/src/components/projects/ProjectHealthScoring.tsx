@@ -8,7 +8,7 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Users,
   Target,
 } from 'lucide-react';
@@ -209,7 +209,7 @@ export default function ProjectHealthScoring() {
       case 'schedule':
         return <Clock className="h-4 w-4" />;
       case 'budget':
-        return <DollarSign className="h-4 w-4" />;
+        return <Banknote className="h-4 w-4" />;
       case 'scope':
         return <Target className="h-4 w-4" />;
       case 'quality':

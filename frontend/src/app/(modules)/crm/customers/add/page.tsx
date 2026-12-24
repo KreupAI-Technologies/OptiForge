@@ -9,7 +9,7 @@ import {
   Building2,
   MapPin,
   Users,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   Truck,
   FileText,
@@ -578,7 +578,7 @@ export default function AddCustomerPage() {
     { id: 1, name: 'General Data', icon: Building2 },
     { id: 2, name: 'Address Management', icon: MapPin },
     { id: 3, name: 'Contact Persons', icon: Users },
-    { id: 4, name: 'Financial & Credit', icon: DollarSign },
+    { id: 4, name: 'Financial & Credit', icon: Banknote },
     { id: 5, name: 'Sales & Marketing', icon: ShoppingCart },
     { id: 6, name: 'Logistics & Shipping', icon: Truck },
     { id: 7, name: 'Additional Info', icon: FileText },
@@ -777,7 +777,7 @@ export default function AddCustomerPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Annual Revenue</label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={formData.annualRevenue}
@@ -1293,7 +1293,7 @@ export default function AddCustomerPage() {
             {currentStep === 4 && (
               <div className="space-y-2">
                 <div className="flex items-center space-x-3 mb-2">
-                  <DollarSign className="h-4 w-4 text-blue-600" />
+                  <Banknote className="h-4 w-4 text-blue-600" />
                   <h2 className="text-base font-semibold text-gray-900">Financial & Credit Information</h2>
                 </div>
 
@@ -1308,7 +1308,7 @@ export default function AddCustomerPage() {
                       Credit Limit <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="number"
                         value={formData.creditLimit}
@@ -1322,7 +1322,7 @@ export default function AddCustomerPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Credit Used</label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="number"
                         value={formData.creditUsed}
@@ -1336,7 +1336,7 @@ export default function AddCustomerPage() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Available Credit</label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="text"
                         value={formData.availableCredit}

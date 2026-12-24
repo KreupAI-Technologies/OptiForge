@@ -14,6 +14,7 @@ import {
   type OptionAvailability,
   type SurgeLevel,
 } from './capacity-insights';
+import { companyCurrency } from '@/lib/currency';
 
 export type {
   CapacityStatus,
@@ -63,7 +64,7 @@ const CapacityFlexibilityView: React.FC<CapacityFlexibilityViewProps> = ({
   records,
   loading = false,
   error = null,
-  currency = 'INR',
+  currency = companyCurrency(),
   className = '',
 }) => {
   const [activeView, setActiveView] = useState<View>('overview');

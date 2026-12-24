@@ -9,6 +9,7 @@ import { routeService } from '@/services/route.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { ROUTE_FIELDS } from '@/components/logistics/record-fields';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 interface RouteData {
   id: string;
   code: string;
@@ -194,7 +195,7 @@ export default function RouteMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Toll</p>
-                <p className="text-xl font-semibold">₹{(stats.totalToll ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold">{currencySign()}{(stats.totalToll ?? 0).toLocaleString()}</p>
               </div>
               <Truck className="h-5 w-5 text-indigo-600" />
             </div>
@@ -204,7 +205,7 @@ export default function RouteMaster() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Total Fuel Cost</p>
-                <p className="text-xl font-semibold">₹{(stats.totalFuelCost ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold">{currencySign()}{(stats.totalFuelCost ?? 0).toLocaleString()}</p>
               </div>
               <Truck className="h-5 w-5 text-red-600" />
             </div>
@@ -414,16 +415,16 @@ export default function RouteMaster() {
                   <div className="grid grid-cols-2 gap-2">
                     <div className="bg-blue-50 p-3 rounded-lg">
                       <p className="text-xs text-blue-600">Toll Charges</p>
-                      <p className="text-base font-semibold text-blue-700">₹{(selectedRoute.tollCharges ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-blue-700">{currencySign()}{(selectedRoute.tollCharges ?? 0).toLocaleString()}</p>
                     </div>
                     <div className="bg-green-50 p-3 rounded-lg">
                       <p className="text-xs text-green-600">Fuel Cost</p>
-                      <p className="text-base font-semibold text-green-700">₹{(selectedRoute.fuelCost ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-green-700">{currencySign()}{(selectedRoute.fuelCost ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="mt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-xs text-gray-600">Total Estimated Cost</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(selectedRoute.tollCharges + selectedRoute.fuelCost).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedRoute.tollCharges + selectedRoute.fuelCost).toLocaleString()}</p>
                   </div>
                 </div>
 

@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Edit, Copy, Trash2, Calendar, User, Hash, TrendingUp, AlertCircle } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import { estimationTemplateService } from '@/services/estimation-template.service';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface TemplateItem {
   id: string;
@@ -16,7 +17,7 @@ interface TemplateItem {
   quantity: number;
   rate: number;
   amount: number;
-  specifications: string;
+  specifications: string; currency?: string;
 }
 
 interface TemplateView {
@@ -31,7 +32,7 @@ interface TemplateView {
   usageCount: number;
   totalItems: number;
   estimatedValue: number;
-  items: TemplateItem[];
+  items: TemplateItem[]; currency?: string;
 }
 
 const mapTemplate = (raw: any): TemplateView => {
@@ -45,7 +46,7 @@ const mapTemplate = (raw: any): TemplateView => {
         quantity: Number(it?.quantity ?? 0),
         rate: Number(it?.rate ?? it?.unitRate ?? 0),
         amount: Number(it?.amount ?? it?.totalAmount ?? 0),
-        specifications: it?.specifications ?? '',
+        specifications: it?.specifications ?? '', currency: it?.currency,
       }))
     : [];
   const estimatedValue = raw?.estimatedValue != null
@@ -63,7 +64,7 @@ const mapTemplate = (raw: any): TemplateView => {
     usageCount: Number(raw?.usageCount ?? 0),
     totalItems: raw?.totalItems != null ? Number(raw.totalItems) : items.length,
     estimatedValue,
-    items,
+    items, currency: raw?.currency,
   };
 };
 
@@ -246,7 +247,7 @@ export default function ViewBOQTemplate() {
               <div>
                 <p className="text-sm text-gray-500 mb-1">Estimated Value</p>
                 <p className="text-base font-medium text-gray-900">
-                  ₹{(templateData.estimatedValue ?? 0).toLocaleString()}
+                  {currencySign(templateData.currency)}{(templateData.estimatedValue ?? 0).toLocaleString()}
                 </p>
               </div>
               <div>
@@ -305,7 +306,7 @@ export default function ViewBOQTemplate() {
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-sm font-semibold text-gray-900">{category}</h3>
                   <span className="text-sm text-gray-500">
-                    {items.length} items · ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
+                    {items.length} items · {currencySign(sharedCurrency(items))}{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                   </span>
                 </div>
 
@@ -329,10 +330,10 @@ export default function ViewBOQTemplate() {
                           Unit
                         </th>
                         <th className="text-right">
-                          Rate (₹)
+                          Rate ({currencySign()})
                         </th>
                         <th className="text-right">
-                          Amount (₹)
+                          Amount ({currencySign()})
                         </th>
                       </tr>
                     </thead>
@@ -369,7 +370,7 @@ export default function ViewBOQTemplate() {
                           {category} Subtotal:
                         </td>
                         <td className="font-semibold text-gray-900 text-right">
-                          ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
+                          {currencySign(sharedCurrency(items))}{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                         </td>
                       </tr>
                     </tfoot>
@@ -385,7 +386,7 @@ export default function ViewBOQTemplate() {
                   Grand Total ({templateData.totalItems} items)
                 </div>
                 <div className="text-xl font-semibold text-gray-900">
-                  ₹{(templateData.estimatedValue ?? 0).toLocaleString()}
+                  {currencySign(templateData.currency)}{(templateData.estimatedValue ?? 0).toLocaleString()}
                 </div>
               </div>
             </div>

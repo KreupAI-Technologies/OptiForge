@@ -1,8 +1,9 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { CrmQuote } from '@/services/crm.service';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: unknown, currency = 'INR') => {
+const money = (n: unknown, currency = companyCurrency()) => {
   const v = Number(n ?? 0);
   return `${currency} ${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number.isFinite(v) ? v : 0)}`;
 };

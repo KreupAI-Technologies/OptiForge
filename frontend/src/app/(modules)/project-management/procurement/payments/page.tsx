@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, CreditCard, DollarSign, Calendar, CheckCircle } from 'lucide-react';
+import { ArrowLeft, CreditCard, Banknote, Calendar, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -19,6 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { projectFinancialsApi, type VendorPayables, type VendorPayableRow } from '@/services/api/projectFinancials';
+import { currencySign } from '@/lib/currency';
 
 const STATUS_VARIANT: Record<VendorPayableRow['status'], 'default' | 'destructive' | 'outline' | 'secondary'> = {
   Paid: 'default',
@@ -29,7 +30,7 @@ const STATUS_VARIANT: Record<VendorPayableRow['status'], 'default' | 'destructiv
   'Not invoiced': 'secondary',
 };
 
-const inr = (n: number) => `₹ ${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const inr = (n: number) => `${currencySign()} ${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 export default function PaymentProcessingPage() {
   const router = useRouter();
@@ -175,7 +176,7 @@ export default function PaymentProcessingPage() {
               { title: 'Committed (POs)', value: totals?.committed ?? 0, note: `${rows.length} purchase orders`, icon: <CreditCard className="h-4 w-4 text-blue-500" /> },
               { title: 'Invoiced', value: totals?.invoiced ?? 0, note: 'Supplier invoices, net of TDS', icon: <Calendar className="h-4 w-4 text-orange-500" /> },
               { title: 'Paid', value: totals?.paid ?? 0, note: 'Settled in Finance', icon: <CheckCircle className="h-4 w-4 text-green-500" /> },
-              { title: 'Outstanding', value: totals?.outstanding ?? 0, note: `${inr(totals?.overdue ?? 0)} overdue`, icon: <DollarSign className="h-4 w-4 text-red-500" /> },
+              { title: 'Outstanding', value: totals?.outstanding ?? 0, note: `${inr(totals?.overdue ?? 0)} overdue`, icon: <Banknote className="h-4 w-4 text-red-500" /> },
             ].map((c) => (
               <Card key={c.title} className="border-none ring-1 ring-gray-200">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

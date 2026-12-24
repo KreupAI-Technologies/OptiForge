@@ -17,7 +17,7 @@ import {
   Search,
   ChevronDown,
   ChevronRight,
-  IndianRupee,
+  Banknote,
   AlertCircle,
   Info,
   ArrowUp,
@@ -689,13 +689,13 @@ export default function BOMEditPage() {
         </td>
         <td>
           <div className="flex items-center justify-end text-gray-900">
-            <IndianRupee className="h-3.5 w-3.5" />
+            <Banknote className="h-3.5 w-3.5" />
             <span>{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td>
           <div className="flex items-center justify-end text-gray-900 font-semibold">
-            <IndianRupee className="h-4 w-4" />
+            <Banknote className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
@@ -1106,7 +1106,7 @@ export default function BOMEditPage() {
                 </td>
                 <td colSpan={4}>
                   <div className="flex items-center text-xl font-semibold text-green-700">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{calculateTotalCost(components).toFixed(2)}</span>
                   </div>
                 </td>

@@ -7,6 +7,7 @@ import { Target, Search, Filter, PlusCircle, CheckCircle, XCircle, AlertCircle, 
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { Shell } from '@/components/sales/DialogShell';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ScopeItem {
   id: string;
@@ -25,7 +26,7 @@ interface ScopeItem {
   dependencies: string[];
   approvedBy?: string;
   approvedDate?: string;
-  notes: string;
+  notes: string; currency?: string;
 }
 
 export default function ScopeManagementPage() {
@@ -89,7 +90,7 @@ export default function ScopeManagementPage() {
           dependencies: Array.isArray(r.dependencies) ? r.dependencies : [],
           approvedBy: r.approvedBy ?? undefined,
           approvedDate: r.approvedDate ?? undefined,
-          notes: r.notes ?? '',
+          notes: r.notes ?? '', currency: r.currency,
         }));
         if (!cancelled) setScopeData(mapped);
       } catch (err) {
@@ -272,7 +273,7 @@ export default function ScopeManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Total Cost</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalCost) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalCost) || 0)}</p>
             </div>
             <Target className="h-4 w-4 text-gray-400" />
           </div>
@@ -385,7 +386,7 @@ export default function ScopeManagementPage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Estimated Cost</p>
-                  <p className="text-sm font-medium text-gray-900">₹{(item.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">{currencySign(item.currency)}{(item.estimatedCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>

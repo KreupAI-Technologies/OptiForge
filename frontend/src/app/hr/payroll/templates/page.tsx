@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileText, Plus, Search, Edit, Copy, Trash2, CheckCircle, Users, AlertCircle } from 'lucide-react';
 import { PayrollService } from '@/services/payroll.service';
+import { currencySign } from '@/lib/currency';
 
 interface SalaryComponent {
   componentCode: string;
@@ -314,7 +315,7 @@ export default function PayrollTemplatesPage() {
                       <span className="text-green-700">{component.componentName}</span>
                       <span className="font-medium text-green-900">
                         {component.calculationType === 'flat'
-                          ? `₹${(component.value ?? 0).toLocaleString('en-IN')}`
+                          ? `${currencySign()}${(component.value ?? 0).toLocaleString('en-IN')}`
                           : `${component.value}% of ${component.baseComponent}`}
                       </span>
                     </div>
@@ -330,7 +331,7 @@ export default function PayrollTemplatesPage() {
                       <span className="text-red-700">{component.componentName}</span>
                       <span className="font-medium text-red-900">
                         {component.calculationType === 'flat'
-                          ? `₹${(component.value ?? 0).toLocaleString('en-IN')}`
+                          ? `${currencySign()}${(component.value ?? 0).toLocaleString('en-IN')}`
                           : `${component.value}% of ${component.baseComponent}`}
                       </span>
                     </div>
@@ -541,7 +542,7 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
                       </div>
                       <div className="text-gray-700">
                         {comp.calculationType === 'flat'
-                          ? `₹${(comp.value ?? 0).toLocaleString('en-IN')}`
+                          ? `${currencySign()}${(comp.value ?? 0).toLocaleString('en-IN')}`
                           : `${comp.value}% of ${comp.baseComponent}`}
                       </div>
                     </div>

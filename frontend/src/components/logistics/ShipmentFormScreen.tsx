@@ -14,7 +14,7 @@ import {
   Save,
   X,
   Package,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   Search,
   Plus,
@@ -25,6 +25,7 @@ import {
   ShoppingCart,
   Calculator,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface ShipmentItem {
   id: string;
@@ -130,7 +131,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
     customer: string;
     date: string;
     amount: number;
-    items: number;
+    items: number; currency?: string;
   };
 
   const [warehouses, setWarehouses] = useState<WarehouseItem[]>([]);
@@ -298,7 +299,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
           customer: o.customerName || '',
           date: (o.orderDate || '').toString().slice(0, 10),
           amount: Number(o.totalAmount ?? 0),
-          items: Array.isArray(o.items) ? (o.items ?? []).length : 0,
+          items: Array.isArray(o.items) ? (o.items ?? []).length : 0, currency: o.currency,
         })));
       })
       .catch(() => setOrders([]))
@@ -576,8 +577,8 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
             <div className="text-gray-600 text-sm">Total Volume (m³)</div>
           </div>
           <div className="p-3 rounded-lg border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-3" />
-            <div className="text-xl font-semibold mb-1">₹{(totals.totalCharges ?? 0).toLocaleString()}</div>
+            <Banknote className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{currencySign()}{(totals.totalCharges ?? 0).toLocaleString()}</div>
             <div className="text-gray-600 text-sm">Estimated Charges</div>
           </div>
         </div>
@@ -1369,7 +1370,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
             <div className="grid grid-cols-3 gap-3 mb-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Freight Charges (₹) <span className="text-red-500">*</span>
+                  Freight Charges ({currencySign()}) <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="number"
@@ -1384,7 +1385,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Loading Charges (₹)
+                  Loading Charges ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -1399,7 +1400,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Unloading Charges (₹)
+                  Unloading Charges ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -1414,7 +1415,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Packaging Charges (₹)
+                  Packaging Charges ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -1429,7 +1430,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Other Charges (₹)
+                  Other Charges ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -1461,7 +1462,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-blue-900 mb-2">
-                      Insurance Value (₹)
+                      Insurance Value ({currencySign()})
                     </label>
                     <input
                       type="number"
@@ -1476,7 +1477,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
                   <div>
                     <label className="block text-sm font-medium text-blue-900 mb-2">
-                      Insurance Charges (₹)
+                      Insurance Charges ({currencySign()})
                     </label>
                     <input
                       type="number"
@@ -1497,7 +1498,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                 <div>
                   <div className="text-sm text-gray-600 font-medium mb-1">Total Estimated Charges</div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ₹{(totals.totalCharges ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {currencySign()}{(totals.totalCharges ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </div>
                 </div>
                 <CheckCircle2 className="h-4 w-4 text-gray-400" />
@@ -1615,7 +1616,7 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
                         <div className="font-semibold text-gray-900 mb-1">{order.id}</div>
                         <div className="text-sm text-gray-600">{order.customer}</div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {order.date} • {order.items} items • ₹{(order.amount ?? 0).toLocaleString()}
+                          {order.date} • {order.items} items • {currencySign(order.currency)}{(order.amount ?? 0).toLocaleString()}
                         </div>
                       </div>
                       <ShoppingCart className="w-4 h-4 text-gray-400" />

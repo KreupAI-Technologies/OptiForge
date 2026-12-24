@@ -25,6 +25,7 @@ import {
   WarehouseOption,
 } from '@/services/after-sales-parts.service'
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface SparePart {
   id: string
@@ -66,7 +67,7 @@ function mapPart(p: CatalogPart): SparePart {
 }
 
 const inr = (v: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(v)
 
 type Priority = 'low' | 'medium' | 'high' | 'urgent'
 

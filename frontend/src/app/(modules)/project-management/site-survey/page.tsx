@@ -19,6 +19,7 @@ import {
  ExportDataModal,
  ViewFullDetailsModal,
 } from '@/components/project-management/SiteSurveyModals';
+import { compactMoney } from '@/lib/currency';
 
 interface SiteSurvey {
  id: string;
@@ -632,7 +633,7 @@ export default function SiteSurveyPage() {
        </div>
        <div className="text-right">
         <p className="text-sm text-gray-600">Est. Budget</p>
-        <p className="font-semibold text-gray-900">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
+        <p className="font-semibold text-gray-900">{compactMoney(Number(survey.estimatedBudget) || 0)}</p>
        </div>
       </div>
 

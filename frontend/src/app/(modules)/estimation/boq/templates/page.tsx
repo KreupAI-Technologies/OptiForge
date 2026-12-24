@@ -7,6 +7,7 @@ import { ArrowLeft, Plus, FileText, Copy, Edit, Trash2, Download, Eye, CheckCirc
 import { useRouter } from 'next/navigation'
 import { exportToCsv } from '@/lib/export'
 import { estimationTemplateService } from '@/services/estimation-template.service'
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface BOQTemplate {
   id: string
@@ -22,7 +23,7 @@ interface BOQTemplate {
   createdBy: string
   status: 'active' | 'draft' | 'archived'
   usageCount: number
-  items: BOQItem[]
+  items: BOQItem[]; currency?: string;
 }
 
 interface BOQItem {
@@ -31,7 +32,7 @@ interface BOQItem {
   unit: string
   quantity: number
   rate: number
-  amount: number
+  amount: number; currency?: string;
 }
 
 export default function BOQTemplatesPage() {
@@ -68,7 +69,7 @@ export default function BOQTemplatesPage() {
           unit: it?.unit ?? '',
           quantity: Number(it?.quantity ?? 0),
           rate: Number(it?.rate ?? it?.unitRate ?? 0),
-          amount: Number(it?.amount ?? it?.totalAmount ?? 0),
+          amount: Number(it?.amount ?? it?.totalAmount ?? 0), currency: it?.currency,
         }))
       : []
     return {
@@ -85,7 +86,7 @@ export default function BOQTemplatesPage() {
       createdBy: t?.createdBy ?? '',
       status: (t?.isActive === false ? 'archived' : (t?.status ?? 'active')) as BOQTemplate['status'],
       usageCount: Number(t?.usageCount ?? 0),
-      items,
+      items, currency: t?.currency,
     }
   }
 
@@ -182,7 +183,7 @@ export default function BOQTemplatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Value</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.avgValue) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.avgValue) || 0, sharedCurrency(templates))}</p>
               <p className="text-xs text-gray-600 mt-1">Per template</p>
             </div>
             <FileText className="h-5 w-5 text-gray-400" />
@@ -267,7 +268,7 @@ export default function BOQTemplatesPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Estimated Value</p>
-                  <p className="font-semibold text-green-900">₹{((Number(template.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">{compactMoney(Number(template.estimatedValue) || 0, template.currency)}</p>
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Total Items</p>
@@ -282,7 +283,7 @@ export default function BOQTemplatesPage() {
                   {(template.items ?? []).map((item, index) => (
                     <div key={index} className="text-xs text-indigo-900 flex justify-between">
                       <span className="truncate flex-1">{item.itemNo}. {item.description}</span>
-                      <span className="font-semibold ml-2">₹{((Number(item.amount) || 0) / 1000).toFixed(0)}K</span>
+                      <span className="font-semibold ml-2">{compactMoney(Number(item.amount) || 0, item.currency)}</span>
                     </div>
                   ))}
                 </div>

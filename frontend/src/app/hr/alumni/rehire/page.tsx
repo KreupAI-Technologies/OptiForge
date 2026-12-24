@@ -20,6 +20,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface RehireCandidate {
   id: string;
@@ -388,7 +389,7 @@ export default function Page() {
                       <div className="font-medium text-gray-900">{candidate.proposedDesignation}</div>
                       <div className="text-xs text-gray-600">{candidate.proposedDepartment}</div>
                       <div className="text-xs text-gray-900 font-semibold">
-                        ₹{((Number(candidate.proposedCTC) || 0) / 100000).toFixed(1)}L
+                        {compactMoney(Number(candidate.proposedCTC) || 0)}
                       </div>
                     </div>
                   </td>
@@ -581,7 +582,7 @@ export default function Page() {
                     <div>
                       <p className="text-sm text-green-600">Proposed CTC</p>
                       <p className="font-semibold text-green-900 text-base">
-                        ₹{((Number(selectedCandidate.proposedCTC) || 0) / 100000).toFixed(1)}L per annum
+                        {compactMoney(Number(selectedCandidate.proposedCTC) || 0)} per annum
                       </p>
                     </div>
                   </div>
@@ -748,7 +749,7 @@ export default function Page() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Offer CTC (₹ per annum) <span className="text-red-500">*</span>
+                    Offer CTC ({currencySign()} per annum) <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="number"
@@ -758,7 +759,7 @@ export default function Page() {
                     required
                   />
                   <p className="text-sm text-gray-500 mt-1">
-                    Proposed CTC: ₹{((Number(selectedCandidate.proposedCTC) || 0) / 100000).toFixed(1)}L
+                    Proposed CTC: {compactMoney(Number(selectedCandidate.proposedCTC) || 0)}
                   </p>
                 </div>
 

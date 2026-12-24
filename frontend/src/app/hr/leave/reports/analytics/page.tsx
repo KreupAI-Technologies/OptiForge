@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { LiveTabShell, StatCard, useLoader, money } from '@/components/ui/LiveTabShell';
 import { LeaveAnalyticsService, LeaveGroup } from '@/services/leave-analytics.service';
+import { currencySign } from '@/lib/currency';
 
 const fyStartOf = (d: Date) => (d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1);
 const fyLabel = (y: number) => `FY ${y}-${String((y + 1) % 100).padStart(2, '0')}`;
@@ -130,7 +131,7 @@ export default function LeaveAnalyticsPage() {
                   <div className="rounded bg-red-50 p-2"><div className="text-base font-semibold text-red-700">{pctText(data.balanceHealth.exhausted.pct)}</div><div className="text-gray-600">Under 10% left</div></div>
                 </div>
                 <p className="mt-3 text-sm text-gray-600">
-                  Encashed this year: {data.encashment.requests} request(s), {data.encashment.days} day(s), ₹{money(data.encashment.amount)}.
+                  Encashed this year: {data.encashment.requests} request(s), {data.encashment.days} day(s), {currencySign()}{money(data.encashment.amount)}.
                 </p>
               </section>
 

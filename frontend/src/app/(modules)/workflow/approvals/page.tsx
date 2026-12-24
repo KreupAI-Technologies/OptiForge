@@ -18,7 +18,7 @@ import {
   Users,
   FileText,
   Calendar,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   Package,
   Briefcase,
@@ -36,6 +36,7 @@ import {
 } from '@/services/ApprovalService';
 import { openUrl } from '@/lib/safe-url';
 import { lookup } from '@/lib/lookup';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface ApprovalRequest {
   id: string;
@@ -60,7 +61,7 @@ interface ApprovalRequest {
     action: 'approved' | 'rejected' | 'pending';
     date: string;
     comment?: string;
-  }>;
+  }>; currency?: string;
 }
 
 const statusColors = {
@@ -79,7 +80,7 @@ const priorityColors = {
 
 const typeIcons = {
   purchase_order: ShoppingCart,
-  expense: DollarSign,
+  expense: Banknote,
   leave: Calendar,
   quotation: FileText,
   budget: Briefcase,
@@ -183,7 +184,7 @@ export default function ApprovalsPage() {
             daysRemaining,
             comments: Number(a.comments ?? 0),
             attachments: Number(a.attachments ?? 0),
-            history,
+            history, currency: a.currency,
           };
         });
         setApprovals(mapped);
@@ -482,7 +483,7 @@ export default function ApprovalsPage() {
 
   const formatAmount = (amount?: number) => {
     if (!amount) return 'N/A';
-    return `$${amount.toLocaleString()}`;
+    return `${currencySign()}${amount.toLocaleString()}`;
   };
 
   return (
@@ -585,9 +586,9 @@ export default function ApprovalsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pending Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalAmount) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalAmount) || 0, sharedCurrency(approvals))}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -719,7 +720,7 @@ export default function ApprovalsPage() {
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Amount</p>
                   <div className="flex items-center space-x-1">
-                    <DollarSign className="h-3 w-3 text-green-600" />
+                    <Banknote className="h-3 w-3 text-green-600" />
                     <span className="text-sm font-semibold text-gray-900">{formatAmount(approval.amount)}</span>
                   </div>
                 </div>
@@ -1136,7 +1137,7 @@ export default function ApprovalsPage() {
                     <div className="flex justify-between">
                       <span className="text-sm text-gray-600">Amount:</span>
                       <span className="text-sm font-semibold text-gray-900">
-                        ₹{(selectedApproval.amount ?? 0).toLocaleString()}
+                        {currencySign(selectedApproval.currency)}{(selectedApproval.amount ?? 0).toLocaleString()}
                       </span>
                     </div>
                   )}
@@ -1242,7 +1243,7 @@ export default function ApprovalsPage() {
                   <p className="text-sm font-medium text-gray-900">{delegationApproval.title}</p>
                   <p className="text-xs text-gray-600">{delegationApproval.referenceId}</p>
                   {delegationApproval.amount && (
-                    <p className="text-sm font-semibold text-gray-900">₹{(delegationApproval.amount ?? 0).toLocaleString()}</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign(delegationApproval.currency)}{(delegationApproval.amount ?? 0).toLocaleString()}</p>
                   )}
                 </div>
               </div>

@@ -13,7 +13,7 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   MapPin,
   AlertCircle,
@@ -22,6 +22,7 @@ import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { FUEL_FIELDS } from '@/components/logistics/record-fields';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 interface FuelRecord {
   id: number;
   fuelId: string;
@@ -51,7 +52,7 @@ interface FuelRecord {
   verifiedBy: string | null;
   expectedEfficiency: number; // km/liter
   efficiencyVariance: number; // percentage
-  anomalyDetected: boolean;
+  anomalyDetected: boolean; currency?: string;
 }
 
 export default function FleetFuelPage() {
@@ -104,7 +105,7 @@ export default function FleetFuelPage() {
           verifiedBy: r?.verifiedBy ?? null,
           expectedEfficiency: Number(r?.expectedEfficiency ?? 0),
           efficiencyVariance: Number(r?.efficiencyVariance ?? 0),
-          anomalyDetected: !!r?.anomalyDetected,
+          anomalyDetected: !!r?.anomalyDetected, currency: r?.currency,
         }));
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setFuelRecords(mapped);
@@ -210,11 +211,11 @@ export default function FleetFuelPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalFuelCost / 1000).toFixed(0)}K</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalFuelCost, sharedCurrency(fuelRecords))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Fuel Cost</div>
-          <div className="text-xs text-gray-600 mt-1">₹{totalFuelCost.toLocaleString()}</div>
+          <div className="text-xs text-gray-600 mt-1">{currencySign()}{totalFuelCost.toLocaleString()}</div>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -325,7 +326,7 @@ export default function FleetFuelPage() {
                       {Number(record.quantity ?? 0).toFixed(1)} L {(record.fuelType ?? '').toUpperCase()}
                     </div>
                     <div className="text-xs text-gray-600">
-                      ₹{Number(record.unitPrice ?? 0).toFixed(2)}/L
+                      {currencySign(record.currency)}{Number(record.unitPrice ?? 0).toFixed(2)}/L
                     </div>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getFillTypeColor(record.fillType)}`}>
                       {(record.fillType ?? '').replace('-', ' ').toUpperCase()}
@@ -367,7 +368,7 @@ export default function FleetFuelPage() {
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">
-                      ₹{(record.totalCost ?? 0).toLocaleString()}
+                      {currencySign(record.currency)}{(record.totalCost ?? 0).toLocaleString()}
                     </div>
                     <div className="text-xs text-gray-500">
                       {(record.paymentMethod ?? '').toUpperCase()}

@@ -2,8 +2,9 @@
 
 import { dateText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, User, Building2, Search } from 'lucide-react';
+import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, Banknote, CheckCircle, AlertCircle, User, Building2, Search } from 'lucide-react';
 import { asArray, crmService } from '@/services/crm.service';
+import { compactMoney } from '@/lib/currency';
 
 interface TimelineEvent {
   id: string;
@@ -22,7 +23,7 @@ interface TimelineEvent {
     oldStatus?: string;
     newStatus?: string;
     attachments?: number;
-  };
+  }; currency?: string;
 }
 
 const EVENT_TYPES = ['call', 'email', 'meeting', 'note', 'task', 'deal', 'status_change'] as const;
@@ -45,7 +46,7 @@ function mapInteractionToEvent(raw: any): TimelineEvent {
     outcome: raw?.outcome ?? undefined,
     metadata: {
       duration: Number.isFinite(durationNum) && durationNum > 0 ? durationNum : undefined,
-    },
+    }, currency: raw?.currency,
   };
 }
 
@@ -117,7 +118,7 @@ export default function InteractionsTimelinePage() {
       case 'task':
         return <CheckCircle className="w-4 h-4" />;
       case 'deal':
-        return <DollarSign className="w-4 h-4" />;
+        return <Banknote className="w-4 h-4" />;
       case 'status_change':
         return <AlertCircle className="w-4 h-4" />;
       default:
@@ -397,7 +398,7 @@ export default function InteractionsTimelinePage() {
                           <div className="mb-2">
                             <span className="text-xs text-gray-600 font-medium">Deal Value: </span>
                             <span className="text-xs font-semibold text-green-600">
-                              ${((Number(event.metadata.dealValue) || 0) / 1000).toFixed(0)}K
+                              {compactMoney(Number(event.metadata.dealValue) || 0, event.currency)}
                             </span>
                           </div>
                         )}

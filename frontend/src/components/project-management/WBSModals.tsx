@@ -16,6 +16,7 @@ import {
   CheckCircle,
 } from 'lucide-react'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // 1. ADD WORK PACKAGE MODAL
@@ -198,7 +199,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
           {/* Budget */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Budget (₹) *
+              Budget ({currencySign()}) *
             </label>
             <input
               type="number"
@@ -432,11 +433,11 @@ export function WBSDetailsModal({ isOpen, onClose, item }: any) {
             </div>
             <div>
               <p className="text-sm text-gray-600">Budget</p>
-              <p className="font-semibold text-gray-900">₹{item?.budget?.toLocaleString()}</p>
+              <p className="font-semibold text-gray-900">{currencySign()}{item?.budget?.toLocaleString()}</p>
             </div>
             <div>
               <p className="text-sm text-gray-600">Actual Cost</p>
-              <p className="font-semibold text-gray-900">₹{item?.actualCost?.toLocaleString()}</p>
+              <p className="font-semibold text-gray-900">{currencySign()}{item?.actualCost?.toLocaleString()}</p>
             </div>
           </div>
         </div>

@@ -19,7 +19,7 @@ import {
   CheckCircle,
   Clock,
   Users,
-  DollarSign,
+  Banknote,
   FileText,
   Settings,
   Star,
@@ -41,6 +41,7 @@ import {
  ArchiveTemplateModal,
  FavoriteTemplateModal,
 } from '@/components/project-management/TemplatesModals';
+import { companyCurrency } from '@/lib/currency';
 
 interface ProjectTemplate {
  id: string;
@@ -158,7 +159,7 @@ export default function ProjectTemplatesPage() {
   resources: Array.isArray(t.resources) ? t.resources : [],
   deliverables: Array.isArray(t.deliverables) ? t.deliverables : [],
   defaultSettings: t.defaultSettings ?? {
-   defaultCurrency: 'INR',
+   defaultCurrency: companyCurrency(),
    budgetApprovalRequired: false,
    qualityChecksRequired: false,
    riskAssessmentRequired: false,
@@ -601,7 +602,7 @@ export default function ProjectTemplatesPage() {
        </div>
        <div className="flex items-center justify-between text-xs">
         <span className="text-gray-600 flex items-center gap-1">
-         <DollarSign className="w-3 h-3" /> Budget:
+         <Banknote className="w-3 h-3" /> Budget:
         </span>
         <span className="text-gray-900">{template.estimatedBudget}</span>
        </div>

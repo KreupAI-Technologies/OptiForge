@@ -14,8 +14,9 @@ import {
   Trash2,
   Calendar,
   AlertCircle,
-  IndianRupee,
+  Banknote,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface MaterialRequirement {
@@ -354,7 +355,7 @@ export default function EditWorkOrderPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
@@ -985,7 +986,7 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Material Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedMaterialCost}
@@ -999,7 +1000,7 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Labor Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedLaborCost}
@@ -1013,7 +1014,7 @@ export default function EditWorkOrderPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Overhead Cost</label>
                   <div className="relative">
-                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                       type="number"
                       value={formData.estimatedOverheadCost}

@@ -6,12 +6,13 @@ import Link from 'next/link'
 import { use } from 'react';
 
 import { useState, useEffect } from 'react'
-import { LayoutDashboard, Calendar, Users, DollarSign, CheckCircle, Clock, Flag, ChevronRight } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, Banknote, CheckCircle, Clock, Flag, ChevronRight } from 'lucide-react';
 import { projectManagementService, Project, ProjectTask, ProjectResource, ProjectBudget } from '@/services/ProjectManagementService'
 import { HandoverGate } from '@/components/project-management/HandoverGate'
 import { DocumentControlWidget } from '@/components/project-management/DocumentControlWidget'
 import { useProjectContext } from '@/context/ProjectContext'
 import { Trophy } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 interface ProjectMetrics {
   progress: number
@@ -267,19 +268,19 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-medium text-gray-500">Budget Status</h3>
             <div className="p-2 bg-green-50 rounded-lg">
-              <DollarSign className="h-5 w-5 text-green-600" />
+              <Banknote className="h-5 w-5 text-green-600" />
             </div>
           </div>
           <div className="flex items-end gap-2">
             <span className="text-xl font-semibold text-gray-900">
-              ${((Number(metrics.budget.spent) || 0) / 1000).toFixed(1)}k
+              {currencySign()}{((Number(metrics.budget.spent) || 0) / 1000).toFixed(1)}k
             </span>
             <span className="text-sm text-gray-500 mb-1">
-              of ${((Number(metrics.budget.allocated) || 0) / 1000).toFixed(1)}k
+              of {currencySign()}{((Number(metrics.budget.allocated) || 0) / 1000).toFixed(1)}k
             </span>
           </div>
           <p className={`text-sm mt-2 ${metrics.budget.variance < 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {metrics.budget.variance < 0 ? 'Under budget' : 'Over budget'} by ${Math.abs(metrics.budget.variance)}
+            {metrics.budget.variance < 0 ? 'Under budget' : 'Over budget'} by {currencySign()}{Math.abs(metrics.budget.variance)}
           </p>
         </div>
 

@@ -80,7 +80,7 @@ export class CostEstimate {
   @Column({ type: 'varchar', nullable: true })
   parentEstimateId: string;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   // Material Costs

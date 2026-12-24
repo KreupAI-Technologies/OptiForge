@@ -8,6 +8,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
 import { ArrowLeft, Edit, FileText, TrendingUp, CheckCircle, Activity, Package, Clock } from 'lucide-react';
 import { costLines, costingEvents, type CostingEvent } from '@/components/estimation/costing-view';
+import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
 interface CostItem {
   id: string;
@@ -95,7 +96,7 @@ export default function ViewCostingPage() {
             totalCost: raw.totalCost != null ? Number(raw.totalCost) : 0,
             finalPrice: raw.finalPrice != null ? Number(raw.finalPrice) : 0,
             marginAmount: raw.marginAmount != null ? Number(raw.marginAmount) : 0,
-            currency: raw.currency ?? 'INR',
+            currency: raw.currency ?? companyCurrency(),
             createdBy: raw.createdBy ?? raw.submittedBy ?? '',
             createdDate: raw.createdAt ? String(raw.createdAt).slice(0, 10) : '',
             approvedBy: raw.approvedBy ?? null,
@@ -189,11 +190,11 @@ export default function ViewCostingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Total Cost</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(costing.totalCost) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(costing.totalCost) || 0, costing.currency)}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Final Price</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(costing.finalPrice) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(costing.finalPrice) || 0, costing.currency)}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Margin %</p>
@@ -316,19 +317,19 @@ export default function ViewCostingPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Material Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalMaterialCost ?? 0).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalMaterialCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Labor Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalLaborCost ?? 0).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalLaborCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Overhead Cost</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(costing.totalOverheadCost ?? 0).toLocaleString()}</p>
+                  <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalOverheadCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="pt-3 border-t border-gray-300">
                   <p className="text-xs font-medium text-gray-500 mb-1">Total Cost</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{(costing.totalCost ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalCost ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -353,7 +354,7 @@ export default function ViewCostingPage() {
                 </div>
                 <div className="pt-3 border-t border-gray-300">
                   <p className="text-xs font-medium text-gray-500 mb-1">Margin Amount</p>
-                  <p className="text-base font-semibold text-green-900">₹{(costing.marginAmount ?? 0).toLocaleString()}</p>
+                  <p className="text-base font-semibold text-green-900">{currencySign(costing.currency)}{(costing.marginAmount ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -396,19 +397,19 @@ export default function ViewCostingPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Materials</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(categoryTotals.materials ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.materials ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Labor</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(categoryTotals.labor ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.labor ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Equipment</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(categoryTotals.equipment ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.equipment ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Overhead</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
               </div>
             </div>
 
@@ -436,8 +437,8 @@ export default function ViewCostingPage() {
                       </td>
                       <td className="text-gray-900">{item.unit}</td>
                       <td className="text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
-                      <td className="text-right text-gray-900">₹{(item.unitCost ?? 0).toLocaleString()}</td>
-                      <td className="text-right font-semibold text-gray-900">₹{(item.totalCost ?? 0).toLocaleString()}</td>
+                      <td className="text-right text-gray-900">{currencySign(costing?.currency)}{(item.unitCost ?? 0).toLocaleString()}</td>
+                      <td className="text-right font-semibold text-gray-900">{currencySign(costing?.currency)}{(item.totalCost ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

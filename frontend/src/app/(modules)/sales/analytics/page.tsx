@@ -4,10 +4,11 @@ import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
 import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, TrendingUp, TrendingDown, DollarSign, Package, Users, ShoppingCart, BarChart3, PieChart, Target, AlertCircle } from 'lucide-react'
+import { ArrowLeft, TrendingUp, TrendingDown, Banknote, Package, Users, ShoppingCart, BarChart3, PieChart, Target, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { salesConfigService, SalesAnalyticsDashboardDto } from '@/services/sales-config.service'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const EMPTY_STATS: SalesAnalyticsDashboardDto['currentStats'] = {
   revenue: 0,
@@ -119,9 +120,9 @@ export default function SalesAnalyticsPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold">₹{((Number(currentStats.revenue) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold">{compactMoney(Number(currentStats.revenue) || 0)}</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.revenueGrowth}% vs last month</span>
@@ -145,7 +146,7 @@ export default function SalesAnalyticsPage() {
             <p className="text-sm font-medium text-gray-600">Avg Order Value</p>
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold">₹{((Number(currentStats.avgOrderValue) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">{compactMoney(Number(currentStats.avgOrderValue) || 0)}</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{currentStats.avgOrderGrowth}% vs last month</span>
@@ -243,7 +244,7 @@ export default function SalesAnalyticsPage() {
       {/* Monthly Trend Chart */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-base font-semibold text-gray-900">Revenue Trend (₹ Lakhs)</h2>
+          <h2 className="text-base font-semibold text-gray-900">Revenue Trend ({currencySign()} Lakhs)</h2>
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-600">Jan - Oct 2025</span>
           </div>
@@ -254,7 +255,7 @@ export default function SalesAnalyticsPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-700 w-12">{data.month}</span>
                 <span className="text-gray-600 w-20 text-right">{data.orders} orders</span>
-                <span className="font-semibold text-gray-900 w-24 text-right">₹{data.revenue}L</span>
+                <span className="font-semibold text-gray-900 w-24 text-right">{currencySign()}{data.revenue}L</span>
               </div>
               <div className="relative w-full bg-gray-200 rounded-full h-3">
                 <div
@@ -295,7 +296,7 @@ export default function SalesAnalyticsPage() {
                       style={{ width: `${(cat.revenue / maxCategoryRevenue) * 100}%` }}
                     />
                   </div>
-                  <span className="text-xs font-semibold text-gray-900 w-20 text-right">₹{((Number(cat.revenue) || 0) / 100000).toFixed(1)}L</span>
+                  <span className="text-xs font-semibold text-gray-900 w-20 text-right">{compactMoney(Number(cat.revenue) || 0)}</span>
                 </div>
               </div>
             ))}
@@ -328,7 +329,7 @@ export default function SalesAnalyticsPage() {
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">{region.orders} orders</span>
-                  <span className="font-semibold text-gray-900">₹{((Number(region.revenue) || 0) / 100000).toFixed(1)}L</span>
+                  <span className="font-semibold text-gray-900">{compactMoney(Number(region.revenue) || 0)}</span>
                 </div>
               </div>
             ))}
@@ -372,10 +373,10 @@ export default function SalesAnalyticsPage() {
                     <span className="font-medium text-gray-900">{(product.units ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-gray-700">₹{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
+                    <span className="text-gray-700">{currencySign()}{(product.avgPrice ?? 0).toLocaleString('en-IN')}</span>
                   </td>
                   <td className="text-right">
-                    <span className="font-semibold text-green-600">₹{((Number(product.revenue) || 0) / 100000).toFixed(2)}L</span>
+                    <span className="font-semibold text-green-600">{compactMoney(Number(product.revenue) || 0)}</span>
                   </td>
                 </tr>
               ))}

@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { Package, TrendingDown, Calendar, Wrench, AlertCircle, Plus, Search, Filter, Edit, Eye, CheckCircle, XCircle, X } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 interface FixedAsset {
   id: string;
@@ -233,7 +234,7 @@ export default function FixedAssetsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);

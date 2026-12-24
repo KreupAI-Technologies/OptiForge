@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   FileText, Search, Filter, Plus, Download, Upload, Eye,
-  CheckCircle, XCircle, AlertCircle, Clock, DollarSign, Link,
+  CheckCircle, XCircle, AlertCircle, Clock, Banknote, Link,
   ChevronDown, Package, ShoppingCart, FileCheck,
   AlertTriangle, Check, X, RefreshCw, Send, Trash2, BookOpen,
 } from 'lucide-react'
@@ -18,6 +18,7 @@ import {
 import { purchaseOrderService } from '@/services/purchase-order.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency } from '@/lib/currency';
 
 type UiStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'paid'
 
@@ -167,7 +168,7 @@ function CreateInvoiceModal({
             poNumber: po.poNumber,
             vendorId: po.vendorId,
             vendorName: po.vendorName,
-            currency: po.currency || 'INR',
+            currency: po.currency || companyCurrency(),
           })),
         )
       } catch (e) {
@@ -715,7 +716,7 @@ export default function InvoiceManagement() {
           </div>
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
               <span className="text-xl font-semibold text-gray-900">{money(stats.totalAmount)}</span>
             </div>
             <div className="text-sm text-gray-600">Total Amount</div>

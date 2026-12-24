@@ -4,6 +4,7 @@ import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { Package, Users } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface ProfitRow {
   name: string
@@ -84,7 +85,7 @@ export default function ProfitabilityAnalysisPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       notation: 'compact'
     }).format(amount)

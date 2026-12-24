@@ -3,10 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { Network, Search, Filter, Expand, PlusCircle, ChevronRight, ChevronDown, CheckCircle2, Download, Users, DollarSign, Calendar, Minimize2, AlertCircle } from 'lucide-react';
+import { Network, Search, Filter, Expand, PlusCircle, ChevronRight, ChevronDown, CheckCircle2, Download, Users, Banknote, Calendar, Minimize2, AlertCircle } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 interface WbsNode {
   id: string;
@@ -25,7 +26,7 @@ interface WbsNode {
   effortPlanned: number; // in hours
   effortActual: number; // in hours
   status: 'not-started' | 'in-progress' | 'completed' | 'on-hold' | 'delayed';
-  children?: WbsNode[];
+  children?: WbsNode[]; currency?: string;
 }
 
 const VALID_WBS_TYPES: WbsNode['type'][] = ['project', 'phase', 'deliverable', 'work-package', 'activity'];
@@ -65,7 +66,7 @@ export default function WorkBreakdownStructurePage() {
             effortPlanned: Number(r.estimatedHours ?? 0),
             effortActual: Number(r.actualHours ?? 0),
             status,
-            children: []
+            children: [], currency: r.currency
           };
           return node;
         });
@@ -287,9 +288,9 @@ export default function WorkBreakdownStructurePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Total Budget</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalBudget) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalBudget) || 0)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -417,8 +418,8 @@ function WbsTree({
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Budget</p>
                       <p className="font-medium text-gray-900 flex items-center gap-1">
-                        <DollarSign className="h-3 w-3" />
-                        ₹{((Number(node.budgetAllocated) || 0) / 1000).toFixed(0)}K / ₹{((Number(node.budgetSpent) || 0) / 1000).toFixed(0)}K
+                        <Banknote className="h-3 w-3" />
+                        {compactMoney(Number(node.budgetAllocated) || 0, node.currency)} / {compactMoney(Number(node.budgetSpent) || 0, node.currency)}
                       </p>
                     </div>
                   </div>

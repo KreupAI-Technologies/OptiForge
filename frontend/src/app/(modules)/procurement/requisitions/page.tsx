@@ -16,7 +16,7 @@ import {
   FileText,
   Users,
   Clock,
-  DollarSign,
+  Banknote,
   Loader2,
   AlertCircle,
   X,
@@ -25,6 +25,7 @@ import { purchaseRequisitionService, PRStatus, PRPriority } from '@/services/pur
 import { exportToCsv } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal'
+import { companyCurrency } from '@/lib/currency';
 
 interface PurchaseRequisition {
   id: string
@@ -165,7 +166,7 @@ export default function ProcurementRequisitionsPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(value)
   }
@@ -293,7 +294,7 @@ export default function ProcurementRequisitionsPage() {
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalValue)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>

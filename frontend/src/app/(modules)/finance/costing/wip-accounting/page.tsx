@@ -7,10 +7,11 @@ import { exportToCsv } from '@/lib/export'
 import {
   Factory,
   Package,
-  DollarSign,
+  Banknote,
   Activity,
   BarChart3,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface WIPItem {
   id: string
@@ -121,7 +122,7 @@ export default function WIPAccountingPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }
@@ -209,7 +210,7 @@ export default function WIPAccountingPage() {
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalWIPValue)}</p>
                 <p className="text-xs text-gray-600 mt-1">Cost incurred</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -304,7 +305,7 @@ export default function WIPAccountingPage() {
                   {/* Cost Incurred */}
                   <div>
                     <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-blue-600" />
+                      <Banknote className="h-4 w-4 text-blue-600" />
                       Cost Incurred
                     </h4>
                     <div className="space-y-2">

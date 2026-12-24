@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, Users, Zap } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, User, Calendar, TrendingUp, Banknote, Download, Filter, ArrowUpDown, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, Users, Zap } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { AUTO_SEGMENTS, autoSegment } from '@/lib/customer-segments';
@@ -12,6 +12,7 @@ import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { CustomerImportDialog } from '@/components/crm/CustomerImportDialog';
 import { useRecordActivity, openTel } from '@/components/crm/use-record-activity';
+import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
 interface Customer {
   id: string;
@@ -311,16 +312,16 @@ export default function CustomersPage() {
   const formatIndianCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
 
   const formatLakhsCrores = (amount: number) => {
     if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+      return `${compactMoney(amount)}`;
     } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
+      return `${compactMoney(amount)}`;
     } else {
       return formatIndianCurrency(amount);
     }
@@ -604,7 +605,7 @@ export default function CustomersPage() {
                 <p className="text-sm font-medium text-gray-600">Lifetime Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatLakhsCrores(stats.lifetimeValue)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -784,7 +785,7 @@ export default function CustomersPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Min Lifetime Value (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Min Lifetime Value ({currencySign()})</label>
               <input
                 type="number"
                 value={lifetimeValueMin}
@@ -795,7 +796,7 @@ export default function CustomersPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Max Lifetime Value (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Max Lifetime Value ({currencySign()})</label>
               <input
                 type="number"
                 value={lifetimeValueMax}

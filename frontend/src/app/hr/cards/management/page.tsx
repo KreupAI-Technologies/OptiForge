@@ -4,11 +4,12 @@ import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { CreditCard, CheckCircle, AlertTriangle, XCircle, IndianRupee, AlertCircle } from 'lucide-react';
+import { CreditCard, CheckCircle, AlertTriangle, XCircle, Banknote, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls } from '@/services/hr-card-controls.service';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface Card {
   id: string;
@@ -178,9 +179,9 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Limit</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalLimit) || 0)}</p>
             </div>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -188,7 +189,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Spent</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalSpent) || 0)}</p>
             </div>
             <AlertTriangle className="h-4 w-4 text-gray-400" />
           </div>
@@ -270,18 +271,18 @@ export default function Page() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Card Limit</p>
-                <p className="text-base font-semibold text-gray-900">₹{(card.limit ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{(card.limit ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Available</p>
-                <p className="text-base font-semibold text-green-600">₹{(card.available ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-green-600">{currencySign()}{(card.available ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
             <div className="mb-2">
               <div className="flex justify-between text-xs text-gray-600 mb-1">
                 <span>Utilization: {getUtilization(card.spent, card.limit)}%</span>
-                <span>₹{(card.spent ?? 0).toLocaleString('en-IN')} spent</span>
+                <span>{currencySign()}{(card.spent ?? 0).toLocaleString('en-IN')} spent</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div

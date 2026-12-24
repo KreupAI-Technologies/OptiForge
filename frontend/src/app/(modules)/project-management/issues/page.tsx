@@ -45,6 +45,7 @@ import {
  BulkUpdateModal,
  IssueBoardModal,
 } from '@/components/project-management/IssueModals';
+import { companyCurrency } from '@/lib/currency';
 
 interface IssueRisk {
  id: string;
@@ -287,7 +288,7 @@ export default function IssuesRisksPage() {
  const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
    style: 'currency',
-   currency: 'INR',
+   currency: companyCurrency(),
    minimumFractionDigits: 0,
   }).format(amount);
  };

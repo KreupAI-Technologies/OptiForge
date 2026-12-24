@@ -10,6 +10,7 @@ import {
   type VendorContractRecord,
 } from '@/services/procurement-contract.service'
 import { procurementRFQService, type ProcurementRFQ } from '@/services/procurement-rfq.service'
+import { companyCurrency } from '@/lib/currency';
 
 export interface Contract {
   id: string
@@ -44,7 +45,7 @@ const statusColor: Record<string, string> = {
 const CONTRACT_TYPES = ['framework', 'rate', 'quantity', 'value', 'service', 'maintenance']
 
 const day = (v: unknown) => (v ? String(v).slice(0, 10) : '')
-const formatCurrency = (amount: number, currency = 'INR') =>
+const formatCurrency = (amount: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount || 0)
 
 const TERMS_HEADING = 'Terms:'
@@ -59,7 +60,7 @@ function toContract(c: VendorContractRecord): Contract {
     title: c.title ?? '',
     vendor: c.vendorName ?? '',
     value: Number(c.totalValue ?? 0),
-    currency: c.currency || 'INR',
+    currency: c.currency || companyCurrency(),
     status: c.status ?? 'draft',
     contractType: c.contractType ?? '',
     startDate: day(c.startDate),

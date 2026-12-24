@@ -8,6 +8,7 @@ import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fetchReportRows } from '@/services/reports-management.service';
 import { toCsv } from '@/lib/csv';
+import { currencySign } from '@/lib/currency';
 
 /**
  * Report drill-down list over a live row dataset
@@ -54,7 +55,7 @@ export function formatCell(value: unknown, kind: ColumnKind = 'text'): string {
   if (value === null || value === undefined || value === '') return '—';
   switch (kind) {
     case 'money':
-      return `₹${money.format(Number(value))}`;
+      return `${currencySign()}${money.format(Number(value))}`;
     case 'number':
       return qty.format(Number(value));
     case 'percent':

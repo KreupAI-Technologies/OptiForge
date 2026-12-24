@@ -7,7 +7,7 @@ import { FinanceService } from '@/services/finance.service';
 import {
   Users,
   Building,
-  DollarSign,
+  Banknote,
   AlertCircle,
   Clock,
   Search,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { readable } from '@/lib/readable';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Vendor {
   recordId: string;
@@ -54,7 +55,7 @@ interface Vendor {
   lastTransactionDate: string;
   accountManagerName: string;
   status: 'active' | 'inactive' | 'suspended';
-  vendorSince: string;
+  vendorSince: string; currency?: string;
 }
 
 interface VendorFormState {
@@ -230,7 +231,7 @@ export default function VendorManagementPage() {
             lastTransactionDate: r.lastPaymentDate ? String(r.lastPaymentDate).slice(0, 10) : '',
             accountManagerName: r.accountManagerName ?? '',
             status: (statuses.includes(status) ? status : 'active') as Vendor['status'],
-            vendorSince: r.vendorSince ? String(r.vendorSince).slice(0, 10) : '',
+            vendorSince: r.vendorSince ? String(r.vendorSince).slice(0, 10) : '', currency: r.currency,
           };
         });
         if (!cancelled) setVendors(mapped);
@@ -373,16 +374,16 @@ export default function VendorManagementPage() {
                 <p className="text-sm font-medium text-gray-600">Credit Limit</p>
                 <CreditCard className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(vendorStats.totalCreditLimit) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(vendorStats.totalCreditLimit) || 0, sharedCurrency(vendors))}</p>
               <p className="text-xs text-gray-600 mt-1">Total approved</p>
             </div>
 
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-gray-600">Outstanding</p>
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(vendorStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(vendorStats.totalOutstanding) || 0, sharedCurrency(vendors))}</p>
               <p className="text-xs text-gray-600 mt-1">{vendorStats.totalCreditLimit > 0 ? percentText(vendorStats.totalOutstanding, vendorStats.totalCreditLimit, 1) : '0.0'}% utilized</p>
             </div>
 
@@ -479,7 +480,7 @@ export default function VendorManagementPage() {
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-gray-600">Credit Utilization</span>
                       <span className="text-sm font-medium text-gray-900">
-                        ₹{((Number(vendor.currentOutstanding) || 0) / 1000).toFixed(0)}K / ₹{((Number(vendor.creditLimit) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(vendor.currentOutstanding) || 0, vendor.currency)} / {compactMoney(Number(vendor.creditLimit) || 0, vendor.currency)}
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
@@ -498,7 +499,7 @@ export default function VendorManagementPage() {
                         {getCreditUtilization(vendor.currentOutstanding, vendor.creditLimit)}% utilized
                       </span>
                       <span className="text-xs text-green-600">
-                        ₹{((Number(vendor.availableCredit) || 0) / 1000).toFixed(0)}K available
+                        {compactMoney(Number(vendor.availableCredit) || 0, vendor.currency)} available
                       </span>
                     </div>
                   </div>
@@ -528,10 +529,10 @@ export default function VendorManagementPage() {
                     </div>
                     <div>
                       <p className="text-gray-500 mb-1 flex items-center gap-1">
-                        <DollarSign className="h-3 w-3" />
+                        <Banknote className="h-3 w-3" />
                         Total Purchases
                       </p>
-                      <p className="font-medium text-gray-900">₹{((Number(vendor.totalPurchases) || 0) / 1000).toFixed(0)}K</p>
+                      <p className="font-medium text-gray-900">{compactMoney(Number(vendor.totalPurchases) || 0, vendor.currency)}</p>
                     </div>
                   </div>
 
@@ -642,19 +643,19 @@ export default function VendorManagementPage() {
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <p className="text-gray-500 mb-1">Credit Limit</p>
-                          <p className="font-medium text-gray-900">₹{((Number(selectedVendor.creditLimit) || 0) / 1000).toFixed(0)}K</p>
+                          <p className="font-medium text-gray-900">{compactMoney(Number(selectedVendor.creditLimit) || 0, selectedVendor.currency)}</p>
                         </div>
                         <div>
                           <p className="text-gray-500 mb-1">Current Outstanding</p>
-                          <p className="font-medium text-gray-900">₹{((Number(selectedVendor.currentOutstanding) || 0) / 1000).toFixed(0)}K</p>
+                          <p className="font-medium text-gray-900">{compactMoney(Number(selectedVendor.currentOutstanding) || 0, selectedVendor.currency)}</p>
                         </div>
                         <div>
                           <p className="text-gray-500 mb-1">Available Credit</p>
-                          <p className="font-medium text-green-600">₹{((Number(selectedVendor.availableCredit) || 0) / 1000).toFixed(0)}K</p>
+                          <p className="font-medium text-green-600">{compactMoney(Number(selectedVendor.availableCredit) || 0, selectedVendor.currency)}</p>
                         </div>
                         <div>
                           <p className="text-gray-500 mb-1">Total Purchases</p>
-                          <p className="font-medium text-gray-900">₹{((Number(selectedVendor.totalPurchases) || 0) / 1000).toFixed(0)}K</p>
+                          <p className="font-medium text-gray-900">{compactMoney(Number(selectedVendor.totalPurchases) || 0, selectedVendor.currency)}</p>
                         </div>
                         <div>
                           <p className="text-gray-500 mb-1">Payment Terms</p>

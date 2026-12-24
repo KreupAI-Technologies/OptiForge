@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, FileText, Calendar, AlertCircle, CheckCircle, Clock, Send, RefreshCw, Loader2 } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { readable } from '@/lib/readable';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Invoice {
   id: string;
@@ -24,7 +25,7 @@ interface Invoice {
   paymentTerms: string;
   salesOrder: string;
   createdBy: string;
-  paymentMethod?: string;
+  paymentMethod?: string; currency?: string;
 }
 
 // Map service invoice status to UI status
@@ -60,7 +61,7 @@ function transformInvoice(inv: ServiceInvoice): Invoice {
     status: mapInvoiceStatus(inv.status),
     paymentTerms: String(inv.paymentTerms || '').replace('_', ' '),
     salesOrder: inv.poNumber || '',
-    createdBy: inv.createdBy || '',
+    createdBy: inv.createdBy || '', currency: inv.currency,
   };
 }
 
@@ -263,7 +264,7 @@ export default function InvoicesPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Paid</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.paidAmount) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.paidAmount) || 0, sharedCurrency(invoices))}
                 </p>
               </div>
               <CheckCircle className="h-4 w-4 text-gray-400" />
@@ -275,7 +276,7 @@ export default function InvoicesPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Pending</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.pendingAmount) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.pendingAmount) || 0, sharedCurrency(invoices))}
                 </p>
               </div>
               <Clock className="h-4 w-4 text-gray-400" />
@@ -378,19 +379,19 @@ export default function InvoicesPage() {
                       </div>
                     </td>
                     <td>
-                      <div className="font-semibold text-gray-900">${(inv.totalAmount ?? 0).toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Base: ${(inv.amount ?? 0).toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Tax: ${(inv.taxAmount ?? 0).toLocaleString()}</div>
+                      <div className="font-semibold text-gray-900">{currencySign(inv.currency)}{(inv.totalAmount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Base: {currencySign(inv.currency)}{(inv.amount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Tax: {currencySign(inv.currency)}{(inv.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
-                      <div className="font-semibold text-green-700">${(inv.paidAmount ?? 0).toLocaleString()}</div>
+                      <div className="font-semibold text-green-700">{currencySign(inv.currency)}{(inv.paidAmount ?? 0).toLocaleString()}</div>
                       {inv.paymentMethod && (
                         <div className="text-xs text-gray-500">{inv.paymentMethod}</div>
                       )}
                     </td>
                     <td>
                       <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
-                        ${balance.toLocaleString()}
+                        {currencySign()}{balance.toLocaleString()}
                       </div>
                       {balance > 0 && (
                         <div className="text-xs text-gray-500">

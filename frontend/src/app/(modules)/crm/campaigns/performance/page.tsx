@@ -2,8 +2,9 @@
 
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Mail, DollarSign, Eye, MousePointer, Calendar } from 'lucide-react';
+import { Mail, Banknote, Eye, MousePointer, Calendar } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CampaignPerformance {
   campaignId: string;
@@ -21,7 +22,7 @@ interface CampaignPerformance {
   clickRate: number;
   conversionRate: number;
   costPerLead: number;
-  costPerAcquisition: number;
+  costPerAcquisition: number; currency?: string;
 }
 
 export default function CampaignPerformancePage() {
@@ -52,7 +53,7 @@ export default function CampaignPerformancePage() {
             clickRate: Number(e?.clickRate ?? 0),
             conversionRate: 0,
             costPerLead: 0,
-            costPerAcquisition: 0,
+            costPerAcquisition: 0, currency: e?.currency,
           })),
           ...campaignRows.map((c: any) => ({
             campaignId: String(c?.id ?? ''),
@@ -70,7 +71,7 @@ export default function CampaignPerformancePage() {
             clickRate: Number(c?.clickRate ?? 0),
             conversionRate: Number(c?.conversionRate ?? 0),
             costPerLead: 0,
-            costPerAcquisition: 0,
+            costPerAcquisition: 0, currency: c?.currency,
           })),
         ];
         setPerformanceData(mapped);
@@ -176,10 +177,10 @@ export default function CampaignPerformancePage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex-shrink-0 text-gray-400">
-                <DollarSign className="h-4 w-4" />
+                <Banknote className="h-4 w-4" />
               </div>
             </div>
-            <div className="text-xl font-semibold text-gray-900 mb-1">₹{((Number(totals.revenue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold text-gray-900 mb-1">{compactMoney(Number(totals.revenue) || 0, sharedCurrency(performanceData))}</div>
             <div className="text-sm text-gray-600 mb-2">Total Revenue</div>
           </div>
         </div>
@@ -311,7 +312,7 @@ export default function CampaignPerformancePage() {
 
               <div className="bg-teal-50 rounded-lg p-3">
                 <div className="text-xs text-teal-600 mb-1">Revenue</div>
-                <div className="text-base font-semibold text-teal-900">${((Number(campaign.revenue) || 0) / 1000).toFixed(0)}K</div>
+                <div className="text-base font-semibold text-teal-900">{compactMoney(Number(campaign.revenue) || 0, campaign.currency)}</div>
               </div>
 
               <div className="bg-pink-50 rounded-lg p-3">
@@ -327,11 +328,11 @@ export default function CampaignPerformancePage() {
               </div>
               <div>
                 <div className="text-xs text-gray-600 mb-1">Cost Per Lead</div>
-                <div className="text-sm font-semibold text-gray-900">${campaign.costPerLead}</div>
+                <div className="text-sm font-semibold text-gray-900">{currencySign(campaign.currency)}{campaign.costPerLead}</div>
               </div>
               <div>
                 <div className="text-xs text-gray-600 mb-1">Cost Per Acquisition</div>
-                <div className="text-sm font-semibold text-gray-900">${(campaign.costPerAcquisition ?? 0).toLocaleString()}</div>
+                <div className="text-sm font-semibold text-gray-900">{currencySign(campaign.currency)}{(campaign.costPerAcquisition ?? 0).toLocaleString()}</div>
               </div>
             </div>
           </div>

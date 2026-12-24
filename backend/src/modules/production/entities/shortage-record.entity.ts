@@ -114,7 +114,7 @@ export class ShortageRecord {
   })
   estimatedImpactCost: number | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ name: 'created_by' })

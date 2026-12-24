@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const DISCOUNT_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -15,8 +16,8 @@ const DISCOUNT_FIELDS: Field[] = [
   { key: 'type', label: 'Type', type: 'select', required: true, options: [{ value: 'percentage', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount per line' }] },
   { key: 'value', label: 'Value', type: 'number', required: true, min: 0 },
   { key: 'minQuantity', label: 'Minimum quantity', type: 'number', required: true, min: 1, step: 1, help: 'Volume discounts apply from this line quantity' },
-  { key: 'minOrderValue', label: 'Minimum line value ₹', type: 'number', min: 0 },
-  { key: 'maxDiscount', label: 'Maximum discount ₹', type: 'number', min: 0 },
+  { key: 'minOrderValue', label: 'Minimum line value', type: 'number', min: 0 },
+  { key: 'maxDiscount', label: 'Maximum discount amount', type: 'number', min: 0 },
   { key: 'usageLimit', label: 'Usage limit', type: 'number', min: 0, step: 1 },
   { key: 'validFrom', label: 'Valid from', type: 'date' },
   { key: 'validTo', label: 'Valid to', type: 'date' },
@@ -175,7 +176,7 @@ export default function DiscountsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Savings</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalSavings) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.totalSavings) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">Customer savings</p>
             </div>
             <Tag className="h-5 w-5 text-gray-400" />
@@ -268,7 +269,7 @@ export default function DiscountsPage() {
                   <p className="text-xs text-gray-600 mb-1">Value</p>
                   <p className="font-semibold text-gray-900">
                     {discount.type === 'percentage' ? `${discount.value}%` :
-                     discount.type === 'fixed' ? `₹${(discount.value ?? 0).toLocaleString('en-IN')}` :
+                     discount.type === 'fixed' ? `${currencySign()}${(discount.value ?? 0).toLocaleString('en-IN')}` :
                      'See Details'}
                   </p>
                 </div>
@@ -278,7 +279,7 @@ export default function DiscountsPage() {
                 </div>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Min Order Value</p>
-                  <p className="font-semibold text-gray-900">₹{((Number(discount.minOrderValue) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="font-semibold text-gray-900">{compactMoney(Number(discount.minOrderValue) || 0)}</p>
                 </div>
               </div>
 
@@ -331,7 +332,7 @@ export default function DiscountsPage() {
               {discount.maxDiscount && (
                 <div className="mb-2 p-3 bg-orange-50 rounded-lg">
                   <p className="text-xs text-orange-700 mb-1">Maximum Discount Cap</p>
-                  <p className="font-semibold text-orange-900">₹{(discount.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-orange-900">{currencySign()}{(discount.maxDiscount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
 
@@ -377,10 +378,10 @@ export default function DiscountsPage() {
           <DetailRows
             rows={[
               ['Type', viewing.type],
-              ['Value', viewing.type === 'percentage' ? `${viewing.value}%` : `₹${(viewing.value ?? 0).toLocaleString('en-IN')}`],
+              ['Value', viewing.type === 'percentage' ? `${viewing.value}%` : `${currencySign()}${(viewing.value ?? 0).toLocaleString('en-IN')}`],
               ['Minimum quantity', viewing.minQuantity],
-              ['Minimum line value', viewing.minOrderValue ? `₹${(viewing.minOrderValue ?? 0).toLocaleString('en-IN')}` : ''],
-              ['Maximum discount', viewing.maxDiscount ? `₹${(viewing.maxDiscount ?? 0).toLocaleString('en-IN')}` : ''],
+              ['Minimum line value', viewing.minOrderValue ? `${currencySign()}${(viewing.minOrderValue ?? 0).toLocaleString('en-IN')}` : ''],
+              ['Maximum discount', viewing.maxDiscount ? `${currencySign()}${(viewing.maxDiscount ?? 0).toLocaleString('en-IN')}` : ''],
               ['Products', (viewing.applicableProducts ?? []).length ? (viewing.applicableProducts ?? []).join(', ') : 'All products'],
               ['Category', viewing.category],
               ['Valid', `${viewing.validFrom ? String(viewing.validFrom).slice(0, 10) : 'open'} to ${viewing.validTo ? String(viewing.validTo).slice(0, 10) : 'open'}`],

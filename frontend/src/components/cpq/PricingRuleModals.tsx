@@ -12,7 +12,7 @@ import {
   AlertCircle,
   CheckCircle,
   Code,
-  DollarSign,
+  Banknote,
   Percent,
   Calendar,
   Users,
@@ -27,6 +27,7 @@ import type {
   RuleActionConfig
 } from './PricingRulesEngine'
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 interface CreateRuleModalProps {
   isOpen: boolean
@@ -78,7 +79,7 @@ export const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClos
 
   const ruleTypes: { value: RuleType; label: string; icon: any }[] = [
     { value: 'discount', label: 'Discount Rule', icon: Percent },
-    { value: 'markup', label: 'Markup Rule', icon: DollarSign },
+    { value: 'markup', label: 'Markup Rule', icon: Banknote },
     { value: 'price_override', label: 'Price Override', icon: Code },
     { value: 'bundle', label: 'Bundle Pricing', icon: Package },
     { value: 'volume', label: 'Volume Discount', icon: Users },
@@ -575,9 +576,9 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
         ? 'Rule conditions matched. These actions would be applied.'
         : `Rule conditions did not match${failed.length ? ` (${failed.join('; ')})` : ''}. No actions would be applied.`,
       calculations: [
-        { field: 'Original Price', value: `₹${(result.originalPrice ?? 0).toLocaleString()}` },
-        { field: 'Final Price', value: `₹${(result.finalPrice ?? 0).toLocaleString()}` },
-        { field: result.difference >= 0 ? 'Savings' : 'Increase', value: `₹${Math.abs(result.difference).toLocaleString()}` },
+        { field: 'Original Price', value: `${currencySign()}${(result.originalPrice ?? 0).toLocaleString()}` },
+        { field: 'Final Price', value: `${currencySign()}${(result.finalPrice ?? 0).toLocaleString()}` },
+        { field: result.difference >= 0 ? 'Savings' : 'Increase', value: `${currencySign()}${Math.abs(result.difference).toLocaleString()}` },
         ...result.checks.map((c) => ({ field: `Condition: ${c.condition.field} ${c.condition.operator} ${String(c.condition.value)}`, value: c.matched ? 'matches' : 'no match' })),
       ]
     })
@@ -629,7 +630,7 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Total Price (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Total Price ({currencySign()})</label>
                 <input
                   type="number"
                   value={testData.totalPrice}

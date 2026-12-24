@@ -7,7 +7,7 @@ import {
   Users,
   UserPlus,
   Shield,
-  DollarSign,
+  Banknote,
   Target,
   Plus,
   Edit,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const TEAM_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Team name', required: true },
@@ -100,7 +101,7 @@ interface TeamMember {
   specializations: string[];
   certifications: string[];
   isTopPerformer: boolean;
-  rank?: number;
+  rank?: number; currency?: string;
 }
 
 interface Team {
@@ -120,7 +121,7 @@ interface Team {
     avgWinRate: number;
   };
   territories: string[];
-  createdAt: string;
+  createdAt: string; currency?: string;
 }
 
 export default function TeamsPage() {
@@ -215,7 +216,7 @@ export default function TeamsPage() {
             avgWinRate: Number(summaries?.[t.id]?.avgWinRate ?? 0),
           },
           territories: Array.isArray(t.territories) ? (t.territories ?? []).map((x: any) => String(x)) : [],
-          createdAt: t.createdAt ?? '',
+          createdAt: t.createdAt ?? '', currency: t.currency,
         }));
         const teamName = new Map(mapped.map((t) => [t.id, t.name]));
         const ranked = [...(memberRows ?? [])]
@@ -262,7 +263,7 @@ export default function TeamsPage() {
             specializations: Array.isArray(m.specializations) ? m.specializations : [],
             certifications: Array.isArray(m.certifications) ? m.certifications : [],
             isTopPerformer: rank > 0,
-            rank: rank > 0 ? rank : undefined,
+            rank: rank > 0 ? rank : undefined, currency: m.currency,
           };
         });
         if (!cancelled) {
@@ -310,9 +311,9 @@ export default function TeamsPage() {
     },
     {
       label: 'Team Revenue',
-      value: '$' + (teams.reduce((sum, t) => sum + (Number(t.performance.totalRevenue) || 0), 0) / 1000000).toFixed(1) + 'M',
+      value: currencySign() + (teams.reduce((sum, t) => sum + (Number(t.performance.totalRevenue) || 0), 0) / 1000000).toFixed(1) + 'M',
       subtitle: 'Total YTD',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'bg-green-600'
     },
     {
@@ -474,13 +475,13 @@ export default function TeamsPage() {
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Revenue</p>
                       <p className="text-base font-semibold text-gray-900">
-                        ${((Number(team.performance.totalRevenue) || 0) / 1000000).toFixed(1)}M
+                        {compactMoney(Number(team.performance.totalRevenue) || 0, team.currency)}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 mb-1">Quota</p>
                       <p className="text-base font-semibold text-gray-900">
-                        ${((Number(team.performance.totalQuota) || 0) / 1000000).toFixed(1)}M
+                        {compactMoney(Number(team.performance.totalQuota) || 0, team.currency)}
                       </p>
                     </div>
                     <div>
@@ -655,7 +656,7 @@ export default function TeamsPage() {
                       <div>
                         <p className="text-xs text-gray-500">Revenue</p>
                         <p className="text-base font-semibold text-gray-900">
-                          ${((Number(member.performance.revenue) || 0) / 1000000).toFixed(2)}M
+                          {compactMoney(Number(member.performance.revenue) || 0, member.currency)}
                         </p>
                       </div>
                       <div>

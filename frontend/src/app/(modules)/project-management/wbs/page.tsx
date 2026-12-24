@@ -36,6 +36,7 @@ import {
  ExportWBSModal,
  ImportWBSTemplateModal,
 } from '@/components/project-management/WBSModals';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface WBSNode {
  id: string;
@@ -267,7 +268,7 @@ export default function WBSPage() {
   const formatCurrency = (amount: number) => {
    return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'INR',
+    currency: companyCurrency(),
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
    }).format(amount);
@@ -518,7 +519,7 @@ export default function WBSPage() {
      <div className="w-32">Progress</div>
      <div className="w-28">Status</div>
      <div className="w-24 text-right">Hours</div>
-     <div className="w-32 text-right">Budget (₹)</div>
+     <div className="w-32 text-right">Budget ({currencySign()})</div>
      <div className="w-20"></div>
     </div>
 

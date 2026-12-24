@@ -15,6 +15,7 @@ import {
   CheckCircle,
   AlertCircle,
 } from 'lucide-react';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 // Resolve Shortage Modal
 interface ResolveShortageModalProps {
@@ -93,7 +94,7 @@ export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: R
               </div>
               <div>
                 <p className="text-sm text-red-600 mb-1">Impact Value</p>
-                <p className="font-semibold text-red-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</p>
+                <p className="font-semibold text-red-900">{currencySign()}{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</p>
               </div>
             </div>
             <div className="mt-3">
@@ -394,7 +395,7 @@ export function CreateEmergencyPOModal({ isOpen, onClose, onCreate, shortage }: 
                 {po.expediteShipping && (
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <p className="text-sm font-medium text-gray-600 mb-1">Premium Freight Cost Estimate</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(po.premiumFreightCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(po.premiumFreightCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600 mt-1">Based on expedited shipping rates and quantity</p>
                   </div>
                 )}
@@ -498,7 +499,7 @@ interface WorkOrderImpact {
   customerName: string
   delayDays: number
   revenue: number
-  penalty: number
+  penalty: number; currency?: string;
 }
 
 export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpactAnalysisModalProps) {
@@ -536,7 +537,7 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
       delayDays: daysToDue === null ? 0 : Math.max(0, shortage.currentLeadTime - daysToDue),
       // share of the recorded impact value, by quantity
       revenue: totalQty ? Math.round((shortage.estimatedImpactValue * quantity) / totalQty) : 0,
-      penalty: 0,
+      penalty: 0, currency: wo?.currency,
     }
   })
 
@@ -609,22 +610,22 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">At-Risk Revenue</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(totalRevenue / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(totalRevenue, sharedCurrency(affectedWorkOrders))}</p>
                 <p className="text-xs text-gray-600 mt-1">Total order value</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Delay Penalties</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(totalPenalties / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(totalPenalties, sharedCurrency(affectedWorkOrders))}</p>
                 <p className="text-xs text-gray-600 mt-1">Contractual penalties</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Additional Costs</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(additionalCosts / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(additionalCosts)}</p>
                 <p className="text-xs text-gray-600 mt-1">Expediting, labor</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Total Impact</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(totalFinancialImpact / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(totalFinancialImpact, sharedCurrency(affectedWorkOrders))}</p>
                 <p className="text-xs text-gray-600 mt-1">Total financial exposure</p>
               </div>
             </div>
@@ -691,11 +692,11 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
                     </div>
                     <div>
                       <p className="text-gray-500">Order Value</p>
-                      <p className="font-semibold text-gray-900">₹{((Number(wo.revenue) || 0) / 100000).toFixed(1)}L</p>
+                      <p className="font-semibold text-gray-900">{compactMoney(Number(wo.revenue) || 0, wo.currency)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500">Penalty Risk</p>
-                      <p className="font-semibold text-red-600">₹{((Number(wo.penalty) || 0) / 1000).toFixed(0)}K</p>
+                      <p className="font-semibold text-red-600">{compactMoney(Number(wo.penalty) || 0, wo.currency)}</p>
                     </div>
                   </div>
                 </div>
@@ -736,7 +737,7 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
                   </div>
                   <div>
                     <h4 className="font-semibold text-green-900 mb-1">Immediate: Emergency Procurement</h4>
-                    <p className="text-sm text-green-800">Place emergency PO with expedited shipping to reduce delay from 5 to 2-3 days. Estimated additional cost: ₹{(additionalCosts / 1000).toFixed(0)}K</p>
+                    <p className="text-sm text-green-800">Place emergency PO with expedited shipping to reduce delay from 5 to 2-3 days. Estimated additional cost: {compactMoney(additionalCosts)}</p>
                   </div>
                 </div>
               </div>

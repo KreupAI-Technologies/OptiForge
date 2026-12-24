@@ -21,6 +21,7 @@ import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { TRIP_FIELDS } from '@/components/logistics/record-fields';
+import { compactMoney } from '@/lib/currency';
 interface DriverAssignment {
   id: number;
   assignmentId: string;
@@ -55,7 +56,7 @@ interface DriverAssignment {
   notes: string;
   status: 'active' | 'inactive' | 'suspended' | 'on-leave';
   assignedBy: string;
-  lastModified: string;
+  lastModified: string; currency?: string;
 }
 
 export default function DriverAssignmentsPage() {
@@ -113,7 +114,7 @@ export default function DriverAssignmentsPage() {
           notes: r?.notes ?? '',
           status: (r?.status ?? 'active') as DriverAssignment['status'],
           assignedBy: r?.assignedBy ?? '',
-          lastModified: r?.lastModified ?? '',
+          lastModified: r?.lastModified ?? '', currency: r?.currency,
         }));
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setAssignments(mapped);
@@ -384,7 +385,7 @@ export default function DriverAssignmentsPage() {
                     <div className="text-gray-900">{assignment.totalTripsAssigned} trips</div>
                     <div className="text-xs text-green-600">✓ {assignment.completedTrips} completed</div>
                     <div className="text-xs text-gray-600">{(assignment.totalDistance ?? 0).toLocaleString()} km</div>
-                    <div className="text-xs text-blue-600">₹{((Number(assignment.totalRevenue) || 0) / 1000).toFixed(0)}K revenue</div>
+                    <div className="text-xs text-blue-600">{compactMoney(Number(assignment.totalRevenue) || 0, assignment.currency)} revenue</div>
                   </td>
                   <td>
                     <div className="text-gray-900">{assignment.workingHours}h/week</div>

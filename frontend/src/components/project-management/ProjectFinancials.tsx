@@ -21,8 +21,9 @@ import {
   Area,
 } from 'recharts';
 import { projectFinancialsApi } from '@/services/api';
-import { Download, Plus, TrendingUp, TrendingDown, DollarSign, Wallet } from 'lucide-react';
+import { Download, Plus, TrendingUp, TrendingDown, Banknote, Wallet } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { currencySign } from '@/lib/currency';
 
 interface ProjectFinancialsProps {
     projectId: string;
@@ -194,7 +195,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                 </select>
                             </div>
                             <div>
-                                <label className="text-sm font-medium">Amount (₹)</label>
+                                <label className="text-sm font-medium">Amount ({currencySign()})</label>
                                 <input
                                     type="number"
                                     min="0"
@@ -250,7 +251,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-gray-900">₹{(financials.budget ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">{currencySign()}{(financials.budget ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-blue-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> +2.5% from initial
                         </p>
@@ -263,7 +264,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-gray-900">₹{(financials.totalExpenditure ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">{currencySign()}{(financials.totalExpenditure ?? 0).toLocaleString()}</div>
                         <div className="w-full bg-red-100 h-1.5 mt-2 rounded-full overflow-hidden">
                             <div
                                 className="bg-red-500 h-full rounded-full"
@@ -278,11 +279,11 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                 <Card className="bg-white border-green-100">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-sm font-medium text-green-600 flex items-center gap-2">
-                            <DollarSign className="w-4 h-4" /> Total Income
+                            <Banknote className="w-4 h-4" /> Total Income
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-gray-900">₹{(financials.totalIncome ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-gray-900">{currencySign()}{(financials.totalIncome ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-green-600 mt-1 flex items-center">
                             <TrendingUp className="w-3 h-3 mr-1" /> On track
                         </p>
@@ -296,7 +297,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardHeader>
                     <CardContent>
                         <div className={`text-xl font-semibold ${financials.margin >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
-                            ₹{(financials.margin ?? 0).toLocaleString()}
+                            {currencySign()}{(financials.margin ?? 0).toLocaleString()}
                         </div>
                         <p className="text-xs text-purple-600 mt-1">
                             {percentText(financials.margin, financials.totalIncome, 1)}% Profit Margin
@@ -317,9 +318,9 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                             <BarChart data={financials.monthlyTrend} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                                <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => `₹${value / 1000}k`} />
+                                <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => `${currencySign()}${value / 1000}k`} />
                                 <Tooltip
-                                    formatter={(value: number) => [`₹${value.toLocaleString()}`, '']}
+                                    formatter={(value: number) => [`${currencySign()}${value.toLocaleString()}`, '']}
                                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                 />
                                 <Legend />
@@ -346,9 +347,9 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                 </defs>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                                 <XAxis dataKey="name" axisLine={false} tickLine={false} />
-                                <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => `₹${value / 1000}k`} />
+                                <YAxis axisLine={false} tickLine={false} tickFormatter={(value) => `${currencySign()}${value / 1000}k`} />
                                 <Tooltip
-                                    formatter={(value: number) => [`₹${value.toLocaleString()}`, 'Net Cash Flow']}
+                                    formatter={(value: number) => [`${currencySign()}${value.toLocaleString()}`, 'Net Cash Flow']}
                                     contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                 />
                                 <Area type="monotone" dataKey="cashFlow" stroke="var(--chart-1)" fillOpacity={1} fill="url(#colorCashFlow)" strokeWidth={2} />
@@ -380,7 +381,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                         <Cell key={`cell-${index}`} fill={entry.color} />
                                     ))}
                                 </Pie>
-                                <Tooltip formatter={(value: number) => `₹${value.toLocaleString()}`} />
+                                <Tooltip formatter={(value: number) => `${currencySign()}${value.toLocaleString()}`} />
                                 <Legend layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: '12px' }} />
                             </PieChart>
                         </ResponsiveContainer>
@@ -432,7 +433,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                             </td>
                                             <td className={`px-4 py-3 text-right font-semibold ${tx.amount > 0 ? 'text-green-600' : 'text-red-600'
                                                 }`}>
-                                                {tx.amount > 0 ? '+' : ''}₹{Math.abs(tx.amount).toLocaleString()}
+                                                {tx.amount > 0 ? '+' : ''}{currencySign()}{Math.abs(tx.amount).toLocaleString()}
                                             </td>
                                         </tr>
                                     ))}

@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Calendar, CheckCircle, Clock, RotateCcw, Filter, TrendingUp, ArrowUpCircle, ArrowDownCircle, Activity, Archive, FileCheck, AlertCircle, BookOpen, XCircle, Check, Loader } from 'lucide-react';
 import { JournalService } from '@/services/journal.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface GLEntry {
@@ -22,7 +23,7 @@ interface GLEntry {
   status: 'Draft' | 'Pending Approval' | 'Approved' | 'Rejected' | 'Posted' | 'Reversed';
   createdBy: string;
   postedBy?: string;
-  linesCount: number;
+  linesCount: number; currency?: string;
 }
 
 export default function JournalEntriesPage() {
@@ -65,7 +66,7 @@ export default function JournalEntriesPage() {
           status: STATUSES.find((st) => st === e.status) ?? 'Draft',
           createdBy: e.submittedBy ?? e.createdBy ?? '',
           postedBy: e.postedBy ?? undefined,
-          linesCount: Array.isArray(e.lines) ? e.lines.length : Number(e.linesCount ?? 0),
+          linesCount: Array.isArray(e.lines) ? e.lines.length : Number(e.linesCount ?? 0), currency: e.currency,
         };
       });
       setEntries(mapped);
@@ -417,13 +418,13 @@ export default function JournalEntriesPage() {
                         <td className="text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowUpCircle className="h-4 w-4 text-orange-600" />
-                            <span className="font-semibold text-orange-700">₹{(entry.totalDebit ?? 0).toLocaleString()}</span>
+                            <span className="font-semibold text-orange-700">{currencySign(entry.currency)}{(entry.totalDebit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
                         <td className="text-right">
                           <div className="flex items-center justify-end space-x-1">
                             <ArrowDownCircle className="h-4 w-4 text-green-600" />
-                            <span className="font-semibold text-green-700">₹{(entry.totalCredit ?? 0).toLocaleString()}</span>
+                            <span className="font-semibold text-green-700">{currencySign(entry.currency)}{(entry.totalCredit ?? 0).toLocaleString()}</span>
                           </div>
                         </td>
                         <td>

@@ -3,10 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { GitBranch, Search, Filter, PlusCircle, Download, AlertTriangle, CheckCircle, Clock, DollarSign, Calendar } from 'lucide-react';
+import { GitBranch, Search, Filter, PlusCircle, Download, AlertTriangle, CheckCircle, Clock, Banknote, Calendar } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ChangeRequest {
   id: string;
@@ -27,7 +28,7 @@ interface ChangeRequest {
   approvedBy?: string;
   approvalDate?: string;
   implementationDate?: string;
-  reviewComments?: string;
+  reviewComments?: string; currency?: string;
 }
 
 const CHANGE_CATEGORIES: ChangeRequest['category'][] = ['scope', 'schedule', 'cost', 'quality', 'resource', 'technical'];
@@ -91,7 +92,7 @@ export default function ChangeRequestsPage() {
             approvedBy: r.approvedBy ? String(r.approvedBy) : undefined,
             approvalDate: r.approvalDate ? String(r.approvalDate) : undefined,
             implementationDate: r.implementationDate ? String(r.implementationDate) : undefined,
-            reviewComments: r.remarks ? String(r.remarks) : undefined,
+            reviewComments: r.remarks ? String(r.remarks) : undefined, currency: r.currency,
           };
         });
         setRows(mapped);
@@ -267,7 +268,7 @@ export default function ChangeRequestsPage() {
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200">
           <p className="text-orange-600 text-xs font-medium">Cost Impact</p>
-          <p className="text-base font-semibold text-orange-900 mt-1">₹{((Number(stats.totalCostImpact) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-base font-semibold text-orange-900 mt-1">{compactMoney(Number(stats.totalCostImpact) || 0)}</p>
         </div>
       </div>
 
@@ -357,11 +358,11 @@ export default function ChangeRequestsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2 p-3 bg-orange-50 border border-orange-200 rounded-lg">
               <div>
                 <p className="text-xs text-orange-700 font-medium mb-1 flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" />
+                  <Banknote className="h-3 w-3" />
                   Cost Impact
                 </p>
                 <p className={`text-base font-semibold ${change.impactCost >= 0 ? 'text-red-700' : 'text-green-700'}`}>
-                  {change.impactCost >= 0 ? '+' : ''}₹{(change.impactCost ?? 0).toLocaleString('en-IN')}
+                  {change.impactCost >= 0 ? '+' : ''}{currencySign(change.currency)}{(change.impactCost ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
 

@@ -7,6 +7,7 @@ import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AddDepartmentModal } from '@/components/hr/AddDepartmentModal';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { currencySign } from '@/lib/currency';
 
 interface Department {
   id: string;
@@ -186,7 +187,7 @@ export default function DepartmentsPage() {
       accessor: 'avgSalary',
       sortable: true,
       render: (v) => (
-        <div className="font-medium text-green-600">₹{v.toLocaleString()}/mo</div>
+        <div className="font-medium text-green-600">{currencySign()}{v.toLocaleString()}/mo</div>
       )
     },
     {

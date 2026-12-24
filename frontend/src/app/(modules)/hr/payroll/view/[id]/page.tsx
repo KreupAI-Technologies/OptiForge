@@ -15,11 +15,12 @@ import {
   SalarySlipLine,
   apiError,
 } from '@/services/payroll-runs.service';
+import { currencySign } from '@/lib/currency';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const money = (v: number | string | null | undefined) =>
-  `₹${(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `${currencySign()}${(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const date = (v?: string | null) => (v ? dateText(v, 'en-IN') : '—');
 

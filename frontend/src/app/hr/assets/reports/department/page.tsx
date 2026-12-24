@@ -5,6 +5,7 @@ import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
 import { Building, Laptop, Monitor, Smartphone } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney } from '@/lib/currency';
 
 interface DepartmentAssets {
   department: string;
@@ -110,7 +111,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Value</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Avg/Employee</p>
@@ -161,7 +162,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Department Value</p>
-                <p className="text-xl font-semibold text-gray-900">₹{((Number(dept.totalValue) || 0) / 100000).toFixed(2)}L</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(dept.totalValue) || 0)}</p>
               </div>
             </div>
 

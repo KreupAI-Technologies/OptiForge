@@ -11,7 +11,7 @@ import {
   User,
   MessageSquare,
   FileText,
-  DollarSign,
+  Banknote,
   Calendar,
   Building2,
   ThumbsUp,
@@ -476,7 +476,7 @@ export function POApprovalWorkflowUI({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-500 dark:text-gray-400">Amount</p>
                       <p className="text-sm font-medium text-gray-900 dark:text-white">

@@ -6,7 +6,7 @@ import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
 import {
-  DollarSign,
+  Banknote,
   TrendingUp,
   Package,
   BarChart3,
@@ -20,6 +20,7 @@ import {
   ValuationReportData
 } from '@/components/inventory/InventoryAnalyticsModals';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CategoryValuation {
   category: string;
@@ -28,7 +29,7 @@ interface CategoryValuation {
   fifoValue: number;
   lifoValue: number;
   wavgValue: number;
-  percentOfTotal: number;
+  percentOfTotal: number; currency?: string;
 }
 
 interface ValuationHistory {
@@ -65,7 +66,7 @@ export default function StockValuationPage() {
               fifoValue: cat.fifoValue ?? value,
               lifoValue: cat.lifoValue ?? value,
               wavgValue: cat.wavgValue ?? value,
-              percentOfTotal: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(percentText(value, total, 1)) : 0)
+              percentOfTotal: cat.percentage ?? cat.percentOfTotal ?? (total > 0 ? Number(percentText(value, total, 1)) : 0), currency: cat.currency
             };
           }));
         }
@@ -236,8 +237,8 @@ export default function StockValuationPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValuation / 100000).toFixed(1)}L</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalValuation, sharedCurrency(categoryData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Inventory Value</div>
           <div className="text-xs text-gray-600 mt-1">Using {valuationMethod} Method</div>
@@ -264,7 +265,7 @@ export default function StockValuationPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValuation / (totalQuantity || 1)).toFixed(0)}</span>
+            <span className="text-xl font-semibold text-gray-900">{currencySign(sharedCurrency(categoryData))}{(totalValuation / (totalQuantity || 1)).toFixed(0)}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Avg. Unit Value</div>
           <div className="text-xs text-gray-600 mt-1">Across All Stock</div>
@@ -297,12 +298,12 @@ export default function StockValuationPage() {
                   <td className="font-medium text-gray-900">{category.category}</td>
                   <td className="text-gray-600">{category.items}</td>
                   <td className="text-gray-600">{(category.quantity ?? 0).toLocaleString()}</td>
-                  <td className="text-gray-900">₹{(category.fifoValue ?? 0).toLocaleString()}</td>
-                  <td className="text-gray-900">₹{(category.lifoValue ?? 0).toLocaleString()}</td>
-                  <td className="text-gray-900">₹{(category.wavgValue ?? 0).toLocaleString()}</td>
+                  <td className="text-gray-900">{currencySign(category.currency)}{(category.fifoValue ?? 0).toLocaleString()}</td>
+                  <td className="text-gray-900">{currencySign(category.currency)}{(category.lifoValue ?? 0).toLocaleString()}</td>
+                  <td className="text-gray-900">{currencySign(category.currency)}{(category.wavgValue ?? 0).toLocaleString()}</td>
                   <td>
                     <span className="font-semibold text-green-600">
-                      ₹{getCurrentValue(category).toLocaleString()}
+                      {currencySign()}{getCurrentValue(category).toLocaleString()}
                     </span>
                   </td>
                   <td>
@@ -323,16 +324,16 @@ export default function StockValuationPage() {
                 <td className="text-gray-900">{totalItems}</td>
                 <td className="text-gray-900">{totalQuantity.toLocaleString()}</td>
                 <td className="text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="text-gray-900">
-                  ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
+                  {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
                 </td>
                 <td className="font-semibold text-green-600">
-                  ₹{totalValuation.toLocaleString()}
+                  {currencySign()}{totalValuation.toLocaleString()}
                 </td>
                 <td className="text-gray-900">100%</td>
               </tr>
@@ -381,9 +382,9 @@ export default function StockValuationPage() {
                 return (
                   <tr key={index}>
                     <td className="text-gray-900">{record.date}</td>
-                    <td className="text-gray-900">₹{(record.fifo ?? 0).toLocaleString()}</td>
-                    <td className="text-gray-900">₹{(record.lifo ?? 0).toLocaleString()}</td>
-                    <td className="text-gray-900">₹{(record.wavg ?? 0).toLocaleString()}</td>
+                    <td className="text-gray-900">{currencySign()}{(record.fifo ?? 0).toLocaleString()}</td>
+                    <td className="text-gray-900">{currencySign()}{(record.lifo ?? 0).toLocaleString()}</td>
+                    <td className="text-gray-900">{currencySign()}{(record.wavg ?? 0).toLocaleString()}</td>
                     <td>
                       <span className={`flex items-center space-x-1 ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
                         {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}
@@ -406,7 +407,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">First In First Out</span>
           </div>
           <div className="text-xl font-semibold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.fifoValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Highest valuation method</div>
         </div>
@@ -417,7 +418,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Last In First Out</span>
           </div>
           <div className="text-xl font-semibold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.lifoValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Lowest valuation method</div>
         </div>
@@ -428,7 +429,7 @@ export default function StockValuationPage() {
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">Weighted Average</span>
           </div>
           <div className="text-xl font-semibold text-gray-900">
-            ₹{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
+            {currencySign(sharedCurrency(categoryData))}{categoryData.reduce((sum, cat) => sum + (Number(cat.wavgValue) || 0), 0).toLocaleString()}
           </div>
           <div className="text-sm text-gray-600 mt-2">Middle valuation method</div>
         </div>

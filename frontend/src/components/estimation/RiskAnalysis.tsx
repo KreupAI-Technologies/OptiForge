@@ -7,7 +7,7 @@ import {
   Shield,
   TrendingUp,
   Clock,
-  DollarSign,
+  Banknote,
   Users,
   Package,
   CheckCircle,
@@ -18,6 +18,7 @@ import {
   Edit,
   Trash2,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type RiskCategory = 'technical' | 'schedule' | 'cost' | 'resource' | 'vendor' | 'regulatory' | 'market';
@@ -87,7 +88,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
       case 'schedule':
         return { icon: Clock, color: 'text-purple-600', label: 'Schedule' };
       case 'cost':
-        return { icon: DollarSign, color: 'text-green-600', label: 'Cost' };
+        return { icon: Banknote, color: 'text-green-600', label: 'Cost' };
       case 'resource':
         return { icon: Users, color: 'text-orange-600', label: 'Resource' };
       case 'vendor':
@@ -144,11 +145,11 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Cost Impact</p>
-          <p className="text-xl font-semibold">${((Number(stats.totalCostImpact) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">{compactMoney(Number(stats.totalCostImpact) || 0)}</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Contingency</p>
-          <p className="text-xl font-semibold">${(totalContingency / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">{compactMoney(totalContingency)}</p>
         </div>
       </div>
 
@@ -280,7 +281,7 @@ export const RiskAnalysis: React.FC<RiskAnalysisProps> = ({
                         {risk.costImpact && (
                           <div className="bg-gray-50 rounded p-2">
                             <p className="text-xs text-gray-600">Cost Impact</p>
-                            <p className="text-sm font-semibold text-orange-600">${(risk.costImpact ?? 0).toLocaleString()}</p>
+                            <p className="text-sm font-semibold text-orange-600">{currencySign()}{(risk.costImpact ?? 0).toLocaleString()}</p>
                           </div>
                         )}
                       </div>

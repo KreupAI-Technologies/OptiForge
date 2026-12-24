@@ -3,8 +3,9 @@
 import { dateText } from '@/lib/date-text';
 import { loadNames } from '@/lib/names';
 import { useEffect, useState, useMemo } from 'react';
-import { DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
+import { Banknote, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, Users, Clock, Wrench } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney } from '@/lib/currency';
 
 interface BudgetItem {
   id: string;
@@ -25,7 +26,7 @@ interface BudgetItem {
   approvedBy: string;
   approvedDate: string;
   lastUpdated: string;
-  notes?: string;
+  notes?: string; currency?: string;
 }
 
 const BUDGET_CATEGORIES: BudgetItem['category'][] = ['labor', 'materials', 'equipment', 'subcontractor', 'overhead', 'contingency'];
@@ -78,7 +79,7 @@ export default function ProjectBudgetPage() {
             approvedBy: String(r.approvedBy ?? ''),
             approvedDate: String(r.approvedDate ?? ''),
             lastUpdated: String(r.lastUpdated ?? r.updatedAt ?? ''),
-            notes: r.notes != null ? String(r.notes) : undefined,
+            notes: r.notes != null ? String(r.notes) : undefined, currency: r.currency as string | undefined,
           };
         });
         setRows(mapped);
@@ -157,10 +158,10 @@ export default function ProjectBudgetPage() {
       'materials': <Package className="h-4 w-4" />,
       'equipment': <Wrench className="h-4 w-4" />,
       'subcontractor': <Users className="h-4 w-4" />,
-      'overhead': <DollarSign className="h-4 w-4" />,
+      'overhead': <Banknote className="h-4 w-4" />,
       'contingency': <AlertCircle className="h-4 w-4" />
     };
-    return icons[category as keyof typeof icons] || <DollarSign className="h-4 w-4" />;
+    return icons[category as keyof typeof icons] || <Banknote className="h-4 w-4" />;
   };
 
   const getCategoryBadge = (category: string) => {
@@ -218,9 +219,9 @@ export default function ProjectBudgetPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-gray-600 text-sm font-medium">Total Budget</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalBudget) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{rows.length} items</p>
         </div>
 
@@ -229,7 +230,7 @@ export default function ProjectBudgetPage() {
             <p className="text-gray-600 text-sm font-medium">Committed</p>
             <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalCommitted) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalCommitted) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{Number(stats.utilizationPercent ?? 0).toFixed(1)}% utilized</p>
         </div>
 
@@ -238,7 +239,7 @@ export default function ProjectBudgetPage() {
             <p className="text-gray-600 text-sm font-medium">Actual Spent</p>
             <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalSpent) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{(stats.totalBudget > 0 ? (stats.totalSpent / stats.totalBudget) * 100 : 0).toFixed(1)}% of budget</p>
         </div>
 
@@ -247,7 +248,7 @@ export default function ProjectBudgetPage() {
             <p className="text-gray-600 text-sm font-medium">Available</p>
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.available) || 0) / 100000).toFixed(0)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.available) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">Unallocated funds</p>
         </div>
 
@@ -256,7 +257,7 @@ export default function ProjectBudgetPage() {
             <p className="text-gray-600 text-sm font-medium">Forecast EAC</p>
             <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.estimateAtCompletion) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.estimateAtCompletion) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">Est. at completion</p>
         </div>
 
@@ -276,7 +277,7 @@ export default function ProjectBudgetPage() {
             )}
           </div>
           <p className={`text-xl font-semibold ${stats.totalVariance >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-            {stats.totalVariance >= 0 ? '+' : ''}₹{(Math.abs(stats.totalVariance) / 100000).toFixed(0)}L
+            {stats.totalVariance >= 0 ? '+' : ''}{compactMoney(Math.abs(stats.totalVariance))}
           </p>
           <p className={`text-xs mt-1 ${stats.totalVariance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
             {Number(stats.variancePercent ?? 0).toFixed(1)}% variance
@@ -372,11 +373,11 @@ export default function ProjectBudgetPage() {
                   {getStatusIcon(item.status)}
                   {item.variance >= 0 ? (
                     <span className="text-sm font-medium text-green-700">
-                      +₹{((Number(item.variance) || 0) / 100000).toFixed(1)}L ({Number(item.variancePercent ?? 0).toFixed(1)}%)
+                      +{compactMoney(Number(item.variance) || 0, item.currency)} ({Number(item.variancePercent ?? 0).toFixed(1)}%)
                     </span>
                   ) : (
                     <span className="text-sm font-medium text-red-700">
-                      -₹{(Math.abs(item.variance) / 100000).toFixed(1)}L ({Math.abs(item.variancePercent).toFixed(1)}%)
+                      -{compactMoney(Math.abs(item.variance), item.currency)} ({Math.abs(item.variancePercent).toFixed(1)}%)
                     </span>
                   )}
                 </div>
@@ -388,7 +389,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget Amount</p>
                 <p className="text-base font-semibold text-blue-900">
-                  ₹{((Number(item.budgetAmount) || 0) / 100000).toFixed(2)}L
+                  {compactMoney(Number(item.budgetAmount) || 0, item.currency)}
                 </p>
                 <p className="text-xs text-blue-700 mt-1">Approved budget</p>
               </div>
@@ -396,7 +397,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
                 <p className="text-xs text-teal-600 font-medium mb-1">Committed</p>
                 <p className="text-base font-semibold text-teal-900">
-                  ₹{((Number(item.committedAmount) || 0) / 100000).toFixed(2)}L
+                  {compactMoney(Number(item.committedAmount) || 0, item.currency)}
                 </p>
                 <p className="text-xs text-teal-700 mt-1">
                   {(item.budgetAmount > 0 ? (item.committedAmount / item.budgetAmount) * 100 : 0).toFixed(0)}% committed
@@ -406,7 +407,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
                 <p className="text-base font-semibold text-purple-900">
-                  ₹{((Number(item.actualSpent) || 0) / 100000).toFixed(2)}L
+                  {compactMoney(Number(item.actualSpent) || 0, item.currency)}
                 </p>
                 <p className="text-xs text-purple-700 mt-1">
                   {(item.budgetAmount > 0 ? (item.actualSpent / item.budgetAmount) * 100 : 0).toFixed(0)}% spent
@@ -416,7 +417,7 @@ export default function ProjectBudgetPage() {
               <div className="bg-orange-50 rounded-lg p-3 border border-orange-100">
                 <p className="text-xs text-orange-600 font-medium mb-1">Forecast to Complete</p>
                 <p className="text-base font-semibold text-orange-900">
-                  ₹{((Number(item.forecastToComplete) || 0) / 100000).toFixed(2)}L
+                  {compactMoney(Number(item.forecastToComplete) || 0, item.currency)}
                 </p>
                 <p className="text-xs text-orange-700 mt-1">Remaining cost</p>
               </div>
@@ -434,12 +435,12 @@ export default function ProjectBudgetPage() {
                 <p className={`text-base font-semibold ${
                   item.variance >= 0 ? 'text-green-900' : 'text-red-900'
                 }`}>
-                  ₹{((item.actualSpent + item.forecastToComplete) / 100000).toFixed(2)}L
+                  {compactMoney(item.actualSpent + item.forecastToComplete, item.currency)}
                 </p>
                 <p className={`text-xs mt-1 ${
                   item.variance >= 0 ? 'text-green-700' : 'text-red-700'
                 }`}>
-                  Variance: {item.variance >= 0 ? '+' : ''}₹{(Math.abs(item.variance) / 100000).toFixed(1)}L
+                  Variance: {item.variance >= 0 ? '+' : ''}{compactMoney(Math.abs(item.variance), item.currency)}
                 </p>
               </div>
             </div>

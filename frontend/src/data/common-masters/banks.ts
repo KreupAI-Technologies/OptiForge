@@ -70,5 +70,5 @@ export interface Bank {
   createdBy: string;
   createdDate: string;
   modifiedBy: string;
-  modifiedDate: string;
+  modifiedDate: string; currency?: string;
 }

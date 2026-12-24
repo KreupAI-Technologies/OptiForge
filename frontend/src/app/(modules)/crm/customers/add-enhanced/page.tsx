@@ -15,6 +15,7 @@ import {
   HelpIcon,
   useSmartDefaults,
 } from '@/components/ui';
+import { companyCurrency } from '@/lib/currency';
 
 // Step Components using useMultiStepForm hook
 function CompanyInfoStep() {
@@ -266,7 +267,7 @@ function BillingStep() {
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">Currency</label>
           <select
-            value={(formData.currency as string) || 'USD'}
+            value={(formData.currency as string) || companyCurrency()}
             onChange={(e) => setFormData(prev => ({ ...prev, currency: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
@@ -461,7 +462,7 @@ export default function AddCustomerEnhancedPage() {
                 return;
               }
               clearDraft();
-              localStorage.setItem('lastCurrency', String(data.currency || 'USD'));
+              localStorage.setItem('lastCurrency', String(data.currency || companyCurrency()));
               localStorage.setItem('lastPaymentTerms', String(data.paymentTerms || 'net30'));
               localStorage.setItem('lastCountry', String(data.country || 'US'));
               router.push('/crm/customers');

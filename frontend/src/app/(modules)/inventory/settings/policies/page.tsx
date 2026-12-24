@@ -4,7 +4,7 @@ import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { FileText, Plus, Edit2, Eye, Search, DollarSign, Package, Calendar } from 'lucide-react';
+import { FileText, Plus, Edit2, Eye, Search, Banknote, Package, Calendar } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 
 interface InventoryPolicy {
@@ -303,7 +303,7 @@ export default function InventoryPoliciesPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
             <span className="text-xl font-semibold text-gray-900">{defaultValuation}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Default Valuation</div>

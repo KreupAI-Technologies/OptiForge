@@ -50,6 +50,7 @@ import {
   type StatutoryReportSummary,
 } from '@/services/hr-compliance.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -607,7 +608,7 @@ function LaborLawsSection({
               {tracker.penaltyAmount && (
                 <div className="flex items-center gap-2 text-sm text-red-700">
                   <AlertTriangle className="h-4 w-4" />
-                  Penalty: ₹{(tracker.penaltyAmount ?? 0).toLocaleString()}
+                  Penalty: {currencySign()}{(tracker.penaltyAmount ?? 0).toLocaleString()}
                 </div>
               )}
             </div>
@@ -926,18 +927,18 @@ function StatutoryReturnsSection({
                 {ret.employeeContribution !== undefined && (
                   <div>
                     <p className="text-xs text-gray-600">Employee Contribution</p>
-                    <p className="text-base text-gray-900 font-semibold">₹{(ret.employeeContribution ?? 0).toLocaleString()}</p>
+                    <p className="text-base text-gray-900 font-semibold">{currencySign()}{(ret.employeeContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 {ret.employerContribution !== undefined && (
                   <div>
                     <p className="text-xs text-gray-600">Employer Contribution</p>
-                    <p className="text-base text-gray-900 font-semibold">₹{(ret.employerContribution ?? 0).toLocaleString()}</p>
+                    <p className="text-base text-gray-900 font-semibold">{currencySign()}{(ret.employerContribution ?? 0).toLocaleString()}</p>
                   </div>
                 )}
                 <div>
                   <p className="text-xs text-gray-600">Total Amount</p>
-                  <p className="text-base text-gray-900 font-semibold">₹{(ret.totalAmount ?? 0).toLocaleString()}</p>
+                  <p className="text-base text-gray-900 font-semibold">{currencySign()}{(ret.totalAmount ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Covered Employees</p>
@@ -1205,7 +1206,7 @@ function LicensesSection({
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Renewal Fee</p>
-                  <p className="text-sm text-gray-700">{lic.renewalFee ? `₹${(lic.renewalFee ?? 0).toLocaleString()}` : 'N/A'}</p>
+                  <p className="text-sm text-gray-700">{lic.renewalFee ? `${currencySign()}${(lic.renewalFee ?? 0).toLocaleString()}` : 'N/A'}</p>
                 </div>
               </div>
 
@@ -2487,7 +2488,7 @@ function ReportsSection({
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Amount</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(statutorySummary.totalAmount ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{(statutorySummary.totalAmount ?? 0).toLocaleString()}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Categories</p>
@@ -2512,7 +2513,7 @@ function ReportsSection({
                   <tr key={row.category} className="hover:bg-gray-750">
                     <td className="text-gray-900">{categoryLabel(row.category)}</td>
                     <td className="text-gray-700">{row.count}</td>
-                    <td className="text-gray-700">₹{(row.totalAmount ?? 0).toLocaleString()}</td>
+                    <td className="text-gray-700">{currencySign()}{(row.totalAmount ?? 0).toLocaleString()}</td>
                     <td className="text-yellow-700">{row.pending}</td>
                     <td className="text-blue-700">{row.filed}</td>
                     <td className="text-green-700">{row.paid}</td>

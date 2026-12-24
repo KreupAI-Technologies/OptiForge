@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import {
   Award,
-  DollarSign,
+  Banknote,
   Calendar,
   Users,
   Building2,
@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface WonOpportunity {
   id: string;
@@ -41,7 +42,7 @@ interface WonOpportunity {
   createdDate: string;
   winReason: string;
   competitorName: string;
-  testimonial?: string;
+  testimonial?: string; currency?: string;
 }
 
 export default function WonOpportunitiesPage() {
@@ -73,7 +74,7 @@ export default function WonOpportunitiesPage() {
             discountPercent: 0,
             createdDate: '',
             winReason: '',
-            competitorName: '',
+            competitorName: '', currency: o?.currency,
           })),
         );
       } catch {
@@ -175,10 +176,10 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(stats.totalRevenue) || 0, sharedCurrency(opportunities))}
               </p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -187,7 +188,7 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(opportunities))}
               </p>
             </div>
             <Target className="h-4 w-4 text-gray-400" />
@@ -248,7 +249,7 @@ export default function WonOpportunitiesPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-base font-semibold text-green-600">
-                    ${((Number(performer.value) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(performer.value) || 0)}
                   </p>
                 </div>
               </div>
@@ -401,12 +402,12 @@ export default function WonOpportunitiesPage() {
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm font-medium text-gray-600 mb-1">Deal Value</p>
                   <p className="text-xl font-semibold text-gray-900 mb-2">
-                    ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(opp.value) || 0, opp.currency)}
                   </p>
                   {opp.discountPercent > 0 && (
                     <div className="text-sm">
                       <p className="text-gray-500 line-through">
-                        ${((Number(opp.initialValue) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(opp.initialValue) || 0, opp.currency)}
                       </p>
                       <p className="text-gray-600 font-semibold">
                         {Number(opp.discountPercent ?? 0).toFixed(1)}% discount

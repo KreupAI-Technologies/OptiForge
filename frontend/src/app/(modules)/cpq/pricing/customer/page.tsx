@@ -2,6 +2,7 @@
 
 import { PricingCrud, FieldDef, ColumnDef, opts, dateRange } from '@/components/cpq/PricingCrud';
 import { cpqPricingService, CustomerPricing } from '@/services/cpq/cpq-pricing.service';
+import { companyCurrency } from '@/lib/currency';
 
 const TYPES = opts({ discount_percentage: 'Discount %', fixed_price: 'Fixed price', cost_plus: 'Cost plus %' });
 
@@ -40,7 +41,7 @@ export default function CustomerPricingPage() {
       resource={cpqPricingService.customerPricing}
       fields={fields}
       columns={columns}
-      defaults={{ pricingType: 'discount_percentage', currency: 'INR', priority: 100, isActive: true }}
+      defaults={{ pricingType: 'discount_percentage', currency: companyCurrency(), priority: 100, isActive: true }}
       csvName="cpq-customer-pricing"
       search={(r) => `${r.customerName ?? ''} ${r.productCategory ?? ''} ${r.notes ?? ''}`}
       rowLabel={(r) => `Pricing for ${r.customerName || r.customerId}`}

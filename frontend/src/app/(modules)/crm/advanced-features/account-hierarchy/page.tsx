@@ -40,7 +40,7 @@ function toNode(c: any): AccountNode & { __parentId?: string | null } {
     status: mapStatus(c?.status),
     children: Array.isArray(c?.children) ? (c.children ?? []).map(toNode) : undefined,
     __parentId:
-      c?.parentId ?? c?.parent?.id ?? c?.parentCustomerId ?? (typeof c?.parent === 'string' ? c.parent : null),
+      c?.parentId ?? c?.parent?.id ?? c?.parentCustomerId ?? (typeof c?.parent === 'string' ? c.parent : null), currency: c?.currency,
   };
 }
 

@@ -51,6 +51,7 @@ import {
   type CostSummaryReport,
   type AllocationSummaryReport,
 } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -149,7 +150,7 @@ function AsyncTable<T>({
 
 const money = (v: number | string | undefined | null): string => {
   const n = Number(v);
-  return Number.isFinite(n) ? `₹${n.toLocaleString()}` : '-';
+  return Number.isFinite(n) ? `${currencySign()}${n.toLocaleString()}` : '-';
 };
 
 const statusPill = (status?: string) => (

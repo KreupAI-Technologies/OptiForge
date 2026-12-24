@@ -17,6 +17,7 @@ import {
   LedgerAccount,
   money,
 } from '@/services/finance-banking.service';
+import { companyCurrency } from '@/lib/currency';
 
 const empty: BankAccountInput = {
   accountCode: '',
@@ -388,7 +389,7 @@ export default function BankAccountsPage() {
             </Field>
             <Field label="IFSC"><input value={editing.form.ifscCode ?? ''} onChange={(e) => set({ ifscCode: e.target.value.toUpperCase() })} className={INPUT} maxLength={50} /></Field>
             <Field label="SWIFT"><input value={editing.form.swiftCode ?? ''} onChange={(e) => set({ swiftCode: e.target.value.toUpperCase() })} className={INPUT} maxLength={50} /></Field>
-            <Field label="Currency"><input value={editing.form.currency ?? 'INR'} onChange={(e) => set({ currency: e.target.value.toUpperCase() })} className={INPUT} maxLength={3} /></Field>
+            <Field label="Currency"><input value={editing.form.currency ?? companyCurrency()} onChange={(e) => set({ currency: e.target.value.toUpperCase() })} className={INPUT} maxLength={3} /></Field>
             <Field label="Ledger account (asset)">
               <select value={editing.form.glAccountId ?? ''} onChange={(e) => set({ glAccountId: e.target.value })} className={INPUT}>
                 <option value="">Not linked</option>

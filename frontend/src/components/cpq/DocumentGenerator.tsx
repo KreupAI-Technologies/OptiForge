@@ -13,7 +13,7 @@ import {
   Send,
   Plus,
   List,
-  DollarSign,
+  Banknote,
   Calendar,
   User,
   Mail,
@@ -130,13 +130,13 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
   const getDocTypeConfig = (type: DocumentType) => {
     switch (type) {
       case 'quote':
-        return { icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Quote' };
+        return { icon: Banknote, color: 'text-blue-600', bg: 'bg-blue-50', label: 'Quote' };
       case 'proposal':
         return { icon: FileText, color: 'text-purple-600', bg: 'bg-purple-50', label: 'Proposal' };
       case 'contract':
         return { icon: FileText, color: 'text-green-600', bg: 'bg-green-50', label: 'Contract' };
       case 'invoice':
-        return { icon: DollarSign, color: 'text-orange-600', bg: 'bg-orange-50', label: 'Invoice' };
+        return { icon: Banknote, color: 'text-orange-600', bg: 'bg-orange-50', label: 'Invoice' };
       case 'sow':
         return { icon: List, color: 'text-indigo-600', bg: 'bg-indigo-50', label: 'SOW' };
       case 'custom':

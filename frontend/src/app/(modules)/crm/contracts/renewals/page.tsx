@@ -4,8 +4,9 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
-import { Search, Calendar, DollarSign, AlertCircle, CheckCircle, Clock, RefreshCw, TrendingUp, User, Building2, Send, Phone, Mail, FileText } from 'lucide-react';
+import { Search, Calendar, Banknote, AlertCircle, CheckCircle, Clock, RefreshCw, TrendingUp, User, Building2, Send, Phone, Mail, FileText } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ContractRenewal {
   id: string;
@@ -33,7 +34,7 @@ interface ContractRenewal {
   notes: string;
   autoRenew: boolean;
   renewalNoticeSent: boolean;
-  customerResponse?: string;
+  customerResponse?: string; currency?: string;
 }
 
 export default function ContractRenewalsPage() {
@@ -74,7 +75,7 @@ export default function ContractRenewalsPage() {
             notes: r?.notes ?? '',
             autoRenew: Boolean(r?.autoRenew),
             renewalNoticeSent: Boolean(r?.renewalNoticeSent),
-            customerResponse: r?.customerResponse ?? undefined,
+            customerResponse: r?.customerResponse ?? undefined, currency: r?.currency,
           })),
         );
       } catch (err) {
@@ -177,8 +178,8 @@ export default function ContractRenewalsPage() {
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+            <Banknote className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(renewals))}</div>
             <div className="text-gray-600 text-sm">Renewal Value</div>
           </div>
 
@@ -331,11 +332,11 @@ export default function ContractRenewalsPage() {
                 {/* Current Value */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-1 text-gray-600 mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Current</span>
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(renewal.currentValue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(renewal.currentValue) || 0, renewal.currency)}
                   </div>
                   <div className="text-xs text-gray-600">Annual Value</div>
                 </div>
@@ -351,13 +352,13 @@ export default function ContractRenewalsPage() {
                   <div className={`flex items-center gap-1 mb-1 ${
                     renewal.valueChange > 0 ? 'text-green-700' : renewal.valueChange < 0 ? 'text-red-700' : 'text-gray-700'
                   }`}>
-                    <DollarSign className="w-4 h-4" />
+                    <Banknote className="w-4 h-4" />
                     <span className="text-xs font-medium">Proposed</span>
                   </div>
                   <div className={`text-xl font-semibold ${
                     renewal.valueChange > 0 ? 'text-green-900' : renewal.valueChange < 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
-                    ${((Number(renewal.proposedValue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(renewal.proposedValue) || 0, renewal.currency)}
                   </div>
                   <div className={`text-xs ${
                     renewal.valueChange > 0 ? 'text-green-700' : renewal.valueChange < 0 ? 'text-red-700' : 'text-gray-700'

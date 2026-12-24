@@ -6,14 +6,15 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Package, ArrowRight, Bell, CreditCard, ShoppingCart, Loader2, AlertCircle } from 'lucide-react';
 import { PortalService, PortalOrderItem, PortalDocumentItem } from '@/services/portal.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
-function fmtMoney(v?: number | string, currency = 'USD'): string {
+function fmtMoney(v?: number | string, currency = companyCurrency()): string {
     const n = typeof v === 'string' ? parseFloat(v) : v;
     if (n == null || Number.isNaN(n)) return '—';
     try {
         return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
     } catch {
-        return `$${n}`;
+        return `${currencySign()}${n}`;
     }
 }
 

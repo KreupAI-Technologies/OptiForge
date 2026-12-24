@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Package,
   AlertTriangle,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   Brain,
   RefreshCw,
@@ -19,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -64,7 +65,7 @@ export interface ReorderSuggestion {
   confidence: AIConfidence;
   daysToStockout: number;
   preferredVendor: string;
-  alternativeVendors: string[];
+  alternativeVendors: string[]; currency?: string;
 }
 
 export interface InventoryMetrics {
@@ -144,9 +145,9 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
       <Card>
         <CardContent className="pt-3">
           <div className="flex items-center gap-3">
-            <DollarSign className="w-5 h-5 text-green-500" />
+            <Banknote className="w-5 h-5 text-green-500" />
             <div>
-              <p className="text-xl font-semibold">${((Number(metrics.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold">{compactMoney(Number(metrics.totalValue) || 0)}</p>
               <p className="text-xs text-gray-500">Total Value</p>
             </div>
           </div>
@@ -194,7 +195,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <Boxes className="w-5 h-5 text-purple-500" />
             <div>
-              <p className="text-xl font-semibold text-gray-900">${((Number(metrics.excessValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(metrics.excessValue) || 0)}</p>
               <p className="text-xs text-gray-500">Excess Value</p>
             </div>
           </div>
@@ -206,7 +207,7 @@ function MetricsDashboard({ metrics }: { metrics: InventoryMetrics }) {
           <div className="flex items-center gap-3">
             <Sparkles className="w-5 h-5 text-amber-500" />
             <div>
-              <p className="text-xl font-semibold text-green-600">${((Number(metrics.potentialSavings) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-green-600">{compactMoney(Number(metrics.potentialSavings) || 0)}</p>
               <p className="text-xs text-gray-500">Potential Savings</p>
             </div>
           </div>
@@ -388,7 +389,7 @@ function SuggestionCard({
                 <p className="text-xl font-semibold text-gray-900">{suggestion.suggestedQuantity}</p>
                 <p className="text-xs text-gray-500">Suggested Qty</p>
                 <p className="text-sm font-medium mt-1">
-                  ${(suggestion.suggestedQuantity * suggestion.unitCost).toLocaleString()}
+                  {currencySign(suggestion.currency)}{(suggestion.suggestedQuantity * suggestion.unitCost).toLocaleString()}
                 </p>
               </>
             ) : (
@@ -419,7 +420,7 @@ function SuggestionCard({
           </div>
           <div>
             <p className="text-gray-500 text-xs">Unit Cost</p>
-            <p className="font-semibold">${suggestion.unitCost}</p>
+            <p className="font-semibold">{currencySign(suggestion.currency)}{suggestion.unitCost}</p>
           </div>
           <div>
             <p className="text-gray-500 text-xs">EOQ</p>
@@ -428,7 +429,7 @@ function SuggestionCard({
           <div>
             <p className="text-gray-500 text-xs">Savings</p>
             <p className={`font-semibold ${suggestion.costImpact.potentialSavings > 0 ? 'text-green-600' : 'text-red-600'}`}>
-              ${Math.abs(suggestion.costImpact.potentialSavings).toLocaleString()}
+              {currencySign(suggestion.currency)}{Math.abs(suggestion.costImpact.potentialSavings).toLocaleString()}
               {suggestion.costImpact.potentialSavings > 0 ? (
                 <ArrowDownRight className="w-3 h-3 inline ml-1" />
               ) : (
@@ -478,19 +479,19 @@ function SuggestionCard({
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">Holding Cost</span>
-                    <span>${(suggestion.costImpact.holdingCost ?? 0).toLocaleString()}</span>
+                    <span>{currencySign(suggestion.currency)}{(suggestion.costImpact.holdingCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Stockout Cost</span>
-                    <span className="text-red-600">${(suggestion.costImpact.stockoutCost ?? 0).toLocaleString()}</span>
+                    <span className="text-red-600">{currencySign(suggestion.currency)}{(suggestion.costImpact.stockoutCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">Ordering Cost</span>
-                    <span>${(suggestion.costImpact.orderingCost ?? 0).toLocaleString()}</span>
+                    <span>{currencySign(suggestion.currency)}{(suggestion.costImpact.orderingCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t font-medium">
                     <span>Total Cost</span>
-                    <span>${(suggestion.costImpact.totalCost ?? 0).toLocaleString()}</span>
+                    <span>{currencySign(suggestion.currency)}{(suggestion.costImpact.totalCost ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -687,7 +688,7 @@ export function InventoryOptimization({
                   <div>
                     <p className="text-sm text-gray-500 capitalize">{urgency} Priority</p>
                     <p className="text-xl font-semibold">{count}</p>
-                    <p className="text-sm text-gray-500">${(totalValue / 1000).toFixed(0)}K value</p>
+                    <p className="text-sm text-gray-500">{compactMoney(totalValue, sharedCurrency(suggestions))} value</p>
                   </div>
                   <div className={`w-4 h-4 rounded-full ${getUrgencyColor(urgency)}`} />
                 </div>

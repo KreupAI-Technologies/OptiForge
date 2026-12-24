@@ -3,8 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { RefreshCw, Calendar, CheckCircle, Clock, DollarSign } from 'lucide-react'
+import { RefreshCw, Calendar, CheckCircle, Clock, Banknote } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface RecurringTransaction {
   id: string
@@ -129,7 +130,7 @@ export default function RecurringTransactionsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }
@@ -217,7 +218,7 @@ export default function RecurringTransactionsPage() {
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center gap-3 mb-2">
-              <DollarSign className="h-4 w-4 text-teal-600" />
+              <Banknote className="h-4 w-4 text-teal-600" />
               <span className="text-sm text-gray-600">Monthly Value</span>
             </div>
             <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.totalMonthlyValue)}</p>

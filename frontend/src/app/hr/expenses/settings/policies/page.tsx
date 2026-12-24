@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Edit2, Save, X, AlertCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { amountOrNull, ExpenseCategory, ExpenseSettingsService } from '@/services/expense-settings.service';
+import { currencySign } from '@/lib/currency';
 
 interface PolicyDraft {
   maxAmount: number | null;
@@ -22,7 +23,7 @@ const draftOf = (c: ExpenseCategory): PolicyDraft => ({
   submissionWindowDays: c.submissionWindowDays,
 });
 
-const money = (v: number | null, none: string) => (v === null ? none : `₹${v.toLocaleString('en-IN')}`);
+const money = (v: number | null, none: string) => (v === null ? none : `${currencySign()}${v.toLocaleString('en-IN')}`);
 const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 
 /**

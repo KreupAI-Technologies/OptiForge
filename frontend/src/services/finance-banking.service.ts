@@ -8,6 +8,7 @@
  * - /finance/credit-control: credit limits against open receivables.
  */
 import apiClient from '@/lib/api-client';
+import { companyCurrency } from '@/lib/currency';
 
 function apiError(err: any, fallback: string): Error {
   const data = err?.response?.data;
@@ -513,7 +514,7 @@ export const FinanceBankingService = {
   },
 };
 
-export const money = (n: number | string | null | undefined, currency = 'INR') =>
+export const money = (n: number | string | null | undefined, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, minimumFractionDigits: 2 }).format(Number(n) || 0);
 
 export const isoDay = (d?: string | null) => (d ? String(d).slice(0, 10) : '');

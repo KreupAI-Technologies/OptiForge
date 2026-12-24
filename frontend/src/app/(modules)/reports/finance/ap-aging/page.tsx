@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface APAgingData {
     totalAP: number;
@@ -73,12 +74,12 @@ export default function APAgingReport() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Payables"
-                    value={`₹${((Number(data.totalAP) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.totalAP) || 0)}`}
                     color="blue"
                 />
                 <ClickableKPICard
                     title="Overdue Amount"
-                    value={`₹${((Number(data.overdueAmount) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.overdueAmount) || 0)}`}
                     color="red"
                     description={`${percentText(data.overdueAmount, data.totalAP, 0)}% of total`}
                 />
@@ -102,7 +103,7 @@ export default function APAgingReport() {
                                 <div className="flex justify-between mb-2">
                                     <span className="font-medium">{bucket.bucket}</span>
                                     <span className="text-sm">
-                                        <span className="font-semibold">₹{((Number(bucket.amount) || 0) / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold">{compactMoney(Number(bucket.amount) || 0)}</span>
                                         <span className="text-gray-500 ml-2">({bucket.count} bills)</span>
                                     </span>
                                 </div>
@@ -137,9 +138,9 @@ export default function APAgingReport() {
                                     onClick={() => router.push(`/reports/procurement/vendor-performance/vendor?id=${vendor.id}`)}
                                 >
                                     <td className="font-medium">{vendor.vendor}</td>
-                                    <td className="text-right text-green-600">₹{(vendor.current ?? 0).toLocaleString()}</td>
-                                    <td className="text-right text-red-600">₹{(vendor.overdue ?? 0).toLocaleString()}</td>
-                                    <td className="text-right font-semibold">₹{(vendor.total ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-green-600">{currencySign()}{(vendor.current ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-red-600">{currencySign()}{(vendor.overdue ?? 0).toLocaleString()}</td>
+                                    <td className="text-right font-semibold">{currencySign()}{(vendor.total ?? 0).toLocaleString()}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

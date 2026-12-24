@@ -11,7 +11,7 @@ import {
   Edit,
   FileText,
   TrendingUp,
-  DollarSign,
+  Banknote,
   CheckCircle,
   Activity,
   Package,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
 import { lookup } from '@/lib/lookup';
+import { compactMoney, companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface BOQItem {
   id: string;
@@ -32,7 +33,7 @@ interface BOQItem {
   unitRate: number;
   totalAmount: number;
   specifications: string;
-  category: string;
+  category: string; currency?: string;
 }
 
 interface BOQ {
@@ -85,7 +86,7 @@ const BOQ_STAGES = [
   { id: 'draft', name: 'Draft', icon: FileText, color: 'gray' },
   { id: 'under_review', name: 'Under Review', icon: AlertCircle, color: 'yellow' },
   { id: 'approved', name: 'Approved', icon: CheckCircle, color: 'green' },
-  { id: 'in_costing', name: 'In Costing', icon: DollarSign, color: 'blue' },
+  { id: 'in_costing', name: 'In Costing', icon: Banknote, color: 'blue' },
   { id: 'completed', name: 'Completed', icon: TrendingUp, color: 'emerald' },
 ];
 
@@ -101,7 +102,7 @@ const activityIcons = {
   status_change: Activity,
   revision: FileText,
   approval: CheckCircle,
-  costing: DollarSign,
+  costing: Banknote,
   note: FileText,
   attachment: Package,
 };
@@ -191,7 +192,7 @@ export default function ViewBOQPage() {
             approvedDate: raw.approvedDate ?? null,
             projectLocation: raw.projectLocation ?? '',
             projectDuration: raw.projectDuration ?? '',
-            currency: raw.currency ?? 'INR',
+            currency: raw.currency ?? companyCurrency(),
           });
         }
         try {
@@ -206,7 +207,7 @@ export default function ViewBOQPage() {
               unitRate: Number(it.unitRate ?? 0),
               totalAmount: Number(it.totalAmount ?? 0),
               category: it.category ?? '',
-              specifications: it.specifications ?? '',
+              specifications: it.specifications ?? '', currency: it.currency,
             })));
           }
         } catch { /* no items */ }
@@ -294,7 +295,7 @@ export default function ViewBOQPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Estimated Value</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(boq.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(boq.estimatedValue) || 0, boq.currency)}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Total Items</p>
@@ -453,7 +454,7 @@ export default function ViewBOQPage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{(boq.estimatedValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign(boq.currency)}{(boq.estimatedValue ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Currency</p>
@@ -533,8 +534,8 @@ export default function ViewBOQPage() {
                       </td>
                       <td className="text-gray-900">{item.unit}</td>
                       <td className="text-right font-semibold text-gray-900">{(item.quantity ?? 0).toLocaleString()}</td>
-                      <td className="text-right text-gray-900">₹{(item.unitRate ?? 0).toLocaleString()}</td>
-                      <td className="text-right font-semibold text-gray-900">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
+                      <td className="text-right text-gray-900">{currencySign(item.currency)}{(item.unitRate ?? 0).toLocaleString()}</td>
+                      <td className="text-right font-semibold text-gray-900">{currencySign(item.currency)}{(item.totalAmount ?? 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -542,7 +543,7 @@ export default function ViewBOQPage() {
                   <tr>
                     <td colSpan={6} className="text-right font-semibold text-gray-900">Grand Total:</td>
                     <td className="text-right text-base font-semibold text-gray-900">
-                      ₹{boqItems.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0).toLocaleString()}
+                      {currencySign(sharedCurrency(boqItems))}{boqItems.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0).toLocaleString()}
                     </td>
                   </tr>
                 </tfoot>

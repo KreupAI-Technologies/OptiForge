@@ -20,7 +20,7 @@ export class PriceList {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'varchar', default: 'USD' })
+  @Column({ type: 'varchar', default: 'INR' })
   currency: string;
 
   @Column({ type: 'date', nullable: true })

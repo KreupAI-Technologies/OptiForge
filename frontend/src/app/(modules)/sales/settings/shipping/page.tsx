@@ -2,21 +2,22 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Plus, Edit, Truck, Package, MapPin, Clock, DollarSign, CheckCircle, AlertTriangle } from 'lucide-react'
+import { ArrowLeft, Plus, Edit, Truck, Package, MapPin, Clock, Banknote, CheckCircle, AlertTriangle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, ShippingMethodDto } from '@/services/sales-config.service'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import { currencySign } from '@/lib/currency';
 
 const SHIPPING_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
   { key: 'carrier', label: 'Carrier' },
   { key: 'type', label: 'Type', type: 'select', required: true, options: ['standard', 'express', 'same-day', 'freight', 'hand-delivery'].map((v) => ({ value: v, label: v })) },
   { key: 'deliveryDays', label: 'Delivery time', placeholder: '3-5 days' },
-  { key: 'baseRate', label: 'Base rate (₹)', type: 'number', required: true, min: 0 },
-  { key: 'perKgRate', label: 'Rate per kg (₹)', type: 'number', min: 0 },
+  { key: 'baseRate', label: 'Base rate', type: 'number', required: true, min: 0 },
+  { key: 'perKgRate', label: 'Rate per kg', type: 'number', min: 0 },
   { key: 'minWeight', label: 'Min weight (kg)', type: 'number', min: 0 },
   { key: 'maxWeight', label: 'Max weight (kg)', type: 'number', min: 0 },
-  { key: 'freeShippingThreshold', label: 'Free shipping above (₹)', type: 'number', min: 0 },
+  { key: 'freeShippingThreshold', label: 'Free shipping above', type: 'number', min: 0 },
   { key: 'zones', label: 'Zones', type: 'list', wide: true, placeholder: 'North, South' },
   { key: 'applicableProducts', label: 'Applicable products', type: 'list', wide: true },
   { key: 'insuranceIncluded', label: 'Insurance included', type: 'checkbox' },
@@ -382,7 +383,7 @@ export default function ShippingSettingsPage() {
               <p className="text-xl font-semibold mt-1">{stats.withFreeShipping}</p>
               <p className="text-xs text-gray-600 mt-1">Options available</p>
             </div>
-            <DollarSign className="h-5 w-5 text-gray-400" />
+            <Banknote className="h-5 w-5 text-gray-400" />
           </div>
         </div>
 
@@ -455,10 +456,10 @@ export default function ShippingSettingsPage() {
 
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <div className="flex items-center gap-2 mb-1">
-                    <DollarSign className="h-4 w-4 text-blue-600" />
+                    <Banknote className="h-4 w-4 text-blue-600" />
                     <p className="text-xs text-blue-700 font-medium">Base Rate</p>
                   </div>
-                  <p className="font-semibold text-blue-900">₹{method.baseRate}</p>
+                  <p className="font-semibold text-blue-900">{currencySign()}{method.baseRate}</p>
                 </div>
               </div>
 
@@ -471,7 +472,7 @@ export default function ShippingSettingsPage() {
 
                 <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
                   <p className="text-xs text-orange-700 mb-1">Per Kg Rate</p>
-                  <p className="font-semibold text-orange-900">₹{method.perKgRate}/kg</p>
+                  <p className="font-semibold text-orange-900">{currencySign()}{method.perKgRate}/kg</p>
                 </div>
               </div>
 
@@ -481,9 +482,9 @@ export default function ShippingSettingsPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-green-700 mb-1 font-medium">Free Shipping Above</p>
-                      <p className="font-semibold text-green-900">₹{(method.freeShippingThreshold ?? 0).toLocaleString('en-IN')}</p>
+                      <p className="font-semibold text-green-900">{currencySign()}{(method.freeShippingThreshold ?? 0).toLocaleString('en-IN')}</p>
                     </div>
-                    <DollarSign className="h-4 w-4 text-green-600" />
+                    <Banknote className="h-4 w-4 text-green-600" />
                   </div>
                 </div>
               )}

@@ -7,6 +7,7 @@ import { FileSignature, Plus, Edit, CheckCircle, Clock, AlertCircle } from 'luci
 import apiClient from '@/lib/api-client';
 import { AttachmentsService } from '@/services/attachments.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Declaration {
   id: string;
@@ -19,7 +20,7 @@ interface Declaration {
   approvedBy?: string;
   approvedOn?: string;
   remarks?: string;
-  meta?: Record<string, unknown>;
+  meta?: Record<string, unknown>; currency?: string;
 }
 
 export default function DeclarationsPage() {
@@ -126,7 +127,7 @@ export default function DeclarationsPage() {
           approvedBy: row.verifiedBy ?? '',
           approvedOn: row.verifiedOn ?? '',
           remarks: row.remarks ?? '',
-          meta,
+          meta, currency: meta.currency,
         };
       });
       setMockDeclarations(mapped);
@@ -245,7 +246,7 @@ export default function DeclarationsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Tax Saved</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalAmount * 0.3 / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.totalAmount * 0.3, sharedCurrency(mockDeclarations))}</p>
             </div>
           </div>
         </div>
@@ -305,7 +306,7 @@ export default function DeclarationsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Declared Amount</p>
-                <p className="text-base font-semibold text-blue-600">₹{dec.amount?.toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-blue-600">{currencySign(dec.currency)}{dec.amount?.toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Submitted On</p>

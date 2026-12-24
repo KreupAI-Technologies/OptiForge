@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react'
 import { readable } from '@/lib/readable';
+import { companyCurrency } from '@/lib/currency';
 
 interface CashStats {
   totalCash: number
@@ -80,7 +81,7 @@ export default function CashManagementDashboard() {
     type: 'receipt' as 'receipt' | 'payment',
     category: '',
     amount: 0,
-    currency: 'INR',
+    currency: companyCurrency(),
     description: '',
     reference: '',
   }
@@ -224,7 +225,7 @@ export default function CashManagementDashboard() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount)

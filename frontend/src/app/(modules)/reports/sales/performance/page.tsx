@@ -10,6 +10,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface SalesPerformanceData {
     totalRevenue: number;
@@ -76,7 +77,7 @@ export default function SalesPerformanceReport() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Revenue"
-                    value={`₹${((Number(data.totalRevenue) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.totalRevenue) || 0)}`}
                     color="green"
                     description="Click for details"
                     onClick={() => router.push('/reports/sales/orders/status?status=All')}
@@ -117,7 +118,7 @@ export default function SalesPerformanceReport() {
                                     >
                                         <td className="font-medium text-blue-600">{prod.name}</td>
                                         <td className="text-right">{prod.units}</td>
-                                        <td className="text-right font-semibold">₹{((Number(prod.revenue) || 0) / 1000).toFixed(0)}K</td>
+                                        <td className="text-right font-semibold">{compactMoney(Number(prod.revenue) || 0)}</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>
@@ -144,7 +145,7 @@ export default function SalesPerformanceReport() {
                                     >
                                         <td className="font-medium text-blue-600">{person.name}</td>
                                         <td className="text-right">{person.orders}</td>
-                                        <td className="text-right font-semibold">₹{((Number(person.revenue) || 0) / 1000).toFixed(0)}K</td>
+                                        <td className="text-right font-semibold">{compactMoney(Number(person.revenue) || 0)}</td>
                                     </ClickableTableRow>
                                 ))}
                             </tbody>

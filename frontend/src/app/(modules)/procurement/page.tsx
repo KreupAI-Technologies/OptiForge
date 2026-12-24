@@ -43,6 +43,7 @@ import {
   apiErrorMessage,
 } from '@/services/purchase-requisition.service'
 import { exportToCsv } from '@/lib/export'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 type Period = 'week' | 'month' | 'quarter' | 'year'
 
@@ -84,9 +85,9 @@ const PERIOD_LABEL: Record<Period, string> = {
 }
 
 function formatINR(value: number): string {
-  if (Math.abs(value) >= 10000000) return `₹${(value / 10000000).toFixed(2)}Cr`
-  if (Math.abs(value) >= 100000) return `₹${(value / 100000).toFixed(1)}L`
-  return `₹${Math.round(value).toLocaleString('en-IN')}`
+  if (Math.abs(value) >= 10000000) return `${compactMoney(value)}`
+  if (Math.abs(value) >= 100000) return `${compactMoney(value)}`
+  return `${currencySign()}${Math.round(value).toLocaleString('en-IN')}`
 }
 
 function daysBetween(a: string, b: string): number | null {

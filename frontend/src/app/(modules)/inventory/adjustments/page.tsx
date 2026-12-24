@@ -31,6 +31,7 @@ import {
 } from '@/components/inventory/InventoryAdjustmentModals';
 import { exportToCsv } from '@/lib/export';
 import { findItemByCode } from '@/components/inventory/StockPickers';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Adjustment {
   id: number;
@@ -47,7 +48,7 @@ interface Adjustment {
   status: 'draft' | 'pending-approval' | 'approved' | 'rejected';
   approvedBy?: string;
   approvedDate?: string;
-  rawItems?: any[];
+  rawItems?: any[]; currency?: string;
 }
 
 export default function AdjustmentsPage() {
@@ -106,7 +107,7 @@ export default function AdjustmentsPage() {
           status: statusMap[a.status] ?? 'draft',
           approvedBy: a.approvedByName ?? undefined,
           approvedDate: toDate(a.approvedAt) || undefined,
-          rawItems: Array.isArray(a.lines) ? a.lines : Array.isArray(a.items) ? a.items : [],
+          rawItems: Array.isArray(a.lines) ? a.lines : Array.isArray(a.items) ? a.items : [], currency: a.currency,
         };
       });
       setAdjustments(mapped);
@@ -282,7 +283,7 @@ export default function AdjustmentsPage() {
           warehouse: l.warehouseName ?? adjustment.warehouse,
           zone: l.zone ?? l.locationName ?? '-',
           bin: l.bin ?? l.binName ?? '-',
-          costImpact: Number(l.costImpact ?? l.adjustmentValue ?? 0),
+          costImpact: Number(l.costImpact ?? l.adjustmentValue ?? 0), currency: l.currency,
         };
       })
     );
@@ -396,7 +397,7 @@ export default function AdjustmentsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingUp className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalValue, sharedCurrency(adjustments))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Value</div>
           <div className="text-xs text-gray-600 mt-1">All Adjustments</div>
@@ -549,7 +550,7 @@ export default function AdjustmentsPage() {
                   <td>
                     <div className={`flex items-center space-x-1 ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {adj.adjustmentType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span className="font-medium">₹{((Number(adj.adjustmentValue) || 0) / 1000).toFixed(1)}K</span>
+                      <span className="font-medium">{compactMoney(Number(adj.adjustmentValue) || 0, adj.currency)}</span>
                     </div>
                   </td>
                   <td className="text-gray-900">

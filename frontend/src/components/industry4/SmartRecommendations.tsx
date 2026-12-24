@@ -6,7 +6,7 @@ import {
   Lightbulb,
   Calendar,
   Wrench,
-  DollarSign,
+  Banknote,
   Clock,
   CheckCircle,
   XCircle,
@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Filter,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -47,7 +48,7 @@ export interface Recommendation {
     primary?: boolean;
   }[];
   generatedAt: Date;
-  expiresAt?: Date;
+  expiresAt?: Date; currency?: string;
 }
 
 export interface SmartRecommendationsProps {
@@ -100,7 +101,7 @@ const typeConfig: Record<RecommendationType, {
     label: 'Quality',
   },
   cost: {
-    icon: DollarSign,
+    icon: Banknote,
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-100',
     label: 'Cost Reduction',
@@ -206,7 +207,7 @@ function RecommendationCard({
         <div className="grid grid-cols-3 gap-2 mb-2">
           {recommendation.estimatedSavings && (
             <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg text-center">
-              <p className="text-base font-semibold text-green-600">${(recommendation.estimatedSavings ?? 0).toLocaleString()}</p>
+              <p className="text-base font-semibold text-green-600">{currencySign(recommendation.currency)}{(recommendation.estimatedSavings ?? 0).toLocaleString()}</p>
               <p className="text-xs text-gray-500">Est. Savings</p>
             </div>
           )}
@@ -319,7 +320,7 @@ function SummaryStats({ recommendations }: { recommendations: Recommendation[] }
         <p className="text-sm text-gray-600">Awaiting Action</p>
       </div>
       <div className="dark:bg-green-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">
-        <p className="text-xl font-semibold text-gray-900">${totalSavings.toLocaleString()}</p>
+        <p className="text-xl font-semibold text-gray-900">{currencySign()}{totalSavings.toLocaleString()}</p>
         <p className="text-sm text-gray-600">Realized Savings</p>
       </div>
       <div className="dark:bg-purple-900/20 rounded-lg px-3 py-2 bg-white border border-gray-200">

@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import { Shell } from '../DialogShell';
 import { EligibleOrder, Handover, salesHandoverService } from '@/services/sales-handover.service';
+import { companyCurrency } from '@/lib/currency';
 
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
 const errText = (e: unknown, f: string) => (e instanceof Error ? e.message : f);
 const money = (n: number | string) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(Number(n) || 0);
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

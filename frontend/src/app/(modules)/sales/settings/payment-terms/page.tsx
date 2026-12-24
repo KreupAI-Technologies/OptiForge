@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Plus, Edit, CreditCard, Calendar, Percent, DollarSign, CheckCircle, AlertCircle } from 'lucide-react'
+import { ArrowLeft, Plus, Edit, CreditCard, Calendar, Percent, Banknote, CheckCircle, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 import { salesConfigService, PaymentTermsDto } from '@/services/sales-config.service'
@@ -160,7 +160,7 @@ export default function PaymentTermsPage() {
               <p className="text-xl font-semibold mt-1">{(stats.totalUsage ?? 0).toLocaleString('en-IN')}</p>
               <p className="text-xs text-gray-600 mt-1">Orders using these terms</p>
             </div>
-            <DollarSign className="h-5 w-5 text-gray-400" />
+            <Banknote className="h-5 w-5 text-gray-400" />
           </div>
         </div>
       </div>

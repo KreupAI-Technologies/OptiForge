@@ -25,9 +25,10 @@ import {
 import { Customer360, customer360Service, TimelineKind } from '@/services/customer-360.service';
 import { InformationRequestDialog } from '@/components/crm/information-requests/InformationRequestDialog';
 import { LogInteractionDialog } from '@/components/crm/LogInteractionDialog';
+import { companyCurrency } from '@/lib/currency';
 
 const money = (v: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v || 0);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(v || 0);
 const day = (v: string | null | undefined) => (v ? dateText(v, 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
 const label = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ') : '-');
 

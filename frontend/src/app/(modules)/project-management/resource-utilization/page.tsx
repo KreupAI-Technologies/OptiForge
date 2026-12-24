@@ -10,7 +10,7 @@ import { exportToCsv } from '@/lib/export';
 import {
   Users,
   TrendingUp,
-  DollarSign,
+  Banknote,
   Clock,
   AlertCircle,
   BarChart3,
@@ -31,6 +31,7 @@ import {
  OptimizeSuggestionsModal,
  ViewDetailsModal,
 } from '@/components/project-management/ResourceUtilizationModals';
+import { compactMoney } from '@/lib/currency';
 
 interface ResourceUtilization {
  id: string;
@@ -384,14 +385,14 @@ export default function ResourceUtilizationPage() {
        <div>
         <p className="text-sm text-gray-600">Total Revenue</p>
         <p className="text-xl font-semibold text-gray-900 mt-1">
-         ₹{((Number(overallMetrics.totalRevenue) || 0) / 100000).toFixed(1)}L
+         {compactMoney(Number(overallMetrics.totalRevenue) || 0)}
         </p>
         <p className="text-xs text-green-600 mt-1">
-         Profit: ₹{((overallMetrics.totalRevenue - overallMetrics.totalCost) / 100000).toFixed(1)}L
+         Profit: {compactMoney(overallMetrics.totalRevenue - overallMetrics.totalCost)}
         </p>
        </div>
        <div className="flex-shrink-0 text-gray-400">
-        <DollarSign className="h-4 w-4" />
+        <Banknote className="h-4 w-4" />
        </div>
       </div>
      </div>
@@ -441,7 +442,7 @@ export default function ResourceUtilizationPage() {
            </span>
           </td>
           <td className="text-gray-900 text-right font-medium">
-           ₹{((Number(dept.totalRevenue) || 0) / 100000).toFixed(2)}L
+           {compactMoney(Number(dept.totalRevenue) || 0)}
           </td>
           <td className="text-center">
            <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${dept.efficiency >= 100 ? 'text-green-600 bg-green-50' : 'text-yellow-600 bg-yellow-50'}`}>
@@ -581,10 +582,10 @@ export default function ResourceUtilizationPage() {
           </td>
           <td className="text-right">
            <div className="font-medium text-gray-900">
-            ₹{((Number(resource.totalRevenue) || 0) / 100000).toFixed(2)}L
+            {compactMoney(Number(resource.totalRevenue) || 0)}
            </div>
            <div className="text-xs text-gray-500">
-            Cost: ₹{((Number(resource.totalCost) || 0) / 100000).toFixed(2)}L
+            Cost: {compactMoney(Number(resource.totalCost) || 0)}
            </div>
           </td>
           <td className="text-center">
@@ -677,7 +678,7 @@ export default function ResourceUtilizationPage() {
 
         <div className="flex items-center justify-between">
          <span className="text-sm text-gray-600">Revenue:</span>
-         <span className="text-sm font-medium text-gray-900">₹{((Number(resource.totalRevenue) || 0) / 100000).toFixed(2)}L</span>
+         <span className="text-sm font-medium text-gray-900">{compactMoney(Number(resource.totalRevenue) || 0)}</span>
         </div>
 
         <div className="flex items-center justify-between">

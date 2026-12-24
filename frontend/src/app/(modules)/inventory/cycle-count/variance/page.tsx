@@ -18,6 +18,7 @@ import {
   Edit,
   BarChart3,
 } from 'lucide-react';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface VarianceItem {
   id: string;
@@ -37,7 +38,7 @@ interface VarianceItem {
   category: string;
   reason: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
-  status: 'pending' | 'approved' | 'rejected';
+  status: 'pending' | 'approved' | 'rejected'; currency?: string;
 }
 
 export default function VariancePage() {
@@ -87,7 +88,7 @@ export default function VariancePage() {
               category: a.referenceNumber ?? a.adjustmentNumber ?? '-',
               reason: a.rejectionReason || a.reason || '-',
               severity: (absPct > 15 ? 'critical' : absPct > 10 ? 'high' : absPct > 5 ? 'medium' : 'low') as VarianceItem['severity'],
-              status: statusOf(a.status),
+              status: statusOf(a.status), currency: a.currency,
             };
           }),
         );
@@ -247,7 +248,7 @@ export default function VariancePage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="h-4 w-4 text-gray-400" />
             <span className="text-xl font-semibold text-gray-900">
-              ₹{Math.abs(totalVarianceValue / 1000).toFixed(1)}K
+              {currencySign(sharedCurrency(varianceItems))}{Math.abs(totalVarianceValue / 1000).toFixed(1)}K
             </span>
           </div>
           <div className="text-sm font-medium text-gray-600">Variance Value</div>
@@ -395,7 +396,7 @@ export default function VariancePage() {
                   </td>
                   <td>
                     <span className={`font-semibold ${item.varianceValue >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{Math.abs(item.varianceValue).toLocaleString()}
+                      {currencySign(item.currency)}{Math.abs(item.varianceValue).toLocaleString()}
                     </span>
                   </td>
                   <td>

@@ -8,6 +8,7 @@ import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { quotationService } from '@/services/quotation.service';
 import { Shell } from './DialogShell';
+import { companyCurrency } from '@/lib/currency';
 
 /** A quotation row as the backend returns it (status in lower case). */
 export interface QuotationRow {
@@ -50,7 +51,7 @@ const TONE: Record<QStatus, string> = {
   converted: 'bg-emerald-100 text-emerald-800',
 };
 
-const money = (n: number | string, currency = 'INR') =>
+const money = (n: number | string, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(n) || 0);
 const day = (s?: string) => (s ? String(s).slice(0, 10) : '—');
 const daysLeft = (s: string) => Math.ceil((new Date(String(s).slice(0, 10)).getTime() - new Date(new Date().toISOString().slice(0, 10)).getTime()) / 86_400_000);

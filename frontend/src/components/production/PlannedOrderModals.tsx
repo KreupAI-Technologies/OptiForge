@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, type BomItemOption } from '@/services/bom.service'
 import { X, Plus, CheckCircle, AlertCircle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // Interfaces
 export interface PlannedOrder {
@@ -24,7 +25,7 @@ export interface PlannedOrder {
   orderType: 'purchase' | 'production' | 'transfer'
   status: 'pending-approval' | 'approved' | 'released' | 'converted'
   sourceRequirements: string[]
-  notes: string
+  notes: string; currency?: string;
 }
 
 export interface CreatePlannedOrderData {
@@ -506,13 +507,13 @@ export function ViewPlannedOrderModal({ isOpen, onClose, order }: ViewPlannedOrd
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Unit Cost</p>
                 <p className="text-xl font-semibold text-gray-900">
-                  {order.estimatedCost > 0 ? `₹${(order.estimatedCost / order.quantity).toFixed(2)}` : '-'}
+                  {order.estimatedCost > 0 ? `${currencySign(order.currency)}${(order.estimatedCost / order.quantity).toFixed(2)}` : '-'}
                 </p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Total Estimated Cost</p>
                 <p className="text-xl font-semibold text-gray-900">
-                  {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
+                  {order.estimatedCost > 0 ? `${currencySign(order.currency)}${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                 </p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -631,7 +632,7 @@ export function ApproveOrderModal({ isOpen, onClose, order, onApprove }: Approve
                 <div>
                   <p className="text-sm text-blue-600">Estimated Cost</p>
                   <p className="font-semibold text-blue-900">
-                    {order.estimatedCost > 0 ? `₹${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
+                    {order.estimatedCost > 0 ? `${currencySign(order.currency)}${(order.estimatedCost ?? 0).toLocaleString()}` : '-'}
                   </p>
                 </div>
                 <div>

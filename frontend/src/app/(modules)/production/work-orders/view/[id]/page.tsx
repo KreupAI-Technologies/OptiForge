@@ -37,6 +37,7 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -435,7 +436,7 @@ export default function ViewWorkOrderPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };

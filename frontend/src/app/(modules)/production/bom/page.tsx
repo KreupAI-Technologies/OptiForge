@@ -32,6 +32,7 @@ import {
   type BOMDetails
 } from '@/components/production/bom/BOMCoreModals';
 import { bomService, BOM as ServiceBOM } from '@/services/bom.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface BOM {
   id: string;
@@ -343,7 +344,7 @@ export default function BOMPage() {
             <span className="text-sm font-medium text-gray-600">Mfg Cost</span>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{(totalMfgValue / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(totalMfgValue)}</div>
           <div className="text-xs text-gray-600 mt-1">Active BOMs</div>
         </div>
 
@@ -461,13 +462,13 @@ export default function BOMPage() {
                       </div>
                     </td>
                     <td>
-                      <div className="font-medium text-gray-900">₹{(bom.totalCost ?? 0).toLocaleString()}</div>
+                      <div className="font-medium text-gray-900">{currencySign()}{(bom.totalCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
-                      <div className="font-medium text-gray-900">₹{(bom.laborCost ?? 0).toLocaleString()}</div>
+                      <div className="font-medium text-gray-900">{currencySign()}{(bom.laborCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
-                      <div className="font-medium text-gray-900">₹{(bom.totalMfgCost ?? 0).toLocaleString()}</div>
+                      <div className="font-medium text-gray-900">{currencySign()}{(bom.totalMfgCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
                       <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>

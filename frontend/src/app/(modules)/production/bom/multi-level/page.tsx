@@ -13,13 +13,14 @@ import {
   Package,
   Layers,
   Hash,
-  IndianRupee,
+  Banknote,
   Minimize2,
   Maximize2,
   Download,
   Printer,
 } from 'lucide-react';
 import { ExportMultiLevelModal, PrintPreviewModal } from '@/components/production/bom/BOMExportModals';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface BOMComponent {
   id: string;
@@ -36,7 +37,7 @@ interface BOMComponent {
   supplier: string;
   hasChildren: boolean;
   children?: BOMComponent[];
-  expanded?: boolean;
+  expanded?: boolean; currency?: string;
 }
 
 export default function MultiLevelBOMPage() {
@@ -74,7 +75,7 @@ export default function MultiLevelBOMPage() {
       supplier: r.supplier ?? '',
       hasChildren: Boolean(r.hasChildren ?? (Array.isArray(r.children) && (r.children ?? []).length > 0)),
       children: Array.isArray(r.children) ? (r.children ?? []).map(mapNode) : undefined,
-      expanded: r.expanded == null ? undefined : Boolean(r.expanded),
+      expanded: r.expanded == null ? undefined : Boolean(r.expanded), currency: r.currency,
     });
     (async () => {
       setIsLoading(true); setLoadError(null);
@@ -165,10 +166,10 @@ export default function MultiLevelBOMPage() {
             {showCosts && (
               <>
                 <div className="text-sm text-gray-700" style={{ minWidth: '120px' }}>
-                  ₹{(item.unitCost ?? 0).toLocaleString()}
+                  {currencySign(item.currency)}{(item.unitCost ?? 0).toLocaleString()}
                 </div>
                 <div className="text-sm font-medium text-blue-900" style={{ minWidth: '120px' }}>
-                  ₹{(item.totalCost ?? 0).toLocaleString()}
+                  {currencySign(item.currency)}{(item.totalCost ?? 0).toLocaleString()}
                 </div>
               </>
             )}
@@ -254,7 +255,7 @@ export default function MultiLevelBOMPage() {
             variant="outline"
             onClick={() => setShowCosts(!showCosts)}
           >
-            <IndianRupee />
+            <Banknote />
             {showCosts ? 'Hide' : 'Show'} Costs
           </Button>
           <Button
@@ -333,9 +334,9 @@ export default function MultiLevelBOMPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600">Total Cost</span>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(totals.totalCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(totals.totalCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">Manufacturing cost</div>
         </div>
 

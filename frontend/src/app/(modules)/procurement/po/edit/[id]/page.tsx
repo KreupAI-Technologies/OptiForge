@@ -11,6 +11,7 @@ import {
   type UpdatePurchaseOrderDto,
 } from '@/services/purchase-order.service';
 import { apiErrorMessage } from '@/services/purchase-requisition.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface FormState {
   poNumber: string;
@@ -56,7 +57,7 @@ export default function PurchaseOrderEditPage({ params: paramsPromise }: { param
           orderDate: po.orderDate ? String(po.orderDate).slice(0, 10) : '',
           deliveryDate: po.deliveryDate ? String(po.deliveryDate).slice(0, 10) : '',
           paymentTerms: po.paymentTerms ?? '',
-          currency: po.currency ?? 'USD',
+          currency: po.currency ?? companyCurrency(),
           status: (po.status ?? 'Draft') as POStatus,
           notes: po.notes ?? '',
           terms: po.terms ?? '',

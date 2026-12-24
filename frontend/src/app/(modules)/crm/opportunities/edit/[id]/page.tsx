@@ -9,7 +9,7 @@ import {
   Save,
   User,
   Building2,
-  DollarSign,
+  Banknote,
   Target,
   ShoppingCart,
   FileText,
@@ -21,6 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface OpportunityFormData {
   name: string;
@@ -35,7 +36,7 @@ interface OpportunityFormData {
   nextStep: string;
   leadSource: string;
   productInterest: string[];
-  customProducts: { product: string; quantity: string; unitPrice: string }[];
+  customProducts: { product: string; quantity: string; unitPrice: string; currency?: string; }[];
   competitors: string;
   customerRequirements: string;
   painPoints: string;
@@ -84,7 +85,7 @@ export default function EditOpportunityPage() {
     contact: '',
     type: 'new_business',
     amount: '',
-    currency: 'USD',
+    currency: companyCurrency(),
     probability: '50',
     expectedCloseDate: '',
     stage: 'prospecting',
@@ -134,7 +135,7 @@ export default function EditOpportunityPage() {
               ? (raw.products ?? []).map((p: any) => ({
                   product: p.name ?? p.productName ?? '',
                   quantity: String(p.quantity ?? '1'),
-                  unitPrice: String(p.unitPrice ?? p.price ?? '0'),
+                  unitPrice: String(p.unitPrice ?? p.price ?? '0'), currency: p.currency,
                 }))
               : [],
             competitors: raw.competitors ?? '',
@@ -437,7 +438,7 @@ export default function EditOpportunityPage() {
                       Amount <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="number"
                         value={formData.amount}
@@ -654,7 +655,7 @@ export default function EditOpportunityPage() {
                           <div className="col-span-2">
                             <label className="block text-xs font-medium text-gray-700 mb-1">Total</label>
                             <div className="px-3 py-2 bg-gray-200 rounded-lg text-sm font-semibold text-gray-900">
-                              ${calculateTotal(item.quantity, item.unitPrice).toLocaleString()}
+                              {currencySign(item.currency)}{calculateTotal(item.quantity, item.unitPrice).toLocaleString()}
                             </div>
                           </div>
                           <div className="col-span-1">
@@ -673,7 +674,7 @@ export default function EditOpportunityPage() {
                         <div className="text-right">
                           <p className="text-sm font-medium text-gray-600">Grand Total</p>
                           <p className="text-xl font-semibold text-gray-900">
-                            ${(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
+                            {currencySign(formData.currency)}{(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
                           </p>
                         </div>
                       </div>

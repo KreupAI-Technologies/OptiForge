@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { procurementVendorScorecardService } from '@/services/procurement-vendor-scorecard.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
-import { Building2, Star, AlertTriangle, DollarSign, Package, Users, BarChart3, Activity, Plus, Search, Eye, Edit, Target, AlertCircle, ThumbsUp, ThumbsDown, ShoppingCart, FileCheck, CheckSquare } from 'lucide-react';
+import { Building2, Star, AlertTriangle, Banknote, Package, Users, BarChart3, Activity, Plus, Search, Eye, Edit, Target, AlertCircle, ThumbsUp, ThumbsDown, ShoppingCart, FileCheck, CheckSquare } from 'lucide-react';
 
 // TypeScript Interfaces
 interface VendorPerformance {
@@ -235,7 +235,7 @@ const VendorManagementDashboard = () => {
     switch (type) {
       case 'po_created': return <ShoppingCart className="w-4 h-4" />;
       case 'grn_received': return <Package className="w-4 h-4" />;
-      case 'payment_made': return <DollarSign className="w-4 h-4" />;
+      case 'payment_made': return <Banknote className="w-4 h-4" />;
       case 'performance_review': return <BarChart3 className="w-4 h-4" />;
       case 'contract_renewed': return <FileCheck className="w-4 h-4" />;
       case 'issue_reported': return <AlertCircle className="w-4 h-4" />;
@@ -427,7 +427,7 @@ const VendorManagementDashboard = () => {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex-shrink-0 text-gray-400">
-                <DollarSign className="h-4 w-4" />
+                <Banknote className="h-4 w-4" />
               </div>
             </div>
             <h3 className="text-sm font-semibold text-gray-900">

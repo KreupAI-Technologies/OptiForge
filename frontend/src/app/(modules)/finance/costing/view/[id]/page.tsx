@@ -4,8 +4,9 @@ import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Edit, Calculator, DollarSign, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Edit, Calculator, Banknote, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface JobCosting {
   id: string;
@@ -80,7 +81,7 @@ export default function JobCostingViewPage({ params: paramsPromise }: { params: 
   }, [params.id]);
 
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(amount);
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), minimumFractionDigits: 0 }).format(amount);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -160,7 +161,7 @@ export default function JobCostingViewPage({ params: paramsPromise }: { params: 
                   <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(costing.totalActualCost)}</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
-                  <DollarSign className="h-4 w-4" />
+                  <Banknote className="h-4 w-4" />
                 </div>
               </div>
             </div>

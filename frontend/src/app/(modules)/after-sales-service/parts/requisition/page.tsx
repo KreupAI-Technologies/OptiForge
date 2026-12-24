@@ -9,6 +9,7 @@ import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, Clock, XCircle, AlertTriangle, User, MapPin, FileText, Filter, ShoppingCart, Truck } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface PartsRequisition {
   id: string;
@@ -330,7 +331,7 @@ export default function PartsRequisitionPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
             <Package className="w-5 h-5 text-green-600" />
           </div>
@@ -537,14 +538,14 @@ export default function PartsRequisitionPage() {
                         {requisition.totalItems} items
                       </div>
                       <div className="font-medium text-gray-900">
-                        ₹{((Number(requisition.totalValue) || 0) / 1000).toFixed(1)}K
+                        {compactMoney(Number(requisition.totalValue) || 0)}
                       </div>
                       <div className="text-xs text-gray-500">
-                        Est: ₹{((Number(requisition.estimatedCost) || 0) / 1000).toFixed(1)}K
+                        Est: {compactMoney(Number(requisition.estimatedCost) || 0)}
                       </div>
                       {requisition.actualCost > 0 && (
                         <div className="text-xs text-green-600">
-                          Actual: ₹{((Number(requisition.actualCost) || 0) / 1000).toFixed(1)}K
+                          Actual: {compactMoney(Number(requisition.actualCost) || 0)}
                         </div>
                       )}
                     </div>
@@ -733,16 +734,16 @@ export default function PartsRequisitionPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Estimated Cost:</span>
-                    <span className="font-medium">₹{((Number(selectedRequisition.estimatedCost) || 0) / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">{compactMoney(Number(selectedRequisition.estimatedCost) || 0)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Total Value:</span>
-                    <span className="font-medium">₹{((Number(selectedRequisition.totalValue) || 0) / 1000).toFixed(1)}K</span>
+                    <span className="font-medium">{compactMoney(Number(selectedRequisition.totalValue) || 0)}</span>
                   </div>
                   {selectedRequisition.actualCost > 0 && (
                     <div className="flex justify-between">
                       <span className="text-gray-600">Actual Cost:</span>
-                      <span className="font-medium text-green-600">₹{((Number(selectedRequisition.actualCost) || 0) / 1000).toFixed(1)}K</span>
+                      <span className="font-medium text-green-600">{compactMoney(Number(selectedRequisition.actualCost) || 0)}</span>
                     </div>
                   )}
                   {selectedRequisition.supplier && (
@@ -790,8 +791,8 @@ export default function PartsRequisitionPage() {
                           </td>
                           <td>
                             <div>
-                              <div>₹{(item.unitCost ?? 0).toLocaleString()}</div>
-                              <div className="text-gray-500">Total: ₹{(item.totalCost ?? 0).toLocaleString()}</div>
+                              <div>{currencySign()}{(item.unitCost ?? 0).toLocaleString()}</div>
+                              <div className="text-gray-500">Total: {currencySign()}{(item.totalCost ?? 0).toLocaleString()}</div>
                             </div>
                           </td>
                           <td>

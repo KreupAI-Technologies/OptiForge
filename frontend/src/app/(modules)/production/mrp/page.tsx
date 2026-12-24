@@ -43,6 +43,7 @@ import {
 } from './_lib/mrp-mappers';
 import { describeRun, runMrp } from './_lib/run-mrp';
 import { readable } from '@/lib/readable';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface MRPRequirement {
@@ -108,7 +109,7 @@ interface PurchaseSuggestion {
   leadTimeDays: number;
   orderByDate: string;
   priority: 'High' | 'Medium' | 'Low';
-  selected: boolean;
+  selected: boolean; currency?: string;
 }
 
 interface ExcessStock {
@@ -484,7 +485,7 @@ const MRPPage: React.FC = () => {
             <div>
               <p className="text-sm text-gray-600">Purchase Suggestions</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{purchaseSuggestionsCount}</p>
-              <p className="text-xs text-gray-500 mt-1">₹{totalPurchaseValue.toLocaleString()}</p>
+              <p className="text-xs text-gray-500 mt-1">{currencySign()}{totalPurchaseValue.toLocaleString()}</p>
             </div>
             <ShoppingCart className="w-5 h-5 text-green-500 opacity-80" />
           </div>
@@ -729,11 +730,11 @@ const MRPPage: React.FC = () => {
                           </div>
                           <div>
                             <span className="text-gray-600">Unit Cost:</span>
-                            <span className="ml-2 font-medium">₹{(item.unitCost ?? 0).toLocaleString()}</span>
+                            <span className="ml-2 font-medium">{currencySign()}{(item.unitCost ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-600">Total Cost:</span>
-                            <span className="ml-2 font-medium">₹{(item.totalCost ?? 0).toLocaleString()}</span>
+                            <span className="ml-2 font-medium">{currencySign()}{(item.totalCost ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-600">Affected Work Orders:</span>
@@ -930,11 +931,11 @@ const MRPPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="text-right text-gray-900">
-                        ₹{(item.unitCost ?? 0).toLocaleString()}
+                        {currencySign(item.currency)}{(item.unitCost ?? 0).toLocaleString()}
                       </td>
                       <td className="text-right">
                         <div className="font-medium text-gray-900">
-                          ₹{(item.totalCost ?? 0).toLocaleString()}
+                          {currencySign(item.currency)}{(item.totalCost ?? 0).toLocaleString()}
                         </div>
                       </td>
                       <td className="text-gray-900">{item.requiredDate}</td>
@@ -966,7 +967,7 @@ const MRPPage: React.FC = () => {
                     </td>
                     <td className="text-right">
                       <div className="font-semibold text-gray-900">
-                        ₹{totalPurchaseValue.toLocaleString()}
+                        {currencySign()}{totalPurchaseValue.toLocaleString()}
                       </div>
                     </td>
                     <td colSpan={4}></td>
@@ -1011,7 +1012,7 @@ const MRPPage: React.FC = () => {
                         {(item.excessQty ?? 0).toLocaleString()}
                       </td>
                       <td className="text-right font-medium text-gray-900">
-                        ₹{(item.valueAmount ?? 0).toLocaleString()}
+                        {currencySign()}{(item.valueAmount ?? 0).toLocaleString()}
                       </td>
                       <td className="text-gray-900">{item.lastMovementDate}</td>
                       <td className="text-right">
@@ -1043,7 +1044,7 @@ const MRPPage: React.FC = () => {
                 <div>
                   <h4 className="text-sm font-semibold text-gray-900 mb-1">Excess Stock Summary</h4>
                   <p className="text-sm text-gray-700">
-                    Total excess stock value: ₹
+                    Total excess stock value: {currencySign()}
                     {excessStock.reduce((sum, item) => sum + (Number(item.valueAmount) || 0), 0).toLocaleString()}
                   </p>
                   <p className="text-sm text-gray-700 mt-1">

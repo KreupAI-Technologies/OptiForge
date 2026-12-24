@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, DollarSign } from 'lucide-react';
+import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, Banknote } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ABCItem {
   id: string;
@@ -22,7 +23,7 @@ interface ABCItem {
   uom: string;
   turnoverRate: number;
   currentStock: number;
-  recommendedPolicy: string;
+  recommendedPolicy: string; currency?: string;
 }
 
 export default function ABCAnalysisPage() {
@@ -73,7 +74,7 @@ export default function ABCAnalysisPage() {
           uom: it.uom ?? '',
           turnoverRate: Number(it.turnoverRate ?? 0),
           currentStock: Number(it.currentStock ?? 0),
-          recommendedPolicy: it.recommendedPolicy ?? '',
+          recommendedPolicy: it.recommendedPolicy ?? '', currency: it.currency,
         }));
         if (!cancelled) {
           setClassSummary(summary);
@@ -163,7 +164,7 @@ export default function ABCAnalysisPage() {
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xs text-gray-600">
-            <p className="font-semibold">${(getClassStats('A').value / 1000).toFixed(1)}K value</p>
+            <p className="font-semibold">{compactMoney(getClassStats('A').value)} value</p>
             <p>{getClassStats('A').percent.toFixed(1)}% of total " High control</p>
           </div>
         </div>
@@ -177,7 +178,7 @@ export default function ABCAnalysisPage() {
             <Package className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xs text-gray-600">
-            <p className="font-semibold">${(getClassStats('B').value / 1000).toFixed(1)}K value</p>
+            <p className="font-semibold">{compactMoney(getClassStats('B').value)} value</p>
             <p>{getClassStats('B').percent.toFixed(1)}% of total " Moderate control</p>
           </div>
         </div>
@@ -191,7 +192,7 @@ export default function ABCAnalysisPage() {
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xs text-gray-600">
-            <p className="font-semibold">${(getClassStats('C').value / 1000).toFixed(1)}K value</p>
+            <p className="font-semibold">{compactMoney(getClassStats('C').value)} value</p>
             <p>{getClassStats('C').percent.toFixed(1)}% of total " Simple control</p>
           </div>
         </div>
@@ -200,9 +201,9 @@ export default function ABCAnalysisPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${(getTotalValue() / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(getTotalValue())}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xs text-gray-600">
             <p>Annual usage value</p>
@@ -224,7 +225,7 @@ export default function ABCAnalysisPage() {
                 className="bg-red-600 h-6 rounded-full flex items-center justify-end pr-3"
                 style={{ width: `${getClassStats('A').percent}%` }}
               >
-                <span className="text-xs font-semibold text-white">${(getClassStats('A').value / 1000).toFixed(0)}K</span>
+                <span className="text-xs font-semibold text-white">{compactMoney(getClassStats('A').value)}</span>
               </div>
             </div>
           </div>
@@ -239,7 +240,7 @@ export default function ABCAnalysisPage() {
                 className="bg-yellow-600 h-6 rounded-full flex items-center justify-end pr-3"
                 style={{ width: `${getClassStats('B').percent}%` }}
               >
-                <span className="text-xs font-semibold text-white">${(getClassStats('B').value / 1000).toFixed(0)}K</span>
+                <span className="text-xs font-semibold text-white">{compactMoney(getClassStats('B').value)}</span>
               </div>
             </div>
           </div>
@@ -254,7 +255,7 @@ export default function ABCAnalysisPage() {
                 className="bg-green-600 h-6 rounded-full flex items-center justify-end pr-3"
                 style={{ width: `${getClassStats('C').percent}%` }}
               >
-                <span className="text-xs font-semibold text-white">${(getClassStats('C').value / 1000).toFixed(0)}K</span>
+                <span className="text-xs font-semibold text-white">{compactMoney(getClassStats('C').value)}</span>
               </div>
             </div>
           </div>
@@ -326,11 +327,11 @@ export default function ABCAnalysisPage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <div className="font-semibold text-gray-900">${item.unitCost}</div>
+                    <div className="font-semibold text-gray-900">{currencySign(item.currency)}{item.unitCost}</div>
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-blue-600">
-                      ${(item.annualUsageValue ?? 0).toLocaleString()}
+                      {currencySign(item.currency)}{(item.annualUsageValue ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td className="text-center">

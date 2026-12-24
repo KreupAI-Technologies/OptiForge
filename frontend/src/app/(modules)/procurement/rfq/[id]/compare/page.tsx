@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   Download,
   TrendingDown,
-  DollarSign,
+  Banknote,
   Truck,
   Award,
   AlertCircle,
@@ -22,6 +22,7 @@ import {
   Printer,
   Zap,
 } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 export default function QuotationComparisonPage() {
   const params = useParams()
@@ -256,7 +257,7 @@ export default function QuotationComparisonPage() {
                   </div>
                   <div className="flex justify-between text-base font-semibold pt-2 border-t">
                     <span>Total:</span>
-                    <span className="text-blue-600">${(vendor.totalAmount ?? 0).toLocaleString()}</span>
+                    <span className="text-blue-600">{currencySign()}{(vendor.totalAmount ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
 
@@ -355,13 +356,13 @@ export default function QuotationComparisonPage() {
                     <div className="text-xs text-gray-500">{item.unit}</div>
                   </td>
                   <td className="text-center font-medium text-green-600">
-                    ${(item.lowestPrice ?? 0).toLocaleString()}
+                    {currencySign()}{(item.lowestPrice ?? 0).toLocaleString()}
                   </td>
                   <td className="text-center text-gray-900">
-                    ${(item.averagePrice ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                    {currencySign()}{(item.averagePrice ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}
                   </td>
                   <td className="text-center text-gray-900">
-                    ${(item.highestPrice ?? 0).toLocaleString()}
+                    {currencySign()}{(item.highestPrice ?? 0).toLocaleString()}
                   </td>
                   <td className="border-l">
                     <div className="space-y-1">
@@ -370,7 +371,7 @@ export default function QuotationComparisonPage() {
                           <span className="text-gray-700">{vq.vendorName}</span>
                           <span className="flex items-center gap-2">
                             <span className={vq.isLowest ? 'text-green-600 font-medium' : 'text-gray-900'}>
-                              ${(vq.unitPrice ?? 0).toLocaleString()}
+                              {currencySign()}{(vq.unitPrice ?? 0).toLocaleString()}
                               {vq.isLowest && <TrendingDown className="h-3 w-3 inline ml-1" />}
                             </span>
                             <span className={vq.isFastest ? 'text-blue-600 font-medium' : 'text-gray-500'}>
@@ -394,7 +395,7 @@ export default function QuotationComparisonPage() {
         <h3 className="text-sm font-semibold text-gray-900 mb-2">Evaluation Criteria</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           <div className="flex items-center gap-3">
-            <DollarSign className="h-5 w-5 text-blue-500 bg-blue-100 rounded-lg p-1.5" />
+            <Banknote className="h-5 w-5 text-blue-500 bg-blue-100 rounded-lg p-1.5" />
             <div>
               <p className="text-sm font-medium text-gray-900">Price (40%)</p>
               <p className="text-xs text-gray-500">Total cost comparison</p>

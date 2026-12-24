@@ -14,7 +14,7 @@ import {
   FolderKanban,
   Calendar,
   Users,
-  DollarSign,
+  Banknote,
   AlertCircle,
   CheckCircle,
   Clock,
@@ -52,6 +52,7 @@ import {
     PRIORITY_VALUE,
 } from '@/services/project-portfolio.service';
 import { DocumentControlWidget } from '@/components/project-management/DocumentControlWidget';
+import { companyCurrency } from '@/lib/currency';
 
 interface Project {
     id: string;
@@ -267,7 +268,7 @@ export default function ProjectsListPage() {
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'INR',
+            currency: companyCurrency(),
             minimumFractionDigits: 0,
         }).format(amount);
     };
@@ -552,7 +553,7 @@ export default function ProjectsListPage() {
                             <p className="text-xl font-semibold text-emerald-700 leading-none mt-1">{formatCurrency(stats.totalBudget)}</p>
                         </div>
                         <div className="flex-shrink-0 text-gray-600">
-                            <DollarSign className="h-4 w-4" />
+                            <Banknote className="h-4 w-4" />
                         </div>
                     </div>
                 </div>

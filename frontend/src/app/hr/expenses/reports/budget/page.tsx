@@ -7,6 +7,7 @@ import { PieChart, TrendingUp, TrendingDown, Download, Calendar, AlertCircle } f
 import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface DepartmentBudget {
   department: string;
@@ -18,7 +19,7 @@ interface DepartmentBudget {
   categoryBreakdown: {
     category: string;
     spent: number;
-    budget: number;
+    budget: number; currency?: string;
   }[];
 }
 
@@ -50,7 +51,7 @@ export default function BudgetReportPage() {
             ? (b.categoryBreakdown ?? []).map((c: any) => ({
                 category: c.category ?? '',
                 spent: Number(c.spent ?? 0),
-                budget: Number(c.budget ?? 0),
+                budget: Number(c.budget ?? 0), currency: c.currency,
               }))
             : [];
           return {
@@ -210,7 +211,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-gray-600">Total Budget</p>
             <PieChart className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.budget) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(totals.budget) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{filteredData.length} departments</p>
         </div>
 
@@ -219,7 +220,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-gray-600">Total Spent</p>
             <TrendingDown className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.spent) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(totals.spent) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{percentOf(totals.spent, totals.budget)}% of budget</p>
         </div>
 
@@ -228,7 +229,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-gray-600">Pending</p>
             <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.pending) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(totals.pending) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{percentOf(totals.pending, totals.budget)}% of budget</p>
         </div>
 
@@ -237,7 +238,7 @@ export default function BudgetReportPage() {
             <p className="text-sm text-gray-600">Available</p>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(totals.available) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(totals.available) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">{percentOf(totals.available, totals.budget)}% remaining</p>
         </div>
 
@@ -317,8 +318,8 @@ export default function BudgetReportPage() {
             {/* Progress Bar */}
             <div className="mb-2">
               <div className="flex justify-between text-sm text-gray-600 mb-2">
-                <span>Spent: ₹{(dept.spentAmount ?? 0).toLocaleString('en-IN')}</span>
-                <span>Budget: ₹{(dept.budgetAmount ?? 0).toLocaleString('en-IN')}</span>
+                <span>Spent: {currencySign()}{(dept.spentAmount ?? 0).toLocaleString('en-IN')}</span>
+                <span>Budget: {currencySign()}{(dept.budgetAmount ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-6 overflow-hidden">
                 <div className="flex h-full">
@@ -343,9 +344,9 @@ export default function BudgetReportPage() {
                 </div>
               </div>
               <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>Spent: ₹{((Number(dept.spentAmount) || 0) / 1000).toFixed(0)}k</span>
-                <span>Pending: ₹{((Number(dept.pendingAmount) || 0) / 1000).toFixed(0)}k</span>
-                <span>Available: ₹{((Number(dept.availableAmount) || 0) / 1000).toFixed(0)}k</span>
+                <span>Spent: {currencySign()}{((Number(dept.spentAmount) || 0) / 1000).toFixed(0)}k</span>
+                <span>Pending: {currencySign()}{((Number(dept.pendingAmount) || 0) / 1000).toFixed(0)}k</span>
+                <span>Available: {currencySign()}{((Number(dept.availableAmount) || 0) / 1000).toFixed(0)}k</span>
               </div>
             </div>
 
@@ -375,8 +376,8 @@ export default function BudgetReportPage() {
                         />
                       </div>
                       <div className="flex justify-between text-xs text-gray-600">
-                        <span>₹{((Number(cat.spent) || 0) / 1000).toFixed(0)}k / ₹{((Number(cat.budget) || 0) / 1000).toFixed(0)}k</span>
-                        <span>₹{((cat.budget - cat.spent) / 1000).toFixed(0)}k left</span>
+                        <span>{currencySign(cat.currency)}{((Number(cat.spent) || 0) / 1000).toFixed(0)}k / {currencySign(cat.currency)}{((Number(cat.budget) || 0) / 1000).toFixed(0)}k</span>
+                        <span>{currencySign(cat.currency)}{((cat.budget - cat.spent) / 1000).toFixed(0)}k left</span>
                       </div>
                     </div>
                   );

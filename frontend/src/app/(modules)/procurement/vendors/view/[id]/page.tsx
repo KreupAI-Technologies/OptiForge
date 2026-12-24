@@ -32,17 +32,17 @@ import {
   Send,
   ExternalLink,
   PauseCircle,
-  IndianRupee,
+  Banknote,
   Building,
   BadgeCheck,
   Factory,
   Truck,
   Target,
   Timer,
-  CircleDollarSign,
   Hash,
   Eye,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ContactPerson {
   id: string;
@@ -545,11 +545,11 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
   const formatCurrency = (amount: number) => {
     if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+      return `${compactMoney(amount)}`;
     } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
+      return `${compactMoney(amount)}`;
     } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
+      return `${currencySign()}${amount.toLocaleString('en-IN')}`;
     }
   };
 
@@ -715,7 +715,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600">Total Spend (YTD)</span>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{formatCurrency(vendor.totalSpendYTD)}</p>
           <p className="text-xs text-gray-600 mt-1">Financial Year 2025-26</p>
@@ -762,7 +762,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <div className="grid grid-cols-3 gap-2 text-sm">
                 {vendor.riskIndicators.paymentDisputes > 0 && (
                   <div className="flex items-center space-x-2">
-                    <CircleDollarSign className="h-4 w-4 text-red-600" />
+                    <Banknote className="h-4 w-4 text-red-600" />
                     <span className="text-red-700">
                       {vendor.riskIndicators.paymentDisputes} Payment Disputes
                     </span>

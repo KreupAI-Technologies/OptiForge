@@ -12,6 +12,7 @@ import {
   salesHandoverService,
 } from '@/services/sales-handover.service';
 import { AcceptHandoverModal, NewHandoverModal, RejectHandoverModal } from './HandoverModals';
+import { companyCurrency } from '@/lib/currency';
 
 const TONE: Record<HandoverStatus, string> = {
   Pending: 'bg-yellow-100 text-yellow-800',
@@ -25,7 +26,7 @@ const errText = (e: unknown, f: string) => (e instanceof Error ? e.message : f);
 const money = (n?: number | string) =>
   n === undefined || n === null
     ? '—'
-    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(Number(n) || 0);
 
 type Dialog = { kind: 'new' } | { kind: 'accept' | 'reject'; h: Handover };
 

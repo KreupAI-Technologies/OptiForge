@@ -21,6 +21,7 @@ import {
   GripVertical,
   Target,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // Types
 interface Opportunity {
@@ -98,7 +99,7 @@ const mapApiOpportunity = (o: any): Opportunity => ({
   name: o?.name ?? '',
   company: o?.customerName ?? o?.account ?? o?.company ?? '',
   value: Number(o?.amount ?? o?.value ?? 0),
-  currency: o?.currency ?? 'USD',
+  currency: o?.currency ?? companyCurrency(),
   stage: normalizeStage(String(o?.stage ?? '')),
   probability: Number(o?.probability ?? 0),
   expectedCloseDate: o?.expectedCloseDate ? new Date(o.expectedCloseDate) : new Date(),
@@ -125,7 +126,7 @@ const mapApiOpportunity = (o: any): Opportunity => ({
 });
 
 // Format currency
-const formatCurrency = (value: number, currency: string = 'USD') => {
+const formatCurrency = (value: number, currency: string = companyCurrency()) => {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,

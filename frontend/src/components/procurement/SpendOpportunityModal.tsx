@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
 import { procurementSavingsService } from '@/services/procurement-savings.service'
+import { currencySign } from '@/lib/currency';
 
 export interface SpendOpportunityDetail {
   id: string
@@ -15,7 +16,7 @@ export interface SpendOpportunityDetail {
   difficulty: string
   timeframe: string
   impact: string
-  status: string
+  status: string; currency?: string;
 }
 
 const TYPE_TO_INITIATIVE: Record<string, string> = {
@@ -88,7 +89,7 @@ export function SpendOpportunityModal({
           </div>
           <div>
             <dt className="text-gray-500">Potential savings</dt>
-            <dd className="font-semibold text-green-700">${Math.round(o.potential).toLocaleString()}</dd>
+            <dd className="font-semibold text-green-700">{currencySign(o.currency)}{Math.round(o.potential).toLocaleString()}</dd>
           </div>
           <div>
             <dt className="text-gray-500">Timeframe</dt>

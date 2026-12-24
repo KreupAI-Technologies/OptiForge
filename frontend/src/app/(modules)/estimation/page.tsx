@@ -10,11 +10,12 @@ import {
   TrendingUp,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   ArrowUpRight,
   BarChart3,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+import { compactMoney } from '@/lib/currency';
 
 interface EstimationStats {
   totalEstimates: number
@@ -39,7 +40,7 @@ interface Estimate {
   validUntil: string
   estimator: string
   priority: 'high' | 'medium' | 'low'
-  items: number
+  items: number; currency?: string;
 }
 
 interface RecentActivity {
@@ -132,7 +133,7 @@ export default function EstimationDashboard() {
             validUntil: (e.validUntil || '').slice(0, 10),
             estimator: e.submittedBy || '—',
             priority: 'medium',
-            items: 0,
+            items: 0, currency: e.currency,
           })),
         )
 
@@ -221,10 +222,10 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Est. Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalEstimatedValue) || 0) / 10000000).toFixed(1)}Cr</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalEstimatedValue) || 0)}</p>
                 <p className="text-xs text-gray-600 mt-1">Pipeline value</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -284,7 +285,7 @@ export default function EstimationDashboard() {
                     <div className="flex items-center justify-between text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Estimated Value</p>
-                        <p className="font-semibold text-gray-900">₹{((Number(estimate.estimatedValue) || 0) / 10000000).toFixed(2)}Cr</p>
+                        <p className="font-semibold text-gray-900">{compactMoney(Number(estimate.estimatedValue) || 0, estimate.currency)}</p>
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(estimate.priority)}`}>
@@ -342,7 +343,7 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Estimate Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.avgEstimateValue) || 0) / 100000).toFixed(1)}L</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgEstimateValue) || 0)}</p>
                 <p className="text-xs text-green-600 mt-1">+12% from last month</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">

@@ -7,6 +7,7 @@ import { CheckCircle, XCircle, Clock, Check, X, AlertCircle, Search, Filter, Cal
 import DataTable from '@/components/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { currencySign } from '@/lib/currency';
 
 interface OvertimeApproval {
   id: string;
@@ -176,7 +177,7 @@ export default function OTApprovalPage() {
     },
     { key: 'calculatedAmount', label: 'Amount', sortable: true,
       render: (v: number) => (
-        <div className="font-semibold text-green-700">₹{v.toLocaleString('en-IN')}</div>
+        <div className="font-semibold text-green-700">{currencySign()}{v.toLocaleString('en-IN')}</div>
       )
     },
     { key: 'reason', label: 'Reason', sortable: false,
@@ -271,7 +272,7 @@ export default function OTApprovalPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-semibold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-green-600">{currencySign()}{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <Calendar className="h-5 w-5 text-green-400" />
           </div>
@@ -394,7 +395,7 @@ export default function OTApprovalPage() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Amount:</span>
-                  <span className="font-medium text-green-700">₹{(selectedRequest.calculatedAmount ?? 0).toLocaleString('en-IN')}</span>
+                  <span className="font-medium text-green-700">{currencySign()}{(selectedRequest.calculatedAmount ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">Reason:</span>

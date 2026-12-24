@@ -15,12 +15,13 @@ import {
   MessageSquare,
   Search,
   Download,
-  DollarSign,
+  Banknote,
   Calendar,
   AlertCircle,
 } from 'lucide-react'
 import { currentActorName } from '@/lib/current-actor';
 import { rowMatches } from '@/lib/row-search';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface PendingEstimate {
   id: string
@@ -38,7 +39,7 @@ interface PendingEstimate {
   priority: 'high' | 'medium' | 'low'
   approvalLevel: string
   comments: number
-  documents: number
+  documents: number; currency?: string;
 }
 
 const COMPANY_ID = 'default-company-id'
@@ -68,7 +69,7 @@ function mapEstimateToPending(est: CostEstimate): PendingEstimate {
     priority: 'medium',
     approvalLevel: '',
     comments: 0,
-    documents: 0,
+    documents: 0, currency: est.currency,
   }
 }
 
@@ -186,10 +187,10 @@ export default function EstimateWorkflowPendingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue, sharedCurrency(pendingEstimates))}</p>
               <p className="text-xs text-gray-600 mt-1">Pending pipeline</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -276,7 +277,7 @@ export default function EstimateWorkflowPendingPage() {
                     <p className="text-gray-900">{estimate.customerName}</p>
                   </td>
                   <td>
-                    <p className="font-semibold text-green-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-semibold text-green-600">{compactMoney(Number(estimate.estimatedValue) || 0, estimate.currency)}</p>
                   </td>
                   <td>
                     <div className="flex items-center gap-1 text-gray-900">

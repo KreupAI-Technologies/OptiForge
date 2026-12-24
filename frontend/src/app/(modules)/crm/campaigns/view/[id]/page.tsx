@@ -3,11 +3,12 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Trash2, Mail, Users, Target, Calendar, DollarSign, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Mail, Users, Target, Calendar, Banknote, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog } from '@/components/ui';
 import { toast } from '@/hooks/use-toast';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 interface Campaign {
   id: string;
@@ -306,9 +307,9 @@ export default function CampaignViewPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${(campaign.revenue ?? 0).toLocaleString()}</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{(campaign.revenue ?? 0).toLocaleString()}</p>
           <p className="text-sm text-gray-600 mt-1">ROI: {roi.toFixed(1)}%</p>
         </div>
 
@@ -335,8 +336,8 @@ export default function CampaignViewPage() {
             <p className="text-sm font-medium text-gray-600">Budget Used</p>
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${(campaign.spent ?? 0).toLocaleString()}</p>
-          <p className="text-sm text-gray-600 mt-1">of ${(campaign.budget ?? 0).toLocaleString()} ({budgetUsed.toFixed(0)}%)</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{(campaign.spent ?? 0).toLocaleString()}</p>
+          <p className="text-sm text-gray-600 mt-1">of {currencySign()}{(campaign.budget ?? 0).toLocaleString()} ({budgetUsed.toFixed(0)}%)</p>
         </div>
       </div>
 
@@ -496,17 +497,17 @@ export default function CampaignViewPage() {
             <div className="space-y-2">
               <div>
                 <p className="text-sm text-gray-500 mb-1">Total Budget</p>
-                <p className="text-xl font-semibold text-gray-900">${(campaign.budget ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(campaign.budget ?? 0).toLocaleString()}</p>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                <p className="text-xl font-semibold text-gray-900">${(campaign.spent ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(campaign.spent ?? 0).toLocaleString()}</p>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Remaining</p>
-                <p className="text-xl font-semibold text-green-600">${(campaign.budget - campaign.spent).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-green-600">{currencySign()}{(campaign.budget - campaign.spent).toLocaleString()}</p>
               </div>
 
               <div>

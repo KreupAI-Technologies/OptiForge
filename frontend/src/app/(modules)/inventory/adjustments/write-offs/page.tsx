@@ -6,6 +6,7 @@ import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
 import { AlertTriangle, Trash2, Package, Warehouse, Calendar, User, FileText, Search, Eye, TrendingDown, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface WriteOff {
   id: number;
@@ -24,7 +25,7 @@ interface WriteOff {
   status: 'draft' | 'pending-approval' | 'approved' | 'rejected';
   approvedBy?: string;
   approvedDate?: string;
-  batchNumber?: string;
+  batchNumber?: string; currency?: string;
 }
 
 export default function WriteOffsPage() {
@@ -86,7 +87,7 @@ export default function WriteOffsPage() {
               status: mapStatus(r?.status ?? ''),
               approvedBy: r?.approvedBy ?? undefined,
               approvedDate: r?.approvedAt ? String(r.approvedAt).slice(0, 10) : undefined,
-              batchNumber: line?.batchNumber ?? undefined,
+              batchNumber: line?.batchNumber ?? undefined, currency: r?.currency,
             };
           });
         setWriteOffs(mapped);
@@ -181,7 +182,7 @@ export default function WriteOffsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingDown className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalValue, sharedCurrency(writeOffs))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Value Loss</div>
           <div className="text-xs text-gray-600 mt-1">All Write-Offs</div>
@@ -300,7 +301,7 @@ export default function WriteOffsPage() {
                   <td>
                     <div className="flex items-center space-x-1 text-red-600 font-semibold">
                       <TrendingDown className="w-4 h-4" />
-                      <span>₹{((Number(wo.totalValue) || 0) / 1000).toFixed(1)}K</span>
+                      <span>{compactMoney(Number(wo.totalValue) || 0, wo.currency)}</span>
                     </div>
                   </td>
                   <td>

@@ -7,6 +7,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { useToast } from '@/components/ui';
 import { movementEntry } from '@/components/inventory/movement-entry';
 import { ArrowLeft, Save, Plus, Info, Search } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface StockMovementForm {
   itemId: string;
@@ -453,7 +454,7 @@ export default function StockMovementAddPage() {
                           </div>
                           <div>
                             <span className="text-gray-600">Unit Cost:</span>
-                            <div className="font-medium text-gray-900">₹{Number(formData.unitCost ?? 0).toFixed(2)}</div>
+                            <div className="font-medium text-gray-900">{currencySign()}{Number(formData.unitCost ?? 0).toFixed(2)}</div>
                           </div>
                         </div>
                       </div>
@@ -654,7 +655,7 @@ export default function StockMovementAddPage() {
                       <div>
                         <span className="text-blue-700">Total Value:</span>
                         <div className="font-semibold text-base text-blue-900">
-                          ₹{(formData.quantity * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                          {currencySign()}{(formData.quantity * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                       </div>
                     </div>

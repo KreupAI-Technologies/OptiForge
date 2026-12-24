@@ -8,6 +8,7 @@ import { TrendingUp, Download, MapPin, Plane, Hotel, Users, AlertCircle } from '
 import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface TravelExpense {
   id: string;
@@ -23,7 +24,7 @@ interface TravelExpense {
   hotelCost: number;
   mealsCost: number;
   localTransportCost: number;
-  totalCost: number;
+  totalCost: number; currency?: string;
 }
 
 export default function TravelAnalyticsPage() {
@@ -62,7 +63,7 @@ export default function TravelAnalyticsPage() {
             localTransportCost,
             totalCost: Number(
               r.totalCost ?? r.totalAmount ?? flightCost + hotelCost + mealsCost + localTransportCost,
-            ),
+            ), currency: r.currency,
           };
         });
         if (!cancelled) setTravelData(mapped);
@@ -206,7 +207,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-gray-600">Total Cost</p>
             <MapPin className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.cost) || 0) / 100000).toFixed(1)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.cost) || 0)}</p>
           <p className="text-xs text-gray-600 mt-1">All travel expenses</p>
         </div>
 
@@ -215,7 +216,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-gray-600">Avg Per Trip</p>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgCostPerTrip) || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.avgCostPerTrip) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-xs text-gray-600 mt-1">Average trip cost</p>
         </div>
 
@@ -224,7 +225,7 @@ export default function TravelAnalyticsPage() {
             <p className="text-sm text-gray-600">Avg Per Day</p>
             <Hotel className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgCostPerDay) || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.avgCostPerDay) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-xs text-gray-600 mt-1">Daily average</p>
         </div>
       </div>
@@ -236,7 +237,7 @@ export default function TravelAnalyticsPage() {
             <Plane className="h-4 w-4 text-blue-600" />
             <p className="text-sm font-medium text-gray-700">Flight</p>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.flight) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.flight) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.flight, stats.cost) : 0}% of total</p>
         </div>
 
@@ -245,7 +246,7 @@ export default function TravelAnalyticsPage() {
             <Hotel className="h-4 w-4 text-purple-600" />
             <p className="text-sm font-medium text-gray-700">Hotel</p>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.hotel) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.hotel) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.hotel, stats.cost) : 0}% of total</p>
         </div>
 
@@ -254,7 +255,7 @@ export default function TravelAnalyticsPage() {
             <Users className="h-4 w-4 text-green-600" />
             <p className="text-sm font-medium text-gray-700">Meals</p>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.meals) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.meals) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.meals, stats.cost) : 0}% of total</p>
         </div>
 
@@ -263,7 +264,7 @@ export default function TravelAnalyticsPage() {
             <MapPin className="h-4 w-4 text-orange-600" />
             <p className="text-sm font-medium text-gray-700">Transport</p>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.transport) || 0) / 1000).toFixed(0)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.transport) || 0) / 1000).toFixed(0)}k</p>
           <p className="text-xs text-gray-500 mt-1">{stats.cost > 0 ? percentOf(stats.transport, stats.cost) : 0}% of total</p>
         </div>
       </div>
@@ -312,8 +313,8 @@ export default function TravelAnalyticsPage() {
                 <p className="text-xs text-gray-500">{dest.count} trips</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-gray-900">₹{((Number(dest.totalCost) || 0) / 1000).toFixed(0)}k</p>
-                <p className="text-xs text-gray-500">₹{Math.round(dest.totalCost / (dest.count || 1) / 1000)}k avg</p>
+                <p className="text-sm font-semibold text-gray-900">{currencySign()}{((Number(dest.totalCost) || 0) / 1000).toFixed(0)}k</p>
+                <p className="text-xs text-gray-500">{currencySign()}{Math.round(dest.totalCost / (dest.count || 1) / 1000)}k avg</p>
               </div>
             </div>
           ))}
@@ -356,7 +357,7 @@ export default function TravelAnalyticsPage() {
                     </div>
                   </td>
                   <td className="text-gray-700">{trip.days}</td>
-                  <td className="font-semibold text-gray-900">₹{(trip.totalCost ?? 0).toLocaleString('en-IN')}</td>
+                  <td className="font-semibold text-gray-900">{currencySign(trip.currency)}{(trip.totalCost ?? 0).toLocaleString('en-IN')}</td>
                 </tr>
               ))}
             </tbody>

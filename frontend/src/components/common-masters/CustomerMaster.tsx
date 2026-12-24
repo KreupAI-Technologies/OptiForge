@@ -3,10 +3,11 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, DollarSign, CreditCard, FileText, Grid, List } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, Banknote, CreditCard, FileText, Grid, List } from 'lucide-react';
 import { commonMastersService, Customer } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 /** Names for the pick lists, with the record's current value kept as an option. */
 const withCurrent = (names: string[], current?: string) =>
@@ -280,16 +281,16 @@ const CustomerMaster: React.FC = () => {
                       </div>
                     </td>
                     <td>
-                      <div className="text-gray-900">${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-900">{currencySign(customer.currency)}{(customer.creditInfo.creditLimit ?? 0).toLocaleString()}</div>
                       <div className="text-gray-500">{customer.creditInfo.paymentTerms}</div>
                       <span className={getRatingBadge(customer.creditInfo.creditRating)}>
                         {customer.creditInfo.creditRating}
                       </span>
                     </td>
                     <td>
-                      <div className="text-gray-900">${(customer.salesInfo.totalSales ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-900">{currencySign(customer.currency)}{(customer.salesInfo.totalSales ?? 0).toLocaleString()}</div>
                       <div className="text-gray-500">{customer.salesInfo.salesRep}</div>
-                      <div className="text-gray-500">Avg: ${(customer.salesInfo.averageOrderValue ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">Avg: {currencySign(customer.currency)}{(customer.salesInfo.averageOrderValue ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
                       <span className={getStatusBadge(customer.status)}>
@@ -365,8 +366,8 @@ const CustomerMaster: React.FC = () => {
                   {customer.address.city}, {customer.address.state}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <DollarSign className="w-4 h-4" />
-                  Credit: ${(customer.creditInfo.creditLimit ?? 0).toLocaleString()}
+                  <Banknote className="w-4 h-4" />
+                  Credit: {currencySign(customer.currency)}{(customer.creditInfo.creditLimit ?? 0).toLocaleString()}
                 </div>
               </div>
               <div className="flex justify-between items-center">
@@ -454,7 +455,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
     pricing: customer?.pricing || {
       priceList: '',
       discountPercentage: 0,
-      currency: 'USD'
+      currency: companyCurrency()
     },
     salesInfo: customer?.salesInfo || {
       salesRep: '',
@@ -475,7 +476,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
     { id: 'contact', label: 'Contact & Address', icon: MapPin },
     { id: 'tax', label: 'Tax Info', icon: FileText },
     { id: 'credit', label: 'Credit & Payment', icon: CreditCard },
-    { id: 'pricing', label: 'Pricing', icon: DollarSign },
+    { id: 'pricing', label: 'Pricing', icon: Banknote },
     { id: 'sales', label: 'Sales Info', icon: Star }
   ];
 

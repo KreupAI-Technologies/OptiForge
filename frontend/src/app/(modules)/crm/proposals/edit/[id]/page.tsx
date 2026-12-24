@@ -8,6 +8,7 @@ import { ArrowLeft, Save, X, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { MasterDataService, MDCustomer, MDEmployee, mdLabel } from '@/services/master-data.service';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 interface Proposal {
   id: string;
@@ -376,7 +377,7 @@ export default function ProposalEditPage() {
                   {/* Total Value */}
                   <div>
                     <label htmlFor="totalValue" className="block text-sm font-medium text-gray-700 mb-1">
-                      Total Value ($) *
+                      Total Value ({currencySign()}) *
                     </label>
                     <input
                       type="number"
@@ -517,7 +518,7 @@ export default function ProposalEditPage() {
 
                 <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total Value</p>
-                  <p className="text-xl font-semibold text-green-600">${(formData.totalValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">{currencySign()}{(formData.totalValue ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

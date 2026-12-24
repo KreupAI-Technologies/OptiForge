@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, CheckCircle, XCircle, Clock, Loader2 } from 'lucide-react';
 import { FinanceService, ExpenseClaimDetail } from '@/services/finance.service';
 import { printCurrentView } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 function formatDate(value?: string | null): string {
     if (!value) return '—';
@@ -204,7 +205,7 @@ export default function ExpenseClaimDetailPage() {
                                             <td>
                                                 <Badge variant="outline">{item.category}</Badge>
                                             </td>
-                                            <td className="text-right font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold">{currencySign()}{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -215,7 +216,7 @@ export default function ExpenseClaimDetailPage() {
                                 <div className="w-64">
                                     <div className="flex justify-between py-2 border-t-2 border-gray-300">
                                         <span className="text-base font-semibold">Total Amount:</span>
-                                        <span className="text-base font-semibold text-green-600">₹{amount.toLocaleString()}</span>
+                                        <span className="text-base font-semibold text-green-600">{currencySign()}{amount.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -285,7 +286,7 @@ export default function ExpenseClaimDetailPage() {
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-gray-600">Total Amount:</span>
-                                <span className="font-medium text-green-600">₹{amount.toLocaleString()}</span>
+                                <span className="font-medium text-green-600">{currencySign()}{amount.toLocaleString()}</span>
                             </div>
                         </CardContent>
                     </Card>

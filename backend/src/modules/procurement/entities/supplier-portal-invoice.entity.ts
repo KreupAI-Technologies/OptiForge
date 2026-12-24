@@ -42,7 +42,7 @@ export class SupplierPortalInvoice {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   amount: number;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   // submitted | under-review | approved | rejected | paid

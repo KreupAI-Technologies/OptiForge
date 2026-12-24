@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Camera, FileText, AlertTriangle, CheckCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // ==================== 1. Schedule Survey Modal ====================
 interface ScheduleSurveyModalProps {
@@ -829,7 +830,7 @@ export function RecordSiteConditionsModal({ isOpen, onClose, onRecord, survey }:
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Budget (₹)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Budget ({currencySign()})</label>
             <input
               type="number"
               value={formData.estimatedBudget}
@@ -1561,7 +1562,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
             </div>
             <div>
               <p className="text-sm text-gray-600">Estimated Budget</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(survey.estimatedBudget) || 0) / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(survey.estimatedBudget) || 0)}</p>
             </div>
           </div>
         </div>

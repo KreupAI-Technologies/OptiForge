@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Wrench, Clock, AlertTriangle, CheckCircle, TrendingUp, Calendar, Package } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { productionMesService } from '@/services/production/production-mes.service';
+import { compactMoney } from '@/lib/currency';
 
 interface EquipmentStatus {
   id: string;
@@ -21,7 +22,7 @@ interface EquipmentStatus {
   mttr: number; // Mean Time To Repair (hours)
   breakdownCount: number;
   maintenanceCost: number;
-  criticalityLevel: 'critical' | 'high' | 'medium' | 'low';
+  criticalityLevel: 'critical' | 'high' | 'medium' | 'low'; currency?: string;
 }
 
 interface MaintenanceAlert {
@@ -63,7 +64,7 @@ export default function MaintenanceDashboardPage() {
           mttr: Number(r.mttr ?? 0),
           breakdownCount: Number(r.breakdownCount ?? 0),
           maintenanceCost: Number(r.maintenanceCost ?? 0),
-          criticalityLevel: (r.criticalityLevel ?? 'low') as EquipmentStatus['criticalityLevel'],
+          criticalityLevel: (r.criticalityLevel ?? 'low') as EquipmentStatus['criticalityLevel'], currency: r.currency,
         }));
         if (!cancelled) setEquipmentStatus(mapped);
       } catch (err) {
@@ -362,7 +363,7 @@ export default function MaintenanceDashboardPage() {
               </div>
               <div className="text-sm">
                 <span className="text-gray-500">Maintenance Cost:</span>
-                <span className="font-semibold text-orange-600 ml-1">₹{((Number(equipment.maintenanceCost) || 0) / 1000).toFixed(0)}K</span>
+                <span className="font-semibold text-orange-600 ml-1">{compactMoney(Number(equipment.maintenanceCost) || 0, equipment.currency)}</span>
               </div>
             </div>
           </div>

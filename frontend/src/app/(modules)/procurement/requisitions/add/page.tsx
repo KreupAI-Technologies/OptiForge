@@ -18,7 +18,7 @@ import {
   Upload,
   FileText,
   Calendar,
-  DollarSign,
+  Banknote,
   Package,
   AlertCircle,
   Info,
@@ -32,6 +32,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { useItemOptions } from '@/lib/use-item-options'
+import { currencySign } from '@/lib/currency';
 
 interface RequisitionItem {
   id: string
@@ -183,7 +184,7 @@ export default function AddRequisitionPage() {
     { id: 1, title: 'Basic Information', icon: FileText, description: 'Requester and purpose details' },
     { id: 2, title: 'Add Items', icon: Package, description: 'Items to be procured' },
     { id: 3, title: 'Delivery Details', icon: Calendar, description: 'When and where to deliver' },
-    { id: 4, title: 'Budget & Approval', icon: DollarSign, description: 'Budget and approval routing' },
+    { id: 4, title: 'Budget & Approval', icon: Banknote, description: 'Budget and approval routing' },
     { id: 5, title: 'Review & Submit', icon: Check, description: 'Final review before submission' }
   ]
 
@@ -571,7 +572,7 @@ export default function AddRequisitionPage() {
                 <h3 className="text-sm font-semibold text-gray-900">Requisition Items</h3>
                 <p className="text-sm text-gray-600 mt-1">
                   {(form.items ?? []).length} item{(form.items ?? []).length !== 1 ? 's' : ''} added •
-                  Total: ₹{(form.estimatedTotal ?? 0).toLocaleString()}
+                  Total: {currencySign()}{(form.estimatedTotal ?? 0).toLocaleString()}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -635,11 +636,11 @@ export default function AddRequisitionPage() {
                           </div>
                           <div>
                             <span className="text-gray-500">Unit Price:</span>
-                            <span className="ml-2 font-medium text-gray-900">₹{(item.estimatedPrice ?? 0).toLocaleString()}</span>
+                            <span className="ml-2 font-medium text-gray-900">{currencySign()}{(item.estimatedPrice ?? 0).toLocaleString()}</span>
                           </div>
                           <div>
                             <span className="text-gray-500">Total:</span>
-                            <span className="ml-2 font-semibold text-green-700">₹{(item.totalPrice ?? 0).toLocaleString()}</span>
+                            <span className="ml-2 font-semibold text-green-700">{currencySign()}{(item.totalPrice ?? 0).toLocaleString()}</span>
                           </div>
                         </div>
                       </div>
@@ -689,7 +690,7 @@ export default function AddRequisitionPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Estimated Total</p>
-                      <p className="text-xl font-semibold text-green-700">₹{(form.estimatedTotal ?? 0).toLocaleString()}</p>
+                      <p className="text-xl font-semibold text-green-700">{currencySign()}{(form.estimatedTotal ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -882,7 +883,7 @@ export default function AddRequisitionPage() {
                   Available Budget
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                   <input
                     type="number"
                     value={form.budgetAvailable}
@@ -944,17 +945,17 @@ export default function AddRequisitionPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between pb-3 border-b border-gray-200">
                   <span className="text-gray-600">Requisition Total:</span>
-                  <span className="font-semibold text-gray-900 text-base">₹{(form.estimatedTotal ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900 text-base">{currencySign()}{(form.estimatedTotal ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">Available Budget:</span>
-                  <span className="font-semibold text-gray-900">₹{(form.budgetAvailable ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-gray-900">{currencySign()}{(form.budgetAvailable ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                   <span className="text-gray-700 font-medium">Remaining After Approval:</span>
                   <span className={`font-semibold text-base ${form.budgetAvailable - form.estimatedTotal >= 0 ? 'text-green-700' : 'text-red-700'
                     }`}>
-                    ₹{Math.abs(form.budgetAvailable - form.estimatedTotal).toLocaleString()}
+                    {currencySign()}{Math.abs(form.budgetAvailable - form.estimatedTotal).toLocaleString()}
                     {form.budgetAvailable - form.estimatedTotal < 0 && ' (Over Budget)'}
                   </span>
                 </div>
@@ -1040,8 +1041,8 @@ export default function AddRequisitionPage() {
                               </div>
                             </td>
                             <td className="text-center">{item.quantity} {item.unit}</td>
-                            <td className="text-right">₹{(item.estimatedPrice ?? 0).toLocaleString()}</td>
-                            <td className="text-right font-medium">₹{(item.totalPrice ?? 0).toLocaleString()}</td>
+                            <td className="text-right">{currencySign()}{(item.estimatedPrice ?? 0).toLocaleString()}</td>
+                            <td className="text-right font-medium">{currencySign()}{(item.totalPrice ?? 0).toLocaleString()}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1049,7 +1050,7 @@ export default function AddRequisitionPage() {
                         <tr>
                           <td colSpan={3} className="text-right font-semibold">Grand Total:</td>
                           <td className="text-right font-semibold text-green-700 text-base">
-                            ₹{(form.estimatedTotal ?? 0).toLocaleString()}
+                            {currencySign()}{(form.estimatedTotal ?? 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>
@@ -1406,7 +1407,7 @@ export default function AddRequisitionPage() {
                               <p className="font-medium text-sm">{item.name}</p>
                               <p className="text-xs text-gray-500">{item.code} • {item.category}</p>
                             </div>
-                            <p className="text-sm font-medium">₹{item.price}/{item.uom}</p>
+                            <p className="text-sm font-medium">{currencySign(item.currency)}{item.price}/{item.uom}</p>
                           </div>
                         </div>
                       ))}
@@ -1507,7 +1508,7 @@ export default function AddRequisitionPage() {
                     Estimated Unit Price <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                     <input
                       type="number"
                       value={editingItem.estimatedPrice}
@@ -1532,7 +1533,7 @@ export default function AddRequisitionPage() {
                   </label>
                   <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg">
                     <span className="text-base font-semibold text-green-700">
-                      ₹{(editingItem.quantity * editingItem.estimatedPrice).toLocaleString()}
+                      {currencySign()}{(editingItem.quantity * editingItem.estimatedPrice).toLocaleString()}
                     </span>
                   </div>
                 </div>

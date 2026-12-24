@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Save, DollarSign, AlertCircle, Plus, X } from 'lucide-react';
+import { ArrowLeft, Save, Banknote, AlertCircle, Plus, X } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
 interface TemplateFormData {
@@ -298,7 +298,7 @@ export default function EditTemplatePage() {
                       Default Value <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                       <input
                         type="number"
                         value={formData.defaultValue}

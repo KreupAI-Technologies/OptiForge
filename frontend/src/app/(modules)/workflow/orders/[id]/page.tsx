@@ -19,6 +19,7 @@ import {
   FileText,
 } from 'lucide-react'
 import { WorkflowService, OrderTrackingDetail } from '@/services/workflow.service'
+import { companyCurrency } from '@/lib/currency';
 
 // Status ordering used to derive an overall progress percentage
 // (mirrors OrderTracking.getProgressPercentage() on the backend).
@@ -95,7 +96,7 @@ export default function WorkflowOrderDetailPage() {
     const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'INR',
+            currency: companyCurrency(),
             maximumFractionDigits: 0,
         }).format(amount)
     }

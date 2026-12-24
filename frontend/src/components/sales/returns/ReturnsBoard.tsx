@@ -13,8 +13,9 @@ import {
   SalesReturnsService,
 } from '@/services/sales-returns.service';
 import { CompleteModal, InspectModal, NewReturnModal, ReceiveModal, RejectModal } from './ReturnModals';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
 const day = (s?: string | null) => (s ? String(s).slice(0, 10) : '—');
 

@@ -9,6 +9,7 @@ import { salesConfigService } from '@/services/sales-config.service'
 import apiClient from '@/lib/api-client'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const SPECIAL_FIELDS: Field[] = [
   { key: 'customerName', label: 'Customer', required: true, help: 'As named on the customer master' },
@@ -16,8 +17,8 @@ const SPECIAL_FIELDS: Field[] = [
   { key: 'productCode', label: 'Product code', required: true, help: 'Must match the price list' },
   { key: 'productName', label: 'Product name' },
   { key: 'category', label: 'Category' },
-  { key: 'standardPrice', label: 'Standard price ₹', type: 'number', required: true, min: 0 },
-  { key: 'specialPrice', label: 'Special price ₹', type: 'number', required: true, min: 0.01 },
+  { key: 'standardPrice', label: 'Standard price', type: 'number', required: true, min: 0 },
+  { key: 'specialPrice', label: 'Special price', type: 'number', required: true, min: 0.01 },
   { key: 'minOrderQty', label: 'Minimum order qty', type: 'number', min: 0, step: 1 },
   { key: 'validFrom', label: 'Valid from', type: 'date', required: true },
   { key: 'validTo', label: 'Valid to', type: 'date', required: true },
@@ -192,7 +193,7 @@ export default function SpecialPricingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-              <p className="text-xl font-semibold mt-1">₹{((Number(stats.totalRevenue) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold mt-1">{compactMoney(Number(stats.totalRevenue) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">From special pricing</p>
             </div>
             <TrendingDown className="h-5 w-5 text-gray-500" />
@@ -298,18 +299,18 @@ export default function SpecialPricingPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-red-50 rounded-lg p-3">
                   <p className="text-xs text-red-600 mb-1">Standard Price</p>
-                  <p className="font-semibold text-red-900">₹{price.standardPrice.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-red-900">{currencySign()}{price.standardPrice.toLocaleString('en-IN')}</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3">
                   <p className="text-xs text-green-600 mb-1">Special Price</p>
-                  <p className="font-semibold text-green-900">₹{price.specialPrice.toLocaleString('en-IN')}</p>
+                  <p className="font-semibold text-green-900">{currencySign()}{price.specialPrice.toLocaleString('en-IN')}</p>
                 </div>
               </div>
 
               {/* Discount Badge */}
               <div className="rounded-lg p-3 mb-2 text-center border border-gray-200 bg-white">
                 <p className="text-xl font-semibold">{price.discountPercent}% OFF</p>
-                <p className="text-xs mt-1">Savings: ₹{(price.standardPrice - price.specialPrice).toLocaleString('en-IN')} per unit</p>
+                <p className="text-xs mt-1">Savings: {currencySign()}{(price.standardPrice - price.specialPrice).toLocaleString('en-IN')} per unit</p>
               </div>
 
               {/* Order Details */}
@@ -328,7 +329,7 @@ export default function SpecialPricingPage() {
               {price.totalRevenue > 0 && (
                 <div className="bg-blue-50 rounded-lg p-3 mb-2">
                   <p className="text-xs text-blue-600 mb-1">Total Revenue Generated</p>
-                  <p className="font-semibold text-blue-900">₹{((Number(price.totalRevenue) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">{compactMoney(Number(price.totalRevenue) || 0)}</p>
                 </div>
               )}
 
@@ -396,8 +397,8 @@ export default function SpecialPricingPage() {
             rows={[
               ['Customer type', viewing.customerType],
               ['Product', `${viewing.productCode} ${viewing.productName}`],
-              ['Standard price', `₹${viewing.standardPrice.toLocaleString('en-IN')}`],
-              ['Special price', `₹${viewing.specialPrice.toLocaleString('en-IN')} (${viewing.discountPercent}% off)`],
+              ['Standard price', `${currencySign()}${viewing.standardPrice.toLocaleString('en-IN')}`],
+              ['Special price', `${currencySign()}${viewing.specialPrice.toLocaleString('en-IN')} (${viewing.discountPercent}% off)`],
               ['Minimum order qty', viewing.minOrderQty || ''],
               ['Valid', `${String(viewing.validFrom).slice(0, 10)} to ${String(viewing.validTo).slice(0, 10)}`],
               ['Status', viewing.status.replace(/_/g, ' ')],

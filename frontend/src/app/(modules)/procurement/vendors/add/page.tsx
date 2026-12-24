@@ -27,6 +27,7 @@ import {
   Hash,
   Send,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface ContactPerson {
   id: string;
@@ -489,7 +490,7 @@ export default function VendorAddPage() {
       address: addressStr,
       taxId: formData.gstNumber || formData.panNumber || undefined,
       paymentTerms: formData.paymentNetDays ? `Net ${formData.paymentNetDays}` : undefined,
-      currency: 'INR',
+      currency: companyCurrency(),
       vendorType: 'Manufacturer',
       category: formData.categories[0] ?? 'Raw Materials',
     };

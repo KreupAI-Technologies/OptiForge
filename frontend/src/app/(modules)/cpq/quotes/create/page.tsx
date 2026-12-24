@@ -9,6 +9,7 @@ import { cpqProductService, CPQProduct } from '@/services/cpq/cpq-product.servic
 import { crmService } from '@/services/crm.service'
 import { errorText } from '@/services/cpq/http'
 import { money, inputCls } from '@/components/cpq/CpqUi'
+import { companyCurrency } from '@/lib/currency';
 
 interface Line {
   key: string
@@ -61,7 +62,7 @@ function QuoteEditor() {
     customerName: '',
     contactName: '',
     name: '',
-    currency: 'INR',
+    currency: companyCurrency(),
     validityDays: 30,
     taxPercentage: 18,
     shippingAmount: 0,
@@ -104,7 +105,7 @@ function QuoteEditor() {
           customerName: q.customerName ?? '',
           contactName: q.contactName ?? '',
           name: q.name ?? '',
-          currency: q.currency || 'INR',
+          currency: q.currency || companyCurrency(),
           validityDays: q.validityDays,
           taxPercentage: Number(q.taxPercentage) || 0,
           shippingAmount: Number(q.shippingAmount) || 0,

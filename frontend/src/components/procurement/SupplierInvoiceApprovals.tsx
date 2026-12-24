@@ -8,6 +8,7 @@ import {
   AlertCircle, AlertTriangle, CheckCircle2, FileCheck2, Loader2, RefreshCw, Search, Send, XCircle,
 } from 'lucide-react';
 import { procurementPurchaseInvoiceService as api } from '@/services/procurement-purchase-invoice.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface MatchLine {
   itemCode: string;
@@ -57,7 +58,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'rejected', label: 'Rejected' },
 ];
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(Number(n ?? 0));
 const dateOf = (d?: string) => (d ? String(d).slice(0, 10) : '');
 const overdue = (d?: string) => !!d && dateOf(d) < new Date().toISOString().slice(0, 10);

@@ -9,7 +9,8 @@ import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api-client';
 import { shipmentService } from '@/services/shipment.service';
 import { toShipmentView, type ApiShipmentDetail, type ShipmentView } from '@/components/logistics/shipment-view';
-import { ArrowLeft, Edit, Package, Truck, Calendar, FileText, CheckCircle, XCircle, AlertTriangle, TrendingUp, DollarSign } from 'lucide-react';
+import { ArrowLeft, Edit, Package, Truck, Calendar, FileText, CheckCircle, XCircle, AlertTriangle, TrendingUp, Banknote } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface TrackingEvent {
   id: string;
@@ -198,9 +199,9 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
 
         <div className="p-3 rounded-lg border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-5 h-5" />
+            <Banknote className="w-5 h-5" />
           </div>
-          <div className="text-xl font-semibold mb-1">₹{((Number(shipment.totalCharges) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold mb-1">{compactMoney(Number(shipment.totalCharges) || 0)}</div>
           <div className="text-gray-600 text-sm">Total Charges</div>
         </div>
 
@@ -380,19 +381,19 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
             <div className="space-y-2">
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Freight Charges</span>
-                <span className="font-semibold text-gray-900">₹{(shipment.freightCharges ?? 0).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">{currencySign()}{(shipment.freightCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Insurance Charges</span>
-                <span className="font-semibold text-gray-900">₹{(shipment.insuranceCharges ?? 0).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">{currencySign()}{(shipment.insuranceCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-gray-100">
                 <span className="text-gray-600">Other Charges</span>
-                <span className="font-semibold text-gray-900">₹{(shipment.otherCharges ?? 0).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-gray-900">{currencySign()}{(shipment.otherCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between py-2 border-t-2 border-gray-200">
                 <span className="text-base font-semibold text-gray-900">Total Charges</span>
-                <span className="text-base font-semibold text-green-700">₹{(shipment.totalCharges ?? 0).toLocaleString('en-IN')}</span>
+                <span className="text-base font-semibold text-green-700">{currencySign()}{(shipment.totalCharges ?? 0).toLocaleString('en-IN')}</span>
               </div>
             </div>
           </div>

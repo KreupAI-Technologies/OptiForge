@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
-import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, DollarSign, User, TrendingDown, AlertTriangle, Check, X } from 'lucide-react';
+import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, Banknote, User, TrendingDown, AlertTriangle, Check, X } from 'lucide-react';
 import { readable } from '@/lib/readable';
+import { companyCurrency } from '@/lib/currency';
 
 interface AnticipatedPayment {
   id: string;
@@ -220,7 +221,7 @@ export default function AnticipatedPaymentsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
     }).format(amount);
   };
@@ -301,7 +302,7 @@ export default function AnticipatedPaymentsPage() {
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-gray-600 text-sm">Total Expected</p>
-                  <DollarSign className="w-5 h-5 text-gray-400" />
+                  <Banknote className="w-5 h-5 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold">{formatCurrency(stats.totalExpected)}</p>
                 <p className="text-sm text-gray-600 mt-2">{payments.length} payments</p>

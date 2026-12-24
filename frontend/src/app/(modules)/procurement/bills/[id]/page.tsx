@@ -6,15 +6,16 @@ import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Download, Calendar, DollarSign } from 'lucide-react';
+import { ArrowLeft, Download, Calendar, Banknote } from 'lucide-react';
 import { procurementPurchaseInvoiceService } from '@/services/procurement-purchase-invoice.service';
 import { printCurrentView } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 interface BillItem {
     description: string;
     quantity: number;
     rate: number;
-    amount: number;
+    amount: number; currency?: string;
 }
 
 interface Bill {
@@ -28,7 +29,7 @@ interface Bill {
     subtotal: number;
     tax: number;
     total: number;
-    balanceDue: number;
+    balanceDue: number; currency?: string;
 }
 
 export default function PurchaseBillDetailPage() {
@@ -60,7 +61,7 @@ export default function PurchaseBillDetailPage() {
                         description: it.itemName ?? it.description ?? '',
                         quantity: Number(it.invoicedQuantity ?? it.quantity ?? 0),
                         rate: Number(it.netUnitPrice ?? it.unitPrice ?? it.rate ?? 0),
-                        amount: Number(it.lineTotal ?? it.totalAmount ?? it.amount ?? 0),
+                        amount: Number(it.lineTotal ?? it.totalAmount ?? it.amount ?? 0), currency: it.currency,
                     }))
                     : [];
                 const total = Number(raw.totalAmount ?? raw.total ?? 0);
@@ -79,7 +80,7 @@ export default function PurchaseBillDetailPage() {
                     subtotal: Number(raw.subtotal ?? 0),
                     tax: Number(raw.totalTaxAmount ?? raw.taxAmount ?? 0),
                     total,
-                    balanceDue: Number(raw.balanceAmount ?? total),
+                    balanceDue: Number(raw.balanceAmount ?? total), currency: raw.currency,
                 });
             } catch (err) {
                 if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load bill');
@@ -160,7 +161,7 @@ export default function PurchaseBillDetailPage() {
                                 )
                             }
                         >
-                            <DollarSign className="mr-2 h-4 w-4" />
+                            <Banknote className="mr-2 h-4 w-4" />
                             Record Payment
                         </Button>
                     )}
@@ -199,8 +200,8 @@ export default function PurchaseBillDetailPage() {
                                         <tr key={idx}>
                                             <td>{item.description}</td>
                                             <td className="text-center">{item.quantity}</td>
-                                            <td className="text-right">₹{(item.rate ?? 0).toLocaleString()}</td>
-                                            <td className="text-right font-semibold">₹{(item.amount ?? 0).toLocaleString()}</td>
+                                            <td className="text-right">{currencySign(item.currency)}{(item.rate ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold">{currencySign(item.currency)}{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -210,15 +211,15 @@ export default function PurchaseBillDetailPage() {
                                 <div className="w-64">
                                     <div className="flex justify-between py-2">
                                         <span className="text-gray-600">Subtotal:</span>
-                                        <span className="font-semibold">₹{(bill.subtotal ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold">{currencySign(bill.currency)}{(bill.subtotal ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-2">
                                         <span className="text-gray-600">Tax:</span>
-                                        <span className="font-semibold">₹{(bill.tax ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold">{currencySign(bill.currency)}{(bill.tax ?? 0).toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-2 border-t-2 border-gray-300">
                                         <span className="text-base font-semibold">Total:</span>
-                                        <span className="text-base font-semibold text-blue-600">₹{(bill.total ?? 0).toLocaleString()}</span>
+                                        <span className="text-base font-semibold text-blue-600">{currencySign(bill.currency)}{(bill.total ?? 0).toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -234,7 +235,7 @@ export default function PurchaseBillDetailPage() {
                         <CardContent>
                             <div className="text-center py-3">
                                 <p className="text-sm text-gray-600 mb-1">Balance Due</p>
-                                <p className="text-xl font-semibold text-red-600">₹{(bill.balanceDue ?? 0).toLocaleString()}</p>
+                                <p className="text-xl font-semibold text-red-600">{currencySign(bill.currency)}{(bill.balanceDue ?? 0).toLocaleString()}</p>
                                 <div className="flex items-center justify-center gap-2 mt-3 text-sm text-orange-600">
                                     <Calendar className="w-4 h-4" />
                                     Due by {bill.dueDate}

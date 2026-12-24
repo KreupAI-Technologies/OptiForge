@@ -5,13 +5,14 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { XCircle, Eye, RotateCcw, MessageSquare, Search, Filter, DollarSign } from 'lucide-react';
+import { XCircle, Eye, RotateCcw, MessageSquare, Search, Filter, Banknote } from 'lucide-react';
 import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
 import { currentActorName } from '@/lib/current-actor';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 const COMPANY_ID = 'default-company-id'
 
@@ -30,7 +31,7 @@ interface RejectedEstimate {
   rejectionReason: string
   rejectionCategory: 'pricing' | 'scope' | 'compliance' | 'margin' | 'other'
   canRevise: boolean
-  revisedEstimate?: string
+  revisedEstimate?: string; currency?: string;
 }
 
 export default function EstimateWorkflowRejectedPage() {
@@ -77,7 +78,7 @@ export default function EstimateWorkflowRejectedPage() {
           rejectedDate: e.rejectedAt ?? e.updatedAt ?? '',
           rejectionReason: e.rejectionReason ?? e.approvalNotes ?? '',
           rejectionCategory: inferCategory(e.rejectionReason ?? e.approvalNotes),
-          canRevise: true,
+          canRevise: true, currency: e.currency,
         }))
         if (!cancelled) setRejectedEstimates(mapped)
       } catch (err) {
@@ -222,10 +223,10 @@ export default function EstimateWorkflowRejectedPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Lost Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue, sharedCurrency(rejectedEstimates))}</p>
               <p className="text-xs text-gray-600 mt-1">Rejected pipeline</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -329,7 +330,7 @@ export default function EstimateWorkflowRejectedPage() {
                     <p className="text-gray-900">{estimate.customerName}</p>
                   </td>
                   <td>
-                    <p className="font-semibold text-gray-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-semibold text-gray-600">{compactMoney(Number(estimate.estimatedValue) || 0, estimate.currency)}</p>
                   </td>
                   <td>
                     <div className="flex items-center gap-1 text-gray-900">

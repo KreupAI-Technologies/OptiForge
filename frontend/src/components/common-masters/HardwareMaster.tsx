@@ -11,13 +11,14 @@ import {
   Trash2,
   CheckCircle2,
   XCircle,
-  DollarSign,
+  Banknote,
   Palette,
   Box,
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface Hardware {
   id: string;
@@ -333,8 +334,8 @@ export default function HardwareMaster() {
                   <td>
                     <div>
                       <div className="flex items-center gap-1 text-green-600 font-medium">
-                        <DollarSign className="h-3 w-3" />
-                        ₹{item.priceRange.min} - ₹{item.priceRange.max}
+                        <Banknote className="h-3 w-3" />
+                        {currencySign()}{item.priceRange.min} - {currencySign()}{item.priceRange.max}
                       </div>
                       <div className="text-xs text-gray-500">Warranty: {item.warranty}</div>
                     </div>
@@ -475,7 +476,7 @@ export default function HardwareMaster() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Min Price (₹) *
+                      Min Price ({currencySign()}) *
                     </label>
                     <input
                       type="number"
@@ -486,7 +487,7 @@ export default function HardwareMaster() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Max Price (₹) *
+                      Max Price ({currencySign()}) *
                     </label>
                     <input
                       type="number"

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Campaign {
   id: string;
@@ -25,7 +26,7 @@ interface Campaign {
   clicked: number;
   converted: number;
   revenue: number;
-  owner: string;
+  owner: string; currency?: string;
 }
 
 export default function CampaignsPage() {
@@ -59,7 +60,7 @@ export default function CampaignsPage() {
           clicked: Number(c.clicked ?? 0),
           converted: Number(c.convertedLeads ?? c.converted ?? 0),
           revenue: Number(c.actualRevenue ?? c.revenue ?? 0),
-          owner: c.assignedToName ?? c.owner ?? '',
+          owner: c.assignedToName ?? c.owner ?? '', currency: c.currency,
         }));
         if (!cancelled) setCampaigns(mapped);
       } catch (err) {
@@ -212,7 +213,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <BarChart3 className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalBudget) || 0, sharedCurrency(campaigns))}</div>
             <div className="text-gray-600">Total Budget</div>
           </div>
 
@@ -220,7 +221,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <TrendingUp className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalSpent) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalSpent) || 0, sharedCurrency(campaigns))}</div>
             <div className="text-gray-600">Total Spent</div>
           </div>
 
@@ -236,7 +237,7 @@ export default function CampaignsPage() {
             <div className="flex items-center justify-between mb-2">
               <Mail className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalRevenue) || 0, sharedCurrency(campaigns))}</div>
             <div className="text-gray-600">Revenue</div>
           </div>
         </div>
@@ -390,7 +391,7 @@ export default function CampaignsPage() {
 
                     <div className="bg-teal-50 rounded-lg p-3">
                       <div className="text-xs text-teal-600 mb-1">Revenue</div>
-                      <div className="text-base font-semibold text-teal-900">${((Number(campaign.revenue) || 0) / 1000).toFixed(0)}K</div>
+                      <div className="text-base font-semibold text-teal-900">{compactMoney(Number(campaign.revenue) || 0, campaign.currency)}</div>
                     </div>
 
                     <div className="bg-pink-50 rounded-lg p-3">
@@ -406,7 +407,7 @@ export default function CampaignsPage() {
                     <div className="flex items-center justify-between mb-2 text-sm">
                       <span className="text-gray-600">Budget Progress</span>
                       <span className="font-medium text-gray-900">
-                        ${((Number(campaign.spent) || 0) / 1000).toFixed(1)}K / ${((Number(campaign.budget) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(campaign.spent) || 0, campaign.currency)} / {compactMoney(Number(campaign.budget) || 0, campaign.currency)}
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">

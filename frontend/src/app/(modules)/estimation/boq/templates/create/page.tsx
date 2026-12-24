@@ -6,6 +6,7 @@ import { ArrowLeft, Plus, X, Save } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toSections } from '@/lib/boq-template';
 import { estimationTemplateService } from '@/services/estimation-template.service';
+import { currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id';
 
@@ -357,7 +358,7 @@ export default function CreateBOQTemplate() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Rate (₹) <span className="text-red-500">*</span>
+                        Rate ({currencySign()}) <span className="text-red-500">*</span>
                       </label>
                       <input
                         type="number"
@@ -373,7 +374,7 @@ export default function CreateBOQTemplate() {
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Amount (₹)
+                        Amount ({currencySign()})
                       </label>
                       <input
                         type="text"
@@ -406,7 +407,7 @@ export default function CreateBOQTemplate() {
                   Total Estimated Value ({items.length} items)
                 </div>
                 <div className="text-xl font-semibold text-gray-900">
-                  ₹{calculateTotal().toLocaleString()}
+                  {currencySign()}{calculateTotal().toLocaleString()}
                 </div>
               </div>
             </div>

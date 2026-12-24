@@ -2,9 +2,10 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { ArrowLeft, TrendingUp, Calendar, Package, DollarSign, BarChart3, AlertTriangle, CheckCircle, Activity } from 'lucide-react'
+import { ArrowLeft, TrendingUp, Calendar, Package, Banknote, BarChart3, AlertTriangle, CheckCircle, Activity } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ForecastData {
   month: string
@@ -132,7 +133,7 @@ export default function ForecastPage() {
             <p className="text-sm font-medium text-gray-600">Next Month Forecast</p>
             <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold">₹{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
+          <p className="text-xl font-semibold">{currencySign()}{nextMonthForecast ? ((Number(nextMonthForecast.forecastRevenue) || 0) / 100000).toFixed(1) : '0'}L</p>
           <div className="flex items-center gap-2 mt-2">
             <div className="flex items-center gap-1">
               {getTrendIcon(nextMonthForecast?.trend || 'stable')}
@@ -144,9 +145,9 @@ export default function ForecastPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Q4 2025 Forecast</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold">₹{(totalForecastRevenue / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold">{compactMoney(totalForecastRevenue)}</p>
           <div className="flex items-center gap-1 mt-2">
             <TrendingUp className="h-4 w-4" />
             <span className="text-sm">{overallGrowth.toFixed(1)}% growth</span>
@@ -178,7 +179,7 @@ export default function ForecastPage() {
       {/* Monthly Forecast Trend */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-base font-semibold text-gray-900">Monthly Revenue Forecast (₹ Lakhs)</h2>
+          <h2 className="text-base font-semibold text-gray-900">Monthly Revenue Forecast ({currencySign()} Lakhs)</h2>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full bg-blue-500"></div>
@@ -201,11 +202,11 @@ export default function ForecastPage() {
                 <div className="flex-1 flex items-center gap-2">
                   {data.actualRevenue && (
                     <div className="text-blue-600 font-medium w-24 text-right">
-                      ₹{((Number(data.actualRevenue) || 0) / 1000).toFixed(0)}L
+                      {currencySign()}{((Number(data.actualRevenue) || 0) / 1000).toFixed(0)}L
                     </div>
                   )}
                   <div className="text-purple-600 font-semibold w-24 text-right">
-                    ₹{((Number(data.forecastRevenue) || 0) / 1000).toFixed(0)}L
+                    {currencySign()}{((Number(data.forecastRevenue) || 0) / 1000).toFixed(0)}L
                   </div>
                   <div className="text-gray-600 w-20 text-right">
                     {data.forecastOrders} orders
@@ -272,11 +273,11 @@ export default function ForecastPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <p className="text-xs text-blue-700 mb-1">Current Sales</p>
-                  <p className="font-semibold text-blue-900">₹{((Number(forecast.currentSales) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-blue-900">{compactMoney(Number(forecast.currentSales) || 0)}</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Forecast Sales</p>
-                  <p className="font-semibold text-green-900">₹{((Number(forecast.forecastSales) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">{compactMoney(Number(forecast.forecastSales) || 0)}</p>
                 </div>
               </div>
 

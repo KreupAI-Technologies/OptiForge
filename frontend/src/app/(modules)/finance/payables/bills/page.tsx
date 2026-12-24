@@ -21,6 +21,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, companyCurrency, sharedCurrency } from '@/lib/currency';
 
 interface VendorBill {
   billId: string;
@@ -85,7 +86,7 @@ export default function VendorBillsPage() {
         balanceAmount: Number(r.balanceAmount ?? (Number(r.totalAmount ?? 0) - Number(r.paidAmount ?? 0))),
         status: (r.status ?? 'draft').toString().toLowerCase().replace(/\s+/g, '_') as VendorBill['status'],
         paymentTerms: r.paymentTerms ?? '',
-        currency: r.currency ?? 'INR',
+        currency: r.currency ?? companyCurrency(),
         description: r.notes ?? r.description ?? '',
         category: r.category ?? '',
         attachments: Number(r.attachments ?? 0),
@@ -305,15 +306,15 @@ export default function VendorBillsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <p className="text-sm text-gray-600 mb-1">Total Bill Amount</p>
-                <p className="text-xl font-semibold text-gray-900">₹{((Number(billStats.totalAmount) || 0) / 1000000).toFixed(2)}M</p>
+                <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(billStats.totalAmount) || 0, sharedCurrency(vendorBills))}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Paid Amount</p>
-                <p className="text-xl font-semibold text-green-600">₹{((Number(billStats.paidAmount) || 0) / 1000000).toFixed(2)}M</p>
+                <p className="text-xl font-semibold text-green-600">{compactMoney(Number(billStats.paidAmount) || 0, sharedCurrency(vendorBills))}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Pending Payment</p>
-                <p className="text-xl font-semibold text-orange-600">₹{((Number(billStats.pendingAmount) || 0) / 1000000).toFixed(2)}M</p>
+                <p className="text-xl font-semibold text-orange-600">{compactMoney(Number(billStats.pendingAmount) || 0, sharedCurrency(vendorBills))}</p>
               </div>
             </div>
           </div>

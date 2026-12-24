@@ -9,6 +9,7 @@ import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { NewOvertimeRequestModal } from '@/components/hr/NewOvertimeRequestModal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { currencySign } from '@/lib/currency';
 
 interface OvertimeRequest {
   id: string;
@@ -155,7 +156,7 @@ export default function OvertimeRequestsPage() {
     { key: 'calculatedAmount', label: 'Amount', sortable: true,
       render: (v: number | undefined) => (
         v ? (
-          <div className="font-semibold text-green-700">₹{v.toLocaleString('en-IN')}</div>
+          <div className="font-semibold text-green-700">{currencySign()}{v.toLocaleString('en-IN')}</div>
         ) : (
           <span className="text-xs text-gray-400">N/A</span>
         )
@@ -244,7 +245,7 @@ export default function OvertimeRequestsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-semibold text-green-600">₹{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-green-600">{currencySign()}{(stats.totalAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-5 w-5 text-green-400" />
           </div>

@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Package, TrendingUp, DollarSign, Users, BarChart3, Plus, Edit, Trash2, RefreshCw, AlertCircle, CheckCircle, Target } from 'lucide-react';
+import { Package, TrendingUp, Banknote, Users, BarChart3, Plus, Edit, Trash2, RefreshCw, AlertCircle, CheckCircle, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { procurementCategoryService, type CategoryOverview } from '@/services/procurement-category.service';
 import { money } from '@/components/ui/LiveTabShell';
@@ -274,7 +274,7 @@ const CategoryManagement: React.FC = () => {
         </div>
         <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-5 w-5 text-green-500" />
+            <Banknote className="h-5 w-5 text-green-500" />
             <span className="text-sm text-gray-500">{money(categories.reduce((s, c) => s + (Number(c.spent) || 0), 0))} spent</span>
           </div>
           <p className="text-xl font-semibold">{money(categories.reduce((sum, cat) => sum + (Number(cat.budget) || 0), 0))}</p>
@@ -445,7 +445,7 @@ const CategoryManagement: React.FC = () => {
                           onClick={() => handleSetBudget(category)}
                           title="Set Budget"
                         >
-                          <DollarSign />
+                          <Banknote />
                           <span className="text-green-700">Budget</span>
                         </Button>
                         <Button

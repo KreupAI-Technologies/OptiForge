@@ -12,6 +12,7 @@ import {
   recruitmentService as api,
 } from '@/services/hr-recruitment.service';
 import { Field, Shell, errText, input, num } from './ui';
+import { currencySign } from '@/lib/currency';
 
 function useSubmit(onDone: () => void, onClose: () => void) {
   const [busy, setBusy] = useState(false);
@@ -130,8 +131,8 @@ export function CandidateDialog({
         <Field label="Current designation"><input className={input} value={f.currentDesignation} onChange={set('currentDesignation')} /></Field>
         <Field label="Experience (years)"><input type="number" min={0} step={0.5} className={input} value={f.experienceYears} onChange={set('experienceYears')} /></Field>
         <Field label="Notice period (days)"><input type="number" min={0} className={input} value={f.noticePeriodDays} onChange={set('noticePeriodDays')} /></Field>
-        <Field label="Current CTC (₹)"><input type="number" min={0} className={input} value={f.currentSalary} onChange={set('currentSalary')} /></Field>
-        <Field label="Expected CTC (₹)"><input type="number" min={0} className={input} value={f.expectedSalary} onChange={set('expectedSalary')} /></Field>
+        <Field label={`Current CTC (${currencySign()})`}><input type="number" min={0} className={input} value={f.currentSalary} onChange={set('currentSalary')} /></Field>
+        <Field label={`Expected CTC (${currencySign()})`}><input type="number" min={0} className={input} value={f.expectedSalary} onChange={set('expectedSalary')} /></Field>
         <Field label="Location"><input className={input} value={f.location} onChange={set('location')} /></Field>
         {c && (
           <Field label="Rating (1-5)">
@@ -305,8 +306,8 @@ export function OfferDialog({ c, onClose, onSaved }: { c: CandidateDetail | Cand
             {EMPLOYMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
           </select>
         </Field>
-        <Field label="Annual CTC (₹)"><input type="number" min={1} className={input} value={f.annualCtc} onChange={set('annualCtc')} /></Field>
-        <Field label="Joining bonus (₹)"><input type="number" min={0} className={input} value={f.joiningBonus} onChange={set('joiningBonus')} /></Field>
+        <Field label={`Annual CTC (${currencySign()})`}><input type="number" min={1} className={input} value={f.annualCtc} onChange={set('annualCtc')} /></Field>
+        <Field label={`Joining bonus (${currencySign()})`}><input type="number" min={0} className={input} value={f.joiningBonus} onChange={set('joiningBonus')} /></Field>
         <Field label="Offer valid until"><input type="date" className={input} value={f.expiryDate} onChange={set('expiryDate')} /></Field>
         <Field label="Joining date"><input type="date" className={input} value={f.joiningDate} onChange={set('joiningDate')} /></Field>
         <Field label="Probation (months)"><input type="number" min={0} max={24} className={input} value={f.probationMonths} onChange={set('probationMonths')} /></Field>

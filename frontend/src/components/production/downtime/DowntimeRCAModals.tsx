@@ -30,7 +30,7 @@ import {
   TrendingUp,
   Target,
   Award,
-  DollarSign,
+  Banknote,
   ChevronRight,
   ChevronLeft,
   Upload,
@@ -47,6 +47,7 @@ import {
   Star,
   Settings,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -176,7 +177,7 @@ const formatCurrency = (amount: number | null): string => {
   if (amount === null || amount === undefined) return 'N/A'
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: companyCurrency(),
     minimumFractionDigits: 0,
     maximumFractionDigits: 0
   }).format(amount)
@@ -466,7 +467,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -1579,7 +1580,7 @@ export const AddCorrectiveActionModal: React.FC<AddCorrectiveActionModalProps> =
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -1903,7 +1904,7 @@ export const AddPreventiveActionModal: React.FC<AddPreventiveActionModalProps> =
                 Estimated Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -2146,7 +2147,7 @@ export const UpdateActionStatusModal: React.FC<UpdateActionStatusModalProps> = (
                 Actual Cost (USD)
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.actualCost}
@@ -2434,7 +2435,7 @@ export const VerifyRCAModal: React.FC<VerifyRCAModalProps> = ({
                 Actual Total Cost (USD) <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="number"
                   value={formData.actualTotalCost}

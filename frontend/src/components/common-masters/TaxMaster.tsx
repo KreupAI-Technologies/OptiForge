@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Calculator, Percent, FileText, Globe, TrendingUp, Grid, List } from 'lucide-react';
 import { commonMastersService, Tax } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { companyCurrency } from '@/lib/currency';
 
 const taxTypes = ['sales', 'purchase', 'service', 'vat', 'gst', 'excise', 'custom', 'withholding'];
 const rateTypes = ['percentage', 'fixed'];
@@ -118,7 +119,7 @@ export default function TaxMaster() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount);
   };

@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Plus, Search, Eye, Edit, Building, Calendar, TrendingDown, AlertCircle, CheckCircle, Clock, FileText, User, CreditCard, ArrowRight, Users, RefreshCw } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Payable {
   id: string;
@@ -27,7 +28,7 @@ interface Payable {
   purchaseOrder: string;
   category: string;
   agingDays: number;
-  assignedTo: string;
+  assignedTo: string; currency?: string;
 }
 
 // Calculate aging days
@@ -86,7 +87,7 @@ function transformToPayable(invoice: ServiceInvoice): Payable {
     purchaseOrder: invoice.poNumber || '',
     category: determineCategory(invoice.vendorName || invoice.customerName),
     agingDays: calculateAgingDays(dueDate),
-    assignedTo: invoice.submittedBy || 'Finance Team',
+    assignedTo: invoice.submittedBy || 'Finance Team', currency: invoice.currency,
   };
 }
 
@@ -259,7 +260,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Payables</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalPayables) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalPayables) || 0, sharedCurrency(payables))}</p>
               </div>
               <TrendingDown className="h-4 w-4 text-gray-400" />
             </div>
@@ -269,7 +270,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Paid This Month</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.paidThisMonth) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.paidThisMonth) || 0, sharedCurrency(payables))}</p>
               </div>
               <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -279,7 +280,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Due This Week</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.dueThisWeek) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.dueThisWeek) || 0, sharedCurrency(payables))}</p>
               </div>
               <Clock className="h-4 w-4 text-gray-400" />
             </div>
@@ -289,7 +290,7 @@ export default function PayablesPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Overdue</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.overdue) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.overdue) || 0, sharedCurrency(payables))}</p>
               </div>
               <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -466,12 +467,12 @@ export default function PayablesPage() {
                       </div>
                     </td>
                     <td>
-                      <div className="font-semibold text-gray-900">${(payable.totalAmount ?? 0).toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Base: ${(payable.amount ?? 0).toLocaleString()}</div>
-                      <div className="text-xs text-gray-500">Tax: ${(payable.taxAmount ?? 0).toLocaleString()}</div>
+                      <div className="font-semibold text-gray-900">{currencySign(payable.currency)}{(payable.totalAmount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Base: {currencySign(payable.currency)}{(payable.amount ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-gray-500">Tax: {currencySign(payable.currency)}{(payable.taxAmount ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
-                      <div className="font-semibold text-green-700">${(payable.paidAmount ?? 0).toLocaleString()}</div>
+                      <div className="font-semibold text-green-700">{currencySign(payable.currency)}{(payable.paidAmount ?? 0).toLocaleString()}</div>
                       {payable.paidAmount > 0 && (
                         <div className="text-xs text-gray-500">
                           {percentText(payable.paidAmount, payable.totalAmount, 0)}% paid
@@ -480,7 +481,7 @@ export default function PayablesPage() {
                     </td>
                     <td>
                       <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
-                        ${balance.toLocaleString()}
+                        {currencySign()}{balance.toLocaleString()}
                       </div>
                       {balance > 0 && isOverdue && (
                         <div className="text-xs text-red-600 font-semibold">Payment Overdue</div>

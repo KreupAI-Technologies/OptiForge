@@ -1,4 +1,5 @@
 import { localDay } from '@/lib/local-day';
+import { companyCurrency } from '@/lib/currency';
 
 /**
  * Period choices for the ledger statements. "Financial year to date" sends no
@@ -52,7 +53,7 @@ export function resolvePeriod(key: PeriodKey, now: Date = new Date(), custom?: {
   }
 }
 
-export const formatAmount = (n: number | null | undefined, currency = 'INR') =>
+export const formatAmount = (n: number | null | undefined, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(
     Number.isFinite(Number(n)) ? Number(n) : 0,
   );

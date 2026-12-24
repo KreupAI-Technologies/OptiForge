@@ -2,9 +2,10 @@
 
 import { Button } from '@/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
-import { TrendingUp, Search, Filter, Download, DollarSign, AlertTriangle, TrendingDown, Activity } from 'lucide-react';
+import { TrendingUp, Search, Filter, Download, Banknote, AlertTriangle, TrendingDown, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface EvmProject {
   id: string;
@@ -17,7 +18,7 @@ interface EvmProject {
   progressPercent: number;
   startDate: string;
   endDate: string;
-  status: 'on-track' | 'behind-schedule' | 'over-budget' | 'at-risk';
+  status: 'on-track' | 'behind-schedule' | 'over-budget' | 'at-risk'; currency?: string;
 }
 
 const EVM_STATUSES: EvmProject['status'][] = ['on-track', 'behind-schedule', 'over-budget', 'at-risk'];
@@ -50,7 +51,7 @@ export default function EarnedValueManagementPage() {
           endDate: String(r.endDate ?? ''),
           status: EVM_STATUSES.includes(r.status as EvmProject['status'])
             ? (r.status as EvmProject['status'])
-            : 'on-track',
+            : 'on-track', currency: r.currency as string | undefined,
         }));
         setRows(mapped);
         setLoadError(null);
@@ -208,9 +209,9 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Planned Value (PV)</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalPV) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(portfolioStats.totalPV) || 0)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -218,7 +219,7 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Earned Value (EV)</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalEV) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(portfolioStats.totalEV) || 0)}</p>
             </div>
             <Activity className="h-4 w-4 text-gray-400" />
           </div>
@@ -228,9 +229,9 @@ export default function EarnedValueManagementPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Actual Cost (AC)</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(portfolioStats.totalAC) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(portfolioStats.totalAC) || 0)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -239,7 +240,7 @@ export default function EarnedValueManagementPage() {
             <div>
               <p className="text-gray-600 text-sm font-medium">Cost Variance (CV)</p>
               <p className={`text-xl font-semibold mt-1 ${portfolioStats.portfolioCV >= 0 ? 'text-gray-600' : 'text-gray-600'}`}>
-                ₹{((Number(portfolioStats.portfolioCV) || 0) / 100000).toFixed(1)}L
+                {compactMoney(Number(portfolioStats.portfolioCV) || 0)}
               </p>
             </div>
             {portfolioStats.portfolioCV >= 0 ? (
@@ -321,22 +322,22 @@ export default function EarnedValueManagementPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 p-3 bg-gray-50 rounded-lg">
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Budget at Completion (BAC)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{(project.budgetAtCompletion ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">{currencySign(project.currency)}{(project.budgetAtCompletion ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Planned Value (PV)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{(project.plannedValue ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">{currencySign(project.currency)}{(project.plannedValue ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Earned Value (EV)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{(project.earnedValue ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">{currencySign(project.currency)}{(project.earnedValue ?? 0).toLocaleString('en-IN')}</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Actual Cost (AC)</p>
-                  <p className="text-sm font-medium text-gray-900">₹{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-medium text-gray-900">{currencySign(project.currency)}{(project.actualCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
 
@@ -345,7 +346,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-xs text-blue-700 font-medium mb-1">Schedule Variance (SV)</p>
                   <p className={`text-base font-semibold ${getVarianceColor(metrics.scheduleVariance)}`}>
-                    ₹{(metrics.scheduleVariance ?? 0).toLocaleString('en-IN')}
+                    {currencySign()}{(metrics.scheduleVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - PV</p>
                 </div>
@@ -353,7 +354,7 @@ export default function EarnedValueManagementPage() {
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
                   <p className="text-xs text-green-700 font-medium mb-1">Cost Variance (CV)</p>
                   <p className={`text-base font-semibold ${getVarianceColor(metrics.costVariance)}`}>
-                    ₹{(metrics.costVariance ?? 0).toLocaleString('en-IN')}
+                    {currencySign()}{(metrics.costVariance ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">EV - AC</p>
                 </div>
@@ -379,20 +380,20 @@ export default function EarnedValueManagementPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-3 bg-orange-50 border border-orange-200 rounded-lg">
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Estimate at Completion (EAC)</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(metrics.estimateAtCompletion ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-semibold text-gray-900">{currencySign()}{(metrics.estimateAtCompletion ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">BAC / CPI</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Estimate to Complete (ETC)</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{(metrics.estimateToComplete ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm font-semibold text-gray-900">{currencySign()}{(metrics.estimateToComplete ?? 0).toLocaleString('en-IN')}</p>
                   <p className="text-xs text-gray-600 mt-1">EAC - AC</p>
                 </div>
 
                 <div>
                   <p className="text-xs text-orange-700 font-medium mb-1">Variance at Completion (VAC)</p>
                   <p className={`text-sm font-semibold ${getVarianceColor(metrics.varianceAtCompletion)}`}>
-                    ₹{(metrics.varianceAtCompletion ?? 0).toLocaleString('en-IN')}
+                    {currencySign()}{(metrics.varianceAtCompletion ?? 0).toLocaleString('en-IN')}
                   </p>
                   <p className="text-xs text-gray-600 mt-1">BAC - EAC</p>
                 </div>

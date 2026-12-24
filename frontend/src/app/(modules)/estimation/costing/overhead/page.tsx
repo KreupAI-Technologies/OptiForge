@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Building, Zap, Wrench, TrendingUp, DollarSign, ArrowLeft, Search, Filter, PieChart, Factory, Truck, AlertCircle } from 'lucide-react';
+import { Building, Zap, Wrench, TrendingUp, Banknote, ArrowLeft, Search, Filter, PieChart, Factory, Truck, AlertCircle } from 'lucide-react';
 import { estimationOverheadCostService } from '@/services/estimation-overhead-cost.service'
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface OverheadCost {
   id: string
@@ -20,7 +21,7 @@ interface OverheadCost {
   variancePercent: number
   allocationRate: number
   applicableTo: string[]
-  status: 'within-budget' | 'over-budget' | 'under-budget'
+  status: 'within-budget' | 'over-budget' | 'under-budget'; currency?: string;
 }
 
 interface CategoryTotal {
@@ -68,7 +69,7 @@ export default function OverheadCostingPage() {
           variancePercent: 0,
           allocationRate: Number(c.allocationRate ?? 0),
           applicableTo: [],
-          status: statusMap[String(c.status ?? '').toLowerCase()] ?? 'within-budget',
+          status: statusMap[String(c.status ?? '').toLowerCase()] ?? 'within-budget', currency: c.currency,
         }
       })
       setOverheadCosts(mapped)
@@ -202,7 +203,7 @@ export default function OverheadCostingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Budgeted Overhead</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalBudgeted / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalBudgeted, sharedCurrency(overheadCosts))}</p>
               <p className="text-xs text-gray-600 mt-1">Annual budget</p>
             </div>
             <PieChart className="h-4 w-4 text-gray-400" />
@@ -213,10 +214,10 @@ export default function OverheadCostingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Actual Overhead</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalActual / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalActual, sharedCurrency(overheadCosts))}</p>
               <p className="text-xs text-gray-600 mt-1">Current period</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -225,7 +226,7 @@ export default function OverheadCostingPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Variance</p>
               <p className={`text-xl font-semibold mt-1 ${getVarianceColor(totalVariance)}`}>
-                {totalVariance > 0 ? '+' : ''}₹{(Math.abs(totalVariance) / 100000).toFixed(1)}L
+                {totalVariance > 0 ? '+' : ''}{compactMoney(Math.abs(totalVariance), sharedCurrency(overheadCosts))}
               </p>
               <p className="text-xs text-gray-600 mt-1">{totalVariancePercent > 0 ? '+' : ''}{totalVariancePercent.toFixed(1)}%</p>
             </div>
@@ -266,16 +267,16 @@ export default function OverheadCostingPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Budgeted:</span>
-                    <span className="font-semibold text-gray-900">₹{((Number(cat.budgeted) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">{compactMoney(Number(cat.budgeted) || 0)}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Actual:</span>
-                    <span className="font-semibold text-gray-900">₹{((Number(cat.actual) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">{compactMoney(Number(cat.actual) || 0)}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Variance:</span>
                     <span className={`font-semibold ${getVarianceColor(cat.variance)}`}>
-                      {cat.variance > 0 ? '+' : ''}₹{(Math.abs(cat.variance) / 1000).toFixed(0)}K ({cat.variancePercent > 0 ? '+' : ''}{Number(cat.variancePercent ?? 0).toFixed(1)}%)
+                      {cat.variance > 0 ? '+' : ''}{compactMoney(Math.abs(cat.variance))} ({cat.variancePercent > 0 ? '+' : ''}{Number(cat.variancePercent ?? 0).toFixed(1)}%)
                     </span>
                   </div>
                 </div>
@@ -333,15 +334,15 @@ export default function OverheadCostingPage() {
                     <p className="text-gray-900">{cost.allocationBasis}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{((Number(cost.budgetedAmount) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="font-medium text-gray-900">{compactMoney(Number(cost.budgetedAmount) || 0, cost.currency)}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{((Number(cost.actualAmount) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="font-medium text-gray-900">{compactMoney(Number(cost.actualAmount) || 0, cost.currency)}</p>
                   </td>
                   <td>
                     <div>
                       <p className={`font-semibold ${getVarianceColor(cost.variance)}`}>
-                        {cost.variance > 0 ? '+' : ''}₹{(Math.abs(cost.variance) / 1000).toFixed(0)}K
+                        {cost.variance > 0 ? '+' : ''}{compactMoney(Math.abs(cost.variance), cost.currency)}
                       </p>
                       <p className={`text-xs ${getVarianceColor(cost.variance)}`}>
                         {cost.variancePercent > 0 ? '+' : ''}{Number(cost.variancePercent ?? 0).toFixed(1)}%
@@ -349,7 +350,7 @@ export default function OverheadCostingPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{cost.allocationRate}</p>
+                    <p className="font-medium text-gray-900">{currencySign(cost.currency)}{cost.allocationRate}</p>
                     <p className="text-xs text-gray-600">per unit</p>
                   </td>
                   <td>

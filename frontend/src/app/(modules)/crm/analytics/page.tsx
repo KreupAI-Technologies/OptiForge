@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { DollarSign, Users, Target, Activity } from 'lucide-react';
+import { Banknote, Users, Target, Activity } from 'lucide-react';
 import crmService from '@/services/crm.service';
 import { money } from '@/components/ui/LiveTabShell';
 
@@ -170,7 +170,7 @@ export default function CRMAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Customer Revenue</span>
-              <DollarSign className="w-4 h-4 text-green-600" />
+              <Banknote className="w-4 h-4 text-green-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900 mb-2">
               {compact(analytics?.customerRevenue ?? 0)}

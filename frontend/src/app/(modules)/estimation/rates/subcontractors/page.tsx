@@ -23,6 +23,7 @@ import {
   Mail
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
+import { currencySign } from '@/lib/currency';
 
 interface SubcontractorRate {
   id: string
@@ -326,7 +327,7 @@ export default function SubcontractorsRatesPage() {
                       </div>
                     ) : (
                       <div>
-                        <p className="font-semibold text-blue-600">₹{(subcontractor.rate ?? 0).toLocaleString()}</p>
+                        <p className="font-semibold text-blue-600">{currencySign()}{(subcontractor.rate ?? 0).toLocaleString()}</p>
                         <p className="text-xs text-gray-600">per {subcontractor.unit}</p>
                         <p className="text-xs text-gray-600 mt-1">Min: {subcontractor.minimumOrder} {subcontractor.unit}</p>
                       </div>

@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Shield, Upload, Download, Eye, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService, HrDocument } from '@/services/hr-compliance-docs.service';
 import { openUrl } from '@/lib/safe-url';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface InsuranceDocument {
   id: string;
@@ -170,7 +171,7 @@ export default function InsuranceDocumentsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Coverage</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalCoverage) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalCoverage) || 0)}</p>
             </div>
           </div>
         </div>
@@ -273,7 +274,7 @@ export default function InsuranceDocumentsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-medium mb-1">Coverage Amount</p>
-                  <p className="text-base font-semibold text-green-600">₹{(doc.coverageAmount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-base font-semibold text-green-600">{currencySign()}{(doc.coverageAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 font-medium mb-1">Policy Period</p>
@@ -285,7 +286,7 @@ export default function InsuranceDocumentsPage() {
                 {doc.premiumAmount && (
                   <div>
                     <p className="text-xs text-gray-500 font-medium mb-1">Premium Amount</p>
-                    <p className="text-sm font-semibold text-gray-900">₹{(doc.premiumAmount ?? 0).toLocaleString('en-IN')} per year</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign()}{(doc.premiumAmount ?? 0).toLocaleString('en-IN')} per year</p>
                   </div>
                 )}
                 <div>
@@ -385,11 +386,11 @@ export default function InsuranceDocumentsPage() {
                 {file && <p className="mt-1 text-xs text-gray-500">{file.name}</p>}
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Coverage Amount (₹)</label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Coverage Amount ({currencySign()})</label>
                 <input type="number" value={form.coverageAmount} onChange={(e) => setForm(f => ({ ...f, coverageAmount: e.target.value }))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-gray-700">Premium Amount (₹, optional)</label>
+                <label className="mb-1 block text-sm font-medium text-gray-700">Premium Amount ({currencySign()}, optional)</label>
                 <input type="number" value={form.premiumAmount} onChange={(e) => setForm(f => ({ ...f, premiumAmount: e.target.value }))} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>

@@ -6,6 +6,7 @@ import { dateTimeText } from '@/lib/date-text';
 import { useState } from 'react'
 import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, BarChart, Download, Clock, User, CheckCircle } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
+import { companyCurrency } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -133,7 +134,7 @@ const getStatusBadgeColor = (status: string) => {
 }
 
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: companyCurrency() }).format(amount)
 }
 
 const formatDateTime = (date: string) => {

@@ -3,13 +3,14 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { CreditCard, User, DollarSign, Calendar, AlertCircle, Lock, Unlock, Plus, Eye, Download } from 'lucide-react';
+import { CreditCard, User, Banknote, Calendar, AlertCircle, Lock, Unlock, Plus, Eye, Download } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { toast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls } from '@/services/hr-card-controls.service';
 import { HrExpensesService } from '@/services/hr-expenses.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CorporateCard {
   id: string;
@@ -241,14 +242,14 @@ export default function Page() {
       )
     },
     { key: 'creditLimit', label: 'Credit Limit', sortable: true,
-      render: (v: number) => <div className="text-sm font-semibold text-gray-900">₹{(v / 1000).toFixed(0)}k</div>
+      render: (v: number) => <div className="text-sm font-semibold text-gray-900">{currencySign()}{(v / 1000).toFixed(0)}k</div>
     },
     { key: 'currentBalance', label: 'Outstanding', sortable: true,
       render: (v: number, row: CorporateCard) => (
         <div>
-          <div className="text-sm font-semibold text-red-600">₹{v.toLocaleString('en-IN')}</div>
+          <div className="text-sm font-semibold text-red-600">{currencySign()}{v.toLocaleString('en-IN')}</div>
           <div className="text-xs text-gray-500">
-            Available: ₹{((Number(row.availableLimit) || 0) / 1000).toFixed(0)}k
+            Available: {currencySign()}{((Number(row.availableLimit) || 0) / 1000).toFixed(0)}k
           </div>
         </div>
       )
@@ -368,16 +369,16 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Limit</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalLimit) || 0)}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-indigo-400" />
+            <Banknote className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Outstanding</p>
-              <p className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-semibold text-orange-600">{currencySign()}{((Number(stats.totalOutstanding) || 0) / 1000).toFixed(0)}k</p>
             </div>
             <AlertCircle className="h-5 w-5 text-orange-400" />
           </div>
@@ -386,16 +387,16 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.availableLimit) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.availableLimit) || 0)}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-purple-400" />
+            <Banknote className="h-5 w-5 text-purple-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Monthly Spend</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(stats.monthlySpend) || 0) / 1000).toFixed(0)}k</p>
             </div>
             <Calendar className="h-5 w-5 text-teal-400" />
           </div>
@@ -564,15 +565,15 @@ export default function Page() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Credit Limit</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.creditLimit ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedCard.creditLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Available Limit</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.availableLimit ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedCard.availableLimit ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600 mb-1">Current Balance</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(selectedCard.currentBalance ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedCard.currentBalance ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </div>
                 <div className="mt-3">
@@ -599,7 +600,7 @@ export default function Page() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <p className="text-gray-600">Monthly Spend</p>
-                    <p className="text-base font-semibold text-purple-600">₹{(selectedCard.monthlySpend ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-base font-semibold text-purple-600">{currencySign()}{(selectedCard.monthlySpend ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                   <div>
                     <p className="text-gray-600">Last Transaction</p>

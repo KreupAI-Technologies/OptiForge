@@ -3,10 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { MapPin, DollarSign, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
+import { MapPin, Banknote, Globe, Plus, Edit, Trash2, Copy, XCircle, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
+import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface PerDiemRate {
   id: string;
@@ -56,7 +57,7 @@ export default function Page() {
         country: r.country ?? undefined,
         state: r.state ?? undefined,
         city: r.city ?? undefined,
-        currency: r.currency ?? 'INR',
+        currency: r.currency ?? companyCurrency(),
         accommodationRate: accommodation,
         mealsRate: meals,
         incidentalsRate: incidentals,
@@ -93,7 +94,7 @@ export default function Page() {
             country: r.country ?? undefined,
             state: r.state ?? undefined,
             city: r.city ?? undefined,
-            currency: r.currency ?? 'INR',
+            currency: r.currency ?? companyCurrency(),
             accommodationRate: accommodation,
             mealsRate: meals,
             incidentalsRate: incidentals,
@@ -130,7 +131,7 @@ export default function Page() {
     country: '',
     state: '',
     city: '',
-    currency: 'INR',
+    currency: companyCurrency(),
     accommodationRate: 0,
     mealsRate: 0,
     incidentalsRate: 0,
@@ -168,7 +169,7 @@ export default function Page() {
       country: '',
       state: '',
       city: '',
-      currency: 'INR',
+      currency: companyCurrency(),
       accommodationRate: 0,
       mealsRate: 0,
       incidentalsRate: 0,
@@ -467,9 +468,9 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Domestic</p>
-              <p className="text-xl font-semibold text-orange-600">₹{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-orange-600">{currencySign(sharedCurrency(domesticInr))}{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
             </div>
-            <DollarSign className="h-5 w-5 text-orange-400" />
+            <Banknote className="h-5 w-5 text-orange-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">

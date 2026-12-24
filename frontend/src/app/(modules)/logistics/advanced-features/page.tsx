@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { MapPin, Navigation, Truck, AlertTriangle, Calendar, DollarSign, Eye } from 'lucide-react';
+import { MapPin, Navigation, Truck, AlertTriangle, Calendar, Banknote, Eye } from 'lucide-react';
 import {
   LiveTelematicsTracking,
   RouteOptimization,
@@ -73,7 +73,7 @@ export default function LogisticsAdvancedFeaturesPage() {
     { id: 'carriers', label: 'Carrier Management', icon: Truck, component: CarrierManagement },
     { id: 'exceptions', label: 'Exception Handling', icon: AlertTriangle, component: ExceptionHandling },
     { id: 'dock', label: 'Dock Scheduling', icon: Calendar, component: DockScheduling },
-    { id: 'cost', label: 'Freight Cost Analytics', icon: DollarSign, component: FreightCostAnalytics },
+    { id: 'cost', label: 'Freight Cost Analytics', icon: Banknote, component: FreightCostAnalytics },
     { id: 'customer', label: 'Customer Portal', icon: Eye, component: CustomerVisibilityPortal },
   ];
 

@@ -8,7 +8,7 @@ import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Package,
   TrendingUp,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   GitMerge,
   Target,
@@ -30,6 +30,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // Fixed colour palette for the product-mix pie (config, not data).
 const PRODUCT_MIX_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-5)']
@@ -127,7 +128,7 @@ export default function CPQAnalyticsProductsPage() {
 
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-products-analytics-${timeRange}`, {
       productMix,
@@ -220,7 +221,7 @@ export default function CPQAnalyticsProductsPage() {
                     <span className="text-sm font-medium text-gray-700">{item.category}</span>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">₹{item.value}Cr</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign()}{item.value}Cr</p>
                     <p className="text-xs text-gray-500">{item.deals} deals</p>
                   </div>
                 </div>
@@ -234,7 +235,7 @@ export default function CPQAnalyticsProductsPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-semibold text-gray-900">Product Revenue Trend</h3>
-              <p className="text-sm text-gray-600">Monthly revenue by category (₹Cr)</p>
+              <p className="text-sm text-gray-600">Monthly revenue by category ({currencySign()}Cr)</p>
             </div>
             <TrendingUp className="h-4 w-4 text-green-600" />
           </div>
@@ -286,7 +287,7 @@ export default function CPQAnalyticsProductsPage() {
                     <span className="text-gray-900 font-medium">{bundle.popularity}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-blue-600 font-semibold">₹{bundle.avgValue}L</span>
+                    <span className="text-blue-600 font-semibold">{currencySign()}{bundle.avgValue}L</span>
                   </td>
                   <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
@@ -335,7 +336,7 @@ export default function CPQAnalyticsProductsPage() {
             <Tooltip />
             <Legend />
             <Bar yAxisId="left" dataKey="adoption" fill="var(--chart-3)" name="Adoption %" />
-            <Bar yAxisId="right" dataKey="avgUpsell" fill="var(--chart-4)" name="Avg Upsell (₹L)" />
+            <Bar yAxisId="right" dataKey="avgUpsell" fill="var(--chart-4)" name={`Avg Upsell (${currencySign()}L)`} />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -383,7 +384,7 @@ export default function CPQAnalyticsProductsPage() {
                     </span>
                   </td>
                   <td className="text-right">
-                    <span className="text-blue-600 font-semibold">₹{item.avgValue}L</span>
+                    <span className="text-blue-600 font-semibold">{currencySign()}{item.avgValue}L</span>
                   </td>
                   <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
@@ -409,9 +410,9 @@ export default function CPQAnalyticsProductsPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-semibold text-gray-900">Product Profitability</h3>
-              <p className="text-sm text-gray-600">Revenue vs cost by category (₹Cr)</p>
+              <p className="text-sm text-gray-600">Revenue vs cost by category ({currencySign()}Cr)</p>
             </div>
-            <DollarSign className="h-4 w-4 text-green-600" />
+            <Banknote className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={profitability}>
@@ -449,8 +450,8 @@ export default function CPQAnalyticsProductsPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-base font-semibold text-blue-600">₹{product.revenue}Cr</p>
-                    <p className="text-xs text-gray-500">₹{product.avgValue}L avg</p>
+                    <p className="text-base font-semibold text-blue-600">{currencySign()}{product.revenue}Cr</p>
+                    <p className="text-xs text-gray-500">{currencySign()}{product.avgValue}L avg</p>
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-xs">

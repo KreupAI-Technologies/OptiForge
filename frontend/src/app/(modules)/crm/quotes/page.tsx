@@ -3,12 +3,13 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Search, DollarSign, TrendingUp, CheckCircle, Clock, XCircle, Calendar, User, Building2, Download, Send, Eye, Edit, Copy, Trash2, AlertCircle } from 'lucide-react';
+import { FileText, Plus, Search, Banknote, TrendingUp, CheckCircle, Clock, XCircle, Calendar, User, Building2, Download, Send, Eye, Edit, Copy, Trash2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { downloadQuotePdf } from '@/lib/crm/document-pdf';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Quote {
   id: string;
@@ -26,7 +27,7 @@ interface Quote {
   acceptedDate?: string;
   owner: string;
   products: number;
-  probability: number;
+  probability: number; currency?: string;
 }
 
 // Backend (NestJS CrmQuote) uses different field names than the page's
@@ -47,7 +48,7 @@ const toQuote = (q: any): Quote => ({
     acceptedDate: q.acceptedDate ?? undefined,
     owner: q.preparedByName ?? q.owner ?? '',
     products: Array.isArray(q.items) ? (q.items ?? []).length : Number(q.products ?? 0),
-    probability: Number(q.probability ?? 0),
+    probability: Number(q.probability ?? 0), currency: q.currency,
 });
 
 export default function QuotesPage() {
@@ -260,9 +261,9 @@ export default function QuotesPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5" />
+              <Banknote className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(quotes))}</div>
             <div className="text-gray-600">Total Value</div>
           </div>
 
@@ -292,9 +293,9 @@ export default function QuotesPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5" />
+              <Banknote className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(quotes))}</div>
             <div className="text-gray-600">Avg Deal Size</div>
           </div>
         </div>
@@ -316,7 +317,7 @@ export default function QuotesPage() {
           <Link href="/crm/quotes/pricing">
             <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer">
               <div className="flex items-center gap-3">
-                <DollarSign className="w-5 h-5 text-green-600" />
+                <Banknote className="w-5 h-5 text-green-600" />
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">Pricing Rules</h3>
                   <p className="text-sm text-gray-600">Configure pricing & discounts</p>
@@ -425,19 +426,19 @@ export default function QuotesPage() {
                 <div className="grid grid-cols-4 gap-2 mb-2">
                   <div className="bg-blue-50 rounded-lg p-3">
                     <div className="text-xs text-blue-600 mb-1">Original Amount</div>
-                    <div className="text-base font-semibold text-blue-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-blue-900">{compactMoney(Number(quote.amount) || 0, quote.currency)}</div>
                   </div>
 
                   <div className="bg-orange-50 rounded-lg p-3">
                     <div className="text-xs text-orange-600 mb-1">Discount</div>
                     <div className="text-base font-semibold text-orange-900">
-                      {quote.discount > 0 ? `$${((Number(quote.discount) || 0) / 1000).toFixed(0)}K (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
+                      {quote.discount > 0 ? `${compactMoney(Number(quote.discount) || 0, quote.currency)} (${percentText(quote.discount, quote.amount, 0)}%)` : 'None'}
                     </div>
                   </div>
 
                   <div className="bg-green-50 rounded-lg p-3">
                     <div className="text-xs text-green-600 mb-1">Final Amount</div>
-                    <div className="text-base font-semibold text-green-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-green-900">{compactMoney(Number(quote.finalAmount) || 0, quote.currency)}</div>
                   </div>
 
                   <div className="bg-purple-50 rounded-lg p-3">

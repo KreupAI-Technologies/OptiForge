@@ -6,8 +6,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, RefreshCw, Search, Undo2 } from 'lucide-react';
 import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 2 }).format(n || 0);
 const day = (d?: Date | string) => (d ? new Date(d).toISOString().slice(0, 10) : '—');
 

@@ -14,7 +14,7 @@ import {
   Download,
   Search,
   Filter,
-  DollarSign,
+  Banknote,
   Calendar,
   ArrowRight,
   Trophy,
@@ -22,6 +22,7 @@ import {
 import OutcomeDialog from '@/components/estimation/OutcomeDialog'
 import { currentActorName } from '@/lib/current-actor';
 import { rowMatches } from '@/lib/row-search';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ApprovedEstimate {
   id: string
@@ -40,7 +41,7 @@ interface ApprovedEstimate {
   validUntil: string
   daysToExpiry: number
   status: 'sent-to-customer' | 'awaiting-response' | 'under-negotiation' | 'valid'
-  responseReceived: boolean
+  responseReceived: boolean; currency?: string;
 }
 
 const companyId = 'default-company-id'
@@ -85,7 +86,7 @@ export default function EstimateWorkflowApprovedPage() {
         validUntil,
         daysToExpiry,
         status: 'valid',
-        responseReceived: false,
+        responseReceived: false, currency: e.currency,
       }
     })
   }
@@ -124,7 +125,7 @@ export default function EstimateWorkflowApprovedPage() {
             validUntil,
             daysToExpiry,
             status: 'valid',
-            responseReceived: false,
+            responseReceived: false, currency: e.currency,
           }
         })
         if (mounted) setApprovedEstimates(mapped)
@@ -281,10 +282,10 @@ export default function EstimateWorkflowApprovedPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalValue / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue, sharedCurrency(filteredEstimates))}</p>
               <p className="text-xs text-gray-600 mt-1">Approved pipeline</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -371,7 +372,7 @@ export default function EstimateWorkflowApprovedPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-semibold text-green-600">₹{((Number(estimate.estimatedValue) || 0) / 100000).toFixed(2)}L</p>
+                    <p className="font-semibold text-green-600">{compactMoney(Number(estimate.estimatedValue) || 0, estimate.currency)}</p>
                   </td>
                   <td>
                     <div className="flex items-center gap-1 text-gray-900">

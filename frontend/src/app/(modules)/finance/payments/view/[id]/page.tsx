@@ -11,7 +11,6 @@ import {
   Download,
   CreditCard,
   Calendar,
-  DollarSign,
   CheckCircle,
   XCircle,
   Clock,
@@ -570,7 +569,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 {payment.currency} {(payment.paymentAmount ?? 0).toLocaleString('en-IN')}
               </p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
