@@ -98,20 +98,22 @@ VALUES
 
 -- ---------------------------------------------------------------------------
 -- it_ip_whitelist_entries
+-- Inactive: these are invented addresses, and one active entry would keep every
+-- user who is not a system admin from signing in from anywhere else.
 -- ---------------------------------------------------------------------------
 DELETE FROM it_ip_whitelist_entries WHERE "companyId" = :company;
 INSERT INTO it_ip_whitelist_entries
   ("companyId", "ipAddress", type, description, category, "addedBy", "addedDate", "lastAccess",
    "accessCount", status, "expiresAt", "createdAt", "updatedAt")
 VALUES
-  (:company,'203.0.113.24','Single','Head office static IP — admin console access.','Office','admin','2025-10-02','2026-09-10 07:00',18420,'Active',NULL,'2025-10-02 09:00:00','2026-09-10 07:00:00'),
-  (:company,'203.0.113.0/28','Range','Head office network range (Kochi).','Office','admin','2025-10-02','2026-09-10 08:15',96240,'Active',NULL,'2025-10-02 09:05:00','2026-09-10 08:15:00'),
-  (:company,'10.20.0.0/24','Range','Bengaluru branch office LAN.','Branch','admin','2026-09-02','2026-09-09 18:40',3120,'Active',NULL,'2026-09-02 15:18:00','2026-09-09 18:40:00'),
-  (:company,'198.51.100.140','Single','Factory floor kiosk — production terminal.','Factory','admin','2025-10-20','2026-09-10 06:30',45210,'Active',NULL,'2025-10-20 10:30:00','2026-09-10 06:30:00'),
+  (:company,'203.0.113.24','Single','Head office static IP — admin console access.','Office','admin','2025-10-02','2026-09-10 07:00',18420,'Inactive',NULL,'2025-10-02 09:00:00','2026-09-10 07:00:00'),
+  (:company,'203.0.113.0/28','Range','Head office network range (Kochi).','Office','admin','2025-10-02','2026-09-10 08:15',96240,'Inactive',NULL,'2025-10-02 09:05:00','2026-09-10 08:15:00'),
+  (:company,'10.20.0.0/24','Range','Bengaluru branch office LAN.','Branch','admin','2026-09-02','2026-09-09 18:40',3120,'Inactive',NULL,'2026-09-02 15:18:00','2026-09-09 18:40:00'),
+  (:company,'198.51.100.140','Single','Factory floor kiosk — production terminal.','Factory','admin','2025-10-20','2026-09-10 06:30',45210,'Inactive',NULL,'2025-10-20 10:30:00','2026-09-10 06:30:00'),
   (:company,'192.0.2.55','Single','External auditor VPN endpoint (fiscal-year audit).','Vendor','admin','2026-03-25','2026-04-18 17:00',312,'Expired','2026-04-30','2026-03-25 09:45:00','2026-05-01 00:00:00'),
-  (:company,'192.0.2.88','Single','Tally bridge server (on-prem) calling voucher APIs.','Integration','admin','2025-10-25','2026-09-10 06:00',88760,'Active',NULL,'2025-10-25 12:10:00','2026-09-10 06:00:00'),
-  (:company,'198.51.100.200','Single','IT support vendor remote-maintenance window.','Vendor','admin','2026-08-18','2026-08-30 21:00',145,'Active','2026-09-30','2026-08-18 11:00:00','2026-08-30 21:00:00'),
-  (:company,'203.0.113.99','Single','MD home office for after-hours approvals.','Remote','admin','2025-12-01','2026-09-07 22:10',1480,'Active',NULL,'2025-12-01 16:20:00','2026-09-07 22:10:00');
+  (:company,'192.0.2.88','Single','Tally bridge server (on-prem) calling voucher APIs.','Integration','admin','2025-10-25','2026-09-10 06:00',88760,'Inactive',NULL,'2025-10-25 12:10:00','2026-09-10 06:00:00'),
+  (:company,'198.51.100.200','Single','IT support vendor remote-maintenance window.','Vendor','admin','2026-08-18','2026-08-30 21:00',145,'Inactive','2026-09-30','2026-08-18 11:00:00','2026-08-30 21:00:00'),
+  (:company,'203.0.113.99','Single','MD home office for after-hours approvals.','Remote','admin','2025-12-01','2026-09-07 22:10',1480,'Inactive',NULL,'2025-12-01 16:20:00','2026-09-07 22:10:00');
 
 -- Restore the schema (no default company).
 ALTER TABLE "it_audit_logs" ALTER COLUMN "companyId" DROP DEFAULT;
