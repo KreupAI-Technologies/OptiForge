@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../src/common/tenancy/tenant-context';
 import { OptionListSeederService } from '../../../src/modules/common-masters/option-lists/option-list-seeder.service';
 import { OptionListsService } from '../../../src/modules/common-masters/option-lists/option-lists.service';
 import { STANDARD_LISTS } from '../../../src/modules/common-masters/option-lists/standard-lists';
@@ -14,7 +15,7 @@ const list = (over = {}) => ({
   ...over,
 });
 
-function service(rows: ReturnType<typeof list>[], terms: any[] = []) {
+function service(rows: ReturnType<typeof list>[], terms: any[] = [], units: any = {}) {
   const lists = { find: jest.fn(async () => rows), save: jest.fn(async (x: any) => x) };
   const paymentTerms = {
     find: jest.fn(async ({ where }: any) =>
@@ -29,9 +30,21 @@ function service(rows: ReturnType<typeof list>[], terms: any[] = []) {
     }),
   };
   const none = {} as any;
+  const standardUnits = { find: async () => units.standard ?? [] } as any;
+  const prisma = { uom: { findMany: async () => units.own ?? [] } } as any;
+  const seeder = { seedCompany: jest.fn(async () => undefined) };
   return {
     lists,
-    api: new OptionListsService(lists as any, none, none, paymentTerms as any, none),
+    seeder,
+    api: new OptionListsService(
+      lists as any,
+      none,
+      standardUnits,
+      paymentTerms as any,
+      none,
+      prisma,
+      seeder as any,
+    ),
   };
 }
 
@@ -80,6 +93,30 @@ describe('OptionListsService', () => {
     await api.update('k', { defaultValue: 'Advance' });
     expect(terms.map((t) => t.isDefault)).toEqual([false, true]);
     await expect(api.update('k', { values: [value('x')] })).rejects.toThrow('own master');
+  });
+
+  it('offers the units of the unit master over the standard ones', async () => {
+    const { api } = service([list({ source: 'units', values: [] })], [], {
+      standard: [
+        { uomCode: 'KG', uomName: 'Kilogram' },
+        { uomCode: 'BOX', uomName: 'Box' },
+      ],
+      own: [
+        { code: 'KG', name: 'Kilo', isActive: true },
+        { code: 'BOX', name: 'Box', isActive: false },
+        { code: 'CAN', name: 'Can', isActive: true },
+      ],
+    });
+    const [units] = await api.findAll();
+    expect(units.values.map((v) => v.label)).toEqual(['Can (CAN)', 'Kilo (KG)']);
+  });
+
+  it('adds missing standard lists on the first read of a company, once', async () => {
+    const { api, seeder } = service([list()]);
+    const context = { companyId: 'c1', isSystemAdmin: false, username: 'u' };
+    await TenantContext.run(context, () => api.findAll());
+    await TenantContext.run(context, () => api.findAll());
+    expect(seeder.seedCompany).toHaveBeenCalledTimes(1);
   });
 });
 

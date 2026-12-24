@@ -38,6 +38,8 @@ const SOURCES = {
 
 export type RecordKind = keyof typeof SOURCES;
 
+/** Long enough for the pickers of one page to share a read, short enough to see a record that was just added. */
+const SHARE_MS = 5_000;
 const cache = new Map<string, Promise<any[]>>();
 
 function load(path: string): Promise<any[]> {
@@ -51,6 +53,7 @@ function load(path: string): Promise<any[]> {
         throw e;
       });
     cache.set(path, p);
+    setTimeout(() => cache.delete(path), SHARE_MS);
   }
   return p;
 }

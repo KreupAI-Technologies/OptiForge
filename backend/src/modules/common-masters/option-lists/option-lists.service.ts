@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { PrismaService } from '../../prisma/prisma.service';
 import { UnitOfMeasure } from '../../core/entities/uom.entity';
 import { Department, DepartmentStatus } from '../../hr/entities/department.entity';
 import { LeaveType, LeaveTypeStatus } from '../../hr/entities/leave-type.entity';
 import { PaymentTerms, PaymentTermsStatus } from '../../sales/entities/payment-terms.entity';
 import { OptionList, OptionListSource, OptionListValue } from './option-list.entity';
+import { OptionListSeederService } from './option-list-seeder.service';
 import { UpdateOptionListDto } from './update-option-list.dto';
 
 export type OptionListView = Pick<
@@ -27,10 +30,36 @@ export class OptionListsService {
     @InjectRepository(UnitOfMeasure) private readonly units: Repository<UnitOfMeasure>,
     @InjectRepository(PaymentTerms) private readonly paymentTerms: Repository<PaymentTerms>,
     @InjectRepository(LeaveType) private readonly leaveTypes: Repository<LeaveType>,
+    private readonly prisma: PrismaService,
+    private readonly seeder: OptionListSeederService,
   ) {}
+
+  /** Companies whose lists this process has filled up, or is filling up. */
+  private readonly filled = new Map<string, Promise<void>>();
+
+  /**
+   * Adds the standard lists the company misses, once per process: a deployment
+   * may leave the boot seeders off (SEED_ON_BOOT=false), and a new version can
+   * bring new lists.
+   */
+  private fill(): Promise<void> {
+    const companyId = TenantContext.companyId();
+    if (!companyId) return Promise.resolve();
+    let filling = this.filled.get(companyId);
+    if (!filling) {
+      filling = this.seeder.seedCompany().catch((error) => {
+        this.filled.delete(companyId);
+        // Another instance added them first; the read below finds them.
+        if (error?.code !== '23505') throw error;
+      });
+      this.filled.set(companyId, filling);
+    }
+    return filling;
+  }
 
   /** Every list of the company with its values, hidden ones included (so old records keep their label). */
   async findAll(): Promise<OptionListView[]> {
+    await this.fill();
     const rows = await this.lists.find({
       order: { module: 'ASC', name: 'ASC', createdAt: 'ASC' },
     });
@@ -128,11 +157,20 @@ export class OptionListsService {
         return [...new Set(rows.map((d) => d.name))].map((name) => offered(name, name));
       }
       case 'units': {
-        const rows = await this.units.find({
-          where: { isActive: true },
-          order: { uomName: 'ASC' },
-        });
-        return rows.map((u) => offered(u.uomCode, `${u.uomName} (${u.uomCode})`));
+        // Standard units, with the units of Common Masters > Unit of Measure on top:
+        // a unit renamed or switched off there wins.
+        const [standard, own] = await Promise.all([
+          this.units.find({ where: { isActive: true } }),
+          this.prisma.uom.findMany(),
+        ]);
+        const names = new Map(standard.map((u) => [u.uomCode, u.uomName]));
+        for (const { code, name, isActive } of own) {
+          if (isActive) names.set(code, name);
+          else names.delete(code);
+        }
+        return [...names]
+          .sort(([, a], [, b]) => a.localeCompare(b))
+          .map(([code, name]) => offered(code, `${name} (${code})`));
       }
       case 'payment_terms': {
         const rows = await this.paymentTerms.find({
