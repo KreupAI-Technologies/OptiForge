@@ -293,6 +293,7 @@ export default function IntercompanyTransactionsPage() {
   }
 
   const totalTransactions = transactions.length
+  const companies = new Set(transactions.flatMap((t) => [t.fromCompany, t.toCompany]).filter(Boolean)).size
   const pendingElimination = transactions.filter(t => t.eliminationStatus === 'pending').length
   const totalValue = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0)
 
@@ -352,8 +353,8 @@ export default function IntercompanyTransactionsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Companies</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">6</p>
-                <p className="text-xs text-gray-600 mt-1">Active entities</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{companies}</p>
+                <p className="text-xs text-gray-600 mt-1">With transactions</p>
               </div>
               <Building2 className="h-4 w-4 text-gray-400" />
             </div>

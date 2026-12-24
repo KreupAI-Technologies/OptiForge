@@ -1768,12 +1768,12 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
               </p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-              <p className="text-sm text-gray-600 mb-1">Templates</p>
-              <p className="text-xl font-semibold text-gray-900">8</p>
+              <p className="text-sm text-gray-600 mb-1">Report Types</p>
+              <p className="text-xl font-semibold text-gray-900">{Object.keys(byType).length}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Scheduled</p>
-              <p className="text-xl font-semibold text-gray-900">5</p>
+              <p className="text-xl font-semibold text-gray-900">{reports.filter((r) => r.status === 'Scheduled').length}</p>
             </div>
           </div>
 

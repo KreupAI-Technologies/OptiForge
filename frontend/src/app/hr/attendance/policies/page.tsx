@@ -175,9 +175,11 @@ export default function AttendancePoliciesPage() {
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Coverage</p>
-              <p className="text-xl font-semibold text-gray-700">100%</p>
-              <p className="text-xs text-gray-500 mt-1">All employees</p>
+              <p className="text-sm text-gray-600">Employee Groups</p>
+              <p className="text-xl font-semibold text-gray-700">
+                {new Set(policies.map((p) => p.applicableTo).filter(Boolean)).size}
+              </p>
+              <p className="text-xs text-gray-500 mt-1">Covered by a policy</p>
             </div>
             <Users className="h-5 w-5 text-gray-400" />
           </div>

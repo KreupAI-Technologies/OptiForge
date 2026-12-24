@@ -12,12 +12,16 @@ import {
   UpdateChartOfAccountsDto,
   ChartOfAccountsResponseDto,
 } from '../dto';
+import { EntryStatus, GeneralLedger } from '../entities/general-ledger.entity';
+import { withLedgerBalances } from './ledger-balances';
 
 @Injectable()
 export class ChartOfAccountsService {
   constructor(
     @InjectRepository(ChartOfAccounts)
     private readonly chartOfAccountsRepository: Repository<ChartOfAccounts>,
+    @InjectRepository(GeneralLedger)
+    private readonly ledgerRepository: Repository<GeneralLedger>,
   ) {}
 
   async create(createDto: CreateChartOfAccountsDto): Promise<ChartOfAccountsResponseDto> {
@@ -230,7 +234,7 @@ export class ChartOfAccountsService {
 
     query.orderBy('account.accountCode', 'ASC');
 
-    const accounts = await query.getMany();
+    const accounts = await withLedgerBalances(this.ledgerRepository, await query.getMany());
     return accounts.map((account) => this.mapToResponseDto(account));
   }
 
@@ -239,6 +243,7 @@ export class ChartOfAccountsService {
       where: { isActive: true },
       order: { accountCode: 'ASC' },
     });
+    await withLedgerBalances(this.ledgerRepository, accounts);
 
     const buildTree = (parentId: string | null, level: number = 0): any[] => {
       return accounts
@@ -257,6 +262,7 @@ export class ChartOfAccountsService {
       where: { accountType: accountType as any, isActive: true },
       order: { accountCode: 'ASC' },
     });
+    await withLedgerBalances(this.ledgerRepository, accounts);
 
     return accounts.map((account) => this.mapToResponseDto(account));
   }
@@ -271,14 +277,16 @@ export class ChartOfAccountsService {
       throw new NotFoundException(`Account with ID ${id} not found`);
     }
 
+    await withLedgerBalances(this.ledgerRepository, [account]);
     return this.mapToResponseDto(account);
   }
 
+  /** The balance on a date, from the posted ledger lines up to it. */
   async getAccountBalance(id: string, asOfDate?: string): Promise<any> {
     const account = await this.findOne(id);
+    const upTo = asOfDate || new Date().toISOString().split('T')[0];
+    await withLedgerBalances(this.ledgerRepository, [account as unknown as ChartOfAccounts], upTo);
 
-    // In production, this would calculate balance from general ledger
-    // For now, return current balance
     return {
       accountId: account.id,
       accountCode: account.accountCode,
@@ -287,10 +295,11 @@ export class ChartOfAccountsService {
       currentBalance: account.currentBalance,
       debitTotal: account.debitTotal,
       creditTotal: account.creditTotal,
-      asOfDate: asOfDate || new Date().toISOString().split('T')[0],
+      asOfDate: upTo,
     };
   }
 
+  /** The posted ledger lines of one account, newest first. */
   async getTransactions(
     id: string,
     filters?: {
@@ -300,14 +309,26 @@ export class ChartOfAccountsService {
     },
   ): Promise<any> {
     const account = await this.findOne(id);
+    const query = this.ledgerRepository
+      .createQueryBuilder('g')
+      .where('g.accountId = :id', { id })
+      .andWhere('g.status IN (:...statuses)', {
+        statuses: [EntryStatus.POSTED, EntryStatus.REVERSED],
+      });
+    if (filters?.startDate) query.andWhere('g.postingDate >= :from', { from: filters.startDate });
+    if (filters?.endDate) query.andWhere('g.postingDate <= :to', { to: filters.endDate });
+    const limit = Math.min(Math.max(Math.trunc(Number(filters?.limit)) || 500, 1), 5000);
+    const transactions = await query
+      .orderBy('g.postingDate', 'DESC')
+      .addOrderBy('g.createdAt', 'DESC')
+      .take(limit)
+      .getMany();
 
-    // In production, this would fetch from general ledger
-    // This is a placeholder for the implementation
     return {
       accountId: account.id,
       accountCode: account.accountCode,
       accountName: account.accountName,
-      transactions: [],
+      transactions,
       summary: {
         totalDebit: account.debitTotal,
         totalCredit: account.creditTotal,
@@ -386,6 +407,7 @@ export class ChartOfAccountsService {
       throw new BadRequestException('Cannot delete account with child accounts');
     }
 
+    await withLedgerBalances(this.ledgerRepository, [account]);
     // Check if has transactions (debitTotal or creditTotal > 0)
     if (account.debitTotal > 0 || account.creditTotal > 0) {
       throw new BadRequestException('Cannot delete account with transactions');

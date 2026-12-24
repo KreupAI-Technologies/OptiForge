@@ -22,7 +22,7 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        loadClaims();
+        if (projectId) loadClaims();
     }, [projectId]);
 
     const loadClaims = async () => {

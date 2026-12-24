@@ -6,7 +6,15 @@ import { ChartOfAccounts } from '../../src/modules/finance/entities/chart-of-acc
 import { JournalEntry } from '../../src/modules/finance/entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
 import { Payment } from '../../src/modules/finance/entities/payment.entity';
+import { GeneralLedger } from '../../src/modules/finance/entities/general-ledger.entity';
 import { createMockRepository } from '../utils/test-setup';
+
+/** Posted ledger lines, summed per account. */
+const LEDGER = [
+  { accountId: 'a1', debit: '4500.00', credit: '500.00' },
+  { accountId: 'a2', debit: '500.00', credit: '0' },
+  { accountId: 'a3', debit: '0', credit: '2000.00' },
+];
 
 describe('AdvancedAnalyticsService', () => {
   let service: AdvancedAnalyticsService;
@@ -21,6 +29,10 @@ describe('AdvancedAnalyticsService', () => {
     invoiceRepo = createMockRepository<Invoice>();
     paymentRepo = createMockRepository<Payment>();
 
+    const query: any = { getRawMany: async () => LEDGER };
+    for (const step of ['select', 'addSelect', 'where', 'groupBy']) query[step] = () => query;
+    const ledger = { createQueryBuilder: () => query };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AdvancedAnalyticsService,
@@ -28,6 +40,7 @@ describe('AdvancedAnalyticsService', () => {
         { provide: getRepositoryToken(JournalEntry), useValue: journalRepo },
         { provide: getRepositoryToken(Invoice), useValue: invoiceRepo },
         { provide: getRepositoryToken(Payment), useValue: paymentRepo },
+        { provide: getRepositoryToken(GeneralLedger), useValue: ledger },
       ],
     }).compile();
     service = module.get(AdvancedAnalyticsService);
@@ -41,7 +54,7 @@ describe('AdvancedAnalyticsService', () => {
         accountName: 'HDFC Bank',
         accountType: 'Asset',
         currency: 'INR',
-        currentBalance: 5000,
+        currentBalance: 0,
         openingBalance: 1000,
       },
       {
@@ -50,7 +63,7 @@ describe('AdvancedAnalyticsService', () => {
         accountName: 'Petty Cash',
         accountType: 'Asset',
         currency: 'INR',
-        currentBalance: 500,
+        currentBalance: 0,
         openingBalance: 0,
       },
       {
@@ -58,8 +71,9 @@ describe('AdvancedAnalyticsService', () => {
         accountCode: '4000',
         accountName: 'Sales',
         accountType: 'Income',
+        normalBalance: 'Credit',
         currency: 'USD',
-        currentBalance: 2000,
+        currentBalance: 0,
         openingBalance: 0,
       },
     ] as any);

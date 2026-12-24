@@ -134,7 +134,7 @@ export default function EmployeeHandbookPage() {
           </Button>
         </div>
         <p className="text-sm text-gray-600">
-          Employee Handbook v5.2 - Complete 100-page guide (PDF, 4.5 MB)
+          {primaryPolicy ? `Employee handbook${primaryPolicy.version ? ` v${primaryPolicy.version}` : ''}` : 'No handbook has been added yet'}
         </p>
       </div>
 

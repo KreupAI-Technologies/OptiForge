@@ -14,7 +14,15 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
-import EmptyState from '@/components/ui/EmptyState';
+import {
+  AuditTrailPanel,
+  CashForecastPanel,
+  CompliancePanel,
+  ConsolidationPanel,
+  ControlsPanel,
+  GeneralLedgerPanel,
+  TreasuryPanel,
+} from '@/components/finance/advanced/FeaturePanels';
 
 type FeatureId =
   | 'general-ledger'
@@ -24,6 +32,31 @@ type FeatureId =
   | 'treasury'
   | 'cash-forecast'
   | 'controls';
+
+const PANELS: Record<FeatureId, React.ComponentType> = {
+  'general-ledger': GeneralLedgerPanel,
+  consolidation: ConsolidationPanel,
+  'audit-trail': AuditTrailPanel,
+  compliance: CompliancePanel,
+  treasury: TreasuryPanel,
+  'cash-forecast': CashForecastPanel,
+  controls: ControlsPanel,
+};
+
+/** The key of a tab as the feature table stores it (general_ledger, cash_forecasting). */
+const SWITCH_KEYS: Record<FeatureId, string> = {
+  'general-ledger': 'general_ledger',
+  consolidation: 'consolidation',
+  'audit-trail': 'audit_trail',
+  compliance: 'compliance',
+  treasury: 'treasury',
+  'cash-forecast': 'cash_forecasting',
+  controls: 'controls',
+};
+
+/** Features switched off for the company are hidden; one without a switch is shown. */
+const isSwitchedOff = (toggles: any[], id: FeatureId) =>
+  toggles.some((t) => [id, SWITCH_KEYS[id]].includes(t.featureKey) && t.isEnabled === false);
 
 export default function FinanceAdvancedFeaturesPage() {
   const [activeTab, setActiveTab] = useState<FeatureId>('general-ledger');
@@ -66,71 +99,23 @@ export default function FinanceAdvancedFeaturesPage() {
     { id: 'controls', name: 'Financial Controls', icon: Lock, color: 'text-red-600', bg: 'bg-red-50' }
   ];
 
-  // When backend feature toggles are present, only show the features enabled there;
-  // otherwise show all features unchanged.
-  const features = featureToggles.length
-    ? allFeatures.filter((feature) =>
-        featureToggles.some(
-          (t: any) => t.featureKey === feature.id && t.isEnabled !== false,
-        ),
-      )
-    : allFeatures;
-
-  const isFeatureEnabled = (id: FeatureId) =>
-    featureToggles.length === 0 ||
-    featureToggles.some((t: any) => t.featureKey === id && t.isEnabled !== false);
+  const features = allFeatures.filter((feature) => !isSwitchedOff(featureToggles, feature.id));
 
   const getFeatureDescription = (id: FeatureId) => {
     const descriptions: Record<FeatureId, string> = {
-      'general-ledger': 'Real-time general ledger with journal entries, trial balance, and chart of accounts. Full double-entry bookkeeping with automated posting.',
-      'consolidation': 'Multi-entity consolidation with intercompany elimination, currency translation, and minority interest calculation.',
-      'audit-trail': 'Comprehensive audit logging with field-level change tracking, user activity monitoring, and tamper-proof records.',
-      'compliance': 'Automated compliance monitoring with rule-based checks, regulatory reporting, and evidence management.',
-      'treasury': 'Cash, investment, and liability management with real-time balances and position analysis.',
-      'cash-forecast': 'AI-powered cash flow forecasting with scenario modeling, driver analysis, and confidence intervals.',
-      'controls': 'Internal controls framework with segregation of duties, approval workflows, and violation tracking.'
+      'general-ledger': 'Trial balance and journal entries from the posted ledger.',
+      'consolidation': 'Transactions between the group entities, and what is left to settle and eliminate.',
+      'audit-trail': 'Who changed which finance document, when, and what changed.',
+      'compliance': 'GST and TDS returns with their due dates and acknowledgements.',
+      'treasury': 'Bank balances and investments.',
+      'cash-forecast': 'Expected cash for the next 90 days, week by week, and saved scenarios.',
+      'controls': 'Alert rules and approval workflows for finance.'
     };
     return descriptions[id];
   };
 
-  // Honest empty-state copy per tab. No real backend data source exists yet for
-  // these areas, so we surface a "not yet connected" state instead of fabricated
-  // financial figures.
-  const getEmptyStateCopy = (id: FeatureId): { title: string; description: string } => {
-    const copy: Record<FeatureId, { title: string; description: string }> = {
-      'general-ledger': {
-        title: 'General Ledger data source not yet connected',
-        description: 'Accounts, journal entries, and trial balance will appear here once the general ledger data source is connected.'
-      },
-      'consolidation': {
-        title: 'Consolidation data source not yet connected',
-        description: 'Entity statements, intercompany eliminations, and consolidated results will appear here once the consolidation data source is connected.'
-      },
-      'audit-trail': {
-        title: 'Audit Trail data source not yet connected',
-        description: 'Field-level change logs and user activity records will appear here once the audit trail data source is connected.'
-      },
-      'compliance': {
-        title: 'Compliance data source not yet connected',
-        description: 'Compliance rules, checks, and regulatory reports will appear here once the compliance data source is connected.'
-      },
-      'treasury': {
-        title: 'Treasury data source not yet connected',
-        description: 'Bank accounts, investments, liabilities, and cash position will appear here once the treasury data source is connected.'
-      },
-      'cash-forecast': {
-        title: 'Cash Forecasting data source not yet connected',
-        description: 'Cash flow projections, drivers, and scenarios will appear here once the forecasting data source is connected.'
-      },
-      'controls': {
-        title: 'Financial Controls',
-        description: ''
-      }
-    };
-    return copy[id];
-  };
-
-  const activeFeature = features.find((f) => f.id === activeTab);
+  const activeFeature = features.find((f) => f.id === activeTab) ?? features[0];
+  const ActivePanel = activeFeature && PANELS[activeFeature.id];
   const HeaderIcon = activeFeature?.icon || Calculator;
 
   return (
@@ -166,7 +151,7 @@ export default function FinanceAdvancedFeaturesPage() {
                     key={feature.id}
                     onClick={() => setActiveTab(feature.id)}
                     className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap ${
-                      activeTab === feature.id
+                      activeFeature?.id === feature.id
                         ? `${feature.bg} ${feature.color} `
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
@@ -189,12 +174,7 @@ export default function FinanceAdvancedFeaturesPage() {
                 <h2 className="text-base font-semibold text-gray-900 mb-1">
                   {activeFeature?.name}
                 </h2>
-                <p className="text-sm text-gray-600">{getFeatureDescription(activeTab)}</p>
-                {!isLoading && !isFeatureEnabled(activeTab) && (
-                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
-                    Disabled for this tenant
-                  </span>
-                )}
+                <p className="text-sm text-gray-600">{activeFeature && getFeatureDescription(activeFeature.id)}</p>
               </div>
             </div>
           </div>
@@ -202,27 +182,7 @@ export default function FinanceAdvancedFeaturesPage() {
 
         {/* Feature Content */}
         <div className="bg-white rounded-lg border border-gray-200 p-3 flex-1 overflow-auto">
-          {activeTab === 'controls' ? (
-            <div className="flex flex-col items-center justify-center text-center py-6">
-              <div className="flex-shrink-0 text-gray-400">
-                <Lock className="h-4 w-4" />
-              </div>
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Financial Controls Module</h3>
-              <p className="text-gray-600">
-                Access the complete Financial Controls module at{' '}
-                <a href="/finance/controls" className="text-blue-600 hover:underline">
-                  /finance/controls
-                </a>
-              </p>
-            </div>
-          ) : (
-            <EmptyState
-              icon={activeFeature?.icon || Calculator}
-              title={getEmptyStateCopy(activeTab).title}
-              description={getEmptyStateCopy(activeTab).description}
-              size="md"
-            />
-          )}
+          {!isLoading && ActivePanel && <ActivePanel key={activeFeature.id} />}
         </div>
       </div>
     </div>

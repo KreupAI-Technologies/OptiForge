@@ -99,7 +99,7 @@ export default function CompletedWorkOrdersPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDelivery, setFilterDelivery] = useState<string>('all');
-  const [filterPeriod, setFilterPeriod] = useState<string>('last-30-days');
+  const [filterPeriod, setFilterPeriod] = useState<string>('last-90-days');
 
   const [completedOrders, setCompletedOrders] = useState<CompletedWorkOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);

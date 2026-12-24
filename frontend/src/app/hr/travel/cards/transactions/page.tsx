@@ -91,7 +91,13 @@ export default function Page() {
     setLoadError(null);
     try {
       const rows = await HrExpensesService.getCardTransactions();
-      setTransactions(rows.map(mapTransaction));
+      const list = rows.map(mapTransaction);
+      setTransactions(list);
+      // Open on the latest month with transactions when this month has none yet.
+      setSelectedMonth((month) => {
+        const months = list.map((t) => (t.transactionDate ?? '').slice(0, 7)).filter(Boolean).sort();
+        return !months.length || months.includes(month) ? month : months[months.length - 1];
+      });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load transactions');
       setTransactions([]);

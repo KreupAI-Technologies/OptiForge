@@ -5,6 +5,8 @@ import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
+import { GeneralLedger } from '../entities/general-ledger.entity';
+import { withLedgerBalances } from './ledger-balances';
 import { companyCurrency } from '../../../common/tenancy';
 
 /**
@@ -26,6 +28,8 @@ export class AdvancedAnalyticsService {
     private readonly invoiceRepo: Repository<Invoice>,
     @InjectRepository(Payment)
     private readonly paymentRepo: Repository<Payment>,
+    @InjectRepository(GeneralLedger)
+    private readonly ledgerRepo: Repository<GeneralLedger>,
   ) {}
 
   async getDashboard(): Promise<any> {
@@ -35,6 +39,7 @@ export class AdvancedAnalyticsService {
       this.invoiceRepo.find(),
     ]);
 
+    await withLedgerBalances(this.ledgerRepo, accounts);
     const num = (v: any) => Number(v ?? 0);
 
     // ---- General Ledger summary ------------------------------------------
