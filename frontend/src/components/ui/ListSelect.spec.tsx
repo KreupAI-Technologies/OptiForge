@@ -55,4 +55,18 @@ describe('ListSelect', () => {
     render(<Form of="plain" value="custom" />);
     expect(field().selectedOptions[0].text).toBe('custom');
   });
+
+  it('fills several fields whose form reads the event late', () => {
+    const names = ['a', 'b', 'c'];
+    function Late() {
+      const [form, setForm] = useState<Record<string, string>>({ a: '', b: '', c: '' });
+      return names.map((name) => (
+        <ListSelect key={name} list="preset" aria-label={name} value={form[name]} onChange={(e) => setForm((f) => ({ ...f, [name]: e.target.value }))}>
+          <option value="">Choose</option>
+        </ListSelect>
+      ));
+    }
+    render(<Late />);
+    expect(names.map((n) => (screen.getByLabelText(n) as HTMLSelectElement).value)).toEqual(['high', 'high', 'high']);
+  });
 });

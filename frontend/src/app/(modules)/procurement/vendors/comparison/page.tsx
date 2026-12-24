@@ -40,7 +40,7 @@ export default function VendorComparisonPage() {
               certifications: Array.isArray(v.certifications)
                 ? (v.certifications ?? []).map((c: any) => (typeof c === 'string' ? c : c?.name)).filter(Boolean)
                 : [],
-              paymentTerms: typeof v.paymentTerms === 'string' ? v.paymentTerms : v.paymentTerms?.terms || 'Net 30',
+              paymentTerms: typeof v.paymentTerms === 'string' ? v.paymentTerms : v.paymentTerms?.terms || '-',
               minimumOrder: 0,
               warrantyPeriod: '—',
               supportLevel: '—',

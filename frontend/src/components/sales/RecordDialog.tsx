@@ -64,7 +64,9 @@ export default function RecordDialog({
   onSave: (values: Values) => Promise<void>;
 }) {
   const [values, setValues] = useState<Values>(() =>
-    Object.fromEntries(fields.map((f) => [f.key, toInput(f, initial?.[f.key])])),
+    Object.fromEntries(
+      fields.map((f) => [f.key, toInput(f, initial?.[f.key] ?? (f.required && f.type === 'select' ? f.options?.[0]?.value : undefined))]),
+    ),
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

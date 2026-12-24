@@ -1,7 +1,7 @@
 'use client';
 
 import { Children, isValidElement, useEffect, useRef } from 'react';
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { ChangeEvent, ComponentPropsWithRef, ReactNode } from 'react';
 import { startOf, useOptionList } from '@/lib/option-lists';
 
 const isEmpty = (value: unknown) => value === undefined || value === null || value === '' || Number.isNaN(value);
@@ -11,6 +11,24 @@ const ownValues = (children: ReactNode): string[] =>
     if (!isValidElement<{ value?: unknown; children?: ReactNode }>(child)) return [];
     return child.type === 'option' ? [String(child.props.value ?? child.props.children ?? '')] : ownValues(child.props.children);
   });
+
+/**
+ * A change event for `value`. Its target is a copy of the select: a form may read
+ * the event only when it renders, and React has reset the real one by then.
+ */
+function changeTo(node: HTMLSelectElement, value: string): ChangeEvent<HTMLSelectElement> {
+  const target = node.cloneNode(true) as HTMLSelectElement;
+  target.value = value;
+  const nothing = () => undefined;
+  return {
+    type: 'change',
+    target,
+    currentTarget: target,
+    preventDefault: nothing,
+    stopPropagation: nothing,
+    persist: nothing,
+  } as unknown as ChangeEvent<HTMLSelectElement>;
+}
 
 type ListSelectProps = Omit<ComponentPropsWithRef<'select'>, 'multiple'> & {
   /** Key of the dropdown list, as shown on Common masters > Dropdown lists. */
@@ -34,9 +52,9 @@ export function ListSelect({ list: key, keepEmpty = false, children, ref, onChan
   const given = controlled ? select.value : select.defaultValue;
   const current = isEmpty(given) ? '' : given;
 
-  // Goes through the select's own change event, so the form takes the start
-  // value the same way it takes a choice of the user. A form that sets several
-  // fields from one snapshot keeps the last one, so this runs until all hold.
+  // The form takes the start value the same way it takes a choice of the user. A
+  // form that sets several fields from one snapshot keeps the last one, so this
+  // runs until all hold.
   useEffect(() => {
     const node = element.current;
     if (!node || !list) return;
@@ -53,8 +71,7 @@ export function ListSelect({ list: key, keepEmpty = false, children, ref, onChan
     }
     if (keepEmpty || !start || select.disabled || emptiedByUser.current || tries.current >= 40) return;
     tries.current += 1;
-    node.value = start;
-    node.dispatchEvent(new Event('change', { bubbles: true }));
+    onChange?.(changeTo(node, start));
   });
 
   const values = list?.values ?? [];

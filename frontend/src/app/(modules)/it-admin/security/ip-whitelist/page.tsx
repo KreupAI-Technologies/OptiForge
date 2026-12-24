@@ -50,7 +50,7 @@ const IPWhitelistPage = () => {
 
   // Add-entry form state
   const [formIp, setFormIp] = useState('');
-  const [formType, setFormType] = useState('');
+  const [formType, setFormType] = useState('single');
   const [formDescription, setFormDescription] = useState('');
   const [formCategory, setFormCategory] = useState('');
   const [formExpiresAt, setFormExpiresAt] = useState('');
@@ -185,7 +185,7 @@ const IPWhitelistPage = () => {
 
   const handleAddEntry = () => {
     setFormIp('');
-    setFormType('');
+    setFormType('single');
     setFormDescription('');
     setFormCategory('');
     setFormExpiresAt('');
@@ -567,7 +567,6 @@ const IPWhitelistPage = () => {
                     onChange={(e) => setFormType(e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    <option value="">Select type</option>
                     <option value="single">Single IP</option>
                     <option value="range">IP Range</option>
                   </select>

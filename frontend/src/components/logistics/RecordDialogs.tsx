@@ -36,6 +36,12 @@ const toInput = (type: FieldType | undefined, v: unknown): string | boolean => {
   return String(v);
 };
 
+/** A new record starts on the first of a field's fixed choices. */
+const firstOption = (f: FieldDef): string | undefined => {
+  const first = f.type === 'select' ? f.options?.[0] : undefined;
+  return typeof first === 'string' ? first : first?.value;
+};
+
 /** Values typed into the form, converted to what the API expects. */
 function collect(fields: FieldDef[], raw: Record<string, string | boolean>): FormValues {
   const out: FormValues = {};
@@ -74,7 +80,7 @@ export function RecordFormDialog({
   onClose: () => void;
 }) {
   const [raw, setRaw] = useState<Record<string, string | boolean>>(() =>
-    Object.fromEntries(fields.map((f) => [f.name, toInput(f.type, initial?.[f.name])])),
+    Object.fromEntries(fields.map((f) => [f.name, toInput(f.type, initial?.[f.name] ?? (initial?.id ? undefined : firstOption(f)))])),
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

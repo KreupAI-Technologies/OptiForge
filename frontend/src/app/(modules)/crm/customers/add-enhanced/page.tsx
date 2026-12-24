@@ -13,7 +13,6 @@ import {
   DraftRecoveryBanner,
   useUnsavedChangesWarning,
   HelpIcon,
-  useSmartDefaults,
 } from '@/components/ui';
 import { companyCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
@@ -349,17 +348,6 @@ export default function AddCustomerEnhancedPage() {
   const hasChanges = Object.values(formData).some(v => v !== '' && v !== 0 && (!Array.isArray(v) || v.length > 0));
   useUnsavedChangesWarning(hasChanges);
 
-  const smartDefaults = useSmartDefaults([
-    { field: 'paymentTerms', source: 'localStorage', key: 'lastPaymentTerms', fallback: 'net30' },
-    { field: 'country', source: 'localStorage', key: 'lastCountry', fallback: 'US' },
-  ], {});
-
-  useEffect(() => {
-    if (Object.keys(smartDefaults).length > 0) {
-      setFormData(prev => ({ ...smartDefaults, ...prev }));
-    }
-  }, [smartDefaults]);
-
   useEffect(() => {
     if (hasDraft) setShowDraftBanner(true);
   }, [hasDraft]);
@@ -433,8 +421,6 @@ export default function AddCustomerEnhancedPage() {
                 return;
               }
               clearDraft();
-              localStorage.setItem('lastPaymentTerms', String(data.paymentTerms || 'net30'));
-              localStorage.setItem('lastCountry', String(data.country || 'US'));
               router.push('/crm/customers');
             }}
             allowSkipOptional
