@@ -316,6 +316,24 @@ describe('AuthService', () => {
       expect((await service.currentIdentity('uuid-1'))?.mustChangePassword).toBe(false);
     });
 
+    it('a token refresh drops the cached identity (forced password change done)', async () => {
+      const as = (mustChangePassword: boolean) =>
+        UserFactory.create({ id: 'uuid-1', status: UserStatus.ACTIVE, mustChangePassword } as any);
+      userService.findOne.mockResolvedValue(as(true) as any);
+      expect((await service.currentIdentity('uuid-1'))?.mustChangePassword).toBe(true);
+      userService.findOne.mockResolvedValue(as(false) as any);
+      jwtService.verify.mockReturnValue({
+        sub: 'uuid-1',
+        username: 'u',
+        type: 'refresh',
+        sid: 's',
+        jti: 'j',
+      } as any);
+      jwtService.sign.mockReturnValue('t');
+      await service.refreshTokens('cookie');
+      expect((await service.currentIdentity('uuid-1'))?.mustChangePassword).toBe(false);
+    });
+
     it('is null for a user that no longer exists', async () => {
       userService.findOne.mockRejectedValue(new NotFoundException());
       await expect(service.currentIdentity('gone')).resolves.toBeNull();

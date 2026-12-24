@@ -43,6 +43,13 @@ services:
         value: "true"
       - key: DEPLOYMENT_ENV
         value: demo
+      # Sign-in is username and password only here. A real deployment keeps the
+      # default: administrators must also use an authenticator app.
+      - key: MFA_REQUIRED_FOR_ADMINS
+        value: "false"
+      # New companies get sample data, whether or not sign-in is on.
+      - key: SEED_DEMO_DATA
+        value: "true"
       # The demo has one shared login, so it may approve what it created.
       # Real deployments keep separation of duties on (the default).
       - key: ALLOW_SELF_APPROVAL

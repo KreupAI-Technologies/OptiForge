@@ -379,6 +379,10 @@ export class AuthService {
       mustChangePassword: fullUser.mustChangePassword,
       sid: decoded.sid,
     };
+    // As at sign-in: the new tokens go with the identity just read. A cached
+    // copy still saying the password must be changed would send the user back
+    // to the change-password page they have just completed.
+    this.identityCache.delete(fullUser.id);
     // Rotate first: a reused, ended or expired session gets no new tokens.
     const jti = await this.sessions.rotate(
       decoded.sid,
