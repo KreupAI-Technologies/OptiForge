@@ -13,6 +13,9 @@ const API_ORIGIN = API_BASE.replace(/\/api\/v\d+\/?$/, '');
 const SWAGGER_URL = `${API_ORIGIN}/api/docs`;
 const PAGE = 100;
 
+/** The route's full address to paste elsewhere; API_BASE can be a path on this origin. */
+const fullUrl = (path: string) => new URL(`${API_ORIGIN}${path}`, window.location.origin).href;
+
 const canTry = (r: { method: string; path: string }) => r.method === 'GET' && !/[:{*]/.test(r.path);
 const keyOf = (r: { method: string; path: string }) => `${r.method} ${r.path}`;
 
@@ -94,9 +97,9 @@ export default function ApiCataloguePage() {
 
   useEffect(() => setShown(PAGE), [query, tag, access, usedOnly]);
 
-  const copy = (text: string) => {
+  const copy = (key: string, text: string) => {
     void navigator.clipboard.writeText(text);
-    setCopied(text);
+    setCopied(key);
     setTimeout(() => setCopied(null), 1500);
   };
 
@@ -249,9 +252,9 @@ export default function ApiCataloguePage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => copy(`${API_ORIGIN}${r.path}`)}
+                                onClick={() => copy(keyOf(r), fullUrl(r.path))}
                               >
-                                {copied === `${API_ORIGIN}${r.path}` ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                {copied === keyOf(r) ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                 Copy URL
                               </Button>
                               {canTry(r) ? (

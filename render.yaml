@@ -71,6 +71,10 @@ services:
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL
         value: https://optiforge-frontend-l6zd.onrender.com
+      # The app also answers on its custom domain (see `domains` below); allow
+      # sign-in and saves from there too.
+      - key: CSRF_ALLOWED_ORIGINS
+        value: https://optiforge.kreup.ai
       # Render puts one load balancer in front of the service. Trust exactly
       # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
       - key: TRUST_PROXY
@@ -81,6 +85,10 @@ services:
     name: optiforge-frontend
     runtime: image
     plan: starter
+    # DNS for kreup.ai: CNAME optiforge -> optiforge-frontend-l6zd.onrender.com.
+    # Render issues the certificate once the domain is verified.
+    domains:
+      - optiforge.kreup.ai
     image:
       url: ghcr.io/kreupai-technologies/optiforge-frontend:latest
       # If the GHCR package is kept PRIVATE, create a Render registry credential

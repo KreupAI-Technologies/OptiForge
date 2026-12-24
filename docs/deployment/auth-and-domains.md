@@ -34,7 +34,8 @@ How to get the path routing on each host:
 ## Fallback: the frontend proxies the API
 
 Build the frontend with `API_PROXY_TARGET=<backend base URL, without /api/v1>`
-and `NEXT_PUBLIC_API_URL=<frontend URL>/api/v1`. Next.js then forwards
+and `NEXT_PUBLIC_API_URL=/api/v1` (a path, so the same build works on every
+address the frontend is served from). Next.js then forwards
 `/api/v1/*` to the backend (`next.config.js` rewrites, timeout
 `API_PROXY_TIMEOUT_MS`, default 120 s).
 
@@ -66,6 +67,7 @@ block them anyway. Use one of the layouts above.
 |---|---|---|
 | `AUTH_COOKIE_SECURE` | true in production or when `FRONTEND_URL` is https | `false` in production refuses to start. |
 | `AUTH_COOKIE_SAMESITE` | `lax` | `strict` also works on one origin. `none` needs Secure and is warned about. |
+| `CSRF_ALLOWED_ORIGINS` | unset | Extra UI origins that may save, comma-separated, when the UI answers on more than the `FRONTEND_URL` address (for example during a domain change). |
 | `AUTH_COOKIE_DOMAIN` | unset (host-only) | Must contain the `FRONTEND_URL` host. |
 
 The startup check (`src/common/config/secrets-check.ts`) refuses invalid
