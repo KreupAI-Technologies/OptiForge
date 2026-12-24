@@ -271,6 +271,28 @@ export class UserService {
     return user;
   }
 
+  /**
+   * The account someone means on the sign-in page: its username, or its
+   * e-mail address in any letter case. An exact username wins, so nobody can
+   * take over a sign-in name by registering it as an e-mail address. Null
+   * when nothing, or more than one account, matches.
+   */
+  async findForSignIn(login: string): Promise<User | null> {
+    const name = login.trim();
+    const find = (where: string) =>
+      this.repository
+        .createQueryBuilder('user')
+        .addSelect('user.passwordHash')
+        .where(where, { name })
+        .take(2)
+        .getMany();
+    const [exact] = await find('user.username = :name');
+    if (exact) return exact;
+    if (!name.includes('@')) return null;
+    const matches = await find('LOWER(user.email) = LOWER(:name)');
+    return matches.length === 1 ? matches[0] : null;
+  }
+
   async findByEmail(email: string): Promise<User> {
     const user = await this.repository.findOne({ where: { email } });
 

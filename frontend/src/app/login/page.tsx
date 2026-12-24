@@ -150,7 +150,7 @@ export default function LoginPage() {
                     <form className="space-y-3" onSubmit={submitPassword}>
                         <div className="space-y-3">
                             <label className="block text-sm font-medium text-gray-700">
-                                Username
+                                Username or email
                                 <input
                                     type="text"
                                     name="username"

@@ -133,10 +133,13 @@ ALB alone, 2 with CloudFront in front.
 
 ### Render (demo only)
 
-`render.yaml` deploys the public demo: `DEMO_MODE=true`,
-`DEPLOYMENT_ENV=demo`, free Postgres on Neon. It is not a production layout:
-no Redis, demo sign-in bypass, two sites (cookies need the frontend proxy,
-see [auth-and-domains](./auth-and-domains.md)).
+`render.yaml` deploys the demo at https://optiforge.kreup.ai with sample
+data, behind username and password sign-in: `DEPLOYMENT_ENV=demo`, free
+Postgres on Neon. It is not a production layout: no Redis, no two-factor
+sign-in for administrators, two sites (cookies need the frontend proxy, see
+[auth-and-domains](./auth-and-domains.md)). To open it without a login, set
+`DEMO_MODE=true` on the backend and build the frontend image with
+`NEXT_PUBLIC_DEMO_MODE=true`.
 
 ## New customer company
 
