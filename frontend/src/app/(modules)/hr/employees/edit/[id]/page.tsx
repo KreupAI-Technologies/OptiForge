@@ -75,6 +75,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
     }
 
     if (confidential && !formData.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
+    if (confidential && !formData.gender) newErrors.gender = 'Gender is required';
     if (!formData.department) newErrors.department = 'Department is required';
     if (!formData.position) newErrors.position = 'Designation is required';
     if (!formData.joinDate) newErrors.joinDate = 'Join date is required';
@@ -259,6 +260,7 @@ export default function EditEmployeePage({ params: paramsPromise }: { params: Pr
                   value={formData.gender}
                   onChange={(e) => handleInputChange('gender', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                {errors.gender && <p className="mt-1 text-sm text-red-500">{errors.gender}</p>}
               </div>
 
               <div>
