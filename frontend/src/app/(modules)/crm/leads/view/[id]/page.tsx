@@ -39,6 +39,7 @@ interface Lead {
   status: 'new' | 'contacted' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost';
   source: string;
   value: number;
+  probability?: number | null;
   assignedTo: string;
   createdAt: string;
   lastContact: string;
@@ -172,6 +173,7 @@ export default function ViewLeadPage() {
             status,
             source: data.source ?? data.leadSource ?? '',
             value: Number(data.value ?? data.estimatedValue ?? data.dealValue ?? 0) || 0,
+            probability: data.probability ?? null,
             assignedTo: data.assignedTo ?? data.owner ?? data.assignedToName ?? '',
             createdAt: data.createdAt ?? data.createdDate ?? '',
             lastContact: data.lastContact ?? data.lastContactDate ?? data.updatedAt ?? '', currency: data.currency,
@@ -636,7 +638,7 @@ export default function ViewLeadPage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Win Probability</p>
-                    <p className="text-sm text-gray-900">60%</p>
+                    <p className="text-sm text-gray-900">{lead.probability != null ? `${Number(lead.probability)}%` : 'Not set'}</p>
                   </div>
                 </div>
               </div>

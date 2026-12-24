@@ -56,6 +56,9 @@ export default function IoTPage() {
         };
     }, []);
 
+    const countByStatus = (status: string) =>
+        devices.filter((d) => String(d.status).toLowerCase() === status).length;
+
     return (
         <div className="p-3">
             <div className="mb-2 flex items-center justify-between">
@@ -99,7 +102,7 @@ export default function IoTPage() {
                         </div>
                         <span className="text-sm font-medium text-gray-600">Total Devices</span>
                     </div>
-                    <p className="text-xl font-semibold text-gray-900">42</p>
+                    <p className="text-xl font-semibold text-gray-900">{devices.length}</p>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
@@ -108,7 +111,7 @@ export default function IoTPage() {
                         </div>
                         <span className="text-sm font-medium text-gray-600">Online</span>
                     </div>
-                    <p className="text-xl font-semibold text-gray-900">38</p>
+                    <p className="text-xl font-semibold text-gray-900">{countByStatus('online')}</p>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
@@ -117,7 +120,7 @@ export default function IoTPage() {
                         </div>
                         <span className="text-sm font-medium text-gray-600">Warnings</span>
                     </div>
-                    <p className="text-xl font-semibold text-gray-900">3</p>
+                    <p className="text-xl font-semibold text-gray-900">{countByStatus('warning')}</p>
                 </div>
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center gap-3 mb-2">
@@ -126,7 +129,7 @@ export default function IoTPage() {
                         </div>
                         <span className="text-sm font-medium text-gray-600">Critical</span>
                     </div>
-                    <p className="text-xl font-semibold text-gray-900">1</p>
+                    <p className="text-xl font-semibold text-gray-900">{countByStatus('critical')}</p>
                 </div>
             </div>
 

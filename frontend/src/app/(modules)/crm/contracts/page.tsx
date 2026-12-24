@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Edit, Download, FileText, Banknote, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
+import { Plus, Search, Eye, Edit, FileText, Banknote, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
@@ -156,11 +156,6 @@ export default function ContractsPage() {
 
   const handleEditContract = (contract: Contract) => {
     router.push(`/crm/contracts/edit/${contract.id}`);
-  };
-
-  const handleDownloadContract = (contract: Contract) => {
-    // Silent download operation
-    console.log(`Downloading contract ${contract.contractNumber}`);
   };
 
   return (
@@ -343,13 +338,6 @@ export default function ContractsPage() {
                   >
                     <Edit />
                     <span>Edit</span>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() => handleDownloadContract(contract)}
-                  >
-                    <Download />
-                    <span>Download</span>
                   </Button>
                 </div>
               </div>

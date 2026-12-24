@@ -191,11 +191,6 @@ export default function CPQAnalyticsSalesCyclePage() {
               <Line type="monotone" dataKey="avgDays" stroke="var(--chart-1)" strokeWidth={2} name="Actual Days" />
             </LineChart>
           </ResponsiveContainer>
-          <div className="mt-3 pt-3 border-t border-gray-200">
-            <p className="text-xs text-gray-600">
-              <strong className="text-green-600">12% improvement</strong> in sales cycle time over 6 months
-            </p>
-          </div>
         </div>
 
         {/* Stage Duration */}

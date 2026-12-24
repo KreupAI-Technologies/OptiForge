@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { percentText } from '@/lib/date-text';
+import { percentOf, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { TrendingUp, Users, Calendar, CreditCard, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
@@ -23,8 +23,6 @@ export default function Page() {
     totalExpenses: 0,
     avgTripCost: 0,
     totalAdvances: 0,
-    cardExpenses: 0,
-    cashExpenses: 0,
     outstandingSettlements: 0,
     pendingApprovals: 0,
   });
@@ -92,7 +90,7 @@ export default function Page() {
         // Destination rollup
         const destMap = new Map<string, { trips: number; expenses: number }>();
         reqs.forEach((r) => {
-          const key = r.destination ?? r.destinationCity ?? r.city ?? 'Unknown';
+          const key = r.toLocation ?? r.destination ?? 'Unknown';
           const cur = destMap.get(key) ?? { trips: 0, expenses: 0 };
           cur.trips += 1;
           cur.expenses += num(r.totalCost ?? r.estimatedCost ?? r.amount);
@@ -108,16 +106,41 @@ export default function Page() {
           totalExpenses,
           avgTripCost: reqs.length ? Math.round(totalExpenses / reqs.length) : 0,
           totalAdvances,
-          cardExpenses: 0,
-          cashExpenses: 0,
-          outstandingSettlements: advs.filter((a) => (a.status ?? '') !== 'Settled').length,
-          pendingApprovals: reqs.filter((r) => (r.status ?? '') === 'Pending').length,
+          outstandingSettlements: advs.filter((a) => String(a.status ?? '').toLowerCase() !== 'settled').length,
+          pendingApprovals: reqs.filter((r) => String(r.status ?? '').toLowerCase() === 'pending').length,
         });
         setDepartmentData(dept);
         setTopTravelers(travelers);
         setTopDestinations(destinations);
-        setExpenseBreakdown([]);
-        setMonthlyTrend([]);
+        const typeMap = new Map<string, number>();
+        const monthMap = new Map<string, { trips: number; expenses: number }>();
+        reqs.forEach((r) => {
+          const cost = num(r.totalCost ?? r.estimatedCost ?? r.amount);
+          const type = String(r.travelType ?? 'other');
+          typeMap.set(type, (typeMap.get(type) ?? 0) + cost);
+          const month = String(r.startDate ?? '').slice(0, 7);
+          if (!month) return;
+          const cur = monthMap.get(month) ?? { trips: 0, expenses: 0 };
+          monthMap.set(month, { trips: cur.trips + 1, expenses: cur.expenses + cost });
+        });
+        setExpenseBreakdown(
+          Array.from(typeMap.entries())
+            .map(([type, amount]) => ({
+              category: type.replace(/^./, (ch) => ch.toUpperCase()),
+              amount,
+              percentage: percentOf(amount, totalExpenses),
+            }))
+            .sort((a, b) => b.amount - a.amount),
+        );
+        setMonthlyTrend(
+          Array.from(monthMap.entries())
+            .sort(([a], [b]) => a.localeCompare(b))
+            .slice(-6)
+            .map(([month, v]) => ({
+              month: new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+              ...v,
+            })),
+        );
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load travel reports');
@@ -191,7 +214,7 @@ export default function Page() {
             <span className="text-sm font-medium text-gray-600">Total Trips</span>
           </div>
           <p className="text-xl font-semibold text-gray-900">{travelStats.totalTrips}</p>
-          <p className="text-sm text-gray-600 mt-1">This period</p>
+          <p className="text-sm text-gray-600 mt-1">All travel requests</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -200,7 +223,7 @@ export default function Page() {
             <span className="text-sm font-medium text-gray-600">Total Expenses</span>
           </div>
           <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(travelStats.totalExpenses) || 0)}</p>
-          <p className="text-sm text-gray-600 mt-1">+8% from last period</p>
+          <p className="text-sm text-gray-600 mt-1">Estimated cost of all requests</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -222,43 +245,27 @@ export default function Page() {
         </div>
       </div>
 
-      {/* Payment Mode Distribution */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 mb-2">Payment Mode Distribution</h3>
-          <div className="space-y-2">
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-gray-700">Corporate Card</span>
-                <span className="text-sm font-semibold text-blue-600">{compactMoney(Number(travelStats.cardExpenses) || 0)} (67%)</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-blue-600 h-2 rounded-full" style={{width: '67%'}}></div>
-              </div>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Advances</h3>
+          <dl className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-gray-600">Advances given</dt>
+              <dd className="font-semibold text-gray-900">{compactMoney(travelStats.totalAdvances)}</dd>
             </div>
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-gray-700">Advance</span>
-                <span className="text-sm font-semibold text-orange-600">{compactMoney(Number(travelStats.totalAdvances) || 0)} (31%)</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-orange-600 h-2 rounded-full" style={{width: '31%'}}></div>
-              </div>
+            <div className="flex justify-between">
+              <dt className="text-gray-600">Share of travel cost</dt>
+              <dd className="font-semibold text-gray-900">{percentText(travelStats.totalAdvances, travelStats.totalExpenses, 0)}%</dd>
             </div>
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-gray-700">Cash</span>
-                <span className="text-sm font-semibold text-green-600">{currencySign()}{((Number(travelStats.cashExpenses) || 0) / 1000).toFixed(0)}k (2%)</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-green-600 h-2 rounded-full" style={{width: '2%'}}></div>
-              </div>
+            <div className="flex justify-between">
+              <dt className="text-gray-600">Not settled yet</dt>
+              <dd className="font-semibold text-gray-900">{travelStats.outstandingSettlements}</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
         <div className="md:col-span-2 bg-white rounded-lg border border-gray-200 p-3">
-          <h3 className="text-sm font-semibold text-gray-900 mb-2">Expense Category Breakdown</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-2">Cost by travel type</h3>
           <div className="space-y-2">
             {expenseBreakdown.map((item) => (
               <div key={item.category}>
@@ -356,7 +363,7 @@ export default function Page() {
 
       {/* Monthly Trend */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">6-Month Trend</h3>
+        <h3 className="text-sm font-semibold text-gray-900 mb-2">Trips per month</h3>
         <div className="space-y-2">
           {monthlyTrend.map((month) => (
             <div key={month.month}>
@@ -370,7 +377,7 @@ export default function Page() {
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
                   className="bg-primary-600 h-3 rounded-full"
-                  style={{width: `${(month.expenses / 2500000) * 100}%`}}
+                  style={{width: `${percentOf(month.expenses, Math.max(...monthlyTrend.map((t) => t.expenses)))}%`}}
                 ></div>
               </div>
             </div>

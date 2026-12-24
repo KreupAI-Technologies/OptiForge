@@ -111,13 +111,13 @@ export default function ProjectReportsPage() {
  // Seed rows kept only as a shape reference; real data comes from the API and
  // the effect below is authoritative (empty state renders when there are none).
 
- const [mockReports, setMockReports] = useState<Report[]>([]);
+ const [reportRows, setLoadedReports] = useState<Report[]>([]);
  const [savingReport, setSavingReport] = useState(false);
  const [savedTemplates, setSavedTemplates] = useState<ReportTemplate[]>([]);
 
  const reloadReports = async () => {
   const rows = await projectManagementService.listPmReports();
-  setMockReports(Array.isArray(rows) ? (rows as unknown as Report[]) : []);
+  setLoadedReports(Array.isArray(rows) ? (rows as unknown as Report[]) : []);
  };
 
  const reloadTemplates = async () => {
@@ -136,7 +136,7 @@ export default function ProjectReportsPage() {
  };
 
  useEffect(() => {
-  reloadReports().catch(() => setMockReports([]));
+  reloadReports().catch(() => setLoadedReports([]));
   reloadTemplates().catch(() => setSavedTemplates([]));
  }, []);
 
@@ -234,7 +234,7 @@ export default function ProjectReportsPage() {
   },
  ];
 
- const filteredReports = mockReports.filter((report) => {
+ const filteredReports = reportRows.filter((report) => {
   const matchesSearch =
    (report.reportName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
    (report.category ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -379,7 +379,6 @@ export default function ProjectReportsPage() {
    router.push('/project-management/reports/workflow');
    return;
   }
-  console.log('Preview report:', report);
   setSelectedReport(report);
   setShowPreviewModal(true);
  };
@@ -410,7 +409,7 @@ export default function ProjectReportsPage() {
  const handleExportMultiple = (data: any) => {
   const chosen: Report[] =
    Array.isArray(data?.reportIds) && (data.reportIds ?? []).length
-    ? mockReports.filter((r) => data.reportIds.includes(r.id))
+    ? reportRows.filter((r) => data.reportIds.includes(r.id))
     : filteredReports;
   const rows = chosen.map(({ icon, ...rest }) => rest as unknown as Record<string, unknown>);
   exportToCsv('reports', rows.length ? rows : (filteredReports.map(({ icon, ...rest }) => rest) as unknown as Record<string, unknown>[]));
@@ -479,7 +478,7 @@ export default function ProjectReportsPage() {
  const handleDeleteReport = async (report: Report) => {
   try {
    await projectManagementService.deletePmReport(report.id);
-   setMockReports((prev) => prev.filter((r) => r.id !== report.id));
+   setLoadedReports((prev) => prev.filter((r) => r.id !== report.id));
   } catch (err) {
    alert(err instanceof Error ? err.message : 'Failed to delete report');
   }
@@ -578,7 +577,7 @@ export default function ProjectReportsPage() {
         <div className="flex items-center justify-between">
          <div>
           <p className="text-sm text-gray-600">Total Reports</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">{mockReports.length}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{reportRows.length}</p>
          </div>
          <div className="flex-shrink-0 text-gray-400">
           <FileText className="h-4 w-4" />
@@ -603,7 +602,7 @@ export default function ProjectReportsPage() {
          <div>
           <p className="text-sm text-gray-600">This Month</p>
           <p className="text-xl font-semibold text-gray-900 mt-1">
-           {mockReports.filter(r => (r.lastGenerated ?? '').startsWith('2024-05') || (r.lastGenerated ?? '').startsWith('2024-06')).length}
+           {reportRows.filter(r => (r.lastGenerated ?? '').startsWith(new Date().toISOString().slice(0, 7))).length}
           </p>
          </div>
          <div className="flex-shrink-0 text-gray-400">
@@ -936,7 +935,7 @@ export default function ProjectReportsPage() {
      <ExportMultipleReportsModal
       isOpen={showExportMultipleModal}
       onClose={() => setShowExportMultipleModal(false)}
-      reports={mockReports}
+      reports={reportRows}
       onExport={handleExportMultiple}
      />
 
@@ -946,7 +945,7 @@ export default function ProjectReportsPage() {
        setShowComparisonModal(false);
        setSelectedReports([]);
       }}
-      reports={mockReports}
+      reports={reportRows}
      />
 
      <AdvancedFilterModal
@@ -958,7 +957,7 @@ export default function ProjectReportsPage() {
      <ReportAnalyticsModal
       isOpen={showAnalyticsModal}
       onClose={() => setShowAnalyticsModal(false)}
-      reports={mockReports}
+      reports={reportRows}
      />
 
      <CreateTemplateModal

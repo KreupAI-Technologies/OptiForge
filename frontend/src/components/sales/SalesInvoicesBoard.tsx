@@ -1,7 +1,7 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import { sharedCurrency } from '@/lib/currency';
+import { companyCurrency, sharedCurrency } from '@/lib/currency';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -24,7 +24,7 @@ export type InvoiceBucket = 'pending' | 'overdue' | 'paid';
 const DAY = 86_400_000;
 const today = () => new Date(new Date().toISOString().slice(0, 10)).getTime();
 const dayOf = (d?: Date) => (d && !isNaN(new Date(d).getTime()) ? new Date(d).toISOString().slice(0, 10) : '—');
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
 const errText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 

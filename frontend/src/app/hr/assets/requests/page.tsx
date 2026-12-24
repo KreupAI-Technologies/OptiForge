@@ -67,7 +67,7 @@ export default function Page() {
     notes: ''
   });
 
-  const [mockRequests, setMockRequests] = useState<AssetRequest[]>([]);
+  const [loadedRequests, setLoadedRequests] = useState<AssetRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -81,7 +81,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetRequests();
         if (cancelled) return;
-        setMockRequests(
+        setLoadedRequests(
           rows.map((r) => ({
             id: r.id,
             requestId: r.requestId || '',
@@ -108,7 +108,7 @@ export default function Page() {
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load requests');
-          setMockRequests([]);
+          setLoadedRequests([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -119,7 +119,7 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredRequests = mockRequests.filter(r => {
+  const filteredRequests = loadedRequests.filter(r => {
     if (selectedStatus !== 'all' && r.status !== selectedStatus) return false;
     if (selectedDepartment !== 'all' && r.department !== selectedDepartment) return false;
     if (selectedPriority !== 'all' && r.priority !== selectedPriority) return false;
@@ -127,12 +127,12 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    total: mockRequests.length,
-    pending: mockRequests.filter(r => r.status === 'pending').length,
-    approved: mockRequests.filter(r => r.status === 'approved').length,
-    fulfilled: mockRequests.filter(r => r.status === 'fulfilled').length,
-    rejected: mockRequests.filter(r => r.status === 'rejected').length
-  }), [mockRequests]);
+    total: loadedRequests.length,
+    pending: loadedRequests.filter(r => r.status === 'pending').length,
+    approved: loadedRequests.filter(r => r.status === 'approved').length,
+    fulfilled: loadedRequests.filter(r => r.status === 'fulfilled').length,
+    rejected: loadedRequests.filter(r => r.status === 'rejected').length
+  }), [loadedRequests]);
 
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700',

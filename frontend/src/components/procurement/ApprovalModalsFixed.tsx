@@ -2,7 +2,8 @@
 
 import { cn } from '@/lib/utils';
 import { Button, cardLink } from '@/components/ui/button';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { userManagementService } from '@/services/user-management.service'
 import {
   X,
   ThumbsUp,
@@ -462,278 +463,97 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
 
 // ==================== DELEGATE MODAL ====================
 
-export function DelegateModalFixed({ isOpen, onClose, request, onDelegate }: ApprovalModalProps) {
+interface DelegateModalProps {
+  isOpen: boolean
+  onClose: () => void
+  /** How many requests are handed over. */
+  count: number
+  onDelegate: (toUserId: string, reason: string) => Promise<void>
+}
+
+export function DelegateModalFixed({ isOpen, onClose, count, onDelegate }: DelegateModalProps) {
+  const [people, setPeople] = useState<Array<{ id: string; name: string }>>([])
   const [delegateTo, setDelegateTo] = useState('')
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
   const [reason, setReason] = useState('')
-  const [delegateAll, setDelegateAll] = useState(false)
-  const [notifyDelegate, setNotifyDelegate] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    userManagementService
+      .getAllUsers()
+      .then((rows) => {
+        if (!active || !Array.isArray(rows)) return
+        setPeople(
+          rows
+            .filter((u) => String(u.status).toLowerCase() === 'active')
+            .map((u) => ({ id: u.id, name: `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() || u.email })),
+        )
+      })
+      .catch(() => active && setError('The list of users could not be loaded.'))
+    return () => {
+      active = false
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    onDelegate?.({
-      delegateTo,
-      startDate,
-      endDate,
-      reason,
-      delegateAll,
-      timestamp: new Date().toISOString()
-    })
+    setSaving(true)
+    setError(null)
+    try {
+      await onDelegate(delegateTo, reason)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The approval was not delegated.')
+    } finally {
+      setSaving(false)
+    }
   }
-
-  // Mock users for delegation
-  const availableApprovers = [
-    'Mike Davis - Procurement Manager',
-    'Robert Chen - Director of Operations',
-    'Emma Wilson - CFO',
-    'Lisa Anderson - VP Procurement',
-    'David Lee - Senior Manager'
-  ]
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-base font-semibold">Delegate Approval</h2>
-              <p className="text-gray-600 text-sm">Transfer approval authority temporarily</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div className="px-3 py-2 flex items-center justify-between border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">
+            Delegate {count === 1 ? 'the selected approval' : `${count} approvals`}
+          </h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X />
           </Button>
         </div>
-
         <form onSubmit={handleSubmit} className="p-3 space-y-3">
-          {/* Current Request Info (if specific) */}
-          {request?.documentNumber && (
-            <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-              <h3 className="text-sm font-semibold text-purple-900 mb-2">Delegating Approval For:</h3>
-              <p className="text-sm text-purple-800">{request.documentNumber} - {request.title}</p>
-            </div>
-          )}
-
-          {/* Delegate To */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Delegate To <span className="text-red-500">*</span>
-            </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Delegate to
             <select
               value={delegateTo}
               onChange={(e) => setDelegateTo(e.target.value)}
               required
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+              className="mt-1 h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
-              <option value="">Select approver</option>
-              {availableApprovers.map((approver, index) => (
-                <option key={index} value={approver}>{approver}</option>
+              <option value="">Select a person</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
               ))}
             </select>
-            <p className="text-xs text-gray-500 mt-1">Select a user with appropriate approval authority</p>
-          </div>
-
-          {/* Delegation Period */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Start Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
-                min={new Date().toISOString().split('T')[0]}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                End Date <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                required
-                min={startDate || new Date().toISOString().split('T')[0]}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              />
-            </div>
-          </div>
-
-          {/* Reason for Delegation */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Reason for Delegation <span className="text-red-500">*</span>
-            </label>
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Reason
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               required
-              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
-              placeholder="E.g., On vacation, attending conference, focus on urgent project..."
+              className="mt-1 py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
             />
-          </div>
-
-          {/* Delegation Scope */}
-          <div className="bg-gray-50 rounded-lg p-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={delegateAll}
-                onChange={(e) => setDelegateAll(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded"
-              />
-              <div className="flex-1">
-                <span className="text-sm font-medium text-gray-900">Delegate all pending approvals</span>
-                <p className="text-xs text-gray-500">Transfer all your current and future approvals during this period</p>
-              </div>
-            </label>
-          </div>
-
-          {/* Notification Option */}
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyDelegate}
-                onChange={(e) => setNotifyDelegate(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Notify delegate</span>
-                <p className="text-xs text-gray-500">Send email notification about the delegation</p>
-              </div>
-            </label>
-          </div>
-
-          {/* Info Box */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex gap-3">
-            <AlertCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h4 className="text-sm font-semibold text-blue-900">Delegation Notes</h4>
-              <ul className="text-sm text-blue-700 mt-2 space-y-1 list-disc list-inside">
-                <li>You can revoke delegation at any time</li>
-                <li>Audit trail will show delegated approvals</li>
-                <li>You remain accountable for delegated decisions</li>
-                <li>Delegate must have same or higher authority level</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-            >
+          </label>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <div className="flex justify-end gap-2 border-t border-gray-200 pt-3">
+            <Button variant="outline" type="button" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving || !delegateTo}>
               <UserCheck />
-              Delegate Approval
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
-
-// ==================== RETURN MODAL ====================
-
-export function ReturnModalFixed({ isOpen, onClose, request, onReturn }: ApprovalModalProps) {
-  const [reason, setReason] = useState('')
-  const [questions, setQuestions] = useState('')
-
-  if (!isOpen) return null
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onReturn?.({
-      action: 'returned',
-      reason,
-      questions,
-      timestamp: new Date().toISOString()
-    })
-  }
-
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-base font-semibold">Return for Clarification</h2>
-              <p className="text-gray-600 text-sm">{request?.documentNumber} - {request?.title}</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X />
-          </Button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-3 space-y-3">
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <p className="text-sm text-yellow-800">
-              Returning a request allows the requester to provide additional information without rejecting the entire request. The workflow will pause until clarification is provided.
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Reason for Return <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={3}
-              required
-              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
-              placeholder="Why are you returning this request?"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Specific Questions/Clarifications Needed <span className="text-red-500">*</span>
-            </label>
-            <textarea
-              value={questions}
-              onChange={(e) => setQuestions(e.target.value)}
-              rows={4}
-              required
-              className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
-              placeholder="List specific questions or data points needed..."
-            />
-          </div>
-
-          <div className="flex gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-            >
-              <Send />
-              Return Request
+              {saving ? 'Delegating…' : 'Delegate'}
             </Button>
           </div>
         </form>

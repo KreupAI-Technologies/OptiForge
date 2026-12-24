@@ -5,6 +5,7 @@ import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
 import { Payment } from '../entities/payment.entity';
+import { companyCurrency } from '../../../common/tenancy';
 
 /**
  * AdvancedAnalyticsService
@@ -42,7 +43,7 @@ export class AdvancedAnalyticsService {
       code: a.accountCode,
       name: a.accountName,
       type: String(a.accountType || '').toLowerCase(),
-      currency: (a as any).currency || 'INR',
+      currency: (a as any).currency || companyCurrency(),
       isActive: (a as any).isActive ?? true,
       balance: num((a as any).currentBalance),
       openingBalance: num((a as any).openingBalance),

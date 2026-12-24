@@ -79,7 +79,7 @@ export default function Page() {
   };
 
 
-  const [mockAllocations, setMockAllocations] = useState<AssetAllocation[]>([]);
+  const [loadedAllocations, setLoadedAllocations] = useState<AssetAllocation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -110,7 +110,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetAllocations();
         if (cancelled) return;
         {
-          setMockAllocations(
+          setLoadedAllocations(
             rows.map((r) => ({
               id: r.id,
               allocationId: r.allocationId || '',
@@ -144,7 +144,7 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredAllocations = mockAllocations.filter(a => {
+  const filteredAllocations = loadedAllocations.filter(a => {
     const statusMatch = selectedStatus === 'all' || a.status === selectedStatus;
     const categoryMatch = selectedCategory === 'all' || a.category === selectedCategory;
     const deptMatch = selectedDepartment === 'all' || a.department === selectedDepartment;
@@ -152,11 +152,11 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    total: mockAllocations.length,
-    inUse: mockAllocations.filter(a => a.status === 'in_use').length,
-    returned: mockAllocations.filter(a => a.status === 'returned').length,
-    overdue: mockAllocations.filter(a => a.status === 'overdue').length
-  }), [mockAllocations]);
+    total: loadedAllocations.length,
+    inUse: loadedAllocations.filter(a => a.status === 'in_use').length,
+    returned: loadedAllocations.filter(a => a.status === 'returned').length,
+    overdue: loadedAllocations.filter(a => a.status === 'overdue').length
+  }), [loadedAllocations]);
 
   const statusColors = {
     allocated: 'bg-blue-100 text-blue-700',

@@ -77,7 +77,6 @@ const FIELD_HELP = {
   },
 };
 
-// Mock Options
 const PROJECT_TYPES = [
   { label: 'Commercial Kitchen', value: 'Commercial Kitchen' },
   { label: 'Cold Room', value: 'Cold Room' },
@@ -156,7 +155,9 @@ const initialFormData: FormData = {
   endDate: '',
   estimatedBudget: '',
   contractValue: '',
-  currency: 'INR',
+  get currency() {
+    return companyCurrency();
+  },
   projectManager: '',
   priority: 'P2',
   department: 'Project Management',

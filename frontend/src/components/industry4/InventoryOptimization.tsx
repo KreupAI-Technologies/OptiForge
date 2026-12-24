@@ -81,7 +81,7 @@ export interface InventoryOptimizationProps {
   onReorderClick?: (suggestion: ReorderSuggestion) => void;
   onApproveReorder?: (suggestionId: string) => void;
   onDismissSuggestion?: (suggestionId: string) => void;
-  /** Real reorder suggestions and metrics. When given, no mock data is shown. */
+  /** Real reorder suggestions and metrics. */
   data: ReorderSuggestion[];
   metrics?: InventoryMetrics;
 }

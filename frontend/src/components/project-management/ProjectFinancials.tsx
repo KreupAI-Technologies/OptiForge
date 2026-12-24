@@ -252,9 +252,6 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardHeader>
                     <CardContent>
                         <div className="text-xl font-semibold text-gray-900">{currencySign()}{(financials.budget ?? 0).toLocaleString()}</div>
-                        <p className="text-xs text-blue-600 mt-1 flex items-center">
-                            <TrendingUp className="w-3 h-3 mr-1" /> +2.5% from initial
-                        </p>
                     </CardContent>
                 </Card>
                 <Card className="bg-white border-red-100">
@@ -284,9 +281,6 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                     </CardHeader>
                     <CardContent>
                         <div className="text-xl font-semibold text-gray-900">{currencySign()}{(financials.totalIncome ?? 0).toLocaleString()}</div>
-                        <p className="text-xs text-green-600 mt-1 flex items-center">
-                            <TrendingUp className="w-3 h-3 mr-1" /> On track
-                        </p>
                     </CardContent>
                 </Card>
                 <Card className="bg-white border-purple-100">

@@ -28,7 +28,7 @@ export default function ExpiredDocumentsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedSeverity, setSelectedSeverity] = useState('all');
 
-  const [mockExpiredDocs, setMockExpiredDocs] = useState<ExpiredDocument[]>([]);
+  const [expiredDocs, setExpiredDocs] = useState<ExpiredDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -72,13 +72,13 @@ export default function ExpiredDocumentsPage() {
           documentUrl: (r as unknown as Record<string, unknown>).documentUrl as string | undefined,
         };
       });
-      if (!cancelledRef.current) setMockExpiredDocs(mapped);
+      if (!cancelledRef.current) setExpiredDocs(mapped);
     } catch (err) {
       if (!cancelledRef.current) {
         setLoadError(
           err instanceof Error ? err.message : 'Failed to load expired documents',
         );
-        setMockExpiredDocs([]);
+        setExpiredDocs([]);
       }
     } finally {
       if (!cancelledRef.current) setIsLoading(false);
@@ -153,18 +153,18 @@ export default function ExpiredDocumentsPage() {
   };
 
   const filteredDocs = useMemo(() => {
-    return mockExpiredDocs.filter(doc => {
+    return expiredDocs.filter(doc => {
       const matchesCategory = selectedCategory === 'all' || doc.category === selectedCategory;
       const matchesSeverity = selectedSeverity === 'all' || doc.severity === selectedSeverity;
       return matchesCategory && matchesSeverity;
     });
-  }, [mockExpiredDocs, selectedCategory, selectedSeverity]);
+  }, [expiredDocs, selectedCategory, selectedSeverity]);
 
   const stats = {
-    total: mockExpiredDocs.length,
-    critical: mockExpiredDocs.filter(d => d.severity === 'critical').length,
-    high: mockExpiredDocs.filter(d => d.severity === 'high').length,
-    medium: mockExpiredDocs.filter(d => d.severity === 'medium').length
+    total: expiredDocs.length,
+    critical: expiredDocs.filter(d => d.severity === 'critical').length,
+    high: expiredDocs.filter(d => d.severity === 'high').length,
+    medium: expiredDocs.filter(d => d.severity === 'medium').length
   };
 
   const severityColors = {

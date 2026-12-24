@@ -1,4 +1,5 @@
 import { PrismaService } from '../../prisma/prisma.service';
+import { companyCurrency } from '../../../common/tenancy';
 
 /** Order statuses that count as booked sales: confirmed onward, not cancelled. */
 export const BOOKED_STATUSES = [
@@ -81,7 +82,7 @@ export async function bookedOrders(
       salesPerson: o.salesPersonName ?? '',
       createdBy: o.createdBy ?? '',
       region: regionOf(o.shippingAddress, o.billingAddress),
-      currency: o.currency ?? 'INR',
+      currency: o.currency ?? companyCurrency(),
       net: Math.round((total - tax - n(o.shippingAmount)) * 100) / 100,
       total,
       lines: (o.items ?? []).map((it: any) => ({

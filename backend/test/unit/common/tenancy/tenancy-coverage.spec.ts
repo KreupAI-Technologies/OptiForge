@@ -29,6 +29,8 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 
 /** Reviewed: what each file's raw SQL does about company isolation. */
 const REVIEWED_RAW_SQL: Record<string, string> = {
+  'common/tenancy/company-currency.ts':
+    'reads id and baseCurrency of every company into a lookup; callers only get their own',
   'modules/it-admin/services/compliance-controls.service.ts':
     'reads pg_trigger to confirm the audit_events triggers exist; no company data',
   'modules/it-admin/services/error-tracking.service.ts':

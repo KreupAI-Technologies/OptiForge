@@ -17,7 +17,13 @@ import { CorrelationIdMiddleware } from './common/middleware/correlation-id.midd
 import { PersistenceModule } from './common/persistence/persistence.module';
 import { SeedingModule } from './common/seeding/seeding.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
-import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
+import {
+  CompanyCurrencyLoader,
+  CompanyCurrencySubscriber,
+  installTenantQueryFilter,
+  TenantInterceptor,
+  TenantSubscriber,
+} from './common/tenancy';
 import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
 import { ActorStampSubscriber } from './common/audit/actor-stamp.subscriber';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
@@ -102,6 +108,7 @@ import { JobsModule } from './common/jobs/jobs.module';
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
             subscribers: [
               TenantSubscriber,
+              CompanyCurrencySubscriber,
               AuditSubscriber,
               SegregationOfDutiesSubscriber,
               ActorStampSubscriber,
@@ -124,6 +131,7 @@ import { JobsModule } from './common/jobs/jobs.module';
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
           subscribers: [
             TenantSubscriber,
+            CompanyCurrencySubscriber,
             AuditSubscriber,
             SegregationOfDutiesSubscriber,
             ActorStampSubscriber,
@@ -178,6 +186,7 @@ import { JobsModule } from './common/jobs/jobs.module';
     IotModule,
   ],
   providers: [
+    CompanyCurrencyLoader,
     // Rate limiting runs first so floods are rejected before auth work.
     {
       provide: APP_GUARD,

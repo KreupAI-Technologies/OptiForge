@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Tag, Star, Banknote, Grid, List, Build
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface Brand {
   id: string;
@@ -668,10 +669,7 @@ function BrandModal({ brand, onSave, onClose, activeTab, setActiveTab }: BrandMo
                     onChange={(e) => setFormData({ ...formData, priceRange: { ...formData.priceRange, currency: e.target.value } })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                    <option value="GBP">GBP</option>
-                    <option value="CAD">CAD</option>
+                    <CurrencyOptions current={formData.priceRange.currency} />
                   </select>
                 </div>
                 <div>

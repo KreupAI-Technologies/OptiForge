@@ -185,7 +185,7 @@ function toSimulationScenario(s: WhatIfScenario): SimulationScenario {
   };
 }
 
-// Mock Data - Historical Benchmarking
+// Historical benchmarking
 interface HistoricalProject {
   id: string;
   name: string;

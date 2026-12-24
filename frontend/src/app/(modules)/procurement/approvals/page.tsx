@@ -21,7 +21,6 @@ import {
   UserCheck,
   Users,
   AlertTriangle,
-  Timer,
   TrendingUp,
   Package,
   Building2,
@@ -34,7 +33,6 @@ import {
   ApproveModal,
   RejectModal,
   DelegateModalFixed as DelegateModal,
-  ReturnModalFixed as ReturnModal,
   ViewHistoryModal,
   ViewDetailsModal,
   BulkActionsModal,
@@ -48,7 +46,6 @@ interface ApprovalStats {
   pending: number
   approved: number
   rejected: number
-  avgApprovalTime: number
   overdueCount: number
   escalatedCount: number
 }
@@ -73,7 +70,6 @@ export default function ApprovalsPage() {
   const [isApproveModalOpen, setIsApproveModalOpen] = useState(false)
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false)
   const [isDelegateModalOpen, setIsDelegateModalOpen] = useState(false)
-  const [isReturnModalOpen, setIsReturnModalOpen] = useState(false)
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false)
   const [isBulkActionsModalOpen, setIsBulkActionsModalOpen] = useState(false)
@@ -117,7 +113,6 @@ export default function ApprovalsPage() {
     pending: approvalRequests.filter(a => a.status === 'pending').length,
     approved: approvalRequests.filter(a => a.status === 'approved').length,
     rejected: approvalRequests.filter(a => a.status === 'rejected').length,
-    avgApprovalTime: 2.5, // This would ideally come from backend analytics
     overdueCount: approvalRequests.filter(a => a.slaStatus === 'overdue').length,
     escalatedCount: approvalRequests.filter(a => a.status === 'escalated').length
   }
@@ -200,11 +195,6 @@ export default function ApprovalsPage() {
     setIsRejectModalOpen(true)
   }
 
-  const handleReturn = (request: ApprovalRequest) => {
-    setSelectedApproval(request)
-    setIsReturnModalOpen(true)
-  }
-
   const handleViewDetails = (request: ApprovalRequest) => {
     setSelectedApproval(request)
     setIsDetailsModalOpen(true)
@@ -246,7 +236,6 @@ export default function ApprovalsPage() {
     await fetchApprovals()
     setIsApproveModalOpen(false)
     setIsRejectModalOpen(false)
-    setIsReturnModalOpen(false)
     setIsDelegateModalOpen(false)
     setIsBulkActionsModalOpen(false)
     setSelectedApproval(null)
@@ -277,6 +266,8 @@ export default function ApprovalsPage() {
           <Button
             variant="outline"
             onClick={handleDelegate}
+            disabled={selectedApprovals.length === 0}
+            title={selectedApprovals.length === 0 ? 'Select the requests to delegate' : undefined}
           >
             <UserCheck />
             Delegate
@@ -291,7 +282,7 @@ export default function ApprovalsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Clock className="h-5 w-5 text-yellow-500" />
@@ -319,13 +310,6 @@ export default function ApprovalsPage() {
           <p className="text-sm text-gray-500 mt-1">Rejected</p>
         </div>
 
-        <div className="bg-white p-3 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between mb-2">
-            <Timer className="h-5 w-5 text-blue-500" />
-          </div>
-          <p className="text-xl font-semibold text-gray-900">{stats.avgApprovalTime}d</p>
-          <p className="text-sm text-gray-500 mt-1">Avg Time</p>
-        </div>
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
@@ -692,26 +676,6 @@ export default function ApprovalsPage() {
             }}
             request={selectedApproval}
           />
-          {/*
-          <DelegateModal
-            isOpen={isDelegateModalOpen}
-            onClose={() => setIsDelegateModalOpen(false)}
-            onDelegate={() => handleActionComplete()}
-            request={selectedApproval}
-          />
-          */}
-          <DelegateModal
-            isOpen={isDelegateModalOpen}
-            onClose={() => setIsDelegateModalOpen(false)}
-            onDelegate={() => handleActionComplete()}
-            request={selectedApproval}
-          />
-          <ReturnModal
-            isOpen={isReturnModalOpen}
-            onClose={() => setIsReturnModalOpen(false)}
-            onReturn={() => handleActionComplete()}
-            request={selectedApproval}
-          />
           <ViewHistoryModal
             isOpen={isHistoryModalOpen}
             onClose={() => setIsHistoryModalOpen(false)}
@@ -724,6 +688,18 @@ export default function ApprovalsPage() {
           />
         </>
       )}
+
+      <DelegateModal
+        isOpen={isDelegateModalOpen}
+        onClose={() => setIsDelegateModalOpen(false)}
+        count={selectedApprovals.length}
+        onDelegate={async (toUserId, reason) => {
+          for (const id of selectedApprovals) {
+            await approvalService.delegate(id, user?.id ?? '', toUserId, reason)
+          }
+          await handleActionComplete()
+        }}
+      />
 
       <BulkActionsModal
         isOpen={isBulkActionsModalOpen}

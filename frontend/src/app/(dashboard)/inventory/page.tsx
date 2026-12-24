@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   Package,
   Warehouse,
-  TrendingUp,
   AlertTriangle,
   CheckCircle,
   Clock,
@@ -268,10 +267,6 @@ export default function InventoryPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Inventory Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue)}</p>
-                <p className="text-xs text-gray-600 mt-1 flex items-center">
-                  <TrendingUp className="h-4 w-4 text-gray-400" />
-                  +5.2% from last month
-                </p>
               </div>
               <Banknote className="h-4 w-4 text-gray-400" />
             </div>

@@ -464,28 +464,50 @@ export default function BOMEditPage() {
     setComponents(removeFromTree(components));
   };
 
-  const indentComponent = (componentId: string) => {
-    // Move component one level deeper (increase indent)
-    // Find previous sibling and make this a child of it
-    // This is a simplified version - full implementation would need more logic
-    console.log('Indent component:', componentId);
+  /** Rewrites the list of siblings the component is in. */
+  const withSiblings = (
+    comps: BOMComponent[],
+    componentId: string,
+    change: (siblings: BOMComponent[], index: number) => BOMComponent[],
+  ): BOMComponent[] => {
+    const index = comps.findIndex((c) => c.id === componentId);
+    if (index >= 0) return change([...comps], index);
+    return comps.map((c) => (c.children ? { ...c, children: withSiblings(c.children, componentId, change) } : c));
   };
 
+  /** Makes the component a child of the one above it. */
+  const indentComponent = (componentId: string) =>
+    setComponents(
+      withSiblings(components, componentId, (siblings, i) => {
+        if (i === 0) return siblings;
+        const [moved] = siblings.splice(i, 1);
+        siblings[i - 1] = { ...siblings[i - 1], children: [...(siblings[i - 1].children ?? []), moved] };
+        return siblings;
+      }),
+    );
+
+  /** Puts the component next to its parent, one level up. */
   const outdentComponent = (componentId: string) => {
-    // Move component one level up (decrease indent)
-    // Make this a sibling of its current parent
-    console.log('Outdent component:', componentId);
+    const lift = (comps: BOMComponent[]): BOMComponent[] =>
+      comps.flatMap((c) => {
+        const moved = c.children?.find((child) => child.id === componentId);
+        if (moved) return [{ ...c, children: c.children?.filter((child) => child.id !== componentId) }, moved];
+        return [c.children ? { ...c, children: lift(c.children) } : c];
+      });
+    setComponents(lift(components));
   };
 
-  const moveComponentUp = (componentId: string) => {
-    // Move component up in the list
-    console.log('Move up:', componentId);
-  };
-
-  const moveComponentDown = (componentId: string) => {
-    // Move component down in the list
-    console.log('Move down:', componentId);
-  };
+  const moveComponent = (componentId: string, by: -1 | 1) =>
+    setComponents(
+      withSiblings(components, componentId, (siblings, i) => {
+        const to = i + by;
+        if (to < 0 || to >= siblings.length) return siblings;
+        [siblings[i], siblings[to]] = [siblings[to], siblings[i]];
+        return siblings;
+      }),
+    );
+  const moveComponentUp = (componentId: string) => moveComponent(componentId, -1);
+  const moveComponentDown = (componentId: string) => moveComponent(componentId, 1);
 
   const validateBOM = (): boolean => {
     const errors: string[] = [];

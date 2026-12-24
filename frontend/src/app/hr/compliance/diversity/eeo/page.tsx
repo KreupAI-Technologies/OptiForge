@@ -187,6 +187,9 @@ export default function Page() {
   const totalFemale = eeoCategories.reduce((sum, cat) => sum + (Number(cat.female) || 0), 0);
   const totalOther = eeoCategories.reduce((sum, cat) => sum + (Number(cat.other) || 0), 0);
   const femalePercentage = percentOf(totalFemale, totalEmployees);
+  // The categories' own targets, weighted by the people in them.
+  const overallFemaleTarget =
+    totalEmployees > 0 ? Math.round(eeoCategories.reduce((sum, c) => sum + c.targetFemale * c.total, 0) / totalEmployees) : 0;
   const categoriesMeetingTarget = eeoCategories.filter(c => c.targetMet).length;
 
   return (
@@ -331,7 +334,7 @@ export default function Page() {
                 <td className="text-center text-pink-700">{totalFemale}</td>
                 <td className="text-center text-purple-700">{totalOther}</td>
                 <td className="text-center text-gray-900">{femalePercentage}%</td>
-                <td className="text-center text-gray-600">30%</td>
+                <td className="text-center text-gray-600">{overallFemaleTarget}%</td>
                 <td></td>
               </tr>
             </tfoot>

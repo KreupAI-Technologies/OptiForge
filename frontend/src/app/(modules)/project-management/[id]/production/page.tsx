@@ -238,7 +238,7 @@ export default function FactoryDashboard() {
                     <div className="bg-white rounded-lg w-full max-w-sm p-3 space-y-2" onClick={(e) => e.stopPropagation()}>
                         <h2 className="text-base font-semibold text-slate-900 capitalize">{oeeFor.machine}: OEE (7 days)</h2>
                         {(['availability', 'performance', 'quality', 'oee'] as const).map((k) => (
-                            <div key={k} className="flex justify-between text-xs font-semibold"><span className="text-slate-500 capitalize">{k}</span><span>{Number(oeeFor.value?.[k] ?? 0).toFixed(1)}%</span></div>
+                            <div key={k} className="flex justify-between text-xs font-semibold"><span className="text-slate-500 capitalize">{k}</span><span>{oeeFor.value?.[k] == null ? 'Not recorded' : `${Number(oeeFor.value[k]).toFixed(1)}%`}</span></div>
                         ))}
                         <button onClick={() => setOeeFor(null)} className="w-full py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold">Close</button>
                     </div>

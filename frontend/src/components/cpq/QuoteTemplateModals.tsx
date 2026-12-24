@@ -335,14 +335,6 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
 export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, onDuplicate }: ViewTemplateModalProps) {
   if (!isOpen || !template) return null
 
-  const sampleSections = [
-    { name: 'Customer Information', required: true, fields: ['Name', 'Email', 'Phone', 'Address'] },
-    { name: 'Project Details', required: true, fields: ['Project Name', 'Location', 'Timeline', 'Budget Range'] },
-    { name: 'Line Items', required: true, fields: ['Product/Service', 'Quantity', 'Unit Price', 'Total'] },
-    { name: 'Pricing Summary', required: true, fields: ['Subtotal', 'Tax', 'Discount', 'Grand Total'] },
-    { name: 'Terms & Conditions', required: true, fields: ['Payment Terms', 'Delivery Terms', 'Warranty Info'] }
-  ]
-
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
@@ -425,25 +417,6 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
             </div>
           </div>
 
-          {/* Template Structure */}
-          <div className="bg-white rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Template Structure</h3>
-            <div className="space-y-2">
-              {sampleSections.slice(0, template.sections).map((section, index) => (
-                <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-semibold text-gray-900">{section.name}</h4>
-                    {section.required && (
-                      <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs rounded">Required</span>
-                    )}
-                  </div>
-                  <p className="text-xs text-gray-600">
-                    <span className="font-medium">Fields:</span> {(section.fields ?? []).join(', ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
 
           {/* Action Buttons */}
           <div className="flex items-center justify-between pt-3 border-t">

@@ -40,7 +40,7 @@ export default function Page() {
   const [showForm, setShowForm] = useState(false);
 
 
-  const [mockRequests, setMockRequests] = useState<MaintenanceRequest[]>([]);
+  const [loadedRequests, setLoadedRequests] = useState<MaintenanceRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -100,7 +100,7 @@ export default function Page() {
         location: form.location,
         contactNumber: form.contactNumber,
       });
-      setMockRequests((prev) => [
+      setLoadedRequests((prev) => [
         {
           id: created.id,
           requestId: created.requestId || '',
@@ -144,7 +144,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetMaintenance('request');
         if (cancelled) return;
         {
-          setMockRequests(
+          setLoadedRequests(
             rows.map((r) => ({
               id: r.id,
               requestId: r.requestId || '',
@@ -182,7 +182,7 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredRequests = mockRequests.filter(r => {
+  const filteredRequests = loadedRequests.filter(r => {
     if (selectedStatus !== 'all' && r.status !== selectedStatus) return false;
     if (selectedPriority !== 'all' && r.priority !== selectedPriority) return false;
     if (selectedCategory !== 'all' && r.assetCategory !== selectedCategory) return false;
@@ -190,12 +190,12 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    total: mockRequests.length,
-    pending: mockRequests.filter(r => r.status === 'pending').length,
-    inProgress: mockRequests.filter(r => r.status === 'in_progress').length,
-    critical: mockRequests.filter(r => r.priority === 'critical' && (r.status === 'pending' || r.status === 'approved' || r.status === 'in_progress')).length,
-    completed: mockRequests.filter(r => r.status === 'completed').length
-  }), [mockRequests]);
+    total: loadedRequests.length,
+    pending: loadedRequests.filter(r => r.status === 'pending').length,
+    inProgress: loadedRequests.filter(r => r.status === 'in_progress').length,
+    critical: loadedRequests.filter(r => r.priority === 'critical' && (r.status === 'pending' || r.status === 'approved' || r.status === 'in_progress')).length,
+    completed: loadedRequests.filter(r => r.status === 'completed').length
+  }), [loadedRequests]);
 
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700',

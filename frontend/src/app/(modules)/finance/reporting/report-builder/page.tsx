@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
-import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, BarChart3, PieChart, TrendingUp } from 'lucide-react'
+import { FileText, Plus, Download, Eye, Edit, Trash2, Copy, Layout, BarChart3, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface ReportTemplate {
@@ -22,15 +22,6 @@ interface ReportTemplate {
   executionCount: number
   status: 'draft' | 'published'
   scheduled: boolean
-}
-
-interface DataSource {
-  id: string
-  name: string
-  type: 'table' | 'view' | 'query'
-  category: string
-  fields: number
-  icon: any
 }
 
 export default function ReportBuilderPage() {
@@ -164,16 +155,9 @@ export default function ReportBuilderPage() {
     window.URL.revokeObjectURL(url)
   }
 
-  const [dataSources] = useState<DataSource[]>([
-    { id: '1', name: 'General Ledger', type: 'table', category: 'Accounting', fields: 15, icon: FileText },
-    { id: '2', name: 'Accounts Receivable', type: 'view', category: 'AR/AP', fields: 12, icon: TrendingUp },
-    { id: '3', name: 'Accounts Payable', type: 'view', category: 'AR/AP', fields: 12, icon: TrendingUp },
-    { id: '4', name: 'Bank Transactions', type: 'table', category: 'Cash', fields: 10, icon: BarChart3 },
-    { id: '5', name: 'Fixed Assets', type: 'table', category: 'Assets', fields: 18, icon: Layout },
-    { id: '6', name: 'Budget', type: 'table', category: 'Budgeting', fields: 8, icon: PieChart },
-    { id: '7', name: 'Tax Transactions', type: 'view', category: 'Tax', fields: 14, icon: FileText },
-    { id: '8', name: 'Cost Centers', type: 'table', category: 'Costing', fields: 9, icon: BarChart3 }
-  ])
+  const sourceCounts = new Map<string, number>()
+  reports.forEach((r) => r.dataSources.forEach((s) => sourceCounts.set(s, (sourceCounts.get(s) ?? 0) + 1)))
+  const sourcesInUse = Array.from(sourceCounts.entries()).sort((a, b) => b[1] - a[1])
 
   const stats = {
     totalReports: reports.length,
@@ -377,25 +361,15 @@ export default function ReportBuilderPage() {
 
           <div className="space-y-2">
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Available Data Sources</h3>
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Data sources in use</h3>
               <div className="space-y-2">
-                {dataSources.map((ds) => {
-                  const IconComponent = ds.icon
-                  return (
-                    <div key={ds.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <div className="flex items-center gap-3">
-                        <IconComponent className="h-5 w-5 text-sky-600" />
-                        <div>
-                          <p className="font-medium text-sm text-gray-900">{ds.name}</p>
-                          <p className="text-xs text-gray-600">{ds.category} • {ds.fields} fields</p>
-                        </div>
-                      </div>
-                      <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                        {(ds.type ?? '').toUpperCase()}
-                      </span>
-                    </div>
-                  )
-                })}
+                {sourcesInUse.length === 0 && <p className="text-sm text-gray-500">No template names a data source.</p>}
+                {sourcesInUse.map(([name, count]) => (
+                  <div key={name} className="flex items-center justify-between rounded-lg border border-gray-200 p-3 text-sm">
+                    <span className="font-medium text-gray-900">{name}</span>
+                    <span className="text-xs text-gray-600">{count === 1 ? '1 report' : `${count} reports`}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

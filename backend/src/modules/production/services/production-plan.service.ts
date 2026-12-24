@@ -121,13 +121,8 @@ export class ProductionPlanService {
     plan.mrpRunDate = new Date();
     plan.mrpRunBy = runBy;
 
-    // Mock MRP results
     plan.mrpResults = {
-      componentsRequired: 0,
-      purchaseRequisitionsGenerated: 0,
       workOrdersRecommended: Math.ceil(plan.plannedProductionQuantity / (plan.lotSize || 1)),
-      shortages: [],
-      excesses: [],
     };
 
     await this.productionPlanRepository.save(plan);

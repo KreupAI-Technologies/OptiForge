@@ -7,7 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Plus, Calendar, Package, TrendingUp, Factory, Clock, BarChart3 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
-import { NewPlanModal, ExportPlanModal, ScenarioComparisonModal } from '@/components/production/AggregatePlanningModals';
+import { NewPlanModal, ExportPlanModal, ScenarioComparisonModal, type AggregatePlanInput } from '@/components/production/AggregatePlanningModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { compactMoney } from '@/lib/currency';
 
@@ -21,7 +21,11 @@ interface AggregatePlan {
   status: 'draft' | 'active' | 'approved' | 'completed';
   createdBy: string;
   createdDate: string;
-  months: MonthlyPlan[]; currency?: string;
+  planningStrategy?: string;
+  planCost?: number;
+  planOvertimeCost?: number;
+  months: MonthlyPlan[];
+  currency?: string;
 }
 
 interface MonthlyPlan {
@@ -49,7 +53,7 @@ interface MonthlyPlan {
 
 export default function AggregatePlanningPage() {
   const router = useRouter();
-  const [selectedPlan, setSelectedPlan] = useState<string>('AP-2025-Q4');
+  const [selectedPlan, setSelectedPlan] = useState<string>('');
 
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -61,7 +65,7 @@ export default function AggregatePlanningPage() {
   // Aggregate plans — loaded from API (starts empty; see loadPlans below).
   const [plans, setPlans] = useState<AggregatePlan[]>([]);
 
-  // Defensive mapper: raw ORM record -> local AggregatePlan shape (mock-shape defaults per field).
+  // Defensive mapper: API record to the shape this page shows.
   const mapPlan = (r: any): AggregatePlan => ({
     id: String(r?.id ?? r?._id ?? ''),
     planNumber: r?.planNumber ?? r?.plan_number ?? '',
@@ -72,28 +76,36 @@ export default function AggregatePlanningPage() {
     status: (r?.status as AggregatePlan['status']) ?? 'draft',
     createdBy: r?.createdBy ?? r?.created_by ?? '',
     createdDate: r?.createdDate ?? r?.created_date ?? (r?.createdAt ? String(r.createdAt).split('T')[0] : ''),
-    months: Array.isArray(r?.months)
-      ? (r.months ?? []).map((m: any) => ({
-          month: m?.month ?? '',
-          forecastedDemand: m?.forecastedDemand ?? 0,
-          productionPlan: m?.productionPlan ?? 0,
-          beginningInventory: m?.beginningInventory ?? 0,
-          endingInventory: m?.endingInventory ?? 0,
-          regularTimeCapacity: m?.regularTimeCapacity ?? 0,
-          regularTimeProduction: m?.regularTimeProduction ?? 0,
-          overtimeCapacity: m?.overtimeCapacity ?? 0,
-          overtimeProduction: m?.overtimeProduction ?? 0,
-          subcontractingProduction: m?.subcontractingProduction ?? 0,
-          requiredWorkers: m?.requiredWorkers ?? 0,
-          hiredWorkers: m?.hiredWorkers ?? 0,
-          laidOffWorkers: m?.laidOffWorkers ?? 0,
-          totalCost: m?.totalCost ?? 0,
-          inventoryCost: m?.inventoryCost ?? 0,
-          productionCost: m?.productionCost ?? 0,
-          hiringCost: m?.hiringCost ?? 0,
-          layoffCost: m?.layoffCost ?? 0,
-          overtimeCost: m?.overtimeCost ?? 0,
-          subcontractingCost: m?.subcontractingCost ?? 0, currency: m?.currency,
+    planningStrategy: r?.planningStrategy ?? '',
+    planCost: Number(r?.costs?.total) || 0,
+    planOvertimeCost: Number(r?.costs?.overtime) || 0,
+    // The plan stores one entry per period; the opening stock is the closing stock of the period before.
+    months: Array.isArray(r?.periodData)
+      ? r.periodData.map((m: any, i: number) => ({
+          month: m?.period ?? '',
+          forecastedDemand: Number(m?.demand) || 0,
+          productionPlan: Number(m?.production) || 0,
+          beginningInventory:
+            i > 0
+              ? Number(r.periodData[i - 1]?.inventory) || 0
+              : (Number(m?.inventory) || 0) - (Number(m?.production) || 0) + (Number(m?.demand) || 0),
+          endingInventory: Number(m?.inventory) || 0,
+          regularTimeCapacity: Number(m?.regularTimeCapacity) || 0,
+          regularTimeProduction: Number(m?.regularTimeProduction) || 0,
+          overtimeCapacity: Number(m?.overtimeCapacity) || 0,
+          overtimeProduction: Number(m?.overtimeProduction) || 0,
+          subcontractingProduction: Number(m?.subcontractingProduction) || 0,
+          requiredWorkers: Number(m?.requiredWorkers) || 0,
+          hiredWorkers: Number(m?.hiredWorkers) || 0,
+          laidOffWorkers: Number(m?.laidOffWorkers) || 0,
+          totalCost: Number(m?.totalCost) || 0,
+          inventoryCost: Number(m?.inventoryCost) || 0,
+          productionCost: Number(m?.productionCost) || 0,
+          hiringCost: Number(m?.hiringCost) || 0,
+          layoffCost: Number(m?.layoffCost) || 0,
+          overtimeCost: Number(m?.overtimeCost) || 0,
+          subcontractingCost: Number(m?.subcontractingCost) || 0,
+          currency: r?.currency,
         }))
       : [], currency: r?.currency,
   });
@@ -115,7 +127,7 @@ export default function AggregatePlanningPage() {
   }, [loadPlans]);
 
   // Handler functions
-  const handleCreatePlan = async (planData: Partial<AggregatePlan>) => {
+  const handleCreatePlan = async (planData: AggregatePlanInput) => {
     try {
       const payload = {
         planNumber: planData.planNumber || '',
@@ -126,7 +138,7 @@ export default function AggregatePlanningPage() {
         status: planData.status || 'draft',
         // The form has no strategy choice; most plans mix level and chase.
         planningStrategy: 'hybrid',
-        months: planData.months || [],
+        periodData: planData.periodData ?? [],
       };
       await ProductionOrphanService.createAggregatePlan(payload);
       await loadPlans();
@@ -136,7 +148,7 @@ export default function AggregatePlanningPage() {
     }
   };
 
-  const handleEditPlan = async (planData: Partial<AggregatePlan>) => {
+  const handleEditPlan = async (planData: AggregatePlanInput) => {
     if (!selectedPlanForEdit) return;
     try {
       const payload = {
@@ -146,7 +158,7 @@ export default function AggregatePlanningPage() {
         startDate: planData.startDate ?? selectedPlanForEdit.startDate,
         endDate: planData.endDate ?? selectedPlanForEdit.endDate,
         status: planData.status ?? selectedPlanForEdit.status,
-        months: planData.months ?? selectedPlanForEdit.months,
+        ...(planData.periodData ? { periodData: planData.periodData } : {}),
       };
       await ProductionOrphanService.updateAggregatePlan(selectedPlanForEdit.id, payload);
       await loadPlans();
@@ -178,7 +190,8 @@ export default function AggregatePlanningPage() {
 
   const totalDemand = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.forecastedDemand) || 0), 0);
   const totalProduction = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionPlan) || 0), 0);
-  const totalCost = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0);
+  const monthlyCost = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0);
+  const totalCost = currentPlan.planCost || monthlyCost;
   const avgCapacityUtilization = (currentPlan.months ?? []).length > 0
     ? (currentPlan.months ?? []).reduce((sum, m) =>
         sum + (m.regularTimeCapacity > 0 ? (m.regularTimeProduction / m.regularTimeCapacity * 100) : 0), 0) / (currentPlan.months ?? []).length
@@ -216,7 +229,7 @@ export default function AggregatePlanningPage() {
             onClick={() => setIsScenarioModalOpen(true)}
           >
             <BarChart3 />
-            <span>Compare Scenarios</span>
+            <span>Compare plans</span>
           </Button>
           <Button
             onClick={() => setIsCreateModalOpen(true)}
@@ -309,7 +322,7 @@ export default function AggregatePlanningPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Cost</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalCost)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalCost, currentPlan.currency)}</p>
               <p className="text-xs text-gray-600 mt-1">{currentPlan.planningPeriod}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
@@ -415,7 +428,7 @@ export default function AggregatePlanningPage() {
                   {(currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.subcontractingProduction) || 0), 0).toLocaleString()}
                 </td>
                 <td></td>
-                <td className="text-gray-900 text-right">{compactMoney(totalCost)}</td>
+                <td className="text-gray-900 text-right">{compactMoney(totalCost, currentPlan.currency)}</td>
               </tr>
             </tbody>
           </DataGrid>
@@ -499,7 +512,7 @@ export default function AggregatePlanningPage() {
                   {compactMoney((currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.layoffCost) || 0), 0), currentPlan.currency)}
                 </td>
                 <td className="text-gray-900 text-right">
-                  {compactMoney(totalCost)}
+                  {compactMoney(totalCost, currentPlan.currency)}
                 </td>
               </tr>
             </tbody>
@@ -530,7 +543,8 @@ export default function AggregatePlanningPage() {
       <ScenarioComparisonModal
         isOpen={isScenarioModalOpen}
         onClose={() => setIsScenarioModalOpen(false)}
-        currentPlan={currentPlan}
+        plans={plans}
+        currentPlanId={currentPlan.id}
       />
     </div>
   );

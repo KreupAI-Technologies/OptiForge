@@ -24,6 +24,7 @@ import {
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PurchaseOrderService } from './purchase-order.service';
+import { companyCurrency } from '../../../common/tenancy';
 
 type RFQVendorRow = RFQ['vendors'][number];
 type RFQItemRow = RFQ['items'][number];
@@ -436,7 +437,7 @@ export class RFQService {
       validUntil: dto.validUntil ? new Date(dto.validUntil) : rfq.submissionDeadline,
       status: QuotationStatus.SUBMITTED,
       items: lines,
-      currency: (this.extras(rfq).currency ?? 'INR').slice(0, 3),
+      currency: (this.extras(rfq).currency ?? companyCurrency()).slice(0, 3),
       subtotal,
       discountPercentage,
       discountAmount,
@@ -827,7 +828,7 @@ export class RFQService {
       createdDate: day(rfq.rfqDate),
       responseDeadline: day(rfq.submissionDeadline),
       requiredDeliveryDate: extras.requiredDeliveryDate ?? '',
-      currency: extras.currency ?? 'INR',
+      currency: extras.currency ?? companyCurrency(),
       estimatedBudget: rfq.estimatedTotal != null ? num(rfq.estimatedTotal) : undefined,
       items: (rfq.items ?? []).map((l) => ({
         id: this.lineId(l),

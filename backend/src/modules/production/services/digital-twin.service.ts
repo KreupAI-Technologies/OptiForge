@@ -87,22 +87,4 @@ export class DigitalTwinService {
       predictiveInsights: twin.predictiveInsights,
     };
   }
-
-  async runSimulation(id: string, parameters: any): Promise<any> {
-    const twin = await this.findOne(id);
-
-    // Mock simulation results
-    return {
-      twinId: twin.id,
-      simulationId: `SIM-${Date.now()}`,
-      parameters,
-      results: {
-        predictedOutput: 1000,
-        efficiency: 0.85,
-        bottlenecks: [],
-        recommendations: [{ action: 'Increase speed by 5%', impact: 'Improve throughput' }],
-      },
-      simulatedAt: new Date(),
-    };
-  }
 }

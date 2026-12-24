@@ -84,7 +84,7 @@ export default function SiteSurveyPage() {
  const [showExportModal, setShowExportModal] = useState(false);
  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
- const [mockSurveys, setMockSurveys] = useState<SiteSurvey[]>([]);
+ const [loadedSurveys, setLoadedSurveys] = useState<SiteSurvey[]>([]);
  const [loadError, setLoadError] = useState<string | null>(null);
  const [submitting, setSubmitting] = useState(false);
  const [actionError, setActionError] = useState<string | null>(null);
@@ -92,7 +92,7 @@ export default function SiteSurveyPage() {
 
  const refreshSurveys = async () => {
   const rows = await projectManagementService.listPmSiteSurveys();
-  setMockSurveys(Array.isArray(rows) ? (rows as unknown as SiteSurvey[]) : []);
+  setLoadedSurveys(Array.isArray(rows) ? (rows as unknown as SiteSurvey[]) : []);
  };
 
  useEffect(() => {
@@ -127,15 +127,15 @@ export default function SiteSurveyPage() {
  };
 
  const stats = {
-  totalSurveys: mockSurveys.length,
-  completed: mockSurveys.filter(s => s.status === 'Completed').length,
-  inProgress: mockSurveys.filter(s => s.status === 'In Progress').length,
-  scheduled: mockSurveys.filter(s => s.status === 'Scheduled').length,
-  totalPhotos: mockSurveys.reduce((sum, s) => sum + (Number(s.photosCount) || 0), 0),
-  avgCompletion: mockSurveys.length > 0 ? (mockSurveys.reduce((sum, s) => sum + (Number(s.completionPercent) || 0), 0) / (mockSurveys.length || 1)).toFixed(0) : '0',
+  totalSurveys: loadedSurveys.length,
+  completed: loadedSurveys.filter(s => s.status === 'Completed').length,
+  inProgress: loadedSurveys.filter(s => s.status === 'In Progress').length,
+  scheduled: loadedSurveys.filter(s => s.status === 'Scheduled').length,
+  totalPhotos: loadedSurveys.reduce((sum, s) => sum + (Number(s.photosCount) || 0), 0),
+  avgCompletion: loadedSurveys.length > 0 ? (loadedSurveys.reduce((sum, s) => sum + (Number(s.completionPercent) || 0), 0) / (loadedSurveys.length || 1)).toFixed(0) : '0',
  };
 
- const filteredSurveys = mockSurveys.filter((survey) => {
+ const filteredSurveys = loadedSurveys.filter((survey) => {
   const matchesSearch =
    (survey.surveyNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (survey.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||

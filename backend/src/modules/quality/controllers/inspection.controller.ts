@@ -128,10 +128,4 @@ export class InspectionController {
   async calculateStatistics(@Param('id') id: string): Promise<any> {
     return this.inspectionService.calculateStatistics(id);
   }
-
-  @Post('export')
-  @ApiOperation({ summary: 'Export inspection report' })
-  async export(@Body() filters: any): Promise<{ url: string; message: string }> {
-    return this.inspectionService.export(filters);
-  }
 }

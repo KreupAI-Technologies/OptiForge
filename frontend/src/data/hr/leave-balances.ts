@@ -22,8 +22,6 @@ export interface LeaveBalance {
   lastUpdated: string;
 }
 
-// Mock data for current user's leave balances
-
 export interface LeaveTransaction {
   id: string;
   employeeId: string;

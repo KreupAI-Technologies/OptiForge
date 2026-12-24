@@ -14,7 +14,6 @@ import {
   Filter,
   GitBranch,
   AlertCircle,
-  CheckCircle,
   Save,
   Printer,
   RefreshCw,
@@ -1481,47 +1480,3 @@ export function PrintSetupModal({ isOpen, onClose, onPrint }: { isOpen: boolean;
   )
 }
 
-// 12. Timeline Templates Modal
-export function TimelineTemplatesModal({ isOpen, onClose, onApply }: { isOpen: boolean; onClose: () => void; onApply: (template: any) => void }) {
-  const [selectedTemplate, setSelectedTemplate] = useState('')
-
-  const templates = [
-    { id: 'commercial-kitchen', name: 'Commercial Kitchen Standard', duration: '90 days', tasks: 25 },
-    { id: 'cold-room', name: 'Cold Room Installation', duration: '60 days', tasks: 18 },
-    { id: 'switchgear', name: 'Switchgear Manufacturing', duration: '45 days', tasks: 15 },
-  ]
-
-  if (!isOpen) return null
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg max-w-3xl w-full">
-        <div className="p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
-          <h2 className="text-base font-semibold text-gray-900">Timeline Templates</h2>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X />
-          </Button>
-        </div>
-        <div className="p-3 space-y-2">
-          {templates.map((template) => (
-            <label key={template.id} className={`block p-3 border-2 rounded-lg cursor-pointer ${selectedTemplate === template.id ? 'border-pink-500 bg-pink-50' : 'border-gray-200'}`}>
-              <input type="radio" name="template" value={template.id} checked={selectedTemplate === template.id} onChange={(e) => setSelectedTemplate(e.target.value)} className="sr-only" />
-              <div className="flex justify-between">
-                <div>
-                  <p className="font-semibold text-gray-900">{template.name}</p>
-                  <p className="text-sm text-gray-600">{template.duration} • {template.tasks} tasks</p>
-                </div>
-                {selectedTemplate === template.id && <CheckCircle className="w-4 h-4 text-pink-600" />}
-              </div>
-            </label>
-          ))}
-        </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onApply(selectedTemplate)} disabled={!selectedTemplate}>
-            Apply Template
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}

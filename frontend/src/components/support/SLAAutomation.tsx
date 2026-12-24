@@ -26,29 +26,11 @@ function normalizePriority(p?: string): Priority {
   return 'medium';
 }
 
-export interface SLATicket {
-  id: string;
-  subject: string;
-  priority: Priority;
-  slaStatus: SLAStatus;
-  timeRemaining: number;
-  firstResponseDue: string;
-  resolutionDue: string;
-}
-
 export default function SLAAutomation() {
   const [policies, setPolicies] = useState<SLAPolicy[]>([]);
   const [dashboard, setDashboard] = useState<SlaDashboardRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // At-risk ticket tracking (live per-ticket SLA timers) is out of scope for
-  // this read-only wiring; the policy table + compliance KPIs are API-backed.
-  const [tickets] = useState<SLATicket[]>([
-    { id: 'TKT-001', subject: 'Production server down', priority: 'critical', slaStatus: 'at-risk', timeRemaining: 8, firstResponseDue: '10:15 AM', resolutionDue: '2:00 PM' },
-    { id: 'TKT-002', subject: 'Database connection errors', priority: 'high', slaStatus: 'met', timeRemaining: 180, firstResponseDue: '11:30 AM', resolutionDue: '5:00 PM' },
-    { id: 'TKT-003', subject: 'Feature request', priority: 'low', slaStatus: 'met', timeRemaining: 1200, firstResponseDue: '2:00 PM Tomorrow', resolutionDue: '2:00 PM +2 days' }
-  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -80,15 +62,6 @@ export default function SLAAutomation() {
     })();
     return () => { cancelled = true; };
   }, []);
-
-  const getSLAStatusColor = (status: SLAStatus) => {
-    const colors = {
-      met: 'bg-green-100 text-green-700 border-green-300',
-      'at-risk': 'bg-yellow-100 text-yellow-700 border-yellow-300',
-      breached: 'bg-red-100 text-red-700 border-red-300'
-    };
-    return colors[status];
-  };
 
   const getPriorityColor = (priority: Priority) => {
     const colors = {
@@ -193,45 +166,6 @@ export default function SLAAutomation() {
         </div>
       </div>
 
-      {/* At-Risk Tickets */}
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-3 bg-white border-b border-gray-200">
-          <h3 className="text-sm font-semibold text-gray-900">SLA Tracking - Live</h3>
-        </div>
-        <div className="divide-y divide-gray-200">
-          {tickets.map((ticket) => (
-            <div key={ticket.id} className="p-3 hover:bg-gray-50">
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h4 className="font-semibold text-gray-900">{ticket.subject}</h4>
-                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium text-white ${getPriorityColor(ticket.priority)}`}>
-                      {(ticket.priority ?? '').toUpperCase()}
-                    </span>
-                    <span className={`px-3 py-1 rounded border ${getSLAStatusColor(ticket.slaStatus)}`}>
-                      {(ticket.slaStatus ?? '').toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div>
-                      <div className="text-gray-600">Time Remaining</div>
-                      <div className="font-semibold text-gray-900">{ticket.timeRemaining}m</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-600">First Response Due</div>
-                      <div className="font-medium text-gray-900">{ticket.firstResponseDue}</div>
-                    </div>
-                    <div>
-                      <div className="text-gray-600">Resolution Due</div>
-                      <div className="font-medium text-gray-900">{ticket.resolutionDue}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

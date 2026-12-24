@@ -38,7 +38,7 @@ export default function Page() {
   const [showForm, setShowForm] = useState(false);
 
 
-  const [mockTransfers, setMockTransfers] = useState<AssetTransfer[]>([]);
+  const [loadedTransfers, setLoadedTransfers] = useState<AssetTransfer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -103,7 +103,7 @@ export default function Page() {
         condition: form.condition,
         status: 'pending',
       });
-      setMockTransfers((prev) => [
+      setLoadedTransfers((prev) => [
         {
           id: created.id,
           transferId: created.transferId || '',
@@ -148,7 +148,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetTransfers();
         if (cancelled) return;
         {
-          setMockTransfers(
+          setLoadedTransfers(
             rows.map((r) => ({
               id: r.id,
               transferId: r.transferId || '',
@@ -187,19 +187,19 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredTransfers = mockTransfers.filter(t => {
+  const filteredTransfers = loadedTransfers.filter(t => {
     if (selectedStatus !== 'all' && t.status !== selectedStatus) return false;
     if (selectedDepartment !== 'all' && t.fromDepartment !== selectedDepartment && t.toDepartment !== selectedDepartment) return false;
     return true;
   });
 
   const stats = useMemo(() => ({
-    total: mockTransfers.length,
-    pending: mockTransfers.filter(t => t.status === 'pending').length,
-    approved: mockTransfers.filter(t => t.status === 'approved').length,
-    inTransit: mockTransfers.filter(t => t.status === 'in_transit').length,
-    completed: mockTransfers.filter(t => t.status === 'completed').length
-  }), [mockTransfers]);
+    total: loadedTransfers.length,
+    pending: loadedTransfers.filter(t => t.status === 'pending').length,
+    approved: loadedTransfers.filter(t => t.status === 'approved').length,
+    inTransit: loadedTransfers.filter(t => t.status === 'in_transit').length,
+    completed: loadedTransfers.filter(t => t.status === 'completed').length
+  }), [loadedTransfers]);
 
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700',

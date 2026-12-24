@@ -94,6 +94,16 @@ const EOQPage = () => {
         }
     }, [demand, orderCost, holdingCost]);
 
+    const costCurve = eoq > 0
+        ? Array.from({ length: 20 }, (_, i) => {
+            const quantity = eoq * (0.25 + (i / 19) * 2.75);
+            const ordering = (demand / quantity) * orderCost;
+            const holding = (quantity / 2) * holdingCost;
+            return { quantity, ordering, holding, total: ordering + holding };
+        })
+        : [];
+    const costCurveMax = Math.max(1, ...costCurve.map((p) => p.total));
+
     const calculateItemEOQ = (item: EOQItem) => {
         // Prefer backend-computed EOQ when available.
         if (item.eoq && item.eoq > 0) return Math.round(item.eoq);
@@ -241,25 +251,20 @@ const EOQPage = () => {
                         </div>
                     </div>
 
-                    {/* Cost Curve visualization placeholder - simplified */}
+                    {/* Cost at order quantities from a quarter of the EOQ to three times the EOQ */}
                     <div className="bg-white p-3 rounded-lg border border-gray-200 md:col-span-2">
                         <div className="flex items-center justify-between mb-2">
                             <h3 className="font-semibold text-gray-900">Cost Trade-off Analysis</h3>
                             <BarChart2 className="w-4 h-4 text-gray-400" />
                         </div>
                         <div className="h-40 flex items-end justify-between gap-2 px-3 pb-3 border-b border-l border-gray-300 relative">
-                            {/* Just a visual CSS representation of a curve */}
-                            {[...Array(20)].map((_, i) => {
-                                const x = i / 19; // 0 to 1
-                                // Mock curve: Total Cost Curve is somewhat parabolic
-                                const y = Math.pow(x - 0.4, 2) * 50 + 20;
-                                // Holding is linear up
-                                const holding = x * 80 + 10;
-                                // Ordering is 1/x curve
-                                const ordering = (1 / (x + 0.1)) * 10;
+                            {costCurve.map((point) => {
+                                const y = (point.total / costCurveMax) * 100;
+                                const holding = (point.holding / costCurveMax) * 100;
+                                const ordering = (point.ordering / costCurveMax) * 100;
 
                                 return (
-                                    <div key={i} className="flex flex-col justify-end h-full w-full gap-0.5 items-center group relative">
+                                    <div key={point.quantity} title={`${Math.round(point.quantity).toLocaleString()} units: ${currencySign()}${Math.round(point.total).toLocaleString()} a year`} className="flex flex-col justify-end h-full w-full gap-0.5 items-center group relative">
                                         <div className="w-1.5 bg-blue-500 rounded-t-sm opacity-20" style={{ height: `${y}%` }} />
                                         <div className="w-1.5 bg-green-500 rounded-t-sm opacity-20 absolute bottom-0" style={{ height: `${holding}%` }} />
                                         <div className="w-1.5 bg-purple-500 rounded-t-sm opacity-20 absolute bottom-0" style={{ height: `${ordering}%` }} />
@@ -272,7 +277,7 @@ const EOQPage = () => {
                                 <span className="inline-block w-2 h-2 bg-purple-300 mr-1 rounded-full"></span> Ordering
                             </div>
                         </div>
-                        <p className="text-center text-xs text-gray-500 mt-2">Order Quantity (Q)</p>
+                        <p className="text-center text-xs text-gray-500 mt-2">Order quantity, from a quarter of the EOQ to three times the EOQ</p>
                     </div>
                 </div>
             </div>

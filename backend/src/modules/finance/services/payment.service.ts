@@ -17,6 +17,7 @@ import { Payment, PaymentStatus, PaymentType } from '../entities/payment.entity'
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
 import { PostingKey } from '../posting/posting-keys';
 import { CreatePaymentDto, UpdatePaymentDto, PaymentResponseDto } from '../dto';
+import { companyCurrency } from '../../../common/tenancy';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -266,7 +267,7 @@ export class PaymentService {
     });
   }
 
-  private formatAmount(amount: number, currency = 'INR'): string {
+  private formatAmount(amount: number, currency = companyCurrency()): string {
     const value = Number(amount ?? 0);
     return `${currency} ${value.toLocaleString('en-IN')}`;
   }

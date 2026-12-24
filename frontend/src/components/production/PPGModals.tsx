@@ -6,12 +6,10 @@ import { useEffect, useState } from 'react';
 import { workOrderService } from '@/services/work-order.service';
 import {
   X,
-  Package,
   TrendingUp,
   Activity,
   Download,
   CheckCircle,
-  AlertTriangle,
 } from 'lucide-react';
 
 interface ProductionPlan {
@@ -25,8 +23,6 @@ interface ProductionPlan {
   totalCapacity: number;
   usedCapacity: number;
   capacityUnit: string;
-  materialsReady: number;
-  materialsRequired: number;
   workOrdersTotal: number;
   workOrdersCompleted: number;
   onSchedulePercentage: number;
@@ -35,8 +31,6 @@ interface ProductionPlan {
   notes: string;
   /** Recorded steps: created, submitted, approved, MRP run, frozen. */
   events?: { label: string; at: string; by?: string }[];
-  /** MRP shortages recorded on the plan. */
-  shortages?: { itemCode?: string; itemName?: string; requiredQuantity?: number; availableQuantity?: number; shortageQuantity?: number; uom?: string }[];
 }
 
 interface WorkOrder {
@@ -267,7 +261,7 @@ interface ViewPlanModalProps {
 }
 
 export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'workorders' | 'materials' | 'timeline'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'workorders' | 'timeline'>('overview');
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [woError, setWoError] = useState<string | null>(null);
 
@@ -302,7 +296,6 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
   if (!isOpen || !plan) return null;
 
   const capacityPercentage = (plan.totalCapacity > 0 ? percentOf(plan.usedCapacity, plan.totalCapacity) : 0);
-  const materialsPercentage = (plan.materialsRequired > 0 ? percentOf(plan.materialsReady, plan.materialsRequired) : 0);
   const completionPercentage = (plan.workOrdersTotal > 0 ? percentOf(plan.workOrdersCompleted, plan.workOrdersTotal) : 0);
 
   return (
@@ -342,16 +335,6 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
               Work Orders ({plan.workOrdersTotal})
             </button>
             <button
-              onClick={() => setActiveTab('materials')}
-              className={`py-3 px-1 border-b-2 font-medium text-sm ${
-                activeTab === 'materials'
-                  ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-              }`}
-            >
-              Materials ({plan.materialsRequired})
-            </button>
-            <button
               onClick={() => setActiveTab('timeline')}
               className={`py-3 px-1 border-b-2 font-medium text-sm ${
                 activeTab === 'timeline'
@@ -369,7 +352,7 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
           {activeTab === 'overview' && (
             <div className="space-y-2">
               {/* Key Metrics */}
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-gray-600">Capacity Utilization</span>
@@ -381,20 +364,6 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                     <div className="h-2 rounded-full bg-blue-600" style={{ width: `${capacityPercentage}%` }}></div>
-                  </div>
-                </div>
-
-                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-gray-600">Materials Readiness</span>
-                    <Package className="h-4 w-4 text-gray-400" />
-                  </div>
-                  <div className="text-xl font-semibold text-gray-900">{materialsPercentage}%</div>
-                  <div className="text-xs text-gray-600 mt-1">
-                    {plan.materialsReady}/{plan.materialsRequired} items ready
-                  </div>
-                  <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
-                    <div className="h-2 rounded-full bg-green-600" style={{ width: `${materialsPercentage}%` }}></div>
                   </div>
                 </div>
 
@@ -488,34 +457,6 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
                           <span>End: {wo.endDate}</span>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Materials Tab */}
-          {activeTab === 'materials' && (
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Materials Requirement</h3>
-              <div className="space-y-2">
-                <p className="text-sm text-gray-600">
-                  {plan.materialsRequired} component{plan.materialsRequired === 1 ? '' : 's'} required by the last MRP run, {plan.shortages?.length ?? 0} short.
-                </p>
-                {(plan.shortages ?? []).map((m, i) => (
-                  <div key={`${m.itemCode ?? i}`} className="border border-red-200 bg-red-50 rounded-lg p-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="font-mono text-sm text-gray-600">{m.itemCode ?? '—'}</span>
-                        <p className="text-base font-semibold text-gray-900">{m.itemName ?? 'Component'}</p>
-                        <div className="flex items-center space-x-3 mt-1 text-sm text-gray-600">
-                          {m.requiredQuantity != null && <span>Required: <span className="font-semibold">{m.requiredQuantity} {m.uom ?? ''}</span></span>}
-                          {m.availableQuantity != null && <span>Available: <span className="font-semibold">{m.availableQuantity} {m.uom ?? ''}</span></span>}
-                          {m.shortageQuantity != null && <span>Short: <span className="font-semibold text-red-700">{m.shortageQuantity} {m.uom ?? ''}</span></span>}
-                        </div>
-                      </div>
-                      <AlertTriangle className="h-4 w-4 text-red-600" />
                     </div>
                   </div>
                 ))}

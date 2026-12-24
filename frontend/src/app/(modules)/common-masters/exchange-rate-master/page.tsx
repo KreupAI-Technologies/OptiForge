@@ -21,6 +21,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { commonMastersService } from '@/services/common-masters.service';
 import { ExchangeRate, getExchangeRateStats } from '@/data/common-masters/exchange-rates';
 import { exportToCsv } from '@/lib/export';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 /** The API sends each currency as a record and one rate; the table reads flat names. */
 const toRate = (r: any) => {
@@ -702,14 +703,7 @@ export default function ExchangeRateMasterPage() {
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Currencies</option>
-                    <option value="USD">USD - US Dollar</option>
-                    <option value="EUR">EUR - Euro</option>
-                    <option value="GBP">GBP - British Pound</option>
-                    <option value="SGD">SGD - Singapore Dollar</option>
-                    <option value="AED">AED - UAE Dirham</option>
-                    <option value="JPY">JPY - Japanese Yen</option>
-                    <option value="CNY">CNY - Chinese Yuan</option>
-                    <option value="INR">INR - Indian Rupee</option>
+                    <CurrencyOptions />
                   </select>
                 </div>
               </div>

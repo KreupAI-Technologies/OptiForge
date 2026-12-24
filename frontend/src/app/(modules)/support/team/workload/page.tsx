@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { Users, TrendingUp, AlertCircle, CheckCircle, Clock, BarChart3 } from 'lucide-react'
+import { percentOf } from '@/lib/date-text'
 import { supportPagesService } from '@/services/support-pages.service'
+import { supportAutomation } from '@/services/support-automation.service'
 
 interface AgentWorkload {
   agentId: string
@@ -63,11 +65,16 @@ export default function TeamWorkload() {
       setIsLoading(true)
       setLoadError(null)
       try {
-        const raw = await supportPagesService.getTeamAgents()
+        // An agent's ticket limit is the one set under Support > Automation.
+        const [raw, settings] = await Promise.all([
+          supportPagesService.getTeamAgents(),
+          supportAutomation.settings.get(),
+        ])
         const mapped: AgentWorkload[] = raw.map((r: any, i: number) => {
           const name: string = r.agentName ?? r.name ?? ''
           const cl = r.currentLoad ?? {}
-          const cap = r.capacity ?? {}
+          const activeTickets = Number(cl.activeTickets ?? r.activeTickets) || 0
+          const maxTickets = Number(r.maxTickets ?? settings.maxTicketsPerAgent) || 0
           const sch = r.schedule ?? {}
           const act = r.recentActivity ?? {}
           const wt = r.weeklyTrend ?? {}
@@ -78,25 +85,25 @@ export default function TeamWorkload() {
             avatar: r.avatar ?? (name ? name.split(' ').map((p: string) => p[0]).join('').slice(0, 2).toUpperCase() : '?'),
             status: r.status ?? 'Offline',
             currentLoad: {
-              activeTickets: cl.activeTickets ?? r.activeTickets ?? 0,
+              activeTickets,
               priority1: cl.priority1 ?? 0,
               priority2: cl.priority2 ?? 0,
               priority3: cl.priority3 ?? 0,
               priority4: cl.priority4 ?? 0,
             },
             capacity: {
-              maxTickets: cap.maxTickets ?? r.maxTickets ?? 0,
-              utilizationRate: cap.utilizationRate ?? r.utilizationRate ?? 0,
+              maxTickets,
+              utilizationRate: maxTickets > 0 ? percentOf(activeTickets, maxTickets) : 0,
             },
             schedule: {
-              shift: sch.shift ?? '',
+              shift: sch.shift ?? r.shift ?? '',
               availableHours: sch.availableHours ?? 0,
               currentTime: sch.currentTime ?? '',
             },
             recentActivity: {
-              resolvedToday: act.resolvedToday ?? 0,
+              resolvedToday: act.resolvedToday ?? r.resolvedToday ?? 0,
               assignedToday: act.assignedToday ?? 0,
-              avgResponseTime: act.avgResponseTime ?? 'N/A',
+              avgResponseTime: act.avgResponseTime ?? r.responseTime ?? 'N/A',
             },
             weeklyTrend: {
               monday: wt.monday ?? 0,
@@ -120,14 +127,21 @@ export default function TeamWorkload() {
     return () => { cancelled = true }
   }, [])
 
-  const teamSummaries: TeamWorkloadSummary[] = [
-    { teamName: 'Infrastructure', totalAgents: 2, activeAgents: 2, totalActiveTickets: 15, avgUtilization: 63, overloadedAgents: 0, availableCapacity: 9 },
-    { teamName: 'Application Support', totalAgents: 2, activeAgents: 2, totalActiveTickets: 23, avgUtilization: 106, overloadedAgents: 1, availableCapacity: -1 },
-    { teamName: 'Security', totalAgents: 1, activeAgents: 1, totalActiveTickets: 5, avgUtilization: 50, overloadedAgents: 0, availableCapacity: 5 },
-    { teamName: 'Network', totalAgents: 1, activeAgents: 1, totalActiveTickets: 10, avgUtilization: 83, overloadedAgents: 0, availableCapacity: 2 },
-    { teamName: 'Desktop Support', totalAgents: 1, activeAgents: 1, totalActiveTickets: 15, avgUtilization: 100, overloadedAgents: 0, availableCapacity: 0 },
-    { teamName: 'Database', totalAgents: 1, activeAgents: 0, totalActiveTickets: 0, avgUtilization: 0, overloadedAgents: 0, availableCapacity: 8 }
-  ]
+  const teamNames = Array.from(new Set(agentWorkloads.map((a) => a.team).filter(Boolean))).sort()
+  const teamSummaries: TeamWorkloadSummary[] = teamNames.map((teamName) => {
+    const agents = agentWorkloads.filter((a) => a.team === teamName)
+    const activeTickets = agents.reduce((sum, a) => sum + (Number(a.currentLoad.activeTickets) || 0), 0)
+    const maxTickets = agents.reduce((sum, a) => sum + (Number(a.capacity.maxTickets) || 0), 0)
+    return {
+      teamName,
+      totalAgents: agents.length,
+      activeAgents: agents.filter((a) => a.status !== 'Offline').length,
+      totalActiveTickets: activeTickets,
+      avgUtilization: maxTickets > 0 ? percentOf(activeTickets, maxTickets) : 0,
+      overloadedAgents: agents.filter((a) => a.capacity.utilizationRate > 100).length,
+      availableCapacity: maxTickets - activeTickets,
+    }
+  })
 
   const overallStats = {
     totalAgents: agentWorkloads.length,
@@ -318,12 +332,9 @@ export default function TeamWorkload() {
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="All">All Teams</option>
-          <option value="Infrastructure">Infrastructure</option>
-          <option value="Application Support">Application Support</option>
-          <option value="Security">Security</option>
-          <option value="Network">Network</option>
-          <option value="Desktop Support">Desktop Support</option>
-          <option value="Database">Database</option>
+          {teamNames.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
         </select>
       </div>
 

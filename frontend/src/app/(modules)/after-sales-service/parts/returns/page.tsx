@@ -78,7 +78,7 @@ function mapPartsReturn(r: any): PartsReturn {
 }
 
 export default function PartsReturnsPage() {
-  const [mockReturns, setMockReturns] = useState<PartsReturn[]>([]);
+  const [loadedReturns, setLoadedReturns] = useState<PartsReturn[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -88,11 +88,11 @@ export default function PartsReturnsPage() {
       setLoadError(null);
       try {
         const raw = (await AfterSalesPagesService.partsReturns()) as any[];
-        if (!cancelled) setMockReturns(Array.isArray(raw) ? raw.map(mapPartsReturn) : []);
+        if (!cancelled) setLoadedReturns(Array.isArray(raw) ? raw.map(mapPartsReturn) : []);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load returns');
-          setMockReturns([]);
+          setLoadedReturns([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -108,7 +108,7 @@ export default function PartsReturnsPage() {
   const [reasonFilter, setReasonFilter] = useState<string>('all');
 
   // Filter returns
-  const filteredReturns = mockReturns.filter(ret => {
+  const filteredReturns = loadedReturns.filter(ret => {
     const matchesSearch = (ret.returnId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (ret.returnedBy ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       ret.customerName?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -118,11 +118,11 @@ export default function PartsReturnsPage() {
   });
 
   // Statistics
-  const totalReturns = mockReturns.length;
-  const pendingReturns = mockReturns.filter(r => r.status === 'pending' || r.status === 'inspected').length;
-  const completedReturns = mockReturns.filter(r => r.status === 'completed' || r.status === 'restocked').length;
-  const totalReturnValue = mockReturns.reduce((sum, r) => sum + (Number(r.totalValue) || 0), 0);
-  const totalRefundAmount = mockReturns.reduce((sum, r) => sum + (Number(r.refundAmount) || 0), 0);
+  const totalReturns = loadedReturns.length;
+  const pendingReturns = loadedReturns.filter(r => r.status === 'pending' || r.status === 'inspected').length;
+  const completedReturns = loadedReturns.filter(r => r.status === 'completed' || r.status === 'restocked').length;
+  const totalReturnValue = loadedReturns.reduce((sum, r) => sum + (Number(r.totalValue) || 0), 0);
+  const totalRefundAmount = loadedReturns.reduce((sum, r) => sum + (Number(r.refundAmount) || 0), 0);
 
   const getStatusColor = (status: string) => {
     switch (status) {

@@ -283,7 +283,7 @@ function LinkPanel({ intro, links }: { intro: string; links: { href: string; lab
 export default function CPQAdvancedFeaturesPage() {
   const [activeTab, setActiveTab] = useState<string>('pricing-rules');
 
-  // Live CPQ overview KPIs (defensive: service falls back to mock on API error)
+  // Live CPQ overview KPIs
   const [summary, setSummary] = useState<CPQDashboardSummary | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState<string | null>(null);

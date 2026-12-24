@@ -229,23 +229,15 @@ export function ExportDowntimeDataModal({
     const end = dateRange.end ? new Date(dateRange.end) : null
     const days = start && end ? Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) : 0
 
-    // Estimate number of events (mock calculation)
-    const estimatedEvents = days * 3.5
     const filterCount =
       selectedEquipment.length +
       selectedCategories.length +
       selectedSeverities.length +
       selectedStatuses.length
 
-    let estimatedSize = '2-5 MB'
-    if (format === 'pdf') estimatedSize = '500 KB - 2 MB'
-    if (format === 'csv') estimatedSize = '100-500 KB'
-
     return {
       days,
-      estimatedEvents: Math.round(estimatedEvents),
       filterCount,
-      estimatedSize,
     }
   }
 
@@ -689,20 +681,12 @@ export function ExportDowntimeDataModal({
                       : 'Not selected'}
                   </div>
                   <div>
-                    <span className="font-medium">Estimated Events:</span>{' '}
-                    {preview.estimatedEvents || 'N/A'}
-                  </div>
-                  <div>
                     <span className="font-medium">Active Filters:</span>{' '}
                     {preview.filterCount || 'None'}
                   </div>
                   <div>
                     <span className="font-medium">Format:</span>{' '}
                     {format.toUpperCase()}
-                  </div>
-                  <div>
-                    <span className="font-medium">Estimated Size:</span>{' '}
-                    {preview.estimatedSize}
                   </div>
                   {exportType === 'events' && (
                     <div>
@@ -878,15 +862,9 @@ export function ExportRCAReportModal({
   }
 
   const calculatePreview = () => {
-    const basePages = 8
-    const pagesPerSection = 2
-    const totalPages =
-      basePages + selectedSections.length * pagesPerSection * selectedRCAs.length
-
     return {
       rcaCount: selectedRCAs.length,
       sectionCount: selectedSections.length,
-      estimatedPages: combineFiles ? totalPages : Math.ceil(totalPages / (selectedRCAs.length || 1)),
     }
   }
 
@@ -1173,11 +1151,6 @@ export function ExportRCAReportModal({
                     {preview.sectionCount}
                   </div>
                   <div>
-                    <span className="font-medium">Estimated Pages:</span>{' '}
-                    {preview.estimatedPages}
-                    {!combineFiles && selectedRCAs.length > 1 && ' per report'}
-                  </div>
-                  <div>
                     <span className="font-medium">Format:</span>{' '}
                     {format.toUpperCase()}
                     {format === 'pdf' && ` (${template})`}
@@ -1339,27 +1312,9 @@ export function ExportAnalysisReportModal({
   }
 
   const calculatePreview = () => {
-    let basePages = 5
-    if (reportType === 'detailed') basePages = 15
-    if (reportType === 'technical') basePages = 25
-
-    const sectionsPages = selectedSections.length * 3
-    const chartsPages = Math.ceil(selectedCharts.length / 2)
-    const totalPages = basePages + sectionsPages + chartsPages
-
-    let estimatedSize = '2-5 MB'
-    if (format === 'excel') estimatedSize = '1-3 MB'
-    if (format === 'powerpoint') estimatedSize = '5-10 MB'
-
-    if (additionalOptions.includePhotos) {
-      estimatedSize = estimatedSize.split('-')[0] + '-15 MB'
-    }
-
     return {
       sectionsCount: selectedSections.length,
       chartsCount: selectedCharts.length,
-      estimatedPages: totalPages,
-      estimatedSize,
     }
   }
 
@@ -1824,14 +1779,6 @@ export function ExportAnalysisReportModal({
                     <div>
                       <span className="font-medium">Format:</span>{' '}
                       {format.toUpperCase()}
-                    </div>
-                    <div>
-                      <span className="font-medium">Estimated Pages:</span>{' '}
-                      {preview.estimatedPages}
-                    </div>
-                    <div>
-                      <span className="font-medium">Estimated Size:</span>{' '}
-                      {preview.estimatedSize}
                     </div>
                   </div>
                 </div>

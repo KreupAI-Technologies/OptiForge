@@ -262,8 +262,6 @@ export interface NCRFilters {
   search?: string;
 }
 
-// ==================== MOCK DATA ====================
-
 // ==================== SERVICE CLASS ====================
 
 export class NCRService {

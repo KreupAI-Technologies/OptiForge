@@ -548,29 +548,6 @@ export const ViewRuleModal: React.FC<ViewRuleModalProps> = ({
             </div>
           </div>
 
-          {/* Usage Statistics */}
-          <div className="bg-white rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Usage Statistics</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Total Executions (30 days):</span>
-                <span className="font-semibold text-gray-900">1,247</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Successful Validations:</span>
-                <span className="font-semibold text-gray-900">1,189 (95.3%)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Blocked Configurations:</span>
-                <span className="font-semibold text-gray-900">58 (4.7%)</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-700">Last Triggered:</span>
-                <span className="font-semibold text-gray-900">2 hours ago</span>
-              </div>
-            </div>
-          </div>
-
           {/* Impact Analysis */}
           <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Impact Analysis</h3>

@@ -53,6 +53,8 @@ import {
   procurementComplianceRecordService,
   ProcurementComplianceRecord,
 } from '@/services/procurement-compliance-record.service';
+import { apiClient } from '@/services/api/client';
+import { dateText } from '@/lib/date-text';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QualityAssuranceProps {}
@@ -201,6 +203,28 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       (i.id ?? '').toLowerCase().includes(term)
     );
   });
+
+  const [audits, setAudits] = useState<
+    Array<{ id: string; auditTitle: string; status: string; leadAuditorName?: string; plannedStartDate: string }>
+  >([]);
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get('/quality/audit-plan')
+      .then(({ data }) => {
+        if (!active || !Array.isArray(data)) return;
+        setAudits(
+          data
+            .filter((a) => a.plannedStartDate && !['completed', 'closed', 'cancelled'].includes(String(a.status).toLowerCase()))
+            .sort((a, b) => String(a.plannedStartDate).localeCompare(String(b.plannedStartDate)))
+            .slice(0, 5),
+        );
+      })
+      .catch(() => active && setAudits([]));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Quality trends - loaded from API
   const [qualityTrends, setQualityTrends] = useState<{ month: string; passRate: number; defectRate: number; inspections: number }[]>([]);
@@ -1225,35 +1249,21 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       {/* Audit Calendar */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         <div className="bg-white rounded-lg p-3">
-          <h4 className="font-semibold mb-2">Upcoming Audits</h4>
+          <h4 className="font-semibold mb-2">Open quality audits</h4>
           <div className="space-y-2">
-            <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div className="flex items-center gap-3">
-                <Calendar className="h-5 w-5 text-blue-500" />
+            {audits.length === 0 && <p className="text-sm text-gray-500">No audit is planned.</p>}
+            {audits.map((a) => (
+              <div key={a.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
                 <div>
-                  <p className="font-medium">ISO 9001 Surveillance Audit</p>
-                  <p className="text-sm text-gray-600">External Auditor: SGS</p>
+                  <p className="font-medium">{a.auditTitle}</p>
+                  <p className="text-sm text-gray-600">Lead auditor: {a.leadAuditorName || 'Not assigned'}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-medium">{dateText(a.plannedStartDate)}</p>
+                  <p className="text-xs text-gray-500">{a.status}</p>
                 </div>
               </div>
-              <div className="text-right">
-                <p className="font-medium">Jan 15, 2025</p>
-                <p className="text-xs text-gray-500">In 30 days</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div className="flex items-center gap-3">
-                <Calendar className="h-5 w-5 text-green-500" />
-                <div>
-                  <p className="font-medium">Internal Quality Audit</p>
-                  <p className="text-sm text-gray-600">Lead: Quality Team</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="font-medium">Dec 28, 2024</p>
-                <p className="text-xs text-gray-500">In 12 days</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 

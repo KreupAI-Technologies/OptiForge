@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
 import { Award, Search, Download, CheckCircle, AlertCircle } from 'lucide-react';
+import { dateText } from '@/lib/date-text';
 import { HrPagesService } from '@/services/hr-pages.service';
 
 interface Certification {
@@ -14,6 +15,7 @@ interface Certification {
   issueDate: string;
   expiryDate: string;
   credentialId: string;
+  employee: string;
   image: string;
   skills: string[];
 }
@@ -30,14 +32,15 @@ export default function CertificationsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.get('/hr/elearning-courses')) as any[];
+        const raw = (await HrPagesService.get('/hr/certifications')) as any[];
         const mapped: Certification[] = (Array.isArray(raw) ? raw : []).map((r) => ({
           id: r.id ?? '',
-          title: r.title ?? r.name ?? '',
+          title: r.name ?? '',
           issuer: r.issuer ?? '',
           issueDate: r.issueDate ?? '',
           expiryDate: r.expiryDate ?? 'Permanent',
           credentialId: r.credentialId ?? '',
+          employee: r.employeeName ?? '',
           image: r.image ?? 'bg-primary-600',
           skills: Array.isArray(r.skills) ? r.skills : [],
         }));
@@ -57,15 +60,20 @@ export default function CertificationsPage() {
     };
   }, []);
 
+  const daysLeft = (c: Certification) =>
+    c.expiryDate === 'Permanent' ? Infinity : (new Date(c.expiryDate).getTime() - Date.now()) / 86400000;
+  const expired = certifications.filter((c) => daysLeft(c) < 0).length;
+  const expiringSoon = certifications.filter((c) => daysLeft(c) >= 0 && daysLeft(c) <= 90).length;
+
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            My Certifications
+            Certifications
           </h1>
-          <p className="text-gray-500 mt-1">View and manage your professional credentials</p>
+          <p className="text-gray-500 mt-1">Credentials recorded for employees, with issue and expiry dates</p>
         </div>
         <div className="flex gap-3">
           <div className="relative">
@@ -100,27 +108,27 @@ export default function CertificationsPage() {
           <div className="flex items-center gap-2">
             <div>
               <p className="text-gray-600 text-sm font-medium">Total Certifications</p>
-              <h2 className="text-base font-semibold">12</h2>
+              <h2 className="text-base font-semibold">{certifications.length}</h2>
             </div>
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center gap-2">
           <div>
             <p className="text-gray-500 text-sm font-medium">Active Credentials</p>
-            <h2 className="text-base font-semibold text-gray-900">10</h2>
+            <h2 className="text-base font-semibold text-gray-900">{certifications.length - expired}</h2>
           </div>
         </div>
         <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center gap-2">
           <div>
-            <p className="text-gray-500 text-sm font-medium">Expiring Soon</p>
-            <h2 className="text-base font-semibold text-gray-900">2</h2>
+            <p className="text-gray-500 text-sm font-medium">Expiring in 90 days</p>
+            <h2 className="text-base font-semibold text-gray-900">{expiringSoon}</h2>
           </div>
         </div>
       </div>
 
       {/* Certificates Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2">
-        {certifications.filter((c) => !searchTerm || `${c.title} ${c.issuer} ${c.credentialId}`.toLowerCase().includes(searchTerm.toLowerCase())).map((cert) => (
+        {certifications.filter((c) => !searchTerm || `${c.title} ${c.issuer} ${c.employee}`.toLowerCase().includes(searchTerm.toLowerCase())).map((cert) => (
           <div key={cert.id} className="bg-white rounded-lg border border-gray-200 flex flex-col overflow-hidden group">
             <div className={`h-32 ${cert.image} relative p-3 flex flex-col justify-between`}>
               <div className="flex justify-between items-start">
@@ -128,7 +136,7 @@ export default function CertificationsPage() {
                   <Award className="h-4 w-4" />
                 </div>
                 <div className="px-2 py-1 bg-white/20 rounded text-xs font-medium text-white">
-                  {cert.expiryDate === 'Permanent' ? 'Permanent' : `Valid until ${(cert.expiryDate ?? '').split(' ')[2]}`}
+                  {cert.expiryDate === 'Permanent' ? 'No expiry' : `Valid until ${dateText(cert.expiryDate)}`}
                 </div>
               </div>
               <div className="absolute -bottom-6 right-6 w-12 h-12 bg-white rounded-full flex items-center justify-center border-4 border-white">
@@ -144,11 +152,11 @@ export default function CertificationsPage() {
                 <div className="space-y-2 text-sm text-gray-600 mb-2">
                   <div className="flex justify-between">
                     <span className="text-gray-400">Issued</span>
-                    <span className="font-medium">{cert.issueDate}</span>
+                    <span className="font-medium">{cert.issueDate ? dateText(cert.issueDate) : '-'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-400">Credential ID</span>
-                    <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{cert.credentialId}</span>
+                    <span className="text-gray-400">Employee</span>
+                    <span className="font-medium">{cert.employee}</span>
                   </div>
                 </div>
 

@@ -27,7 +27,7 @@ interface SalaryCertificateRequest {
 
 export default function SalaryCertificatePage() {
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [mockRequests, setMockRequests] = useState<SalaryCertificateRequest[]>([]);
+  const [loadedRequests, setLoadedRequests] = useState<SalaryCertificateRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -60,10 +60,10 @@ export default function SalaryCertificatePage() {
         deliveredOn: row.deliveredOn ?? '',
         remarks: row.remarks ?? '',
       }));
-      setMockRequests(mapped);
+      setLoadedRequests(mapped);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load certificate requests');
-      setMockRequests([]);
+      setLoadedRequests([]);
     } finally {
       setIsLoading(false);
     }
@@ -111,17 +111,17 @@ export default function SalaryCertificatePage() {
     if (!window.confirm('Cancel this certificate request?')) return;
     try {
       await DocumentManagementService.cancelCertificateRequest(id);
-      setMockRequests(prev => prev.filter(r => r.id !== id));
+      setLoadedRequests(prev => prev.filter(r => r.id !== id));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to cancel request');
     }
   };
 
   const stats = {
-    total: mockRequests.length,
-    pending: mockRequests.filter(r => r.status === 'pending').length,
-    approved: mockRequests.filter(r => r.status === 'approved').length,
-    delivered: mockRequests.filter(r => r.status === 'delivered').length
+    total: loadedRequests.length,
+    pending: loadedRequests.filter(r => r.status === 'pending').length,
+    approved: loadedRequests.filter(r => r.status === 'approved').length,
+    delivered: loadedRequests.filter(r => r.status === 'delivered').length
   };
 
   const statusColors = {
@@ -296,7 +296,7 @@ export default function SalaryCertificatePage() {
       )}
 
       <div className="grid grid-cols-1 gap-2">
-        {mockRequests.map(request => (
+        {loadedRequests.map(request => (
           <div key={request.id} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-start justify-between mb-2">
               <div className="flex-1">

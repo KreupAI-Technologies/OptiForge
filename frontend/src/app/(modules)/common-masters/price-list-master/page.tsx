@@ -25,6 +25,7 @@ import { PriceList } from '@/data/common-masters/price-lists';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 function getCurrencySymbol(currency: string): string {
   const symbols: Record<string, string> = { INR: currencySign(), USD: currencySign(), EUR: '€', GBP: '£', AED: 'د.إ' };
@@ -664,11 +665,7 @@ export default function PriceListMasterPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Currencies</option>
-                <option value="INR">INR - Indian Rupee</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option>
-                <option value="AED">AED - UAE Dirham</option>
+                <CurrencyOptions />
               </select>
             </div>
             <div>
@@ -1058,11 +1055,7 @@ export default function PriceListMasterPage() {
                   onChange={(e) => setForm({ ...form, currency: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  <option value="INR">INR - Indian Rupee</option>
-                  <option value="USD">USD - US Dollar</option>
-                  <option value="EUR">EUR - Euro</option>
-                  <option value="GBP">GBP - British Pound</option>
-                  <option value="AED">AED - UAE Dirham</option>
+                  <CurrencyOptions current={form.currency} />
                 </select>
               </div>
               <div>

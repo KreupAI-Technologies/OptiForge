@@ -76,7 +76,7 @@ export default function ProjectCostingPage() {
  const [showCostApprovalModal, setShowCostApprovalModal] = useState(false);
  const [showCostAlertModal, setShowCostAlertModal] = useState(false);
 
- const [mockProjectCosts, setMockProjectCosts] = useState<ProjectCost[]>([]);
+ const [projectCosts, setProjectCosts] = useState<ProjectCost[]>([]);
  const [notice, setNotice] = useState<string | null>(null);
  const [actionError, setActionError] = useState<string | null>(null);
  const [alertThreshold, setAlertThreshold] = useState<number | null>(null);
@@ -85,7 +85,7 @@ export default function ProjectCostingPage() {
  const reload = () =>
   projectManagementService.listProjectCosts().then((rows) => {
    if (Array.isArray(rows)) {
-    setMockProjectCosts((rows as any[]).map((r) => ({
+    setProjectCosts((rows as any[]).map((r) => ({
      ...r,
      totalBudget: num(r.totalBudget), actualCost: num(r.actualCost), committedCost: num(r.committedCost),
      forecastedCost: num(r.forecastedCost), variance: num(r.variance), variancePercent: num(r.variancePercent),
@@ -114,16 +114,16 @@ export default function ProjectCostingPage() {
  };
 
  const stats = {
-  totalProjects: mockProjectCosts.length,
-  activeProjects: mockProjectCosts.filter(p => p.status === 'In Progress').length,
-  completedProjects: mockProjectCosts.filter(p => p.status === 'Completed').length,
-  totalBudget: mockProjectCosts.reduce((sum, p) => sum + (Number(p.totalBudget) || 0), 0),
-  totalActual: mockProjectCosts.reduce((sum, p) => sum + (Number(p.actualCost) || 0), 0),
-  totalVariance: mockProjectCosts.reduce((sum, p) => sum + (Number(p.variance) || 0), 0),
-  overBudgetProjects: mockProjectCosts.filter(p => p.variance < 0).length,
+  totalProjects: projectCosts.length,
+  activeProjects: projectCosts.filter(p => p.status === 'In Progress').length,
+  completedProjects: projectCosts.filter(p => p.status === 'Completed').length,
+  totalBudget: projectCosts.reduce((sum, p) => sum + (Number(p.totalBudget) || 0), 0),
+  totalActual: projectCosts.reduce((sum, p) => sum + (Number(p.actualCost) || 0), 0),
+  totalVariance: projectCosts.reduce((sum, p) => sum + (Number(p.variance) || 0), 0),
+  overBudgetProjects: projectCosts.filter(p => p.variance < 0).length,
  };
 
- const filteredProjects = mockProjectCosts.filter((project) => {
+ const filteredProjects = projectCosts.filter((project) => {
   const matchesSearch =
    (project.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (project.projectId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -262,9 +262,9 @@ export default function ProjectCostingPage() {
       <button onClick={() => setNotice(null)}>✕</button>
      </div>
     )}
-    {mockProjectCosts.some(breached) && (
+    {projectCosts.some(breached) && (
      <div className="text-sm bg-yellow-50 border border-yellow-300 text-yellow-900 rounded px-3 py-2">
-      Over budget by more than {alertThreshold}%: {mockProjectCosts.filter(breached).map((p) => p.projectName).join(', ')}
+      Over budget by more than {alertThreshold}%: {projectCosts.filter(breached).map((p) => p.projectName).join(', ')}
      </div>
     )}
     {/* Header Actions */}
@@ -686,7 +686,7 @@ export default function ProjectCostingPage() {
    <CostComparisonModal
     isOpen={showCostComparisonModal}
     onClose={() => setShowCostComparisonModal(false)}
-    projects={mockProjectCosts}
+    projects={projectCosts}
    />
 
    <CostReportModal

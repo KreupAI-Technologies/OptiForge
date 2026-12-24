@@ -39,7 +39,7 @@ export default function Page() {
   const [showForm, setShowForm] = useState(false);
 
 
-  const [mockReturns, setMockReturns] = useState<AssetReturn[]>([]);
+  const [loadedReturns, setLoadedReturns] = useState<AssetReturn[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -102,7 +102,7 @@ export default function Page() {
       } catch {
         accessories = [];
       }
-      setMockReturns((prev) => [
+      setLoadedReturns((prev) => [
         {
           id: created.id,
           returnId: created.returnId || '',
@@ -143,7 +143,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetReturns();
         if (cancelled) return;
         {
-          setMockReturns(
+          setLoadedReturns(
             rows.map((r) => {
               let accessories: AssetReturn['accessories'] = [];
               try {
@@ -186,19 +186,19 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredReturns = mockReturns.filter(r => {
+  const filteredReturns = loadedReturns.filter(r => {
     if (selectedStatus !== 'all' && r.status !== selectedStatus) return false;
     if (selectedCondition !== 'all' && r.condition !== selectedCondition) return false;
     return true;
   });
 
   const stats = useMemo(() => ({
-    total: mockReturns.length,
-    pending: mockReturns.filter(r => r.status === 'pending_inspection').length,
-    accepted: mockReturns.filter(r => r.status === 'accepted').length,
-    repair: mockReturns.filter(r => r.status === 'repair_needed').length,
-    rejected: mockReturns.filter(r => r.status === 'rejected').length
-  }), [mockReturns]);
+    total: loadedReturns.length,
+    pending: loadedReturns.filter(r => r.status === 'pending_inspection').length,
+    accepted: loadedReturns.filter(r => r.status === 'accepted').length,
+    repair: loadedReturns.filter(r => r.status === 'repair_needed').length,
+    rejected: loadedReturns.filter(r => r.status === 'rejected').length
+  }), [loadedReturns]);
 
   const statusColors = {
     pending_inspection: 'bg-yellow-100 text-yellow-700',

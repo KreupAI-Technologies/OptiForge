@@ -28,7 +28,7 @@ export default function Page() {
   const [selectedCategory, setSelectedCategory] = useState('all');
 
 
-  const [mockFurniture, setMockFurniture] = useState<FurnitureAsset[]>([]);
+  const [loadedFurniture, setLoadedFurniture] = useState<FurnitureAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -62,7 +62,7 @@ export default function Page() {
         condition: 'good',
         location: addForm.location,
       };
-      setMockFurniture((prev) => [newRow, ...prev]);
+      setLoadedFurniture((prev) => [newRow, ...prev]);
       setShowAdd(false);
       setAddForm({ item: '', brand: '', cost: '', location: '', category: 'chair' });
     } catch (err) {
@@ -82,7 +82,7 @@ export default function Page() {
         employeeCode: allocForm.employeeCode || undefined,
         department: allocForm.department || undefined,
       });
-      setMockFurniture((prev) =>
+      setLoadedFurniture((prev) =>
         prev.map((f) =>
           f.id === allocateTarget.id
             ? {
@@ -112,7 +112,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetItems('furniture');
         if (cancelled) return;
-        setMockFurniture(
+        setLoadedFurniture(
             rows.map((r) => ({
               id: r.id,
               assetTag: r.assetTag || '',
@@ -132,7 +132,7 @@ export default function Page() {
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load furniture');
-          setMockFurniture([]);
+          setLoadedFurniture([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -143,18 +143,18 @@ export default function Page() {
     };
   }, []);
 
-  const filteredFurniture = mockFurniture.filter(f => {
+  const filteredFurniture = loadedFurniture.filter(f => {
     if (selectedStatus !== 'all' && f.status !== selectedStatus) return false;
     if (selectedCategory !== 'all' && f.category !== selectedCategory) return false;
     return true;
   });
 
   const stats = useMemo(() => ({
-    total: mockFurniture.length,
-    allocated: mockFurniture.filter(f => f.status === 'allocated').length,
-    available: mockFurniture.filter(f => f.status === 'available').length,
-    totalValue: mockFurniture.reduce((sum, f) => sum + (Number(f.cost) || 0), 0)
-  }), [mockFurniture]);
+    total: loadedFurniture.length,
+    allocated: loadedFurniture.filter(f => f.status === 'allocated').length,
+    available: loadedFurniture.filter(f => f.status === 'available').length,
+    totalValue: loadedFurniture.reduce((sum, f) => sum + (Number(f.cost) || 0), 0)
+  }), [loadedFurniture]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',

@@ -10,16 +10,13 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import {
   ArrowRight,
-  Truck,
-  Ship,
-  Plane,
   MapPin,
-  Banknote,
   Search,
   FolderKanban,
   Building2,
   Loader2,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
 
@@ -29,6 +26,7 @@ interface ProjectInfo {
     clientName: string;
     status: string;
     projectCode?: string;
+    location: string;
 }
 
 /**
@@ -54,12 +52,48 @@ async function resolveCoordination(
 
 interface TransportOption {
     id: string;
-    mode: 'Road' | 'Rail' | 'Air' | 'Sea';
     provider: string;
-    estimatedDays: number;
-    cost: number;
-    capacity: string;
-    suitableFor: string;
+    companyType: string;
+    modes: string[];
+    city: string;
+    rating: number;
+    onTimeRate: number;
+    shipments: number;
+    /** The carrier's cheapest active rate, preferably to the project's location. */
+    rate?: { route: string; baseRate: number; perKgRate: number; currency?: string };
+}
+
+const OWN_FLEET = 'Own Fleet';
+
+/** Active transport companies with their rate on file (Logistics > Carriers). */
+async function loadTransportOptions(destination: string): Promise<TransportOption[]> {
+    const [companies, rates] = await Promise.all([
+        LogisticsService.getTransportCompanies({ status: 'Active' }),
+        LogisticsService.getCarrierRates(),
+    ]);
+    const place = destination.toLowerCase();
+    return companies.map((c) => {
+        const own = rates
+            .filter((r) => r.isActive && String(r.carrier).toLowerCase() === String(c.companyName).toLowerCase())
+            .sort((a, b) => Number(a.baseRate) - Number(b.baseRate));
+        const best = own.find((r) => r.destination && place.includes(String(r.destination).toLowerCase())) ?? own[0];
+        return {
+            id: c.id,
+            provider: c.companyName,
+            companyType: c.companyType ?? '',
+            modes: Array.isArray(c.serviceTypes) ? c.serviceTypes : [],
+            city: c.city ?? '',
+            rating: Number(c.performanceRating) || 0,
+            onTimeRate: Number(c.onTimeDeliveryRate) || 0,
+            shipments: Number(c.totalShipmentsHandled) || 0,
+            rate: best && {
+                route: [best.origin, best.destination].filter(Boolean).join(' to '),
+                baseRate: Number(best.baseRate) || 0,
+                perKgRate: Number(best.perKgRate) || 0,
+                currency: best.currency,
+            },
+        };
+    });
 }
 
 export default function TransportSelectionPage() {
@@ -75,17 +109,25 @@ export default function TransportSelectionPage() {
     const [error, setError] = useState<string | null>(null);
 
     // Page data state
-    const [destination] = useState('Bangalore, Karnataka');
-    const [distance] = useState('350 km');
+    const [transportOptions, setTransportOptions] = useState<TransportOption[]>([]);
+    const [loadingOptions, setLoadingOptions] = useState(false);
+    const [optionsError, setOptionsError] = useState<string | null>(null);
     const [selectedTransport, setSelectedTransport] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
-    const transportOptions: TransportOption[] = [
-        { id: '1', mode: 'Road', provider: 'TCI Express', estimatedDays: 2, cost: 15000, capacity: '10 tons', suitableFor: 'Local & Regional' },
-        { id: '2', mode: 'Road', provider: 'VRL Logistics', estimatedDays: 3, cost: 12000, capacity: '10 tons', suitableFor: 'Economy Option' },
-        { id: '3', mode: 'Rail', provider: 'Indian Railways', estimatedDays: 5, cost: 8000, capacity: '20 tons', suitableFor: 'Bulk Shipment' },
-        { id: '4', mode: 'Air', provider: 'Blue Dart', estimatedDays: 1, cost: 45000, capacity: '2 tons', suitableFor: 'Express Delivery' },
-    ];
+    useEffect(() => {
+        if (!selectedProject) return;
+        let active = true;
+        setLoadingOptions(true);
+        setOptionsError(null);
+        loadTransportOptions(selectedProject.location)
+            .then((options) => active && setTransportOptions(options))
+            .catch((err) => active && setOptionsError(err instanceof Error ? err.message : 'Failed to load transport companies'))
+            .finally(() => active && setLoadingOptions(false));
+        return () => {
+            active = false;
+        };
+    }, [selectedProject]);
 
     useEffect(() => {
         loadProjects();
@@ -101,6 +143,7 @@ export default function TransportSelectionPage() {
                 clientName: p.clientName || 'Unknown Client',
                 status: p.status || 'active',
                 projectCode: p.projectCode,
+                location: p.location ?? '',
             }));
             setProjects(projectInfos);
 
@@ -143,7 +186,7 @@ export default function TransportSelectionPage() {
             });
             await LogisticsService.updateDeliveryCoordination(coordination.id, {
                 transporter: provider,
-                transportMethod: option?.mode === 'Road' ? 'Own Vehicle' : 'Third Party',
+                transportMethod: option?.companyType === OWN_FLEET ? 'Own Vehicle' : 'Third Party',
                 status: 'Coordinated',
             });
             setSelectedTransport(id);
@@ -161,24 +204,6 @@ export default function TransportSelectionPage() {
             });
         } finally {
             setSubmitting(false);
-        }
-    };
-
-    const getModeIcon = (mode: TransportOption['mode']) => {
-        switch (mode) {
-            case 'Road': return <Truck className="h-4 w-4" />;
-            case 'Rail': return <Truck className="h-4 w-4" />;
-            case 'Air': return <Plane className="h-4 w-4" />;
-            case 'Sea': return <Ship className="h-4 w-4" />;
-        }
-    };
-
-    const getModeColor = (mode: TransportOption['mode']) => {
-        switch (mode) {
-            case 'Road': return 'bg-blue-100 text-blue-800';
-            case 'Rail': return 'bg-green-100 text-green-800';
-            case 'Air': return 'bg-purple-100 text-purple-800';
-            case 'Sea': return 'bg-cyan-100 text-cyan-800';
         }
     };
 
@@ -284,55 +309,70 @@ export default function TransportSelectionPage() {
                         <MapPin className="h-4 w-4 text-blue-600" />
                         <div>
                             <div className="font-medium">Delivery Destination</div>
-                            <div className="text-blue-600 text-sm">{destination} • {distance} from factory</div>
+                            <div className="text-blue-600 text-sm">{selectedProject.location || 'No location on the project yet'}</div>
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
+            {loadingOptions && (
+                <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Loader2 className="h-4 w-4 animate-spin" /> Loading transport companies...
+                </div>
+            )}
+            {optionsError && <p className="text-sm text-red-700">{optionsError}</p>}
+            {!loadingOptions && !optionsError && transportOptions.length === 0 && (
+                <div className="rounded-lg border bg-white p-3 text-sm text-gray-500">
+                    No active transport companies. Add them under Logistics, Transporters.
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
                 {transportOptions.map((option) => (
                     <Card
                         key={option.id}
-                        className={`cursor-pointer ${selectedTransport === option.id ? 'border-2 border-orange-600' : ''
-                            }`}
+                        className={`cursor-pointer ${selectedTransport === option.id ? 'border-2 border-orange-600' : ''}`}
                         onClick={() => handleSelectTransport(option.id, option.provider)}
                     >
                         <CardHeader>
-                            <div className="flex justify-between items-start">
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2">
-                                        <Badge className={`${getModeColor(option.mode)} hover:${getModeColor(option.mode)}`}>
-                                            {getModeIcon(option.mode)}
-                                            <span className="ml-1">{option.mode}</span>
-                                        </Badge>
-                                        {selectedTransport === option.id && (
-                                            <Badge className="bg-orange-100 text-orange-800 hover:bg-orange-100">
-                                                Selected
-                                            </Badge>
-                                        )}
-                                    </div>
-                                    <CardTitle className="text-xl">{option.provider}</CardTitle>
-                                    <p className="text-sm text-muted-foreground">{option.suitableFor}</p>
+                            <div className="flex items-start justify-between gap-2">
+                                <div>
+                                    <CardTitle className="text-base">{option.provider}</CardTitle>
+                                    <p className="text-sm text-muted-foreground">
+                                        {[option.companyType, option.city].filter(Boolean).join(' • ')}
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap justify-end gap-1">
+                                    {selectedTransport === option.id && <Badge>Selected</Badge>}
+                                    {option.modes.map((mode) => (
+                                        <Badge key={mode} variant="outline">{mode}</Badge>
+                                    ))}
                                 </div>
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-3 gap-2 text-sm">
                                 <div>
-                                    <div className="text-sm text-muted-foreground">Estimated Time</div>
-                                    <div className="font-semibold text-base">{option.estimatedDays} days</div>
+                                    <div className="text-muted-foreground">Rate on file</div>
+                                    {option.rate ? (
+                                        <>
+                                            <div className="font-semibold">
+                                                {currencySign(option.rate.currency)}{option.rate.baseRate.toLocaleString()}
+                                                {option.rate.perKgRate > 0 && ` + ${currencySign(option.rate.currency)}${option.rate.perKgRate}/kg`}
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">{option.rate.route}</div>
+                                        </>
+                                    ) : (
+                                        <div className="font-semibold">None</div>
+                                    )}
                                 </div>
                                 <div>
-                                    <div className="text-sm text-muted-foreground">Cost</div>
-                                    <div className="font-semibold text-base flex items-center">
-                                        <Banknote className="h-4 w-4" />
-                                        {(option.cost ?? 0).toLocaleString()}
-                                    </div>
+                                    <div className="text-muted-foreground">On time</div>
+                                    <div className="font-semibold">{option.shipments > 0 ? `${option.onTimeRate}%` : 'No shipments yet'}</div>
                                 </div>
                                 <div>
-                                    <div className="text-sm text-muted-foreground">Capacity</div>
-                                    <div className="font-semibold text-base">{option.capacity}</div>
+                                    <div className="text-muted-foreground">Rating</div>
+                                    <div className="font-semibold">{option.rating > 0 ? `${option.rating} / 5` : '-'}</div>
                                 </div>
                             </div>
                         </CardContent>

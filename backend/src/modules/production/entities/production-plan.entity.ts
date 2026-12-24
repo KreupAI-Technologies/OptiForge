@@ -175,11 +175,7 @@ export class ProductionPlan {
 
   @Column({ type: 'json', nullable: true })
   mrpResults: {
-    componentsRequired: number;
-    purchaseRequisitionsGenerated: number;
     workOrdersRecommended: number;
-    shortages: any[];
-    excesses: any[];
   };
 
   // Status tracking

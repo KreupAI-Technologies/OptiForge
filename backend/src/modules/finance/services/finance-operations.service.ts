@@ -14,6 +14,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
+import { companyCurrency } from '../../../common/tenancy';
 
 /** Fields only the period-control actions may set. */
 function withoutControl(data: any): any {
@@ -260,7 +261,7 @@ export class FinanceOperationsService {
     const byCurrency: Record<string, number> = {};
     for (const a of accounts) {
       const type = String(a.accountType || 'other').toLowerCase();
-      const cur = (a as any).currency || 'INR';
+      const cur = (a as any).currency || companyCurrency();
       byType[type] = (byType[type] || 0) + num((a as any).currentBalance);
       byCurrency[cur] = (byCurrency[cur] || 0) + num((a as any).currentBalance);
     }

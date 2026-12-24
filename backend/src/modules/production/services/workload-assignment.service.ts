@@ -158,7 +158,6 @@ export class WorkloadAssignmentService {
   async optimizeWorkload(companyId: string, date: Date): Promise<any> {
     const assignments = await this.findAll({ companyId, assignmentDate: date });
 
-    // Mock optimization suggestions
     const suggestions = assignments
       .filter((a) => a.balanceStatus !== 'balanced')
       .map((a) => ({
@@ -174,7 +173,6 @@ export class WorkloadAssignmentService {
     return {
       date,
       suggestions,
-      potentialImprovement: suggestions.length * 5, // Mock improvement percentage
     };
   }
 }

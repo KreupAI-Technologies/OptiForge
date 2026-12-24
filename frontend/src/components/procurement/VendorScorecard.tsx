@@ -9,7 +9,6 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { vendorService, VendorScorecard as IScorecard } from '@/services/VendorService'
-import { currencySign } from '@/lib/currency';
 
 interface Props {
     vendorId: string
@@ -43,7 +42,7 @@ export function VendorScorecard({ vendorId }: Props) {
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="bg-white p-3 rounded-lg border border-gray-200">
                 <div className="flex items-center justify-between mb-2">
                     <Truck className="h-4 w-4 text-blue-500" />
@@ -69,19 +68,7 @@ export function VendorScorecard({ vendorId }: Props) {
                 </p>
                 <p className="text-sm text-gray-500 mt-1 font-semibold">Quality Pass Rate</p>
                 <div className="mt-2 text-xs text-gray-400">
-                    Real-time QC acceptance data
-                </div>
-            </div>
-
-            {/* Placeholder for Price Score derived from RFQ/PO */}
-            <div className="bg-white p-3 rounded-lg border border-gray-200 opacity-75">
-                <div className="flex items-center justify-between mb-2">
-                    <div className="text-purple-500 font-semibold">{currencySign()}</div>
-                </div>
-                <p className="text-xl font-semibold text-gray-900">88.5%</p>
-                <p className="text-sm text-gray-500 mt-1 font-semibold">Price Competitiveness</p>
-                <div className="mt-2 text-xs text-gray-400">
-                    Vs Market Benchmark
+                    From QC acceptance data
                 </div>
             </div>
 

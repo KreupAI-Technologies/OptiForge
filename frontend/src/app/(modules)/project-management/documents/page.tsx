@@ -88,14 +88,14 @@ export default function DocumentsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
 
- const [mockDocuments, setMockDocuments] = useState<Document[]>([]);
+ const [loadedDocuments, setLoadedDocuments] = useState<Document[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const loadDocuments = () => {
     projectManagementService.listPmDocuments()
      .then((rows) => {
        if (Array.isArray(rows)) {
-         setMockDocuments((rows as unknown as Document[]).map((d) => ({
+         setLoadedDocuments((rows as unknown as Document[]).map((d) => ({
            ...d,
            documentName: d.documentName || '',
            documentNumber: d.documentNumber || '',
@@ -104,7 +104,7 @@ export default function DocumentsPage() {
          })));
        }
      })
-     .catch(() => setMockDocuments([]));
+     .catch(() => setLoadedDocuments([]));
   };
 
   useEffect(() => { loadDocuments(); }, []);
@@ -124,16 +124,16 @@ export default function DocumentsPage() {
   };
 
   const stats = {
-    totalDocuments: mockDocuments.length,
-    approved: mockDocuments.filter(d => d.status === 'Approved').length,
-    pending: mockDocuments.filter(d => d.status === 'Under Review').length,
-    draft: mockDocuments.filter(d => d.status === 'Draft').length,
-    totalSize: mockDocuments.reduce((sum, d) => {
+    totalDocuments: loadedDocuments.length,
+    approved: loadedDocuments.filter(d => d.status === 'Approved').length,
+    pending: loadedDocuments.filter(d => d.status === 'Under Review').length,
+    draft: loadedDocuments.filter(d => d.status === 'Draft').length,
+    totalSize: loadedDocuments.reduce((sum, d) => {
       return sum + (parseFloat(d.fileSize) || 0);
     }, 0).toFixed(1),
   };
 
-  const filteredDocuments = mockDocuments.filter((doc) => {
+  const filteredDocuments = loadedDocuments.filter((doc) => {
     const matchesSearch =
       (doc.documentName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (doc.documentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -145,13 +145,13 @@ export default function DocumentsPage() {
     const matchesProject = filterProject === 'all' || doc.projectId === filterProject;
 
     // Tab filtering
-    const matchesTab = activeTab === 'all' || (activeTab === 'my_approvals' && doc.status === 'Under Review'); // Mock logic for "My Approvals"
+    const matchesTab = activeTab === 'all' || (activeTab === 'my_approvals' && doc.status === 'Under Review');
 
     return matchesSearch && matchesType && matchesStatus && matchesCategory && matchesProject && matchesTab;
   });
 
 
-  const uniqueProjects = Array.from(new Set(mockDocuments.map(d => d.projectId)));
+  const uniqueProjects = Array.from(new Set(loadedDocuments.map(d => d.projectId)));
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -302,7 +302,7 @@ export default function DocumentsPage() {
     }
     try {
       await projectManagementService.deletePmDocument(String(doc.id));
-      setMockDocuments(prev => prev.filter(d => d.id !== doc.id));
+      setLoadedDocuments(prev => prev.filter(d => d.id !== doc.id));
       setSelectedDocuments(prev => prev.filter(d => d.id !== doc.id));
     } catch (err) {
       alert('Failed to delete document. Please try again.');
@@ -386,7 +386,7 @@ export default function DocumentsPage() {
               >
                 My Approvals
                 <span className="ml-2 bg-red-100 text-red-600 py-0.5 px-1.5 rounded text-xs">
-                  {mockDocuments.filter(d => d.status === 'Under Review').length}
+                  {loadedDocuments.filter(d => d.status === 'Under Review').length}
                 </span>
               </button>
             </nav>
@@ -551,7 +551,7 @@ export default function DocumentsPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                {[...new Set(mockDocuments.map((d) => d.category).filter(Boolean))].sort().map((c) => (
+                {[...new Set(loadedDocuments.map((d) => d.category).filter(Boolean))].sort().map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>

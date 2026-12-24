@@ -25,7 +25,7 @@ export default function Page() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [selectedPriority, setSelectedPriority] = useState('all');
 
-  const [mockDeadlines, setMockDeadlines] = useState<ComplianceDeadline[]>([]);
+  const [loadedDeadlines, setLoadedDeadlines] = useState<ComplianceDeadline[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -60,10 +60,10 @@ export default function Page() {
           description: r.description ?? '',
         };
       });
-      setMockDeadlines(mapped);
+      setLoadedDeadlines(mapped);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load compliance calendar');
-      setMockDeadlines([]);
+      setLoadedDeadlines([]);
     } finally {
       setIsLoading(false);
     }
@@ -114,7 +114,7 @@ export default function Page() {
     try {
       setCompletingId(id);
       await HrComplianceDocsService.submitReturn(id, HrComplianceDocsService.askFilingReference());
-      setMockDeadlines(prev =>
+      setLoadedDeadlines(prev =>
         prev.map(d => (d.id === id ? { ...d, status: 'completed' } : d)),
       );
       setLoadError(null);
@@ -126,20 +126,20 @@ export default function Page() {
   };
 
   const filteredDeadlines = useMemo(() => {
-    return mockDeadlines.filter(deadline => {
+    return loadedDeadlines.filter(deadline => {
       const deadlineDate = new Date(deadline.dueDate);
       const matchesMonth = deadlineDate.getMonth() === selectedMonth;
       const matchesYear = deadlineDate.getFullYear() === selectedYear;
       const matchesPriority = selectedPriority === 'all' || deadline.priority === selectedPriority;
       return matchesMonth && matchesYear && matchesPriority;
     });
-  }, [mockDeadlines, selectedMonth, selectedYear, selectedPriority]);
+  }, [loadedDeadlines, selectedMonth, selectedYear, selectedPriority]);
 
   const stats = {
-    total: mockDeadlines.length,
-    upcoming: mockDeadlines.filter(d => d.status === 'upcoming').length,
-    dueToday: mockDeadlines.filter(d => d.status === 'due_today').length,
-    overdue: mockDeadlines.filter(d => d.status === 'overdue').length
+    total: loadedDeadlines.length,
+    upcoming: loadedDeadlines.filter(d => d.status === 'upcoming').length,
+    dueToday: loadedDeadlines.filter(d => d.status === 'due_today').length,
+    overdue: loadedDeadlines.filter(d => d.status === 'overdue').length
   };
 
   const statusColors = {

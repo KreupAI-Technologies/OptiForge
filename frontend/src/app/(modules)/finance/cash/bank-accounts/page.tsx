@@ -26,7 +26,9 @@ const empty: BankAccountInput = {
   branchName: '',
   accountNumber: '',
   accountType: 'Current',
-  currency: 'INR',
+  get currency() {
+    return companyCurrency();
+  },
   ifscCode: '',
   swiftCode: '',
   glAccountId: '',

@@ -1,12 +1,21 @@
 import { discountProblem, quoteDefaults } from '../../src/modules/cpq/services/quote-defaults';
+import { rememberCompanyCurrency, TenantContext } from '../../src/common/tenancy';
 import { settingsProblem } from '../../src/modules/cpq/services/cpq-settings.service';
 
 describe('CPQ quote rules from settings', () => {
   it('fills currency and validity only when the quote leaves them out', () => {
-    const rules = { defaultCurrency: 'INR', defaultQuoteValidityDays: 45 };
-    expect(quoteDefaults({}, rules)).toEqual({ currency: 'INR', validityDays: 45 });
-    expect(quoteDefaults({ currency: 'EUR', validityDays: 10 }, rules)).toEqual({});
-    expect(quoteDefaults({}, null)).toEqual({});
+    const rules = { defaultQuoteValidityDays: 45 };
+    rememberCompanyCurrency('co-eu', 'EUR');
+    const inCompany = <T>(fn: () => T) =>
+      TenantContext.run({ companyId: 'co-eu', isSystemAdmin: false }, fn);
+    expect(inCompany(() => quoteDefaults({}, rules))).toEqual({
+      currency: 'EUR',
+      validityDays: 45,
+    });
+    expect(inCompany(() => quoteDefaults({ currency: 'USD', validityDays: 10 }, rules))).toEqual(
+      {},
+    );
+    expect(inCompany(() => quoteDefaults({}, null))).toEqual({ currency: 'EUR' });
   });
 
   it('refuses a header or line discount above the maximum', () => {
@@ -22,7 +31,6 @@ describe('CPQ quote rules from settings', () => {
   it('validates a settings patch', () => {
     expect(settingsProblem({ maxDiscountPercentage: 120 })).toMatch(/between 0 and 100/);
     expect(settingsProblem({ defaultQuoteValidityDays: 0 })).toMatch(/at least 1 day/);
-    expect(settingsProblem({ defaultCurrency: 'rupees' })).toMatch(/3-letter/);
-    expect(settingsProblem({ defaultCurrency: 'INR', maxDiscountPercentage: 15 })).toBeNull();
+    expect(settingsProblem({ maxDiscountPercentage: 15 })).toBeNull();
   });
 });

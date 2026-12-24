@@ -26,7 +26,7 @@ interface AuditLog {
 export default function AuditTrailPage() {
   const [selectedAction, setSelectedAction] = useState('all');
   const [selectedDate, setSelectedDate] = useState('7days');
-  const [mockAuditLogs, setMockAuditLogs] = useState<AuditLog[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -50,11 +50,11 @@ export default function AuditTrailPage() {
           ipAddress: row.ipAddress ?? '',
           remarks: row.remarks ?? '',
         }));
-        if (!cancelled) setMockAuditLogs(mapped);
+        if (!cancelled) setAuditLogs(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load audit logs');
-          setMockAuditLogs([]);
+          setAuditLogs([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -87,13 +87,13 @@ export default function AuditTrailPage() {
         filterDate.setFullYear(2000); // Show all
     }
 
-    return mockAuditLogs.filter(log => {
+    return auditLogs.filter(log => {
       const matchesAction = selectedAction === 'all' || log.action === selectedAction;
       const logDate = new Date(log.timestamp);
       const matchesDate = logDate >= filterDate;
       return matchesAction && matchesDate;
     });
-  }, [selectedAction, selectedDate, mockAuditLogs]);
+  }, [selectedAction, selectedDate, auditLogs]);
 
   const stats = {
     total: filteredLogs.length,

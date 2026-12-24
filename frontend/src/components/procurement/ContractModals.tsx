@@ -7,6 +7,7 @@ import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Eye, Edit, Refr
 import { currentActorName } from '@/lib/current-actor';
 import { openUrl } from '@/lib/safe-url';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 // ==================== INTERFACES ====================
 
@@ -349,10 +350,7 @@ export const CreateContractModal: React.FC<CreateContractModalProps> = ({
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                    <option value="GBP">GBP</option>
-                    <option value="INR">INR</option>
+                    <CurrencyOptions current={formData.currency} />
                   </select>
                 </div>
 

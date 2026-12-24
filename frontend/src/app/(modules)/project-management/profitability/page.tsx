@@ -106,29 +106,28 @@ export default function ProfitabilityAnalysisPage() {
   const [showExportModal, setShowExportModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectProfitability | null>(null);
 
-  // Mock data - 10 projects
-  const [mockProjects, setMockProjects] = useState<ProjectProfitability[]>([]);
+  const [loadedProjects, setLoadedProjects] = useState<ProjectProfitability[]>([]);
   useEffect(() => {
     projectManagementService.listProfitability().then((rows) => {
-      if (Array.isArray(rows)) setMockProjects(rows as unknown as ProjectProfitability[]);
+      if (Array.isArray(rows)) setLoadedProjects(rows as unknown as ProjectProfitability[]);
     });
   }, []);
 
   // Calculate overall metrics
   const metrics: ProfitabilityMetrics = {
-    totalProjects: mockProjects.length,
-    totalRevenue: mockProjects.reduce((sum, p) => sum + (Number(p.actualRevenue) || 0), 0),
-    totalCost: mockProjects.reduce((sum, p) => sum + (Number(p.actualCost) || 0) + (Number(p.indirectCosts?.total) || 0), 0),
-    totalProfit: mockProjects.reduce((sum, p) => sum + (Number(p.netProfit) || 0), 0),
-    avgGrossMargin: mockProjects.reduce((sum, p) => sum + (Number(p.grossMargin) || 0), 0) / (mockProjects.length || 1),
-    avgNetMargin: mockProjects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (mockProjects.length || 1),
-    profitableProjects: mockProjects.filter(p => p.netProfit > 0).length,
-    lossProjects: mockProjects.filter(p => p.netProfit <= 0).length,
-    bestPerformer: mockProjects.sort((a, b) => b.netMargin - a.netMargin)[0]?.projectName || 'N/A',
-    worstPerformer: mockProjects.sort((a, b) => a.netMargin - b.netMargin)[0]?.projectName || 'N/A',
+    totalProjects: loadedProjects.length,
+    totalRevenue: loadedProjects.reduce((sum, p) => sum + (Number(p.actualRevenue) || 0), 0),
+    totalCost: loadedProjects.reduce((sum, p) => sum + (Number(p.actualCost) || 0) + (Number(p.indirectCosts?.total) || 0), 0),
+    totalProfit: loadedProjects.reduce((sum, p) => sum + (Number(p.netProfit) || 0), 0),
+    avgGrossMargin: loadedProjects.reduce((sum, p) => sum + (Number(p.grossMargin) || 0), 0) / (loadedProjects.length || 1),
+    avgNetMargin: loadedProjects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (loadedProjects.length || 1),
+    profitableProjects: loadedProjects.filter(p => p.netProfit > 0).length,
+    lossProjects: loadedProjects.filter(p => p.netProfit <= 0).length,
+    bestPerformer: loadedProjects.sort((a, b) => b.netMargin - a.netMargin)[0]?.projectName || 'N/A',
+    worstPerformer: loadedProjects.sort((a, b) => a.netMargin - b.netMargin)[0]?.projectName || 'N/A',
   };
 
-  const filteredProjects = mockProjects.filter((project) => {
+  const filteredProjects = loadedProjects.filter((project) => {
     const matchesSearch =
       (project.projectName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (project.clientName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -233,7 +232,7 @@ export default function ProfitabilityAnalysisPage() {
     if (selectedProject) {
       await projectManagementService.updateProfitability(String((selectedProject as any).id), data);
       const rows = await projectManagementService.listProfitability();
-      if (Array.isArray(rows)) setMockProjects(rows as unknown as ProjectProfitability[]);
+      if (Array.isArray(rows)) setLoadedProjects(rows as unknown as ProjectProfitability[]);
     }
     setShowRevenueAnalysisModal(false);
     setSelectedProject(null);

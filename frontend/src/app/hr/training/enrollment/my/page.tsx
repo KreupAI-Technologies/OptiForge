@@ -26,7 +26,7 @@ interface MyTraining {
 
 export default function MyTrainingsPage() {
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [mockTrainings, setMockTrainings] = useState<MyTraining[]>([]);
+  const [loadedTrainings, setLoadedTrainings] = useState<MyTraining[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -54,11 +54,11 @@ export default function MyTrainingsPage() {
           mode: r.mode ?? '',
           certification: Boolean(r.certification),
         }));
-        if (!cancelled) setMockTrainings(mapped);
+        if (!cancelled) setLoadedTrainings(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load trainings');
-          setMockTrainings([]);
+          setLoadedTrainings([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -70,17 +70,17 @@ export default function MyTrainingsPage() {
     };
   }, []);
 
-  const filteredTrainings = mockTrainings.filter(training => {
+  const filteredTrainings = loadedTrainings.filter(training => {
     return selectedStatus === 'all' || training.status === selectedStatus;
   });
 
   const stats = {
-    total: mockTrainings.length,
-    ongoing: mockTrainings.filter(t => t.status === 'ongoing').length,
-    completed: mockTrainings.filter(t => t.status === 'completed').length,
-    upcoming: mockTrainings.filter(t => t.status === 'upcoming').length,
-    totalHours: mockTrainings.filter(t => t.status === 'completed').reduce((sum, t) => sum + (Number(t.duration) || 0), 0),
-    certifications: mockTrainings.filter(t => t.status === 'completed' && t.certification).length
+    total: loadedTrainings.length,
+    ongoing: loadedTrainings.filter(t => t.status === 'ongoing').length,
+    completed: loadedTrainings.filter(t => t.status === 'completed').length,
+    upcoming: loadedTrainings.filter(t => t.status === 'upcoming').length,
+    totalHours: loadedTrainings.filter(t => t.status === 'completed').reduce((sum, t) => sum + (Number(t.duration) || 0), 0),
+    certifications: loadedTrainings.filter(t => t.status === 'completed' && t.certification).length
   };
 
   const getStatusColor = (status: string) => {
@@ -313,7 +313,7 @@ h2{font-size:26px;margin:24px 0}
             Earned Certifications
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            {mockTrainings
+            {loadedTrainings
               .filter(t => t.status === 'completed' && t.certification)
               .map(training => (
                 <div key={training.id} className="border-2 border-purple-200 rounded-lg p-3 bg-purple-50">

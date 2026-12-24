@@ -118,7 +118,7 @@ const FORM_FIELDS = [
     { name: 'supervisor', required: true },
 ];
 
-interface ProjectOption { id: string; name: string; }
+interface ProjectOption { id: string; name: string; projectType: string; customerName: string; status: string; }
 interface EquipmentItem { code: string; name: string; }
 
 const DEFAULT_SAFETY_CHECKLIST: SafetyCheckItem[] = [
@@ -173,7 +173,13 @@ export default function InstallationTrackingEnhancedPage() {
             try {
                 const rows = await projectManagementService.getProjects();
                 if (!active) return;
-                setProjects((Array.isArray(rows) ? rows : []).map((p) => ({ id: p.id, name: p.name })));
+                setProjects((Array.isArray(rows) ? rows : []).map((p: any) => ({
+                    id: p.id,
+                    name: p.name,
+                    projectType: p.projectType ?? '',
+                    customerName: p.clientName ?? p.customerName ?? '',
+                    status: p.status ?? '',
+                })));
             } catch {
                 if (active) setProjects([]);
             }
@@ -263,9 +269,9 @@ export default function InstallationTrackingEnhancedPage() {
             loadProject({
                 id: project.id,
                 name: project.name,
-                projectType: 'Commercial Kitchen', // Mock data doesn't have type
-                customerName: 'Unknown Customer', // Mock data doesn't have customer
-                status: 'In Progress'
+                projectType: project.projectType,
+                customerName: project.customerName,
+                status: project.status,
             });
         }
     };

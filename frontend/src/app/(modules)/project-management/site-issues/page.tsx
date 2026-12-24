@@ -76,7 +76,7 @@ export default function SiteIssuesPage() {
  const [showGenerateReportModal, setShowGenerateReportModal] = useState(false);
  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
- const [mockIssues, setMockIssues] = useState<SiteIssue[]>([]);
+ const [loadedIssues, setLoadedIssues] = useState<SiteIssue[]>([]);
  const [loadError, setLoadError] = useState<string | null>(null);
  const [submitting, setSubmitting] = useState(false);
  const [actionError, setActionError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function SiteIssuesPage() {
 
  const refreshIssues = async () => {
    const rows = await projectManagementService.listSiteIssues();
-   setMockIssues(Array.isArray(rows) ? (rows as unknown as SiteIssue[]) : []);
+   setLoadedIssues(Array.isArray(rows) ? (rows as unknown as SiteIssue[]) : []);
  };
 
  useEffect(() => {
@@ -119,16 +119,16 @@ export default function SiteIssuesPage() {
  };
 
  const stats = {
-  totalIssues: mockIssues.length,
-  open: mockIssues.filter(i => i.status === 'Open').length,
-  inProgress: mockIssues.filter(i => i.status === 'In Progress').length,
-  resolved: mockIssues.filter(i => i.status === 'Resolved').length,
-  closed: mockIssues.filter(i => i.status === 'Closed').length,
-  critical: mockIssues.filter(i => i.severity === 'Critical').length,
+  totalIssues: loadedIssues.length,
+  open: loadedIssues.filter(i => i.status === 'Open').length,
+  inProgress: loadedIssues.filter(i => i.status === 'In Progress').length,
+  resolved: loadedIssues.filter(i => i.status === 'Resolved').length,
+  closed: loadedIssues.filter(i => i.status === 'Closed').length,
+  critical: loadedIssues.filter(i => i.severity === 'Critical').length,
   avgResolutionTime: 2.5,
  };
 
- const filteredIssues = mockIssues.filter((issue) => {
+ const filteredIssues = loadedIssues.filter((issue) => {
   const matchesSearch =
    (issue.issueNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (issue.issueTitle ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||

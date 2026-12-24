@@ -27,11 +27,54 @@ interface CategorySummary {
   percentageOfTotal: number;
 }
 
+interface ClaimRow {
+  date: string;
+  category: string;
+  status: string;
+  amount: number;
+  currency?: string;
+}
+
+/** The claims of one year added up per month, per quarter, or for the whole year. */
+function summarise(claims: ClaimRow[], period: string): MonthlySummary[] {
+  const groups = new Map<string, MonthlySummary>();
+  [...claims]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .forEach((c) => {
+      const month = Number(c.date.slice(5, 7)) || 1;
+      const year = c.date.slice(0, 4);
+      const key =
+        period === 'monthly'
+          ? new Date(Number(year), month - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
+          : period === 'quarterly'
+            ? `Q${Math.ceil(month / 3)} ${year}`
+            : year;
+      const row = groups.get(key) ?? {
+        month: key,
+        totalClaims: 0,
+        totalAmount: 0,
+        approvedAmount: 0,
+        rejectedAmount: 0,
+        pendingAmount: 0,
+        avgClaimAmount: 0,
+        currency: c.currency,
+      };
+      row.totalClaims += 1;
+      row.totalAmount += c.amount;
+      if (c.status === 'rejected') row.rejectedAmount += c.amount;
+      else if (['approved', 'paid', 'reimbursed', 'settled'].includes(c.status)) row.approvedAmount += c.amount;
+      else row.pendingAmount += c.amount;
+      row.avgClaimAmount = Math.round(row.totalAmount / row.totalClaims);
+      groups.set(key, row);
+    });
+  return Array.from(groups.values());
+}
+
 export default function ExpenseSummaryPage() {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear.toString());
-  const [selectedPeriod, setSelectedPeriod] = useState('yearly');
-  const [monthlyData, setMonthlyData] = useState<MonthlySummary[]>([]);
+  const [selectedPeriod, setSelectedPeriod] = useState('monthly');
+  const [claims, setClaims] = useState<ClaimRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -42,26 +85,21 @@ export default function ExpenseSummaryPage() {
       setLoadError(null);
       try {
         const raw = (await HrPagesService.expenseClaims()) as any[];
-        const mapped: MonthlySummary[] = (Array.isArray(raw) ? raw : []).map((r) => {
-          const totalClaims = Number(r.totalClaims ?? r.claims ?? 0);
-          const totalAmount = Number(r.totalAmount ?? r.amount ?? 0);
-          return {
-            month: r.month ?? r.period ?? '',
-            totalClaims,
-            totalAmount,
-            approvedAmount: Number(r.approvedAmount ?? r.approved ?? 0),
-            rejectedAmount: Number(r.rejectedAmount ?? r.rejected ?? 0),
-            pendingAmount: Number(r.pendingAmount ?? r.pending ?? 0),
-            avgClaimAmount: Number(
-              r.avgClaimAmount ?? (totalClaims > 0 ? Math.round(totalAmount / totalClaims) : 0),
-            ), currency: r.currency,
-          };
-        });
-        if (!cancelled) setMonthlyData(mapped);
+        const mapped: ClaimRow[] = (Array.isArray(raw) ? raw : [])
+          // Advances are paid before the trip; the claim that settles one is the expense.
+          .filter((r) => r.kind !== 'advance')
+          .map((r) => ({
+            date: String(r.submissionDate ?? r.submittedDate ?? r.createdAt ?? '').slice(0, 10),
+            category: r.category || 'other',
+            status: String(r.status ?? '').toLowerCase(),
+            amount: Number(r.amount) || 0,
+            currency: r.currency,
+          }));
+        if (!cancelled) setClaims(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load expense summary');
-          setMonthlyData([]);
+          setClaims([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -73,16 +111,24 @@ export default function ExpenseSummaryPage() {
     };
   }, []);
 
-  const categoryData: CategorySummary[] = [
-    { category: 'Travel', totalClaims: 485, totalAmount: 3250000, percentageOfTotal: 28 },
-    { category: 'Accommodation', totalClaims: 198, totalAmount: 1875000, percentageOfTotal: 16 },
-    { category: 'Meals & Entertainment', totalClaims: 365, totalAmount: 1520000, percentageOfTotal: 13 },
-    { category: 'Fuel', totalClaims: 412, totalAmount: 1425000, percentageOfTotal: 12 },
-    { category: 'Office Supplies', totalClaims: 285, totalAmount: 1165000, percentageOfTotal: 10 },
-    { category: 'Communication', totalClaims: 325, totalAmount: 985000, percentageOfTotal: 8 },
-    { category: 'Training & Development', totalClaims: 145, totalAmount: 875000, percentageOfTotal: 8 },
-    { category: 'Other', totalClaims: 195, totalAmount: 842000, percentageOfTotal: 7 }
-  ];
+  const yearClaims = useMemo(() => claims.filter((c) => c.date.startsWith(selectedYear)), [claims, selectedYear]);
+  const monthlyData = useMemo(() => summarise(yearClaims, selectedPeriod), [yearClaims, selectedPeriod]);
+
+  const categoryData: CategorySummary[] = useMemo(() => {
+    const total = yearClaims.reduce((sum, c) => sum + c.amount, 0);
+    const groups = new Map<string, { totalClaims: number; totalAmount: number }>();
+    yearClaims.forEach((c) => {
+      const row = groups.get(c.category) ?? { totalClaims: 0, totalAmount: 0 };
+      groups.set(c.category, { totalClaims: row.totalClaims + 1, totalAmount: row.totalAmount + c.amount });
+    });
+    return Array.from(groups.entries())
+      .map(([category, row]) => ({
+        category: category.replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase()),
+        ...row,
+        percentageOfTotal: total > 0 ? percentOf(row.totalAmount, total) : 0,
+      }))
+      .sort((a, b) => b.totalAmount - a.totalAmount);
+  }, [yearClaims]);
 
   const yearlyTotals = useMemo(() => {
     return monthlyData.reduce(
@@ -111,9 +157,9 @@ export default function ExpenseSummaryPage() {
 
   const handleExportToExcel = () => {
     try {
-      // Monthly summary sheet
+      // Period sheet
       const monthlyExport = monthlyData.map(m => ({
-        'Month': m.month,
+        'Period': m.month,
         'Total Claims': m.totalClaims,
         'Total Amount': m.totalAmount,
         'Approved Amount': m.approvedAmount,
@@ -167,7 +213,7 @@ export default function ExpenseSummaryPage() {
       ws3['!cols'] = [{ wch: 30 }, { wch: 15 }, { wch: 15 }, { wch: 12 }];
 
       XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
-      XLSX.utils.book_append_sheet(wb, ws2, 'Monthly Breakdown');
+      XLSX.utils.book_append_sheet(wb, ws2, 'Period Breakdown');
       XLSX.utils.book_append_sheet(wb, ws3, 'Category Breakdown');
 
       XLSX.writeFile(wb, `Expense_Summary_${selectedYear}_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -223,7 +269,7 @@ export default function ExpenseSummaryPage() {
             <Receipt className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{yearlyTotals.totalClaims}</p>
-          <p className="text-xs text-gray-600 mt-1">Year to date</p>
+          <p className="text-xs text-gray-600 mt-1">In {selectedYear}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -288,13 +334,13 @@ export default function ExpenseSummaryPage() {
       {/* Monthly Trend */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center gap-2">
-          Monthly Expense Trend
+          Expense Trend
         </h2>
         <div className="overflow-x-auto">
           <DataGrid>
             <thead>
               <tr>
-                <th>Month</th>
+                <th>Period</th>
                 <th>Claims</th>
                 <th>Total Amount</th>
                 <th>Approved</th>
@@ -357,6 +403,7 @@ export default function ExpenseSummaryPage() {
           Expense by Category
         </h2>
         <div className="space-y-2">
+          {categoryData.length === 0 && <p className="text-sm text-gray-500">No claims in {selectedYear}.</p>}
           {categoryData.map((cat) => (
             <div key={cat.category}>
               <div className="flex justify-between items-center mb-2">

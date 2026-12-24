@@ -158,7 +158,7 @@ export default function PIPReviewPage() {
             </div>
 
             <div className="p-3 space-y-3">
-              {/* Summary Section (Mock Data) */}
+              {/* Summary Section */}
               <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
                 <h3 className="font-semibold text-gray-900 mb-2">Plan Summary</h3>
                 <div className="grid grid-cols-2 gap-2 text-sm">

@@ -39,14 +39,4 @@ export class SystemHealthCheckController {
   async findOne(@Param('id') id: string): Promise<SystemHealthCheck> {
     return this.systemHealthCheckService.findOne(id);
   }
-
-  @Post('run')
-  @ApiOperation({ summary: 'Run system health check' })
-  @ApiResponse({ status: HttpStatus.CREATED })
-  async runHealthCheck(
-    @Query('companyId') companyId: string,
-    @Query('initiatedBy') initiatedBy: string,
-  ): Promise<SystemHealthCheck> {
-    return this.systemHealthCheckService.runHealthCheck(companyId, initiatedBy);
-  }
 }

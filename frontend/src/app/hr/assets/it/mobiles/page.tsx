@@ -29,7 +29,7 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
 
-  const [mockMobiles, setMockMobiles] = useState<MobileAsset[]>([]);
+  const [loadedMobiles, setLoadedMobiles] = useState<MobileAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -61,7 +61,7 @@ export default function Page() {
         status: 'available',
         location: addForm.location,
       };
-      setMockMobiles((prev) => [newRow, ...prev]);
+      setLoadedMobiles((prev) => [newRow, ...prev]);
       setShowAdd(false);
       setAddForm({ brand: '', model: '', imei: '', cost: '', location: '' });
     } catch (err) {
@@ -80,7 +80,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetItems('mobile');
         if (cancelled) return;
         {
-          setMockMobiles(
+          setLoadedMobiles(
             rows.map((r) => ({
               id: r.id,
               assetTag: r.assetTag || '',
@@ -112,13 +112,13 @@ export default function Page() {
     };
   }, []);
 
-  const filteredMobiles = mockMobiles.filter(m => selectedStatus === 'all' || m.status === selectedStatus);
+  const filteredMobiles = loadedMobiles.filter(m => selectedStatus === 'all' || m.status === selectedStatus);
 
   const stats = useMemo(() => ({
-    total: mockMobiles.length,
-    allocated: mockMobiles.filter(m => m.status === 'allocated').length,
-    available: mockMobiles.filter(m => m.status === 'available').length
-  }), [mockMobiles]);
+    total: loadedMobiles.length,
+    allocated: loadedMobiles.filter(m => m.status === 'allocated').length,
+    available: loadedMobiles.filter(m => m.status === 'available').length
+  }), [loadedMobiles]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',
@@ -237,7 +237,7 @@ export default function Page() {
               item={{ id: mobile.id, status: mobile.status, assignedTo: mobile.assignedTo ?? null }}
               label={[mobile.assetTag, ((mobile as any).brand ?? ''), ((mobile as any).model ?? '')].filter(Boolean).join(' ')}
               onChanged={(it) =>
-                setMockMobiles((prev) =>
+                setLoadedMobiles((prev) =>
                   prev.map((x) =>
                     x.id === it.id
                       ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }

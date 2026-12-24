@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import { exportToCsv } from '@/lib/export';
+import { dateText } from '@/lib/date-text';
 import {
   Calendar,
   Clock,
@@ -33,7 +34,6 @@ import {
   Sun,
   Moon,
   AlertCircle,
-  TrendingDown,
   Flag,
 } from 'lucide-react';
 
@@ -448,6 +448,48 @@ export default function ProductionSchedulingViewPage() {
   };
 
   const ganttData = generateGanttData();
+
+  const inStatus = (status: ScheduledWorkOrder['status']) => schedule.workOrders.filter((w) => w.status === status);
+  const completedOrders = inStatus('completed');
+  const activeOrders = inStatus('in_progress');
+  const lastCompletion = completedOrders.map((w) => w.actualEndDate ?? '').filter(Boolean).sort().pop();
+  const milestones = [
+    {
+      title: 'Completed',
+      detail: `${completedOrders.length} of ${schedule.totalWorkOrders} work orders completed`,
+      date: lastCompletion ? `Last on ${dateText(lastCompletion)}` : '',
+      icon: CheckCircle2,
+      tone: 'text-green-600',
+    },
+    {
+      title: 'In progress',
+      detail: `${activeOrders.length} work orders active`,
+      date: '',
+      icon: Activity,
+      tone: 'text-blue-600',
+    },
+    {
+      title: 'Planned completion',
+      detail: `${schedule.totalWorkOrders} work orders in this schedule`,
+      date: schedule.completionDate ? dateText(schedule.completionDate) : '',
+      icon: Circle,
+      tone: 'text-gray-400',
+    },
+  ];
+  const lateOrders = schedule.workOrders.filter(
+    (w) => w.status !== 'completed' && w.plannedEndDate && new Date(w.plannedEndDate) < new Date(),
+  );
+  const bottlenecks = [
+    ...resourceAllocations
+      .filter((r) => r.overloaded)
+      .map((r) => ({
+        title: `${r.workCenter} overloaded`,
+        detail: `${Math.round(r.utilization * 10) / 10}% of capacity: ${r.allocatedHours} h allocated, ${r.availableHours} h available`,
+      })),
+    ...(lateOrders.length > 0
+      ? [{ title: 'Late work orders', detail: `${lateOrders.length} past the planned end date: ${lateOrders.slice(0, 5).map((w) => w.woNumber || w.productName).join(', ')}` }]
+      : []),
+  ];
 
   // Calculate Gantt timeline
   const getGanttTimeline = () => {
@@ -1311,30 +1353,16 @@ export default function ProductionSchedulingViewPage() {
                     Key Milestones
                   </h4>
                   <div className="space-y-2">
-                    <div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Phase 1 Complete</div>
-                        <div className="text-sm text-gray-600">6 work orders completed</div>
-                        <div className="text-xs text-gray-500 mt-1">April 15, 2025</div>
+                    {milestones.map((m) => (
+                      <div key={m.title} className="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                        <m.icon className={`w-4 h-4 mt-0.5 ${m.tone}`} />
+                        <div>
+                          <div className="font-medium text-gray-900">{m.title}</div>
+                          <div className="text-sm text-gray-600">{m.detail}</div>
+                          {m.date && <div className="text-xs text-gray-500 mt-1">{m.date}</div>}
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                      <Activity className="w-4 h-4 text-blue-600 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Phase 2 In Progress</div>
-                        <div className="text-sm text-gray-600">12 work orders active</div>
-                        <div className="text-xs text-gray-500 mt-1">Expected: April 18, 2025</div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                      <Circle className="w-4 h-4 text-gray-400 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Final Delivery</div>
-                        <div className="text-sm text-gray-600">All orders shipped</div>
-                        <div className="text-xs text-gray-500 mt-1">Target: April 20, 2025</div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 
@@ -1344,30 +1372,18 @@ export default function ProductionSchedulingViewPage() {
                     Bottleneck Identification
                   </h4>
                   <div className="space-y-2">
-                    <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-                      <TrendingDown className="w-4 h-4 text-red-600 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Assembly Line 3 Overloaded</div>
-                        <div className="text-sm text-gray-600">104.8% capacity utilization</div>
-                        <div className="text-xs text-red-600 mt-1">Action: Reschedule or add overtime</div>
+                    {bottlenecks.length === 0 && (
+                      <p className="text-sm text-gray-500">No overloaded work centre or late work order.</p>
+                    )}
+                    {bottlenecks.map((b) => (
+                      <div key={b.title} className="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                        <AlertCircle className="w-4 h-4 mt-0.5 text-orange-600" />
+                        <div>
+                          <div className="font-medium text-gray-900">{b.title}</div>
+                          <div className="text-sm text-gray-600">{b.detail}</div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                      <AlertCircle className="w-4 h-4 text-yellow-600 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Material Constraint</div>
-                        <div className="text-sm text-gray-600">3 work orders waiting for raw material</div>
-                        <div className="text-xs text-yellow-600 mt-1">Expected delivery: April 16</div>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                      <Wrench className="w-4 h-4 text-orange-600 mt-0.5" />
-                      <div>
-                        <div className="font-medium text-gray-900">Equipment Maintenance</div>
-                        <div className="text-sm text-gray-600">Machine M-003 scheduled maintenance</div>
-                        <div className="text-xs text-orange-600 mt-1">Planned: April 17, 14:00-18:00</div>
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
               </div>

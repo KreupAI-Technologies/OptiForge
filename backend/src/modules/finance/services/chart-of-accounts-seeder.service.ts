@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { DEFAULT_CHART_OF_ACCOUNTS, DefaultAccount } from '../data/default-chart-of-accounts.data';
 import { CompanySeeder } from '../../../common/seeding';
+import { companyCurrency } from '../../../common/tenancy';
 
 @CompanySeeder('reference', 10)
 @Injectable()
@@ -139,7 +140,7 @@ export class ChartOfAccountsSeederService {
             currentBalance: 0,
             debitTotal: 0,
             creditTotal: 0,
-            currency: 'INR',
+            currency: companyCurrency(),
             allowMultiCurrency: false,
           });
 
@@ -242,7 +243,7 @@ export class ChartOfAccountsSeederService {
           currentBalance: 0,
           debitTotal: 0,
           creditTotal: 0,
-          currency: 'INR',
+          currency: companyCurrency(),
           allowMultiCurrency: false,
         });
 

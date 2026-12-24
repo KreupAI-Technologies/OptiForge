@@ -27,7 +27,6 @@ import {
  EditDurationModal,
  RescheduleModal,
  PrintSetupModal,
- TimelineTemplatesModal,
 } from '@/components/project-management/GanttChartModals';
 
 interface Task {
@@ -103,7 +102,6 @@ export default function ScheduleGanttPage() {
  const [showEditDuration, setShowEditDuration] = useState(false);
  const [showReschedule, setShowReschedule] = useState(false);
  const [showPrintSetup, setShowPrintSetup] = useState(false);
- const [showTemplates, setShowTemplates] = useState(false);
  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
  // The timeline spans the scheduled tasks (a week either side), or this quarter when there are none.
@@ -272,30 +270,6 @@ export default function ScheduleGanttPage() {
  const handlePrint = (options: any) => {
   printCurrentView();
   setShowPrintSetup(false);
- };
-
- const handleApplyTemplate = (template: any) => {
-  // Applying a schedule template creates its tasks against the current schedule.
-  const tmplTasks: any[] = Array.isArray(template?.tasks) ? template.tasks : [];
-  if (tmplTasks.length === 0) { setShowTemplates(false); return; }
-  runAction(
-   async () => {
-    for (const t of tmplTasks) {
-     await projectManagementService.createScheduleTask({
-      name: String(t?.name ?? 'Task'),
-      startDate: String(t?.startDate ?? ''),
-      endDate: String(t?.endDate ?? ''),
-      progress: Number(t?.progress ?? 0),
-      assignee: String(t?.assignee ?? ''),
-      dependencies: Array.isArray(t?.dependencies) ? t.dependencies : [],
-      phase: String(t?.phase ?? template?.name ?? 'Template'),
-      status: String(t?.status ?? 'Not Started'),
-     });
-    }
-   },
-   'Template applied',
-   () => setShowTemplates(false)
-  );
  };
 
  const openEditDependencies = (task: Task) => {
@@ -671,11 +645,6 @@ export default function ScheduleGanttPage() {
     onPrint={handlePrint}
    />
 
-   <TimelineTemplatesModal
-    isOpen={showTemplates}
-    onClose={() => setShowTemplates(false)}
-    onApply={handleApplyTemplate}
-   />
    </div>
   </div>
  );

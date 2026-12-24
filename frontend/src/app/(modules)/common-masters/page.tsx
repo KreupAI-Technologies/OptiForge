@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Database, Building2, Package, Users, Banknote, Globe, UserCog, Factory,
-  ArrowRight, TrendingUp, FileText, CheckCircle, Clock, Search
+  ArrowRight, TrendingUp, FileText, Search
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 
@@ -57,8 +57,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-blue-50',
       borderColor: 'border-blue-200',
       hoverBg: 'hover:bg-blue-100',
-      count: 8,
-      activeCount: 7,
       description: 'Company, branches, departments, cost centers',
       masters: [
         { name: 'Company Master', path: '/common-masters/company-master' },
@@ -74,8 +72,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-green-50',
       borderColor: 'border-green-200',
       hoverBg: 'hover:bg-green-100',
-      count: 8,
-      activeCount: 8,
       description: 'Items, categories, brands, UOM, barcodes',
       masters: [
         { name: 'Item Master', path: '/common-masters/item-master' },
@@ -91,8 +87,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-purple-50',
       borderColor: 'border-purple-200',
       hoverBg: 'hover:bg-purple-100',
-      count: 4,
-      activeCount: 4,
       description: 'Customers, vendors, categories',
       masters: [
         { name: 'Customer Master', path: '/common-masters/customer-master' },
@@ -108,8 +102,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-yellow-50',
       borderColor: 'border-yellow-200',
       hoverBg: 'hover:bg-yellow-100',
-      count: 5,
-      activeCount: 5,
       description: 'Accounts, banks, taxes, payment terms',
       masters: [
         { name: 'Chart of Accounts', path: '/common-masters/chart-of-accounts-master' },
@@ -125,8 +117,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-indigo-50',
       borderColor: 'border-indigo-200',
       hoverBg: 'hover:bg-indigo-100',
-      count: 4,
-      activeCount: 4,
       description: 'Countries, states, cities, territories',
       masters: [
         { name: 'Country Master', path: '/common-masters/country-master' },
@@ -142,8 +132,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-pink-50',
       borderColor: 'border-pink-200',
       hoverBg: 'hover:bg-pink-100',
-      count: 4,
-      activeCount: 3,
       description: 'Employees, designations, shifts',
       masters: [
         { name: 'Employee Master', path: '/common-masters/employee-master' },
@@ -159,8 +147,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-orange-50',
       borderColor: 'border-orange-200',
       hoverBg: 'hover:bg-orange-100',
-      count: 4,
-      activeCount: 4,
       description: 'Machines, work centers, operations',
       masters: [
         { name: 'Machine Master', path: '/common-masters/machine-master' },
@@ -176,8 +162,6 @@ export default function CommonMastersPage() {
       bgColor: 'bg-red-50',
       borderColor: 'border-red-200',
       hoverBg: 'hover:bg-red-100',
-      count: 4,
-      activeCount: 4,
       description: 'Cabinets, hardware, finishes, materials',
       masters: [
         { name: 'Cabinet Type Master', path: '/common-masters/cabinet-type-master' },
@@ -189,9 +173,7 @@ export default function CommonMastersPage() {
   ];
 
   // Calculate total statistics
-  const totalMasters = masterCategories.reduce((sum, cat) => sum + (Number(cat.count) || 0), 0);
-  const totalActive = masterCategories.reduce((sum, cat) => sum + (Number(cat.activeCount) || 0), 0);
-  const recentlyUpdated = 8;
+  const totalMasters = masterCategories.reduce((sum, cat) => sum + cat.masters.length, 0);
 
   // Filter categories based on search
   const filteredCategories = masterCategories.filter(category =>
@@ -218,7 +200,7 @@ export default function CommonMastersPage() {
             </div>
 
             {/* Statistics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
                   <FileText className="w-5 h-5" />
@@ -228,30 +210,14 @@ export default function CommonMastersPage() {
                 <div className="text-gray-600 text-sm">Total Master Types</div>
               </div>
 
-              <div className="rounded-lg p-3 border border-gray-200 bg-white">
-                <div className="flex items-center justify-between mb-2">
-                  <CheckCircle className="w-5 h-5" />
-                  <TrendingUp className="w-4 h-4" />
-                </div>
-                <div className="text-xl font-semibold mb-1">{totalActive}</div>
-                <div className="text-gray-600 text-sm">Active Masters</div>
-              </div>
 
-              <div className="rounded-lg p-3 border border-gray-200 bg-white">
-                <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-5 h-5" />
-                  <TrendingUp className="w-4 h-4" />
-                </div>
-                <div className="text-xl font-semibold mb-1">{recentlyUpdated}</div>
-                <div className="text-gray-600 text-sm">Recently Updated</div>
-              </div>
 
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
                   <Database className="w-5 h-5" />
                   <TrendingUp className="w-4 h-4" />
                 </div>
-                <div className="text-xl font-semibold mb-1">8</div>
+                <div className="text-xl font-semibold mb-1">{masterCategories.length}</div>
                 <div className="text-gray-600 text-sm">Categories</div>
               </div>
             </div>
@@ -294,11 +260,7 @@ export default function CommonMastersPage() {
                     <div className="flex items-center gap-2 mb-2 text-sm">
                       <span className="inline-flex items-center gap-1 px-3 py-1 bg-white rounded-full text-gray-700 font-medium">
                         <FileText className="w-4 h-4" />
-                        {category.count} Masters
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 rounded-full text-green-700 font-medium">
-                        <CheckCircle className="w-4 h-4" />
-                        {category.activeCount} Active
+                        {category.masters.length} Masters
                       </span>
                     </div>
 

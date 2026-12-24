@@ -1,3 +1,4 @@
+import { companyCurrency } from '../../../common/tenancy';
 /**
  * One row per quote in a version chain (a quote revised into new versions via
  * POST /cpq/quotes/:id/version). Each version is its own quote, linked to the
@@ -102,7 +103,7 @@ export function versionRows(
             : 'current',
       quoteStatus: q.status,
       discountPercentage: Number(q.discountPercentage) || 0,
-      currency: q.currency || 'INR',
+      currency: q.currency || companyCurrency(),
       validityDays: q.validityDays ?? null,
       paymentTerms: q.paymentTerms ?? null,
       deliveryTerms: q.deliveryTerms ?? null,

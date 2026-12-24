@@ -22,6 +22,7 @@ import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { compactMoney, companyCurrency } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface Branch {
   id: string;
@@ -908,10 +909,7 @@ export default function BranchMaster() {
                       </label>
                       <select data-field="accounting.currency" defaultValue={draft?.accounting.currency || companyCurrency()}
                               className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="INR">INR - Indian Rupee</option>
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="GBP">GBP - British Pound</option>
+                        <CurrencyOptions />
                       </select>
                     </div>
                     <div>

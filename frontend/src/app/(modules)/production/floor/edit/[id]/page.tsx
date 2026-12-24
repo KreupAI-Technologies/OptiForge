@@ -119,6 +119,7 @@ export default function ProductionFloorEditPage() {
 
   const [notes, setNotes] = useState('');
   const [backflush, setBackflush] = useState(false);
+  const [backflushNote, setBackflushNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Load the existing floor activity into the form on mount. Raw ORM fields
@@ -447,37 +448,51 @@ export default function ProductionFloorEditPage() {
     }
   };
 
-  // Handle Backflush
-  const handleBackflush = () => {
-    if (backflush) {
-      // Auto-populate material entries from BOM
-      const bomMaterials: MaterialEntry[] = [
-        {
-          id: Date.now().toString() + '-1',
-          materialCode: 'RM-SS-304-001',
-          materialName: 'Stainless Steel 304 - Sheet 2mm',
-          requiredQuantity: 250,
-          consumedQuantity: 245,
-          scrapQuantity: 5,
-          scrapReason: 'Process Waste',
-          batchNumber: 'BTH-2025-0234',
-          lotNumber: 'LOT-SS304-098',
-        },
-        {
-          id: Date.now().toString() + '-2',
-          materialCode: 'RM-BR-M12-005',
-          materialName: 'Bolt M12x50 - Grade 8.8',
-          requiredQuantity: 1200,
-          consumedQuantity: 1195,
-          scrapQuantity: 5,
-          scrapReason: 'Process Waste',
-          batchNumber: 'BTH-2025-0245',
-          lotNumber: 'LOT-BR-M12-156',
-        },
-      ];
-      setMaterialEntries(bomMaterials);
-    } else {
+  // Backflush: list what the work order's BOM needs for the quantity produced
+  const handleBackflush = async (on: boolean) => {
+    setBackflush(on);
+    setBackflushNote(null);
+    if (!on) {
       setMaterialEntries([]);
+      return;
+    }
+    try {
+      const orders = await productionMesService.listWorkOrders();
+      const order = (orders as any[]).find((w) => productionEntry.workOrder.startsWith(String(w.workOrderNumber)));
+      if (!order) {
+        setBackflushNote('Choose a work order first.');
+        return;
+      }
+      const boms = await ProductionOrphanService.getBoms();
+      const bom =
+        boms.find((b) => b.id === order.bomId) ??
+        boms.find((b) => b.itemCode === order.itemCode && b.isDefault) ??
+        boms.find((b) => b.itemCode === order.itemCode);
+      if (!bom) {
+        setBackflushNote(`There is no BOM for ${order.itemName ?? order.itemCode}.`);
+        return;
+      }
+      const detail = await ProductionOrphanService.getBom(bom.id);
+      const lines: any[] = Array.isArray(detail?.items) ? detail.items : Array.isArray(detail?.components) ? detail.components : [];
+      const perUnit = (Number(productionEntry.quantityProduced) || 0) / (Number(bom.quantity) || 1);
+      setMaterialEntries(
+        lines.map((line) => {
+          const required = Math.round((Number(line.netQuantity ?? line.quantity) || 0) * perUnit * 1000) / 1000;
+          return {
+            id: String(line.id),
+            materialCode: line.itemCode ?? '',
+            materialName: line.itemName ?? '',
+            requiredQuantity: required,
+            consumedQuantity: required,
+            scrapQuantity: 0,
+            scrapReason: '',
+            batchNumber: '',
+            lotNumber: '',
+          };
+        }),
+      );
+    } catch (err) {
+      setBackflushNote(err instanceof Error ? err.message : 'The BOM could not be loaded.');
     }
   };
 
@@ -960,10 +975,7 @@ export default function ProductionFloorEditPage() {
                 <input
                   type="checkbox"
                   checked={backflush}
-                  onChange={(e) => {
-                    setBackflush(e.target.checked);
-                    handleBackflush();
-                  }}
+                  onChange={(e) => handleBackflush(e.target.checked)}
                   className="w-4 h-4 text-blue-600 rounded"
                 />
                 <span className="text-sm font-medium text-gray-700">Backflush (Auto from BOM)</span>
@@ -977,6 +989,7 @@ export default function ProductionFloorEditPage() {
             </div>
           </div>
 
+          {backflushNote && <p className="mb-2 text-sm text-amber-700">{backflushNote}</p>}
           {materialEntries.length === 0 ? (
             <div className="text-center py-6 text-gray-500">
               <Package className="w-5 h-5 mb-2 text-gray-400" />

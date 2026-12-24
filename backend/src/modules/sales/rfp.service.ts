@@ -16,6 +16,7 @@ import { EventBusService } from '../workflow/services/event-bus.service';
 import { CreateRFPDto } from './dto/create-rfp.dto';
 import { UpdateRFPDto } from './dto/update-rfp.dto';
 import { BidStatus, RFP, RFPStatus } from './entities/rfp.entity';
+import { companyCurrency } from '../../common/tenancy';
 
 const DECIDABLE_RFP_STATUSES: RFPStatus[] = [
   RFPStatus.SUBMITTED,
@@ -50,7 +51,7 @@ export class RFPService {
       createdBy,
       // A new RFP is a draft or submitted for review; approval is its own action.
       status: createRFPDto.status === RFPStatus.SUBMITTED ? RFPStatus.SUBMITTED : RFPStatus.DRAFT,
-      currency: createRFPDto.currency || 'INR',
+      currency: createRFPDto.currency || companyCurrency(),
       items: createRFPDto.items.map((item) => ({
         ...item,
         id: uuidv4(),

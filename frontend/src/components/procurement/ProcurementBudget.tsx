@@ -863,9 +863,6 @@ const ProcurementBudget: React.FC = () => {
           committedAmount: selectedBudget.committedAmount,
           availableAmount: selectedBudget.availableAmount
         } : undefined}
-        onSubmit={() => {
-          setIsForecastModalOpen(false);
-        }}
       />
 
       <BudgetAlertSetupModal

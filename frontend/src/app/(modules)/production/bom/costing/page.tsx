@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from '@/hooks/use-toast';
 import { exportToCsv } from '@/lib/export';
 import {
   ArrowLeft,
@@ -67,6 +68,7 @@ export default function BOMCostingPage() {
   const [costComponents, setCostComponents] = useState<CostComponent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [targetMargin, setTargetMargin] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -129,7 +131,7 @@ export default function BOMCostingPage() {
     totalOverheadCost: costComponents.filter(c => c.costType === 'overhead').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
     totalSubcontractCost: costComponents.filter(c => c.costType === 'subcontract').reduce((sum, c) => sum + (Number(c.totalCost) || 0), 0),
     totalManufacturingCost: 0,
-    targetMargin: 48.5,
+    targetMargin,
     sellingPrice: 0
   };
 
@@ -170,19 +172,20 @@ export default function BOMCostingPage() {
     setIsExportOpen(true);
   };
 
-  const handleRecalculateSubmit = async (options: any) => {
+  const handleRecalculateSubmit = async () => {
+    setIsRecalculateOpen(false);
     try {
-      // Roll up costs for the loaded BOMs, then refresh the costing view.
       const res: any = await ProductionOrphanService.getBoms();
       const boms: any[] = Array.isArray(res) ? res : (res?.data ?? res?.items ?? []);
-      const targetId = options?.bomId ?? boms[0]?.id;
-      if (targetId != null) {
-        await bomService.costRollup(String(targetId));
-      }
+      for (const bom of boms) await bomService.costRollup(String(bom.id));
+      toast({ title: 'Costs recalculated', description: `${boms.length} BOM(s) were added up again.` });
     } catch (err) {
-      console.error('Error recalculating costs:', err);
+      toast({
+        title: 'Costs not recalculated',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'destructive',
+      });
     } finally {
-      setIsRecalculateOpen(false);
       setRefreshKey((k) => k + 1);
     }
   };
@@ -357,7 +360,18 @@ export default function BOMCostingPage() {
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Target Margin</span>
-              <span className="text-sm font-medium text-orange-900">{Number(costSummary.targetMargin ?? 0).toFixed(1)}%</span>
+              <label className="flex items-center gap-1 text-sm text-gray-900">
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={targetMargin}
+                  onChange={(e) => setTargetMargin(Number(e.target.value) || 0)}
+                  aria-label="Target margin in percent"
+                  className="h-7 w-20 rounded border border-gray-300 px-2 text-right text-sm"
+                />
+                %
+              </label>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Margin Amount</span>

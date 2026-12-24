@@ -72,11 +72,11 @@ export default function CommissioningPage() {
  const [showAddDependenciesModal, setShowAddDependenciesModal] = useState(false);
  const [showViewFullDetailsModal, setShowViewFullDetailsModal] = useState(false);
 
- const [mockActivities, setMockActivities] = useState<CommissioningActivity[]>([]);
+ const [loadedActivities, setLoadedActivities] = useState<CommissioningActivity[]>([]);
  const [submitting, setSubmitting] = useState(false);
  const loadActivities = async () => {
    const rows = await projectManagementService.listCommissioningActivities();
-   if (Array.isArray(rows)) setMockActivities(rows as unknown as CommissioningActivity[]);
+   if (Array.isArray(rows)) setLoadedActivities(rows as unknown as CommissioningActivity[]);
  };
  useEffect(() => { loadActivities(); }, []);
 
@@ -99,16 +99,16 @@ export default function CommissioningPage() {
  };
 
  const stats = {
-  totalActivities: mockActivities.length,
-  completed: mockActivities.filter(a => a.status === 'Completed').length,
-  inProgress: mockActivities.filter(a => a.status === 'In Progress').length,
-  scheduled: mockActivities.filter(a => a.status === 'Scheduled').length,
-  failed: mockActivities.filter(a => a.status === 'Failed').length,
-  certificatesIssued: mockActivities.filter(a => a.certificateIssued).length,
-  avgProgress: (mockActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (mockActivities.length || 1)).toFixed(1),
+  totalActivities: loadedActivities.length,
+  completed: loadedActivities.filter(a => a.status === 'Completed').length,
+  inProgress: loadedActivities.filter(a => a.status === 'In Progress').length,
+  scheduled: loadedActivities.filter(a => a.status === 'Scheduled').length,
+  failed: loadedActivities.filter(a => a.status === 'Failed').length,
+  certificatesIssued: loadedActivities.filter(a => a.certificateIssued).length,
+  avgProgress: (loadedActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (loadedActivities.length || 1)).toFixed(1),
  };
 
- const filteredActivities = mockActivities.filter((activity) => {
+ const filteredActivities = loadedActivities.filter((activity) => {
   const matchesSearch =
    (activity.activityNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (activity.equipmentSystem ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -119,7 +119,7 @@ export default function CommissioningPage() {
  });
 
 
- const uniqueProjects = Array.from(new Set(mockActivities.map(a => a.projectId)));
+ const uniqueProjects = Array.from(new Set(loadedActivities.map(a => a.projectId)));
 
  const getStatusColor = (status: string) => {
   switch (status) {

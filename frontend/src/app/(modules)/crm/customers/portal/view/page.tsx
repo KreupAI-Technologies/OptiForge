@@ -110,14 +110,14 @@ export default function CustomerPortalViewPage() {
   const portalCustomerId = searchParams?.get('customerId') || searchParams?.get('id') || '';
 
   const [customerInfo, setCustomerInfo] = useState(customerInfoSeed);
-  const [mockOrders, setMockOrders] = useState<Order[]>([]);
+  const [loadedOrders, setLoadedOrders] = useState<Order[]>([]);
   // Orders come from the customer's quotes and support from tickets.
   // Invoices, receipts and the statement come from Finance: the customer's
   // id is the party id on their invoices and payments. Documents have no
   // portal store, so that panel stays empty.
-  const [mockInvoices, setMockInvoices] = useState<Invoice[]>([]);
+  const [loadedInvoices, setLoadedInvoices] = useState<Invoice[]>([]);
   const [financeInvoices, setFinanceInvoices] = useState<Map<string, FinanceInvoice>>(new Map());
-  const [mockReceipts, setMockReceipts] = useState<Receipt[]>([]);
+  const [loadedReceipts, setLoadedReceipts] = useState<Receipt[]>([]);
   const [statementTransactions, setStatementTransactions] = useState<StatementTransaction[]>([]);
   const [statementSummary, setStatementSummary] = useState<{ opening: number; closing: number; from: string; to: string } | null>(null);
   const [statementError, setStatementError] = useState<string | null>(null);
@@ -130,8 +130,8 @@ export default function CustomerPortalViewPage() {
   });
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentSaving, setPaymentSaving] = useState(false);
-  const [mockTickets, setMockTickets] = useState<SupportTicket[]>([]);
-  const [mockDocuments] = useState<Document[]>([]);
+  const [loadedTickets, setLoadedTickets] = useState<SupportTicket[]>([]);
+  const [loadedDocuments] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [statementFrom, setStatementFrom] = useState('');
   const [statementTo, setStatementTo] = useState('');
@@ -156,8 +156,8 @@ export default function CustomerPortalViewPage() {
       ]);
       if (cancelled) return;
       setFinanceInvoices(new Map(invoices.map((i) => [i.id, i])));
-      setMockInvoices(toPortalInvoices(invoices));
-      setMockReceipts(toPortalReceipts(payments));
+      setLoadedInvoices(toPortalInvoices(invoices));
+      setLoadedReceipts(toPortalReceipts(payments));
     })();
     return () => {
       cancelled = true;
@@ -230,7 +230,7 @@ export default function CustomerPortalViewPage() {
         ]);
 
         if (!cancelled) {
-          setMockOrders(
+          setLoadedOrders(
             (quotesRaw as any[]).map((q, i) => ({
               id: q.id ?? String(i),
               orderNumber: q.quoteNumber ?? q.number ?? q.id ?? `Q-${i + 1}`,
@@ -245,7 +245,7 @@ export default function CustomerPortalViewPage() {
               total: Number(q.totalAmount ?? q.amount ?? 0), currency: q.currency,
             })),
           );
-          setMockTickets(
+          setLoadedTickets(
             (ticketsRaw as any[]).map((t, i) => ({
               id: t.id ?? String(i),
               ticketNumber: t.ticketNumber ?? t.number ?? t.id ?? `TKT-${i + 1}`,
@@ -378,10 +378,10 @@ export default function CustomerPortalViewPage() {
   // Downloads the record as a CSV row (the portal has no stored PDFs).
   const handleDownload = (type: string, id: string) => {
     const pools: Record<string, readonly object[]> = {
-      Order: mockOrders,
-      'Invoice PDF': mockInvoices,
-      'Receipt PDF': mockReceipts,
-      Document: mockDocuments,
+      Order: loadedOrders,
+      'Invoice PDF': loadedInvoices,
+      'Receipt PDF': loadedReceipts,
+      Document: loadedDocuments,
     };
     const record = (pools[type] ?? []).find((r: any) => r.id === id);
     if (!record) return;
@@ -584,7 +584,7 @@ export default function CustomerPortalViewPage() {
                   <div className="flex items-center justify-between mb-2">
                     <Package className="w-5 h-5 text-blue-600" />
                   </div>
-                  <div className="text-xl font-semibold mb-1">{mockOrders.length}</div>
+                  <div className="text-xl font-semibold mb-1">{loadedOrders.length}</div>
                   <div className="text-sm text-gray-600">Total Orders</div>
                 </div>
 
@@ -593,7 +593,7 @@ export default function CustomerPortalViewPage() {
                     <Banknote className="w-5 h-5 text-green-600" />
                   </div>
                   <div className="text-xl font-semibold mb-1">
-                    {compactMoney(mockInvoices.reduce((sum, inv) => sum + (Number(inv.amount) || 0), 0), sharedCurrency(mockInvoices))}
+                    {compactMoney(loadedInvoices.reduce((sum, inv) => sum + (Number(inv.amount) || 0), 0), sharedCurrency(loadedInvoices))}
                   </div>
                   <div className="text-sm text-gray-600">Total Invoiced</div>
                 </div>
@@ -611,7 +611,7 @@ export default function CustomerPortalViewPage() {
                     <MessageSquare className="w-5 h-5 text-purple-600" />
                   </div>
                   <div className="text-xl font-semibold mb-1">
-                    {mockTickets.filter(t => t.status === 'open' || t.status === 'in-progress').length}
+                    {loadedTickets.filter(t => t.status === 'open' || t.status === 'in-progress').length}
                   </div>
                   <div className="text-sm text-gray-600">Active Tickets</div>
                 </div>
@@ -653,7 +653,7 @@ export default function CustomerPortalViewPage() {
                   </div>
                 </div>
                 <div className="divide-y divide-gray-200">
-                  {mockOrders.slice(0, 3).map((order) => (
+                  {loadedOrders.slice(0, 3).map((order) => (
                     <div key={order.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-center justify-between">
                         <div className="flex-1">
@@ -686,7 +686,7 @@ export default function CustomerPortalViewPage() {
                     <h2 className="text-base font-semibold">Pending Invoices</h2>
                   </div>
                   <div className="divide-y divide-gray-200">
-                    {mockInvoices.filter(inv => inv.status !== 'paid').map((invoice) => (
+                    {loadedInvoices.filter(inv => inv.status !== 'paid').map((invoice) => (
                       <div key={invoice.id} className="p-3">
                         <div className="flex justify-between items-center">
                           <div>
@@ -710,7 +710,7 @@ export default function CustomerPortalViewPage() {
                     <h2 className="text-base font-semibold">Active Support Tickets</h2>
                   </div>
                   <div className="divide-y divide-gray-200">
-                    {mockTickets.filter(t => t.status !== 'closed' && t.status !== 'resolved').map((ticket) => (
+                    {loadedTickets.filter(t => t.status !== 'closed' && t.status !== 'resolved').map((ticket) => (
                       <div key={ticket.id} className="p-3">
                         <div className="flex items-start gap-3">
                           <div className={`mt-1 p-1 rounded ${getTicketStatusColor(ticket.status)}`}>
@@ -763,7 +763,7 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {mockOrders.map((order) => (
+                  {loadedOrders.map((order) => (
                     <div key={order.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div>
@@ -836,26 +836,26 @@ export default function CustomerPortalViewPage() {
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="text-sm text-gray-600 mb-1">Paid</div>
                       <div className="text-xl font-semibold text-gray-900">
-                        {currencySign(sharedCurrency(mockInvoices))}{mockInvoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
+                        {currencySign(sharedCurrency(loadedInvoices))}{loadedInvoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="text-sm text-gray-600 mb-1">Pending</div>
                       <div className="text-xl font-semibold text-gray-900">
-                        {currencySign(sharedCurrency(mockInvoices))}{mockInvoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
+                        {currencySign(sharedCurrency(loadedInvoices))}{loadedInvoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="text-sm text-gray-600 mb-1">Overdue</div>
                       <div className="text-xl font-semibold text-gray-900">
-                        {currencySign(sharedCurrency(mockInvoices))}{mockInvoices.filter(i => i.status === 'overdue').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
+                        {currencySign(sharedCurrency(loadedInvoices))}{loadedInvoices.filter(i => i.status === 'overdue').reduce((sum, i) => sum + (Number(i.amount) || 0), 0).toLocaleString()}
                       </div>
                     </div>
                   </div>
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {mockInvoices.map((invoice) => (
+                  {loadedInvoices.map((invoice) => (
                     <div key={invoice.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div>
@@ -924,7 +924,7 @@ export default function CustomerPortalViewPage() {
                       <div>
                         <div className="text-sm text-gray-600 mb-1">Total Payments Received</div>
                         <div className="text-xl font-semibold text-gray-900">
-                          {currencySign()}{mockReceipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0).toLocaleString()}
+                          {currencySign()}{loadedReceipts.reduce((sum, r) => sum + (Number(r.amount) || 0), 0).toLocaleString()}
                         </div>
                       </div>
                       <Receipt className="h-4 w-4 text-gray-400" />
@@ -933,7 +933,7 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {mockReceipts.map((receipt) => (
+                  {loadedReceipts.map((receipt) => (
                     <div key={receipt.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
@@ -1160,7 +1160,7 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {mockTickets.map((ticket) => (
+                  {loadedTickets.map((ticket) => (
                     <div key={ticket.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start gap-2">
                         <div className={`mt-1 p-2 rounded-lg ${getTicketStatusColor(ticket.status)}`}>
@@ -1218,7 +1218,7 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {mockDocuments.map((document) => (
+                  {loadedDocuments.map((document) => (
                     <div key={document.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-2 flex-1">
@@ -1669,7 +1669,7 @@ export default function CustomerPortalViewPage() {
           contactEmail={customerInfo.email}
           onClose={() => setNewTicketOpen(false)}
           onCreated={(t) => {
-            setMockTickets((prev) => [
+            setLoadedTickets((prev) => [
               {
                 id: t.id,
                 ticketNumber: t.ticketNumber,

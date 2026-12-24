@@ -26,6 +26,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface POItem {
   id: string
@@ -132,7 +133,7 @@ function CreatePurchaseOrderForm() {
   }, [])
 
   // Vendor picker data — loaded from procurement/vendors
-  const [mockVendors, setMockVendors] = useState<Vendor[]>([])
+  const [loadedVendors, setLoadedVendors] = useState<Vendor[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -161,7 +162,7 @@ function CreatePurchaseOrderForm() {
               rating: Number(v.rating ?? 0),
             } as Vendor
           })
-          setMockVendors(list)
+          setLoadedVendors(list)
           const linked = vendorIdParam ? list.find((v) => v.id === vendorIdParam) : undefined
           if (linked) handleVendorSelect(linked)
         }
@@ -178,7 +179,7 @@ function CreatePurchaseOrderForm() {
     fields.some((f) => (f ?? '').toLowerCase().includes(term.trim().toLowerCase()))
 
   // Item catalog — loaded from item master
-  const [mockCatalog, setMockCatalog] = useState<Array<{
+  const [loadedCatalog, setLoadedCatalog] = useState<Array<{
     itemCode: string
     itemName: string
     description: string
@@ -194,7 +195,7 @@ function CreatePurchaseOrderForm() {
       try {
         const raw = await commonMastersService.getItemsFull('default-company-id')
         if (!cancelled) {
-          setMockCatalog((raw || []).map((i) => ({
+          setLoadedCatalog((raw || []).map((i) => ({
             itemCode: i.code,
             itemName: i.name,
             description: i.description || '',
@@ -205,15 +206,15 @@ function CreatePurchaseOrderForm() {
           })))
         }
       } catch {
-        if (!cancelled) setMockCatalog([])
+        if (!cancelled) setLoadedCatalog([])
       }
     }
     loadItems()
     return () => { cancelled = true }
   }, [])
 
-  const shownVendors = mockVendors.filter((v) => hit(vendorTerm, v.name, v.code, v.contactPerson, v.city))
-  const shownItems = mockCatalog.filter((i) => hit(itemTerm, i.itemName, i.itemCode, i.category, i.description))
+  const shownVendors = loadedVendors.filter((v) => hit(vendorTerm, v.name, v.code, v.contactPerson, v.city))
+  const shownItems = loadedCatalog.filter((i) => hit(itemTerm, i.itemName, i.itemCode, i.category, i.description))
 
   const handleVendorSelect = (selectedVendor: Vendor) => {
     setVendor(selectedVendor)
@@ -1070,12 +1071,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, currency: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  <option value="INR">INR - Indian Rupee</option>
-                  <option value="USD">USD - US Dollar</option>
-                  <option value="EUR">EUR - Euro</option>
-                  <option value="GBP">GBP - British Pound</option>
-                  <option value="JPY">JPY - Japanese Yen</option>
-                  <option value="CNY">CNY - Chinese Yuan</option>
+                  <CurrencyOptions current={paymentTerms.currency} />
                 </select>
               </div>
 

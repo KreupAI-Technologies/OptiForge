@@ -3,10 +3,10 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
-import { OmnichannelRouting, KnowledgeBaseIntegration, AIAssistedResponses, SLAAutomation, CSATSurveys, BacklogForecasting, ITILWorkflows } from '@/components/support'
+import { OmnichannelRouting, KnowledgeBaseIntegration, AIAssistedResponses, SLAAutomation } from '@/components/support'
 import { supportPagesService, SupportOverview } from '@/services/support-pages.service'
 
-type TabId = 'omnichannel' | 'knowledge' | 'ai' | 'sla' | 'csat' | 'backlog' | 'itil';
+type TabId = 'omnichannel' | 'knowledge' | 'ai' | 'sla';
 
 export default function SupportAdvancedFeaturesPage() {
   const router = useRouter();
@@ -30,10 +30,7 @@ export default function SupportAdvancedFeaturesPage() {
     { id: 'omnichannel' as TabId, label: 'Omnichannel' },
     { id: 'knowledge' as TabId, label: 'Knowledge Base' },
     { id: 'ai' as TabId, label: 'AI Responses' },
-    { id: 'sla' as TabId, label: 'SLA' },
-    { id: 'csat' as TabId, label: 'CSAT' },
-    { id: 'backlog' as TabId, label: 'Backlog' },
-    { id: 'itil' as TabId, label: 'ITIL' }
+    { id: 'sla' as TabId, label: 'SLA' }
   ];
 
   const renderContent = () => {
@@ -42,9 +39,6 @@ export default function SupportAdvancedFeaturesPage() {
       case 'knowledge': return <KnowledgeBaseIntegration />;
       case 'ai': return <AIAssistedResponses />;
       case 'sla': return <SLAAutomation />;
-      case 'csat': return <CSATSurveys />;
-      case 'backlog': return <BacklogForecasting />;
-      case 'itil': return <ITILWorkflows />;
       default: return <OmnichannelRouting />;
     }
   };

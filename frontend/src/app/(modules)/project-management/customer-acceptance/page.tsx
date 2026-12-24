@@ -145,11 +145,11 @@ export default function CustomerAcceptancePage() {
  const [showGenerateReportModal, setShowGenerateReportModal] = useState(false);
  const [showViewFullDetailsModal, setShowViewFullDetailsModal] = useState(false);
 
- const [mockAcceptances, setMockAcceptances] = useState<CustomerAcceptance[]>([]);
+ const [acceptances, setAcceptances] = useState<CustomerAcceptance[]>([]);
  const [submitting, setSubmitting] = useState(false);
  const loadAcceptances = async () => {
    const rows = await projectManagementService.listCustomerAcceptances();
-   if (Array.isArray(rows)) setMockAcceptances(rows.map(toAcceptance));
+   if (Array.isArray(rows)) setAcceptances(rows.map(toAcceptance));
  };
  useEffect(() => { loadAcceptances(); }, []);
 
@@ -171,16 +171,16 @@ export default function CustomerAcceptancePage() {
    projectManagementService.updateCustomerAcceptance(selectedAcceptance!.id, data);
 
  const stats = {
-  totalAcceptances: mockAcceptances.length,
-  accepted: mockAcceptances.filter(a => a.overallStatus === 'Accepted').length,
-  conditional: mockAcceptances.filter(a => a.overallStatus === 'Conditional').length,
-  pending: mockAcceptances.filter(a => a.overallStatus === 'Pending').length,
-  rejected: mockAcceptances.filter(a => a.overallStatus === 'Rejected').length,
-  totalPunchItems: mockAcceptances.reduce((sum, a) => sum + (Number(a.punchListItems) || 0), 0),
-  completedPunchItems: mockAcceptances.reduce((sum, a) => sum + (Number(a.completedPunchItems) || 0), 0),
+  totalAcceptances: acceptances.length,
+  accepted: acceptances.filter(a => a.overallStatus === 'Accepted').length,
+  conditional: acceptances.filter(a => a.overallStatus === 'Conditional').length,
+  pending: acceptances.filter(a => a.overallStatus === 'Pending').length,
+  rejected: acceptances.filter(a => a.overallStatus === 'Rejected').length,
+  totalPunchItems: acceptances.reduce((sum, a) => sum + (Number(a.punchListItems) || 0), 0),
+  completedPunchItems: acceptances.reduce((sum, a) => sum + (Number(a.completedPunchItems) || 0), 0),
  };
 
- const filteredAcceptances = mockAcceptances.filter((acceptance) => {
+ const filteredAcceptances = acceptances.filter((acceptance) => {
   const matchesSearch =
    (acceptance.acceptanceNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (acceptance.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||

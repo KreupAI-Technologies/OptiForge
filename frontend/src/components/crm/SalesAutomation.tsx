@@ -6,7 +6,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Zap,
   GitBranch,
-  Mail,
   Users,
   CheckCircle2,
   Clock,
@@ -321,73 +320,6 @@ export default function SalesAutomation() {
         ))}
       </div>
 
-      {/* Email Sequence Builder */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
-          Email Sequence Template Example
-        </h3>
-        <div className="space-y-2">
-          {[
-            { day: 'Day 0', subject: 'Welcome! Here\'s what you need to know', sent: 512 },
-            { day: 'Day 3', subject: 'Quick question about your requirements', sent: 487 },
-            { day: 'Day 7', subject: 'Case study: How TechCorp achieved 40% efficiency', sent: 412 },
-            { day: 'Day 14', subject: 'Limited time offer - 15% discount', sent: 348 }
-          ].map((email, index, arr) => (
-            <div key={index} className="flex items-center space-x-3">
-              <div className="flex-shrink-0 text-gray-400">
-                <Mail className="h-4 w-4" />
-              </div>
-              <div className="flex-1 bg-purple-50 border border-purple-200 rounded-lg p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-purple-900">{email.subject}</p>
-                    <p className="text-xs text-purple-600">{email.day} • {email.sent} sent</p>
-                  </div>
-                  <div className="text-xs text-purple-700">
-                    {index < arr.length - 1 && <span>Open rate: {90 - index * 10}%</span>}
-                  </div>
-                </div>
-              </div>
-              {index < arr.length - 1 && (
-                <div className="flex flex-col items-center">
-                  <div className="h-8 w-0.5 bg-purple-300"></div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Approval Workflow Example */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
-          Discount Approval Workflow
-        </h3>
-        <div className="flex items-center justify-between">
-          {[
-            { role: 'Sales Rep', discount: '0-15%', auto: true },
-            { role: 'Sales Manager', discount: '15-25%', auto: false },
-            { role: 'VP Sales', discount: '25%+', auto: false }
-          ].map((step, index, arr) => (
-            <React.Fragment key={index}>
-              <div className="flex-1 bg-white border border-gray-200 rounded-lg p-3 text-center">
-                <p className="text-sm font-semibold text-red-900">{step.role}</p>
-                <p className="text-xs text-red-600 mt-1">{step.discount}</p>
-                {step.auto && (
-                  <span className="inline-block mt-2 px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded">
-                    Auto-approved
-                  </span>
-                )}
-              </div>
-              {index < arr.length - 1 && (
-                <div className="px-3">
-                  <div className="h-0.5 w-12 bg-red-300"></div>
-                </div>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

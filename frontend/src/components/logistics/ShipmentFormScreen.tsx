@@ -207,7 +207,6 @@ export default function ShipmentFormScreen({ shipmentId }: { shipmentId?: string
 
   const [items, setItems] = useState<ShipmentItem[]>([]);
 
-  // Mock data for dropdowns
   const referenceTypes = ['Sales Order', 'Purchase Order', 'Transfer Order', 'Production Order', 'Direct'];
   const carrierServices = ['Express', 'Surface', 'Surface Premium', 'Air Express', 'Same Day'];
   const vehicleTypes = ['Tata Ace', '14 Feet', '17 Feet', '19 Feet', '20 Feet Container', '32 Feet Container', '40 Feet Container'];

@@ -5,6 +5,7 @@ import { Button, buttonVariants, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Workflow, GitBranch, CheckCircle, Clock, Users, Settings, Plus, Play, Search } from 'lucide-react';
+import { getApprovalReport } from '@/services/approval-report.service';
 import { workflowConfigTemplateService } from '@/services/workflow-config-template.service';
 import { RecordDetailsDialog, RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
 
@@ -38,6 +39,18 @@ export default function WorkflowPage() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [viewing, setViewing] = useState<WorkflowTemplate | null>(null);
   const [editing, setEditing] = useState<WorkflowTemplate | null>(null);
+
+  const [completed, setCompleted] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getApprovalReport(30)
+      .then((report) => active && setCompleted(report.summary.completed))
+      .catch(() => active && setCompleted(null));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -205,9 +218,9 @@ export default function WorkflowPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <CheckCircle className="w-5 h-5 text-blue-600" />
-              <span className="text-xl font-semibold text-gray-900">847</span>
+              <span className="text-xl font-semibold text-gray-900">{completed ?? '-'}</span>
             </div>
-            <p className="text-sm text-gray-600">Completed This Month</p>
+            <p className="text-sm text-gray-600">Approvals completed in 30 days</p>
           </div>
         </div>
 

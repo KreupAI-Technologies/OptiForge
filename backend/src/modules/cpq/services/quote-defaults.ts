@@ -1,17 +1,18 @@
+import { companyCurrency } from '../../../common/tenancy';
+
 /** Company CPQ settings that shape a quote (see CPQSettings). */
 export interface QuoteRules {
-  defaultCurrency?: string | null;
   defaultQuoteValidityDays?: number | null;
   maxDiscountPercentage?: number | string | null;
 }
 
-/** Currency and validity a new quote gets when it doesn't say. */
+/** Currency and validity a new quote gets when it doesn't say: the company's currency, the CPQ validity. */
 export function quoteDefaults(
   data: { currency?: string | null; validityDays?: number | null },
   rules: QuoteRules | null | undefined,
 ): { currency?: string; validityDays?: number } {
   const out: { currency?: string; validityDays?: number } = {};
-  if (!data.currency && rules?.defaultCurrency) out.currency = rules.defaultCurrency;
+  if (!data.currency) out.currency = companyCurrency();
   if (!data.validityDays && Number(rules?.defaultQuoteValidityDays) > 0) {
     out.validityDays = Number(rules!.defaultQuoteValidityDays);
   }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Invoice } from '../entities/invoice.entity';
+import { companyCurrency } from '../../../common/tenancy';
 
 /**
  * Receivables and payables ageing from open invoices. The ledger statements
@@ -108,7 +109,7 @@ export class FinancialReportsService {
             : null,
           oldestDueDays: overdueDays,
           creditDays: inv.creditDays || 0,
-          currency: inv.currency || 'INR',
+          currency: inv.currency || companyCurrency(),
         };
         byParty.set(key, bucket);
       }

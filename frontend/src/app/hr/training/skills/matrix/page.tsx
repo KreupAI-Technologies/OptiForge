@@ -34,7 +34,7 @@ export default function SkillsMatrixPage() {
   const router = useRouter();
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [skills, setSkills] = useState<SkillColumn[]>([]);
-  const [mockEmployees, setMockEmployees] = useState<EmployeeSkill[]>([]);
+  const [loadedEmployees, setLoadedEmployees] = useState<EmployeeSkill[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -89,13 +89,13 @@ export default function SkillsMatrixPage() {
 
         if (!cancelled) {
           setSkills(columns);
-          setMockEmployees(Array.from(byEmployee.values()));
+          setLoadedEmployees(Array.from(byEmployee.values()));
         }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load skills matrix');
           setSkills([]);
-          setMockEmployees([]);
+          setLoadedEmployees([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -121,7 +121,7 @@ export default function SkillsMatrixPage() {
     const stats: Record<string, { avgLevel: string; expertCount: number; gapCount: number }> = {};
     skills.forEach(skill => {
       const skillKey = skill.key as keyof EmployeeSkill;
-      const levels = mockEmployees.map(emp => Number(emp[skillKey] ?? 0));
+      const levels = loadedEmployees.map(emp => Number(emp[skillKey] ?? 0));
       const avgLevel = levels.length > 0
         ? levels.reduce((sum, level) => sum + level, 0) / (levels.length || 1)
         : 0;
@@ -140,12 +140,12 @@ export default function SkillsMatrixPage() {
   const skillStats = calculateSkillStats();
 
   const overallStats = {
-    totalEmployees: mockEmployees.length,
+    totalEmployees: loadedEmployees.length,
     totalSkills: skills.length,
-    expertCount: mockEmployees.filter(emp =>
+    expertCount: loadedEmployees.filter(emp =>
       skills.some(skill => Number(emp[skill.key] ?? 0) === 4)
     ).length,
-    skillGaps: mockEmployees.reduce((sum, emp) =>
+    skillGaps: loadedEmployees.reduce((sum, emp) =>
       sum + skills.filter(skill => Number(emp[skill.key] ?? 0) <= 1).length, 0
     )
   };
@@ -171,7 +171,7 @@ export default function SkillsMatrixPage() {
           {loadError}
         </div>
       )}
-      {!isLoading && !loadError && mockEmployees.length === 0 && (
+      {!isLoading && !loadError && loadedEmployees.length === 0 && (
         <div className="mb-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
           No employee skill data available yet.
         </div>
@@ -257,7 +257,7 @@ export default function SkillsMatrixPage() {
             </tr>
           </thead>
           <tbody>
-            {mockEmployees.map((employee, idx) => (
+            {loadedEmployees.map((employee, idx) => (
               <tr key={employee.employeeCode} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                 <td className="sticky left-0 bg-inherit">
                   <div>

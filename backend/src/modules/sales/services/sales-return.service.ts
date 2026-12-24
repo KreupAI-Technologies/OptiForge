@@ -16,6 +16,7 @@ import { StockEntryService } from '../../inventory/services/stock-entry.service'
 import { PrismaService } from '../../prisma/prisma.service';
 import { OrderStatus } from '../entities/order.entity';
 import { OrderService } from './order.service';
+import { companyCurrency } from '../../../common/tenancy';
 
 /**
  * Sales returns (RMA): a customer sends goods back against a shipped order.
@@ -225,7 +226,7 @@ export class SalesReturnService {
         returnReason: input.returnReason.trim(),
         reasonCategory: input.reasonCategory?.trim() || null,
         description: input.description?.trim() || null,
-        currency: order?.currency ?? 'INR',
+        currency: order?.currency ?? companyCurrency(),
         subtotal,
         restockingFee,
         shippingRefund,

@@ -54,9 +54,10 @@ export interface AndonMetrics {
   totalTarget: number;
   activeLines: number;
   totalLines: number;
-  qualityRate: number;
-  availability: number;
-  performance: number;
+  /** Shown only when the caller has them. */
+  qualityRate?: number;
+  availability?: number;
+  performance?: number;
 }
 
 interface AndonBoardProps {
@@ -135,10 +136,7 @@ export function AndonBoard({
       totalOutput,
       totalTarget,
       activeLines,
-      totalLines: lines.length,
-      qualityRate: 98.5, // Default
-      availability: 92.3,
-      performance: 87.8
+      totalLines: lines.length
     };
   }, [metrics, lines]);
 
@@ -324,6 +322,7 @@ export function AndonBoard({
           </div>
 
           {/* Availability */}
+          {calculatedMetrics.availability !== undefined && (
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm font-medium">Availability</span>
@@ -337,8 +336,10 @@ export function AndonBoard({
               />
             </div>
           </div>
+          )}
 
           {/* Performance */}
+          {calculatedMetrics.performance !== undefined && (
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm font-medium">Performance</span>
@@ -352,8 +353,10 @@ export function AndonBoard({
               />
             </div>
           </div>
+          )}
 
           {/* Quality */}
+          {calculatedMetrics.qualityRate !== undefined && (
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm font-medium">Quality</span>
@@ -367,6 +370,7 @@ export function AndonBoard({
               />
             </div>
           </div>
+          )}
         </div>
 
         {/* Production Lines Grid */}
@@ -502,16 +506,18 @@ export function AndonBoard({
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAlertAcknowledge?.(alert.id, '');
-                    }}
-                  >
-                    Acknowledge
-                  </Button>
+                  {onAlertAcknowledge && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onAlertAcknowledge(alert.id, '');
+                      }}
+                    >
+                      Acknowledge
+                    </Button>
+                  )}
                 </div>
               ))}
             </div>

@@ -16,13 +16,14 @@ export class CPQSettings {
   @Column({ unique: true })
   companyId: string;
 
-  // Quotes: number prefix, default validity and currency of new quotes
+  // Quotes: number prefix, default validity of new quotes
   @Column({ default: 'QT' })
   quoteNumberPrefix: string;
 
   @Column({ type: 'int', default: 30 })
   defaultQuoteValidityDays: number;
 
+  /** No longer read: new quotes use the company's base currency. */
   @Column({ default: 'INR' })
   defaultCurrency: string;
 

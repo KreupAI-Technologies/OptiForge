@@ -8,6 +8,7 @@ import { Discount } from '../entities/discount.entity';
 import { PriceListItem as PriceListItemEntity } from '../entities/price-list-item.entity';
 import { Promotion as PromotionEntity } from '../entities/promotion.entity';
 import { SpecialPrice } from '../entities/special-price.entity';
+import { companyCurrency } from '../../../common/tenancy';
 
 export interface PriceCalculation {
   itemId: string;
@@ -250,7 +251,7 @@ export class PricingService {
       customerCategoryDiscount: round2(customerDiscount),
       promotionalDiscount: round2(promotionalDiscount),
       finalPrice: round2(Math.max(unit, 0)),
-      currency: this.config.get('DEFAULT_CURRENCY', 'INR'),
+      currency: companyCurrency(),
       validUntil: validUntil.toISOString(),
       breakdown,
     };
@@ -327,7 +328,7 @@ export class PricingService {
       itemCode: r.productCode,
       itemName: r.productName,
       basePrice: num(r.currentPrice) || num(r.basePrice),
-      currency: this.config.get('DEFAULT_CURRENCY', 'INR'),
+      currency: companyCurrency(),
       unitOfMeasure: r.unit,
       effectiveFrom: toDate(r.effectiveFrom),
       effectiveTo: i > 0 ? toDate(rows[i - 1].effectiveFrom) : undefined,

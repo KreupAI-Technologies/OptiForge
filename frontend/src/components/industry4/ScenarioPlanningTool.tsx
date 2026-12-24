@@ -162,7 +162,6 @@ const disruptionTemplates: Record<DisruptionType, { name: string; description: s
   }
 };
 
-// Mock scenarios
 const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
   className = '',
   data,

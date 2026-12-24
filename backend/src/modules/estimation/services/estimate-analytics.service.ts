@@ -23,6 +23,7 @@ import {
   estimatorPerformance,
   summariseAccuracy,
 } from './estimate-measures';
+import { companyCurrency } from '../../../common/tenancy';
 
 function estimateFacts(e: CostEstimate): EstimateFacts {
   return {
@@ -95,7 +96,7 @@ export class EstimateAnalyticsService {
       customerId: estimate.customerId ?? null,
       customerName: estimate.customerName ?? null,
       status: input.status,
-      currency: price?.currency || estimate.currency || 'INR',
+      currency: price?.currency || estimate.currency || companyCurrency(),
       estimatedAmount: ours,
       actualAmount: input.actualAmount ?? null,
       competitorName: input.competitorName?.trim() || null,

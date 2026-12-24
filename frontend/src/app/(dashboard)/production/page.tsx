@@ -3,12 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
   CheckCircle,
   Clock,
@@ -25,6 +23,7 @@ import {
 } from 'lucide-react';
 import { workOrderService, WorkOrder } from '@/services/work-order.service';
 import { workCenterService, WorkCenter } from '@/services/work-center.service';
+import { productionMesService, type OeeRecord } from '@/services/production/production-mes.service';
 
 // UI interfaces for display - mapped from service data
 interface ProductionOrderDisplay {
@@ -61,7 +60,6 @@ interface QualityMetric {
   produced: number;
   passed: number;
   rejected: number;
-  reworked: number;
   defectRate: number;
 }
 
@@ -135,6 +133,7 @@ export default function ProductionPage() {
   const [error, setError] = useState<string | null>(null);
   const [productionOrders, setProductionOrders] = useState<ProductionOrderDisplay[]>([]);
   const [workCenters, setWorkCenters] = useState<WorkCenterDisplay[]>([]);
+  const [oeeRecords, setOeeRecords] = useState<OeeRecord[]>([]);
 
   // Fetch data from services
   useEffect(() => {
@@ -142,13 +141,15 @@ export default function ProductionPage() {
       setLoading(true);
       setError(null);
       try {
-        const [workOrders, workCenterData] = await Promise.all([
+        const [workOrders, workCenterData, oee] = await Promise.all([
           workOrderService.getAllWorkOrders(),
           workCenterService.getAllWorkCenters(),
+          productionMesService.listOeeRecords(),
         ]);
 
         setProductionOrders(workOrders.map(mapWorkOrderToDisplay));
         setWorkCenters(workCenterData.map(mapWorkCenterToDisplay));
+        setOeeRecords(oee);
       } catch (err) {
         console.error('Error fetching production data:', err);
         setError('Failed to load production data. Please try again.');
@@ -160,12 +161,23 @@ export default function ProductionPage() {
     fetchData();
   }, []);
 
-  // Quality Metrics Data
-  const qualityMetrics: QualityMetric[] = [
-    { shift: 'Shift A (6AM-2PM)', produced: 1250, passed: 1180, rejected: 45, reworked: 25, defectRate: 3.6 },
-    { shift: 'Shift B (2PM-10PM)', produced: 1180, passed: 1120, rejected: 38, reworked: 22, defectRate: 3.2 },
-    { shift: 'Shift C (10PM-6AM)', produced: 980, passed: 935, rejected: 28, reworked: 17, defectRate: 2.9 }
-  ];
+  // Good and rejected counts from the OEE records, one row per shift.
+  const qualityMetrics: QualityMetric[] = useMemo(() => {
+    const byShift = new Map<string, { produced: number; passed: number; rejected: number }>();
+    oeeRecords.forEach((r) => {
+      const key = r.shiftId || 'Shift not recorded';
+      const row = byShift.get(key) ?? { produced: 0, passed: 0, rejected: 0 };
+      row.produced += r.totalCount;
+      row.passed += r.goodCount;
+      row.rejected += r.rejectCount;
+      byShift.set(key, row);
+    });
+    return Array.from(byShift.entries()).map(([shift, row]) => ({
+      shift,
+      ...row,
+      defectRate: Number(percentText(row.rejected, row.produced, 1)) || 0,
+    }));
+  }, [oeeRecords]);
 
   // Calculate KPIs
   const totalOrders = productionOrders.length;
@@ -353,10 +365,6 @@ export default function ProductionPage() {
                       {inProgressOrders} in progress
                     </p>
                   </div>
-                  <div className="flex items-center text-green-600">
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">+8%</span>
-                  </div>
                 </div>
               </div>
 
@@ -371,10 +379,6 @@ export default function ProductionPage() {
                     <p className="text-sm text-gray-500 mt-1">
                       of {totalPlanned} units planned
                     </p>
-                  </div>
-                  <div className="flex items-center text-green-600">
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">+12%</span>
                   </div>
                 </div>
               </div>
@@ -391,10 +395,6 @@ export default function ProductionPage() {
                       Target: 85%
                     </p>
                   </div>
-                  <div className={`flex items-center ${productionEfficiency >= 85 ? 'text-green-600' : 'text-orange-600'}`}>
-                    {productionEfficiency >= 85 ? <TrendingUp className="w-4 h-4 mr-1" /> : <TrendingDown className="w-4 h-4 mr-1" />}
-                    <span className="text-sm font-medium">{productionEfficiency >= 85 ? '+5%' : '-3%'}</span>
-                  </div>
                 </div>
               </div>
 
@@ -409,10 +409,6 @@ export default function ProductionPage() {
                     <p className="text-sm text-gray-500 mt-1">
                       Requires attention
                     </p>
-                  </div>
-                  <div className="flex items-center text-red-600">
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">+2</span>
                   </div>
                 </div>
               </div>
@@ -450,10 +446,6 @@ export default function ProductionPage() {
                       World-class: 85%
                     </p>
                   </div>
-                  <div className="flex items-center text-orange-600">
-                    <TrendingDown className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">-2%</span>
-                  </div>
                 </div>
               </div>
 
@@ -469,10 +461,6 @@ export default function ProductionPage() {
                       {totalQualityPassed} of {totalQualityProduced}
                     </p>
                   </div>
-                  <div className="flex items-center text-green-600">
-                    <TrendingUp className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">+1.5%</span>
-                  </div>
                 </div>
               </div>
 
@@ -487,10 +475,6 @@ export default function ProductionPage() {
                     <p className="text-sm text-gray-500 mt-1">
                       {totalQualityRejected} rejected
                     </p>
-                  </div>
-                  <div className="flex items-center text-green-600">
-                    <TrendingDown className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">-0.5%</span>
                   </div>
                 </div>
               </div>
@@ -555,10 +539,13 @@ export default function ProductionPage() {
               <div className="bg-white rounded-lg border border-gray-200">
                 <div className="p-3 border-b border-gray-200">
                   <h3 className="text-sm font-semibold text-gray-900">Quality Metrics by Shift</h3>
-                  <p className="text-sm text-gray-500">Today's production quality</p>
+                  <p className="text-sm text-gray-500">From the recorded OEE entries</p>
                 </div>
                 <div className="p-3">
                   <div className="space-y-2">
+                    {qualityMetrics.length === 0 && (
+                      <p className="text-sm text-gray-500">No OEE entries recorded yet.</p>
+                    )}
                     {qualityMetrics.map((metric, idx) => (
                       <div key={idx} className="p-3 bg-gray-50 rounded-lg">
                         <div className="flex items-center justify-between mb-2">
@@ -571,7 +558,7 @@ export default function ProductionPage() {
                             {metric.defectRate}% defect rate
                           </span>
                         </div>
-                        <div className="grid grid-cols-4 gap-2 text-center text-sm">
+                        <div className="grid grid-cols-3 gap-2 text-center text-sm">
                           <div>
                             <p className="text-gray-500">Produced</p>
                             <p className="font-semibold text-gray-900">{metric.produced}</p>
@@ -583,10 +570,6 @@ export default function ProductionPage() {
                           <div>
                             <p className="text-gray-500">Rejected</p>
                             <p className="font-semibold text-red-600">{metric.rejected}</p>
-                          </div>
-                          <div>
-                            <p className="text-gray-500">Reworked</p>
-                            <p className="font-semibold text-yellow-600">{metric.reworked}</p>
                           </div>
                         </div>
                       </div>

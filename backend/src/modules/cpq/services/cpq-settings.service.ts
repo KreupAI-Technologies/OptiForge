@@ -43,9 +43,6 @@ export function settingsProblem(data: Partial<CPQSettings>): string | null {
   ) {
     return 'Auto-approval limit cannot be negative';
   }
-  if (data.defaultCurrency !== undefined && !/^[A-Z]{3}$/.test(String(data.defaultCurrency))) {
-    return 'Currency must be a 3-letter code such as INR';
-  }
   return null;
 }
 

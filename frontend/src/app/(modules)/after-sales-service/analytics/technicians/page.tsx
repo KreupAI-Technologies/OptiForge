@@ -46,7 +46,7 @@ function mapTechnician(r: any): Technician {
 }
 
 export default function TechniciansAnalyticsPage() {
-  const [mockTechnicians, setMockTechnicians] = useState<Technician[]>([]);
+  const [loadedTechnicians, setLoadedTechnicians] = useState<Technician[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -56,11 +56,11 @@ export default function TechniciansAnalyticsPage() {
       setLoadError(null);
       try {
         const raw = (await AfterSalesPagesService.technicians()) as any[];
-        if (!cancelled) setMockTechnicians(Array.isArray(raw) ? raw.map(mapTechnician) : []);
+        if (!cancelled) setLoadedTechnicians(Array.isArray(raw) ? raw.map(mapTechnician) : []);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load technicians');
-          setMockTechnicians([]);
+          setLoadedTechnicians([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -76,10 +76,10 @@ export default function TechniciansAnalyticsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedTechnician, setSelectedTechnician] = useState<Technician | null>(null);
 
-  const regions = useMemo(() => Array.from(new Set(mockTechnicians.map((t) => t.region).filter(Boolean))).sort(), [mockTechnicians]);
+  const regions = useMemo(() => Array.from(new Set(loadedTechnicians.map((t) => t.region).filter(Boolean))).sort(), [loadedTechnicians]);
 
   const filteredTechnicians = useMemo(() => {
-    let filtered = mockTechnicians.filter(tech => {
+    let filtered = loadedTechnicians.filter(tech => {
       const matchesSearch = (tech.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (tech.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesRegion = selectedRegion === 'all' || tech.region === selectedRegion;
@@ -102,9 +102,9 @@ export default function TechniciansAnalyticsPage() {
     }
 
     return filtered;
-  }, [searchTerm, selectedRegion, selectedStatus, sortBy, mockTechnicians]);
+  }, [searchTerm, selectedRegion, selectedStatus, sortBy, loadedTechnicians]);
 
-  const activeTechs = mockTechnicians.filter(t => t.status === 'active');
+  const activeTechs = loadedTechnicians.filter(t => t.status === 'active');
   const hasActive = activeTechs.length > 0;
   const stats = {
     total: activeTechs.length,
