@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
+// The typeface ships with the app, so neither the build nor an on-premises
+// install has to reach Google Fonts.
+import '@fontsource/ibm-plex-sans/400.css'
+import '@fontsource/ibm-plex-sans/500.css'
+import '@fontsource/ibm-plex-sans/600.css'
+import '@fontsource/ibm-plex-sans/700.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import '@fontsource/ibm-plex-mono/500.css'
 import './globals.css'
 import { ToastBridge } from '@/components/ToastBridge'
 import { ToastProvider } from '@/components/ui/toast'
@@ -13,18 +20,6 @@ import { UserPreferenceProvider } from '@/contexts/UserPreferenceContext'
 // only breaks the build (client pages evaluating live/mock data at export time).
 // Forcing dynamic rendering at the root cascades to all routes.
 export const dynamic = 'force-dynamic'
-
-const sans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-})
-
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-})
 
 // Sets the user's palette before the first paint, so the page never flashes
 // the default colours. Same key as APPEARANCE_STORAGE_KEY.
@@ -65,7 +60,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: paletteScript }} />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
