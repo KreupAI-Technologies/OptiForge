@@ -16,6 +16,8 @@ const OPERATIONS = [
     { value: 'assembly', label: 'Assembly' },
 ];
 import { Zap, BarChart3 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface MachineStatus {
     id: string;
@@ -40,7 +42,7 @@ export default function FactoryDashboard() {
     const loadLogs = () => pmProduction.logs(projectId).then(setLogs).catch(() => setLogs([]));
     useEffect(() => { if (projectId) loadLogs(); }, [projectId]);
 
-    const openLog = (machineId = '') => setLogForm({ machineId, operationType: 'laser', yieldCount: '0', rejectCount: '0', idleReason: '' });
+    const openLog = (machineId = '') => setLogForm({ machineId, operationType: listStart('operation_type'), yieldCount: '0', rejectCount: '0', idleReason: '' });
 
     const saveLog = async () => {
         if (!logForm) return;
@@ -251,9 +253,7 @@ export default function FactoryDashboard() {
                         {error && <p className="text-xs text-rose-600 font-semibold">{error}</p>}
                         <div className="grid grid-cols-2 gap-3 text-xs font-semibold text-slate-600">
                             <label>Operation
-                                <select value={logForm.operationType} onChange={(e) => setLogForm({ ...logForm, operationType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                                    {OPERATIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                                </select>
+                                <ListSelect list="operation_type" value={logForm.operationType} onChange={(e) => setLogForm({ ...logForm, operationType: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Machine
                                 <select value={logForm.machineId} onChange={(e) => setLogForm({ ...logForm, machineId: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">

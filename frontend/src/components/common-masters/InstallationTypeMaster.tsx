@@ -19,6 +19,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InstallationType {
   id: string;
@@ -243,17 +244,13 @@ export default function InstallationTypeMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_installation_type_complexity" keepEmpty
                 value={filterComplexity}
                 onChange={(e) => setFilterComplexity(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Complexity</option>
-                <option value="Simple">Simple</option>
-                <option value="Moderate">Moderate</option>
-                <option value="Complex">Complex</option>
-                <option value="Highly Complex">Highly Complex</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -406,33 +403,19 @@ export default function InstallationTypeMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_installation_type_category"
                       ref={categoryRef}
-                      defaultValue={selectedType?.category || 'Floor-standing'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Wall-mounted">Wall-mounted</option>
-                      <option value="Floor-standing">Floor-standing</option>
-                      <option value="Built-in">Built-in</option>
-                      <option value="Modular">Modular</option>
-                      <option value="Island">Island</option>
-                      <option value="Under-counter">Under-counter</option>
-                    </select>
+                      defaultValue={selectedType?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Complexity *
                     </label>
-                    <select
+                    <ListSelect list="masters_installation_type_complexity"
                       ref={complexityRef}
-                      defaultValue={selectedType?.complexity || 'Moderate'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Simple">Simple</option>
-                      <option value="Moderate">Moderate</option>
-                      <option value="Complex">Complex</option>
-                      <option value="Highly Complex">Highly Complex</option>
-                    </select>
+                      defaultValue={selectedType?.complexity ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -463,16 +446,10 @@ export default function InstallationTypeMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Skill Level *
                     </label>
-                    <select
+                    <ListSelect list="masters_installation_type_skill_level"
                       ref={skillLevelRef}
-                      defaultValue={selectedType?.requirements.skillLevel || 'Intermediate'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Basic">Basic</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Advanced">Advanced</option>
-                      <option value="Expert">Expert</option>
-                    </select>
+                      defaultValue={selectedType?.requirements.skillLevel ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

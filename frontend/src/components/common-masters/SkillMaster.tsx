@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { manufacturingMastersService, Skill as BackendSkill } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Skill {
   id: string;
@@ -61,7 +63,7 @@ export default function SkillMaster() {
   const [form, setForm] = useState({
     code: '',
     name: '',
-    category: 'Technical',
+    category: listStart('masters_skill_category'),
     level: 'Beginner',
     description: '',
     certificationRequired: false,
@@ -117,7 +119,7 @@ export default function SkillMaster() {
     setForm({
       code: '',
       name: '',
-      category: 'Technical',
+      category: listStart('masters_skill_category'),
       level: 'Beginner',
       description: '',
       certificationRequired: false,
@@ -289,19 +291,13 @@ export default function SkillMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_skill_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Technical">Technical</option>
-                <option value="Operational">Operational</option>
-                <option value="Quality">Quality</option>
-                <option value="Safety">Safety</option>
-                <option value="Managerial">Managerial</option>
-                <option value="Soft Skills">Soft Skills</option>
-              </select>
+              </ListSelect>
               <select
                 value={filterLevel}
                 onChange={(e) => setFilterLevel(e.target.value)}
@@ -485,18 +481,10 @@ export default function SkillMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_skill_category"
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value })}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Technical">Technical</option>
-                      <option value="Operational">Operational</option>
-                      <option value="Quality">Quality</option>
-                      <option value="Safety">Safety</option>
-                      <option value="Managerial">Managerial</option>
-                      <option value="Soft Skills">Soft Skills</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

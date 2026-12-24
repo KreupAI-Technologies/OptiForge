@@ -6,14 +6,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import {
-  humanise,
   supportDesk,
   Ticket,
-  TICKET_CHANNELS,
-  TICKET_PRIORITIES,
-  TICKET_TYPES,
   TicketPriority,
 } from '@/services/support-desk.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -128,14 +125,9 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <label className="text-sm">
           Priority
-          <select className={input} value={f.priority} onChange={set('priority')}>
+          <ListSelect list="priority_urgent" keepEmpty className={input} value={f.priority} onChange={set('priority')}>
             <option value="">{existing ? 'Unchanged' : "Category's default (else medium)"}</option>
-            {TICKET_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          </ListSelect>
         </label>
         <label className="text-sm">
           Category
@@ -150,23 +142,11 @@ export function TicketForm({ existing, presetCustomerId }: { existing?: Ticket; 
         </label>
         <label className="text-sm">
           Type
-          <select className={input} value={f.ticketType} onChange={set('ticketType')}>
-            {TICKET_TYPES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="ticket_type" className={input} value={f.ticketType} onChange={set('ticketType')} />
         </label>
         <label className="text-sm">
           Channel
-          <select className={input} value={f.channel} onChange={set('channel')}>
-            {TICKET_CHANNELS.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="support_ticket_channel" className={input} value={f.channel} onChange={set('channel')} />
         </label>
       </div>
       <label className="text-sm block">

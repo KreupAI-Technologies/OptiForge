@@ -8,6 +8,7 @@ import { ApproveActionModal, RejectActionModal, ViewActionDetailsModal } from '@
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
 import { describeRun, runMrp } from '../_lib/run-mrp';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MRPRunResult {
   id: string;
@@ -437,17 +438,13 @@ export default function MRPResultsPage() {
               <option value="create-order">Create Order</option>
               <option value="increase-quantity">Increase Quantity</option>
             </select>
-            <select
+            <ListSelect list="production_downtime_rca_priority" keepEmpty
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
 

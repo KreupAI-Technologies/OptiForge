@@ -15,20 +15,6 @@ export type StockLocationType =
 
 export type StockLocationStatus = 'Active' | 'Inactive' | 'Full' | 'Blocked' | 'Under Maintenance';
 
-export const STOCK_LOCATION_TYPES: StockLocationType[] = [
-  'Bin',
-  'Rack',
-  'Shelf',
-  'Pallet',
-  'Floor',
-  'Zone',
-  'Aisle',
-  'Receiving Area',
-  'Dispatch Area',
-  'Quarantine',
-  'Staging Area',
-];
-
 export interface StockLocation {
   id: string;
   warehouseId: string;

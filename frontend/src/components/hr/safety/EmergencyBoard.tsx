@@ -11,10 +11,10 @@ import {
   DRILL_TYPES,
   EmergencyRecord,
   PlanInput,
-  PRIORITIES,
   SafetyEmergencyService,
 } from '@/services/safety-workflows.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type EmergencyView = 'drills' | 'plans' | 'contacts';
 
@@ -488,11 +488,7 @@ function DrillDialog({ plans, ...p }: { plans: EmergencyRecord[] } & DialogProps
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Drill type">
-          <select className={inputCls} value={f.drillType} onChange={set('drillType')}>
-            {DRILL_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="drill_type" className={inputCls} value={f.drillType} onChange={set('drillType')} />
         </Field>
         <Field label="Emergency plan">
           <select className={inputCls} value={f.planId} onChange={set('planId')}>
@@ -585,11 +581,7 @@ function CompleteDrillDialog({ row, ...p }: { row: EmergencyRecord } & DialogPro
         {obs.map((o, i) => (
           <div key={i} className="grid grid-cols-6 gap-1">
             <input className={`${inputCls} col-span-3`} placeholder="What was seen" value={o.text} onChange={(e) => setObs(obs.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
-            <select className={inputCls} value={o.priority} onChange={(e) => setObs(obs.map((x, j) => (j === i ? { ...x, priority: e.target.value } : x)))}>
-              {PRIORITIES.map((pr) => (
-                <option key={pr}>{pr}</option>
-              ))}
-            </select>
+            <ListSelect list="priority_planning" className={inputCls} value={o.priority} onChange={(e) => setObs(obs.map((x, j) => (j === i ? { ...x, priority: e.target.value } : x)))} />
             <input className={inputCls} placeholder="Owner" value={o.owner} onChange={(e) => setObs(obs.map((x, j) => (j === i ? { ...x, owner: e.target.value } : x)))} />
             <button type="button" className={btn} onClick={() => setObs(obs.filter((_, j) => j !== i))}>
               Remove
@@ -637,18 +629,10 @@ function PlanDialog({ row, ...p }: { row?: EmergencyRecord } & DialogProps<PlanI
       </Field>
       <div className="grid grid-cols-3 gap-2">
         <Field label="Scenario">
-          <select className={inputCls} value={f.scenario} onChange={set('scenario')}>
-            {DRILL_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="scenario" className={inputCls} value={f.scenario} onChange={set('scenario')} />
         </Field>
         <Field label="Priority">
-          <select className={inputCls} value={f.priority} onChange={set('priority')}>
-            {PRIORITIES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <ListSelect list="priority_planning" className={inputCls} value={f.priority} onChange={set('priority')} />
         </Field>
         <Field label="Review every (months)">
           <input className={inputCls} type="number" min={1} max={36} value={f.reviewEveryMonths} onChange={set('reviewEveryMonths')} />
@@ -727,11 +711,7 @@ function ContactDialog({ row, ...p }: { row?: EmergencyRecord } & DialogProps<Co
           <input className={inputCls} value={f.ext} onChange={set('ext')} />
         </Field>
         <Field label="Availability">
-          <select className={inputCls} value={f.availability} onChange={set('availability')}>
-            {['On duty', 'Off duty', 'On leave'].map((a) => (
-              <option key={a}>{a}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_emergency_availability" className={inputCls} value={f.availability} onChange={set('availability')} />
         </Field>
       </div>
       <label className="text-sm flex items-center gap-1">

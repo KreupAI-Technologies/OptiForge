@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Users, AlertCircle } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CreateTeamModalProps {
   isOpen: boolean;
@@ -21,7 +23,7 @@ export function CreateTeamModal({ isOpen, onClose, onSubmit }: CreateTeamModalPr
     teamLeadEmail: '',
     teamLeadPhone: '',
     location: '',
-    shift: 'day',
+    shift: listStart('hr_create_team_shift'),
     establishedDate: '',
     budgetAllocation: '',
     targetHeadcount: '',
@@ -103,7 +105,7 @@ export function CreateTeamModal({ isOpen, onClose, onSubmit }: CreateTeamModalPr
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="departments"
                   name="department"
                   value={formData.department}
                   onChange={handleChange}
@@ -111,17 +113,7 @@ export function CreateTeamModal({ isOpen, onClose, onSubmit }: CreateTeamModalPr
                   required
                 >
                   <option value="">Select Department</option>
-                  <option value="Production">Production</option>
-                  <option value="Quality">Quality</option>
-                  <option value="Maintenance">Maintenance</option>
-                  <option value="Logistics">Logistics</option>
-                  <option value="Research">Research</option>
-                  <option value="Safety">Safety</option>
-                  <option value="IT">IT</option>
-                  <option value="Customer Service">Customer Service</option>
-                  <option value="Finance">Finance</option>
-                  <option value="HR">HR</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -143,19 +135,12 @@ export function CreateTeamModal({ isOpen, onClose, onSubmit }: CreateTeamModalPr
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Shift <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="hr_create_team_shift"
                   name="shift"
                   value={formData.shift}
                   onChange={handleChange}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="day">Day Shift (6 AM - 2 PM)</option>
-                  <option value="general">General Shift (9 AM - 6 PM)</option>
-                  <option value="night">Night Shift (10 PM - 6 AM)</option>
-                  <option value="rotational">Rotational Shifts</option>
-                  <option value="flexible">Flexible Hours</option>
-                </select>
+                  required />
               </div>
 
               <div>

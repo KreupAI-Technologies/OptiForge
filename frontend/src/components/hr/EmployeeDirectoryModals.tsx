@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Download, FileText, Users, Calendar, Briefcase, Award } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Export Employees Modal
 export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
@@ -126,19 +127,13 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Department</label>
-                  <select
+                  <ListSelect list="departments" keepEmpty
                     value={formData.departmentFilter}
                     onChange={(e) => setFormData({ ...formData, departmentFilter: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Departments</option>
-                    <option value="Production">Production</option>
-                    <option value="Engineering">Engineering</option>
-                    <option value="Sales">Sales</option>
-                    <option value="HR">HR</option>
-                    <option value="IT">IT</option>
-                    <option value="Quality Control">Quality Control</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
@@ -155,17 +150,13 @@ export function ExportEmployeesModal({ isOpen, onClose, onExport }: any) {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Employment Type</label>
-                  <select
+                  <ListSelect list="hr_network_job_type" keepEmpty
                     value={formData.employmentTypeFilter}
                     onChange={(e) => setFormData({ ...formData, employmentTypeFilter: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Types</option>
-                    <option value="full_time">Full Time</option>
-                    <option value="part_time">Part Time</option>
-                    <option value="contract">Contract</option>
-                    <option value="intern">Intern</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
             </div>
@@ -304,18 +295,13 @@ export function BulkActionsModal({ isOpen, onClose, selectedEmployees, onAction 
           {actionType === 'updateDepartment' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">New Department</label>
-              <select
+              <ListSelect list="departments" keepEmpty
                 onChange={(e) => setActionData({ ...actionData, department: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 required
               >
                 <option value="">Select department...</option>
-                <option value="Production">Production</option>
-                <option value="Engineering">Engineering</option>
-                <option value="Sales">Sales</option>
-                <option value="HR">HR</option>
-                <option value="IT">IT</option>
-              </select>
+              </ListSelect>
             </div>
           )}
 

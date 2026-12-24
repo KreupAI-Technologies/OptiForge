@@ -23,6 +23,8 @@ import { useToast } from '@/hooks/use-toast';
 import { AfterSalesPartsService, CatalogPart, PartsRecord } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 /** A part at or below this many units counts as low stock. */
 const LOW_STOCK = 5;
@@ -49,7 +51,7 @@ export default function SparePartsIntegration() {
 
   const [requestPart, setRequestPart] = useState<Part | null>(null);
   const [qty, setQty] = useState(1);
-  const [priority, setPriority] = useState<Priority>('medium');
+  const [priority, setPriority] = useState<Priority>(() => listStart('priority_urgent'));
   const [justification, setJustification] = useState('');
 
   const [fitSku, setFitSku] = useState('');
@@ -493,16 +495,10 @@ export default function SparePartsIntegration() {
               </label>
               <label className="text-xs text-gray-500">
                 Priority
-                <select
+                <ListSelect list="priority_urgent"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as Priority)}
-                  className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  className="h-8 mt-1 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-xs text-gray-500 col-span-2">
                 Justification

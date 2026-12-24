@@ -18,6 +18,7 @@ import {
   CycleCountVarianceAnalysis,
   CycleCountItem
 } from '@/components/inventory/InventoryCycleCountModals';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CycleCount {
   id: string;
@@ -546,17 +547,13 @@ export default function CycleCountPage() {
             <option value="reconciled">Reconciled</option>
           </select>
 
-          <select
+          <ListSelect list="inventory_cycle_count_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="ABC">ABC Analysis</option>
-            <option value="Random">Random Sample</option>
-            <option value="Full">Full Count</option>
-            <option value="Spot">Spot Check</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

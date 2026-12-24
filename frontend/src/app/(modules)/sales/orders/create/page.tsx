@@ -17,6 +17,8 @@ import { DocLine, documentTotals, lineErrors, newLine, parseLinesCsv } from '@/c
 import { printSalesDocument } from '@/components/sales/document/print';
 import ViewDialog from '@/components/sales/ViewDialog';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
@@ -109,7 +111,7 @@ export default function CreateSalesOrderPage() {
   const [paymentTerms, setPaymentTerms] = useState('');
   const [deliveryTerms, setDeliveryTerms] = useState('');
   const [shippingMethod, setShippingMethod] = useState('');
-  const [priority, setPriority] = useState<'normal' | 'high' | 'urgent'>('normal');
+  const [priority, setPriority] = useState<'normal' | 'high' | 'urgent'>(() => listStart('inventory_kitting_orders_priority'));
   const [shipTo, setShipTo] = useState<Address>(emptyAddress());
   const [billSame, setBillSame] = useState(true);
   const [billTo, setBillTo] = useState<Address>(emptyAddress());
@@ -354,11 +356,7 @@ export default function CreateSalesOrderPage() {
               </label>
               <label>
                 <span className="text-xs text-gray-600">Priority</span>
-                <select className={input} value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)}>
-                  <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                <ListSelect list="inventory_kitting_orders_priority" className={input} value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)} />
               </label>
             </div>
           </section>

@@ -21,6 +21,7 @@ import {
   Download,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 // ==================== TYPES ====================
 
@@ -345,23 +346,14 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Rejection Category <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="procurement_approval_category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               required
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select a category</option>
-              <option value="budget">Budget Exceeded / Not Available</option>
-              <option value="policy">Policy Violation</option>
-              <option value="incomplete">Incomplete Information</option>
-              <option value="justification">Insufficient Justification</option>
-              <option value="timing">Inappropriate Timing</option>
-              <option value="alternative">Better Alternative Available</option>
-              <option value="vendor">Vendor Related Issues</option>
-              <option value="compliance">Compliance Concerns</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           {/* Rejection Reason */}

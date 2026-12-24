@@ -13,6 +13,7 @@ import {
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
 import { currentActorName } from '@/lib/current-actor';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 const COMPANY_ID = 'default-company-id'
 
@@ -186,11 +187,7 @@ export default function EstimateWorkflowRejectedPage() {
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All</option>
-            <option value="margin">Margin</option>
-            <option value="pricing">Pricing</option>
-            <option value="scope">Scope</option>
-            <option value="compliance">Compliance</option>
-            <option value="other">Other</option>
+            <ColumnOptions rows={rejectedEstimates} column="rejectionCategory" />
           </select>
         </div>
       )}

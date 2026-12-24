@@ -8,13 +8,13 @@ import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
   Incident,
-  INCIDENT_SEVERITIES,
   INCIDENT_STATUS_LABEL,
-  INCIDENT_TYPES,
   IncidentStatus,
   NewIncident,
   SafetyIncidentsService,
 } from '@/services/safety-incidents.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const TONE: Record<IncidentStatus, string> = {
   reported: 'bg-amber-100 text-amber-800',
@@ -377,7 +377,7 @@ function ReportDialog({ defaultType, onClose, onDone }: { defaultType: string; o
     incidentTime: '',
     location: '',
     department: '',
-    severity: 'minor',
+    severity: listStart('hr_incidents_severity'),
     type: defaultType,
     description: '',
     employeeInvolved: '',
@@ -415,23 +415,11 @@ function ReportDialog({ defaultType, onClose, onDone }: { defaultType: string; o
         </label>
         <label className="text-sm">
           Type
-          <select className={input} value={f.type} onChange={(e) => set('type', e.target.value)}>
-            {INCIDENT_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {label(t)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="hr_incidents_type" className={input} value={f.type} onChange={(e) => set('type', e.target.value)} />
         </label>
         <label className="text-sm">
           Severity
-          <select className={input} value={f.severity} onChange={(e) => set('severity', e.target.value)}>
-            {INCIDENT_SEVERITIES.map((t) => (
-              <option key={t} value={t}>
-                {label(t)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="hr_incidents_severity" className={input} value={f.severity} onChange={(e) => set('severity', e.target.value)} />
         </label>
         <label className="text-sm">
           Location

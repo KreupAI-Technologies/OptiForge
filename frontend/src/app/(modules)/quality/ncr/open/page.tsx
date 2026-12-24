@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { currentActorName } from '@/lib/current-actor';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectInfo {
   id: string;
@@ -404,12 +405,9 @@ export default function OpenNCRsPage() {
             {/* Filters */}
             <div className="bg-white rounded-lg border p-3">
               <div className="flex gap-2">
-                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <ListSelect list="severity_defect" keepEmpty value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Severity</option>
-                  <option value="critical">Critical</option>
-                  <option value="major">Major</option>
-                  <option value="minor">Minor</option>
-                </select>
+                </ListSelect>
                 <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="date">Sort by Date</option>
                   <option value="severity">Sort by Severity</option>

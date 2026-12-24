@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { companyCurrency } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Step Components using useMultiStepForm hook
 function CompanyInfoStep() {
@@ -49,18 +50,13 @@ function CompanyInfoStep() {
             Industry *
             <HelpIcon content="Primary industry sector for segmentation and reporting." />
           </label>
-          <select
+          <ListSelect list="industry"
             value={(formData.industry as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, industry: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select industry...</option>
-            <option value="manufacturing">Manufacturing</option>
-            <option value="technology">Technology</option>
-            <option value="healthcare">Healthcare</option>
-            <option value="retail">Retail</option>
-            <option value="automotive">Automotive</option>
-          </select>
+          </ListSelect>
         </div>
 
         <div>
@@ -76,17 +72,13 @@ function CompanyInfoStep() {
 
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">Employee Count</label>
-          <select
+          <ListSelect list="crm_add_enhanced_employee_count"
             value={(formData.employeeCount as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, employeeCount: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select range...</option>
-            <option value="1-50">1-50</option>
-            <option value="51-200">51-200</option>
-            <option value="201-500">201-500</option>
-            <option value="500+">500+</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
     </div>
@@ -204,18 +196,13 @@ function AddressStep() {
 
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">Country *</label>
-          <select
+          <ListSelect list="countries" keepEmpty
             value={(formData.country as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
-            <option value="US">United States</option>
-            <option value="CA">Canada</option>
-            <option value="UK">United Kingdom</option>
-            <option value="IN">India</option>
-            <option value="DE">Germany</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
     </div>
@@ -238,17 +225,10 @@ function BillingStep() {
             Payment Terms
             <HelpIcon content="Net 30 means payment is due within 30 days of invoice date." />
           </label>
-          <select
-            value={(formData.paymentTerms as string) || 'net30'}
+          <ListSelect list="payment_terms"
+            value={formData.paymentTerms as string ?? ''}
             onChange={(e) => setFormData(prev => ({ ...prev, paymentTerms: e.target.value }))}
-            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="due_on_receipt">Due on Receipt</option>
-            <option value="net15">Net 15</option>
-            <option value="net30">Net 30</option>
-            <option value="net45">Net 45</option>
-            <option value="net60">Net 60</option>
-          </select>
+            className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
         </div>
 
         <div>
@@ -305,31 +285,24 @@ function ClassificationStep() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">Customer Type *</label>
-          <select
+          <ListSelect list="crm_add_enhanced_customer_type"
             value={(formData.customerType as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, customerType: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
-            <option value="direct">Direct Customer</option>
-            <option value="distributor">Distributor</option>
-            <option value="reseller">Reseller</option>
-            <option value="oem">OEM Partner</option>
-          </select>
+          </ListSelect>
         </div>
 
         <div>
           <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 block">Segment</label>
-          <select
+          <ListSelect list="crm_add_enhanced_segment"
             value={(formData.segment as string) || ''}
             onChange={(e) => setFormData(prev => ({ ...prev, segment: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="">Select...</option>
-            <option value="enterprise">Enterprise</option>
-            <option value="mid-market">Mid-Market</option>
-            <option value="smb">SMB</option>
-          </select>
+          </ListSelect>
         </div>
 
         <div className="md:col-span-2">

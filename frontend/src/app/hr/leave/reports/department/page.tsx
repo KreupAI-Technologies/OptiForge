@@ -8,6 +8,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Users, Calendar, Download, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { fiscalYearOf, recentFiscalYears } from '@/lib/periods';
 
 interface DepartmentLeaveData {
   departmentId: string;
@@ -46,7 +47,7 @@ function leaveTypeBucket(name: string): keyof Omit<DepartmentLeaveType, 'departm
 }
 
 export default function DepartmentReportPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('current_fy');
+  const [selectedPeriod, setSelectedPeriod] = useState(() => recentFiscalYears(1)[0]);
   const [sortBy, setSortBy] = useState<'name' | 'employees' | 'leaves' | 'utilization'>('name');
   const [departmentData, setDepartmentData] = useState<DepartmentLeaveData[]>([]);
   const [leaveTypeBreakdown, setLeaveTypeBreakdown] = useState<DepartmentLeaveType[]>([]);
@@ -59,11 +60,12 @@ export default function DepartmentReportPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.leaveApplications()) as any[];
+        const all = (await HrPagesService.leaveApplications()) as any[];
+        const raw = (all ?? []).filter((r) => r.fromDate && fiscalYearOf(new Date(r.fromDate)) === selectedPeriod && !['Cancelled', 'Rejected'].includes(r.status));
         // Group applications by department.
         const groups = new Map<string, any[]>();
-        (raw ?? []).forEach((r) => {
-          const dept = r.department ?? 'Unassigned';
+        raw.forEach((r) => {
+          const dept = r.employee?.department?.name ?? r.department ?? 'Unassigned';
           if (!groups.has(dept)) groups.set(dept, []);
           groups.get(dept)!.push(r);
         });
@@ -74,13 +76,13 @@ export default function DepartmentReportPage() {
 
         groups.forEach((apps, deptName) => {
           const employees = new Set(apps.map((a) => a.employeeId ?? a.employeeName)).size;
-          const totalLeaveDays = apps.reduce((s, a) => s + Number(a.numberOfDays ?? 0), 0);
-          const pending = apps.filter((a) => String(a.status ?? '').toLowerCase() === 'pending').length;
+          const totalLeaveDays = apps.reduce((s, a) => s + (Number(a.totalDays ?? a.numberOfDays) || 0), 0);
+          const pending = apps.filter((a) => ['pending', 'submitted'].includes(String(a.status ?? '').toLowerCase())).length;
 
           const buckets: DepartmentLeaveType = { department: deptName, EL: 0, CL: 0, SL: 0, PL: 0, ML: 0, CO: 0 };
           apps.forEach((a) => {
-            const bucket = leaveTypeBucket(a.leaveTypeName ?? a.leaveType ?? '');
-            buckets[bucket] += Number(a.numberOfDays ?? 0);
+            const bucket = leaveTypeBucket(a.leaveType?.name ?? a.leaveTypeName ?? '');
+            buckets[bucket] += (Number(a.totalDays ?? a.numberOfDays) || 0);
           });
 
           // Determine the most-used leave-type code for this department.
@@ -251,10 +253,7 @@ export default function DepartmentReportPage() {
         </div>
         <div className="flex items-center gap-3">
           <select value={selectedPeriod} onChange={(e) => setSelectedPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-            <option value="current_fy">Current FY (2025-26)</option>
-            <option value="last_fy">Last FY (2024-25)</option>
-            <option value="ytd">Year to Date</option>
-            <option value="last_quarter">Last Quarter</option>
+            {recentFiscalYears().map((y) => <option key={y} value={y}>FY {y}</option>)}
           </select>
           <Button
             variant="outline"

@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Save, Plus, Trash2, AlertCircle } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CreatePolicyModalProps {
   isOpen: boolean;
@@ -196,19 +197,13 @@ export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: Create
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Applicable To <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="hr_create_policy_applicable_to" keepEmpty
                   value={formData.applicableTo}
                   onChange={(e) => setFormData({ ...formData, applicableTo: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="All Employees">All Employees</option>
-                  <option value="Production Staff">Production Staff</option>
-                  <option value="Office Staff">Office Staff</option>
-                  <option value="IT Department">IT Department</option>
-                  <option value="Managers & Above">Managers & Above</option>
-                  <option value="Contract Employees">Contract Employees</option>
-                  <option value="Custom Group">Custom Group</option>
-                </select>
+                </ListSelect>
                 <p className="text-xs text-gray-500 mt-1">Select which employees this policy applies to</p>
               </div>
 

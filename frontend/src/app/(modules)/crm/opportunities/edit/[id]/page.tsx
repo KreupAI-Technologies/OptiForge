@@ -23,6 +23,7 @@ import {
 import { useToast } from '@/components/ui';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface OpportunityFormData {
   name: string;
@@ -403,15 +404,10 @@ export default function EditOpportunityPage() {
 
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Opportunity Type</label>
-                    <select
+                    <ListSelect list="crm_opportunities_type" keepEmpty
                       value={formData.type}
                       onChange={(e) => updateFormData('type', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="new_business">New Business</option>
-                      <option value="existing_business">Existing Business</option>
-                      <option value="renewal">Renewal</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -521,19 +517,13 @@ export default function EditOpportunityPage() {
 
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Lead Source</label>
-                    <select
+                    <ListSelect list="lead_source" keepEmpty
                       value={formData.leadSource}
                       onChange={(e) => updateFormData('leadSource', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Lead Source</option>
-                      <option value="website">Website</option>
-                      <option value="referral">Referral</option>
-                      <option value="trade_show">Trade Show</option>
-                      <option value="cold_call">Cold Call</option>
-                      <option value="partner">Partner</option>
-                      <option value="other">Other</option>
-                    </select>
+                    </ListSelect>
                   </div>
                 </div>
 

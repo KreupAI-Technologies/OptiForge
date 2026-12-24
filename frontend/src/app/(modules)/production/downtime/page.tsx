@@ -24,6 +24,7 @@ import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/prod
 import { useNames } from '@/lib/names';
 import { readable } from '@/lib/readable';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DowntimeEvent {
   id: string;
@@ -495,20 +496,13 @@ export default function DowntimeDashboardPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="production_downtime_event_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="breakdown">Breakdown</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="changeover">Changeover</option>
-            <option value="material-shortage">Material Shortage</option>
-            <option value="no-operator">No Operator</option>
-            <option value="power-outage">Power Outage</option>
-            <option value="quality-issue">Quality Issue</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

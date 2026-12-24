@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { MessageSquare, Search, Clock, CheckCircle, AlertCircle, Eye } from 'lucide-react';
 import { HrComplianceDocsService, HrGrievance as HrGrievanceDto } from '@/services/hr-compliance-docs.service';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Grievance {
   id: string;
@@ -224,27 +225,16 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_grievance_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="discrimination">Discrimination</option>
-              <option value="harassment">Harassment</option>
-              <option value="workConditions">Work Conditions</option>
-              <option value="compensation">Compensation</option>
-              <option value="promotion">Promotion</option>
-              <option value="termination">Termination</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="priority_urgent" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priority</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>

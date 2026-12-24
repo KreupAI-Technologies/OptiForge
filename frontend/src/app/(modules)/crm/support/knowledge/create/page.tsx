@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle, Plus, X, BookOpen, FileText, Video, Code } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function CreateArticlePage() {
   const router = useRouter();
@@ -14,11 +16,11 @@ export default function CreateArticlePage() {
   const [formData, setFormData] = useState({
     title: '',
     excerpt: '',
-    category: 'getting_started' as 'getting_started' | 'how_to' | 'troubleshooting' | 'api_docs' | 'best_practices' | 'faq' | 'release_notes',
-    type: 'article' as 'article' | 'video' | 'code_snippet' | 'tutorial',
+    category: listStart('crm_knowledge_category') as 'getting_started' | 'how_to' | 'troubleshooting' | 'api_docs' | 'best_practices' | 'faq' | 'release_notes',
+    type: listStart('crm_knowledge_type') as 'article' | 'video' | 'code_snippet' | 'tutorial',
     content: '',
     author: '',
-    difficultyLevel: 'beginner' as 'beginner' | 'intermediate' | 'advanced',
+    difficultyLevel: listStart('difficulty_level') as 'beginner' | 'intermediate' | 'advanced',
     estimatedReadTime: '',
     isPinned: false,
     isPublished: false,
@@ -181,35 +183,20 @@ export default function CreateArticlePage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Category *
                       </label>
-                      <select
+                      <ListSelect list="crm_knowledge_category"
                         value={formData.category}
                         onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="getting_started">Getting Started</option>
-                        <option value="how_to">How To</option>
-                        <option value="troubleshooting">Troubleshooting</option>
-                        <option value="api_docs">API Documentation</option>
-                        <option value="best_practices">Best Practices</option>
-                        <option value="faq">FAQ</option>
-                        <option value="release_notes">Release Notes</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Content Type *
                       </label>
-                      <select
+                      <ListSelect list="crm_knowledge_type"
                         value={formData.type}
                         onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="article">Article</option>
-                        <option value="tutorial">Tutorial</option>
-                        <option value="video">Video</option>
-                        <option value="code_snippet">Code Snippet</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </div>
 
@@ -218,15 +205,10 @@ export default function CreateArticlePage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Difficulty Level *
                       </label>
-                      <select
+                      <ListSelect list="difficulty_level"
                         value={formData.difficultyLevel}
                         onChange={(e) => setFormData({ ...formData, difficultyLevel: e.target.value as any })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="beginner">Beginner</option>
-                        <option value="intermediate">Intermediate</option>
-                        <option value="advanced">Advanced</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>

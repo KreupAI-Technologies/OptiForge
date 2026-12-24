@@ -7,6 +7,8 @@ import { ShoppingCart, Clock, CheckCircle, XCircle, AlertCircle, X, Eye, Package
 import { toast } from '@/hooks/use-toast';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AssetRequest {
   id: string;
@@ -45,10 +47,10 @@ export default function Page() {
     employeeCode: '',
     department: '',
     designation: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     assetName: '',
     quantity: 1,
-    priority: 'medium',
+    priority: listStart('priority_urgent'),
     purpose: '',
     requiredBy: new Date().toISOString().split('T')[0],
   });
@@ -208,7 +210,7 @@ export default function Page() {
       setShowCreateModal(false);
       setCreateFormData({
         requester: '', employeeCode: '', department: '', designation: '',
-        assetCategory: 'laptop', assetName: '', quantity: 1, priority: 'medium',
+        assetCategory: listStart('asset_category'), assetName: '', quantity: 1, priority: listStart('priority_urgent'),
         purpose: '', requiredBy: new Date().toISOString().split('T')[0],
       });
       setReloadKey((k) => k + 1);
@@ -329,25 +331,15 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="departments" keepEmpty value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Departments</option>
-              <option value="Sales">Sales</option>
-              <option value="IT">IT</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Finance">Finance</option>
-              <option value="Operations">Operations</option>
-              <option value="HR">HR</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="priority_urgent" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button
@@ -780,20 +772,14 @@ export default function Page() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Rejection Reason <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="hr_requests_reason"
                     value={rejectFormData.reason}
                     onChange={(e) => setRejectFormData({...rejectFormData, reason: e.target.value})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select rejection reason</option>
-                    <option value="budget_constraints">Budget Constraints</option>
-                    <option value="duplicate_request">Duplicate Request</option>
-                    <option value="insufficient_justification">Insufficient Business Justification</option>
-                    <option value="alternative_available">Alternative Asset Available</option>
-                    <option value="policy_violation">Policy Violation</option>
-                    <option value="other">Other</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div>
@@ -1004,16 +990,7 @@ export default function Page() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                    <select value={createFormData.assetCategory} onChange={(e) => setCreateFormData({ ...createFormData, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="laptop">Laptop</option>
-                      <option value="desktop">Desktop</option>
-                      <option value="mobile">Mobile</option>
-                      <option value="tablet">Tablet</option>
-                      <option value="monitor">Monitor</option>
-                      <option value="printer">Printer</option>
-                      <option value="furniture">Furniture</option>
-                      <option value="other">Other</option>
-                    </select>
+                    <ListSelect list="asset_category" value={createFormData.assetCategory} onChange={(e) => setCreateFormData({ ...createFormData, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Asset Name / Type <span className="text-red-500">*</span></label>
@@ -1025,12 +1002,7 @@ export default function Page() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                    <select value={createFormData.priority} onChange={(e) => setCreateFormData({ ...createFormData, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="urgent">Urgent</option>
-                    </select>
+                    <ListSelect list="priority_urgent" value={createFormData.priority} onChange={(e) => setCreateFormData({ ...createFormData, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
                 <div>

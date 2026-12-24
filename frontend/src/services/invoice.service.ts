@@ -314,8 +314,8 @@ const isVendorSide = (t: InvoiceType) => t === InvoiceType.PURCHASE || t === Inv
 export function termDays(terms?: string): number | undefined {
   if (!terms) return undefined;
   if (terms in TERM_DAYS) return TERM_DAYS[terms];
-  if (/immediate|receipt/i.test(terms)) return 0;
-  const m = /(\d+)/.exec(terms);
+  if (/immediate|receipt|advance|delivery|cod/i.test(terms)) return 0;
+  const m = /(\d+)(?!\d|%)/.exec(terms);
   return m ? Number(m[1]) : undefined;
 }
 

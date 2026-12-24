@@ -7,6 +7,7 @@ import { Package, Plus, Search, Edit3, Eye, Trash2, Banknote, AlertCircle, Save,
 import { CoreService } from '@/services/core.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 
 interface Item {
@@ -477,18 +478,14 @@ const ItemMaster: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Secondary UOM</label>
-                  <select
+                  <ListSelect list="units"
                     value={formData.secondaryUOM || ''}
                     onChange={(e) => setFormData({ ...formData, secondaryUOM: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     disabled={isViewMode}
                   >
                     <option value="">Select UOM</option>
-                    <option value="PCS">Pieces</option>
-                    <option value="KG">Kilograms</option>
-                    <option value="M">Meters</option>
-                    <option value="SQM">Square Meters</option>
-                  </select>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Conversion Factor</label>
@@ -642,16 +639,13 @@ const ItemMaster: React.FC = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <select
+          <ListSelect list="masters_item_category" keepEmpty
             className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
           >
             <option value="all">All Categories</option>
-            <option value="Raw Materials">Raw Materials</option>
-            <option value="Hardware">Hardware</option>
-            <option value="Finished Goods">Finished Goods</option>
-          </select>
+          </ListSelect>
           <select
             className="h-8 rounded border border-gray-300 px-2 text-sm"
             value={filterType}

@@ -12,9 +12,9 @@ import {
   humanise,
   PRIORITY_TONE,
   supportDesk,
-  TICKET_PRIORITIES,
   TicketPriority,
 } from '@/services/support-desk.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const COLORS = ['blue', 'green', 'red', 'orange', 'purple', 'gray'];
@@ -91,13 +91,7 @@ function CategoryDialog({ category, onClose, onSaved }: { category: CategoryStat
       <div className="grid grid-cols-3 gap-3">
         <label className="text-sm">
           Default priority
-          <select className={input} value={f.defaultPriority} onChange={(e) => setF({ ...f, defaultPriority: e.target.value as TicketPriority })}>
-            {TICKET_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="default_priority" className={input} value={f.defaultPriority} onChange={(e) => setF({ ...f, defaultPriority: e.target.value as TicketPriority })} />
         </label>
         <label className="text-sm">
           Team

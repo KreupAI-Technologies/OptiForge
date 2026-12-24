@@ -22,6 +22,7 @@ import {
   Target,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Types
 interface Opportunity {
@@ -371,16 +372,13 @@ export function PipelineKanban({
             </select>
 
             {/* Priority Filter */}
-            <select
+            <ListSelect list="priority" keepEmpty
               value={filterPriority}
               onChange={e => setFilterPriority(e.target.value)}
               className="h-8 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
 
             {/* Add Button */}
             <Link href="/crm/opportunities/add" className={buttonVariants()}>

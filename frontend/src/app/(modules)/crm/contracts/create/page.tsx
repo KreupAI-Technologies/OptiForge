@@ -7,6 +7,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Save, Banknote, Clock, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ContractFormData {
   title: string;
@@ -35,12 +37,12 @@ export default function CreateContractPage() {
     title: '',
     customerId: '',
     customerName: '',
-    category: 'service',
+    category: listStart('crm_contracts_category'),
     startDate: new Date().toISOString().split('T')[0],
     endDate: '',
     value: 0,
-    billingCycle: 'monthly',
-    paymentTerms: 'Net 30',
+    billingCycle: listStart('crm_contracts_billing_cycle'),
+    paymentTerms: listStart('payment_terms'),
     autoRenew: true,
     renewalNoticeDays: 30,
     description: '',
@@ -224,18 +226,10 @@ export default function CreateContractPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Category <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="crm_contracts_category"
                     value={formData.category}
                     onChange={(e) => handleChange('category', e.target.value as ContractFormData['category'])}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="service">Service</option>
-                    <option value="subscription">Subscription</option>
-                    <option value="license">License</option>
-                    <option value="support">Support</option>
-                    <option value="maintenance">Maintenance</option>
-                    <option value="custom">Custom</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -358,26 +352,18 @@ export default function CreateContractPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Billing Cycle <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="crm_contracts_billing_cycle"
                       value={formData.billingCycle}
                       onChange={(e) => handleChange('billingCycle', e.target.value as ContractFormData['billingCycle'])}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="monthly">Monthly</option>
-                      <option value="quarterly">Quarterly</option>
-                      <option value="annually">Annually</option>
-                      <option value="one-time">One-time</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-                  <input
-                    type="text"
+                  <ListSelect list="payment_terms"
                     value={formData.paymentTerms}
                     onChange={(e) => handleChange('paymentTerms', e.target.value)}
-                    placeholder="e.g., Net 30"
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>

@@ -8,6 +8,7 @@ import { Search, Download, RefreshCw } from 'lucide-react';
 import { UserManagementService, User as ServiceUser } from '@/services/user-management.service';
 import { ItAdminService } from '@/services/it-admin.service';
 import { exportToCsv } from '@/lib/export';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface User {
   id: string;
@@ -276,11 +277,7 @@ export default function UsersPage() {
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Roles</option>
-            <option value="Admin">Admin</option>
-            <option value="Manager">Manager</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="User">User</option>
-            <option value="Viewer">Viewer</option>
+            <ColumnOptions rows={users} column="roleName" />
           </select>
 
           <Button

@@ -7,6 +7,8 @@ import { ArrowLeft, Package, TrendingUp, TrendingDown, Banknote, Star, AlertCirc
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProductAnalytics {
   code: string
@@ -29,7 +31,7 @@ interface ProductAnalytics {
 
 export default function ProductsAnalyticsPage() {
   const router = useRouter()
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedCategory, setSelectedCategory] = useState(() => listStart('sales_products_category'))
   const [sortBy, setSortBy] = useState('revenue')
   const [products, setProducts] = useState<ProductAnalytics[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -71,8 +73,6 @@ export default function ProductsAnalyticsPage() {
     load()
     return () => { cancelled = true }
   }, [])
-
-  const categories = ['all', 'Kitchen Sinks', 'Kitchen Faucets', 'Cookware', 'Kitchen Appliances', 'Kitchen Storage', 'Kitchen Ventilation', 'Countertops', 'Kitchen Accessories']
 
   const sortOptions = [
     { value: 'revenue', label: 'Revenue (High to Low)' },
@@ -207,17 +207,10 @@ export default function ProductsAnalyticsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Category</label>
-            <select
+            <ListSelect list="sales_products_category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              {categories.map(category => (
-                <option key={category} value={category}>
-                  {category === 'all' ? 'All Categories' : category}
-                </option>
-              ))}
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>

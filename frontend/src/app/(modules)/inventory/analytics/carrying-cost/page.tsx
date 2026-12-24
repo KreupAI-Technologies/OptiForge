@@ -8,6 +8,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { Banknote, TrendingUp, Package, Warehouse, Download, Percent } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CarryingCostItem {
   itemCode: string;
@@ -152,21 +153,13 @@ export default function CarryingCostPage() {
             <option value="ytd">Year to Date</option>
           </select>
 
-          <select
+          <ListSelect list="inventory_carrying_cost_category" keepEmpty
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Finished Goods">Finished Goods</option>
-            <option value="Sub-Assembly">Sub-Assembly</option>
-            <option value="Raw Materials">Raw Materials</option>
-            <option value="Hydraulics">Hydraulics</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Components">Components</option>
-            <option value="Spares">Spares</option>
-            <option value="Consumables">Consumables</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

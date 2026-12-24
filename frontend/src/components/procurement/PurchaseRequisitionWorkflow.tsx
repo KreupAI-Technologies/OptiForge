@@ -60,6 +60,7 @@ import {
   ApproveRejectModal,
   TrackStatusModal
 } from '@/components/procurement/PurchaseRequisitionModals'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 interface Requisition {
   id: string
@@ -326,17 +327,13 @@ export default function PurchaseRequisitionWorkflow() {
                   <option value="ordered">Ordered</option>
                 </select>
                 {showMoreFilters && (
-                  <select
+                  <ListSelect list="priority_urgent" keepEmpty
                     value={filterPriority}
                     onChange={(e) => setFilterPriority(e.target.value)}
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Priorities</option>
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
+                  </ListSelect>
                 )}
                 <Button
                   variant="outline"

@@ -9,6 +9,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
 import { replenishmentCounts, replenishmentRows, type ReplenishmentRow } from '@/components/inventory/replenishment-board';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function ReplenishmentPage() {
   const router = useRouter();
@@ -200,17 +201,13 @@ export default function ReplenishmentPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="priority" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

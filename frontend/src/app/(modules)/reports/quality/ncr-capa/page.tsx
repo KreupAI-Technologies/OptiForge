@@ -83,8 +83,6 @@ export default function NCRCAPAReport() {
                     value={data.openNCRs.toString()}
                     icon={AlertTriangle}
                     color="red"
-                    trend="+2"
-                    trendUp={false}
                     onClick={() => router.push('/reports/quality/ncr-capa/status?status=Open')}
                 />
                 <ClickableKPICard

@@ -49,11 +49,12 @@ import {
 } from '@/services/employee-self-service.service';
 import { openUrl } from '@/lib/safe-url';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 type Tab = 'profile' | 'leave' | 'payroll' | 'attendance' | 'documents' | 'requests' | 'training' | 'concerns';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DOC_CATEGORIES = ['personal', 'identity', 'education', 'employment', 'tax', 'medical', 'other'];
 const CERTIFICATES: Array<{ value: string; label: string }> = [
   { value: 'employment', label: 'Employment certificate' },
   { value: 'experience', label: 'Experience letter' },
@@ -707,7 +708,7 @@ export default function EmployeeSelfService() {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900">My Documents</h2>
               <Button
-                onClick={() => setDocForm({ title: '', docCategory: 'personal', documentNumber: '', expiryDate: '', file: null })}
+                onClick={() => setDocForm({ title: '', docCategory: listStart('doc_category'), documentNumber: '', expiryDate: '', file: null })}
               >
                 <Upload /> Upload Document
               </Button>
@@ -752,7 +753,7 @@ export default function EmployeeSelfService() {
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-gray-900">HR Requests</h2>
               <Button
-                onClick={() => setRequestForm({ recordType: 'employment', purpose: '', addressedTo: '', deliveryMode: 'email' })}
+                onClick={() => setRequestForm({ recordType: 'employment', purpose: '', addressedTo: '', deliveryMode: listStart('hr_employee_self_service_delivery_mode') })}
               >
                 New Request
               </Button>
@@ -893,11 +894,7 @@ export default function EmployeeSelfService() {
             <div className="grid grid-cols-2 gap-2">
               <label className="block text-sm text-gray-700">
                 Category
-                <select value={docForm.docCategory} onChange={(e) => setDocForm({ ...docForm, docCategory: e.target.value })} className={`${input} capitalize`}>
-                  {DOC_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                <ListSelect list="doc_category" value={docForm.docCategory} onChange={(e) => setDocForm({ ...docForm, docCategory: e.target.value })} className={`${input} capitalize`} />
               </label>
               <label className="block text-sm text-gray-700">
                 Document number (optional)
@@ -947,11 +944,7 @@ export default function EmployeeSelfService() {
               </label>
               <label className="block text-sm text-gray-700">
                 Delivery
-                <select value={requestForm.deliveryMode} onChange={(e) => setRequestForm({ ...requestForm, deliveryMode: e.target.value })} className={input}>
-                  <option value="email">Email</option>
-                  <option value="print">Printed copy</option>
-                  <option value="both">Both</option>
-                </select>
+                <ListSelect list="hr_employee_self_service_delivery_mode" value={requestForm.deliveryMode} onChange={(e) => setRequestForm({ ...requestForm, deliveryMode: e.target.value })} className={input} />
               </label>
             </div>
             <div className="flex justify-end gap-2">

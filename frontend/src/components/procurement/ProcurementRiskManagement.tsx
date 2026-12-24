@@ -8,6 +8,8 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { procurementRiskAssessmentService, type ProcurementRiskAssessment } from '@/services/procurement-risk-assessment.service';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 type Level = 'critical' | 'high' | 'medium' | 'low';
 
@@ -43,7 +45,6 @@ interface RiskInsights {
   vendors: VendorSignal[];
 }
 
-const CATEGORIES = ['supply', 'financial', 'operational', 'compliance', 'quality', 'geopolitical', 'strategic'];
 const STATUSES = ['identified', 'assessed', 'mitigating', 'monitored', 'closed'];
 const levelStyle: Record<string, string> = {
   critical: 'bg-red-100 text-red-700',
@@ -140,7 +141,7 @@ export default function ProcurementRiskManagement() {
     }
   };
 
-  const newRisk = (supplierId = ''): RiskForm => ({ supplierId, category: 'supply', likelihood: 3, impact: 3, status: 'identified', mitigationPlan: '', reviewDate: '' });
+  const newRisk = (supplierId = ''): RiskForm => ({ supplierId, category: listStart('procurement_risk_category'), likelihood: 3, impact: 3, status: 'identified', mitigationPlan: '', reviewDate: '' });
   const s = data?.summary;
   const rows = register.filter((r) => (statusFilter === 'all' ? true : statusFilter === 'closed' ? r.status === 'closed' : r.status !== 'closed'));
   const today = new Date().toISOString().slice(0, 10);
@@ -433,12 +434,7 @@ export default function ProcurementRiskManagement() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Category">
-                <input list="risk-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
-                <datalist id="risk-categories">
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
-                </datalist>
+                <ListSelect list="procurement_risk_category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </Field>
               <Field label="Vendor (optional)">
                 <select value={form.supplierId} onChange={(e) => setForm({ ...form, supplierId: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">

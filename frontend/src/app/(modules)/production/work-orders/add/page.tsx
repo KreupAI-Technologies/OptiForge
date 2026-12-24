@@ -24,6 +24,8 @@ import { ProductionPlanningWiring, asList } from '@/services/production/producti
 import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // TypeScript Interfaces
 interface MaterialRequirement {
@@ -115,8 +117,6 @@ interface WorkCenterOption {
 }
 
 const toDateInput = (v: any) => (v ? String(v).slice(0, 10) : '');
-
-const uomOptions = ['Pcs', 'Sets', 'KG', 'MT', 'Ltrs', 'Meters', 'SqM'];
 
 const stockStatusColors = {
   available: 'bg-green-100 text-green-700',
@@ -245,12 +245,12 @@ export default function AddWorkOrderPage() {
     drawingNumber: '',
     revision: '',
     quantity: '',
-    uom: 'Pcs',
+    uom: listStart('units'),
     salesOrderRef: '',
     customerName: '',
     dueDate: '',
     urgency: 'normal',
-    priority: 'Medium',
+    priority: listStart('priority_planning'),
     plannedStartDate: '',
     plannedEndDate: '',
     workCenter: '',
@@ -780,15 +780,10 @@ export default function AddWorkOrderPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">UOM</label>
-                  <select
+                  <ListSelect list="units"
                     value={formData.uom}
                     onChange={(e) => updateFormData('uom', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {uomOptions.map(uom => (
-                      <option key={uom} value={uom}>{uom}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -844,16 +839,10 @@ export default function AddWorkOrderPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Priority <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="priority_planning"
                     value={formData.priority}
                     onChange={(e) => updateFormData('priority', e.target.value as any)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                    <option value="Critical">Critical</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div>
@@ -1079,15 +1068,10 @@ export default function AddWorkOrderPage() {
 
                         <div className="col-span-1">
                           <label className="block text-xs font-medium text-gray-700 mb-1">UOM</label>
-                          <select
+                          <ListSelect list="units"
                             value={material.uom}
                             onChange={(e) => updateMaterialRequirement(index, 'uom', e.target.value)}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                          >
-                            {uomOptions.map(uom => (
-                              <option key={uom} value={uom}>{uom}</option>
-                            ))}
-                          </select>
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </div>
 
                         <div className="col-span-2">

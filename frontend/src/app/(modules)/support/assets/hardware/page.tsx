@@ -4,9 +4,10 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react'
 import { Monitor, Laptop, Server, Printer, HardDrive, Cpu, AlertCircle, CheckCircle, MapPin, User, Banknote, Settings, Eye, Edit, Search, Plus, Loader2, Clock } from 'lucide-react'
-import { supportAssets, lifecycleOf, HARDWARE_CATEGORIES, HARDWARE_STATUSES, type SupportHardwareAssetRecord, type MaintenanceRecord } from '@/services/support-assets.service'
+import { supportAssets, lifecycleOf, HARDWARE_STATUSES, type SupportHardwareAssetRecord, type MaintenanceRecord } from '@/services/support-assets.service'
 import { HardwareAssetModal, MaintenanceModal, RetireAssetModal } from '@/components/support/assets/AssetModals'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const categoryIcons: Record<string, typeof Monitor> = {
   Desktop: Monitor,
@@ -166,10 +167,9 @@ export default function HardwareAssets() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="support_asset_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Categories</option>
-            {HARDWARE_CATEGORIES.map(c => <option key={c}>{c}</option>)}
-          </select>
+          </ListSelect>
           <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Statuses</option>
             {HARDWARE_STATUSES.map(c => <option key={c}>{c}</option>)}

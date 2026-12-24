@@ -7,6 +7,8 @@ import { FinanceService } from '@/services/finance.service';
 import { Plus, Search, Filter, Eye, Edit, CheckCircle, Clock, AlertCircle, Calendar, Banknote, User, TrendingDown, AlertTriangle, Check, X } from 'lucide-react';
 import { readable } from '@/lib/readable';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AnticipatedPayment {
   id: string;
@@ -121,7 +123,7 @@ export default function AnticipatedPaymentsPage() {
     expectedAmount: '',
     paidAmount: '',
     status: 'Pending',
-    urgency: 'Medium',
+    urgency: listStart('finance_anticipated_payments_urgency'),
     priority: '5',
     referenceType: 'Reference',
     referenceNumber: '',
@@ -382,17 +384,13 @@ export default function AnticipatedPaymentsPage() {
                 <option value="Fully Paid">Fully Paid</option>
                 <option value="Overdue">Overdue</option>
               </select>
-              <select
+              <ListSelect list="finance_anticipated_payments_urgency" keepEmpty
                 value={urgencyFilter}
                 onChange={(e) => setUrgencyFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Urgency</option>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-              </select>
+              </ListSelect>
             </div>
 
           </div>
@@ -628,12 +626,7 @@ export default function AnticipatedPaymentsPage() {
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Urgency</span>
-                <select value={formData.urgency} onChange={(e) => setFormData({ ...formData, urgency: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                  <option value="Critical">Critical</option>
-                </select>
+                <ListSelect list="finance_anticipated_payments_urgency" value={formData.urgency} onChange={(e) => setFormData({ ...formData, urgency: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="text-sm">
                 <span className="text-gray-700">Priority (1-10)</span>

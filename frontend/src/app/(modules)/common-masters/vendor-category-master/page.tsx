@@ -24,6 +24,7 @@ import { VendorCategory, getVendorCategoryStats } from '@/data/common-masters/ve
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -547,19 +548,13 @@ export default function VendorCategoryMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Vendor Type
               </label>
-              <select
+              <ListSelect list="masters_vendor_category_master_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="raw_material">Raw Material</option>
-                <option value="finished_goods">Finished Goods</option>
-                <option value="services">Services</option>
-                <option value="equipment">Equipment</option>
-                <option value="consumables">Consumables</option>
-                <option value="spare_parts">Spare Parts</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

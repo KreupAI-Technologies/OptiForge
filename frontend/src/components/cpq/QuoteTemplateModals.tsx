@@ -6,6 +6,8 @@ import { crmService } from '@/services/crm.service'
 
 import { X, Plus, Trash2, FileText, Star, Copy, AlertCircle } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 export interface QuoteTemplate {
   id: string
@@ -58,7 +60,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    category: 'Standard',
+    category: listStart('sales_quotes_quote_template_category'),
     status: 'active' as 'active' | 'inactive',
     isFavorite: false
   })
@@ -83,7 +85,7 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
       setFormData({
         name: '',
         description: '',
-        category: 'Standard',
+        category: listStart('sales_quotes_quote_template_category'),
         status: 'active',
         isFavorite: false
       })
@@ -190,19 +192,10 @@ export function TemplateModal({ isOpen, onClose, onSave, template }: TemplateMod
                 <label className="block text-sm font-medium text-gray-900 mb-2">
                   Category <span className="text-red-600">*</span>
                 </label>
-                <select
+                <ListSelect list="sales_quotes_quote_template_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Premium">Premium</option>
-                  <option value="Deluxe">Deluxe</option>
-                  <option value="Standard">Standard</option>
-                  <option value="Economy">Economy</option>
-                  <option value="Basic">Basic</option>
-                  <option value="Custom">Custom</option>
-                  <option value="Renovation">Renovation</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               {/* Status and Favorite */}

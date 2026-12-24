@@ -7,6 +7,8 @@ import { Banknote, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { openCertificateLetter } from '@/lib/hr-certificate-letter';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface SalaryCertificateRequest {
   id: string;
@@ -31,9 +33,9 @@ export default function SalaryCertificatePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [purpose, setPurpose] = useState('Home Loan Application');
+  const [purpose, setPurpose] = useState(() => listStart('hr_salary_purpose'));
   const [period, setPeriod] = useState('Current Month');
-  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>('email');
+  const [deliveryMode, setDeliveryMode] = useState<'email' | 'physical' | 'both'>(() => listStart('hr_employment_delivery_mode'));
   const [includeBreakup, setIncludeBreakup] = useState(false);
   const [copies, setCopies] = useState('1');
   const [remarks, setRemarks] = useState('');
@@ -74,9 +76,9 @@ export default function SalaryCertificatePage() {
   }, []);
 
   const resetForm = () => {
-    setPurpose('Home Loan Application');
+    setPurpose(listStart('hr_salary_purpose'));
     setPeriod('Current Month');
-    setDeliveryMode('email');
+    setDeliveryMode(listStart<'email' | 'physical' | 'both'>('hr_employment_delivery_mode'));
     setIncludeBreakup(false);
     setCopies('1');
     setRemarks('');
@@ -206,17 +208,10 @@ export default function SalaryCertificatePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Purpose</label>
-              <select
+              <ListSelect list="hr_salary_purpose"
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option>Home Loan Application</option>
-                <option>Car Loan Application</option>
-                <option>Credit Card Application</option>
-                <option>Visa Application</option>
-                <option>Other</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Salary Period</label>
@@ -234,15 +229,10 @@ export default function SalaryCertificatePage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Mode</label>
-              <select
+              <ListSelect list="hr_employment_delivery_mode"
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as 'email' | 'physical' | 'both')}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="email">Email Only</option>
-                <option value="physical">Physical Copy Only</option>
-                <option value="both">Both Email & Physical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Quantity (if physical)</label>

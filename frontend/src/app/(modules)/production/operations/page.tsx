@@ -20,6 +20,7 @@ import {
     ArrowLeft,
     TrendingUp,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Operation {
     id: string;
@@ -230,19 +231,13 @@ export default function ProductionOperationsPage() {
                 {/* Filters */}
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex gap-2">
-                        <select
+                        <ListSelect list="production_operations_type" keepEmpty
                             value={filterType}
                             onChange={(e) => setFilterType(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="all">All Operations</option>
-                            <option value="Laser Cutting">Laser Cutting</option>
-                            <option value="Logo Etching">Logo Etching</option>
-                            <option value="Bending">Bending</option>
-                            <option value="Fabrication">Fabrication</option>
-                            <option value="Welding">Welding</option>
-                            <option value="Finishing">Finishing</option>
-                        </select>
+                          <option value="all">All Operations</option>
+                        </ListSelect>
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}

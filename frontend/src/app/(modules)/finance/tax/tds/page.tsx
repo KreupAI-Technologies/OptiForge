@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
+import { recentFiscalQuarters } from '@/lib/periods';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface TDSTransaction {
   id: string;
@@ -85,7 +87,7 @@ export default function TDSManagementPage() {
   const [activeTab, setActiveTab] = useState<'transactions' | 'returns' | 'challans'>('transactions');
   const [searchTerm, setSearchTerm] = useState('');
   const [sectionFilter, setSectionFilter] = useState('all');
-  const [quarterFilter, setQuarterFilter] = useState('Q4-2024-25');
+  const [quarterFilter, setQuarterFilter] = useState('all');
   const [isExporting, setIsExporting] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -240,7 +242,7 @@ export default function TDSManagementPage() {
       (txn.pan ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesSection = sectionFilter === 'all' || txn.section.includes(sectionFilter);
-    const matchesQuarter = txn.quarter === quarterFilter;
+    const matchesQuarter = (quarterFilter === 'all' || txn.quarter === quarterFilter);
 
     return matchesSearch && matchesSection && matchesQuarter;
   });
@@ -616,7 +618,7 @@ export default function TDSManagementPage() {
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalTDSDeducted)}</div>
             <div className="text-purple-700 text-sm">Total TDS Deducted</div>
-            <div className="mt-2 text-xs text-purple-700">For {quarterFilter}</div>
+            <div className="mt-2 text-xs text-purple-700">{quarterFilter === 'all' ? 'All quarters' : `For ${quarterFilter}`}</div>
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
@@ -811,11 +813,7 @@ export default function TDSManagementPage() {
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="all">All Sections</option>
-                      <option value="192">192 - Salaries</option>
-                      <option value="194C">194C - Contractors</option>
-                      <option value="194J">194J - Professional Services</option>
-                      <option value="194I">194I - Rent</option>
-                      <option value="194H">194H - Commission</option>
+                      <ColumnOptions rows={tdsTransactions} column="section" />
                     </select>
                   </div>
 
@@ -826,10 +824,8 @@ export default function TDSManagementPage() {
                       onChange={(e) => setQuarterFilter(e.target.value)}
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
-                      <option value="Q4-2024-25">Q4 FY 2024-25</option>
-                      <option value="Q3-2024-25">Q3 FY 2024-25</option>
-                      <option value="Q2-2024-25">Q2 FY 2024-25</option>
-                      <option value="Q1-2024-25">Q1 FY 2024-25</option>
+                      <option value="all">All Quarters</option>
+                      {recentFiscalQuarters().map((q) => <option key={q.value} value={q.value}>{q.label}</option>)}
                     </select>
                   </div>
                 </div>

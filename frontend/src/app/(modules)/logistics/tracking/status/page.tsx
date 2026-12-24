@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, CheckCircle, Clock, AlertTriangle, XCircle, Filter, TrendingUp, AlertCircle } from 'lucide-react';
 import { shipmentService } from '@/services/shipment.service';
 import { readable } from '@/lib/readable';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ShipmentStatus {
   id: string;
@@ -255,16 +256,13 @@ export default function TrackingStatusPage() {
               <option value="returned">Returned</option>
             </select>
 
-            <select
+            <ListSelect list="logistics_shipment_priority" keepEmpty
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
-              <option value="express">Express</option>
-              <option value="standard">Standard</option>
-              <option value="economy">Economy</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
 

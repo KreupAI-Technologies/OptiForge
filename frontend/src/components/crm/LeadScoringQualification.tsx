@@ -20,6 +20,7 @@ import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 import { readable } from '@/lib/readable';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export interface Lead {
   id: string;
@@ -223,17 +224,13 @@ export default function LeadScoringQualification() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center space-x-3">
           <Filter className="h-4 w-4 text-gray-400" />
-          <select
+          <ListSelect list="customer_classification" keepEmpty
             value={filterGrade}
             onChange={(e) => setFilterGrade(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Grades</option>
-            <option value="A">Grade A</option>
-            <option value="B">Grade B</option>
-            <option value="C">Grade C</option>
-            <option value="D">Grade D</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

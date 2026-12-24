@@ -30,6 +30,7 @@ import {
  ExportTemplateModal,
  ImportTemplateModal,
 } from '@/components/project-management/MilestoneTemplatesModals';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MilestoneTemplate {
  id: string;
@@ -366,16 +367,13 @@ export default function MilestoneTemplatesPage() {
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       />
      </div>
-     <select
+     <ListSelect list="projects_milestone_templates_project_type" keepEmpty
       value={projectTypeFilter}
       onChange={(e) => setProjectTypeFilter(e.target.value)}
       className="h-8 rounded border border-gray-300 px-2 text-sm"
      >
-      <option value="all">All Project Types</option>
-      <option value="Commercial Kitchen">Commercial Kitchen</option>
-      <option value="Cold Room">Cold Room</option>
-      <option value="Switchgear">Switchgear</option>
-     </select>
+       <option value="all">All Project Types</option>
+     </ListSelect>
     </div>
    </div>
 

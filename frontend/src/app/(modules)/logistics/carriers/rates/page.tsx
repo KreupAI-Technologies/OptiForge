@@ -20,6 +20,7 @@ const RATE_FIELDS: FieldDef[] = [
 ];
 import { ArrowLeft, Search, Banknote, TrendingUp, TrendingDown, Package, Truck, MapPin, Calculator, Filter, Edit } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface CarrierRate {
   id: string;
@@ -224,11 +225,7 @@ export default function CarrierRatesPage() {
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Carriers</option>
-              <option value="Blue Dart Express">Blue Dart Express</option>
-              <option value="DHL Express">DHL Express</option>
-              <option value="FedEx">FedEx</option>
-              <option value="DTDC Courier">DTDC Courier</option>
-              <option value="Indian Post">Indian Post</option>
+              <ColumnOptions rows={carrierRates} column="carrier" />
             </select>
 
             <select
@@ -237,10 +234,7 @@ export default function CarrierRatesPage() {
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Services</option>
-              <option value="express">Express</option>
-              <option value="standard">Standard</option>
-              <option value="economy">Economy</option>
-              <option value="freight">Freight</option>
+              <ColumnOptions rows={carrierRates} column="serviceType" />
             </select>
 
             <select
@@ -249,11 +243,7 @@ export default function CarrierRatesPage() {
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Zones</option>
-              <option value="South Zone">South Zone</option>
-              <option value="North Zone">North Zone</option>
-              <option value="East Zone">East Zone</option>
-              <option value="West Zone">West Zone</option>
-              <option value="National">National</option>
+              <ColumnOptions rows={carrierRates} column="zone" />
             </select>
           </div>
 

@@ -26,6 +26,8 @@ import {
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { readable } from '@/lib/readable';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Vendor {
   recordId: string;
@@ -87,7 +89,7 @@ const emptyVendorForm: VendorFormState = {
   creditLimit: '',
   paymentTerms: '',
   creditPeriod: '',
-  riskRating: 'low',
+  riskRating: listStart('risk_rating'),
   accountStatus: 'active',
   contactPerson: '',
   email: '',
@@ -412,28 +414,21 @@ export default function VendorManagementPage() {
                   />
                 </div>
 
-                <select
+                <ListSelect list="finance_vendor_management_category" keepEmpty
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
-                  <option value="Raw Materials">Raw Materials</option>
-                  <option value="Equipment">Equipment</option>
-                  <option value="Construction">Construction</option>
-                  <option value="Services">Services</option>
-                </select>
+                </ListSelect>
 
-                <select
+                <ListSelect list="risk" keepEmpty
                   value={selectedRisk}
                   onChange={(e) => setSelectedRisk(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Risk Levels</option>
-                  <option value="low">Low Risk</option>
-                  <option value="medium">Medium Risk</option>
-                  <option value="high">High Risk</option>
-                </select>
+                </ListSelect>
 
                 <select
                   value={selectedStatus}
@@ -777,11 +772,7 @@ export default function VendorManagementPage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Risk Rating</label>
-                      <select value={form.riskRating} onChange={(e) => setForm({ ...form, riskRating: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                      </select>
+                      <ListSelect list="risk_rating" value={form.riskRating} onChange={(e) => setForm({ ...form, riskRating: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

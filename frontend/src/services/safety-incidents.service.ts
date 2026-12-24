@@ -15,9 +15,6 @@ export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = {
   closed: 'Closed',
 };
 
-export const INCIDENT_TYPES = ['injury', 'near-miss', 'property-damage', 'fire', 'spill', 'environmental', 'other'] as const;
-export const INCIDENT_SEVERITIES = ['minor', 'moderate', 'serious', 'critical'] as const;
-
 export interface CorrectiveAction {
   action: string;
   owner: string;

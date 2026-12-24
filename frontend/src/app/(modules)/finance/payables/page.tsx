@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { Plus, Search, Eye, Edit, Building, Calendar, TrendingDown, AlertCircle, CheckCircle, Clock, FileText, User, CreditCard, ArrowRight, Users, RefreshCw } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Payable {
   id: string;
@@ -389,19 +390,13 @@ export default function PayablesPage() {
           <option value="paid">Paid</option>
           <option value="partially_paid">Partially Paid</option>
         </select>
-        <select
+        <ListSelect list="finance_payables_category" keepEmpty
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Categories</option>
-          <option value="Raw Materials">Raw Materials</option>
-          <option value="Equipment">Equipment</option>
-          <option value="Freight & Shipping">Freight & Shipping</option>
-          <option value="Utilities">Utilities</option>
-          <option value="Packaging">Packaging</option>
-          <option value="Maintenance">Maintenance</option>
-        </select>
+        </ListSelect>
       </div>
 
       {/* Table */}

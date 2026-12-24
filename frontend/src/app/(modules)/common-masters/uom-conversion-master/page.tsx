@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { UOMConversion, getCategoryDisplayName } from '@/data/common-masters/uom-conversions';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportReport } from '@/lib/report-export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -512,19 +513,13 @@ export default function UomconversionmasterPage() {
           <div className="mt-3 pt-3 border-t grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select
+              <ListSelect list="uom_type" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="weight">Weight</option>
-                <option value="length">Length</option>
-                <option value="volume">Volume</option>
-                <option value="area">Area</option>
-                <option value="quantity">Quantity</option>
-                <option value="time">Time</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

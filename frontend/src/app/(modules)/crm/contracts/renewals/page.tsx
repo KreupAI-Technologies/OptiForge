@@ -7,6 +7,7 @@ import { Shell } from '@/components/sales/DialogShell';
 import { Search, Calendar, Banknote, AlertCircle, CheckCircle, Clock, RefreshCw, TrendingUp, User, Building2, Send, Phone, Mail, FileText } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ContractRenewal {
   id: string;
@@ -576,10 +577,7 @@ function ContactRenewalDialog({
       </div>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Channel</span>
-        <select className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={channel} onChange={(e) => setChannel(e.target.value as 'email' | 'call')}>
-          <option value="email">Email</option>
-          <option value="call">Call</option>
-        </select>
+        <ListSelect list="crm_renewals_channel" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={channel} onChange={(e) => setChannel(e.target.value as 'email' | 'call')} />
       </label>
       <label className="block text-sm">
         <span className="block font-medium text-gray-700 mb-1">Subject</span>

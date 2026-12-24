@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { FileText, Plus, Edit2, Eye, Search, Banknote, Package, Calendar } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InventoryPolicy {
   id: string;
@@ -334,18 +335,13 @@ export default function InventoryPoliciesPage() {
             />
           </div>
 
-          <select
+          <ListSelect list="inventory_policies_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Policy Types</option>
-            <option value="reorder">Reorder Policies</option>
-            <option value="valuation">Valuation Methods</option>
-            <option value="cycle-count">Cycle Count Rules</option>
-            <option value="shelf-life">Shelf Life Control</option>
-            <option value="reservation">Reservation Rules</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

@@ -21,6 +21,7 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { exportToCsv } from '@/lib/export';
 import { readable } from '@/lib/readable';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MaintenanceHistory {
   id: string;
@@ -290,17 +291,13 @@ export default function MaintenanceHistoryPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <select
+            <ListSelect list="production_requests_request_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="preventive">Preventive</option>
-              <option value="corrective">Corrective</option>
-              <option value="breakdown">Breakdown</option>
-              <option value="inspection">Inspection</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />

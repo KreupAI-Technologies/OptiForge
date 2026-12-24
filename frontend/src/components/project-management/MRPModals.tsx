@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ==================== 1. Add Material Modal ====================
 interface AddMaterialModalProps {
@@ -16,9 +18,9 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
   const [formData, setFormData] = useState({
     itemCode: '',
     itemName: '',
-    category: 'Cooking Equipment',
+    category: listStart('projects_mrp_category'),
     requiredQuantity: '',
-    unit: 'Units',
+    unit: listStart('units'),
     requiredDate: '',
     supplier: '',
     unitCost: '',
@@ -60,19 +62,10 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Category *</label>
-                <select
+                <ListSelect list="projects_mrp_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option>Cooking Equipment</option>
-                  <option>Refrigeration</option>
-                  <option>HVAC</option>
-                  <option>Building Materials</option>
-                  <option>Plumbing</option>
-                  <option>Electrical</option>
-                  <option>Plumbing Fixtures</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 
@@ -101,18 +94,10 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Unit</label>
-                <select
+                <ListSelect list="units"
                   value={formData.unit}
                   onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option>Units</option>
-                  <option>Sq Ft</option>
-                  <option>Feet</option>
-                  <option>Meters</option>
-                  <option>Kg</option>
-                  <option>Liters</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

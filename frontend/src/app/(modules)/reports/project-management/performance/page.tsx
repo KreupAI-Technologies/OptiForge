@@ -12,6 +12,7 @@ import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
 import { compactMoney } from '@/lib/currency';
+import { projectManagementService } from '@/services/ProjectManagementService';
 
 interface ProjectPerformanceData {
     totalProjects: number;
@@ -33,6 +34,10 @@ const DEFAULT_DATA: ProjectPerformanceData = {
 
 export default function ProjectPerformanceReport() {
     const router = useRouter();
+    const [people, setPeople] = useState<number | null>(null);
+    useEffect(() => {
+        projectManagementService.getResourcePeople().then((rows) => setPeople(rows.length)).catch(() => setPeople(null));
+    }, []);
     const [period, setPeriod] = useState('all-active');
 
     const [data, setData] = useState<ProjectPerformanceData>(DEFAULT_DATA);
@@ -107,9 +112,9 @@ export default function ProjectPerformanceReport() {
                 />
                 <ClickableKPICard
                     title="Team Members"
-                    value="85"
+                    value={people === null ? '-' : String(people)}
                     color="orange"
-                    description="Across all projects"
+                    description="People available to projects"
                     onClick={() => router.push('/reports/project-management/resources/role')}
                 />
             </div>

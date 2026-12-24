@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, CheckCircle2, User } from 'lucide-react';
 import { pmPlanningService } from '@/services/pm-planning.service';
 import { AllocationDialog } from '@/components/project-management/AllocationDialog';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type Assignment = {
   id: string;
@@ -251,17 +252,13 @@ export default function TaskAssignmentsPage() {
             <option value="on-hold">On Hold</option>
             <option value="reassigned">Reassigned</option>
           </select>
-          <select
+          <ListSelect list="projects_planning_risk_level" keepEmpty
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as any)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
           <select
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}

@@ -16,6 +16,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Resolve Shortage Modal
 interface ResolveShortageModalProps {
@@ -47,10 +49,10 @@ interface ShortageResolution {
 
 export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: ResolveShortageModalProps) {
   const [resolution, setResolution] = useState<ShortageResolution>({
-    resolutionMethod: 'Emergency Purchase',
+    resolutionMethod: listStart('resolution_method'),
     selectedSupplier: shortage?.preferredSupplier || '',
     targetDate: '',
-    priorityLevel: 'High',
+    priorityLevel: listStart('priority_level'),
     actionPlan: ''
   })
 
@@ -114,16 +116,10 @@ export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: R
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Resolution Method <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="resolution_method"
               value={resolution.resolutionMethod}
               onChange={(e) => setResolution({ ...resolution, resolutionMethod: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Emergency Purchase">Emergency Purchase - Immediate supplier order</option>
-              <option value="Expedite Existing Order">Expedite Existing Order - Rush current PO</option>
-              <option value="Find Alternative Material">Find Alternative Material - Substitute approved</option>
-              <option value="Reschedule Work Orders">Reschedule Work Orders - Adjust production timeline</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             <p className="text-xs text-gray-500 mt-1">Select the most appropriate resolution approach</p>
           </div>
 
@@ -162,16 +158,10 @@ export function ResolveShortageModal({ isOpen, onClose, onResolve, shortage }: R
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Priority Level <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="priority_level"
                 value={resolution.priorityLevel}
                 onChange={(e) => setResolution({ ...resolution, priorityLevel: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Critical">Critical - Production stoppage risk</option>
-                <option value="High">High - Multiple WOs affected</option>
-                <option value="Medium">Medium - Single WO affected</option>
-                <option value="Low">Low - Minimal impact</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
 

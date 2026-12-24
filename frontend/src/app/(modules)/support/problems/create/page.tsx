@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { ITILService } from '@/services/support.service'
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
 
@@ -26,8 +28,8 @@ export default function CreateProblem() {
     title: '',
     description: '',
     category: '',
-    priority: 'medium',
-    impact: 'medium',
+    priority: listStart('priority'),
+    impact: listStart('support_problems_impact'),
     assignedTo: '',
     relatedIncidents: [] as string[],
     workaround: '',
@@ -159,22 +161,14 @@ export default function CreateProblem() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="support_problems_category"
                   value={formData.category}
                   onChange={(e) => handleInputChange('category', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Category</option>
-                  <option value="Infrastructure">Infrastructure</option>
-                  <option value="Application">Application</option>
-                  <option value="Database">Database</option>
-                  <option value="Network">Network</option>
-                  <option value="Security">Security</option>
-                  <option value="Integration">Integration</option>
-                  <option value="Performance">Performance</option>
-                  <option value="Data">Data Quality</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -205,32 +199,20 @@ export default function CreateProblem() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Priority <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="priority"
                 value={formData.priority}
                 onChange={(e) => handleInputChange('priority', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Impact
               </label>
-              <select
+              <ListSelect list="support_problems_impact"
                 value={formData.impact}
                 onChange={(e) => handleInputChange('impact', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="low">Low - Single User</option>
-                <option value="medium">Medium - Department</option>
-                <option value="high">High - Multiple Departments</option>
-                <option value="critical">Critical - Organization Wide</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AttendanceService, AttendanceStatus } from '@/services/attendance.service';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const UI_TO_STATUS: Record<string, AttendanceStatus> = {
     Present: AttendanceStatus.PRESENT,
@@ -263,17 +264,13 @@ export default function DailyAttendancePage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <Filter className="w-4 h-4 text-gray-600" />
-                        <select
+                        <ListSelect list="departments" keepEmpty
                             value={departmentFilter}
                             onChange={(e) => setDepartmentFilter(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="all">All Departments</option>
-                            <option value="Human Resources">Human Resources</option>
-                            <option value="Production">Production</option>
-                            <option value="Quality Assurance">Quality Assurance</option>
-                            <option value="Procurement">Procurement</option>
-                        </select>
+                          <option value="all">All Departments</option>
+                        </ListSelect>
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}

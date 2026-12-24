@@ -5,6 +5,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Search, Calendar, Users, Banknote, TrendingUp, Star, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PerformanceIncrement {
   id: string;
@@ -31,7 +33,7 @@ interface PerformanceIncrement {
 
 export default function PerformanceIncrementPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedQuarter, setSelectedQuarter] = useState('Q3-2025-26');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedRating, setSelectedRating] = useState('all');
@@ -92,8 +94,6 @@ export default function PerformanceIncrementPage() {
       return matchesSearch && matchesDepartment && matchesStatus && matchesRating;
     });
   }, [rows, searchTerm, selectedDepartment, selectedStatus, selectedRating]);
-
-  const departments = ['all', 'Production', 'Quality', 'Maintenance', 'Logistics', 'HR'];
   const statuses = ['all', 'draft', 'calculated', 'approved', 'processed', 'implemented'];
   const ratings = ['all', 'outstanding', 'excellent', 'good', 'average', 'below'];
 
@@ -227,17 +227,10 @@ export default function PerformanceIncrementPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {departments.map(dept => (
-              <option key={dept} value={dept}>
-                {dept === 'all' ? 'All Departments' : dept}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm" />
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}

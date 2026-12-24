@@ -10,6 +10,8 @@ import {
   RCA_METHODS,
   type ProblemRecord,
 } from '@/services/support-itil.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback)
 const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm'
@@ -56,7 +58,7 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [rca, setRca] = useState({ analyst: '', method: RCA_METHODS[0], assignedGroup: '' })
-  const [rc, setRc] = useState({ rootCause: '', workaround: '', documentKnownError: true, severity: 'medium' })
+  const [rc, setRc] = useState({ rootCause: '', workaround: '', documentKnownError: true, severity: listStart('severity') })
   const [resolution, setResolution] = useState('')
 
   const load = useCallback(async () => {
@@ -165,9 +167,7 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
                       <div className="flex items-center gap-3">
                         <label className="flex items-center gap-2"><input type="checkbox" checked={rc.documentKnownError} onChange={e => setRc({ ...rc, documentKnownError: e.target.checked })} /> Document as a known error</label>
                         {rc.documentKnownError && (
-                          <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={rc.severity} onChange={e => setRc({ ...rc, severity: e.target.value })}>
-                            {['low', 'medium', 'high', 'critical'].map(s => <option key={s} value={s}>{s}</option>)}
-                          </select>
+                          <ListSelect list="severity" className="h-8 rounded border border-gray-300 px-2 text-sm" value={rc.severity} onChange={e => setRc({ ...rc, severity: e.target.value })} />
                         )}
                       </div>
                     </div>

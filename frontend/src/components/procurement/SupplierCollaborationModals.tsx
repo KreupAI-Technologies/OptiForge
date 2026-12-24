@@ -18,6 +18,9 @@ import {
   Shield,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { comingPeriods } from '@/lib/periods';
 
 // ========================
 // Type Definitions
@@ -64,8 +67,8 @@ interface ShareForecastModalProps {
 
 export function ShareForecastModal({ isOpen, onClose, supplier, onSubmit }: ShareForecastModalProps) {
   const [selectedSuppliers, setSelectedSuppliers] = useState<string[]>(supplier ? [supplier.id] : [])
-  const [forecastPeriod, setForecastPeriod] = useState('Q1-2025')
-  const [forecastType, setForecastType] = useState('demand')
+  const [forecastPeriod, setForecastPeriod] = useState(() => comingPeriods()[0].value)
+  const [forecastType, setForecastType] = useState(() => listStart('forecast_type'))
   const [includeHistorical, setIncludeHistorical] = useState(true)
   const [shareConfidential, setShareConfidential] = useState(false)
   const [forecastItems, setForecastItems] = useState([
@@ -137,10 +140,7 @@ export function ShareForecastModal({ isOpen, onClose, supplier, onSubmit }: Shar
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
-                  <option value="Q1-2025">Q1 2025</option>
-                  <option value="Q2-2025">Q2 2025</option>
-                  <option value="H1-2025">H1 2025</option>
-                  <option value="2025">Full Year 2025</option>
+                  {comingPeriods().map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
                   <option value="custom">Custom Period</option>
                 </select>
               </div>
@@ -149,16 +149,10 @@ export function ShareForecastModal({ isOpen, onClose, supplier, onSubmit }: Shar
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Forecast Type
                 </label>
-                <select
+                <ListSelect list="forecast_type"
                   value={forecastType}
                   onChange={(e) => setForecastType(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="demand">Demand Forecast</option>
-                  <option value="capacity">Capacity Planning</option>
-                  <option value="procurement">Procurement Schedule</option>
-                  <option value="inventory">Inventory Planning</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -328,7 +322,7 @@ export function RequestQuotesModal({ isOpen, onClose, supplier, onSubmit }: Requ
   ])
   const [requirements, setRequirements] = useState('')
   const [attachments, setAttachments] = useState<string[]>([])
-  const [paymentTerms, setPaymentTerms] = useState('net30')
+  const [paymentTerms, setPaymentTerms] = useState(() => listStart('payment_terms'))
   const [deliveryRequired, setDeliveryRequired] = useState('')
   const [allowCounterOffers, setAllowCounterOffers] = useState(true)
 
@@ -417,17 +411,10 @@ export function RequestQuotesModal({ isOpen, onClose, supplier, onSubmit }: Requ
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Payment Terms
                 </label>
-                <select
+                <ListSelect list="payment_terms"
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="net30">Net 30</option>
-                  <option value="net60">Net 60</option>
-                  <option value="net90">Net 90</option>
-                  <option value="immediate">Immediate</option>
-                  <option value="custom">Custom Terms</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -487,22 +474,14 @@ export function RequestQuotesModal({ isOpen, onClose, supplier, onSubmit }: Requ
                     placeholder="Qty"
                     required
                   />
-                  <select
+                  <ListSelect list="units"
                     value={item.unit}
                     onChange={(e) => {
                       const newItems = [...quoteItems]
                       newItems[index].unit = e.target.value
                       setQuoteItems(newItems)
                     }}
-                    className="h-8 w-28 rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="each">Each</option>
-                    <option value="kg">Kg</option>
-                    <option value="lbs">Lbs</option>
-                    <option value="m">Meters</option>
-                    <option value="ft">Feet</option>
-                    <option value="box">Box</option>
-                  </select>
+                    className="h-8 w-28 rounded border border-gray-300 px-2 text-sm" />
                   <input
                     type="number"
                     value={item.targetPrice}
@@ -601,7 +580,7 @@ interface CollaborateDesignModalProps {
 
 export function CollaborateDesignModal({ isOpen, onClose, supplier, onSubmit }: CollaborateDesignModalProps) {
   const [projectTitle, setProjectTitle] = useState('')
-  const [projectType, setProjectType] = useState('cost-reduction')
+  const [projectType, setProjectType] = useState(() => listStart('procurement_supplier_collaboration_project_type'))
   const [description, setDescription] = useState('')
   const [objectives, setObjectives] = useState('')
   const [timeline, setTimeline] = useState('')
@@ -699,17 +678,10 @@ export function CollaborateDesignModal({ isOpen, onClose, supplier, onSubmit }: 
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Project Type
                 </label>
-                <select
+                <ListSelect list="procurement_supplier_collaboration_project_type"
                   value={projectType}
                   onChange={(e) => setProjectType(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="cost-reduction">Cost Reduction</option>
-                  <option value="innovation">Innovation/R&D</option>
-                  <option value="quality-improvement">Quality Improvement</option>
-                  <option value="sustainability">Sustainability</option>
-                  <option value="process-optimization">Process Optimization</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -859,8 +831,8 @@ export function MessageSuppliersModal({ isOpen, onClose, supplier, onSubmit }: M
   const [selectedSuppliers, setSelectedSuppliers] = useState<string[]>(supplier ? [supplier.id] : [])
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
-  const [priority, setPriority] = useState('normal')
-  const [category, setCategory] = useState('general')
+  const [priority, setPriority] = useState(() => listStart('procurement_supplier_collaboration_priority'))
+  const [category, setCategory] = useState(() => listStart('procurement_supplier_collaboration_category'))
   const [attachments, setAttachments] = useState<File[]>([])
   const [requestResponse, setRequestResponse] = useState(false)
   const [responseDeadline, setResponseDeadline] = useState('')
@@ -928,34 +900,20 @@ export function MessageSuppliersModal({ isOpen, onClose, supplier, onSubmit }: M
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Priority
                 </label>
-                <select
+                <ListSelect list="procurement_supplier_collaboration_priority"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Category
                 </label>
-                <select
+                <ListSelect list="procurement_supplier_collaboration_category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="general">General Inquiry</option>
-                  <option value="order">Order Related</option>
-                  <option value="quality">Quality Issue</option>
-                  <option value="delivery">Delivery/Logistics</option>
-                  <option value="pricing">Pricing Discussion</option>
-                  <option value="technical">Technical Question</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 

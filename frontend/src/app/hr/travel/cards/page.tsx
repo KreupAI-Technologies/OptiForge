@@ -11,6 +11,7 @@ import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls } from '@/services/hr-card-controls.service';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CorporateCard {
   id: string;
@@ -422,16 +423,13 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Card Type:</label>
-            <select
+            <ListSelect list="hr_cards_card_type" keepEmpty
               value={selectedCardType}
               onChange={(e) => setSelectedCardType(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="visa">Visa</option>
-              <option value="mastercard">Mastercard</option>
-              <option value="amex">American Express</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button
@@ -739,21 +737,13 @@ export default function Page() {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Department *</label>
-                        <select
+                        <ListSelect list="departments"
                           name="department"
                           required
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select department</option>
-                          <option value="sales">Sales</option>
-                          <option value="engineering">Engineering</option>
-                          <option value="operations">Operations</option>
-                          <option value="quality">Quality</option>
-                          <option value="maintenance">Maintenance</option>
-                          <option value="marketing">Marketing</option>
-                          <option value="finance">Finance</option>
-                          <option value="hr">Human Resources</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Designation *</label>
@@ -774,29 +764,23 @@ export default function Page() {
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Card Type *</label>
-                        <select
+                        <ListSelect list="hr_cards_card_type"
                           name="cardType"
                           required
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select card type</option>
-                          <option value="visa">Visa</option>
-                          <option value="mastercard">Mastercard</option>
-                          <option value="amex">American Express</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Requested Card Level *</label>
-                        <select
+                        <ListSelect list="card_level"
                           name="cardLevel"
                           required
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select level</option>
-                          <option value="silver">Silver (₹1L - ₹1.5L)</option>
-                          <option value="gold">Gold (₹2L - ₹2.5L)</option>
-                          <option value="platinum">Platinum (₹3L - ₹5L)</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div className="col-span-2">
                         <label className="block text-sm font-medium text-gray-700 mb-1">Requested Credit Limit *</label>
@@ -821,20 +805,13 @@ export default function Page() {
                     <div className="space-y-2">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Purpose *</label>
-                        <select
+                        <ListSelect list="hr_cards_purpose"
                           name="purpose"
                           required
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select purpose</option>
-                          <option value="frequent_travel">Frequent Business Travel</option>
-                          <option value="client_meetings">Client Meetings & Entertainment</option>
-                          <option value="field_operations">Field Operations</option>
-                          <option value="vendor_visits">Vendor Visits</option>
-                          <option value="international_travel">International Travel</option>
-                          <option value="emergency_expenses">Emergency Business Expenses</option>
-                          <option value="other">Other</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Monthly Expected Usage *</label>

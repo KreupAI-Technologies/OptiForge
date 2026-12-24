@@ -30,6 +30,7 @@ import { useToast } from '@/hooks/use-toast';
 import { gpsTrackingService, LogisticsShipment } from '@/services/gps-tracking.service';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectInfo {
   id: string;
@@ -39,7 +40,6 @@ interface ProjectInfo {
 }
 
 const ALL_PROJECTS: ProjectInfo = { id: '', name: 'All shipments', clientName: '', status: '' };
-const PRIORITIES = ['Low', 'Normal', 'High', 'Urgent'];
 const STATUS_STYLE: Record<string, string> = {
   Draft: 'bg-gray-100 text-gray-700',
   Confirmed: 'bg-blue-100 text-blue-800',
@@ -304,10 +304,9 @@ function LogisticsTracking() {
             <option value="all">All statuses</option>
             {Object.keys(STATUS_STYLE).map((s) => <option key={s}>{s}</option>)}
           </select>
-          <select value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value);  }} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="logistics_tracking_priority" keepEmpty value={priorityFilter} onChange={(e) => { setPriorityFilter(e.target.value);  }} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All priorities</option>
-            {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
-          </select>
+          </ListSelect>
           <Button variant="outline" onClick={exportCsv}>
             <Download /> Export
           </Button>
@@ -322,9 +321,7 @@ function LogisticsTracking() {
             <div className="space-y-3">
               <div>
                 <Label>Priority</Label>
-                <select value={edit.priority} onChange={(e) => setEdit({ ...edit, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                  {PRIORITIES.map((p) => <option key={p}>{p}</option>)}
-                </select>
+                <ListSelect list="logistics_tracking_priority" value={edit.priority} onChange={(e) => setEdit({ ...edit, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <Label>Planned delivery date</Label>

@@ -17,6 +17,7 @@ import {
 import { crmService, asArray } from '@/services/crm.service';
 import { useRouter } from 'next/navigation';
 import CrmDataState from './CrmDataState';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export interface AutomationRule {
   id: string;
@@ -210,19 +211,13 @@ export default function SalesAutomation() {
             <Zap />
             <span>Create New Automation</span>
           </Button>
-          <select
+          <ListSelect list="crm_sales_automation_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="lead-routing">Lead Routing</option>
-            <option value="follow-up">Follow-up</option>
-            <option value="email-sequence">Email Sequence</option>
-            <option value="deal-stage">Deal Stage</option>
-            <option value="approval">Approval</option>
-            <option value="quote">Quote</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

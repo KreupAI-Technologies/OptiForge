@@ -9,6 +9,7 @@ import { ArrowLeft, Download, Plus, Filter, CheckCircle, FileText, Calendar, Tre
 import { CreateQualityPlanModal, EditQualityPlanModal, ApproveQualityPlanModal } from '@/components/quality/QualityPlanModals';
 import { ExportQualityPlansModal } from '@/components/quality/QualityExportModals';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface QualityPlan {
   id: string;
@@ -255,18 +256,13 @@ export default function QualityPlansPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="production_plans_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Kitchen Sinks">Kitchen Sinks</option>
-            <option value="Kitchen Faucets">Kitchen Faucets</option>
-            <option value="Cookware">Cookware</option>
-            <option value="Kitchen Cabinets">Kitchen Cabinets</option>
-            <option value="Kitchen Appliances">Kitchen Appliances</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

@@ -9,6 +9,7 @@ import { RaiseNCRModal, ViewNCRDetailsModal, EditNCRModal } from '@/components/q
 import { ExportNCRModal } from '@/components/quality/QualityExportModals';
 import { exportToCsv } from '@/lib/export';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface NCR {
   id: string;
@@ -305,16 +306,13 @@ export default function NCRPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="severity_defect" keepEmpty
             value={filterSeverity}
             onChange={(e) => setFilterSeverity(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Severity</option>
-            <option value="critical">Critical</option>
-            <option value="major">Major</option>
-            <option value="minor">Minor</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -327,19 +325,13 @@ export default function NCRPage() {
             <option value="closed">Closed</option>
             <option value="rejected">Rejected</option>
           </select>
-          <select
+          <ListSelect list="nonconformance_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="dimensional">Dimensional</option>
-            <option value="material">Material</option>
-            <option value="visual">Visual</option>
-            <option value="functional">Functional</option>
-            <option value="safety">Safety</option>
-            <option value="packaging">Packaging</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

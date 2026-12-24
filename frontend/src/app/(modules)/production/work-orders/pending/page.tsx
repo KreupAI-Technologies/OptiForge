@@ -64,6 +64,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PendingWorkOrder {
   id: string;
@@ -116,8 +117,6 @@ export default function PendingWorkOrdersPage() {
   useEffect(() => {
     loadOrders();
   }, []);
-
-  const priorities = ['all', 'urgent', 'high', 'medium', 'low'];
   const statuses = ['all', 'ready-to-start', 'awaiting-materials', 'awaiting-approval', 'on-hold'];
 
   const filteredOrders = pendingOrders.filter(order => {
@@ -254,17 +253,10 @@ export default function PendingWorkOrdersPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="priority_basic" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {priorities.map(pri => (
-              <option key={pri} value={pri}>
-                {pri === 'all' ? 'All Priorities' : pri.charAt(0).toUpperCase() + pri.slice(1)}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm" />
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

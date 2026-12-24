@@ -13,6 +13,8 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 import { CustomerImportDialog } from '@/components/crm/CustomerImportDialog';
 import { useRecordActivity, openTel } from '@/components/crm/use-record-activity';
 import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface Customer {
   id: string;
@@ -90,7 +92,6 @@ const classificationColors = {
 
 const SEGMENTS = ['VIP', 'Enterprise', 'SMB', 'Startup', 'Individual'];
 const ACCOUNT_STATUSES = ['Active', 'Inactive', 'On Hold', 'Churned'];
-const REGIONS = ['North', 'South', 'East', 'West'];
 
 interface SavedFilter {
   id: string;
@@ -730,16 +731,13 @@ export default function CustomersPage() {
           <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Segment</label>
-              <select
+              <ListSelect list="crm_customers_segment" keepEmpty
                 value={segmentFilter}
                 onChange={(e) => setSegmentFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Segments</option>
-                {SEGMENTS.map(segment => (
-                  <option key={segment} value={segment}>{segment}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -778,9 +776,7 @@ export default function CustomersPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Regions</option>
-                {REGIONS.map(region => (
-                  <option key={region} value={region}>{region}</option>
-                ))}
+                <ColumnOptions rows={customers} column="region" />
               </select>
             </div>
 
@@ -1148,16 +1144,13 @@ export default function CustomersPage() {
             <p className="text-sm text-gray-600 mb-2">
               Update segment for {selectedCustomers.length} customer{selectedCustomers.length > 1 ? 's' : ''} to:
             </p>
-            <select
+            <ListSelect list="crm_customers_segment"
               value={bulkSegment}
               onChange={(e) => setBulkSegment(e.target.value)}
               className="h-8 w-full mb-2 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Segment...</option>
-              {SEGMENTS.map(segment => (
-                <option key={segment} value={segment}>{segment}</option>
-              ))}
-            </select>
+            </ListSelect>
             <div className="flex items-center space-x-3">
               <Button
                 variant="outline"

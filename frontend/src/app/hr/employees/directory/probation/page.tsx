@@ -10,6 +10,8 @@ import { Clock, Search, Filter, AlertCircle, CheckCircle, Users } from 'lucide-r
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProbationEmployee {
   id: string;
@@ -35,7 +37,7 @@ interface ProbationEmployee {
 
 export default function ProbationEmployeesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [probationEmployees, setProbationEmployees] = useState<ProbationEmployee[]>([]);
@@ -105,8 +107,6 @@ export default function ProbationEmployeesPage() {
       cancelled = true;
     };
   }, []);
-
-  const departments = ['all', 'Production', 'Human Resources', 'Quality', 'Finance', 'IT', 'Marketing'];
 
   const filteredData = useMemo(() => {
     return probationEmployees.filter(emp => {
@@ -243,9 +243,7 @@ export default function ProbationEmployeesPage() {
         {showFilters && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {departments.map(dept => <option key={dept} value={dept}>{dept === 'all' ? 'All Departments' : dept}</option>)}
-              </select>
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
               <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">

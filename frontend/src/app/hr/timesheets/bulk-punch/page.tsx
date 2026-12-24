@@ -9,6 +9,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { EmployeeService } from '@/services/employee.service';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { AttachmentsService } from '@/services/attachments.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface EmployeePunch {
   id: string;
@@ -436,18 +438,13 @@ export default function BulkPunchPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Department
               </label>
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Production">Production</option>
-                <option value="Assembly">Assembly</option>
-                <option value="Quality Control">Quality Control</option>
-                <option value="Warehouse">Warehouse</option>
-                <option value="Packaging">Packaging</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -460,10 +457,7 @@ export default function BulkPunchPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Shifts</option>
-                <option value="Morning (6AM-2PM)">Morning (6AM-2PM)</option>
-                <option value="Day (9AM-5PM)">Day (9AM-5PM)</option>
-                <option value="Evening (2PM-10PM)">Evening (2PM-10PM)</option>
-                <option value="Night (10PM-6AM)">Night (10PM-6AM)</option>
+                <ColumnOptions rows={punchData} column="shift" />
               </select>
             </div>
 

@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { CheckSquare, Plus, Search, Calendar, User, Tag, Clock, AlertCircle, CheckCircle, XCircle, Flag, Edit, Trash2, Eye } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Task {
   id: string;
@@ -299,16 +300,13 @@ export default function TasksPage() {
                 <option value="cancelled">Cancelled</option>
               </select>
 
-              <select
+              <ListSelect list="priority" keepEmpty
                 value={filterPriority}
                 onChange={(e) => setFilterPriority(e.target.value as any)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priority</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
+              </ListSelect>
 
               <select
                 value={filterAssignee}

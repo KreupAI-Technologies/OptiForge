@@ -5,20 +5,7 @@ import React, { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
-
-const METHODS = [
-  'Cash',
-  'Cheque',
-  'Bank Transfer',
-  'UPI',
-  'Credit Card',
-  'Debit Card',
-  'NEFT',
-  'RTGS',
-  'IMPS',
-  'Demand Draft',
-  'Other',
-];
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const FIELDS = [
   { key: 'paymentDate', label: 'Payment date', type: 'date', required: true },
@@ -145,16 +132,11 @@ export default function PaymentEditPage({ params }: { params: Promise<{ id: stri
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
               <label htmlFor="paymentMethod" className="block text-sm font-medium text-gray-700 mb-1">Payment method</label>
-              <select
+              <ListSelect list="finance_payments_payment_method" keepEmpty
                 id="paymentMethod"
                 value={form.paymentMethod}
                 onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
-                className={input}
-              >
-                {METHODS.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
+                className={input} />
             </div>
             {fields.map((f) => (
               <div key={f.key}>

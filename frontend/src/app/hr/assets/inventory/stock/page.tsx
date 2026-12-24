@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Package, AlertTriangle, TrendingUp, Banknote, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface StockItem {
   id: string;
@@ -41,7 +43,7 @@ export default function Page() {
   const emptyStockForm = {
     assetCode: '',
     assetName: '',
-    category: 'laptop' as StockItem['category'],
+    category: listStart('hr_stock_category') as StockItem['category'],
     brand: '',
     model: '',
     totalQuantity: '',
@@ -263,15 +265,9 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_stock_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="mobile">Mobile</option>
-              <option value="monitor">Monitor</option>
-              <option value="furniture">Furniture</option>
-              <option value="accessories">Accessories</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -459,15 +455,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select value={stockForm.category} onChange={(e) => setStockForm({ ...stockForm, category: e.target.value as StockItem['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="furniture">Furniture</option>
-                    <option value="accessories">Accessories</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="hr_stock_category" value={stockForm.category} onChange={(e) => setStockForm({ ...stockForm, category: e.target.value as StockItem['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>

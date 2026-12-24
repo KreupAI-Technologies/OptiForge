@@ -4,9 +4,11 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, X, Save, Send, Eye } from 'lucide-react';
-import { InvoiceService } from '@/services/invoice.service';
+import { InvoiceService, termDays } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart, listStartNumber, useOptionList } from '@/lib/option-lists';
 
 interface InvoiceItem {
   id: string;
@@ -29,7 +31,8 @@ export default function CreateInvoicePage() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentTerms, setPaymentTerms] = useState('net_30');
+  const [paymentTerms, setPaymentTerms] = useState(() => listStart('payment_terms'));
+  const terms = useOptionList('payment_terms');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -39,7 +42,7 @@ export default function CreateInvoicePage() {
       description: '',
       quantity: 1,
       unitPrice: 0,
-      taxRate: 18,
+      taxRate: listStartNumber('tax_rate'),
       discount: 0,
       discountType: 'percent',
       amount: 0
@@ -52,7 +55,7 @@ export default function CreateInvoicePage() {
       description: '',
       quantity: 1,
       unitPrice: 0,
-      taxRate: 18,
+      taxRate: listStartNumber('tax_rate'),
       discount: 0,
       discountType: 'percent',
       amount: 0
@@ -118,10 +121,7 @@ export default function CreateInvoicePage() {
   const deriveDueDate = (): string => {
     if (dueDate) return dueDate;
     const base = new Date(invoiceDate);
-    const daysByTerm: Record<string, number> = {
-      due_on_receipt: 0, net_15: 15, net_30: 30, net_45: 45, net_60: 60,
-    };
-    base.setDate(base.getDate() + (daysByTerm[paymentTerms] ?? 30));
+    base.setDate(base.getDate() + (termDays(paymentTerms) ?? 30));
     return base.toISOString().split('T')[0];
   };
 
@@ -235,8 +235,8 @@ export default function CreateInvoicePage() {
                   if (p?.email) setCustomerEmail(p.email);
                   if (p?.billingAddress) setBillingAddress(p.billingAddress);
                   if (p?.creditDays !== undefined) {
-                    const term = ({ 0: 'due_on_receipt', 15: 'net_15', 30: 'net_30', 45: 'net_45', 60: 'net_60' } as Record<number, string>)[p.creditDays];
-                    if (term) setPaymentTerms(term);
+                    const term = terms?.values.find((t) => t.isActive && termDays(t.value) === p.creditDays);
+                    if (term) setPaymentTerms(term.value);
                   }
                 }}
               />
@@ -310,17 +310,10 @@ export default function CreateInvoicePage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Payment Terms
               </label>
-              <select
+              <ListSelect list="payment_terms"
                 value={paymentTerms}
                 onChange={(e) => setPaymentTerms(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="due_on_receipt">Due on Receipt</option>
-                <option value="net_15">Net 15</option>
-                <option value="net_30">Net 30</option>
-                <option value="net_45">Net 45</option>
-                <option value="net_60">Net 60</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
         </div>
@@ -399,17 +392,10 @@ export default function CreateInvoicePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Tax Rate (%)
                     </label>
-                    <select
+                    <ListSelect list="tax_rate"
                       value={item.taxRate}
                       onChange={(e) => updateItem(item.id, 'taxRate', parseFloat(e.target.value))}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="0">0%</option>
-                      <option value="5">5%</option>
-                      <option value="12">12%</option>
-                      <option value="18">18%</option>
-                      <option value="28">28%</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>

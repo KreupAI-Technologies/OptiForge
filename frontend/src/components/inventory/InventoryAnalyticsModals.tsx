@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import { X, TrendingUp, BarChart3, PieChart, Calendar, Download, RefreshCw, AlertCircle, Banknote, Package } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== INTERFACES ====================
 
@@ -277,16 +278,13 @@ export const TurnoverAnalysisModal: React.FC<TurnoverAnalysisModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="inventory_analytics_category" keepEmpty
                 value={config.category}
                 onChange={(e) => setConfig({ ...config, category: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Categories</option>
-                <option value="raw-materials">Raw Materials</option>
-                <option value="components">Components</option>
-                <option value="finished-goods">Finished Goods</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 
@@ -754,16 +752,13 @@ export const StockAgingModal: React.FC<StockAgingModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="inventory_analytics_category" keepEmpty
                 value={config.category}
                 onChange={(e) => setConfig({ ...config, category: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">All Categories</option>
-                <option value="raw-materials">Raw Materials</option>
-                <option value="components">Components</option>
-                <option value="finished-goods">Finished Goods</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 
@@ -917,16 +912,13 @@ export const ReorderAnalysisModal: React.FC<ReorderAnalysisModalProps> = ({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Urgency Level</label>
-              <select
+              <ListSelect list="production_downtime_rca_priority" keepEmpty
                 value={config.urgencyLevel}
                 onChange={(e) => setConfig({ ...config, urgencyLevel: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Items</option>
-                <option value="critical">Critical Only</option>
-                <option value="high">High Priority</option>
-                <option value="medium">Medium Priority</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 

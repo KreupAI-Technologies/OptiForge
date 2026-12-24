@@ -53,6 +53,7 @@ import {
 } from '@/services/project-portfolio.service';
 import { DocumentControlWidget } from '@/components/project-management/DocumentControlWidget';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Project {
     id: string;
@@ -436,29 +437,21 @@ export default function ProjectsListPage() {
                     <option value="Cancelled">Cancelled</option>
                 </select>
 
-                <select
+                <ListSelect list="projects_project_type" keepEmpty
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
-                    <option value="All">All Types</option>
-                    <option value="Commercial Kitchen">Kitchen</option>
-                    <option value="Cold Room">Cold Room</option>
-                    <option value="Switchgear">Switchgear</option>
-                    <option value="HVAC System">HVAC</option>
-                    <option value="Modular Kitchen">Modular</option>
-                </select>
+                  <option value="All">All Types</option>
+                </ListSelect>
 
-                <select
+                <ListSelect list="projects_priority" keepEmpty
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value)}
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
-                    <option value="All">All Priority</option>
-                    <option value="P1">P1 - High</option>
-                    <option value="P2">P2 - Med</option>
-                    <option value="P3">P3 - Low</option>
-                </select>
+                  <option value="All">All Priority</option>
+                </ListSelect>
 
                 <div className="flex items-center gap-1.5 ml-auto">
                     <button

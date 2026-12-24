@@ -11,6 +11,7 @@ import {
   HiringMetricsDto,
   DepartmentDiversityDto,
 } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type DiversityMetric = DiversityMetricDto;
 
@@ -153,14 +154,9 @@ export default function Page() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_metrics_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="gender">Gender</option>
-              <option value="age">Age</option>
-              <option value="disability">Disability</option>
-              <option value="education">Education</option>
-              <option value="ethnicity">Ethnicity</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div className="text-sm text-gray-600 self-end">

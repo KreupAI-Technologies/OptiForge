@@ -10,6 +10,8 @@ import { Bank } from '@/data/common-masters/banks';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -32,7 +34,7 @@ export default function BankMasterPage() {
     accountType: 'current' as Bank['accountType'],
     accountHolderName: '',
     ifscCode: '',
-    accountPurpose: 'operations' as Bank['accountPurpose'],
+    accountPurpose: listStart('account_purpose') as Bank['accountPurpose'],
     isActive: true,
   });
 
@@ -127,7 +129,7 @@ export default function BankMasterPage() {
       accountType: 'current',
       accountHolderName: '',
       ifscCode: '',
-      accountPurpose: 'operations',
+      accountPurpose: listStart('account_purpose'),
       isActive: true,
     });
     setEditingId(null);
@@ -476,24 +478,15 @@ export default function BankMasterPage() {
           <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Account Type</label>
-              <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <ListSelect list="masters_bank_master_type" keepEmpty value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Types</option>
-                <option value="current">Current</option>
-                <option value="savings">Savings</option>
-                <option value="cash_credit">Cash Credit</option>
-                <option value="overdraft">Overdraft</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Purpose</label>
-              <select value={filterPurpose} onChange={(e) => setFilterPurpose(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <ListSelect list="account_purpose" keepEmpty value={filterPurpose} onChange={(e) => setFilterPurpose(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Purposes</option>
-                <option value="operations">Operations</option>
-                <option value="payroll">Payroll</option>
-                <option value="tax">Tax</option>
-                <option value="vendor_payments">Vendor Payments</option>
-                <option value="customer_receipts">Customer Receipts</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}
@@ -598,18 +591,10 @@ export default function BankMasterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Account Purpose</label>
-                <select
+                <ListSelect list="account_purpose"
                   value={form.accountPurpose}
                   onChange={(e) => setForm({ ...form, accountPurpose: e.target.value as Bank['accountPurpose'] })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="operations">Operations</option>
-                  <option value="payroll">Payroll</option>
-                  <option value="tax">Tax</option>
-                  <option value="vendor_payments">Vendor Payments</option>
-                  <option value="customer_receipts">Customer Receipts</option>
-                  <option value="multi_purpose">Multi Purpose</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="flex items-center gap-2 mt-3">
                 <input

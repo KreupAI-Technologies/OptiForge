@@ -26,6 +26,7 @@ import { exportToCsv } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PurchaseRequisition {
   id: string
@@ -335,18 +336,13 @@ export default function ProcurementRequisitionsPage() {
 
               <div className="relative">
                 <Users className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <select
+                <ListSelect list="departments" keepEmpty
                   value={departmentFilter}
                   onChange={(e) => setDepartmentFilter(e.target.value)}
                   className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Departments</option>
-                  <option value="Production">Production</option>
-                  <option value="Maintenance">Maintenance</option>
-                  <option value="Quality Control">Quality Control</option>
-                  <option value="R&D">R&D</option>
-                  <option value="Administration">Administration</option>
-                </select>
+                </ListSelect>
               </div>
 
               <Button

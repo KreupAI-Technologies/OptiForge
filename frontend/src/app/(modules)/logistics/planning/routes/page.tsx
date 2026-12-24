@@ -23,6 +23,8 @@ import {
 import { routeService, Route as ServiceRoute, Trip, CreateRouteDto } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface RouteDetails {
   id: number;
@@ -131,7 +133,7 @@ export default function RoutePlanningPage() {
     destinationState: '',
     totalDistance: 0,
     estimatedDuration: 0,
-    routeType: 'Direct' as ServiceRoute['routeType'],
+    routeType: listStart('route_type') as ServiceRoute['routeType'],
     tollCost: 0,
     fuelCostEstimate: 0,
   };
@@ -381,16 +383,13 @@ export default function RoutePlanningPage() {
             />
           </div>
 
-          <select
+          <ListSelect list="logistics_routes_type" keepEmpty
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Route Types</option>
-            <option value="primary">Primary Routes</option>
-            <option value="alternate">Alternate Routes</option>
-            <option value="emergency">Emergency Routes</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedMode}
@@ -726,16 +725,10 @@ export default function RoutePlanningPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Route Type</label>
-                  <select
+                  <ListSelect list="route_type"
                     value={formData.routeType}
                     onChange={(e) => setFormData({ ...formData, routeType: e.target.value as ServiceRoute['routeType'] })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Direct">Direct</option>
-                    <option value="Multi-stop">Multi-stop</option>
-                    <option value="Circular">Circular</option>
-                    <option value="Scheduled">Scheduled</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
 

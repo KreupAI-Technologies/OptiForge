@@ -23,9 +23,10 @@ import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTa
 import {
   CostRangeKind,
   HrTrainingService,
-  TRAINING_COST_TYPES,
   num,
 } from '@/services/hr-training.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const COLORS = ['var(--chart-3)', 'var(--chart-6)', 'var(--chart-7)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-5)'];
 const RANGES: Array<{ value: CostRangeKind; label: string }> = [
@@ -52,7 +53,7 @@ function RecordCostDialog({ onClose, onSaved }: { onClose: () => void; onSaved: 
     return { budgets, programs };
   });
   const [f, setF] = useState({
-    costType: 'program',
+    costType: listStart('cost_type'),
     description: '',
     amount: '',
     taxAmount: '',
@@ -102,9 +103,7 @@ function RecordCostDialog({ onClose, onSaved }: { onClose: () => void; onSaved: 
             <input className={input} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder="Trainer fee for welding batch 3" />
           </label>
           <label>Type
-            <select className={input} value={f.costType} onChange={(e) => setF({ ...f, costType: e.target.value })}>
-              {TRAINING_COST_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+            <ListSelect list="cost_type" className={input} value={f.costType} onChange={(e) => setF({ ...f, costType: e.target.value })} />
           </label>
           <label>Date
             <input type="date" className={input} value={f.costDate} onChange={(e) => setF({ ...f, costDate: e.target.value })} />

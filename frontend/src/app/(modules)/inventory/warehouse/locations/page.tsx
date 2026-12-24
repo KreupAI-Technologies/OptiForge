@@ -8,7 +8,6 @@ import { AlertCircle, ArrowLeft, Ban, CheckCircle, Edit2, Grid, Layers, MapPin, 
 import { useToast } from '@/hooks/use-toast';
 import {
   num,
-  STOCK_LOCATION_TYPES,
   StockLocation,
   StockLocationInput,
   stockLocationService,
@@ -16,6 +15,8 @@ import {
   WarehouseOption,
 } from '@/services/stock-location.service';
 import { apiErrorMessage, BinStockRow, warehouseTaskService } from '@/services/warehouse-task.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 type FormState = {
   id?: string;
@@ -41,7 +42,7 @@ const emptyForm = (warehouseId: string): FormState => ({
   warehouseId,
   locationCode: '',
   locationName: '',
-  locationType: 'Bin',
+  locationType: listStart('inventory_storage_location_type'),
   zone: '',
   aisle: '',
   rack: '',
@@ -313,14 +314,9 @@ export default function WarehouseLocationsPage() {
               </option>
             ))}
           </select>
-          <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="inventory_storage_location_type" keepEmpty value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Types</option>
-            {STOCK_LOCATION_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          </ListSelect>
           <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="all">All Status</option>
             {['Active', 'Full', 'Blocked', 'Inactive', 'Under Maintenance'].map((s) => (
@@ -482,17 +478,10 @@ export default function WarehouseLocationsPage() {
               </label>
               <label className="block text-sm">
                 <span className="text-gray-700">Type</span>
-                <select
+                <ListSelect list="inventory_storage_location_type"
                   value={form.locationType}
                   onChange={(e) => setForm({ ...form, locationType: e.target.value as StockLocationType })}
-                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {STOCK_LOCATION_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
+                  className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               {field('Location code', 'locationCode')}
               {field('Name', 'locationName')}

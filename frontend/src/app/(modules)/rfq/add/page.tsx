@@ -21,6 +21,8 @@ import {
   Star,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // TypeScript Interfaces
 interface RFQItem {
@@ -79,41 +81,6 @@ const categories = [
   { value: 'equipment', label: 'Equipment', description: 'Machinery and tools', minDays: 10 },
 ];
 
-const units = ['Nos', 'Pcs', 'Sets', 'Kg', 'Liters', 'Meters', 'Sheets', 'Drums', 'Boxes', 'Rolls', 'Hours', 'Days'];
-
-const paymentTermsOptions = [
-  'Advance Payment',
-  'Net 15 days',
-  'Net 30 days',
-  'Net 45 days',
-  'Net 60 days',
-  'Against Delivery',
-  '30-60-90 days',
-  'LC (Letter of Credit)',
-];
-
-const deliveryTermsOptions = [
-  'Door Delivery',
-  'Ex-Works',
-  'FOB Origin',
-  'CIF',
-  'C&F',
-  'FCA',
-];
-
-const incotermsOptions = [
-  'EXW (Ex Works)',
-  'FCA (Free Carrier)',
-  'FOB (Free on Board)',
-  'CFR (Cost and Freight)',
-  'CIF (Cost, Insurance and Freight)',
-  'CPT (Carriage Paid To)',
-  'CIP (Carriage and Insurance Paid To)',
-  'DAP (Delivered at Place)',
-  'DPU (Delivered at Place Unloaded)',
-  'DDP (Delivered Duty Paid)',
-];
-
 interface PRPickerOption {
   id: string;
   title: string;
@@ -149,7 +116,7 @@ export default function AddRFQPage() {
     items: [],
     selectedVendors: [],
     commercialTerms: {
-      paymentTerms: 'Net 30 days',
+      paymentTerms: listStart('payment_terms'),
       deliveryTerms: 'Door Delivery',
       incoterms: 'EXW (Ex Works)',
       inspectionRequirements: 'Quality inspection required before acceptance',
@@ -170,7 +137,7 @@ export default function AddRFQPage() {
     description: '',
     specifications: '',
     quantity: 0,
-    unit: 'Nos',
+    unit: listStart('units'),
     targetPrice: 0,
   });
 
@@ -261,7 +228,7 @@ export default function AddRFQPage() {
         description: '',
         specifications: '',
         quantity: 0,
-        unit: 'Nos',
+        unit: listStart('units'),
         targetPrice: 0,
       });
       if (errors.items) {
@@ -516,7 +483,7 @@ export default function AddRFQPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Category <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="sales_category"
                 value={formData.category}
                 onChange={(e) => updateFormData('category', e.target.value)}
                 className={`w-full px-3 py-2 border rounded-lg ${
@@ -525,12 +492,7 @@ export default function AddRFQPage() {
                 required
               >
                 <option value="">Select Category</option>
-                {categories.map((cat) => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label} - {cat.description}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.category && (
                 <p className="text-xs text-red-500 mt-1">{errors.category}</p>
               )}
@@ -715,15 +677,10 @@ export default function AddRFQPage() {
                       min="0"
                       step="0.01"
                     />
-                    <select
+                    <ListSelect list="units"
                       value={newItem.unit}
                       onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
-                      className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {units.map((u) => (
-                        <option key={u} value={u}>{u}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-1/3 rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -805,17 +762,13 @@ export default function AddRFQPage() {
             </div>
 
             <div>
-              <select
+              <ListSelect list="sales_category_filter" keepEmpty
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Filter by category...</option>
-                <option value="spare">Spare Parts</option>
-                <option value="raw">Raw Materials</option>
-                <option value="hardware">Hardware</option>
-                <option value="consumables">Consumables</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-center space-x-2">
@@ -893,41 +846,26 @@ export default function AddRFQPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-              <select
+              <ListSelect list="payment_terms"
                 value={formData.commercialTerms.paymentTerms}
                 onChange={(e) => updateCommercialTerms('paymentTerms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {paymentTermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Delivery Terms</label>
-              <select
+              <ListSelect list="delivery_terms"
                 value={formData.commercialTerms.deliveryTerms}
                 onChange={(e) => updateCommercialTerms('deliveryTerms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {deliveryTermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Incoterms</label>
-              <select
+              <ListSelect list="incoterms"
                 value={formData.commercialTerms.incoterms}
                 onChange={(e) => updateCommercialTerms('incoterms', e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {incotermsOptions.map((term) => (
-                  <option key={term} value={term}>{term}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

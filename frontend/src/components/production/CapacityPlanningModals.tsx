@@ -15,6 +15,7 @@ import {
   Clock,
   FileText,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ExportReportModalProps {
   isOpen: boolean
@@ -320,18 +321,11 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Resource Type *</label>
-                <select
+                <ListSelect list="production_capacity_planning_resource_type"
                   value={formData.resourceType}
                   onChange={(e) => setFormData({ ...formData, resourceType: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="machine">Machine / Equipment</option>
-                  <option value="labor">Labor / Workforce</option>
-                  <option value="tooling">Tooling / Fixtures</option>
-                  <option value="space">Floor Space</option>
-                  <option value="utility">Utilities (Power, Water, etc.)</option>
-                </select>
+                  required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Work Center *</label>
@@ -372,30 +366,18 @@ export function RequestResourcesModal({ isOpen, workCenters, onClose, onSubmit }
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Duration *</label>
-                <select
+                <ListSelect list="duration"
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="permanent">Permanent Addition</option>
-                  <option value="temporary">Temporary (Specify in justification)</option>
-                  <option value="rental">Rental / Lease</option>
-                  <option value="outsource">Outsource / Subcontract</option>
-                </select>
+                  required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select
+                <ListSelect list="production_capacity_planning_priority"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="critical">Critical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Cost (Optional)</label>

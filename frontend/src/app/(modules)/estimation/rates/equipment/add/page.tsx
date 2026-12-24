@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const companyId = 'default-company-id'
 
@@ -28,21 +29,6 @@ export default function AddEquipmentRatePage() {
   const [notes, setNotes] = useState('')
   const [specifications, setSpecifications] = useState('')
   const [maintenanceSchedule, setMaintenanceSchedule] = useState('')
-
-  const categories = [
-    'CNC Machinery',
-    'Welding Equipment',
-    'Cutting Equipment',
-    'Pressing Equipment',
-    'Finishing Equipment',
-    'Drilling Equipment',
-    'Stone Working Equipment',
-    'Material Handling',
-    'Woodworking Equipment',
-    'Packaging Equipment',
-    'Testing Equipment',
-    'Other'
-  ]
 
   const handleBack = () => {
     router.push('/estimation/rates/equipment')
@@ -194,16 +180,13 @@ export default function AddEquipmentRatePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Category <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="estimation_equipment_category"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Category</option>
-                      {categories.map(cat => (
-                        <option key={cat} value={cat}>{cat}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div className="col-span-2">

@@ -7,10 +7,10 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import { feedbackApi, Survey } from '@/services/after-sales-feedback.service';
 import { customerBody, CustomerPicker, PickedCustomer } from './CustomerPicker';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const STATUS_TONE = { draft: 'bg-gray-100 text-gray-700', active: 'bg-green-100 text-green-700', closed: 'bg-blue-100 text-blue-700' };
-const AUDIENCES = ['customer', 'installation', 'service', 'technician'];
 
 function SurveyDialog({ survey, onClose, onSaved }: { survey: Survey | null; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState({
@@ -54,13 +54,7 @@ function SurveyDialog({ survey, onClose, onSaved }: { survey: Survey | null; onC
         </label>
         <label className="text-sm">
           Audience
-          <select className={input} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>
-            {AUDIENCES.map((a) => (
-              <option key={a} value={a}>
-                {a[0].toUpperCase() + a.slice(1)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="audience" className={input} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })} />
         </label>
       </div>
       <label className="text-sm block">

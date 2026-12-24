@@ -9,6 +9,8 @@ import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compli
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface License {
   id: string;
@@ -72,7 +74,7 @@ export default function Page() {
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<{ name: string; number: string; authority: string; category: string; issueDate: string; expiryDate: string; status: string; location: string }>({
-    name: '', number: '', authority: '', category: 'labor', issueDate: '', expiryDate: '', status: 'active', location: '',
+    name: '', number: '', authority: '', category: listStart('hr_licenses_category'), issueDate: '', expiryDate: '', status: 'active', location: '',
   });
 
   const handleSave = async () => {
@@ -90,7 +92,7 @@ export default function Page() {
         location: form.location || undefined,
       });
       setShowAdd(false);
-      setForm({ name: '', number: '', authority: '', category: 'labor', issueDate: '', expiryDate: '', status: 'active', location: '' });
+      setForm({ name: '', number: '', authority: '', category: listStart('hr_licenses_category'), issueDate: '', expiryDate: '', status: 'active', location: '' });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to add license');
@@ -269,14 +271,9 @@ export default function Page() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_licenses_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="labor">Labor</option>
-              <option value="factory">Factory</option>
-              <option value="safety">Safety</option>
-              <option value="environmental">Environmental</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -457,13 +454,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="labor">Labor</option>
-                  <option value="factory">Factory</option>
-                  <option value="safety">Safety</option>
-                  <option value="environmental">Environmental</option>
-                  <option value="other">Other</option>
-                </select>
+                <ListSelect list="hr_licenses_category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Issue Date</label>

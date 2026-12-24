@@ -40,6 +40,7 @@ import {
     FormProgressIndicator
 } from '@/components/ui/FormUX';
 import { useProjectContext } from '@/context/ProjectContext';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TeamMember {
     id: string;
@@ -509,17 +510,7 @@ export default function InstallationTrackingEnhancedPage() {
 
                                 <div className="space-y-2">
                                     <Label>Installation Type</Label>
-                                    <Select value={formData.installationType} onValueChange={(v) => updateFormData('installationType', v)}>
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="new">New Installation</SelectItem>
-                                            <SelectItem value="replacement">Replacement</SelectItem>
-                                            <SelectItem value="modification">Modification</SelectItem>
-                                            <SelectItem value="upgrade">Upgrade</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <ListSelect list="projects_installation_type" value={formData.installationType} onChange={(e) => updateFormData('installationType', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                                 </div>
 
                                 <div className="space-y-2">
@@ -538,17 +529,7 @@ export default function InstallationTrackingEnhancedPage() {
 
                                 <div className="space-y-2">
                                     <Label>Zone</Label>
-                                    <Select value={formData.zone} onValueChange={(v) => updateFormData('zone', v)}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select zone" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="zone_a">Zone A</SelectItem>
-                                            <SelectItem value="zone_b">Zone B</SelectItem>
-                                            <SelectItem value="zone_c">Zone C</SelectItem>
-                                            <SelectItem value="zone_d">Zone D</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <ListSelect list="projects_installation_zone" keepEmpty value={formData.zone} onChange={(e) => updateFormData('zone', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm"><option value="">Select zone</option></ListSelect>
                                 </div>
                             </div>
 
@@ -626,16 +607,7 @@ export default function InstallationTrackingEnhancedPage() {
                                             onChange={(e) => updateFormData('estimatedDuration', parseInt(e.target.value) || 1)}
                                             className="w-24"
                                         />
-                                        <Select value={formData.durationUnit} onValueChange={(v) => updateFormData('durationUnit', v)}>
-                                            <SelectTrigger className="w-32">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="hours">Hours</SelectItem>
-                                                <SelectItem value="days">Days</SelectItem>
-                                                <SelectItem value="weeks">Weeks</SelectItem>
-                                            </SelectContent>
-                                        </Select>
+                                        <ListSelect list="projects_duration_unit" value={formData.durationUnit} onChange={(e) => updateFormData('durationUnit', e.target.value)} className="w-32 h-9 rounded border border-gray-300 px-2 text-sm" />
                                     </div>
                                 </div>
                             </div>
@@ -727,21 +699,9 @@ export default function InstallationTrackingEnhancedPage() {
                                                         </div>
                                                         <div className="space-y-2">
                                                             <Label>Role</Label>
-                                                            <Select
+                                                            <ListSelect list="projects_installation_role"
                                                                 value={member.role}
-                                                                onValueChange={(v) => updateTeamMember(member.id, 'role', v)}
-                                                            >
-                                                                <SelectTrigger>
-                                                                    <SelectValue />
-                                                                </SelectTrigger>
-                                                                <SelectContent>
-                                                                    <SelectItem value="technician">Technician</SelectItem>
-                                                                    <SelectItem value="electrician">Electrician</SelectItem>
-                                                                    <SelectItem value="plumber">Plumber</SelectItem>
-                                                                    <SelectItem value="helper">Helper</SelectItem>
-                                                                    <SelectItem value="welder">Welder</SelectItem>
-                                                                </SelectContent>
-                                                            </Select>
+                                                                onChange={(e) => updateTeamMember(member.id, 'role', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                                                         </div>
                                                         <div className="space-y-2">
                                                             <Label>Contact</Label>
@@ -917,16 +877,7 @@ export default function InstallationTrackingEnhancedPage() {
 
                                 <div className="space-y-2">
                                     <Label>Material Availability</Label>
-                                    <Select value={formData.materialStatus} onValueChange={(v) => updateFormData('materialStatus', v)}>
-                                        <SelectTrigger>
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="available">Available</SelectItem>
-                                            <SelectItem value="partial">Partial</SelectItem>
-                                            <SelectItem value="not_available">Not Available</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <ListSelect list="projects_material_status" value={formData.materialStatus} onChange={(e) => updateFormData('materialStatus', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                                 </div>
 
                                 <div className="space-y-2">

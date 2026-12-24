@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { Save, Send, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ITILService } from '@/services/support.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -37,7 +39,7 @@ const CreateIncidentPage = () => {
     title: '',
     description: '',
     priority: 'P3',
-    severity: 'Medium',
+    severity: listStart('severity_planning'),
     category: 'Application',
     affectedServices: [],
     reportedBy: '',
@@ -72,26 +74,6 @@ const CreateIncidentPage = () => {
     { value: 'P1', label: 'P1 - High', color: 'text-orange-700', bg: 'bg-orange-50', description: 'Major functionality impaired' },
     { value: 'P2', label: 'P2 - Medium', color: 'text-yellow-700', bg: 'bg-yellow-50', description: 'Significant impact on operations' },
     { value: 'P3', label: 'P3 - Low', color: 'text-blue-700', bg: 'bg-blue-50', description: 'Minor inconvenience' },
-  ];
-
-  const severityOptions = [
-    { value: 'Critical', label: 'Critical', description: 'System down, no workaround' },
-    { value: 'High', label: 'High', description: 'Major features unavailable' },
-    { value: 'Medium', label: 'Medium', description: 'Some features affected' },
-    { value: 'Low', label: 'Low', description: 'Minor issue with workaround' },
-  ];
-
-  const categoryOptions = [
-    'Application Error',
-    'Performance Issue',
-    'Data Issue',
-    'Security Incident',
-    'Network Problem',
-    'Hardware Failure',
-    'Access Issue',
-    'Integration Failure',
-    'Configuration Error',
-    'Other',
   ];
 
   const handleInputChange = (field: keyof IncidentForm, value: any) => {
@@ -273,15 +255,10 @@ const CreateIncidentPage = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Category <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="support_incidents_category"
                       value={formData.category}
                       onChange={(e) => handleInputChange('category', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {categoryOptions.map(cat => (
-                        <option key={cat} value={cat}>{cat}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
@@ -443,17 +420,10 @@ const CreateIncidentPage = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Severity <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="severity_planning"
                     value={formData.severity}
                     onChange={(e) => handleInputChange('severity', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {severityOptions.map(option => (
-                      <option key={option.value} value={option.value}>
-                        {option.label} - {option.description}
-                      </option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
             </div>

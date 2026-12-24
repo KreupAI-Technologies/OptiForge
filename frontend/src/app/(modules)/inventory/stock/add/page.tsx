@@ -7,6 +7,7 @@ import { ArrowLeft, MapPin, AlertTriangle, CheckCircle, Info, Plus } from 'lucid
 import { addStockItem } from '@/components/inventory/stock-item';
 import { useWarehouseOptions } from '@/components/inventory/StockPickers';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface StockItemForm {
   itemCode: string;
@@ -63,17 +64,6 @@ export default function StockAddPage() {
     notes: ''
   });
 
-  const categories = [
-    'Raw Materials',
-    'Components',
-    'Finished Goods',
-    'Work in Progress',
-    'Consumables',
-    'Packaging Materials',
-    'Tools & Equipment',
-    'Spare Parts'
-  ];
-
   const subCategories: Record<string, string[]> = {
     'Raw Materials': ['Metal Sheets', 'Metal Rods', 'Metal Tubes', 'Fasteners', 'Chemicals', 'Plastics'],
     'Components': ['Motors', 'Bearings', 'Gears', 'Seals', 'Switches', 'Sensors'],
@@ -84,8 +74,6 @@ export default function StockAddPage() {
     'Tools & Equipment': ['Hand Tools', 'Power Tools', 'Measuring Instruments', 'Jigs & Fixtures'],
     'Spare Parts': ['Machine Spares', 'Electrical Spares', 'Hydraulic Spares']
   };
-
-  const uomOptions = ['KG', 'PCS', 'MTR', 'LTR', 'SET', 'BOX', 'PKT', 'ROLL', 'UNIT'];
   const { warehouses, error: warehouseError } = useWarehouseOptions();
 
   const handleInputChange = (field: keyof StockItemForm, value: any) => {
@@ -268,7 +256,7 @@ export default function StockAddPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Category <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="inventory_stock_category"
                 value={formData.category}
                 onChange={(e) => {
                   handleInputChange('category', e.target.value);
@@ -278,10 +266,7 @@ export default function StockAddPage() {
                   }`}
               >
                 <option value="">Select Category</option>
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.category && (
                 <p className="mt-1 text-sm text-red-600">{errors.category}</p>
               )}
@@ -312,17 +297,14 @@ export default function StockAddPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Unit of Measure (UOM) <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="units"
                 value={formData.uom}
                 onChange={(e) => handleInputChange('uom', e.target.value)}
                 className={`w-full px-4 py-2 border rounded-lg ${errors.uom ? 'border-red-500' : 'border-gray-300'
                   }`}
               >
                 <option value="">Select UOM</option>
-                {uomOptions.map(uom => (
-                  <option key={uom} value={uom}>{uom}</option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.uom && (
                 <p className="mt-1 text-sm text-red-600">{errors.uom}</p>
               )}

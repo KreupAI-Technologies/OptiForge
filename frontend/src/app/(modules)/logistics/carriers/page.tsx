@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Carrier Interface
 interface Carrier {
@@ -449,18 +450,13 @@ export default function LogisticsCarriersPage() {
             {/* Type Filter */}
             <div className="relative">
               <Filter className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <select
+              <ListSelect list="logistics_carriers_type" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="courier">Courier</option>
-                <option value="freight">Freight</option>
-                <option value="air">Air</option>
-                <option value="sea">Sea</option>
-                <option value="rail">Rail</option>
-              </select>
+              </ListSelect>
             </div>
 
             {/* Status Filter */}

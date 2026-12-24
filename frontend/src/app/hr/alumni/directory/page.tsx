@@ -120,7 +120,7 @@ export default function Page() {
   }), [rows]);
 
   const departments = ['all', ...Array.from(new Set(rows.map(m => m.department)))];
-  const locations = ['all', 'Pune', 'Mumbai', 'Bangalore', 'Hyderabad', 'Ahmedabad'];
+  const locations = ['all', ...Array.from(new Set(rows.map(m => m.location).filter(Boolean))).sort()];
 
   const handleViewProfile = (member: AlumniMember) => {
     setSelectedMember(member);

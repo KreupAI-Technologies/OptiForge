@@ -628,6 +628,7 @@ export default function ScheduleGanttPage() {
    />
 
    <AddTaskLinkModal
+    tasks={tasks}
     isOpen={showAddTaskLink}
     onClose={() => setShowAddTaskLink(false)}
     onAdd={handleAddTaskLink}

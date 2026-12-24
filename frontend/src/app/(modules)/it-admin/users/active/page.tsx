@@ -7,6 +7,9 @@ import { useRouter } from 'next/navigation';
 import { Users, Search, Plus, UserX, CheckCircle, Eye, Lock } from 'lucide-react';
 import { UserManagementService } from '@/services/user-management.service';
 import { RecordFormDialog } from '@/components/logistics/RecordDialogs';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 const RESET_FIELDS = [
   { name: 'newPassword', label: 'Temporary password', type: 'password' as const, required: true, wide: true, placeholder: 'At least 8 characters, upper, lower, digit, symbol' },
@@ -28,7 +31,7 @@ interface User {
 export default function ActiveUsersPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
   const [selectedRole, setSelectedRole] = useState('all');
   const [activeUsers, setActiveUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -81,9 +84,6 @@ export default function ActiveUsersPage() {
       cancelled = true;
     };
   }, []);
-
-  const departments = ['all', 'Operations', 'Sales', 'IT', 'HR', 'Finance', 'Marketing'];
-  const roles = ['all', 'Manager', 'Executive', 'Administrator', 'Specialist', 'Analyst'];
 
   const filteredUsers = activeUsers.filter(user => {
     const matchSearch = (user.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -139,17 +139,10 @@ export default function ActiveUsersPage() {
             </div>
 
             {/* Department Filter */}
-            <select
+            <ListSelect list="departments"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="h-8 rounded border border-gray-300 px-2 text-sm"
-            >
-              {departments.map(dept => (
-                <option key={dept} value={dept}>
-                  {dept === 'all' ? 'All Departments' : dept}
-                </option>
-              ))}
-            </select>
+              className="h-8 rounded border border-gray-300 px-2 text-sm" />
 
             {/* Role Filter */}
             <select
@@ -157,11 +150,8 @@ export default function ActiveUsersPage() {
               onChange={(e) => setSelectedRole(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
-              {roles.map(role => (
-                <option key={role} value={role}>
-                  {role === 'all' ? 'All Roles' : role}
-                </option>
-              ))}
+              <option value="all">All Roles</option>
+              <ColumnOptions rows={activeUsers} column="role" />
             </select>
           </div>
         </div>

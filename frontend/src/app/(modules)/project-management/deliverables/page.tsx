@@ -38,6 +38,7 @@ import {
     ExportDeliverablesModal,
     DeliverableDependenciesModal,
 } from '@/components/project-management/DeliverablesModals';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Deliverable {
     id: string;
@@ -396,18 +397,13 @@ export default function DeliverablesListPage() {
                         </select>
 
                         {/* Type Filter */}
-                        <select
+                        <ListSelect list="projects_type" keepEmpty
                             value={typeFilter}
                             onChange={(e) => setTypeFilter(e.target.value)}
                             className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
-                            <option value="All">All Types</option>
-                            <option value="Equipment">Equipment</option>
-                            <option value="Installation">Installation</option>
-                            <option value="Documentation">Documentation</option>
-                            <option value="Training">Training</option>
-                            <option value="Service">Service</option>
-                        </select>
+                          <option value="All">All Types</option>
+                        </ListSelect>
                     </div>
                 </div>
 

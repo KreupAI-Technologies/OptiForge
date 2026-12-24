@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import { Search, Download, UserX, RotateCcw, Eye } from 'lucide-react';
 import { UserManagementService, UserStatus } from '@/services/user-management.service';
 import { exportReport } from '@/lib/report-export';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface InactiveUser {
   id: string;
@@ -23,7 +25,7 @@ interface InactiveUser {
 export default function InactiveUsersPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedReason, setSelectedReason] = useState('all');
+  const [selectedReason, setSelectedReason] = useState(() => listStart('admin_inactive_reason'));
   const [inactiveUsers, setInactiveUsers] = useState<InactiveUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -71,8 +73,6 @@ export default function InactiveUsersPage() {
       cancelled = true;
     };
   }, []);
-
-  const reasons = ['all', 'Left Organization', 'Maternity Leave', 'Medical Leave', 'Extended Leave'];
 
   const filteredUsers = inactiveUsers.filter(user => {
     const matchSearch = (user.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -133,17 +133,10 @@ export default function InactiveUsersPage() {
             </div>
 
             {/* Reason Filter */}
-            <select
+            <ListSelect list="admin_inactive_reason"
               value={selectedReason}
               onChange={(e) => setSelectedReason(e.target.value)}
-              className="h-8 rounded border border-gray-300 px-2 text-sm"
-            >
-              {reasons.map(reason => (
-                <option key={reason} value={reason}>
-                  {reason === 'all' ? 'All Reasons' : reason}
-                </option>
-              ))}
-            </select>
+              className="h-8 rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
 

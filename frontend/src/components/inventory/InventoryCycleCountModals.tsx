@@ -7,6 +7,9 @@ import { X, Plus, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, FileT
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // ==================== INTERFACES ====================
 
@@ -232,9 +235,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 }`}
               >
                 <option value="">Select User</option>
-                <option value="user-1">John Doe</option>
-                <option value="user-2">Jane Smith</option>
-                <option value="user-3">Mike Johnson</option>
+                <EmployeeOptions value={formData.assignedTo} />
               </select>
               {errors.assignedTo && <p className="text-red-500 text-xs mt-1">{errors.assignedTo}</p>}
             </div>
@@ -243,32 +244,20 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Count Type *
               </label>
-              <select
+              <ListSelect list="count_type"
                 value={formData.countType}
                 onChange={(e) => setFormData({ ...formData, countType: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="abc-class">ABC Class Analysis</option>
-                <option value="location">Location-based</option>
-                <option value="random">Random Sampling</option>
-                <option value="high-value">High-Value Items</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Frequency *
               </label>
-              <select
+              <ListSelect list="estimation_reports_frequency"
                 value={formData.frequency}
                 onChange={(e) => setFormData({ ...formData, frequency: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>
@@ -296,10 +285,7 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
                 className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Zone</option>
-                <option value="Zone-A">Zone A</option>
-                <option value="Zone-B">Zone B</option>
-                <option value="Zone-C">Zone C</option>
-                <option value="Zone-D">Zone D</option>
+                <RecordOptions of="zones" value={selectedZone} within={formData.warehouse} />
               </select>
               <Button
                 type="button"
@@ -335,17 +321,13 @@ export const CreateScheduleModal: React.FC<CreateScheduleModalProps> = ({
               Item Categories (Optional)
             </label>
             <div className="flex gap-2 mb-2">
-              <select
+              <ListSelect list="inventory_cycle_count_category"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Category</option>
-                <option value="Raw Materials">Raw Materials</option>
-                <option value="Work in Progress">Work in Progress</option>
-                <option value="Finished Goods">Finished Goods</option>
-                <option value="Spare Parts">Spare Parts</option>
-              </select>
+              </ListSelect>
               <Button
                 type="button"
                 onClick={addCategory}
@@ -587,8 +569,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
                 }`}
               >
                 <option value="">Select User</option>
-                <option value="user-1">John Doe</option>
-                <option value="user-2">Jane Smith</option>
+                <EmployeeOptions value={formData.assignedTo} />
               </select>
               {errors.assignedTo && <p className="text-red-500 text-xs mt-1">{errors.assignedTo}</p>}
             </div>
@@ -606,9 +587,7 @@ export const StartSessionModal: React.FC<StartSessionModalProps> = ({
                 className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Zone</option>
-                <option value="Zone-A">Zone A</option>
-                <option value="Zone-B">Zone B</option>
-                <option value="Zone-C">Zone C</option>
+                <RecordOptions of="zones" value={selectedZone} within={formData.warehouse} />
               </select>
               <Button
                 type="button"

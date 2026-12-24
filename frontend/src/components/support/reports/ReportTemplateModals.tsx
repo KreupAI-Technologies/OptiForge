@@ -12,6 +12,7 @@ import {
   type ReportTable,
   type ReportTemplateRecord,
 } from '@/services/support-analytics.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm'
 const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback)
@@ -105,8 +106,6 @@ export function ViewReportModal({ template, onClose, onGenerated }: { template: 
   )
 }
 
-const CATEGORIES = ['Operations', 'Performance', 'Compliance', 'Customer', 'Executive']
-const FREQUENCIES = ['On-Demand', 'Daily', 'Weekly', 'Monthly']
 
 /** Creates a report template or edits one's settings. */
 export function TemplateSettingsModal({ template, onClose, onSaved }: { template: ReportTemplateRecord | null; onClose: () => void; onSaved: () => void }) {
@@ -160,8 +159,8 @@ export function TemplateSettingsModal({ template, onClose, onSaved }: { template
         <input className={field} placeholder="Name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
         <textarea className={field} rows={2} placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
         <div className="grid grid-cols-3 gap-2">
-          <select className={field} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select>
-          <select className={field} value={form.frequency} onChange={e => setForm({ ...form, frequency: e.target.value })}>{FREQUENCIES.map(c => <option key={c}>{c}</option>)}</select>
+          <ListSelect list="support_report_template_category" className={field} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
+          <ListSelect list="support_report_template_frequency" className={field} value={form.frequency} onChange={e => setForm({ ...form, frequency: e.target.value })} />
           <select className={field} value={form.dataset} onChange={e => setForm({ ...form, dataset: e.target.value })}>
             <option value="">Data: default for the category</option>
             {REPORT_DATASETS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}

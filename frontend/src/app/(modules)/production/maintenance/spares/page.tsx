@@ -7,6 +7,8 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Package, Search, Filter, Plus, AlertTriangle, CheckCircle, TrendingUp, Edit, ShoppingCart, Eye } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface SparePart {
   id: string;
@@ -46,7 +48,7 @@ export default function SparePartsPage() {
   const emptyForm = {
     partNumber: '',
     partName: '',
-    category: 'mechanical',
+    category: listStart('production_spares_category'),
     quantityInStock: 0,
     minimumStock: 0,
     reorderPoint: 0,
@@ -303,19 +305,13 @@ export default function SparePartsPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <select
+            <ListSelect list="production_spares_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
               className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="electrical">Electrical</option>
-              <option value="mechanical">Mechanical</option>
-              <option value="hydraulic">Hydraulic</option>
-              <option value="pneumatic">Pneumatic</option>
-              <option value="electronics">Electronics</option>
-              <option value="consumables">Consumables</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -575,16 +571,9 @@ export default function SparePartsPage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Category</label>
-                <select value={form.category}
+                <ListSelect list="production_spares_category" value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm">
-                  <option value="electrical">Electrical</option>
-                  <option value="mechanical">Mechanical</option>
-                  <option value="hydraulic">Hydraulic</option>
-                  <option value="pneumatic">Pneumatic</option>
-                  <option value="electronics">Electronics</option>
-                  <option value="consumables">Consumables</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Unit</label>

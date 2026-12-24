@@ -21,6 +21,8 @@ import {
   FileText,
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ============================================================
 // INTERFACES
@@ -1173,7 +1175,7 @@ interface ScheduleAnalyticsModalProps {
 
 export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: ScheduleAnalyticsModalProps) {
   const [reportName, setReportName] = useState('');
-  const [frequency, setFrequency] = useState('weekly');
+  const [frequency, setFrequency] = useState(() => listStart('estimation_reports_frequency'));
   const [recipients, setRecipients] = useState<string[]>([]);
   const [emailInput, setEmailInput] = useState('');
   const [includeCharts, setIncludeCharts] = useState(true);
@@ -1228,16 +1230,10 @@ export function ScheduleAnalyticsModal({ isOpen, onClose, onSchedule }: Schedule
 
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Frequency *</label>
-            <select
+            <ListSelect list="estimation_reports_frequency"
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly (Monday Morning)</option>
-              <option value="monthly">Monthly (1st of Month)</option>
-              <option value="quarterly">Quarterly</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>

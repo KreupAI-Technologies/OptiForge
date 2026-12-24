@@ -19,6 +19,7 @@ import { apiError, taskService } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';
 import { readable } from '@/lib/readable';
 import { useNames } from '@/lib/names';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Task {
   projectId?: string;
@@ -469,17 +470,13 @@ export default function TasksListPage() {
               </select>
 
               {/* Priority Filter */}
-              <select
+              <ListSelect list="severity_planning" keepEmpty
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Priority</option>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="relative w-full md:w-64">

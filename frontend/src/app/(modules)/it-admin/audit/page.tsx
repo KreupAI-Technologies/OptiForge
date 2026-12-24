@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { Search, Eye, CheckCircle, XCircle, AlertCircle, RefreshCw, X } from 'lucide-react';
 import { AuditLogService, AuditLog as ServiceAuditLog } from '@/services/audit-log.service';
 import { isToday } from '@/lib/local-day';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface AuditLog {
   id: string;
@@ -290,17 +291,13 @@ export default function AuditPage() {
                 <option value="reject">Reject</option>
               </select>
 
-              <select
+              <ListSelect list="severity" keepEmpty
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Severity</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
 

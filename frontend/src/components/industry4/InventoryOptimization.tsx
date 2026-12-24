@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ============================================================================
 // Types
@@ -616,18 +617,13 @@ export function InventoryOptimization({
             </CardTitle>
 
             <div className="flex items-center gap-3">
-              <select
+              <ListSelect list="severity" keepEmpty
                 value={filterUrgency}
                 onChange={e => setFilterUrgency(e.target.value as ReorderUrgency | 'all')}
                 className="h-8 dark:bg-gray-800 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Urgencies</option>
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-                <option value="none">No Action</option>
-              </select>
+              </ListSelect>
 
               <select
                 value={filterCategory}

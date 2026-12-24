@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { CreditCard, Calendar, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface IDCard {
   id: string;
@@ -45,7 +47,7 @@ export default function Page() {
     employeeCode: '',
     department: '',
     designation: '',
-    cardType: 'employee' as IDCard['cardType'],
+    cardType: listStart('hr_id_cards_card_type') as IDCard['cardType'],
     emergencyContact: '',
     bloodGroup: '',
     location: '',
@@ -102,7 +104,7 @@ export default function Page() {
         employeeCode: '',
         department: '',
         designation: '',
-        cardType: 'employee',
+        cardType: listStart('hr_id_cards_card_type'),
         emergencyContact: '',
         bloodGroup: '',
         location: '',
@@ -346,12 +348,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_id_cards_card_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="employee">Employee</option>
-              <option value="contractor">Contractor</option>
-              <option value="temp">Temporary</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -543,11 +542,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Card Type</label>
-                <select value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as IDCard['cardType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="employee">Employee</option>
-                  <option value="contractor">Contractor</option>
-                  <option value="temp">Temporary</option>
-                </select>
+                <ListSelect list="hr_id_cards_card_type" value={addForm.cardType} onChange={(e) => setAddForm({ ...addForm, cardType: e.target.value as IDCard['cardType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>

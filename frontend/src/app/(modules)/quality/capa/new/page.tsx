@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Activity, ArrowLeft, Save } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { capaService, CAPAType, CAPASource, CAPAPriority, type CreateCAPADto } from '@/services/capa.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function CreateCAPAPage() {
     const router = useRouter();
@@ -135,38 +135,18 @@ export default function CreateCAPAPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="type">Type *</Label>
-                                <Select
+                                <ListSelect list="quality_capa_type"
                                     value={formData.type}
-                                    onValueChange={(value: string) => handleSelectChange('type', value)}
-                                    required
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="corrective">Corrective Action</SelectItem>
-                                        <SelectItem value="preventive">Preventive Action</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(e) => handleSelectChange('type', e.target.value)}
+                                    required className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
 
                             <div className="space-y-2">
                                 <Label htmlFor="priority">Priority *</Label>
-                                <Select
+                                <ListSelect list="quality_priority"
                                     value={formData.priority}
-                                    onValueChange={(value: string) => handleSelectChange('priority', value)}
-                                    required
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select priority" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="critical">Critical</SelectItem>
-                                        <SelectItem value="high">High</SelectItem>
-                                        <SelectItem value="medium">Medium</SelectItem>
-                                        <SelectItem value="low">Low</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                    onChange={(e) => handleSelectChange('priority', e.target.value)}
+                                    required className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                             </div>
 
                             <div className="space-y-2">

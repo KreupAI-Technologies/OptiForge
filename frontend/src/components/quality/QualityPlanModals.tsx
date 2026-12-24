@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Save, Plus, Trash2, CheckCircle, AlertTriangle, FileText, Clipboard } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export interface QualityPlan {
   id: string;
@@ -139,26 +140,6 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
 
   if (!isOpen) return null;
 
-  const categories = [
-    'Raw Materials',
-    'Components',
-    'Sub-Assemblies',
-    'Final Products',
-    'Packaging',
-    'Finished Goods',
-  ];
-
-  const qualityStandards = [
-    'ISO 9001',
-    'NSF/ANSI',
-    'AS9100',
-    'ISO 13485',
-    'IATF 16949',
-    'ISO 17025',
-    'GMP',
-    'FDA 21 CFR Part 11',
-  ];
-
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
@@ -223,16 +204,11 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <select
+                <ListSelect list="quality_plan_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                  required />
               </div>
 
               <div>
@@ -248,16 +224,11 @@ export const CreateQualityPlanModal: React.FC<CreateQualityPlanModalProps> = ({ 
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quality Standard *</label>
-                <select
+                <ListSelect list="quality_standard"
                   value={formData.qualityStandard}
                   onChange={(e) => setFormData({ ...formData, qualityStandard: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  {qualityStandards.map((std) => (
-                    <option key={std} value={std}>{std}</option>
-                  ))}
-                </select>
+                  required />
               </div>
 
               <div>
@@ -575,26 +546,6 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
 
   if (!isOpen || !plan) return null;
 
-  const categories = [
-    'Raw Materials',
-    'Components',
-    'Sub-Assemblies',
-    'Final Products',
-    'Packaging',
-    'Finished Goods',
-  ];
-
-  const qualityStandards = [
-    'ISO 9001',
-    'NSF/ANSI',
-    'AS9100',
-    'ISO 13485',
-    'IATF 16949',
-    'ISO 17025',
-    'GMP',
-    'FDA 21 CFR Part 11',
-  ];
-
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
@@ -680,16 +631,11 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <select
+                <ListSelect list="quality_plan_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                  required />
               </div>
 
               <div>
@@ -704,16 +650,11 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Quality Standard *</label>
-                <select
+                <ListSelect list="quality_standard"
                   value={formData.qualityStandard}
                   onChange={(e) => setFormData({ ...formData, qualityStandard: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  {qualityStandards.map((std) => (
-                    <option key={std} value={std}>{std}</option>
-                  ))}
-                </select>
+                  required />
               </div>
 
               <div>

@@ -17,6 +17,8 @@ import {
     ChevronLeft,
     ChevronRight
 } from 'lucide-react';
+import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TimesheetEntry {
     id: string;
@@ -114,9 +116,6 @@ export default function TimesheetEntryPage() {
             setSaving(false);
         }
     };
-
-    const projects = ['ERP Implementation', 'Client Support', 'Training', 'Internal Tools', 'R&D'];
-    const tasks = ['Frontend Development', 'Backend Development', 'Testing', 'Bug Fixes', 'Code Review', 'Documentation', 'Team Meeting'];
 
     const getWeekDates = () => {
         const startOfWeek = new Date(selectedWeek);
@@ -287,9 +286,7 @@ export default function TimesheetEntryPage() {
                                             className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         >
                                             <option value="">Select Project</option>
-                                            {projects.map(p => (
-                                                <option key={p} value={p}>{p}</option>
-                                            ))}
+                                          <ProjectOptions valueKey="name" />
                                         </select>
                                     </div>
                                 </div>
@@ -298,16 +295,13 @@ export default function TimesheetEntryPage() {
                                     <label className="text-xs text-gray-500 mb-1 block">Task</label>
                                     <div className="flex items-center gap-2">
                                         <Tag className="w-4 h-4 text-gray-500" />
-                                        <select
+                                        <ListSelect list="hr_timesheet_task"
                                             value={entry.task}
                                             onChange={(e) => updateEntry(entry.id, 'task', e.target.value)}
                                             className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                                         >
                                             <option value="">Select Task</option>
-                                            {tasks.map(t => (
-                                                <option key={t} value={t}>{t}</option>
-                                            ))}
-                                        </select>
+                                        </ListSelect>
                                     </div>
                                 </div>
 

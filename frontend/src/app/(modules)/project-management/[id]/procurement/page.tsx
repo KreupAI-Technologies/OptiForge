@@ -16,6 +16,8 @@ import {
 } from '@/services/pm-execution.service';
 import { Truck, CheckCircle2, FileText } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface MaterialStatus {
     id: string;
@@ -36,7 +38,7 @@ export default function ProcurementDashboard() {
     const projectId = String(params?.id ?? '');
     const [prs, setPrs] = useState<ProjectRequisition[]>([]);
     const [candidates, setCandidates] = useState<Array<RequisitionCandidate & { selected: boolean; unitPrice: string; qty: string }> | null>(null);
-    const [prForm, setPrForm] = useState({ requiredByDate: '', priority: 'Medium' as 'Low' | 'Medium' | 'High' | 'Urgent', purpose: '' });
+    const [prForm, setPrForm] = useState({ requiredByDate: '', priority: listStart('projects_procurement_priority') as 'Low' | 'Medium' | 'High' | 'Urgent', purpose: '' });
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
 
@@ -53,7 +55,7 @@ export default function ProcurementDashboard() {
             }
             setCandidates(rows.map((r) => ({ ...r, selected: r.quantity > 0, qty: String(r.quantity), unitPrice: '0' })));
             const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-            setPrForm({ requiredByDate: due, priority: 'Medium', purpose: `Materials for project ${projectId}` });
+            setPrForm({ requiredByDate: due, priority: listStart('projects_procurement_priority'), purpose: `Materials for project ${projectId}` });
         } catch (e) {
             setError(apiErrorMessage(e, 'Could not load BOM lines'));
         }
@@ -283,9 +285,7 @@ export default function ProcurementDashboard() {
                                 <input type="date" value={prForm.requiredByDate} onChange={(e) => setPrForm({ ...prForm, requiredByDate: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Priority
-                                <select value={prForm.priority} onChange={(e) => setPrForm({ ...prForm, priority: e.target.value as typeof prForm.priority })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-                                    {['Low', 'Medium', 'High', 'Urgent'].map((p) => <option key={p}>{p}</option>)}
-                                </select>
+                                <ListSelect list="projects_procurement_priority" value={prForm.priority} onChange={(e) => setPrForm({ ...prForm, priority: e.target.value as typeof prForm.priority })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Purpose
                                 <input value={prForm.purpose} onChange={(e) => setPrForm({ ...prForm, purpose: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />

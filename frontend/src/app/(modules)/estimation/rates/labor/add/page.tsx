@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, AlertCircle } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const companyId = 'default-company-id'
 
@@ -16,7 +18,7 @@ export default function AddLaborRatePage() {
   const [skillCode, setSkillCode] = useState('')
   const [skillName, setSkillName] = useState('')
   const [department, setDepartment] = useState('')
-  const [skillLevel, setSkillLevel] = useState<'trainee' | 'skilled' | 'expert' | 'supervisor'>('skilled')
+  const [skillLevel, setSkillLevel] = useState<'trainee' | 'skilled' | 'expert' | 'supervisor'>(() => listStart('estimation_labor_skill_level'))
   const [standardRate, setStandardRate] = useState('')
   const [overtimeMultiplier, setOvertimeMultiplier] = useState('1.5')
   const [holidayMultiplier, setHolidayMultiplier] = useState('2.0')
@@ -24,21 +26,6 @@ export default function AddLaborRatePage() {
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
   const [notes, setNotes] = useState('')
   const [certifications, setCertifications] = useState('')
-
-  const departments = [
-    'Sink Manufacturing',
-    'Faucet Manufacturing',
-    'Countertop Manufacturing',
-    'Cookware Manufacturing',
-    'Cabinet Manufacturing',
-    'Appliances',
-    'Finishing',
-    'Quality Assurance',
-    'Maintenance',
-    'Production',
-    'Packaging',
-    'All Departments'
-  ]
 
   const handleBack = () => {
     router.push('/estimation/rates/labor')
@@ -178,16 +165,10 @@ export default function AddLaborRatePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Skill Level <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="estimation_labor_skill_level"
                       value={skillLevel}
                       onChange={(e) => setSkillLevel(e.target.value as 'trainee' | 'skilled' | 'expert' | 'supervisor')}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="trainee">Trainee</option>
-                      <option value="skilled">Skilled</option>
-                      <option value="expert">Expert</option>
-                      <option value="supervisor">Supervisor</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     <p className="text-xs text-gray-500 mt-1">Proficiency level</p>
                   </div>
 
@@ -208,16 +189,13 @@ export default function AddLaborRatePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Department <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="departments"
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Department</option>
-                      {departments.map(dept => (
-                        <option key={dept} value={dept}>{dept}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div className="col-span-2">

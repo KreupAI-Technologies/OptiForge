@@ -26,6 +26,8 @@ import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 function getCurrencySymbol(currency: string): string {
   const symbols: Record<string, string> = { INR: currencySign(), USD: currencySign(), EUR: '€', GBP: '£', AED: 'د.إ' };
@@ -58,7 +60,7 @@ export default function PriceListMasterPage() {
     priceListCode: '',
     priceListName: '',
     description: '',
-    priceListType: 'standard',
+    priceListType: listStart('price_list_type'),
     currency: companyCurrency(),
     effectiveFrom: '',
     effectiveTo: '',
@@ -154,7 +156,7 @@ export default function PriceListMasterPage() {
       priceListCode: '',
       priceListName: '',
       description: '',
-      priceListType: 'standard',
+      priceListType: listStart('price_list_type'),
       currency: companyCurrency(),
       effectiveFrom: '',
       effectiveTo: '',
@@ -1033,18 +1035,10 @@ export default function PriceListMasterPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Type
                 </label>
-                <select
+                <ListSelect list="price_list_type"
                   value={form.priceListType}
                   onChange={(e) => setForm({ ...form, priceListType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="standard">Standard</option>
-                  <option value="promotional">Promotional</option>
-                  <option value="seasonal">Seasonal</option>
-                  <option value="contract">Contract</option>
-                  <option value="wholesale">Wholesale</option>
-                  <option value="retail">Retail</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

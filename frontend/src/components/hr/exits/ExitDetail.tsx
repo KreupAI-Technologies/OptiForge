@@ -17,6 +17,8 @@ import { Badge, ReasonDialog, day, errText, input, money } from '../recruitment/
 import { AcceptDialog, EarlyReleaseDialog, InterviewDialog, PaymentDialog, SettlementDialog } from './ExitDialogs';
 import { printExitDocument } from './print';
 import { StageBadge } from './StageBadge';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export type ExitFocus = 'resignation' | 'clearance' | 'interview' | 'settlement' | 'documents';
 
@@ -56,7 +58,7 @@ export default function ExitDetail({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [newItem, setNewItem] = useState({ department: department ?? ('HR' as ExitDepartment), itemName: '' });
-  const [newAsset, setNewAsset] = useState({ assetType: 'laptop', assetName: '', assetTag: '' });
+  const [newAsset, setNewAsset] = useState({ assetType: listStart('hr_exit_asset_type'), assetName: '', assetTag: '' });
   const [interviewAt, setInterviewAt] = useState({ date: '', interviewer: '' });
 
   const run = async (fn: () => Promise<Exit | unknown>) => {
@@ -211,9 +213,7 @@ export default function ExitDetail({
                   </ul>
                   {!c.itClearance && c.status === 'in_progress' && (
                     <form className="flex gap-1 mt-2" onSubmit={(e) => { e.preventDefault(); if ((newAsset.assetName ?? '').trim()) run(() => api.addAsset(x.id, { ...newAsset, assetName: (newAsset.assetName ?? '').trim(), assetTag: newAsset.assetTag || undefined })).then(() => setNewAsset({ ...newAsset, assetName: '', assetTag: '' })); }}>
-                      <select className={`${input} py-1 text-xs w-28`} value={newAsset.assetType} onChange={(e) => setNewAsset({ ...newAsset, assetType: e.target.value })}>
-                        {['laptop', 'mobile', 'id_card', 'access_card', 'keys', 'vehicle', 'other'].map((t) => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
-                      </select>
+                      <ListSelect list="hr_exit_asset_type" className={`${input} py-1 text-xs w-28`} value={newAsset.assetType} onChange={(e) => setNewAsset({ ...newAsset, assetType: e.target.value })} />
                       <input className={`${input} py-1 text-xs`} placeholder="Asset" value={newAsset.assetName} onChange={(e) => setNewAsset({ ...newAsset, assetName: e.target.value })} />
                       <input className={`${input} py-1 text-xs w-24`} placeholder="Tag" value={newAsset.assetTag} onChange={(e) => setNewAsset({ ...newAsset, assetTag: e.target.value })} />
                       <button type="submit" className={secondary}>Add</button>

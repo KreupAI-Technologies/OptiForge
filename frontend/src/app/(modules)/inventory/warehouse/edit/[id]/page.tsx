@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Warehouse as WarehouseIcon, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface FormState {
   warehouseCode: string;
@@ -171,13 +172,9 @@ export default function WarehouseEditPage({ params: paramsPromise }: { params: P
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Type</label>
-              <select value={form.warehouseType} onChange={(e) => setField('warehouseType', e.target.value)} className={inputCls}>
+              <ListSelect list="inventory_warehouse_type" keepEmpty value={form.warehouseType} onChange={(e) => setField('warehouseType', e.target.value)} className={inputCls}>
                 <option value="">Select…</option>
-                <option value="Main Warehouse">Main Warehouse</option>
-                <option value="Branch Warehouse">Branch Warehouse</option>
-                <option value="Transit Warehouse">Transit Warehouse</option>
-                <option value="External Warehouse">External Warehouse</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>

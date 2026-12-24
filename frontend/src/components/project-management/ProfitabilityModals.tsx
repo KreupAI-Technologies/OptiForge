@@ -16,6 +16,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectProfitability {
   id: string;
@@ -506,18 +507,13 @@ export function RevenueRecognitionModal({ isOpen, onClose, project, onUpdate }: 
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Milestone</label>
-              <select
+              <ListSelect list="projects_billing_milestone"
                 value={milestone}
                 onChange={(e) => setMilestone(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select milestone</option>
-                <option value="Design Approval">Design Approval</option>
-                <option value="Material Delivery">Material Delivery</option>
-                <option value="Installation Complete">Installation Complete</option>
-                <option value="Testing Complete">Testing Complete</option>
-                <option value="Project Handover">Project Handover</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         </div>

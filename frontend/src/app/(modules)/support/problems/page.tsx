@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { AlertTriangle, Plus, Search, Eye, Clock, FileText, CheckCircle, Loader2, BookOpen } from 'lucide-react'
 import { itil, fmtDate, PROBLEM_STATUS_LABEL, type ProblemRecord } from '@/services/support-itil.service'
 import { ProblemDetailModal, ProblemStatusBadge } from '@/components/support/problems/ProblemWidgets'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const PRIORITY_TONE: Record<string, string> = {
   P1: 'text-red-600 bg-red-100 border-red-200',
@@ -100,10 +101,9 @@ export default function Problems() {
           <option value="all">All statuses</option>
           {Object.entries(PROBLEM_STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+        <ListSelect list="support_changes_priority" keepEmpty value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All priorities</option>
-          {['P1', 'P2', 'P3', 'P4', 'P5'].map(p => <option key={p}>{p}</option>)}
-        </select>
+        </ListSelect>
       </div>
 
       <div className="space-y-2">

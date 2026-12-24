@@ -28,6 +28,8 @@ import {
   Send,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ContactPerson {
   id: string;
@@ -91,37 +93,6 @@ interface VendorFormData {
   notes: string;
 }
 
-const INDIAN_STATES = [
-  'Andhra Pradesh',
-  'Arunachal Pradesh',
-  'Assam',
-  'Bihar',
-  'Chhattisgarh',
-  'Goa',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Manipur',
-  'Meghalaya',
-  'Mizoram',
-  'Nagaland',
-  'Odisha',
-  'Punjab',
-  'Rajasthan',
-  'Sikkim',
-  'Tamil Nadu',
-  'Telangana',
-  'Tripura',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-];
-
 const CATEGORY_OPTIONS = [
   'Raw Materials',
   'Finished Goods',
@@ -152,9 +123,6 @@ const MATERIAL_OPTIONS = [
   'Adhesives & Sealants',
 ];
 
-const ACCOUNT_TYPES = ['Current Account', 'Savings Account', 'Cash Credit Account'];
-
-const PAYMENT_METHODS = ['NEFT/RTGS', 'Cheque', 'LC (Letter of Credit)', 'Bank Transfer', 'UPI'];
 
 const KYC_CHECKLIST = [
   { id: 'gst', label: 'GST Certificate', required: true },
@@ -207,7 +175,7 @@ export default function VendorAddPage() {
     ifscCode: '',
     accountType: '',
     paymentNetDays: 30,
-    paymentMethod: 'NEFT/RTGS',
+    paymentMethod: listStart('crm_customers_payment_method'),
     discountTerms: '',
     categories: [],
     specificMaterials: [],
@@ -907,16 +875,10 @@ export default function VendorAddPage() {
                     <div className="flex items-center justify-between mb-3">
                       <div className="flex items-center space-x-2">
                         {getAddressIcon(address.type)}
-                        <select
+                        <ListSelect list="procurement_vendors_type"
                           value={address.type}
                           onChange={(e) => updateAddress(address.id, 'type', e.target.value)}
-                          className="h-8 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="registered">Registered Office</option>
-                          <option value="factory">Factory</option>
-                          <option value="warehouse">Warehouse</option>
-                          <option value="office">Branch Office</option>
-                        </select>
+                          className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <button
                         onClick={() => removeAddress(address.id)}
@@ -969,7 +931,7 @@ export default function VendorAddPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">State *</label>
-                        <select
+                        <ListSelect list="states" keepEmpty
                           value={address.state}
                           onChange={(e) => updateAddress(address.id, 'state', e.target.value)}
                           className={`w-full px-3 py-2 border rounded-lg text-sm ${
@@ -977,12 +939,7 @@ export default function VendorAddPage() {
                           }`}
                         >
                           <option value="">Select State</option>
-                          {INDIAN_STATES.map((state) => (
-                            <option key={state} value={state}>
-                              {state}
-                            </option>
-                          ))}
-                        </select>
+                        </ListSelect>
                         {errors[`address_${index}_state`] && (
                           <p className="text-xs text-red-500 mt-1">{errors[`address_${index}_state`]}</p>
                         )}
@@ -1077,18 +1034,13 @@ export default function VendorAddPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Account Type</label>
-                <select
+                <ListSelect list="bank_account_type"
                   value={formData.accountType}
                   onChange={(e) => handleInputChange('accountType', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Type</option>
-                  {ACCOUNT_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
+                </ListSelect>
               </div>
             </div>
 
@@ -1108,17 +1060,10 @@ export default function VendorAddPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
-                  <select
+                  <ListSelect list="crm_customers_payment_method"
                     value={formData.paymentMethod}
                     onChange={(e) => handleInputChange('paymentMethod', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {PAYMENT_METHODS.map((method) => (
-                      <option key={method} value={method}>
-                        {method}
-                      </option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Discount Terms</label>

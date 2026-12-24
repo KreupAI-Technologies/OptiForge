@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, XCircle, AlertTriangle, Activity, Users, Clock, Filter, ArrowUpDown, Zap } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -291,17 +292,13 @@ export default function IncidentsPage() {
           <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-              <select
+              <ListSelect list="support_problems_impact" keepEmpty
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Severities</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -323,19 +320,13 @@ export default function IncidentsPage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="support_incidents_category_filter" keepEmpty
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="system_outage">System Outage</option>
-                <option value="performance">Performance</option>
-                <option value="security">Security</option>
-                <option value="data_loss">Data Loss</option>
-                <option value="integration">Integration</option>
-                <option value="hardware">Hardware</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-end">

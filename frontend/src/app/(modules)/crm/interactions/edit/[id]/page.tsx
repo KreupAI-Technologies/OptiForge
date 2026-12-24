@@ -27,6 +27,7 @@ import { useCrmParties } from '@/components/crm/use-crm-parties';
 import { withValue } from '@/lib/use-employee-options';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { RecordOptions } from '@/components/crm/RecordOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InteractionFormData {
   type: string;
@@ -179,13 +180,6 @@ export default function EditInteractionPage() {
     { value: 'support', label: 'Support', icon: Headphones },
     { value: 'complaint', label: 'Complaint', icon: AlertCircle },
     { value: 'feedback', label: 'Feedback', icon: ThumbsUp },
-  ];
-
-  const outcomeOptions = [
-    { value: 'positive', label: 'Positive', color: 'text-green-700' },
-    { value: 'neutral', label: 'Neutral', color: 'text-gray-700' },
-    { value: 'negative', label: 'Negative', color: 'text-red-700' },
-    { value: 'follow_up_required', label: 'Follow-up Required', color: 'text-yellow-700' },
   ];
 
   const steps = [
@@ -397,15 +391,10 @@ export default function EditInteractionPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Outcome <span className="text-red-500">*</span>
                     </label>
-                    <select
+                    <ListSelect list="outcome" keepEmpty
                       value={formData.outcome}
                       onChange={(e) => updateFormData('outcome', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {outcomeOptions.map(option => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>

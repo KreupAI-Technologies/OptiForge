@@ -2,10 +2,12 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // 1. Create Project Modal (Blue)
 export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {
-  const [formData, setFormData] = useState({ projectName: '', projectCode: '', customer: '', startDate: '', endDate: '', budget: '', type: 'Commercial Kitchen' });
+  const [formData, setFormData] = useState({ projectName: '', projectCode: '', customer: '', startDate: '', endDate: '', budget: '', type: listStart('projects_dashboard_type') });
   const isValid = formData.projectName && formData.projectCode && formData.customer && formData.startDate;
   if (!isOpen) return null;
   return (
@@ -20,7 +22,7 @@ export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Name *</label><input type="text" value={formData.projectName} onChange={(e) => setFormData({...formData, projectName: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Code *</label><input type="text" value={formData.projectCode} onChange={(e) => setFormData({...formData, projectCode: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Customer *</label><input type="text" value={formData.customer} onChange={(e) => setFormData({...formData, customer: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><select value={formData.type} onChange={(e) => setFormData({...formData, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option>Commercial Kitchen</option><option>Cold Room</option><option>Modular Kitchen</option><option>Industrial Kitchen</option></select></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><ListSelect list="projects_dashboard_type" value={formData.type} onChange={(e) => setFormData({...formData, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">End Date</label><input type="date" value={formData.endDate} onChange={(e) => setFormData({...formData, endDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Budget</label><input type="text" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder={currencySign()} /></div>
@@ -74,9 +76,13 @@ export function FilterDashboardModal({ isOpen, onClose, onApply }: any) {
         <div className="p-3">
           <div className="grid grid-cols-2 gap-2">
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Status</label><select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Status</option><option value="Active">Active</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option></select></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Priority</label><select value={filters.priority} onChange={(e) => setFilters({...filters, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Priority</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Priority</label><ListSelect list="projects_procurement_priority" keepEmpty value={filters.priority} onChange={(e) => setFilters({...filters, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <option value="all">All Priority</option>
+            </ListSelect></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label><select value={filters.dateRange} onChange={(e) => setFilters({...filters, dateRange: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Time</option><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option></select></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><select value={filters.type} onChange={(e) => setFilters({...filters, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Types</option><option>Commercial Kitchen</option><option>Cold Room</option><option>Modular Kitchen</option></select></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><ListSelect list="projects_dashboard_type" keepEmpty value={filters.type} onChange={(e) => setFilters({...filters, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <option value="all">All Types</option>
+            </ListSelect></div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">

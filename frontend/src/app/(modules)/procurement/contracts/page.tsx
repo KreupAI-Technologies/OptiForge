@@ -56,6 +56,7 @@ import { AttachmentsService } from '@/services/attachments.service'
 import { exportToCsv } from '@/lib/export'
 import { openUrl } from '@/lib/safe-url';
 import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const CONTRACT_ENTITY = 'vendor_contract'
 
@@ -659,30 +660,21 @@ export default function ContractsPage() {
               <option value="under_review">Under Review</option>
             </select>
 
-            <select
+            <ListSelect list="procurement_contract_type" keepEmpty
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="purchase">Purchase</option>
-              <option value="service">Service</option>
-              <option value="maintenance">Maintenance</option>
-              <option value="lease">Lease</option>
-              <option value="nda">NDA</option>
-              <option value="framework">Framework</option>
-            </select>
+            </ListSelect>
 
-            <select
+            <ListSelect list="risk" keepEmpty
               value={selectedRisk}
               onChange={(e) => setSelectedRisk(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Risk Levels</option>
-              <option value="low">Low Risk</option>
-              <option value="medium">Medium Risk</option>
-              <option value="high">High Risk</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { crmService, asArray, type CrmActivityRecord } from '@/services/crm.serv
 import CrmDataState from './CrmDataState';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from './ActivityRecordDialog';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export interface Activity {
   id: string;
@@ -253,18 +254,13 @@ export default function ActivityManagementTracking() {
       {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center space-x-3">
-          <select
+          <ListSelect list="activity_type" keepEmpty
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-            <option value="call">Calls</option>
-            <option value="email">Emails</option>
-            <option value="meeting">Meetings</option>
-            <option value="task">Tasks</option>
-            <option value="note">Notes</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

@@ -13,10 +13,10 @@ import {
   type Failure,
   type RecoveryAction,
 } from '@/services/workflow-logic.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 export type { ErrorSeverity, RecoveryAction, ErrorPolicy, Failure } from '@/services/workflow-logic.service'
-
-const SEVERITIES: ErrorSeverity[] = ['critical', 'high', 'medium', 'low']
 const ACTIONS: RecoveryAction[] = ['retry', 'skip', 'fallback', 'notify', 'manual']
 const severityColor: Record<ErrorSeverity, string> = {
   critical: 'bg-red-100 text-red-700 border-red-300',
@@ -38,7 +38,7 @@ type PolicyForm = {
   enabled: boolean
 }
 const emptyForm: PolicyForm = {
-  name: '', description: '', errorPattern: '', severity: 'medium', maxRetries: 3, retryDelayMs: 5000,
+  name: '', description: '', errorPattern: '', severity: listStart('severity'), maxRetries: 3, retryDelayMs: 5000,
   recoveryActions: ['retry'], fallbackWorkflow: '', notificationChannels: '', enabled: true,
 }
 
@@ -283,9 +283,7 @@ export default function ErrorHandling() {
               <input className="h-8 mt-1 w-full font-mono rounded border border-gray-300 px-2 text-sm" value={form.errorPattern} onChange={(e) => setForm({ ...form, errorPattern: e.target.value })} placeholder="timeout|ECONNRESET" />
             </label>
             <label>Severity
-              <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value as ErrorSeverity })}>
-                {SEVERITIES.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+              <ListSelect list="severity" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value as ErrorSeverity })} />
             </label>
             <label>Fallback workflow<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.fallbackWorkflow} onChange={(e) => setForm({ ...form, fallbackWorkflow: e.target.value })} /></label>
             <label>Max retries<input type="number" min={0} max={20} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.maxRetries} onChange={(e) => setForm({ ...form, maxRetries: Number(e.target.value) })} /></label>

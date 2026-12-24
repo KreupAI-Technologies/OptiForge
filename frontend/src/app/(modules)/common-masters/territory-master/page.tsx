@@ -9,6 +9,7 @@ import { Territory, getChildTerritories } from '@/data/common-masters/territorie
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function TerritoryMasterPage() {
   const [territories, setTerritories] = useState<Territory[]>([]);
@@ -555,35 +556,25 @@ export default function TerritoryMasterPage() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Territory Type
               </label>
-              <select
+              <ListSelect list="masters_territory_master_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="country">Country</option>
-                <option value="region">Region</option>
-                <option value="state">State</option>
-                <option value="zone">Zone</option>
-                <option value="city">City</option>
-                <option value="area">Area</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Region
               </label>
-              <select
+              <ListSelect list="masters_territory_master_region" keepEmpty
                 value={filterRegion}
                 onChange={(e) => setFilterRegion(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Regions</option>
-                <option value="North">North India</option>
-                <option value="South">South India</option>
-                <option value="East">East India</option>
-                <option value="West">West India</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

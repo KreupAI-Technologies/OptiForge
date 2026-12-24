@@ -24,9 +24,11 @@ import { parseCsv } from '@/lib/import';
 import { toCsv } from '@/lib/csv';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import {
-  LABOR_CATEGORIES, LABOR_SHIFTS, LaborEntry, laborApi, laborErrorMessage, laborStats, laborTemplateRows,
+  LaborEntry, laborApi, laborErrorMessage, laborStats, laborTemplateRows,
 } from '@/components/project-management/labor-entries';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 type FormState = {
   date: string; projectId: string; workPackage: string; laborCategory: string; shift: string;
@@ -36,7 +38,7 @@ type FormState = {
 
 const today = () => new Date().toISOString().slice(0, 10);
 const emptyForm = (): FormState => ({
-  date: today(), projectId: '', workPackage: '', laborCategory: 'Skilled', shift: 'Day', workersDeployed: '',
+  date: today(), projectId: '', workPackage: '', laborCategory: listStart('labor_category'), shift: listStart('projects_labor_tracking_shift'), workersDeployed: '',
   hoursWorked: '8', overtimeHours: '0', plannedManhours: '', hourlyRate: '', overtimeRate: '', supervisor: '',
   workDescription: '', remarks: '',
 });
@@ -267,10 +269,9 @@ export default function LaborTrackingPage() {
           <option value="all">All projects</option>
           {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <select className={inputCls} value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+        <ListSelect list="labor_category" keepEmpty className={inputCls} value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
           <option value="all">All categories</option>
-          {LABOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        </ListSelect>
         <select className={inputCls} value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
           <option value="all">All statuses</option>
           <option value="pending">Pending</option>
@@ -380,17 +381,13 @@ export default function LaborTrackingPage() {
             </Field>
             <Field label="Work package *" wide><input className={inputCls} value={form.workPackage} onChange={set('workPackage')} /></Field>
             <Field label="Category">
-              <select className={inputCls} value={form.laborCategory} onChange={set('laborCategory')}>
-                {LABOR_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              <ListSelect list="labor_category" className={inputCls} value={form.laborCategory} onChange={set('laborCategory')} />
             </Field>
             <Field label="Workers *"><input type="number" min={1} step={1} className={inputCls} value={form.workersDeployed} onChange={set('workersDeployed')} /></Field>
             <Field label="Hours per worker"><input type="number" min={0} max={24} step={0.5} className={inputCls} value={form.hoursWorked} onChange={set('hoursWorked')} /></Field>
             <Field label="Overtime per worker"><input type="number" min={0} max={24} step={0.5} className={inputCls} value={form.overtimeHours} onChange={set('overtimeHours')} /></Field>
             <Field label="Shift">
-              <select className={inputCls} value={form.shift} onChange={set('shift')}>
-                {LABOR_SHIFTS.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+              <ListSelect list="projects_labor_tracking_shift" className={inputCls} value={form.shift} onChange={set('shift')} />
             </Field>
             <Field label="Planned manhours"><input type="number" min={0} className={inputCls} value={form.plannedManhours} onChange={set('plannedManhours')} /></Field>
             <Field label={`Hourly rate (${currencySign()})`}><input type="number" min={0} className={inputCls} value={form.hourlyRate} onChange={set('hourlyRate')} /></Field>

@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Calendar, AlertCircle, CheckCircle, Calculator } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface NewOvertimeRequestModalProps {
   isOpen: boolean;
@@ -152,21 +153,14 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Department *
                 </label>
-                <select
+                <ListSelect list="departments"
                   value={formData.department}
                   onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                   required
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select department</option>
-                  <option value="Production">Production</option>
-                  <option value="Quality">Quality</option>
-                  <option value="IT">IT</option>
-                  <option value="HR">HR</option>
-                  <option value="Finance">Finance</option>
-                  <option value="Logistics">Logistics</option>
-                  <option value="Marketing">Marketing</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -208,19 +202,14 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Shift Type *
                 </label>
-                <select
+                <ListSelect list="hr_new_overtime_request_shift_type"
                   value={formData.shiftType}
                   onChange={(e) => setFormData({ ...formData, shiftType: e.target.value })}
                   required
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select shift type</option>
-                  <option value="General Day Shift">General Day Shift (9 AM - 6 PM)</option>
-                  <option value="Morning Shift">Morning Shift (6 AM - 3 PM)</option>
-                  <option value="Evening Shift">Evening Shift (3 PM - 12 AM)</option>
-                  <option value="Night Shift">Night Shift (10 PM - 7 AM)</option>
-                  <option value="Flexible Shift">Flexible Shift</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
           </div>
@@ -331,23 +320,14 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Reason for Overtime *
                 </label>
-                <select
+                <ListSelect list="hr_new_overtime_request_reason"
                   value={formData.reason}
                   onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                   required
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select reason</option>
-                  <option value="Urgent production target completion">Urgent production target completion</option>
-                  <option value="Equipment maintenance">Equipment maintenance</option>
-                  <option value="Quality inspection">Quality inspection</option>
-                  <option value="Server/IT maintenance">Server/IT maintenance</option>
-                  <option value="Client delivery deadline">Client delivery deadline</option>
-                  <option value="Month-end closing">Month-end closing</option>
-                  <option value="Special project">Special project</option>
-                  <option value="Emergency work">Emergency work</option>
-                  <option value="Other">Other</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">

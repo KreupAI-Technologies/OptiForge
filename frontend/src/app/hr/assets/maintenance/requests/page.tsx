@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Wrench, User, Clock, AlertCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface MaintenanceRequest {
   id: string;
@@ -66,13 +68,13 @@ export default function Page() {
   const emptyForm = {
     assetTag: '',
     assetName: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     requestedBy: '',
     employeeCode: '',
     department: '',
-    issueType: 'hardware_failure',
+    issueType: listStart('hr_requests_issue_type'),
     issueDescription: '',
-    priority: 'medium',
+    priority: listStart('priority'),
     location: '',
     contactNumber: '',
   };
@@ -300,25 +302,15 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-            <select value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="priority" keepEmpty value={selectedPriority} onChange={(e) => setSelectedPriority(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Priorities</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="asset_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="mobile">Mobile</option>
-              <option value="printer">Printer</option>
-              <option value="server">Server</option>
-              <option value="network">Network</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -575,25 +567,11 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="printer">Printer</option>
-                    <option value="server">Server</option>
-                    <option value="network">Network</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
-                  </select>
+                  <ListSelect list="priority" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Requested By</label>
@@ -609,14 +587,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-                  <select value={form.issueType} onChange={(e) => setForm({ ...form, issueType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="hardware_failure">Hardware Failure</option>
-                    <option value="software_issue">Software Issue</option>
-                    <option value="performance">Performance Issue</option>
-                    <option value="peripheral">Peripheral Issue</option>
-                    <option value="network">Network Issue</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="hr_requests_issue_type" value={form.issueType} onChange={(e) => setForm({ ...form, issueType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>

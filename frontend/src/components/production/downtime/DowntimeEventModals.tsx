@@ -21,6 +21,8 @@ import {
   Info,
 } from 'lucide-react'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -120,27 +122,6 @@ interface DeleteDowntimeModalProps {
   onConfirm: (reason: string) => void
 }
 
-// ============================================================================
-// Equipment Options
-// ============================================================================
-
-const EQUIPMENT_OPTIONS = [
-  'CNC Machine 01',
-  'CNC Machine 02',
-  'Injection Molding Press A',
-  'Injection Molding Press B',
-  'Assembly Line 1',
-  'Assembly Line 2',
-  'Packaging Line',
-  'Welding Station 01',
-  'Paint Booth',
-  'Heat Treatment Furnace',
-  'Quality Inspection Station',
-  'Material Handling Robot',
-  'Warehouse Forklift 03',
-  'Conveyor System',
-]
-
 const CATEGORY_OPTIONS = [
   { value: 'breakdown', label: 'Equipment Breakdown' },
   { value: 'maintenance', label: 'Planned Maintenance' },
@@ -149,13 +130,6 @@ const CATEGORY_OPTIONS = [
   { value: 'no-operator', label: 'No Operator Available' },
   { value: 'power-outage', label: 'Power Outage' },
   { value: 'quality-issue', label: 'Quality Issue' },
-]
-
-const SEVERITY_OPTIONS = [
-  { value: 'critical', label: 'Critical', color: 'text-red-600' },
-  { value: 'high', label: 'High', color: 'text-orange-600' },
-  { value: 'medium', label: 'Medium', color: 'text-yellow-600' },
-  { value: 'low', label: 'Low', color: 'text-blue-600' },
 ]
 
 // ============================================================================
@@ -365,11 +339,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 }`}
               >
                 <option value="">Select equipment...</option>
-                {EQUIPMENT_OPTIONS.map((equipment) => (
-                  <option key={equipment} value={equipment}>
-                    {equipment}
-                  </option>
-                ))}
+                <RecordOptions of="equipment" value={formData.equipment} />
               </select>
               {errors.equipment && (
                 <p className="mt-1 text-sm text-red-600">{errors.equipment}</p>
@@ -382,7 +352,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="production_downtime_event_category"
                   value={formData.category}
                   onChange={(e) => handleChange('category', e.target.value)}
                   className={`w-full px-4 py-2 border rounded-lg ${
@@ -390,12 +360,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                   }`}
                 >
                   <option value="">Select category...</option>
-                  {CATEGORY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                </ListSelect>
                 {errors.category && (
                   <p className="mt-1 text-sm text-red-600">{errors.category}</p>
                 )}
@@ -405,7 +370,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Severity <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="severity"
                   value={formData.severity}
                   onChange={(e) => handleChange('severity', e.target.value)}
                   className={`w-full px-4 py-2 border rounded-lg ${
@@ -413,12 +378,7 @@ export const LogDowntimeModal: React.FC<LogDowntimeModalProps> = ({
                   }`}
                 >
                   <option value="">Select severity...</option>
-                  {SEVERITY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                </ListSelect>
                 {errors.severity && (
                   <p className="mt-1 text-sm text-red-600">{errors.severity}</p>
                 )}
@@ -1065,19 +1025,12 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="production_downtime_event_category"
                   value={formData.category}
                   onChange={(e) => handleChange('category', e.target.value)}
                   className={`w-full px-4 py-2 border rounded-lg ${
                     errors.category ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                >
-                  {CATEGORY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  }`} />
                 {errors.category && (
                   <p className="mt-1 text-sm text-red-600">{errors.category}</p>
                 )}
@@ -1087,19 +1040,12 @@ export const EditDowntimeEventModal: React.FC<EditDowntimeEventModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Severity <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="severity"
                   value={formData.severity}
                   onChange={(e) => handleChange('severity', e.target.value)}
                   className={`w-full px-4 py-2 border rounded-lg ${
                     errors.severity ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                >
-                  {SEVERITY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
+                  }`} />
                 {errors.severity && (
                   <p className="mt-1 text-sm text-red-600">{errors.severity}</p>
                 )}

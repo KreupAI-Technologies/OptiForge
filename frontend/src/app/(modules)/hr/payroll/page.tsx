@@ -19,6 +19,7 @@ import { PayrollRunsService, apiError } from '@/services/payroll-runs.service'
 import { exportToCsv } from '@/lib/export'
 import { readable } from '@/lib/readable';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PayrollRecord {
   id: string
@@ -271,19 +272,13 @@ export default function PayrollPage() {
                 <option value="on_hold">On Hold</option>
               </select>
 
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Production">Production</option>
-                <option value="Quality Control">Quality Control</option>
-                <option value="Engineering">Engineering</option>
-                <option value="HR">HR</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Finance">Finance</option>
-              </select>
+              </ListSelect>
             </div>
 
             <Button

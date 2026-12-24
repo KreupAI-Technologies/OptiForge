@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Package, User, Calendar, MapPin, CheckCircle, Clock, Send, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AssetAllocation {
   id: string;
@@ -35,13 +37,13 @@ export default function Page() {
   const emptyAllocForm = {
     assetTag: '',
     assetName: '',
-    category: 'laptop' as AssetAllocation['category'],
+    category: listStart('hr_allocation_category') as AssetAllocation['category'],
     employeeName: '',
     employeeCode: '',
     department: '',
     designation: '',
     location: '',
-    condition: 'good' as AssetAllocation['condition'],
+    condition: listStart('hr_allocation_condition') as AssetAllocation['condition'],
     allocatedBy: '',
     remarks: '',
   };
@@ -262,34 +264,23 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select
+            <ListSelect list="hr_allocation_category" keepEmpty
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="mobile">Mobile</option>
-              <option value="monitor">Monitor</option>
-              <option value="furniture">Furniture</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select
+            <ListSelect list="departments" keepEmpty
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
-              <option value="Sales">Sales</option>
-              <option value="IT">IT</option>
-              <option value="HR">HR</option>
-              <option value="Finance">Finance</option>
-              <option value="Marketing">Marketing</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -514,23 +505,11 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                  <select value={allocForm.category} onChange={(e) => setAllocForm({ ...allocForm, category: e.target.value as AssetAllocation['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="furniture">Furniture</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="hr_allocation_category" value={allocForm.category} onChange={(e) => setAllocForm({ ...allocForm, category: e.target.value as AssetAllocation['category'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-                  <select value={allocForm.condition} onChange={(e) => setAllocForm({ ...allocForm, condition: e.target.value as AssetAllocation['condition'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="excellent">Excellent</option>
-                    <option value="good">Good</option>
-                    <option value="fair">Fair</option>
-                    <option value="poor">Poor</option>
-                  </select>
+                  <ListSelect list="hr_allocation_condition" value={allocForm.condition} onChange={(e) => setAllocForm({ ...allocForm, condition: e.target.value as AssetAllocation['condition'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Employee Name</label>

@@ -35,6 +35,8 @@ import { PrintPreview } from '@/components/print/PrintPreview';
 import { POTemplate } from '@/components/print/PDFTemplates';
 import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart, listStartNumber } from '@/lib/option-lists';
 
 // Field help content
 const FIELD_HELP = {
@@ -118,8 +120,8 @@ const initialFormData: FormData = {
   items: [],
   deliveryAddress: '',
   expectedDelivery: '',
-  deliveryTerms: 'Delivered',
-  paymentTerms: 'Net 30',
+  deliveryTerms: '',
+  paymentTerms: '',
   taxType: 'CGST+SGST',
   notes: '',
   termsAndConditions: '1. Delivery within specified date is mandatory.\n2. Quality as per approved samples.\n3. Packing must be adequate for safe transport.',
@@ -130,36 +132,9 @@ const initialFormData: FormData = {
 type VendorOption = { label: string; value: string; gstin: string; address: string; contact: string };
 type ProjectOption = { label: string; value: string };
 
-const UNITS = [
-  { label: 'pcs', value: 'pcs' },
-  { label: 'sets', value: 'sets' },
-  { label: 'sheets', value: 'sheets' },
-  { label: 'kg', value: 'kg' },
-  { label: 'm', value: 'm' },
-];
 
-const TAX_RATES = [
-  { label: '0%', value: '0' },
-  { label: '5%', value: '5' },
-  { label: '12%', value: '12' },
-  { label: '18%', value: '18' },
-  { label: '28%', value: '28' },
-];
 
-const DELIVERY_TERMS = [
-  { label: 'Delivered to Site', value: 'Delivered' },
-  { label: 'Ex-Works (Pickup)', value: 'Ex-Works' },
-  { label: 'FOB (Free on Board)', value: 'FOB' },
-  { label: 'CIF (Cost Insurance Freight)', value: 'CIF' },
-];
 
-const PAYMENT_TERMS = [
-  { label: '100% Advance', value: 'Advance' },
-  { label: '50% Advance, 50% on Delivery', value: '50-50' },
-  { label: 'Net 15 Days', value: 'Net 15' },
-  { label: 'Net 30 Days', value: 'Net 30' },
-  { label: 'Net 60 Days', value: 'Net 60' },
-];
 
 const TAX_TYPES = [
   { label: 'CGST + SGST (Same State)', value: 'CGST+SGST' },
@@ -284,10 +259,10 @@ export default function POCreationEnhancedPage() {
       description: '',
       hsnCode: '',
       quantity: 1,
-      unit: 'pcs',
+      unit: listStart('projects_accessory_unit'),
       unitPrice: 0,
       discount: 0,
-      taxRate: 18,
+      taxRate: listStartNumber('tax_rate'),
       amount: 0,
     };
     setFormData(prev => ({ ...prev, items: [...prev.items, newItem] }));
@@ -547,11 +522,10 @@ export default function POCreationEnhancedPage() {
                         />
                       </td>
                       <td className="min-w-[100px]">
-                        <SearchableSelect
-                          options={UNITS}
+                        <ListSelect list="projects_accessory_unit"
                           value={item.unit}
-                          onChange={(val) => updateItem(item.id, 'unit', val)}
-                          placeholder="Unit"
+                          onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                       <td>
@@ -574,11 +548,10 @@ export default function POCreationEnhancedPage() {
                         />
                       </td>
                       <td className="min-w-[100px]">
-                        <SearchableSelect
-                          options={TAX_RATES}
-                          value={item.taxRate.toString()}
-                          onChange={(val) => updateItem(item.id, 'taxRate', parseFloat(val))}
-                          placeholder="Tax"
+                        <ListSelect list="tax_rate"
+                          value={item.taxRate}
+                          onChange={(e) => updateItem(item.id, 'taxRate', parseFloat(e.target.value))}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                       <td className="text-right font-semibold text-gray-900">
@@ -672,11 +645,10 @@ export default function POCreationEnhancedPage() {
                   Delivery Terms
                   <HelpIcon content={FIELD_HELP.deliveryTerms.content} title={FIELD_HELP.deliveryTerms.title} />
                 </label>
-                <SearchableSelect
-                  options={DELIVERY_TERMS}
+                <ListSelect list="delivery_terms"
                   value={formData.deliveryTerms}
-                  onChange={(val) => updateFormData('deliveryTerms', val)}
-                  placeholder="Select Terms"
+                  onChange={(e) => updateFormData('deliveryTerms', e.target.value)}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
             </div>
@@ -697,11 +669,10 @@ export default function POCreationEnhancedPage() {
                   Payment Terms
                   <HelpIcon content={FIELD_HELP.paymentTerms.content} title={FIELD_HELP.paymentTerms.title} />
                 </label>
-                <SearchableSelect
-                  options={PAYMENT_TERMS}
+                <ListSelect list="payment_terms"
                   value={formData.paymentTerms}
-                  onChange={(val) => updateFormData('paymentTerms', val)}
-                  placeholder="Select Terms"
+                  onChange={(e) => updateFormData('paymentTerms', e.target.value)}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
 

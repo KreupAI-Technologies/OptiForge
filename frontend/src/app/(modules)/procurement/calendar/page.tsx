@@ -27,6 +27,7 @@ import { purchaseOrderService } from '@/services/purchase-order.service'
 import { exportToCsv } from '@/lib/export'
 import { rowMatches } from '@/lib/row-search'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type CalendarEventView = {
   id: string
@@ -124,11 +125,7 @@ function EventForm({
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-          <select value={form.priority} onChange={(e) => set('priority', e.target.value)} className={input}>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          <ListSelect list="priority_basic" value={form.priority} onChange={(e) => set('priority', e.target.value)} className={input} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">

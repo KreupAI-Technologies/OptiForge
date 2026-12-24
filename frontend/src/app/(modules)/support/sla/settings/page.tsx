@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { Save, Plus, Trash2, Clock, AlertTriangle, Calendar, Settings as SettingsIcon } from 'lucide-react'
 import { SlaSettingsService } from '@/services/support.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 interface SLAConfig {
   id: string
@@ -385,7 +386,7 @@ export default function SLASettings() {
                           }}
                           className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
-                        <select
+                        <ListSelect list="response_unit"
                           value={config.responseUnit}
                           onChange={(e) => {
                             const updated = slaConfigs.map(c => 
@@ -394,12 +395,7 @@ export default function SLASettings() {
                             setSlaConfigs(updated)
                             setUnsavedChanges(true)
                           }}
-                          className="h-8 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="minutes">Minutes</option>
-                          <option value="hours">Hours</option>
-                          <option value="days">Days</option>
-                        </select>
+                          className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       </div>
                     </div>
 
@@ -415,15 +411,10 @@ export default function SLASettings() {
                           onChange={(e) => setCfg(config.id, { resolutionTime: Number(e.target.value) || 0 })}
                           className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
                         />
-                        <select
+                        <ListSelect list="resolution_unit"
                           value={config.resolutionUnit}
                           onChange={(e) => setCfg(config.id, { resolutionUnit: e.target.value as SLAConfig['resolutionUnit'] })}
-                          className="h-8 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="minutes">Minutes</option>
-                          <option value="hours">Hours</option>
-                          <option value="days">Days</option>
-                        </select>
+                          className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       </div>
                     </div>
 
@@ -651,16 +642,10 @@ export default function SLASettings() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Escalate To
                       </label>
-                      <select
+                      <ListSelect list="support_sla_escalate_to"
                         value={rule.escalateTo}
                         onChange={(e) => setRule(rule.id, { escalateTo: e.target.value })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="Team Lead">Team Lead</option>
-                        <option value="Manager">Manager</option>
-                        <option value="Director">Director</option>
-                        <option value="VP">VP</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>

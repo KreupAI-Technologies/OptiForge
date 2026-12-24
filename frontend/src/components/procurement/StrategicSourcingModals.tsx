@@ -10,6 +10,8 @@ import {
   Award,
   Activity,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // ========================
 // Type Definitions
@@ -106,20 +108,14 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <select
+                <ListSelect list="procurement_strategic_sourcing_category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select category</option>
-                  <option value="raw-materials">Raw Materials</option>
-                  <option value="components">Components & Parts</option>
-                  <option value="services">Services</option>
-                  <option value="it">IT & Software</option>
-                  <option value="facilities">Facilities & MRO</option>
-                  <option value="logistics">Logistics</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -149,16 +145,10 @@ export function CreateSourcingProjectModal({ isOpen, onClose, onSubmit }: Create
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Timeline</label>
-                <select
+                <ListSelect list="timeline"
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="3-months">3 Months</option>
-                  <option value="6-months">6 Months</option>
-                  <option value="12-months">12 Months</option>
-                  <option value="custom">Custom</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -215,7 +205,7 @@ interface AnalyzeSpendModalProps {
 }
 
 export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendModalProps) {
-  const [analysisType, setAnalysisType] = useState('category')
+  const [analysisType, setAnalysisType] = useState(() => listStart('analysis_type'))
   const [timeRange, setTimeRange] = useState('ytd')
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [includeComparison, setIncludeComparison] = useState(true)
@@ -263,17 +253,10 @@ export function AnalyzeSpendModal({ isOpen, onClose, onSubmit }: AnalyzeSpendMod
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Analysis Type</label>
-                <select
+                <ListSelect list="analysis_type"
                   value={analysisType}
                   onChange={(e) => setAnalysisType(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="category">Category Analysis</option>
-                  <option value="supplier">Supplier Analysis</option>
-                  <option value="trend">Trend Analysis</option>
-                  <option value="variance">Variance Analysis</option>
-                  <option value="concentration">Spend Concentration</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -357,7 +340,7 @@ interface DevelopStrategyModalProps {
 export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: DevelopStrategyModalProps) {
   const [strategyName, setStrategyName] = useState('')
   const [selectedCategory, setSelectedCategory] = useState(category || '')
-  const [strategyType, setStrategyType] = useState('consolidation')
+  const [strategyType, setStrategyType] = useState(() => listStart('strategy_type'))
   const [objectives, setObjectives] = useState('')
   const [currentState, setCurrentState] = useState('')
   const [targetState, setTargetState] = useState('')
@@ -418,32 +401,22 @@ export function DevelopStrategyModal({ isOpen, onClose, category, onSubmit }: De
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <select
+                <ListSelect list="procurement_strategic_sourcing_category"
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select category</option>
-                  <option value="raw-materials">Raw Materials</option>
-                  <option value="components">Components</option>
-                  <option value="services">Services</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Strategy Type</label>
-                <select
+                <ListSelect list="strategy_type"
                   value={strategyType}
                   onChange={(e) => setStrategyType(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="consolidation">Supplier Consolidation</option>
-                  <option value="competitive-bidding">Competitive Bidding</option>
-                  <option value="partnership">Strategic Partnership</option>
-                  <option value="make-vs-buy">Make vs Buy</option>
-                  <option value="innovation">Innovation Focus</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 

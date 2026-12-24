@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react'
 import { AlertTriangle, Bell, Clock, X, Upload, CheckCircle2 } from 'lucide-react'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 // ==================== Quality Alert Modal ====================
 
@@ -68,14 +69,6 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
       setFormData(prev => ({ ...prev, notifySupervisor: true }))
     }
   }, [formData.severity])
-
-  const alertTypes = [
-    'Defect Detected',
-    'Process Issue',
-    'Equipment Malfunction',
-    'Material Issue',
-    'Safety Concern',
-  ]
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
@@ -213,7 +206,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Alert Type <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="alert_type"
                 value={formData.alertType}
                 onChange={(e) => setFormData(prev => ({ ...prev, alertType: e.target.value }))}
                 className={`w-full px-4 py-2 border rounded-lg ${
@@ -221,12 +214,7 @@ export function QualityAlertModal({ isOpen, onClose, onSubmit, context }: Qualit
                 }`}
               >
                 <option value="">Select alert type...</option>
-                {alertTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.alertType && (
                 <p className="text-red-500 text-sm mt-1">{errors.alertType}</p>
               )}
@@ -489,23 +477,6 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
     }
   }, [context])
 
-  const requestTypes = [
-    'Technical Support',
-    'Material Shortage',
-    'Quality Issue',
-    'Process Clarification',
-    'Equipment Setup',
-    'Emergency',
-    'Other',
-  ]
-
-  const impactOptions = [
-    'No Impact',
-    'Minor Delay',
-    'Significant Delay',
-    'Production Stopped',
-  ]
-
   const getEstimatedResponseTime = (priority: string): string => {
     switch (priority) {
       case 'emergency':
@@ -630,7 +601,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Request Type <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="production_shop_floor_action_request_type"
                 value={formData.requestType}
                 onChange={(e) => setFormData(prev => ({ ...prev, requestType: e.target.value }))}
                 className={`w-full px-4 py-2 border rounded-lg ${
@@ -638,12 +609,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 }`}
               >
                 <option value="">Select request type...</option>
-                {requestTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.requestType && (
                 <p className="text-red-500 text-sm mt-1">{errors.requestType}</p>
               )}
@@ -752,7 +718,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Estimated Impact <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="estimated_impact"
                 value={formData.estimatedImpact}
                 onChange={(e) => setFormData(prev => ({ ...prev, estimatedImpact: e.target.value }))}
                 className={`w-full px-4 py-2 border rounded-lg ${
@@ -760,12 +726,7 @@ export function SupervisorCallModal({ isOpen, onClose, onSubmit, context }: Supe
                 }`}
               >
                 <option value="">Select impact level...</option>
-                {impactOptions.map((impact) => (
-                  <option key={impact} value={impact}>
-                    {impact}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.estimatedImpact && (
                 <p className="text-red-500 text-sm mt-1">{errors.estimatedImpact}</p>
               )}
@@ -895,16 +856,6 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
     }
   }, [isOpen])
 
-  const downtimeCategories = [
-    'Machine Breakdown',
-    'Material Shortage',
-    'Setup/Changeover',
-    'Quality Issue',
-    'Waiting for Instructions',
-    'Break',
-    'Other',
-  ]
-
   const actionOptions = [
     'Supervisor Notified',
     'Maintenance Called',
@@ -1014,7 +965,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
               <label className="block text-sm font-semibold text-gray-700 mb-2">
                 Downtime Category <span className="text-red-500">*</span>
               </label>
-              <select
+              <ListSelect list="production_shop_floor_action_category"
                 value={formData.category}
                 onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
                 className={`w-full px-4 py-2 border rounded-lg ${
@@ -1022,12 +973,7 @@ export function QuickDowntimeModal({ isOpen, onClose, onSubmit, context }: Quick
                 }`}
               >
                 <option value="">Select category...</option>
-                {downtimeCategories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
               {errors.category && (
                 <p className="text-red-500 text-sm mt-1">{errors.category}</p>
               )}

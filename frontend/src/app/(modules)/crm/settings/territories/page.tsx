@@ -29,6 +29,7 @@ import {
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Territory {
   id: string;
@@ -369,18 +370,13 @@ export default function TerritoriesPage() {
               <Filter className="w-4 h-4 inline mr-1" />
               Territory Type
             </label>
-            <select
+            <ListSelect list="crm_territories_type" keepEmpty
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="geographic">Geographic</option>
-              <option value="industry">Industry</option>
-              <option value="account_size">Account Size</option>
-              <option value="product">Product</option>
-              <option value="hybrid">Hybrid</option>
-            </select>
+            </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

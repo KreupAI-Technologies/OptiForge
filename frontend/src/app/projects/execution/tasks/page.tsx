@@ -5,6 +5,7 @@ import { loadNames } from '@/lib/names';
 import { useState, useMemo, useEffect } from 'react';
 import { ListTodo, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Task {
   id: string;
@@ -345,17 +346,13 @@ export default function TaskManagementPage() {
             </select>
           </div>
           <div>
-            <select
+            <ListSelect list="projects_planning_risk_level" keepEmpty
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priorities</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

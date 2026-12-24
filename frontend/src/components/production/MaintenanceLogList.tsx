@@ -6,6 +6,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, History, CheckCircle, AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { workCenterService } from '@/services/work-center.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface MaintenanceLog {
     id: string;
@@ -31,7 +33,7 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
     const [formOpen, setFormOpen] = useState(false);
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState({
-        maintenanceType: 'Preventive',
+        maintenanceType: listStart('production_maintenance_log_type'),
         status: 'Scheduled',
         description: '',
         scheduledDate: new Date().toISOString().slice(0, 10),
@@ -164,9 +166,7 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
             {formOpen && (
                 <form onSubmit={handleSubmit} className="p-3 border-t border-gray-200 space-y-2 text-xs">
                     <div className="grid grid-cols-2 gap-2">
-                        <select value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                            {['Preventive', 'Breakdown', 'Corrective', 'Predictive', 'Calibration'].map((t) => <option key={t}>{t}</option>)}
-                        </select>
+                        <ListSelect list="production_maintenance_log_type" value={form.maintenanceType} onChange={(e) => setForm({ ...form, maintenanceType: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm" />
                         <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="h-8 rounded border border-gray-300 px-2 text-sm">
                             {['Scheduled', 'In Progress', 'Completed'].map((t) => <option key={t}>{t}</option>)}
                         </select>

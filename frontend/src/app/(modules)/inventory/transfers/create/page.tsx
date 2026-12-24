@@ -7,6 +7,8 @@ import { inventoryService } from '@/services/InventoryService';
 import { stockTransferService } from '@/services/stock-transfer.service';
 import { ItemPicker, type PickedItem } from '@/components/inventory/StockPickers';
 import { Plus, Save, Send, Package, MapPin, Calendar, User, AlertCircle } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface TransferItem {
   id: number;
@@ -29,7 +31,7 @@ export default function CreateTransferPage() {
   const [transferDate, setTransferDate] = useState(new Date().toISOString().split('T')[0]);
   const [fromWarehouse, setFromWarehouse] = useState('');
   const [toWarehouse, setToWarehouse] = useState('');
-  const [transferType, setTransferType] = useState<'regular' | 'urgent' | 'scheduled'>('regular');
+  const [transferType, setTransferType] = useState<'regular' | 'urgent' | 'scheduled'>(() => listStart('transfer_type'));
   const [requestedBy, setRequestedBy] = useState('');
   const [notes, setNotes] = useState('');
   const [transferItems, setTransferItems] = useState<TransferItem[]>([]);
@@ -235,16 +237,11 @@ export default function CreateTransferPage() {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Transfer Type <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="transfer_type"
               value={transferType}
               onChange={(e) => setTransferType(e.target.value as any)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              required
-            >
-              <option value="regular">Regular Transfer</option>
-              <option value="urgent">Urgent Transfer</option>
-              <option value="scheduled">Scheduled Transfer</option>
-            </select>
+              required />
           </div>
 
           <div>

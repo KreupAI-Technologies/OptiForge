@@ -3576,6 +3576,7 @@ export const menuItems: MenuItem[] = [
         description: 'Company & branch setup',
         subItems: [
           { id: 'company-master', name: 'Company Master', href: '/common-masters/company-master', description: 'Multiple company/entity management' },
+          { id: 'dropdown-lists', name: 'Dropdown Lists', href: '/common-masters/dropdown-lists', description: 'Choices and start values of the dropdowns' },
           { id: 'branch-master', name: 'Branch/Location Master', href: '/common-masters/branch-master', description: 'All operational locations' },
           { id: 'department-master', name: 'Department Master', href: '/common-masters/department-master', description: 'Organizational departments' },
           { id: 'cost-center-master', name: 'Cost Center Master', href: '/common-masters/cost-center-master', description: 'Cost allocation centers' },

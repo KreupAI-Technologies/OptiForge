@@ -18,13 +18,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { useAuth } from '@/context/AuthContext';
 import { apiErrorMessage, pmRequisitions, requisitionCandidates } from '@/services/pm-execution.service';
 import { currencySign } from '@/lib/currency';
+import { RecordOptions } from '@/components/ui/RecordOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface POItem {
   id: string;
@@ -46,11 +48,11 @@ export default function POCreationPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-  const [vendor, setVendor] = useState('Merino Industries Ltd.');
+  const [vendor, setVendor] = useState('');
   const [items, setItems] = useState<POItem[]>([]);
   const [expectedDelivery, setExpectedDelivery] = useState('');
   const [shipTo, setShipTo] = useState('');
-  const [paymentTerms, setPaymentTerms] = useState('Net 30');
+  const [paymentTerms, setPaymentTerms] = useState(() => listStart('payment_terms'));
   const [vendorNotes, setVendorNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuth();
@@ -274,14 +276,7 @@ export default function POCreationPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Vendor</Label>
-                    <Select value={vendor} onValueChange={setVendor}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Merino Industries Ltd.">Merino Industries Ltd.</SelectItem>
-                        <SelectItem value="Greenlam Industries">Greenlam Industries</SelectItem>
-                        <SelectItem value="Hettich India Pvt Ltd">Hettich India Pvt Ltd</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <select value={vendor} onChange={(e) => setVendor(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm"><option value="">Select</option><RecordOptions of="vendors" /></select>
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-semibold text-gray-500">Reference PR</Label>
@@ -349,14 +344,7 @@ export default function POCreationPage() {
               <CardContent className="space-y-3">
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold text-gray-500">Payment Terms</Label>
-                  <Select value={paymentTerms} onValueChange={setPaymentTerms}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Advance">100% Advance</SelectItem>
-                      <SelectItem value="Net 30">Net 30 Days</SelectItem>
-                      <SelectItem value="Net 60">Net 60 Days</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <ListSelect list="payment_terms" value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold text-gray-500">Notes to Vendor</Label>

@@ -7,6 +7,7 @@ import { Users, Target, AlertTriangle, Clock, CheckCircle, XCircle, PlayCircle }
 import { crmService, asArray } from '@/services/crm.service';
 import { useAuth } from '@/context/AuthContext';
 import CrmDataState from './CrmDataState';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 /**
  * Team follow-ups: the open CRM tasks (crm_tasks) the sales team shares,
@@ -170,17 +171,14 @@ export default function CollaborationIntelligence() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3">
-        <select
+        <ListSelect list="priority" keepEmpty
           value={filterPriority}
           onChange={(e) => setFilterPriority(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
           aria-label="Priority"
         >
           <option value="all">All priorities</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
+        </ListSelect>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />
           Only mine

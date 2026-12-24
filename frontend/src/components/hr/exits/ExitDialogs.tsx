@@ -5,6 +5,8 @@ import apiClient from '@/lib/api-client';
 import { Exit, RESIGNATION_REASONS, exitsService as api } from '@/services/hr-exits.service';
 import { Field, Shell, errText, input, num } from '../recruitment/ui';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 function useSubmit(onDone: (e?: Exit) => void, onClose: () => void) {
   const [busy, setBusy] = useState(false);
@@ -260,7 +262,7 @@ export function SettlementDialog({ x, onClose, onSaved }: { x: Exit; onClose: ()
 }
 
 export function PaymentDialog({ x, onClose, onSaved }: { x: Exit; onClose: () => void; onSaved: (e?: Exit) => void }) {
-  const [f, setF] = useState({ paymentDate: new Date().toISOString().slice(0, 10), paymentMode: 'bank_transfer', paymentReference: '' });
+  const [f, setF] = useState({ paymentDate: new Date().toISOString().slice(0, 10), paymentMode: listStart('hr_exit_payment_mode'), paymentReference: '' });
   const { busy, error, setError, submit } = useSubmit(onSaved, onClose);
   return (
     <Shell
@@ -277,9 +279,7 @@ export function PaymentDialog({ x, onClose, onSaved }: { x: Exit; onClose: () =>
     >
       <Field label="Payment date"><input type="date" className={input} value={f.paymentDate} onChange={(e) => setF({ ...f, paymentDate: e.target.value })} /></Field>
       <Field label="Mode">
-        <select className={input} value={f.paymentMode} onChange={(e) => setF({ ...f, paymentMode: e.target.value })}>
-          <option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option><option value="cash">Cash</option>
-        </select>
+        <ListSelect list="hr_exit_payment_mode" className={input} value={f.paymentMode} onChange={(e) => setF({ ...f, paymentMode: e.target.value })} />
       </Field>
       <Field label="Reference"><input className={input} value={f.paymentReference} onChange={(e) => setF({ ...f, paymentReference: e.target.value })} /></Field>
     </Shell>

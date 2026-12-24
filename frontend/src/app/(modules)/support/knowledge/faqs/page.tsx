@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 interface FAQ {
   id: string
@@ -216,7 +217,6 @@ export default function FAQs() {
     }
   }
 
-  const categories = ['all', 'General', 'Account', 'Billing', 'Technical', 'Security']
 
   const filteredFAQs = faqs
     .filter(faq => {
@@ -361,17 +361,10 @@ export default function FAQs() {
             />
           </div>
 
-          <select
+          <ListSelect list="support_faqs_category" keepEmpty
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>
-                {cat === 'all' ? 'All Categories' : cat}
-              </option>
-            ))}
-          </select>
+            className="h-8 rounded border border-gray-300 px-2 text-sm" />
 
           <select
             value={sortBy}
@@ -615,15 +608,12 @@ export default function FAQs() {
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">Category</label>
-                  <select
+                  <ListSelect list="support_faq_category" keepEmpty
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {categories.filter(c => c !== 'all').map(cat => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                  </select>
+                  ><option value="all">All</option>
+                  </ListSelect>
                 </div>
                 <div>
                   <label className="mb-1 block text-sm font-medium text-gray-700">Author</label>

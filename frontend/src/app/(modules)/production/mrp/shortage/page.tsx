@@ -8,6 +8,7 @@ import { ResolveShortageModal, CreateEmergencyPOModal, ViewImpactAnalysisModal }
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MaterialShortage {
   id: string;
@@ -311,17 +312,13 @@ export default function MRPShortagePage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="severity" keepEmpty
             value={filterCriticality}
             onChange={(e) => setFilterCriticality(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Criticality Levels</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

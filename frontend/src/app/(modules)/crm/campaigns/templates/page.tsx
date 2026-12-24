@@ -7,6 +7,7 @@ import { Copy, Plus, Search, Eye, Edit, Trash2, Star, Send, FileText, Layout, Ma
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
@@ -228,19 +229,13 @@ export default function CampaignTemplatesPage() {
               </div>
             </div>
 
-            <select
+            <ListSelect list="crm_campaign_template_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="promotional">Promotional</option>
-              <option value="newsletter">Newsletter</option>
-              <option value="transactional">Transactional</option>
-              <option value="event">Event</option>
-              <option value="announcement">Announcement</option>
-              <option value="nurture">Nurture</option>
-            </select>
+            </ListSelect>
 
             <button
               onClick={() => setShowFavoritesOnly(!showFavoritesOnly)}

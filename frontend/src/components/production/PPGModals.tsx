@@ -11,6 +11,7 @@ import {
   Download,
   CheckCircle,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProductionPlan {
   id: string;
@@ -184,16 +185,10 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Shift Plan *</label>
-                <select
+                <ListSelect list="shift_plan"
                   value={formData.shiftPlan}
                   onChange={(e) => setFormData({ ...formData, shiftPlan: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="1 Shift - Day">1 Shift - Day</option>
-                  <option value="2 Shifts - Day & Evening">2 Shifts - Day & Evening</option>
-                  <option value="2 Shifts - Day & Night">2 Shifts - Day & Night</option>
-                  <option value="3 Shifts - 24x7">3 Shifts - 24x7</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>

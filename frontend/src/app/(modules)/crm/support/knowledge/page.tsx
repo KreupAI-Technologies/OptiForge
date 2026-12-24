@@ -8,6 +8,7 @@ import { Plus, Search, Eye, Edit, ThumbsUp, ThumbsDown, BookOpen, FileText, Vide
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { X } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface KnowledgeArticle {
   id: string;
@@ -295,43 +296,29 @@ export default function KnowledgeBasePage() {
               </div>
             </div>
 
-            <select
+            <ListSelect list="crm_knowledge_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="getting_started">Getting Started</option>
-              <option value="how_to">How To</option>
-              <option value="troubleshooting">Troubleshooting</option>
-              <option value="api_docs">API Docs</option>
-              <option value="best_practices">Best Practices</option>
-              <option value="faq">FAQ</option>
-              <option value="release_notes">Release Notes</option>
-            </select>
+            </ListSelect>
 
-            <select
+            <ListSelect list="crm_knowledge_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="article">Article</option>
-              <option value="video">Video</option>
-              <option value="code_snippet">Code Snippet</option>
-              <option value="tutorial">Tutorial</option>
-            </select>
+            </ListSelect>
 
-            <select
+            <ListSelect list="difficulty_level" keepEmpty
               value={filterDifficulty}
               onChange={(e) => setFilterDifficulty(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Levels</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

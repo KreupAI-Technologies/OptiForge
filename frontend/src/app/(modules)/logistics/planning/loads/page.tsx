@@ -22,6 +22,7 @@ import {
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { LOAD_PLAN_FIELDS } from '@/components/logistics/record-fields';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface LoadDetails {
   id: number;
   loadId: string;
@@ -216,17 +217,13 @@ export default function LoadPlanningPage() {
             <option value="dispatched">Dispatched</option>
           </select>
 
-          <select
+          <ListSelect list="procurement_supplier_collaboration_priority" keepEmpty
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="urgent">Urgent</option>
-            <option value="high">High</option>
-            <option value="normal">Normal</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

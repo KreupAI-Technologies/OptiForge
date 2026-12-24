@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { Clock, Phone, Mail, Users, MessageSquare, FileText, Calendar, Banknote, CheckCircle, AlertCircle, User, Building2, Search } from 'lucide-react';
 import { asArray, crmService } from '@/services/crm.service';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TimelineEvent {
   id: string;
@@ -281,20 +282,13 @@ export default function InteractionsTimelinePage() {
             </div>
 
             <div className="flex gap-2">
-              <select
+              <ListSelect list="activity_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as any)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="call">Calls</option>
-                <option value="email">Emails</option>
-                <option value="meeting">Meetings</option>
-                <option value="note">Notes</option>
-                <option value="task">Tasks</option>
-                <option value="deal">Deals</option>
-                <option value="status_change">Status Changes</option>
-              </select>
+              </ListSelect>
 
               <select
                 value={filterRelatedType}

@@ -5,6 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { ArrowLeftRight, User, Calendar, CheckCircle, Clock, XCircle, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AssetTransfer {
   id: string;
@@ -64,7 +66,7 @@ export default function Page() {
   const emptyForm = {
     assetTag: '',
     assetType: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     fromEmployee: '',
     fromEmployeeCode: '',
     fromDepartment: '',
@@ -74,8 +76,8 @@ export default function Page() {
     toDepartment: '',
     toLocation: '',
     initiatedBy: '',
-    transferReason: 'department_transfer',
-    condition: 'good',
+    transferReason: listStart('transfer_reason'),
+    condition: listStart('hr_return_condition'),
   };
   const [form, setForm] = useState(emptyForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -275,15 +277,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <select value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="departments" keepEmpty value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Departments</option>
-              <option value="Sales">Sales</option>
-              <option value="IT">IT</option>
-              <option value="Marketing">Marketing</option>
-              <option value="Finance">Finance</option>
-              <option value="Operations">Operations</option>
-              <option value="Design">Design</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -577,27 +573,11 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="tablet">Tablet</option>
-                    <option value="monitor">Monitor</option>
-                    <option value="printer">Printer</option>
-                    <option value="furniture">Furniture</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Transfer Reason</label>
-                  <select value={form.transferReason} onChange={(e) => setForm({ ...form, transferReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="department_transfer">Department Transfer</option>
-                    <option value="replacement">Replacement</option>
-                    <option value="location_change">Location Change</option>
-                    <option value="project_requirement">Project Requirement</option>
-                    <option value="upgrade">Upgrade</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="transfer_reason" value={form.transferReason} onChange={(e) => setForm({ ...form, transferReason: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">From Employee</label>
@@ -637,11 +617,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
-                  <select value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="excellent">Excellent</option>
-                    <option value="good">Good</option>
-                    <option value="fair">Fair</option>
-                  </select>
+                  <ListSelect list="hr_return_condition" value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div className="flex gap-2 mt-3">

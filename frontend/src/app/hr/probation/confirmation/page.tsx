@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { CheckCircle, Users, Clock, XCircle, X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type ConfirmationRow, type Probationer, type ProbationRecommendation } from '@/services/hr-probation.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type ConfirmationRequest = ConfirmationRow;
 
@@ -531,19 +532,14 @@ export default function Page() {
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
                   Rejection Reason <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="hr_confirmation_reason"
                   value={rejectFormData.reason}
                   onChange={(e) => setRejectFormData({...rejectFormData, reason: e.target.value})}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select rejection reason</option>
-                  <option value="performance">Inadequate Performance</option>
-                  <option value="attendance">Attendance Issues</option>
-                  <option value="behavior">Behavioral Concerns</option>
-                  <option value="skillgap">Skill Gap</option>
-                  <option value="other">Other Reasons</option>
-                </select>
+                </ListSelect>
               </div>
 
               {/* Additional Remarks */}

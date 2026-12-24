@@ -7,6 +7,7 @@ import { X, Plus, CheckCircle, XCircle, FileText, Eye, Edit, Banknote, Users, Se
 import { exportToCsv } from '@/lib/export'
 import { currentActorName } from '@/lib/current-actor';
 import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== INTERFACES ====================
 
@@ -288,16 +289,10 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select
+                  <ListSelect list="priority_urgent"
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
 
                 <div className="md:col-span-2">

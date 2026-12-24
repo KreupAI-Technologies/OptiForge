@@ -34,8 +34,6 @@ export const IR_TYPES: Array<{ value: string; label: string }> = [
   { value: 'delivery', label: 'Delivery / lead time' },
   { value: 'other', label: 'Other' },
 ];
-
-export const IR_CHANNELS = ['email', 'phone', 'web', 'portal', 'meeting', 'chat', 'other'];
 export const IR_PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
 
 export interface InformationRequest {

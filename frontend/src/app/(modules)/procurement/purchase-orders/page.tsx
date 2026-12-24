@@ -36,6 +36,7 @@ import { purchaseOrderService, POStatus } from '@/services/purchase-order.servic
 import { exportToCsv, printCurrentView } from '@/lib/export'
 import { apiErrorMessage } from '@/services/purchase-requisition.service'
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface PurchaseOrder {
   id: string
@@ -509,31 +510,21 @@ export default function PurchaseOrdersPage() {
               <option value="cancelled">Cancelled</option>
             </select>
 
-            <select
+            <ListSelect list="priority_urgent" keepEmpty
               value={selectedPriority}
               onChange={(e) => setSelectedPriority(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+            </ListSelect>
 
-            <select
+            <ListSelect list="procurement_purchase_orders_category" keepEmpty
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="Accessories">Accessories</option>
-              <option value="Fittings">Fittings</option>
-              <option value="Raw Materials">Raw Materials</option>
-              <option value="Equipment">Equipment</option>
-              <option value="Consumables">Consumables</option>
-              <option value="Other">Other</option>
-            </select>
+            </ListSelect>
 
             <select
               value={dateRange}

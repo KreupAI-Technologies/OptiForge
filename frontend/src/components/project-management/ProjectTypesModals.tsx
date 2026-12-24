@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Edit, Trash2 } from 'lucide-react';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== 1. Create Project Type Modal ====================
 interface CreateProjectTypeModalProps {
@@ -73,15 +74,10 @@ export function CreateProjectTypeModal({ isOpen, onClose, onCreate }: CreateProj
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Category *</label>
-                <select
+                <ListSelect list="projects_project_types_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Manufacturing">Manufacturing</option>
-                  <option value="Service">Service</option>
-                  <option value="Hybrid">Hybrid</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 

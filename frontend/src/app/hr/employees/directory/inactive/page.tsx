@@ -10,6 +10,7 @@ import { Search, Filter, X, Download, Mail, Phone } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface InactiveEmployee {
   id: string;
@@ -31,8 +32,6 @@ interface InactiveEmployee {
   rehireEligible: boolean;
   yearsOfService: number;
 }
-
-const departments = ['All Departments', 'Production', 'Quality', 'Maintenance', 'HR', 'Stores', 'IT', 'Finance'];
 
 export default function InactiveEmployeesPage() {
   const [employees, setEmployees] = useState<InactiveEmployee[]>([]);
@@ -338,21 +337,13 @@ export default function InactiveEmployeesPage() {
           <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
-              </select>
+              <ListSelect list="departments" keepEmpty value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Separation Type</label>
-              <select value={filterSeparationType} onChange={(e) => setFilterSeparationType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <ListSelect list="hr_inactive_separation_type" keepEmpty value={filterSeparationType} onChange={(e) => setFilterSeparationType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Types</option>
-                <option value="resignation">Resignation</option>
-                <option value="termination">Termination</option>
-                <option value="retirement">Retirement</option>
-                <option value="absconding">Absconding</option>
-                <option value="contract_end">Contract End</option>
-                <option value="death">Death</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

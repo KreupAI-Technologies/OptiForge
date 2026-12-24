@@ -26,6 +26,8 @@ import {
   Send,
   Download,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // TypeScript Interfaces
 interface TestParameter {
@@ -73,18 +75,18 @@ const QualityInspectionAddPage = () => {
   const [productCode, setProductCode] = useState("");
   const [inspector, setInspector] = useState("");
   const [inspectionDate, setInspectionDate] = useState("");
-  const [shift, setShift] = useState("Morning");
+  const [shift, setShift] = useState(() => listStart('production_quality_shift'));
   const [lotSize, setLotSize] = useState(0);
   const [sampleSize, setSampleSize] = useState(0);
-  const [samplingPlan, setSamplingPlan] = useState("Normal Inspection Level II");
-  const [aqlLevel, setAqlLevel] = useState("1.5");
+  const [samplingPlan, setSamplingPlan] = useState(() => listStart('sampling_plan'));
+  const [aqlLevel, setAqlLevel] = useState(() => listStart('aql_level'));
   const [lotNumber, setLotNumber] = useState("");
   const [batchNumber, setBatchNumber] = useState("");
   const [equipmentUsed, setEquipmentUsed] = useState<string[]>([]);
   const [visualChecked, setVisualChecked] = useState<string[]>([]);
   const [functional, setFunctional] = useState<Record<string, string>>({});
   const [testParameters, setTestParameters] = useState<TestParameter[]>([]);
-  const [overallDisposition, setOverallDisposition] = useState("Accept");
+  const [overallDisposition, setOverallDisposition] = useState(() => listStart('overall_disposition'));
   const [inspectorSignature, setInspectorSignature] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +100,7 @@ const QualityInspectionAddPage = () => {
   const [rootCause, setRootCause] = useState("");
   const [correctiveAction, setCorrectiveAction] = useState("");
   const [preventiveAction, setPreventiveAction] = useState("");
-  const [disposition, setDisposition] = useState("rework");
+  const [disposition, setDisposition] = useState(() => listStart('production_quality_disposition'));
 
   useEffect(() => {
     // Set default date to today
@@ -675,15 +677,10 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Shift
                 </label>
-                <select
+                <ListSelect list="production_quality_shift"
                   value={shift}
                   onChange={(e) => setShift(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Morning">Morning (6 AM - 2 PM)</option>
-                  <option value="Afternoon">Afternoon (2 PM - 10 PM)</option>
-                  <option value="Night">Night (10 PM - 6 AM)</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -723,43 +720,19 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Sampling Plan
                 </label>
-                <select
+                <ListSelect list="sampling_plan"
                   value={samplingPlan}
                   onChange={(e) => setSamplingPlan(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Normal Inspection Level II">
-                    Normal Inspection Level II
-                  </option>
-                  <option value="Tightened Inspection">
-                    Tightened Inspection
-                  </option>
-                  <option value="Reduced Inspection">Reduced Inspection</option>
-                  <option value="Special Level S-1">Special Level S-1</option>
-                  <option value="Special Level S-2">Special Level S-2</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   AQL Level (Acceptance Quality Limit)
                 </label>
-                <select
+                <ListSelect list="aql_level"
                   value={aqlLevel}
                   onChange={(e) => setAqlLevel(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="0.065">0.065 (Six Sigma)</option>
-                  <option value="0.10">0.10</option>
-                  <option value="0.15">0.15</option>
-                  <option value="0.25">0.25</option>
-                  <option value="0.40">0.40</option>
-                  <option value="0.65">0.65</option>
-                  <option value="1.0">1.0</option>
-                  <option value="1.5">1.5</option>
-                  <option value="2.5">2.5</option>
-                  <option value="4.0">4.0</option>
-                  <option value="6.5">6.5</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -913,19 +886,12 @@ const QualityInspectionAddPage = () => {
                         <label className="block text-xs font-medium text-gray-700 mb-1">
                           Type
                         </label>
-                        <select
+                        <ListSelect list="production_quality_type"
                           value={param.type}
                           onChange={(e) =>
                             handleParameterChange(param.id, "type", e.target.value)
                           }
-                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="Dimensional">Dimensional</option>
-                          <option value="Physical">Physical</option>
-                          <option value="Chemical">Chemical</option>
-                          <option value="Visual">Visual</option>
-                          <option value="Functional">Functional</option>
-                        </select>
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">
@@ -1024,7 +990,7 @@ const QualityInspectionAddPage = () => {
                         <label className="block text-xs font-medium text-gray-700 mb-1">
                           Test Method
                         </label>
-                        <select
+                        <ListSelect list="test_method"
                           value={param.testMethod}
                           onChange={(e) =>
                             handleParameterChange(
@@ -1036,17 +1002,7 @@ const QualityInspectionAddPage = () => {
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select Method</option>
-                          <option value="Digital Micrometer">
-                            Digital Micrometer
-                          </option>
-                          <option value="Vernier Caliper">Vernier Caliper</option>
-                          <option value="Hardness Tester">Hardness Tester</option>
-                          <option value="Surface Roughness Tester">
-                            Surface Roughness Tester
-                          </option>
-                          <option value="Visual">Visual Inspection</option>
-                          <option value="CMM">CMM</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">
@@ -1180,43 +1136,34 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Rotation Test
                 </label>
-                <select
+                <ListSelect list="rotation_test"
                   value={functional["rotation test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "rotation test": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
-                  <option value="smooth">Smooth</option>
-                  <option value="rough">Rough</option>
-                  <option value="stuck">Stuck</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Noise Level
                 </label>
-                <select
+                <ListSelect list="noise_level"
                   value={functional["noise level"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "noise level": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
-                  <option value="none">None</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="excessive">Excessive</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Vibration Test
                 </label>
-                <select
+                <ListSelect list="vibration_test"
                   value={functional["vibration test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "vibration test": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                   <option value="">Select</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="moderate">Moderate</option>
-                  <option value="excessive">Excessive</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1244,7 +1191,7 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Overall Disposition
                 </label>
-                <select
+                <ListSelect list="overall_disposition"
                   value={overallDisposition}
                   onChange={(e) => {
                     setOverallDisposition(e.target.value);
@@ -1252,13 +1199,7 @@ const QualityInspectionAddPage = () => {
                       setShowNCR(true);
                     }
                   }}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Accept">Accept</option>
-                  <option value="Reject">Reject</option>
-                  <option value="Conditional Accept">Conditional Accept</option>
-                  <option value="Rework">Rework</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1353,17 +1294,12 @@ const QualityInspectionAddPage = () => {
                         }
                         className="h-8 rounded border border-gray-300 px-2 text-sm"
                       />
-                      <select
+                      <ListSelect list="severity_defect"
                         value={defect.severity}
                         onChange={(e) =>
                           handleDefectChange(idx, "severity", e.target.value)
                         }
-                        className="h-8 rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="critical">Critical</option>
-                        <option value="major">Major</option>
-                        <option value="minor">Minor</option>
-                      </select>
+                        className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       <button
                         onClick={() => handleRemoveDefect(idx)}
                         className="text-red-600 hover:text-red-800"
@@ -1416,20 +1352,10 @@ const QualityInspectionAddPage = () => {
                   <label className="block text-sm font-medium text-red-900 mb-1">
                     Disposition Decision
                   </label>
-                  <select
+                  <ListSelect list="production_quality_disposition"
                     value={disposition}
                     onChange={(e) => setDisposition(e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="scrap">Scrap - Discard material</option>
-                    <option value="rework">Rework - Repair and retest</option>
-                    <option value="use_as_is">
-                      Use As Is - With MRB approval
-                    </option>
-                    <option value="return_to_vendor">
-                      Return to Vendor - RMA
-                    </option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-red-900 mb-1">

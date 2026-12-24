@@ -8,6 +8,8 @@ import { supportPagesService } from '@/services/support-pages.service'
 import EmptyState from '@/components/ui/EmptyState'
 import { supportAnalytics, isoDay, daysAgo, REPORT_DATASETS, type ReportTemplateRecord } from '@/services/support-analytics.service'
 import { TemplateSettingsModal, ViewReportModal } from '@/components/support/reports/ReportTemplateModals'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 interface Report {
   id: string
@@ -72,7 +74,7 @@ export default function SupportReports() {
   const [schedError, setSchedError] = useState<string | null>(null)
   const [showSchedForm, setShowSchedForm] = useState(false)
   const [schedSaving, setSchedSaving] = useState(false)
-  const emptySchedForm = { reportName: '', reportType: 'summary', frequency: 'weekly', dayOfWeek: 'monday', time: '09:00', format: 'pdf', recipients: '' }
+  const emptySchedForm = { reportName: '', reportType: 'summary', frequency: listStart('estimation_reports_frequency'), dayOfWeek: 'monday', time: '09:00', format: 'pdf', recipients: '' }
   const [schedForm, setSchedForm] = useState(emptySchedForm)
   const [runningId, setRunningId] = useState<string | null>(null)
   const [runNotice, setRunNotice] = useState<string | null>(null)
@@ -633,16 +635,10 @@ export default function SupportReports() {
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Frequency</label>
-                  <select
+                  <ListSelect list="estimation_reports_frequency"
                     value={schedForm.frequency}
                     onChange={(e) => setSchedForm({ ...schedForm, frequency: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Format</label>

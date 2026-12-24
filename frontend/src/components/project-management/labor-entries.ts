@@ -1,8 +1,5 @@
 import { apiClient } from '@/services/api/client';
 
-export const LABOR_CATEGORIES = ['Skilled', 'Semi-Skilled', 'Unskilled', 'Supervisor', 'Engineer'] as const;
-export const LABOR_SHIFTS = ['Day', 'Night', 'General'] as const;
-
 export type LaborStatus = 'pending' | 'approved' | 'rejected';
 
 /** A pm_labor_entries row with numeric columns as numbers (Postgres numeric arrives as text). */

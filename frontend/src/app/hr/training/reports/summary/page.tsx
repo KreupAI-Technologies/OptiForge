@@ -27,7 +27,6 @@ interface TopTraining {
 }
 
 export default function TrainingSummaryPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('2024-q3');
   const [departmentData, setDepartmentData] = useState<DepartmentTraining[]>([]);
   const [topTrainings, setTopTrainings] = useState<TopTraining[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -202,24 +201,6 @@ export default function TrainingSummaryPage() {
           {loadError}
         </div>
       )}
-
-      {/* Period Selector */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-medium text-gray-700">Report Period:</label>
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="2024-q3">Q3 2024 (Jul - Sep)</option>
-            <option value="2024-q2">Q2 2024 (Apr - Jun)</option>
-            <option value="2024-q1">Q1 2024 (Jan - Mar)</option>
-            <option value="2024-ytd">Year to Date 2024</option>
-            <option value="2024-full">Full Year 2024</option>
-          </select>
-        </div>
-      </div>
 
       {/* Overall Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">

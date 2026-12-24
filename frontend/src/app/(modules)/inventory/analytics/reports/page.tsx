@@ -30,6 +30,7 @@ import {
 import { inventoryService } from '@/services/InventoryService';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 /** Where each report type's data comes from and which screen shows it. */
 const REPORT_SOURCES: Record<string, { href: string; fetch: () => Promise<unknown> }> = {
@@ -437,18 +438,13 @@ export default function AnalyticsReportsPage() {
             <option value="Operational">Operational</option>
           </select>
 
-          <select
+          <ListSelect list="estimation_reports_frequency" keepEmpty
             value={selectedFrequency}
             onChange={(e) => setSelectedFrequency(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Frequencies</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-            <option value="quarterly">Quarterly</option>
-            <option value="on-demand">On-Demand</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

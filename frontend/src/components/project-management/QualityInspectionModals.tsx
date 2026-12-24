@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { X, Camera } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ============================================================================
 // 1. Schedule Inspection Modal (Blue gradient)
@@ -115,17 +116,13 @@ export function ScheduleInspectionModal({ isOpen, onClose, onSchedule }: Schedul
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Checklist Template</label>
-                <select
+                <ListSelect list="projects_inspection_checklist"
                   value={formData.checklistTemplate}
                   onChange={(e) => setFormData({ ...formData, checklistTemplate: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Template</option>
-                  <option value="KITCHEN">Commercial Kitchen Standard</option>
-                  <option value="COLDROOM">Cold Room Installation</option>
-                  <option value="HVAC">HVAC System</option>
-                  <option value="ELECTRICAL">Electrical Works</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -440,16 +437,10 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-              <select
+              <ListSelect list="projects_inspection_defect_severity"
                 value={formData.severity}
                 onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="Critical">Critical</option>
-                <option value="Major">Major</option>
-                <option value="Minor">Minor</option>
-                <option value="Cosmetic">Cosmetic</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Related Checkpoint</label>
@@ -590,18 +581,10 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
         <div className="p-3 overflow-y-auto max-h-[calc(90vh-180px)] space-y-2">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Photo Category</label>
-            <select
+            <ListSelect list="projects_inspection_photo_category"
               value={photoCategory}
               onChange={(e) => setPhotoCategory(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="General">General View</option>
-              <option value="Before">Before Work</option>
-              <option value="Progress">Work in Progress</option>
-              <option value="Completed">Completed Work</option>
-              <option value="Defect">Defect Evidence</option>
-              <option value="Measurement">Measurements</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-orange-500 transition-colors cursor-pointer">

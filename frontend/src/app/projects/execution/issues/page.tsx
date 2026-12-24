@@ -7,6 +7,7 @@ import { AlertCircle, Search, Filter, PlusCircle, Download, Clock, User, AlertTr
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Issue {
   id: string;
@@ -332,33 +333,21 @@ export default function IssueTrackingPage() {
             <option value="escalated">Escalated</option>
           </select>
 
-          <select
+          <ListSelect list="severity" keepEmpty
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Severity</option>
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
+          </ListSelect>
 
-          <select
+          <ListSelect list="projects_issues_category" keepEmpty
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="technical">Technical</option>
-            <option value="resource">Resource</option>
-            <option value="scope">Scope</option>
-            <option value="schedule">Schedule</option>
-            <option value="quality">Quality</option>
-            <option value="stakeholder">Stakeholder</option>
-            <option value="risk">Risk</option>
-            <option value="other">Other</option>
-          </select>
+          </ListSelect>
 
           <div className="ml-auto text-sm text-gray-600">
             Showing {filteredIssues.length} of {rows.length} issues

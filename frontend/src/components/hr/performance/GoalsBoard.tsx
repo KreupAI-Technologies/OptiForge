@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { AlertTriangle, CheckCircle, Clock, Target, TrendingUp, X } from 'lucide-react';
 import { GoalScope, GoalView, HrPerformanceService } from '@/services/hr-performance.service';
 import { useEmployees } from './PerformancePanels';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export const HEALTH_LABEL: Record<GoalView['health'], string> = {
   on_track: 'On track',
@@ -276,7 +278,7 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
   const employees = useEmployees();
   const { goals: existing } = useGoals('all');
-  const blank = { title: '', description: '', recordType: 'my-goal', ownerId: '', parentGoalId: '', startDate: todayIso(), dueDate: '', weight: '20', target: '', priority: 'medium' };
+  const blank = { title: '', description: '', recordType: 'my-goal', ownerId: '', parentGoalId: '', startDate: todayIso(), dueDate: '', weight: '20', target: '', priority: listStart('priority_basic') };
   const [f, setF] = useState(blank);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -394,11 +396,7 @@ export function GoalSetForm({ onSaved }: { onSaved: () => void }) {
           </label>
           <label className="block text-sm font-medium text-gray-700">
             Priority
-            <select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} className={field}>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            <ListSelect list="priority_basic" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} className={field} />
           </label>
         </div>
       </div>

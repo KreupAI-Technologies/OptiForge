@@ -20,6 +20,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface KitchenLayout {
   id: string;
@@ -260,32 +261,20 @@ export default function KitchenLayoutMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_kitchen_layout_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Types</option>
-                <option value="L-Shape">L-Shape</option>
-                <option value="U-Shape">U-Shape</option>
-                <option value="Straight">Straight</option>
-                <option value="Island">Island</option>
-                <option value="Parallel">Parallel</option>
-                <option value="G-Shape">G-Shape</option>
-              </select>
-              <select
+              </ListSelect>
+              <ListSelect list="style" keepEmpty
                 value={filterStyle}
                 onChange={(e) => setFilterStyle(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Styles</option>
-                <option value="Modern">Modern</option>
-                <option value="Contemporary">Contemporary</option>
-                <option value="Traditional">Traditional</option>
-                <option value="Transitional">Transitional</option>
-                <option value="Industrial">Industrial</option>
-                <option value="Minimalist">Minimalist</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -428,35 +417,19 @@ export default function KitchenLayoutMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Layout Type *
                     </label>
-                    <select
+                    <ListSelect list="masters_kitchen_layout_type"
                       ref={layoutTypeRef}
                       defaultValue={selectedLayout?.layoutType || 'L-Shape'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="L-Shape">L-Shape</option>
-                      <option value="U-Shape">U-Shape</option>
-                      <option value="Straight">Straight</option>
-                      <option value="Island">Island</option>
-                      <option value="Parallel">Parallel</option>
-                      <option value="G-Shape">G-Shape</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Style *
                     </label>
-                    <select
+                    <ListSelect list="style"
                       ref={styleRef}
-                      defaultValue={selectedLayout?.style || 'Modern'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Modern">Modern</option>
-                      <option value="Contemporary">Contemporary</option>
-                      <option value="Traditional">Traditional</option>
-                      <option value="Transitional">Transitional</option>
-                      <option value="Industrial">Industrial</option>
-                      <option value="Minimalist">Minimalist</option>
-                    </select>
+                      defaultValue={selectedLayout?.style ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

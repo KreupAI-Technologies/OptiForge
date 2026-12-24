@@ -8,6 +8,7 @@ import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, File
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { crmService, asArray } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ContractAmendment {
   id: string;
@@ -299,19 +300,13 @@ export default function ContractAmendmentsPage() {
               <option value="executed">Executed</option>
             </select>
 
-            <select
+            <ListSelect list="crm_amendments_amendment_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              <option value="value_change">Value Change</option>
-              <option value="scope_change">Scope Change</option>
-              <option value="term_extension">Term Extension</option>
-              <option value="term_reduction">Term Reduction</option>
-              <option value="pricing_adjustment">Pricing Adjustment</option>
-              <option value="service_modification">Service Modification</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

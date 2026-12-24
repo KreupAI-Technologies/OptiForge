@@ -36,6 +36,8 @@ import {
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { defectService } from '@/services/defect.service';
 import { QualityService } from '@/services/quality.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectInfo {
     id: string;
@@ -108,7 +110,7 @@ export default function DefectManagementPage() {
 
     // Send-to-rework dialog
     const [reworkTarget, setReworkTarget] = useState<Defect | null>(null);
-    const [reworkForm, setReworkForm] = useState({ assignedTo: '', priority: 'Medium' as 'High' | 'Medium' | 'Low', notes: '' });
+    const [reworkForm, setReworkForm] = useState({ assignedTo: '', priority: listStart('priority_quality') as 'High' | 'Medium' | 'Low', notes: '' });
     const [reworkSaving, setReworkSaving] = useState(false);
 
     const sendToRework = async () => {
@@ -140,13 +142,13 @@ export default function DefectManagementPage() {
     const [form, setForm] = useState({
         title: '',
         description: '',
-        severity: 'Major',
-        ncrType: 'Product',
+        severity: listStart('quality_defects_severity'),
+        ncrType: listStart('ncr_type'),
         reportedByName: '',
     });
 
     const resetForm = () =>
-        setForm({ title: '', description: '', severity: 'Major', ncrType: 'Product', reportedByName: '' });
+        setForm({ title: '', description: '', severity: listStart('quality_defects_severity'), ncrType: listStart('ncr_type'), reportedByName: '' });
 
     const handleCreate = async () => {
         if (!form.title.trim() || !form.description.trim()) {
@@ -447,12 +449,9 @@ export default function DefectManagementPage() {
                         {/* Filters */}
                         <div className="bg-white rounded-lg border p-3">
                             <div className="flex gap-2">
-                                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                                    <option value="all">All Severity</option>
-                                    <option value="Critical">Critical</option>
-                                    <option value="Major">Major</option>
-                                    <option value="Minor">Minor</option>
-                                </select>
+                                <ListSelect list="quality_defects_severity" keepEmpty value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                                  <option value="all">All Severity</option>
+                                </ListSelect>
                                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                                     <option value="all">All Status</option>
                                     <option value="Reported">Reported</option>
@@ -548,12 +547,8 @@ export default function DefectManagementPage() {
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="rw-priority">Priority</Label>
-                            <select id="rw-priority" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={reworkForm.priority}
-                                onChange={(e) => setReworkForm({ ...reworkForm, priority: e.target.value as 'High' | 'Medium' | 'Low' })}>
-                                <option value="High">High</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Low">Low</option>
-                            </select>
+                            <ListSelect list="priority_quality" id="rw-priority" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" value={reworkForm.priority}
+                                onChange={(e) => setReworkForm({ ...reworkForm, priority: e.target.value as 'High' | 'Medium' | 'Low' })} />
                         </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="rw-notes">Instructions</Label>
@@ -589,27 +584,13 @@ export default function DefectManagementPage() {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="defect-severity">Severity</Label>
-                                <select id="defect-severity" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>
-                                    <option value="Critical">Critical</option>
-                                    <option value="Major">Major</option>
-                                    <option value="Minor">Minor</option>
-                                </select>
+                                <ListSelect list="quality_defects_severity" id="defect-severity" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="defect-type">Type</Label>
-                                <select id="defect-type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.ncrType} onChange={(e) => setForm({ ...form, ncrType: e.target.value })}>
-                                    <option value="Product">Product</option>
-                                    <option value="Process">Process</option>
-                                    <option value="Material">Material</option>
-                                    <option value="Supplier">Supplier</option>
-                                    <option value="Customer Complaint">Customer Complaint</option>
-                                    <option value="Audit Finding">Audit Finding</option>
-                                    <option value="System">System</option>
-                                    <option value="Documentation">Documentation</option>
-                                    <option value="Other">Other</option>
-                                </select>
+                                <ListSelect list="ncr_type" id="defect-type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.ncrType} onChange={(e) => setForm({ ...form, ncrType: e.target.value })} />
                             </div>
                         </div>
                         <div className="space-y-1.5">

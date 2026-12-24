@@ -8,6 +8,9 @@ import { X, TruckIcon, Package, ArrowRight, CheckCircle, Clock, MapPin, AlertCir
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 import { ItemPicker } from '@/components/inventory/StockPickers'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // ==================== INTERFACES ====================
 
@@ -372,9 +375,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Zone</option>
-                      <option value="A">Zone A</option>
-                      <option value="B">Zone B</option>
-                      <option value="C">Zone C</option>
+                      <RecordOptions of="zones" value={formData.fromZone} within={formData.fromWarehouse} />
                     </select>
                   </div>
                   <div>
@@ -385,9 +386,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Bin</option>
-                      <option value="A-01">Bin A-01</option>
-                      <option value="A-02">Bin A-02</option>
-                      <option value="B-01">Bin B-01</option>
+                      <RecordOptions of="storageLocations" value={formData.fromBin} by="code" within={formData.fromWarehouse} />
                     </select>
                   </div>
                 </div>
@@ -416,9 +415,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Zone</option>
-                      <option value="A">Zone A</option>
-                      <option value="B">Zone B</option>
-                      <option value="C">Zone C</option>
+                      <RecordOptions of="zones" value={formData.toZone} within={formData.toWarehouse} />
                     </select>
                   </div>
                   <div>
@@ -429,9 +426,7 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Bin</option>
-                      <option value="A-01">Bin A-01</option>
-                      <option value="A-02">Bin A-02</option>
-                      <option value="B-01">Bin B-01</option>
+                      <RecordOptions of="storageLocations" value={formData.toBin} by="code" within={formData.toWarehouse} />
                     </select>
                   </div>
                 </div>
@@ -462,29 +457,20 @@ export const CreateTransferModal: React.FC<CreateTransferModalProps> = ({ isOpen
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority *</label>
-                  <select
+                  <ListSelect list="inventory_transfer_priority"
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="critical">Critical</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Reason *</label>
-                  <select
+                  <ListSelect list="inventory_transfer_reason"
                     value={formData.reason}
                     onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="">Select Reason</option>
-                    <option value="rebalancing">Inventory Rebalancing</option>
-                    <option value="demand">Meet Demand</option>
-                    <option value="consolidation">Stock Consolidation</option>
-                    <option value="other">Other</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
             </div>
@@ -1100,18 +1086,13 @@ export const ApproveTransferModal: React.FC<ApproveTransferModalProps> = ({
             <div className="space-y-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Rejection Reason *</label>
-                <select
+                <ListSelect list="inventory_transfer_rejection_reason"
                   value={formData.rejectionReason}
                   onChange={(e) => setFormData({ ...formData, rejectionReason: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Reason</option>
-                  <option value="insufficient-stock">Insufficient Stock at Source</option>
-                  <option value="incorrect-location">Incorrect Location Information</option>
-                  <option value="unauthorized">Unauthorized Transfer</option>
-                  <option value="duplicate">Duplicate Request</option>
-                  <option value="other">Other</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Comments *</label>
@@ -1256,16 +1237,13 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
             </div>
             <div className="col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">Carrier/Method *</label>
-              <select
+              <ListSelect list="carrier"
                 value={formData.carrier}
                 onChange={(e) => setFormData({ ...formData, carrier: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Carrier/Method</option>
-                <option value="internal-transport">Internal Transport</option>
-                <option value="external-carrier">External Carrier</option>
-                <option value="hand-carry">Hand Carry</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Vehicle Number</label>
@@ -1326,15 +1304,13 @@ export const DispatchTransferModal: React.FC<DispatchTransferModalProps> = ({
                         />
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="inventory_transfer_condition"
                           value={itemsChecklist[item.itemCode]?.condition || ''}
                           onChange={(e) => handleItemCheck(item.itemCode, 'condition', e.target.value)}
                           className="h-8 rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select</option>
-                          <option value="good">Good</option>
-                          <option value="damaged">Damaged</option>
-                        </select>
+                        </ListSelect>
                       </td>
                     </tr>
                   ))}
@@ -1579,14 +1555,10 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                           </span>
                         </td>
                         <td>
-                          <select
+                          <ListSelect list="inventory_transfer_condition"
                             value={receivedItem.condition}
                             onChange={(e) => updateReceivedItem(item.itemCode, 'condition', e.target.value)}
-                            className="h-8 rounded border border-gray-300 px-2 text-sm"
-                          >
-                            <option value="good">Good</option>
-                            <option value="damaged">Damaged</option>
-                          </select>
+                            className="h-8 rounded border border-gray-300 px-2 text-sm" />
                         </td>
                         <td>
                           <input
@@ -1621,7 +1593,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Reason *</label>
-                        <select
+                        <ListSelect list="inventory_transfer_reason_2"
                           value={discrepancyInfo[item.itemId]?.reason || ''}
                           onChange={(e) =>
                             setDiscrepancyInfo({
@@ -1632,11 +1604,7 @@ export const ReceiveTransferModal: React.FC<ReceiveTransferModalProps> = ({
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
                           <option value="">Select Reason</option>
-                          <option value="damaged-transit">Damaged in Transit</option>
-                          <option value="missing">Missing Items</option>
-                          <option value="excess">Excess Items</option>
-                          <option value="other">Other</option>
-                        </select>
+                        </ListSelect>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Action *</label>
@@ -1916,8 +1884,7 @@ export const TransferHistoryModal: React.FC<TransferHistoryModalProps> = ({
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">All Users</option>
-                  <option value="user1">John Doe</option>
-                  <option value="user2">Jane Smith</option>
+                  <EmployeeOptions value={filters.createdBy} />
                 </select>
               </div>
             </div>

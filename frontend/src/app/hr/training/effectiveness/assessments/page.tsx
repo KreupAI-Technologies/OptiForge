@@ -22,6 +22,8 @@ import {
   Cell
 } from 'recharts';
 import { rowMatches } from '@/lib/row-search';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 /** A question as stored on the assessment (the server grades against it). */
 export interface AssessmentQuestion {
@@ -63,7 +65,7 @@ export default function AssessmentsPage() {
 
   const [showCreate, setShowCreate] = useState(false);
   const [selectedResult, setSelectedResult] = useState<AssessmentRow | null>(null);
-  const [form, setForm] = useState({ title: '', assessmentType: 'quiz', passingMarks: 70, totalMarks: 100 });
+  const [form, setForm] = useState({ title: '', assessmentType: listStart('assessment_type'), passingMarks: 70, totalMarks: 100 });
   const [draftQuestions, setDraftQuestions] = useState<DraftQuestion[]>([blankQuestion()]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -142,7 +144,7 @@ export default function AssessmentsPage() {
         questions,
       } as any);
       setShowCreate(false);
-      setForm({ title: '', assessmentType: 'quiz', passingMarks: 70, totalMarks: 100 });
+      setForm({ title: '', assessmentType: listStart('assessment_type'), passingMarks: 70, totalMarks: 100 });
       setDraftQuestions([blankQuestion()]);
       await load();
     } catch (err) {
@@ -428,15 +430,10 @@ export default function AssessmentsPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                <select
+                <ListSelect list="assessment_type"
                   value={form.assessmentType}
                   onChange={(e) => setForm({ ...form, assessmentType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="quiz">Quiz</option>
-                  <option value="exam">Exam</option>
-                  <option value="practical">Practical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

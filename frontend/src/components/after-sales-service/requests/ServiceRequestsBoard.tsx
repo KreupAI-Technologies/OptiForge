@@ -12,11 +12,11 @@ import {
   ServiceRequest,
   SLA_LABEL,
   SLA_TONE,
-  SR_PRIORITIES,
   SR_STATUS_LABEL,
   SR_STATUS_TONE,
 } from '@/services/after-sales-requests.service';
 import { ACTION_LABEL, availableActions, INSTANT, runInstant, ServiceRequestActionDialog, SrAction } from './ServiceRequestActions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type BoardPreset = 'all' | 'open' | 'in_progress' | 'resolved' | 'escalated';
 
@@ -172,14 +172,9 @@ export function ServiceRequestsBoard({ preset = 'all' }: { preset?: BoardPreset 
             <Search className="h-4 w-4 absolute left-2 top-2.5 text-gray-400" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Number, customer, product…" className="h-8 pl-8 w-64 rounded border border-gray-300 px-2 text-sm" />
           </div>
-          <select aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="priority" keepEmpty aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">All priorities</option>
-            {SR_PRIORITIES.map((x) => (
-              <option key={x} value={x}>
-                {humanise(x)}
-              </option>
-            ))}
-          </select>
+          </ListSelect>
           <select aria-label="SLA" value={sla} onChange={(e) => setSla(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="">Any SLA state</option>
             {(['on_track', 'at_risk', 'breached', 'met'] as const).map((x) => (

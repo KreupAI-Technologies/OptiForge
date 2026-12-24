@@ -18,6 +18,7 @@ import { exportToCsv } from '@/lib/export';
 import { FileCheck, CheckCircle, Clock, AlertTriangle, XCircle, Plus, Download, Eye, FileText, Edit, ListChecks, FileStack, Wrench, GraduationCap, Shield, PenTool, RefreshCw, Upload, FileOutput } from 'lucide-react';
 import { ACCEPTANCE_FILES, ScheduleAcceptanceModal, EditAcceptanceModal, UpdateCriteriaModal, UpdateDocumentationModal, AddPunchListItemsModal, UpdateTrainingStatusModal, UpdateWarrantyModal, SignAcceptanceModal, UpdateStatusModal, UploadAttachmentsModal, GenerateReportModal, ViewFullDetailsModal } from '@/components/project-management/CustomerAcceptanceModals';
 import { readable } from '@/lib/readable';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface AcceptanceCriteria {
  id: string;
@@ -451,17 +452,13 @@ export default function CustomerAcceptancePage() {
      </div>
      <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-      <select
+      <ListSelect list="acceptance_type" keepEmpty
        value={filterType}
        onChange={(e) => setFilterType(e.target.value)}
        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
       >
-       <option value="all">All Types</option>
-       <option value="Provisional">Provisional</option>
-       <option value="Final">Final</option>
-       <option value="Partial">Partial</option>
-       <option value="Conditional">Conditional</option>
-      </select>
+        <option value="all">All Types</option>
+      </ListSelect>
      </div>
     </div>
    </div>

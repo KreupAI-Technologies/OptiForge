@@ -29,6 +29,7 @@ import {
  EditCategoryModal,
 } from '@/components/project-management/ProjectTypesModals';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectType {
  id: string;
@@ -402,16 +403,13 @@ export default function ProjectTypesPage() {
       />
      </div>
      {activeTab === 'types' && (
-      <select
+      <ListSelect list="projects_project_types_category" keepEmpty
        value={categoryFilter}
        onChange={(e) => setCategoryFilter(e.target.value)}
        className="h-8 rounded border border-gray-300 px-2 text-sm"
       >
-       <option value="all">All Categories</option>
-       <option value="Manufacturing">Manufacturing</option>
-       <option value="Service">Service</option>
-       <option value="Hybrid">Hybrid</option>
-      </select>
+        <option value="all">All Categories</option>
+      </ListSelect>
      )}
     </div>
    </div>

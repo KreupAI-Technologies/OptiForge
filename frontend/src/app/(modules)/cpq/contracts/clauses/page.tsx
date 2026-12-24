@@ -7,6 +7,7 @@ import { cpqContractService, Contract, ContractClause } from '@/services/cpq/cpq
 import { errorText } from '@/services/cpq/http'
 import { exportToCsv } from '@/lib/export'
 import { Notice, NoticeState, Shell, inputCls, day } from '@/components/cpq/CpqUi'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const TYPES: { value: ContractClause['clauseType']; label: string }[] = [
   { value: 'standard', label: 'Standard' },
@@ -197,9 +198,7 @@ function ClauseDialog({ clause, onClose, onSaved }: { clause: Partial<ContractCl
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm font-medium text-gray-700">Category<input className={inputCls} value={form.category ?? ''} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="e.g. payment, warranty, liability" /></label>
         <label className="block text-sm font-medium text-gray-700">Type
-          <select className={inputCls} value={form.clauseType} onChange={(e) => setForm({ ...form, clauseType: e.target.value as ContractClause['clauseType'] })}>
-            {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
+          <ListSelect list="clause_type" className={inputCls} value={form.clauseType} onChange={(e) => setForm({ ...form, clauseType: e.target.value as ContractClause['clauseType'] })} />
         </label>
       </div>
       <label className="block text-sm font-medium text-gray-700">Tags (comma separated)<input className={inputCls} value={form.tagsText} onChange={(e) => setForm({ ...form, tagsText: e.target.value })} /></label>

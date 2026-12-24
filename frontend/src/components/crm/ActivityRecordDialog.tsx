@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type ActivityKind = 'call' | 'email' | 'meeting' | 'task' | 'note';
 
@@ -178,11 +179,7 @@ export function ActivityRecordDialog({
           </label>
           <label className="text-sm">
             Priority
-            <select className={input} value={form.priority} onChange={set('priority')}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
+            <ListSelect list="priority_basic" className={input} value={form.priority} onChange={set('priority')} />
           </label>
           {directions && (
             <label className="text-sm">

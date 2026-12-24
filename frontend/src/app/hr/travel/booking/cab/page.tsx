@@ -6,6 +6,8 @@ import { HrExpensesService } from '@/services/hr-expenses.service';
 import { Car, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download, Navigation } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CabBooking {
   id: string;
@@ -41,20 +43,20 @@ const EMPTY_CAB_FORM = {
   travelRequestId: '',
   employeeCode: '',
   employeeName: '',
-  provider: 'ola',
+  provider: listStart('provider'),
   bookingNumber: '',
-  cabType: 'sedan',
+  cabType: listStart('cab_type'),
   pickupLocation: '',
   dropLocation: '',
   pickupDate: '',
   pickupTime: '',
-  tripType: 'one-way',
+  tripType: listStart('trip_type'),
   distance: '',
   baseFare: '',
   taxes: '',
   totalAmount: '',
   bookingStatus: 'confirmed',
-  paymentMethod: 'corporate-account',
+  paymentMethod: listStart('hr_cab_payment_method'),
   remarks: '',
 };
 
@@ -456,13 +458,7 @@ export default function CabBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Provider</label>
-                    <select value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="ola">Ola</option>
-                      <option value="uber">Uber</option>
-                      <option value="meru">Meru</option>
-                      <option value="corporate-taxi">Corporate Taxi</option>
-                      <option value="other">Other</option>
-                    </select>
+                    <ListSelect list="provider" value={form.provider} onChange={(e) => setForm({ ...form, provider: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Number</label>
@@ -470,12 +466,7 @@ export default function CabBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Cab Type</label>
-                    <select value={form.cabType} onChange={(e) => setForm({ ...form, cabType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="hatchback">Hatchback</option>
-                      <option value="sedan">Sedan</option>
-                      <option value="suv">SUV</option>
-                      <option value="luxury">Luxury</option>
-                    </select>
+                    <ListSelect list="cab_type" value={form.cabType} onChange={(e) => setForm({ ...form, cabType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -503,12 +494,7 @@ export default function CabBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Trip Type</label>
-                    <select value={form.tripType} onChange={(e) => setForm({ ...form, tripType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="one-way">One Way</option>
-                      <option value="round-trip">Round Trip</option>
-                      <option value="hourly">Hourly Rental</option>
-                      <option value="multi-city">Multi-City</option>
-                    </select>
+                    <ListSelect list="trip_type" value={form.tripType} onChange={(e) => setForm({ ...form, tripType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Distance (km)</label>
@@ -545,11 +531,7 @@ export default function CabBookingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Payment Method</label>
-                    <select value={form.paymentMethod} onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="corporate-account">Corporate Account</option>
-                      <option value="employee-paid">Employee Paid</option>
-                      <option value="cash">Cash</option>
-                    </select>
+                    <ListSelect list="hr_cab_payment_method" value={form.paymentMethod} onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

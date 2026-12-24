@@ -27,6 +27,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Finish {
   id: string;
@@ -350,20 +351,13 @@ export default function FinishMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_finish_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Paint">Paint</option>
-                <option value="Laminate">Laminate</option>
-                <option value="Veneer">Veneer</option>
-                <option value="Lacquer">Lacquer</option>
-                <option value="PU Finish">PU Finish</option>
-                <option value="Acrylic">Acrylic</option>
-                <option value="Membrane">Membrane</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -546,35 +540,19 @@ export default function FinishMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_finish_category"
                       ref={categoryRef}
-                      defaultValue={selectedFinish?.category || 'Laminate'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Paint">Paint</option>
-                      <option value="Laminate">Laminate</option>
-                      <option value="Veneer">Veneer</option>
-                      <option value="Lacquer">Lacquer</option>
-                      <option value="PU Finish">PU Finish</option>
-                      <option value="Acrylic">Acrylic</option>
-                      <option value="Membrane">Membrane</option>
-                    </select>
+                      defaultValue={selectedFinish?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Texture *
                     </label>
-                    <select
+                    <ListSelect list="texture"
                       ref={textureRef}
-                      defaultValue={selectedFinish?.properties.texture || 'Matt'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Matt">Matt</option>
-                      <option value="Glossy">Glossy</option>
-                      <option value="Semi-Glossy">Semi-Glossy</option>
-                      <option value="Satin">Satin</option>
-                      <option value="Textured">Textured</option>
-                    </select>
+                      defaultValue={selectedFinish?.properties.texture ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 
@@ -583,45 +561,28 @@ export default function FinishMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Durability
                     </label>
-                    <select
+                    <ListSelect list="durability"
                       ref={durabilityRef}
-                      defaultValue={selectedFinish?.properties.durability || 'High'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
-                    </select>
+                      defaultValue={selectedFinish?.properties.durability ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Water Resistance
                     </label>
-                    <select
+                    <ListSelect list="water_resistance"
                       ref={waterResistanceRef}
-                      defaultValue={selectedFinish?.properties.waterResistance || 'Good'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Excellent">Excellent</option>
-                      <option value="Good">Good</option>
-                      <option value="Fair">Fair</option>
-                      <option value="Poor">Poor</option>
-                    </select>
+                      defaultValue={selectedFinish?.properties.waterResistance ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Scratch Resistance
                     </label>
-                    <select
+                    <ListSelect list="scratch_resistance"
                       ref={scratchResistanceRef}
-                      defaultValue={selectedFinish?.properties.scratchResistance || 'Good'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Excellent">Excellent</option>
-                      <option value="Good">Good</option>
-                      <option value="Fair">Fair</option>
-                      <option value="Poor">Poor</option>
-                    </select>
+                      defaultValue={selectedFinish?.properties.scratchResistance ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </div>
 

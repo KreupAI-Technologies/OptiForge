@@ -14,11 +14,12 @@ const CHECKPOINTS = [
 ];
 type Result = 'Pass' | 'Fail' | 'Pending';
 import { RotateCcw, AlertTriangle, CheckCircle2, Camera } from 'lucide-react';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 export default function FinalQCPage() {
     const { id: projectId } = useParams() as { id: string };
     const [status, setStatus] = useState<'IDLE' | 'FAIL' | 'PASS'>('IDLE');
-    const [reworkTarget, setReworkTarget] = useState('Back to Bending (Op 5.7)');
+    const [reworkTarget, setReworkTarget] = useState('');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [results, setResults] = useState<Record<string, Result>>({});
@@ -57,7 +58,7 @@ export default function FinalQCPage() {
                 checklist: CHECKPOINTS.map((c, i) => ({ id: String(i + 1), checkPoint: c, result: results[c] ?? 'Pending' })),
                 defects: CHECKPOINTS.filter((c) => results[c] === 'Fail').length,
                 photos: photos.length,
-                remarks: verdict === 'Failed' ? `Rework: ${reworkTarget}` : 'Final QC passed',
+                remarks: verdict === 'Failed' ? reworkTarget ? `Rework: back to ${reworkTarget}` : 'Rework needed' : 'Final QC passed',
                 signedOff: verdict === 'Passed',
                 signOffDate: verdict === 'Passed' ? new Date().toISOString().slice(0, 10) : undefined,
             });
@@ -133,9 +134,8 @@ export default function FinalQCPage() {
                         {status === 'IDLE' && (
                             <div className="space-y-3">
                                 <select value={reworkTarget} onChange={(e) => setReworkTarget(e.target.value)} title="Rework target if rejected" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                                    <option>Back to Bending (Op 5.7)</option>
-                                    <option>Back to Laser (Op 5.3)</option>
-                                    <option>Back to Etching (Op 5.6)</option>
+                                    <option value="">Send back to operation...</option>
+                                  <RecordOptions of="operations" value={reworkTarget} />
                                 </select>
                                 <button
                                     onClick={() => recordVerdict('Passed')}
@@ -170,12 +170,11 @@ export default function FinalQCPage() {
                                 <div className="p-3 bg-rose-50 border border-rose-100 rounded-lg space-y-2">
                                     <div className="text-xs font-semibold text-rose-600">Rework Target</div>
                                     <select value={reworkTarget} onChange={(e) => setReworkTarget(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                                        <option>Back to Bending (Op 5.7)</option>
-                                        <option>Back to Laser (Op 5.3)</option>
-                                        <option>Back to Etching (Op 5.6)</option>
+                                    <option value="">Send back to operation...</option>
+                                      <RecordOptions of="operations" value={reworkTarget} />
                                     </select>
                                 </div>
-                                <p className="text-xs font-semibold text-slate-500">Recorded as {lastNumber} ({reworkTarget}). Re-inspect after rework.</p>
+                                <p className="text-xs font-semibold text-slate-500">Recorded as {lastNumber} {reworkTarget && `(back to ${reworkTarget})`}. Re-inspect after rework.</p>
                                 <button
                                     onClick={startNew}
                                     className="w-full py-4 bg-slate-900 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 capitalize"

@@ -3,6 +3,8 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Types
 export type DisruptionType = 'supplier_failure' | 'demand_surge' | 'logistics_delay' | 'natural_disaster' | 'equipment_breakdown' | 'labor_shortage' | 'raw_material_shortage' | 'cyber_attack';
@@ -76,7 +78,7 @@ const fmtMoney = (v: number | null | undefined) => {
   return v.toFixed(0);
 };
 
-const EMPTY_MITIGATION: Omit<MitigationAction, 'id'> = { action: '', effectiveness: 50, cost: 0, timeToImplement: 7, priority: 'medium' };
+const EMPTY_MITIGATION: Omit<MitigationAction, 'id'> = { action: '', effectiveness: 50, cost: 0, timeToImplement: 7, priority: listStart('priority_basic') };
 
 // Disruption templates
 const disruptionTemplates: Record<DisruptionType, { name: string; description: string; icon: string; defaultParameters: Omit<ScenarioParameter, 'id'>[] }> = {
@@ -692,13 +694,9 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
               </label>
               <label className="col-span-2 text-xs text-gray-600">
                 Priority
-                <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
+                <ListSelect list="priority_basic" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                   value={mitigationDraft.priority}
-                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, priority: e.target.value as MitigationAction['priority'] })}>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, priority: e.target.value as MitigationAction['priority'] })} />
               </label>
               <div className="col-span-6 flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={() => setMitigationDraft(null)}>Cancel</Button>

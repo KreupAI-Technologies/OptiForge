@@ -14,10 +14,9 @@ import {
   SLA_TONE,
   SlaDashboard as Dash,
   SlaPolicy,
-  SR_PRIORITIES,
-  SR_TYPES,
   SrPriority,
 } from '@/services/after-sales-requests.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -81,24 +80,13 @@ function PolicyDialog({ policy, onClose, onSaved }: { policy: SlaPolicy | null; 
       <div className="grid grid-cols-4 gap-3">
         <label className="text-sm">
           Priority
-          <select className={input} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as SrPriority })}>
-            {SR_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="priority" className={input} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as SrPriority })} />
         </label>
         <label className="text-sm">
           Service type
-          <select className={input} value={f.serviceType} onChange={(e) => setF({ ...f, serviceType: e.target.value })}>
+          <ListSelect list="after_sales_service_request_type" keepEmpty className={input} value={f.serviceType} onChange={(e) => setF({ ...f, serviceType: e.target.value })}>
             <option value="">Any</option>
-            {SR_TYPES.map((p) => (
-              <option key={p} value={p}>
-                {humanise(p)}
-              </option>
-            ))}
-          </select>
+          </ListSelect>
         </label>
         <label className="text-sm">
           Respond within (h)

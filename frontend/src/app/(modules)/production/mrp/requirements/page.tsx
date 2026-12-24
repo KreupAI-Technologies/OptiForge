@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { describeRun, runMrp } from '../_lib/run-mrp';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface MaterialRequirement {
   id: string;
@@ -238,15 +239,13 @@ export default function MRPRequirementsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="production_requirements_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Raw Material">Raw Material</option>
-            <option value="Component">Component</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}

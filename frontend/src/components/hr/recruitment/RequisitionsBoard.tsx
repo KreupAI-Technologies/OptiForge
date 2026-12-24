@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { Plus, RefreshCw, Search } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import {
-  EMPLOYMENT_TYPES,
   RecruitmentSummary,
   Requisition,
   RequisitionInput,
@@ -16,6 +15,7 @@ import {
 } from '@/services/hr-recruitment.service';
 import { Badge, Field, ReasonDialog, RecruitmentTabs, Shell, day, errText, input, money, num, useAction } from './ui';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type Option = { id: string; name?: string; title?: string };
 type Dialog = { kind: 'edit'; r?: Requisition } | { kind: 'reject' | 'cancel'; r: Requisition };
@@ -106,9 +106,7 @@ function RequisitionDialog({ r, onClose, onSaved }: { r?: Requisition; onClose: 
           </select>
         </Field>
         <Field label="Employment type">
-          <select className={input} value={f.employmentType} onChange={set('employmentType')}>
-            {EMPLOYMENT_TYPES.map((t) => <option key={t}>{t}</option>)}
-          </select>
+          <ListSelect list="hr_employees_employment_type" className={input} value={f.employmentType} onChange={set('employmentType')} />
         </Field>
         <Field label="Openings">
           <input type="number" min={1} className={input} value={f.openings} onChange={set('openings')} />
@@ -117,9 +115,7 @@ function RequisitionDialog({ r, onClose, onSaved }: { r?: Requisition; onClose: 
           <input className={input} value={f.location} onChange={set('location')} />
         </Field>
         <Field label="Priority">
-          <select className={input} value={f.priority} onChange={set('priority')}>
-            {['Low', 'Medium', 'High', 'Urgent'].map((p) => <option key={p}>{p}</option>)}
-          </select>
+          <ListSelect list="projects_procurement_priority" className={input} value={f.priority} onChange={set('priority')} />
         </Field>
         <Field label={`Min annual salary (${currencySign()})`}>
           <input type="number" min={0} className={input} value={f.minSalary} onChange={set('minSalary')} />

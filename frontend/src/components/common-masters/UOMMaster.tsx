@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Scale, ArrowLeftRight, Calculator, Dow
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { exportReport } from '@/lib/report-export';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface UOM {
   id: string;
@@ -55,8 +56,6 @@ interface UOMConversion {
   validTo?: string;
   status: 'active' | 'inactive';
 }
-
-const uomTypes = ['length', 'weight', 'volume', 'area', 'count', 'time', 'other'];
 const roundingOptions = ['round', 'round_up', 'round_down'];
 
 export default function UOMMaster() {
@@ -352,16 +351,13 @@ export default function UOMMaster() {
                 className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
-            <select
+            <ListSelect list="uom_type" keepEmpty
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Types</option>
-              {uomTypes.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
+            </ListSelect>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
@@ -711,15 +707,10 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">UOM Type</label>
-                  <select
+                  <ListSelect list="uom_type"
                     value={formData.uomType}
                     onChange={(e) => setFormData({...formData, uomType: e.target.value as any})}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    {uomTypes.map(type => (
-                      <option key={type} value={type}>{type}</option>
-                    ))}
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Symbol</label>

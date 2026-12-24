@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Save, Plus, Trash2, Calculator } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const companyId = 'default-company-id'
 
@@ -54,19 +55,6 @@ export default function EditDraftPage() {
   const [items, setItems] = useState<EstimateItem[]>([])
   const [saving, setSaving] = useState(false)
 
-  const categories = [
-    'Modular Kitchen',
-    'Commercial Kitchen',
-    'Kitchen Renovation',
-    'Builder Package',
-    'Island Kitchen',
-    'L-Shaped Kitchen',
-    'Parallel Kitchen',
-    'Compact Kitchen',
-    'Institutional Kitchen'
-  ]
-
-  const units = ['Unit', 'Sq.Ft', 'Sq.M', 'R.M', 'Set', 'Nos', 'Kg', 'Lit']
 
   // Load draft data
   useEffect(() => {
@@ -245,15 +233,10 @@ export default function EditDraftPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="estimation_category" keepEmpty
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {categories.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -366,15 +349,10 @@ export default function EditDraftPage() {
                           />
                         </td>
                         <td>
-                          <select
+                          <ListSelect list="units" keepEmpty
                             value={item.unit}
                             onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                            className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
-                          >
-                            {units.map(u => (
-                              <option key={u} value={u}>{u}</option>
-                            ))}
-                          </select>
+                            className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                         </td>
                         <td>
                           <input

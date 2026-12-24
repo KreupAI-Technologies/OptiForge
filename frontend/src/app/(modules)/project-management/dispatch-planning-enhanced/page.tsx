@@ -38,6 +38,7 @@ import {
  HelpIcon,
  FormProgressIndicator
 } from '@/components/ui/FormUX';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DispatchItem {
  id: string;
@@ -470,17 +471,7 @@ export default function DispatchPlanningEnhancedPage() {
           Priority
           <HelpIcon content="Dispatch priority affects scheduling and route planning" />
          </Label>
-         <Select value={formData.priority} onValueChange={(v) => updateFormData('priority', v)}>
-          <SelectTrigger>
-           <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-           <SelectItem value="urgent">Urgent</SelectItem>
-           <SelectItem value="high">High</SelectItem>
-           <SelectItem value="normal">Normal</SelectItem>
-           <SelectItem value="low">Low</SelectItem>
-          </SelectContent>
-         </Select>
+         <ListSelect list="projects_dispatch_priority" value={formData.priority} onChange={(e) => updateFormData('priority', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
        </div>
 
@@ -505,17 +496,7 @@ export default function DispatchPlanningEnhancedPage() {
        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="space-y-2">
          <Label>Destination Type</Label>
-         <Select value={formData.destinationType} onValueChange={(v) => updateFormData('destinationType', v)}>
-          <SelectTrigger>
-           <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-           <SelectItem value="project_site">Project Site</SelectItem>
-           <SelectItem value="warehouse">Warehouse</SelectItem>
-           <SelectItem value="customer_office">Customer Office</SelectItem>
-           <SelectItem value="other">Other</SelectItem>
-          </SelectContent>
-         </Select>
+         <ListSelect list="projects_dispatch_destination" value={formData.destinationType} onChange={(e) => updateFormData('destinationType', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
 
         <div className="space-y-2">
@@ -688,20 +669,9 @@ export default function DispatchPlanningEnhancedPage() {
              </div>
              <div className="space-y-2">
               <Label>Packaging</Label>
-              <Select
+              <ListSelect list="projects_dispatch_packaging"
                value={item.packagingType}
-               onValueChange={(v) => updateItem(item.id, 'packagingType', v)}
-              >
-               <SelectTrigger>
-                <SelectValue />
-               </SelectTrigger>
-               <SelectContent>
-                <SelectItem value="standard">Standard</SelectItem>
-                <SelectItem value="wooden_crate">Wooden Crate</SelectItem>
-                <SelectItem value="pallet">Pallet</SelectItem>
-                <SelectItem value="container">Container</SelectItem>
-               </SelectContent>
-              </Select>
+               onChange={(e) => updateItem(item.id, 'packagingType', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
              </div>
             </div>
             <Button
@@ -756,35 +726,13 @@ export default function DispatchPlanningEnhancedPage() {
           Transport Mode <span className="text-red-500">*</span>
           <HelpIcon content="Select the mode of transportation" />
          </Label>
-         <Select value={formData.transportMode} onValueChange={(v) => updateFormData('transportMode', v)}>
-          <SelectTrigger className={errors.transportMode ? 'border-red-500' : ''}>
-           <SelectValue placeholder="Select transport mode" />
-          </SelectTrigger>
-          <SelectContent>
-           <SelectItem value="road">Road Transport</SelectItem>
-           <SelectItem value="rail">Rail Freight</SelectItem>
-           <SelectItem value="air">Air Cargo</SelectItem>
-           <SelectItem value="sea">Sea Freight</SelectItem>
-          </SelectContent>
-         </Select>
+         <ListSelect list="projects_transport_mode" value={formData.transportMode} onChange={(e) => updateFormData('transportMode', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
          {errors.transportMode && <p className="text-sm text-red-500">{errors.transportMode}</p>}
         </div>
 
         <div className="space-y-2">
          <Label>Vehicle Type</Label>
-         <Select value={formData.vehicleType} onValueChange={(v) => updateFormData('vehicleType', v)}>
-          <SelectTrigger>
-           <SelectValue placeholder="Select vehicle type" />
-          </SelectTrigger>
-          <SelectContent>
-           <SelectItem value="tata_ace">Tata Ace (1 ton)</SelectItem>
-           <SelectItem value="eicher_14ft">Eicher 14ft (3 ton)</SelectItem>
-           <SelectItem value="taurus_20ft">Taurus 20ft (9 ton)</SelectItem>
-           <SelectItem value="container_20ft">Container 20ft</SelectItem>
-           <SelectItem value="container_40ft">Container 40ft</SelectItem>
-           <SelectItem value="trailer">Trailer</SelectItem>
-          </SelectContent>
-         </Select>
+         <ListSelect list="projects_vehicle_type" value={formData.vehicleType} onChange={(e) => updateFormData('vehicleType', e.target.value)} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
         </div>
 
         <div className="space-y-2">

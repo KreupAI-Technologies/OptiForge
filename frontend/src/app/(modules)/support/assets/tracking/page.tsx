@@ -7,12 +7,12 @@ import { useState, useEffect, useCallback } from 'react'
 import { MapPin, Package, User, Calendar, CheckCircle, Clock, AlertCircle, Truck, Eye, Search, Plus, History, Loader2, ArrowRight } from 'lucide-react'
 import {
   supportAssets,
-  MOVEMENT_TYPES,
   type AssetPlace,
   type MovementRecord,
   type SupportHardwareAssetRecord,
 } from '@/services/support-assets.service'
 import { MovementModal } from '@/components/support/assets/AssetModals'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const placeText = (p: AssetPlace | null | undefined) =>
   [p?.building || p?.location, p?.floor, p?.room].filter(Boolean).join(', ') || '—'
@@ -189,10 +189,9 @@ export default function AssetTracking() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+          <ListSelect list="movement_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Types</option>
-            {MOVEMENT_TYPES.map(t => <option key={t}>{t}</option>)}
-          </select>
+          </ListSelect>
           <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
             <option value="All">All Statuses</option>
             {['Pending', 'In Transit', 'Completed', 'Cancelled'].map(s => <option key={s}>{s}</option>)}

@@ -30,6 +30,7 @@ import {
   GitBranch,
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface AutomationRule {
   id: string;
@@ -441,17 +442,13 @@ export default function WorkflowAutomationPage() {
                 <option value="inventory">Inventory</option>
                 <option value="sales">Sales</option>
               </select>
-              <select
+              <ListSelect list="priority" keepEmpty
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+              </ListSelect>
             </div>
           )}
         </div>

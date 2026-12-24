@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, Package, Calendar, Percent, Tag, Activity } from 'lucide-react';
 import { estimationPriceListService } from '@/services/estimation-price-list.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = 'company-001';
 
@@ -206,17 +207,13 @@ export default function PricingPage() {
             className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
           />
         </div>
-        <select
+        <ListSelect list="price_type" keepEmpty
           value={priceTypeFilter}
           onChange={(e) => setPriceTypeFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Price Types</option>
-          <option value="standard">Standard</option>
-          <option value="promotional">Promotional</option>
-          <option value="bulk">Bulk Order</option>
-          <option value="custom">Custom</option>
-        </select>
+        </ListSelect>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}

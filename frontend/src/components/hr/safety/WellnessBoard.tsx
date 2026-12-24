@@ -6,6 +6,7 @@ import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
 import { apiError, CHECKUP_TYPES, EXPOSURE_TYPES, FITNESS, PROGRAM_CATEGORIES, SafetyWellnessService, WellnessRecord } from '@/services/safety-health.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type WellnessView = 'checkups' | 'programs' | 'occupational' | 'ergonomics';
 
@@ -343,11 +344,7 @@ function CheckupDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleChec
           <input className={inputCls} value={f.department} onChange={set('department')} />
         </Field>
         <Field label="Checkup">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {CHECKUP_TYPES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_wellness_category" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Date">
           <input className={inputCls} type="date" min={today()} required value={f.scheduledDate} onChange={set('scheduledDate')} />
@@ -422,11 +419,7 @@ function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgra
           <input className={inputCls} required value={f.title} onChange={set('title')} />
         </Field>
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {PROGRAM_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_wellness_category_2" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Starts">
           <input className={inputCls} type="date" required value={f.scheduledDate} onChange={set('scheduledDate')} />
@@ -474,11 +467,7 @@ function ExposureDialog(p: P<Parameters<typeof SafetyWellnessService.recordExpos
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Exposure">
-          <select className={inputCls} value={f.exposureType} onChange={set('exposureType')}>
-            {EXPOSURE_TYPES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="exposure_type" className={inputCls} value={f.exposureType} onChange={set('exposureType')} />
         </Field>
         <Field label="Location / process">
           <input className={inputCls} required value={f.title} onChange={set('title')} />

@@ -21,13 +21,14 @@ import {
 import {
   teamSkills,
   qualifiedAgents,
-  GAP_PRIORITIES,
   SKILL_LEVELS,
   type AgentSkill,
   type SkillMatrixRow,
   type SkillRequirement,
   type TrainingPlan,
 } from '@/services/support-team-skills.service'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm'
 const errorText = (e: unknown, f: string) => (e instanceof Error ? e.message : f)
@@ -211,7 +212,7 @@ export default function TeamSkills() {
   const planFor = (skill: string, category: string, agentIds: string[] = []) => {
     setModalError(null)
     setSelectedAgent(null)
-    setPlanning({ skill, category, agentIds, targetLevel: 'Intermediate', dueDate: '', notes: '' })
+    setPlanning({ skill, category, agentIds, targetLevel: listStart('target_level'), dueDate: '', notes: '' })
   }
 
   const setSkill = (i: number, patch: Partial<AgentSkill>) =>
@@ -254,7 +255,7 @@ export default function TeamSkills() {
       <div className="bg-white rounded-lg border p-3">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-base font-semibold flex items-center gap-2"><AlertCircle className="h-4 w-4 text-red-600" /> Skill Gaps</h2>
-          <Button variant="outline" size="sm" onClick={() => { setModalError(null); setReqForm({ id: null, skill: '', category: '', requiredAgents: '1', minimumLevel: 'Intermediate', priority: 'Medium' }) }}>
+          <Button variant="outline" size="sm" onClick={() => { setModalError(null); setReqForm({ id: null, skill: '', category: '', requiredAgents: '1', minimumLevel: listStart('minimum_level'), priority: listStart('priority_quality') }) }}>
             <Plus /> Add Requirement
           </Button>
         </div>
@@ -445,7 +446,7 @@ export default function TeamSkills() {
             <div className="grid grid-cols-2 gap-2">
               <input className={field} placeholder="Skill" value={planning.skill} onChange={e => setPlanning({ ...planning, skill: e.target.value })} />
               <input className={field} placeholder="Category" value={planning.category} onChange={e => setPlanning({ ...planning, category: e.target.value })} />
-              <select className={field} value={planning.targetLevel} onChange={e => setPlanning({ ...planning, targetLevel: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select>
+              <ListSelect list="target_level" className={field} value={planning.targetLevel} onChange={e => setPlanning({ ...planning, targetLevel: e.target.value })} />
               <input className={field} type="date" value={planning.dueDate} onChange={e => setPlanning({ ...planning, dueDate: e.target.value })} />
             </div>
             <textarea className={field} rows={2} placeholder="Course, provider or notes (optional)" value={planning.notes} onChange={e => setPlanning({ ...planning, notes: e.target.value })} />
@@ -486,8 +487,8 @@ export default function TeamSkills() {
               <input className={field} placeholder="Skill" value={reqForm.skill} onChange={e => setReqForm({ ...reqForm, skill: e.target.value })} />
               <input className={field} placeholder="Category" value={reqForm.category} onChange={e => setReqForm({ ...reqForm, category: e.target.value })} />
               <label className="text-sm">Agents needed<input className={field} type="number" min={1} value={reqForm.requiredAgents} onChange={e => setReqForm({ ...reqForm, requiredAgents: e.target.value })} /></label>
-              <label className="text-sm">Minimum level<select className={field} value={reqForm.minimumLevel} onChange={e => setReqForm({ ...reqForm, minimumLevel: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select></label>
-              <label className="text-sm">Priority<select className={field} value={reqForm.priority} onChange={e => setReqForm({ ...reqForm, priority: e.target.value })}>{GAP_PRIORITIES.map(p => <option key={p}>{p}</option>)}</select></label>
+              <label className="text-sm">Minimum level<ListSelect list="minimum_level" className={field} value={reqForm.minimumLevel} onChange={e => setReqForm({ ...reqForm, minimumLevel: e.target.value })} /></label>
+              <label className="text-sm">Priority<ListSelect list="priority_quality" className={field} value={reqForm.priority} onChange={e => setReqForm({ ...reqForm, priority: e.target.value })} /></label>
             </div>
           </div>
         </Modal>

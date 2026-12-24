@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, BarChart, Download, Clock, User, CheckCircle } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // ==================== INTERFACES ====================
 
@@ -609,7 +610,7 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="inventory_stock_category"
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className={`w-full px-3 py-2 border rounded-lg ${
@@ -617,30 +618,15 @@ export function AddStockItemModal({ isOpen, onClose, onSubmit }: AddStockItemMod
                   }`}
                 >
                   <option value="">Select category</option>
-                  <option value="Raw Materials">Raw Materials</option>
-                  <option value="Work in Progress">Work in Progress</option>
-                  <option value="Finished Goods">Finished Goods</option>
-                  <option value="Consumables">Consumables</option>
-                  <option value="Spare Parts">Spare Parts</option>
-                  <option value="Packaging">Packaging</option>
-                </select>
+                </ListSelect>
                 {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category}</p>}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Unit of Measure</label>
-                <select
+                <ListSelect list="units"
                   value={formData.uom}
                   onChange={(e) => setFormData({ ...formData, uom: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Pieces">Pieces (Pcs)</option>
-                  <option value="Kilograms">Kilograms (Kg)</option>
-                  <option value="Liters">Liters (L)</option>
-                  <option value="Meters">Meters (M)</option>
-                  <option value="Boxes">Boxes</option>
-                  <option value="Cartons">Cartons</option>
-                  <option value="Pallets">Pallets</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Barcode</label>
@@ -1072,18 +1058,10 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                  <select
+                  <ListSelect list="inventory_stock_category"
                     value={formData.category || ''}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Raw Materials">Raw Materials</option>
-                    <option value="Work in Progress">Work in Progress</option>
-                    <option value="Finished Goods">Finished Goods</option>
-                    <option value="Consumables">Consumables</option>
-                    <option value="Spare Parts">Spare Parts</option>
-                    <option value="Packaging">Packaging</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
@@ -1411,7 +1389,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Reason <span className="text-red-500">*</span>
             </label>
-            <select
+            <ListSelect list="inventory_stock_reason"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               className={`w-full px-3 py-2 border rounded-lg ${
@@ -1419,15 +1397,7 @@ export function QuickAdjustmentModal({ isOpen, onClose, onAdjust, item }: QuickA
               }`}
             >
               <option value="">Select reason</option>
-              <option value="Damaged">Damaged Goods</option>
-              <option value="Lost">Lost / Missing</option>
-              <option value="Found">Found / Discovered</option>
-              <option value="Correction">Stock Count Correction</option>
-              <option value="Audit">Physical Audit Adjustment</option>
-              <option value="Expired">Expired Items</option>
-              <option value="Quality">Quality Issues</option>
-              <option value="Other">Other</option>
-            </select>
+            </ListSelect>
             {errors.reason && <p className="text-red-500 text-sm mt-1">{errors.reason}</p>}
           </div>
 

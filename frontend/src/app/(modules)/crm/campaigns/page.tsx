@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Campaign {
   id: string;
@@ -319,18 +320,13 @@ export default function CampaignsPage() {
                 <option value="completed">Completed</option>
               </select>
 
-              <select
+              <ListSelect list="crm_campaigns_type" keepEmpty
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as any)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="email">Email</option>
-                <option value="social">Social</option>
-                <option value="webinar">Webinar</option>
-                <option value="content">Content</option>
-                <option value="event">Event</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         </div>

@@ -10,7 +10,6 @@ import {
   BarChart3,
   TrendingUp,
   TrendingDown,
-  Calendar,
   Filter,
   Download,
   ChevronDown,
@@ -18,6 +17,7 @@ import {
   Target,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface BudgetLine {
   category: string;
@@ -33,8 +33,7 @@ interface BudgetLine {
 }
 
 export default function BudgetVsActualPage() {
-  const [selectedBudget, setSelectedBudget] = useState('BUD-2025-OPS-001');
-  const [selectedPeriod, setSelectedPeriod] = useState('2025-01');
+  const [selectedBudget, setSelectedBudget] = useState('all');
   const [viewMode, setViewMode] = useState<'monthly' | 'ytd'>('monthly');
   const [expandedCategories, setExpandedCategories] = useState<{ [key: string]: boolean }>({
     revenue: true,
@@ -43,7 +42,8 @@ export default function BudgetVsActualPage() {
     financial: false
   });
 
-  const [budgetData, setBudgetData] = useState<BudgetLine[]>([]);
+  const [budgetLines, setBudgetData] = useState<BudgetLine[]>([]);
+  const budgetData = selectedBudget === 'all' ? budgetLines : budgetLines.filter((l) => l.subcategory === selectedBudget);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showCharts, setShowCharts] = useState(false);
@@ -374,22 +374,8 @@ export default function BudgetVsActualPage() {
                 onChange={(e) => setSelectedBudget(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="BUD-2025-OPS-001">Operations Budget FY 2025</option>
-                <option value="BUD-2025-CAP-001">Capital Expenditure FY 2025</option>
-                <option value="BUD-2025-MKT-001">Marketing Budget Q1 2025</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-gray-600" />
-              <select
-                value={selectedPeriod}
-                onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="2025-01">January 2025</option>
-                <option value="2024-12">December 2024</option>
-                <option value="2024-11">November 2024</option>
+                <option value="all">All Budgets</option>
+                <ColumnOptions rows={budgetLines} column="subcategory" />
               </select>
             </div>
 

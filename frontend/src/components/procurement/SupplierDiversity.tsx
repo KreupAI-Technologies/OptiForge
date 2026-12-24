@@ -7,9 +7,10 @@ import { Award, Pencil, Plus, Target, Trash2, Users, Wallet, X } from 'lucide-re
 import { Bar, BarChart, CartesianGrid, Legend, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { supplierDiversityProgramService, type SupplierDiversityProgram } from '@/services/supplier-diversity-program.service';
+import { listStart } from '@/lib/option-lists';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 /** Categories offered when classifying a vendor; any other text is accepted too. */
-const CATEGORIES = ['MSME', 'Women-owned', 'SC/ST-owned', 'Start-up (DPIIT)', 'Minority-owned', 'Veteran-owned', 'Disability-owned'];
 
 interface ClassifiedVendor {
   vendorId: string;
@@ -267,7 +268,7 @@ const SupplierDiversity: React.FC = () => {
                             const p = vendorProgram(v.vendorId);
                             setClassifying({
                               vendor: v,
-                              category: p?.category ?? (v.classification === 'Standard' ? CATEGORIES[0] : v.classification),
+                              category: p?.category ?? (v.classification === 'Standard' ? listStart('procurement_diversity_category') : v.classification),
                               certificationType: p?.certificationType ?? '',
                               status: p?.status ?? 'certified',
                             });
@@ -307,7 +308,7 @@ const SupplierDiversity: React.FC = () => {
                 <p className="text-sm text-gray-600">A goal named All is the overall share of spend the dashboard compares against.</p>
                 <Button
                   size="sm"
-                  onClick={() => setGoalForm({ category: goals.length ? CATEGORIES[0] : 'All', goalPercent: '' })}
+                  onClick={() => setGoalForm({ category: goals.length ? listStart('procurement_diversity_category') : 'All', goalPercent: '' })}
                 >
                   <Plus /> Add goal
                 </Button>
@@ -346,17 +347,10 @@ const SupplierDiversity: React.FC = () => {
         <Dialog title={`Classify ${classifying.vendor.vendorName}`} onClose={() => setClassifying(null)} onSave={saveClassification} busy={busy}>
           <label className="block text-sm">
             <span className="block font-medium text-gray-700 mb-1">Category</span>
-            <input
-              list="diversity-categories"
+            <ListSelect list="procurement_diversity_category"
               value={classifying.category}
               onChange={(e) => setClassifying({ ...classifying, category: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            />
-            <datalist id="diversity-categories">
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
           <label className="block text-sm">
             <span className="block font-medium text-gray-700 mb-1">Certificate or registration</span>
@@ -387,17 +381,13 @@ const SupplierDiversity: React.FC = () => {
         <Dialog title="Add goal" onClose={() => setGoalForm(null)} onSave={saveGoal} busy={busy}>
           <label className="block text-sm">
             <span className="block font-medium text-gray-700 mb-1">Goal for</span>
-            <input
-              list="diversity-goal-categories"
+            <ListSelect list="procurement_diversity_category"
               value={goalForm.category}
               onChange={(e) => setGoalForm({ ...goalForm, category: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            />
-            <datalist id="diversity-goal-categories">
-              {['All', ...CATEGORIES].map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
+            >
+              <option value="All">All categories</option>
+            </ListSelect>
           </label>
           <label className="block text-sm">
             <span className="block font-medium text-gray-700 mb-1">Share of spend (%)</span>

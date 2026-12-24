@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, BookOpen, FileText, ThumbsUp, MessageCircle, Filter, ArrowUpDown, AlertCircle } from 'lucide-react';
 import { KnowledgeBaseService } from '@/services/support.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -297,19 +298,13 @@ export default function KnowledgePage() {
           <div className="bg-gray-50 p-3 rounded-lg border border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="support_knowledge_category_filter" keepEmpty
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="how_to">How To</option>
-                <option value="troubleshooting">Troubleshooting</option>
-                <option value="faq">FAQ</option>
-                <option value="best_practices">Best Practices</option>
-                <option value="documentation">Documentation</option>
-                <option value="video_tutorial">Video Tutorial</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -329,16 +324,13 @@ export default function KnowledgePage() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Difficulty</label>
-              <select
+              <ListSelect list="difficulty_level" keepEmpty
                 value={difficultyFilter}
                 onChange={(e) => setDifficultyFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-end">

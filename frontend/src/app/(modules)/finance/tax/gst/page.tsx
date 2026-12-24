@@ -24,6 +24,9 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { recentMonths } from '@/lib/periods';
 
 interface GSTTransaction {
   id: string;
@@ -65,7 +68,7 @@ export default function GSTManagementPage() {
   const [activeTab, setActiveTab] = useState<'transactions' | 'returns'>('transactions');
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
-  const [periodFilter, setPeriodFilter] = useState('2025-01');
+  const [periodFilter, setPeriodFilter] = useState('all');
   const [isExporting, setIsExporting] = useState(false);
 
   // GST transactions + returns loaded from tax masters (tax configuration)
@@ -84,7 +87,7 @@ export default function GSTManagementPage() {
   const [rateForm, setRateForm] = useState({
     taxName: '',
     taxCode: '',
-    taxCategory: 'GST',
+    taxCategory: listStart('finance_gst_tax_category'),
     taxRate: '',
     description: '',
     isActive: true,
@@ -169,7 +172,7 @@ export default function GSTManagementPage() {
       (txn.gstin ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesType = typeFilter === 'all' || txn.transactionType === typeFilter;
-    const matchesPeriod = txn.returnPeriod === periodFilter;
+    const matchesPeriod = (periodFilter === 'all' || txn.returnPeriod === periodFilter);
 
     return matchesSearch && matchesType && matchesPeriod;
   });
@@ -238,7 +241,7 @@ export default function GSTManagementPage() {
 
   // Import GSTR-2A modal state (replaces the previous window.prompt flow).
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [importPeriod, setImportPeriod] = useState(periodFilter);
+  const [importPeriod, setImportPeriod] = useState(() => recentMonths(1)[0].value);
   const [importRowsText, setImportRowsText] = useState('[]');
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -278,7 +281,7 @@ export default function GSTManagementPage() {
 
   // Open the Import GSTR-2A modal (seeded with the current period filter).
   const openImportModal = () => {
-    setImportPeriod(periodFilter);
+    setImportPeriod(periodFilter === 'all' ? recentMonths(1)[0].value : periodFilter);
     setImportRowsText('[]');
     setImportError(null);
     setIsImportModalOpen(true);
@@ -326,7 +329,7 @@ export default function GSTManagementPage() {
     setRateForm({
       taxName: '',
       taxCode: '',
-      taxCategory: 'GST',
+      taxCategory: listStart('finance_gst_tax_category'),
       taxRate: '',
       description: '',
       isActive: true,
@@ -763,9 +766,8 @@ export default function GSTManagementPage() {
                       onChange={(e) => setPeriodFilter(e.target.value)}
                       className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
-                      <option value="2025-01">January 2025</option>
-                      <option value="2024-12">December 2024</option>
-                      <option value="2024-11">November 2024</option>
+                      <option value="all">All Periods</option>
+                      {recentMonths().map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </div>
                 </div>
@@ -1077,15 +1079,10 @@ export default function GSTManagementPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-sm text-gray-700">Category</label>
-                  <select
+                  <ListSelect list="finance_gst_tax_category"
                     value={rateForm.taxCategory}
                     onChange={(e) => setRateForm((f) => ({ ...f, taxCategory: e.target.value }))}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="GST">GST</option>
-                    <option value="Output">Output</option>
-                    <option value="Input">Input</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
               <div>

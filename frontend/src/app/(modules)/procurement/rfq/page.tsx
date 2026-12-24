@@ -21,6 +21,7 @@ import {
 import { procurementRFQService, RFQStatus } from '@/services/procurement-rfq.service'
 import { exportToCsv } from '@/lib/export'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface RFQ {
   id: string
@@ -274,18 +275,13 @@ export default function ProcurementRFQPage() {
 
               <div className="relative">
                 <Filter className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <select
+                <ListSelect list="sales_category" keepEmpty
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="h-8 pl-8 pr-8 appearance-none cursor-pointer rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Categories</option>
-                  <option value="raw_materials">Raw Materials</option>
-                  <option value="components">Components</option>
-                  <option value="services">Services</option>
-                  <option value="equipment">Equipment</option>
-                  <option value="consumables">Consumables</option>
-                </select>
+                </ListSelect>
               </div>
 
               <Button

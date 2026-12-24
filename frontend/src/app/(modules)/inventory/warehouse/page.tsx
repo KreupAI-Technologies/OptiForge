@@ -32,6 +32,7 @@ import {
 import { inventoryService } from '@/services/InventoryService'
 import { exportToCsv } from '@/lib/export'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Warehouse {
   id: string
@@ -482,17 +483,13 @@ const InventoryWarehousePage = () => {
                 <option value="inactive">Inactive</option>
                 <option value="maintenance">Maintenance</option>
               </select>
-              <select
+              <ListSelect list="inventory_warehouse_type_filter" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="main">Main</option>
-                <option value="regional">Regional</option>
-                <option value="factory">Factory</option>
-                <option value="distribution">Distribution</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         </div>

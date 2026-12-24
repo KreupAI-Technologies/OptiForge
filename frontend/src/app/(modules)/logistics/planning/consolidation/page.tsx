@@ -22,6 +22,7 @@ import {
   Truck
 } from 'lucide-react';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface ConsolidationOpportunity {
   id: number;
@@ -256,11 +257,7 @@ export default function ConsolidationPlanningPage() {
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Destinations</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Chennai">Chennai</option>
-            <option value="Bangalore">Bangalore</option>
-            <option value="Kochi">Kochi</option>
+            <ColumnOptions rows={opportunities} column="destination" />
           </select>
         </div>
       </div>

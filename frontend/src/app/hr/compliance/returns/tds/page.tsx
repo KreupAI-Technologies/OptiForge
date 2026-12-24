@@ -7,6 +7,7 @@ import { Receipt, Download, Upload, CheckCircle, AlertCircle, Clock, FileText, C
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
+import { recentFiscalYears } from '@/lib/periods';
 
 interface TDSReturn {
   id: string;
@@ -33,7 +34,7 @@ interface TDSReturn {
 
 export default function Page() {
   const [selectedQuarter, setSelectedQuarter] = useState('Q3');
-  const [selectedYear, setSelectedYear] = useState('2025-26');
+  const [selectedYear, setSelectedYear] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [items, setItems] = useState<TDSReturn[]>([]);
   const [loading, setLoading] = useState(true);
@@ -274,9 +275,7 @@ export default function Page() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Financial Year</label>
             <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Years</option>
-              <option value="2025-26">FY 2025-26</option>
-              <option value="2024-25">FY 2024-25</option>
-              <option value="2023-24">FY 2023-24</option>
+              {recentFiscalYears().map((y) => <option key={y} value={y}>FY {y}</option>)}
             </select>
           </div>
 

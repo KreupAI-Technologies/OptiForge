@@ -11,6 +11,8 @@ import {
 } from '@/services/procurement-contract.service'
 import { procurementRFQService, type ProcurementRFQ } from '@/services/procurement-rfq.service'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export interface Contract {
   id: string
@@ -42,7 +44,6 @@ const statusColor: Record<string, string> = {
   suspended: 'bg-red-100 text-red-700',
   renewed: 'bg-blue-100 text-blue-700',
 }
-const CONTRACT_TYPES = ['framework', 'rate', 'quantity', 'value', 'service', 'maintenance']
 
 const day = (v: unknown) => (v ? String(v).slice(0, 10) : '')
 const formatCurrency = (amount: number, currency = companyCurrency()) =>
@@ -105,8 +106,8 @@ export default function ContractGeneration() {
   const [formError, setFormError] = useState<string | null>(null)
   const [award, setAward] = useState<ProcurementRFQ | null>(null)
   const [form, setForm] = useState({
-    rfqId: '', contractType: 'framework', startDate: new Date().toISOString().slice(0, 10), endDate: '',
-    paymentTerms: 'Net 30', terms: 'Delivery as per RFQ schedule\nWarranty: 12 months',
+    rfqId: '', contractType: listStart('sales_contract_generation_type'), startDate: new Date().toISOString().slice(0, 10), endDate: '',
+    paymentTerms: listStart('payment_terms'), terms: 'Delivery as per RFQ schedule\nWarranty: 12 months',
   })
 
   const load = useCallback(async () => {
@@ -346,11 +347,9 @@ export default function ContractGeneration() {
               </div>
             )}
             <label>Contract type
-              <select className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value })}>
-                {CONTRACT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
+              <ListSelect list="sales_contract_generation_type" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.contractType} onChange={(e) => setForm({ ...form, contractType: e.target.value })} />
             </label>
-            <label>Payment terms<input className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} /></label>
+            <label>Payment terms<ListSelect list="payment_terms" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} /></label>
             <label>Start date<input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} /></label>
             <label>End date<input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} /></label>
             <label className="col-span-2">Terms (one per line)

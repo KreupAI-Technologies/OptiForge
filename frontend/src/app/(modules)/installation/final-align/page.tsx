@@ -17,6 +17,8 @@ import {
   FolderKanban,
   Building2,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectInfo {
     id: string;
@@ -49,7 +51,7 @@ function FinalAlignPageContent() {
     const [showIssueModal, setShowIssueModal] = useState(false);
     const [issueTitle, setIssueTitle] = useState('');
     const [issueDescription, setIssueDescription] = useState('');
-    const [issueSeverity, setIssueSeverity] = useState('Medium');
+    const [issueSeverity, setIssueSeverity] = useState(() => listStart('issue_severity'));
     const [isReportingIssue, setIsReportingIssue] = useState(false);
 
     useEffect(() => {
@@ -164,7 +166,7 @@ function FinalAlignPageContent() {
             setShowIssueModal(false);
             setIssueTitle('');
             setIssueDescription('');
-            setIssueSeverity('Medium');
+            setIssueSeverity(listStart('issue_severity'));
         } catch (error) {
             console.error('Error reporting alignment issue:', error);
             toast({ variant: 'destructive', title: 'Report Failed', description: 'Could not log the issue. Please retry.' });
@@ -366,16 +368,10 @@ function FinalAlignPageContent() {
                             </div>
                             <div>
                                 <label className="text-sm font-medium">Severity</label>
-                                <select
+                                <ListSelect list="issue_severity"
                                     value={issueSeverity}
                                     onChange={(e) => setIssueSeverity(e.target.value)}
-                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                                >
-                                    <option value="Low">Low</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="High">High</option>
-                                    <option value="Critical">Critical</option>
-                                </select>
+                                    className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
                             </div>
                             <div>
                                 <label className="text-sm font-medium">Description</label>

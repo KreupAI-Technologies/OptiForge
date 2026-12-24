@@ -8,6 +8,8 @@ import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { Shell } from '@/components/sales/DialogShell';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ScopeItem {
   id: string;
@@ -43,7 +45,7 @@ export default function ScopeManagementPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
-  const [form, setForm] = useState({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: 'medium', wbsReference: '', estimatedCost: '', estimatedDuration: '' });
+  const [form, setForm] = useState({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: listStart('priority'), wbsReference: '', estimatedCost: '', estimatedDuration: '' });
 
   const saveScopeItem = async () => {
     if (!form.itemName.trim()) { setAddError('Item name is required'); return; }
@@ -57,7 +59,7 @@ export default function ScopeManagementPage() {
         estimatedDuration: Number(form.estimatedDuration || 0),
       });
       setShowAdd(false);
-      setForm({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: 'medium', wbsReference: '', estimatedCost: '', estimatedDuration: '' });
+      setForm({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: listStart('priority'), wbsReference: '', estimatedCost: '', estimatedDuration: '' });
       setReload((n) => n + 1);
     } catch (err) {
       setAddError(err instanceof Error ? err.message : 'Failed to save scope item');
@@ -449,9 +451,7 @@ export default function ScopeManagementPage() {
             <label>Type<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="in-scope">In scope</option><option value="out-of-scope">Out of scope</option>
             </select></label>
-            <label>Priority<select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
-              {['critical', 'high', 'medium', 'low'].map((c) => <option key={c} value={c}>{c}</option>)}
-            </select></label>
+            <label>Priority<ListSelect list="priority" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
             <label>WBS reference<input value={form.wbsReference} onChange={(e) => setForm({ ...form, wbsReference: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
             <label>Estimated cost<input type="number" min={0} value={form.estimatedCost} onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>
             <label>Duration (days)<input type="number" min={0} value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" /></label>

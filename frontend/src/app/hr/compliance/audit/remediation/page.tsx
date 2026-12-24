@@ -6,6 +6,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, Clock, AlertCircle, Plus, Eye, X } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { HRComplianceService } from '@/services/hr-compliance.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface RemediationPlan {
   id: string;
@@ -27,7 +29,7 @@ export default function Page() {
   const [form, setForm] = useState({
     planTitle: '',
     description: '',
-    priority: 'medium',
+    priority: listStart('priority_basic'),
     responsiblePersonName: '',
     targetCompletionDate: '',
     status: 'in_progress',
@@ -87,7 +89,7 @@ export default function Page() {
         status: form.status || undefined,
       });
       setShowAdd(false);
-      setForm({ planTitle: '', description: '', priority: 'medium', responsiblePersonName: '', targetCompletionDate: '', status: 'in_progress' });
+      setForm({ planTitle: '', description: '', priority: listStart('priority_basic'), responsiblePersonName: '', targetCompletionDate: '', status: 'in_progress' });
       await load();
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to create remediation plan');
@@ -262,11 +264,7 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
+                <ListSelect list="priority_basic" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Responsible Person</label>

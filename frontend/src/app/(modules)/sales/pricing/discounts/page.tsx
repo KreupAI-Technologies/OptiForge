@@ -9,6 +9,8 @@ import { salesConfigService } from '@/services/sales-config.service'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const DISCOUNT_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -47,7 +49,7 @@ interface Discount {
 export default function DiscountsPage() {
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [selectedCategory, setSelectedCategory] = useState(() => listStart('sales_products_category'))
 
   const [discounts, setDiscounts] = useState<Discount[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -90,8 +92,6 @@ export default function DiscountsPage() {
     load()
     return () => { cancelled = true }
   }, [reloadKey])
-
-  const categories = ['all', 'Kitchen Sinks', 'Kitchen Faucets', 'Cookware', 'Kitchen Appliances', 'Kitchen Storage', 'Kitchen Ventilation', 'Countertops', 'Kitchen Accessories', 'All Kitchen Products']
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -221,17 +221,10 @@ export default function DiscountsPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <select
+            <ListSelect list="sales_products_category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
-            >
-              {categories.map(category => (
-                <option key={category} value={category}>
-                  {category === 'all' ? 'All Categories' : category}
-                </option>
-              ))}
-            </select>
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
       </div>

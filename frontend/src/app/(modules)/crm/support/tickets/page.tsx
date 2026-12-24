@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, MessageSquare, Clock, AlertCircle, CheckCircle, XCircle, User, Building2, Calendar, TrendingUp, Mail, Phone, Paperclip } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface SupportTicket {
   id: string;
@@ -288,32 +289,21 @@ export default function SupportTicketsPage() {
               <option value="cancelled">Cancelled</option>
             </select>
 
-            <select
+            <ListSelect list="priority" keepEmpty
               value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Priority</option>
-              <option value="critical">Critical</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
+            </ListSelect>
 
-            <select
+            <ListSelect list="crm_tickets_category" keepEmpty
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value as any)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Categories</option>
-              <option value="technical">Technical</option>
-              <option value="billing">Billing</option>
-              <option value="feature_request">Feature Request</option>
-              <option value="bug">Bug</option>
-              <option value="access">Access</option>
-              <option value="training">Training</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>

@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // TypeScript Interfaces
 interface UnpaidInvoice {
@@ -67,14 +70,6 @@ interface IndianCustomer {
   unpaidInvoices: UnpaidInvoice[];
 }
 
-const collectionAgents = [
-  'Priya Desai',
-  'Amit Kumar',
-  'Sneha Patel',
-  'Rahul Sharma',
-  'Kavita Singh',
-];
-
 export default function AddReceivablePage() {
   const router = useRouter();
 
@@ -86,7 +81,7 @@ export default function AddReceivablePage() {
     dueDate: '',
 
     collectionAgent: '',
-    collectionPriority: 'medium',
+    collectionPriority: listStart('collection_priority'),
 
     creditCheckPerformed: false,
     creditInfo: undefined,
@@ -546,11 +541,7 @@ export default function AddReceivablePage() {
                   required
                 >
                   <option value="">Select Agent</option>
-                  {collectionAgents.map((agent) => (
-                    <option key={agent} value={agent}>
-                      {agent}
-                    </option>
-                  ))}
+                  <EmployeeOptions value={formData.collectionAgent} />
                 </select>
               </div>
 
@@ -559,16 +550,11 @@ export default function AddReceivablePage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Collection Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="collection_priority"
                   value={formData.collectionPriority}
                   onChange={(e) => setFormData({ ...formData, collectionPriority: e.target.value as any })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="low">Low Priority</option>
-                  <option value="medium">Medium Priority</option>
-                  <option value="high">High Priority</option>
-                </select>
+                  required />
               </div>
 
               {/* Notes */}

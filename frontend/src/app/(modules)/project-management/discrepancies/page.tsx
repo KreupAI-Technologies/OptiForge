@@ -10,12 +10,12 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Discrepancy, Project } from '@/services/ProjectManagementService';
 import { useSearchParams } from 'next/navigation';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function DiscrepanciesPage() {
   const router = useRouter();
@@ -240,19 +240,9 @@ export default function DiscrepanciesPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="priority">Priority</Label>
-                  <Select
+                  <ListSelect list="projects_discrepancy_priority"
                     value={newIssue.priority}
-                    onValueChange={(value: 'High' | 'Medium' | 'Low') => setNewIssue({ ...newIssue, priority: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select priority" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="High">High - Critical Blocker</SelectItem>
-                      <SelectItem value="Medium">Medium - Needs Resolution</SelectItem>
-                      <SelectItem value="Low">Low - Minor Issue</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onChange={(e) => setNewIssue({ ...newIssue, priority: (e.target.value as 'High' | 'Medium' | 'Low') })} className="h-9 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="description">Description</Label>

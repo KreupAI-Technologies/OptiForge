@@ -7,8 +7,6 @@ import apiClient from '@/lib/api-client';
 export { apiError } from '@/services/safety-incidents.service';
 
 const list = <T,>(data: unknown): T[] => (Array.isArray(data) ? (data as T[]) : Array.isArray((data as any)?.data) ? (data as any).data : []);
-
-export const REVISION_TYPES = ['annual', 'performance', 'promotion', 'market', 'correction'] as const;
 export type RevisionStatus = 'proposed' | 'approved' | 'implemented' | 'cancelled';
 
 export interface SalaryRevision {

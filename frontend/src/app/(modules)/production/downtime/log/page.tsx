@@ -7,6 +7,9 @@ import { ArrowLeft, Save, X, AlertTriangle, Info } from 'lucide-react';
 import { LogDowntimeModal, LogDowntimeData } from '@/components/production/downtime/DowntimeEventModals';
 import { downtimeToApi } from '@/lib/downtime-record';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 export default function DowntimeLogPage() {
   const router = useRouter();
@@ -15,30 +18,14 @@ export default function DowntimeLogPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     equipment: '',
-    category: 'breakdown',
-    severity: 'medium',
+    category: listStart('production_downtime_event_category'),
+    severity: listStart('severity'),
     startTime: '',
     description: '',
     affectedWO: '',
     estimatedDuration: '',
     reportedBy: '',
   });
-
-  const equipmentList = [
-    'CNC-CUT-01 - CNC Cutting Machine #1',
-    'CNC-CUT-02 - CNC Cutting Machine #2',
-    'LASER-CUT-02 - Laser Cutting Machine #2',
-    'WELD-ST-01 - TIG Welding Station #1',
-    'WELD-ST-02 - MIG Welding Station #2',
-    'POLISH-01 - Polishing Machine #1',
-    'PAINT-BOOTH-01 - Powder Coating Booth #1',
-    'PRESS-HYDRO-01 - Hydraulic Press Machine',
-    'ASSY-LINE-01 - Assembly Conveyor Line #1',
-    'ASSY-LINE-02 - Assembly Conveyor Line #2',
-    'FORK-LIFT-01 - Forklift #1',
-    'FORK-LIFT-02 - Forklift #2',
-    'FORK-LIFT-03 - Forklift #3',
-  ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -147,9 +134,7 @@ export default function DowntimeLogPage() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select equipment...</option>
-                {equipmentList.map((eq, idx) => (
-                  <option key={idx} value={eq}>{eq}</option>
-                ))}
+                <RecordOptions of="equipment" value={formData.equipment} />
               </select>
             </div>
 
@@ -159,39 +144,24 @@ export default function DowntimeLogPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Downtime Category <span className="text-red-600">*</span>
                 </label>
-                <select
+                <ListSelect list="production_downtime_event_category"
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
                   required
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="breakdown">Breakdown</option>
-                  <option value="maintenance">Maintenance</option>
-                  <option value="changeover">Changeover</option>
-                  <option value="material-shortage">Material Shortage</option>
-                  <option value="no-operator">No Operator</option>
-                  <option value="power-outage">Power Outage</option>
-                  <option value="quality-issue">Quality Issue</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Severity <span className="text-red-600">*</span>
                 </label>
-                <select
+                <ListSelect list="severity"
                   name="severity"
                   value={formData.severity}
                   onChange={handleChange}
                   required
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="critical">Critical - Complete Production Stop</option>
-                  <option value="high">High - Major Impact</option>
-                  <option value="medium">Medium - Moderate Impact</option>
-                  <option value="low">Low - Minor Impact</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 

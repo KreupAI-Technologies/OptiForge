@@ -38,6 +38,8 @@ import {
   Plus,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectInfo {
     id: string;
@@ -82,8 +84,8 @@ export default function CAPAPage() {
     const [form, setForm] = useState({
         title: '',
         description: '',
-        priority: 'Medium',
-        capaType: 'Corrective',
+        priority: listStart('quality_capa_priority'),
+        capaType: listStart('capa_type'),
         problemStatement: '',
         rootCauseAnalysis: '',
         actionPlan: '',
@@ -94,8 +96,8 @@ export default function CAPAPage() {
         setForm({
             title: '',
             description: '',
-            priority: 'Medium',
-            capaType: 'Corrective',
+            priority: listStart('quality_capa_priority'),
+            capaType: listStart('capa_type'),
             problemStatement: '',
             rootCauseAnalysis: '',
             actionPlan: '',
@@ -421,12 +423,9 @@ export default function CAPAPage() {
                                     <option value={CAPAStatus.CLOSED}>Closed</option>
                                     <option value={CAPAStatus.REJECTED}>Rejected</option>
                                 </select>
-                                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                                    <option value="all">All Types</option>
-                                    <option value="corrective">Corrective</option>
-                                    <option value="preventive">Preventive</option>
-                                    <option value="both">Combined</option>
-                                </select>
+                                <ListSelect list="quality_capa_type" keepEmpty value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                                  <option value="all">All Types</option>
+                                </ListSelect>
                             </div>
                         </div>
 
@@ -587,23 +586,13 @@ export default function CAPAPage() {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="capa-type">Type</Label>
-                                <select id="capa-type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.capaType} onChange={(e) => setForm({ ...form, capaType: e.target.value })}>
-                                    <option value="Corrective">Corrective</option>
-                                    <option value="Preventive">Preventive</option>
-                                    <option value="Combined">Combined</option>
-                                </select>
+                                <ListSelect list="capa_type" id="capa-type" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.capaType} onChange={(e) => setForm({ ...form, capaType: e.target.value })} />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="capa-priority">Priority</Label>
-                                <select id="capa-priority" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
-                                    <option value="Low">Low</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="High">High</option>
-                                    <option value="Urgent">Urgent</option>
-                                    <option value="Critical">Critical</option>
-                                </select>
+                                <ListSelect list="quality_capa_priority" id="capa-priority" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} />
                             </div>
                         </div>
                         <div className="space-y-1.5">

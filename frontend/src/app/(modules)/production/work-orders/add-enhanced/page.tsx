@@ -29,6 +29,8 @@ import { StepIndicator, Step } from '@/components/ui/StepIndicator';
 import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const COMPANY_ID = 'default-company-id';
 
@@ -93,12 +95,12 @@ const getInitialForm = (): WorkOrderFormData => ({
   productName: '',
   productDescription: '',
   quantity: 1,
-  uom: 'Pcs',
+  uom: listStart('units'),
   salesOrderRef: '',
   customerName: '',
   dueDate: '',
-  urgency: 'normal',
-  priority: 'Medium',
+  urgency: listStart('production_add_enhanced_urgency'),
+  priority: listStart('priority_planning'),
   plannedStartDate: '',
   plannedEndDate: '',
   workCenter: '',
@@ -112,8 +114,6 @@ const getInitialForm = (): WorkOrderFormData => ({
   estimatedLaborCost: 0,
   estimatedOverheadCost: 0,
 });
-
-const uoms = ['Pcs', 'Kg', 'Mt', 'Lt', 'Set', 'Unit'];
 
 // Field help content
 const FIELD_HELP = {
@@ -541,13 +541,10 @@ export default function AddWorkOrderEnhancedPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Unit of Measure</label>
-                    <select
+                    <ListSelect list="units"
                       value={formData.uom}
                       onChange={(e) => handleInputChange('uom', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {uoms.map((u) => <option key={u} value={u}>{u}</option>)}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                 </>
               )}
@@ -580,15 +577,10 @@ export default function AddWorkOrderEnhancedPage() {
                   Urgency
                   <HelpIcon {...FIELD_HELP.urgency} />
                 </label>
-                <select
+                <ListSelect list="production_add_enhanced_urgency"
                   value={formData.urgency}
                   onChange={(e) => handleInputChange('urgency', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="normal">Normal</option>
-                  <option value="urgent">Urgent</option>
-                  <option value="critical">Critical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
@@ -615,16 +607,10 @@ export default function AddWorkOrderEnhancedPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select
+                <ListSelect list="priority_planning"
                   value={formData.priority}
                   onChange={(e) => handleInputChange('priority', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Low">Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                  <option value="Critical">Critical</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

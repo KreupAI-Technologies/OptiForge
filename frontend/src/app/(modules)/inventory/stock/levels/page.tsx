@@ -8,6 +8,7 @@ import { Package, Search, RefreshCw, AlertTriangle, TrendingUp, TrendingDown, Wa
 import { inventoryService } from '@/services/InventoryService';
 import { useRouter } from 'next/navigation';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface StockItem {
   id: number;
@@ -229,16 +230,13 @@ export default function StockLevelsPage() {
             <WarehouseOptions valueKey="name" />
           </select>
 
-          <select
+          <ListSelect list="inventory_levels_category" keepEmpty
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Raw Material">Raw Material</option>
-            <option value="Components">Components</option>
-            <option value="Finished Goods">Finished Goods</option>
-          </select>
+          </ListSelect>
 
           <select
             value={selectedStatus}

@@ -18,6 +18,7 @@ import { logisticsService } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
 import { lookup } from '@/lib/lookup';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 /** Fields of the transport company DTO (POST/PUT /logistics/transport-companies). */
 const TRANSPORTER_FIELDS: FieldDef[] = [
@@ -227,18 +228,13 @@ export default function TransporterMaster() {
                     className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>
-                <select
+                <ListSelect list="logistics_transporter_type" keepEmpty
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
                   className="h-8 rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="All">All Types</option>
-                  <option value="Road">Road</option>
-                  <option value="Rail">Rail</option>
-                  <option value="Air">Air</option>
-                  <option value="Sea">Sea</option>
-                  <option value="Multimodal">Multimodal</option>
-                </select>
+                </ListSelect>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}

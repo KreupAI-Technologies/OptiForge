@@ -7,6 +7,7 @@ import { cpqProposalService, ContentLibraryItem, ContentType, Proposal } from '@
 import { apiClient, errorText } from '@/services/cpq/http'
 import { exportToCsv } from '@/lib/export'
 import { Notice, NoticeState, Shell, ConfirmDialog, inputCls, day } from '@/components/cpq/CpqUi'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 const TYPES: { value: ContentType; label: string }[] = [
   { value: 'text_block', label: 'Text blocks' },
@@ -182,9 +183,7 @@ function ContentDialog({ item, onClose, onSaved }: { item: Partial<ContentLibrar
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm font-medium text-gray-700">Name<input className={inputCls} value={form.name ?? ''} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
         <label className="block text-sm font-medium text-gray-700">Type
-          <select className={inputCls} value={form.contentType} onChange={(e) => setForm({ ...form, contentType: e.target.value as ContentType })}>
-            {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
+          <ListSelect list="content_type" className={inputCls} value={form.contentType} onChange={(e) => setForm({ ...form, contentType: e.target.value as ContentType })} />
         </label>
         <label className="block text-sm font-medium text-gray-700">Category<input className={inputCls} value={form.category ?? ''} onChange={(e) => setForm({ ...form, category: e.target.value })} /></label>
         <label className="block text-sm font-medium text-gray-700">Tags (comma separated)<input className={inputCls} value={form.tagsText} onChange={(e) => setForm({ ...form, tagsText: e.target.value })} /></label>

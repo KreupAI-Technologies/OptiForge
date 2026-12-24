@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { Car, Calendar, Gauge } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Vehicle {
   id: string;
@@ -40,7 +42,7 @@ export default function Page() {
   const [showAdd, setShowAdd] = useState(false);
   const [assignTarget, setAssignTarget] = useState<Vehicle | null>(null);
   const [saving, setSaving] = useState(false);
-  const [addForm, setAddForm] = useState({ make: '', model: '', registrationNumber: '', vehicleType: 'sedan' as Vehicle['vehicleType'], fuelType: 'petrol' as Vehicle['fuelType'], purchaseCost: '', location: '' });
+  const [addForm, setAddForm] = useState({ make: '', model: '', registrationNumber: '', vehicleType: listStart('hr_list_vehicle_type') as Vehicle['vehicleType'], fuelType: listStart('hr_list_fuel_type') as Vehicle['fuelType'], purchaseCost: '', location: '' });
   const [assignForm, setAssignForm] = useState({ employeeName: '', employeeCode: '', department: '' });
 
   const handleAdd = async () => {
@@ -78,7 +80,7 @@ export default function Page() {
       };
       setLoadedVehicles((prev) => [newVehicle, ...prev]);
       setShowAdd(false);
-      setAddForm({ make: '', model: '', registrationNumber: '', vehicleType: 'sedan', fuelType: 'petrol', purchaseCost: '', location: '' });
+      setAddForm({ make: '', model: '', registrationNumber: '', vehicleType: listStart('hr_list_vehicle_type'), fuelType: listStart('hr_list_fuel_type'), purchaseCost: '', location: '' });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to add vehicle');
     } finally {
@@ -270,13 +272,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-            <select value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="hr_list_vehicle_type" keepEmpty value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="sedan">Sedan</option>
-              <option value="suv">SUV</option>
-              <option value="hatchback">Hatchback</option>
-              <option value="van">Van</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowAdd(true)} className="w-full">
@@ -441,22 +439,11 @@ export default function Page() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type</label>
-                <select value={addForm.vehicleType} onChange={(e) => setAddForm({ ...addForm, vehicleType: e.target.value as Vehicle['vehicleType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="sedan">Sedan</option>
-                  <option value="suv">SUV</option>
-                  <option value="hatchback">Hatchback</option>
-                  <option value="van">Van</option>
-                  <option value="truck">Truck</option>
-                </select>
+                <ListSelect list="hr_list_vehicle_type" value={addForm.vehicleType} onChange={(e) => setAddForm({ ...addForm, vehicleType: e.target.value as Vehicle['vehicleType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Type</label>
-                <select value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as Vehicle['fuelType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                  <option value="petrol">Petrol</option>
-                  <option value="diesel">Diesel</option>
-                  <option value="cng">CNG</option>
-                  <option value="electric">Electric</option>
-                </select>
+                <ListSelect list="hr_list_fuel_type" value={addForm.fuelType} onChange={(e) => setAddForm({ ...addForm, fuelType: e.target.value as Vehicle['fuelType'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Purchase Cost</label>

@@ -8,8 +8,6 @@ import { Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { Shell } from '@/components/sales/DialogShell';
 import {
   Complaint,
-  COMPLAINT_CATEGORIES,
-  COMPLAINT_PRIORITIES,
   COMPLAINT_STATUS_LABEL,
   COMPLAINT_STATUS_TONE,
   ComplaintStatus,
@@ -18,6 +16,8 @@ import {
 } from '@/services/after-sales-feedback.service';
 import { afterSalesRequests, ServiceRequest } from '@/services/after-sales-requests.service';
 import { customerBody, CustomerPicker, PickedCustomer } from './CustomerPicker';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const PRIORITY_TONE: Record<string, string> = {
@@ -45,7 +45,7 @@ const ACTIONS: Record<ComplaintStatus, Action[]> = {
 
 function NewComplaint({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [who, setWho] = useState<PickedCustomer>({ customerId: '', customerName: '' });
-  const [f, setF] = useState({ subject: '', description: '', category: 'General', priority: 'medium', email: '', phone: '', serviceRequestId: '', assignedTo: '' });
+  const [f, setF] = useState({ subject: '', description: '', category: listStart('after_sales_complaints_category'), priority: listStart('priority'), email: '', phone: '', serviceRequestId: '', assignedTo: '' });
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,21 +112,11 @@ function NewComplaint({ onClose, onSaved }: { onClose: () => void; onSaved: () =
       <div className="grid grid-cols-3 gap-3">
         <label className="text-sm">
           Category
-          <select className={input} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
-            {COMPLAINT_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="after_sales_complaints_category" className={input} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
         </label>
         <label className="text-sm">
           Priority
-          <select className={input} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>
-            {COMPLAINT_PRIORITIES.map((c) => (
-              <option key={c} value={c}>
-                {c[0].toUpperCase() + c.slice(1)}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="priority" className={input} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} />
         </label>
         <label className="text-sm">
           Owner (optional)

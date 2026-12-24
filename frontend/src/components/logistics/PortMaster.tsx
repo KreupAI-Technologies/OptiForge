@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { Anchor, Plus, Search, Edit2, Trash2, MapPin, Globe, Eye, X, Download, Filter, CheckCircle2, Ship, Plane } from 'lucide-react';
 import { logisticsService, PortDto } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Port {
   id: string;
@@ -239,17 +240,13 @@ export default function PortMaster() {
 
           {showAdvancedFilters && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-3 border-t border-gray-200">
-              <select
+              <ListSelect list="logistics_port_type" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="Seaport">Seaport</option>
-                <option value="Airport">Airport</option>
-                <option value="Dry Port">Dry Port</option>
-                <option value="Inland Port">Inland Port</option>
-              </select>
+              </ListSelect>
 
               <select
                 value={statusFilter}

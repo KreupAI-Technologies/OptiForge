@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import { AttachmentsService } from '@/services/attachments.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 // Types
 interface Contact {
@@ -135,7 +137,7 @@ export function ActivityQuickEntry({
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [scheduledDate, setScheduledDate] = useState('');
   const [scheduledTime, setScheduledTime] = useState('');
-  const [priority, setPriority] = useState('medium');
+  const [priority, setPriority] = useState(() => listStart('priority_basic'));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -570,15 +572,10 @@ export function ActivityQuickEntry({
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Priority
                 </label>
-                <select
+                <ListSelect list="priority_basic"
                   value={priority}
                   onChange={e => setPriority(e.target.value)}
-                  className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                </select>
+                  className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm" />
               </div>
             )}
           </div>

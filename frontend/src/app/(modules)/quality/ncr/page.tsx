@@ -38,6 +38,8 @@ import {
   Plus,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ProjectInfo {
     id: string;
@@ -69,13 +71,13 @@ export default function NCRPage() {
     const [form, setForm] = useState({
         title: '',
         description: '',
-        severity: 'major',
-        source: 'internal',
+        severity: listStart('severity_defect'),
+        source: listStart('quality_ncr_source'),
         reportedBy: '',
     });
 
     const resetForm = () =>
-        setForm({ title: '', description: '', severity: 'major', source: 'internal', reportedBy: '' });
+        setForm({ title: '', description: '', severity: listStart('severity_defect'), source: listStart('quality_ncr_source'), reportedBy: '' });
 
     const handleCreate = async () => {
         if (!form.title.trim() || !form.description.trim() || !form.reportedBy.trim()) {
@@ -370,12 +372,9 @@ export default function NCRPage() {
                                     <option value="closed">Closed</option>
                                     <option value="rejected">Rejected</option>
                                 </select>
-                                <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                                    <option value="all">All Severity</option>
-                                    <option value="critical">Critical</option>
-                                    <option value="major">Major</option>
-                                    <option value="minor">Minor</option>
-                                </select>
+                                <ListSelect list="severity_defect" keepEmpty value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                                  <option value="all">All Severity</option>
+                                </ListSelect>
                             </div>
                         </div>
 
@@ -455,24 +454,13 @@ export default function NCRPage() {
                         <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label htmlFor="ncr-severity">Severity</Label>
-                                <select id="ncr-severity" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })}>
-                                    <option value="critical">Critical</option>
-                                    <option value="major">Major</option>
-                                    <option value="minor">Minor</option>
-                                </select>
+                                <ListSelect list="severity_defect" id="ncr-severity" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} />
                             </div>
                             <div className="space-y-1.5">
                                 <Label htmlFor="ncr-source">Source</Label>
-                                <select id="ncr-source" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })}>
-                                    <option value="inspection">Inspection</option>
-                                    <option value="production">Production</option>
-                                    <option value="customer">Customer</option>
-                                    <option value="supplier">Supplier</option>
-                                    <option value="audit">Audit</option>
-                                    <option value="internal">Internal</option>
-                                </select>
+                                <ListSelect list="quality_ncr_source" id="ncr-source" className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                    value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} />
                             </div>
                         </div>
                         <div className="space-y-1.5">

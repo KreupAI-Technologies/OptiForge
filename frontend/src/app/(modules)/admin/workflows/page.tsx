@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Plus, Search, Edit, Copy, Trash2, Power, PowerOff, Settings, CheckCircle, Clock, Users, BarChart3, Activity, AlertCircle } from 'lucide-react';
 import { WorkflowService, WorkflowTemplate, WorkflowStatus } from '@/services/workflow.service'
+import { ListSelect } from '@/components/ui/ListSelect'
 
 interface WorkflowChain {
     id: string
@@ -226,21 +227,13 @@ export default function WorkflowsListPage() {
                     </select>
 
                     {/* Phase Filter */}
-                    <select
+                    <ListSelect list="admin_workflows_phase" keepEmpty
                         value={filterPhase}
                         onChange={(e) => setFilterPhase(e.target.value)}
                         className="h-8 rounded border border-gray-300 px-2 text-sm"
                     >
-                        <option value="all">All Phases</option>
-                        <option value="sales">Sales</option>
-                        <option value="design">Design</option>
-                        <option value="bom">BOM</option>
-                        <option value="procurement">Procurement</option>
-                        <option value="production">Production</option>
-                        <option value="quality">Quality</option>
-                        <option value="logistics">Logistics</option>
-                        <option value="installation">Installation</option>
-                    </select>
+                      <option value="all">All Phases</option>
+                    </ListSelect>
                 </div>
             </div>
 

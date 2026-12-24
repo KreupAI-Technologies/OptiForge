@@ -6,6 +6,8 @@ import { BookOpen, Download, Search, Plus, FileText, Star, Grid, List, BarChart3
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
 import { AfterSalesKnowledgeService, KbManual, apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface Manual {
   id: string;
@@ -49,7 +51,7 @@ function mapManual(r: KbManual): Manual {
   };
 }
 
-const EMPTY_UPLOAD = { title: '', productModel: '', description: '', category: 'Operation', language: 'English', pages: '' };
+const EMPTY_UPLOAD = { title: '', productModel: '', description: '', category: listStart('after_sales_manuals_category'), language: 'English', pages: '' };
 
 export default function ManualsPage() {
   const [manuals, setManuals] = useState<Manual[]>([]);
@@ -145,8 +147,6 @@ export default function ManualsPage() {
       setUploading(false);
     }
   };
-
-  const categories = ['Operation', 'Technical', 'Quick Start', 'Installation', 'Features', 'Troubleshooting', 'Technology', 'Optimization'];
   const formats = ['pdf', 'doc', 'epub'];
 
   const filteredManuals = useMemo(() => {
@@ -288,16 +288,13 @@ export default function ManualsPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Category</label>
-              <select
+              <ListSelect list="after_sales_manuals_category" keepEmpty
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -515,11 +512,7 @@ export default function ManualsPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
-              <select value={uploadForm.category} onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                {categories.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+              <ListSelect list="after_sales_manuals_category" value={uploadForm.category} onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Language</label>

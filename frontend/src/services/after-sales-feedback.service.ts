@@ -19,8 +19,6 @@ export const COMPLAINT_STATUS_TONE: Record<ComplaintStatus, string> = {
   resolved: 'bg-green-100 text-green-700',
   closed: 'bg-gray-100 text-gray-700',
 };
-export const COMPLAINT_PRIORITIES = ['critical', 'high', 'medium', 'low'];
-export const COMPLAINT_CATEGORIES = ['Service Scheduling', 'Technician Conduct', 'Product Quality', 'Billing Issue', 'Spare Parts', 'Response Time', 'General'];
 
 export interface CustomerRef {
   customerId?: string;

@@ -29,6 +29,9 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // ============================================================================
 // SUBMIT REQUISITION MODAL
@@ -140,61 +143,39 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Department *
                 </label>
-                <select
+                <ListSelect list="departments"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Department</option>
-                  <option value="IT">IT</option>
-                  <option value="Production">Production</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Operations">Operations</option>
-                  <option value="Finance">Finance</option>
-                  <option value="HR">HR</option>
-                  <option value="Sales">Sales</option>
-                  <option value="Marketing">Marketing</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Category *
                 </label>
-                <select
+                <ListSelect list="procurement_purchase_requisition_category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   required
                 >
                   <option value="">Select Category</option>
-                  <option value="IT Equipment">IT Equipment</option>
-                  <option value="Raw Materials">Raw Materials</option>
-                  <option value="Office Supplies">Office Supplies</option>
-                  <option value="Safety Equipment">Safety Equipment</option>
-                  <option value="Professional Services">Professional Services</option>
-                  <option value="Facilities">Facilities</option>
-                  <option value="Maintenance">Maintenance</option>
-                  <option value="Marketing Materials">Marketing Materials</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Priority *
                 </label>
-                <select
+                <ListSelect list="priority_urgent"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
-                </select>
+                  required />
               </div>
 
               <div>
@@ -336,20 +317,10 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Unit</label>
-                      <select
+                      <ListSelect list="units"
                         value={item.unit}
                         onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        <option value="units">Units</option>
-                        <option value="boxes">Boxes</option>
-                        <option value="cases">Cases</option>
-                        <option value="kg">Kilograms</option>
-                        <option value="lbs">Pounds</option>
-                        <option value="meters">Meters</option>
-                        <option value="liters">Liters</option>
-                        <option value="hours">Hours</option>
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
 
                     <div>
@@ -768,12 +739,12 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
   const [poNumber, setPoNumber] = useState('')
   const [supplier, setSupplier] = useState('')
   const [deliveryDate, setDeliveryDate] = useState('')
-  const [paymentTerms, setPaymentTerms] = useState('Net 30')
+  const [paymentTerms, setPaymentTerms] = useState(() => listStart('payment_terms'))
   const [shippingMethod, setShippingMethod] = useState('')
   const [shippingAddress, setShippingAddress] = useState('')
   const [billingAddress, setBillingAddress] = useState('')
   const [specialInstructions, setSpecialInstructions] = useState('')
-  const [incoterms, setIncoterms] = useState('FOB')
+  const [incoterms, setIncoterms] = useState(() => listStart('incoterms'))
   const [currency, setCurrency] = useState(companyCurrency())
   const [taxRate, setTaxRate] = useState('10')
   const [discountPercent, setDiscountPercent] = useState('0')
@@ -890,11 +861,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   required
                 >
                   <option value="">Select Supplier</option>
-                  <option value="Dell Direct">Dell Direct</option>
-                  <option value="Global Suppliers Inc">Global Suppliers Inc</option>
-                  <option value="Office Depot">Office Depot</option>
-                  <option value="Tech Supplies Co">Tech Supplies Co</option>
-                  <option value="Industrial Parts Ltd">Industrial Parts Ltd</option>
+                  <RecordOptions of="vendors" value={supplier} />
                 </select>
               </div>
 
@@ -915,54 +882,34 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Payment Terms *
                 </label>
-                <select
+                <ListSelect list="payment_terms"
                   value={paymentTerms}
                   onChange={(e) => setPaymentTerms(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="Net 30">Net 30</option>
-                  <option value="Net 60">Net 60</option>
-                  <option value="Net 90">Net 90</option>
-                  <option value="Immediate">Immediate</option>
-                  <option value="50% Advance">50% Advance, 50% on Delivery</option>
-                  <option value="Letter of Credit">Letter of Credit</option>
-                </select>
+                  required />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Shipping Method
                 </label>
-                <select
+                <ListSelect list="shipping_method"
                   value={shippingMethod}
                   onChange={(e) => setShippingMethod(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Method</option>
-                  <option value="Standard Ground">Standard Ground</option>
-                  <option value="Express">Express</option>
-                  <option value="Overnight">Overnight</option>
-                  <option value="Freight">Freight</option>
-                  <option value="Courier">Courier</option>
-                </select>
+                </ListSelect>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Incoterms
                 </label>
-                <select
+                <ListSelect list="incoterms"
                   value={incoterms}
                   onChange={(e) => setIncoterms(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="FOB">FOB (Free On Board)</option>
-                  <option value="CIF">CIF (Cost, Insurance & Freight)</option>
-                  <option value="EXW">EXW (Ex Works)</option>
-                  <option value="DDP">DDP (Delivered Duty Paid)</option>
-                  <option value="FCA">FCA (Free Carrier)</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

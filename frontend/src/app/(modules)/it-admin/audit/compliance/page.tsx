@@ -14,6 +14,8 @@ import {
   type ComplianceViolationDto,
   type ControlState,
 } from '@/services/it-admin.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const STATE: Record<ControlState, { label: string; cls: string; Icon: typeof CheckCircle2 }> = {
   pass: { label: 'Pass', cls: 'bg-green-50 text-green-700 border-green-200', Icon: CheckCircle2 },
@@ -32,8 +34,6 @@ function StateBadge({ state }: { state: ControlState }) {
     </span>
   );
 }
-
-const SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 const today = () => new Date().toISOString().slice(0, 10);
 const day = (iso?: string) => (iso ? dateText(iso) : '-');
 const overdue = (v: ComplianceViolationDto) => v.status !== 'Resolved' && !!v.dueDate && new Date(v.dueDate) < new Date();
@@ -49,7 +49,7 @@ function FindingForm({
 }) {
   const [control, setControl] = useState('');
   const [description, setDescription] = useState('');
-  const [severity, setSeverity] = useState('Medium');
+  const [severity, setSeverity] = useState(() => listStart('severity_planning'));
   const [affectedEntity, setAffectedEntity] = useState('');
   const [assignedTo, setAssignedTo] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -97,11 +97,7 @@ function FindingForm({
       </label>
       <label className="flex flex-col gap-1">
         <span className="text-gray-700">Severity</span>
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-          {SEVERITIES.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
+        <ListSelect list="severity_planning" value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm" />
       </label>
       <label className="flex flex-col gap-1 md:col-span-2">
         <span className="text-gray-700">What was found</span>

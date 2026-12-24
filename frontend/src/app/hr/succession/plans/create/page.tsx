@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { User, Briefcase, Target, Calendar, Save, AlertCircle } from 'lucide-react';
 import { HrTalentService } from '@/services/hr-talent.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 interface SuccessionPlanForm {
   positionTitle: string;
@@ -35,8 +38,8 @@ export default function Page() {
     currentHolder: '',
     currentHolderCode: '',
     location: '',
-    criticality: 'medium',
-    reason: 'growth',
+    criticality: listStart('hr_plans_criticality'),
+    reason: listStart('hr_plans_reason'),
     successors: [],
     developmentNeeds: [],
     timeline: '',
@@ -46,8 +49,8 @@ export default function Page() {
   const [newSuccessor, setNewSuccessor] = useState({
     employeeName: '',
     employeeCode: '',
-    readiness: 'ready_now' as const,
-    risk: 'low' as const,
+    readiness: listStart<'ready_now' | '1_year' | '2_3_years' | '3_5_years'>('readiness'),
+    risk: listStart<'low' | 'medium' | 'high'>('risk'),
     priority: 1
   });
 
@@ -67,8 +70,8 @@ export default function Page() {
     setNewSuccessor({
       employeeName: '',
       employeeCode: '',
-      readiness: 'ready_now',
-      risk: 'low',
+      readiness: listStart<'ready_now' | '1_year' | '2_3_years' | '3_5_years'>('readiness'),
+      risk: listStart<'low' | 'medium' | 'high'>('risk'),
       priority: (formData.successors ?? []).length + 2
     });
     setErrors([]);
@@ -189,22 +192,13 @@ export default function Page() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Department *</label>
-              <select
+              <ListSelect list="departments"
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Department</option>
-                <option value="Executive">Executive</option>
-                <option value="IT">IT</option>
-                <option value="Sales">Sales</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Finance">Finance</option>
-                <option value="Operations">Operations</option>
-                <option value="HR">HR</option>
-                <option value="Production">Production</option>
-                <option value="Quality">Quality</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Holder *</label>
@@ -234,40 +228,22 @@ export default function Page() {
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Location</option>
-                <option value="Mumbai Office">Mumbai Office</option>
-                <option value="Delhi Office">Delhi Office</option>
-                <option value="Bangalore Office">Bangalore Office</option>
-                <option value="Pune Office">Pune Office</option>
-                <option value="Hyderabad Office">Hyderabad Office</option>
-                <option value="Chennai Office">Chennai Office</option>
+                <RecordOptions of="branches" value={formData.location} />
               </select>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Position Criticality</label>
-              <select
+              <ListSelect list="hr_plans_criticality"
                 value={formData.criticality}
                 onChange={(e) => setFormData({ ...formData, criticality: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Succession Reason</label>
-              <select
+              <ListSelect list="hr_plans_reason"
                 value={formData.reason}
                 onChange={(e) => setFormData({ ...formData, reason: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="retirement">Retirement</option>
-                <option value="resignation">Resignation</option>
-                <option value="promotion">Promotion</option>
-                <option value="growth">Growth Planning</option>
-                <option value="risk_mitigation">Risk Mitigation</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Expected Transition Date</label>
@@ -306,25 +282,14 @@ export default function Page() {
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
                 placeholder="Employee Code"
               />
-              <select
+              <ListSelect list="readiness"
                 value={newSuccessor.readiness}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, readiness: e.target.value as any })}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="ready_now">Ready Now</option>
-                <option value="1_year">1 Year</option>
-                <option value="2_3_years">2-3 Years</option>
-                <option value="3_5_years">3-5 Years</option>
-              </select>
-              <select
+                className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="risk"
                 value={newSuccessor.risk}
                 onChange={(e) => setNewSuccessor({ ...newSuccessor, risk: e.target.value as any })}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="low">Low Risk</option>
-                <option value="medium">Medium Risk</option>
-                <option value="high">High Risk</option>
-              </select>
+                className="h-8 rounded border border-gray-300 px-2 text-sm" />
               <input
                 type="number"
                 min="1"

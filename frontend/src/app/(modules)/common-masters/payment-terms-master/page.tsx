@@ -9,6 +9,8 @@ import { PaymentTerm } from '@/data/common-masters/payment-terms';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -28,7 +30,7 @@ export default function PaymentTermsMasterPage() {
     termCode: '',
     termName: '',
     description: '',
-    paymentType: 'credit' as PaymentTerm['paymentMethod'],
+    paymentType: listStart('payment_type') as PaymentTerm['paymentMethod'],
     creditDays: 0,
     isActive: true,
   });
@@ -104,7 +106,7 @@ export default function PaymentTermsMasterPage() {
   };
 
   const openCreateModal = () => {
-    setForm({ termCode: '', termName: '', description: '', paymentType: 'credit', creditDays: 0, isActive: true });
+    setForm({ termCode: '', termName: '', description: '', paymentType: listStart('payment_type'), creditDays: 0, isActive: true });
     setEditingId(null);
     setIsModalOpen(true);
   };
@@ -516,17 +518,10 @@ export default function PaymentTermsMasterPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Payment Type</label>
-                <select
+                <ListSelect list="payment_type"
                   value={form.paymentType}
                   onChange={(e) => setForm({ ...form, paymentType: e.target.value as PaymentTerm['paymentMethod'] })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="immediate">Immediate</option>
-                  <option value="advance">Advance</option>
-                  <option value="partial">Partial</option>
-                  <option value="on_delivery">On Delivery</option>
-                  <option value="credit">Credit</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Credit Days</label>

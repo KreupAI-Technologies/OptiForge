@@ -7,7 +7,6 @@ import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
-  COMMITTEE_ROLES,
   ManagementRecord,
   POLICY_CATEGORIES,
   PolicyInput,
@@ -15,6 +14,7 @@ import {
   TRAINING_CATEGORIES,
 } from '@/services/safety-health.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export type ManagementView = 'policies' | 'training' | 'committee';
 
@@ -495,11 +495,7 @@ function PolicyDialog({ row, ...p }: { row?: ManagementRecord } & P<PolicyInput>
       </Field>
       <div className="grid grid-cols-3 gap-2">
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {POLICY_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_management_board_category" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Owner">
           <input className={inputCls} required value={f.owner} onChange={set('owner')} />
@@ -543,11 +539,7 @@ function TrainingDialog(p: P<Parameters<typeof SafetyManagementService.scheduleT
           <input className={inputCls} required value={f.title} onChange={set('title')} />
         </Field>
         <Field label="Category">
-          <select className={inputCls} value={f.category} onChange={set('category')}>
-            {TRAINING_CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_management_board_category_2" className={inputCls} value={f.category} onChange={set('category')} />
         </Field>
         <Field label="Employee">
           <input className={inputCls} required value={f.memberName} onChange={set('memberName')} />
@@ -626,11 +618,7 @@ function MemberDialog(p: P<{ memberName: string; role: string; department?: stri
           <input className={inputCls} required value={f.memberName} onChange={set('memberName')} />
         </Field>
         <Field label="Role">
-          <select className={inputCls} value={f.role} onChange={set('role')}>
-            {COMMITTEE_ROLES.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
+          <ListSelect list="hr_management_board_role" className={inputCls} value={f.role} onChange={set('role')} />
         </Field>
         <Field label="Department">
           <input className={inputCls} value={f.department} onChange={set('department')} />
@@ -714,11 +702,7 @@ function MinutesDialog({ row, members, ...p }: { row: ManagementRecord; members:
           <input className={`${inputCls} col-span-2`} placeholder="Action" value={it.title} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
           <input className={inputCls} placeholder="Owner" value={it.owner} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, owner: e.target.value } : x)))} />
           <input className={inputCls} type="date" value={it.due} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, due: e.target.value } : x)))} />
-          <select className={inputCls} value={it.priority} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, priority: e.target.value } : x)))}>
-            {['Low', 'Medium', 'High', 'Critical'].map((pr) => (
-              <option key={pr}>{pr}</option>
-            ))}
-          </select>
+          <ListSelect list="priority_planning" className={inputCls} value={it.priority} onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, priority: e.target.value } : x)))} />
           <button type="button" className={btn} onClick={() => setItems(items.filter((_, j) => j !== i))}>
             Remove
           </button>

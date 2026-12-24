@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
 import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, Banknote, TrendingUp, Clock, CheckCircle, Target } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectPlan {
   id: string;
@@ -234,17 +235,13 @@ export default function ProjectPlanningPage() {
           <option value="on_hold">On Hold</option>
           <option value="completed">Completed</option>
         </select>
-        <select
+        <ListSelect list="projects_planning_risk_level" keepEmpty
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
           className="h-8 rounded border border-gray-300 px-2 text-sm"
         >
           <option value="all">All Priority</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="critical">Critical</option>
-        </select>
+        </ListSelect>
       </div>
 
       {/* Table */}

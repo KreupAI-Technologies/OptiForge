@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { FileText, Calendar, AlertCircle, CheckCircle, Building, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AMCContract {
   id: string;
@@ -69,7 +71,7 @@ export default function Page() {
   const [editContract, setEditContract] = useState<AMCContract | null>(null);
   const [editForm, setEditForm] = useState({
     contractId: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     vendor: '',
     vendorContact: '',
     startDate: '',
@@ -77,7 +79,7 @@ export default function Page() {
     duration: '',
     numberOfAssets: '',
     contractValue: '',
-    paymentTerms: 'annual',
+    paymentTerms: listStart('hr_amc_payment_terms'),
     coverage: '',
     responseTime: '',
     location: '',
@@ -165,7 +167,7 @@ export default function Page() {
 
   const emptyForm = {
     contractId: '',
-    assetCategory: 'laptop',
+    assetCategory: listStart('asset_category'),
     vendor: '',
     vendorContact: '',
     startDate: '',
@@ -173,7 +175,7 @@ export default function Page() {
     duration: '',
     numberOfAssets: '',
     contractValue: '',
-    paymentTerms: 'annual',
+    paymentTerms: listStart('hr_amc_payment_terms'),
     coverage: '',
     responseTime: '',
     location: '',
@@ -383,15 +385,9 @@ export default function Page() {
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-            <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <ListSelect list="asset_category" keepEmpty value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Categories</option>
-              <option value="laptop">Laptop</option>
-              <option value="desktop">Desktop</option>
-              <option value="mobile">Mobile</option>
-              <option value="printer">Printer</option>
-              <option value="server">Server</option>
-              <option value="network">Network</option>
-            </select>
+            </ListSelect>
           </div>
           <div className="flex items-end">
             <Button onClick={() => setShowForm(true)} className="w-full">
@@ -628,15 +624,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={editForm.assetCategory} onChange={(e) => setEditForm({ ...editForm, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="printer">Printer</option>
-                    <option value="server">Server</option>
-                    <option value="network">Network</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={editForm.assetCategory} onChange={(e) => setEditForm({ ...editForm, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
@@ -668,12 +656,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-                  <select value={editForm.paymentTerms} onChange={(e) => setEditForm({ ...editForm, paymentTerms: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="half_yearly">Half-Yearly</option>
-                    <option value="annual">Annual</option>
-                  </select>
+                  <ListSelect list="hr_amc_payment_terms" value={editForm.paymentTerms} onChange={(e) => setEditForm({ ...editForm, paymentTerms: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Response Time</label>
@@ -728,15 +711,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Asset Category</label>
-                  <select value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="laptop">Laptop</option>
-                    <option value="desktop">Desktop</option>
-                    <option value="mobile">Mobile</option>
-                    <option value="printer">Printer</option>
-                    <option value="server">Server</option>
-                    <option value="network">Network</option>
-                    <option value="other">Other</option>
-                  </select>
+                  <ListSelect list="asset_category" value={form.assetCategory} onChange={(e) => setForm({ ...form, assetCategory: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
@@ -768,12 +743,7 @@ export default function Page() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Payment Terms</label>
-                  <select value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                    <option value="monthly">Monthly</option>
-                    <option value="quarterly">Quarterly</option>
-                    <option value="half_yearly">Half-Yearly</option>
-                    <option value="annual">Annual</option>
-                  </select>
+                  <ListSelect list="hr_amc_payment_terms" value={form.paymentTerms} onChange={(e) => setForm({ ...form, paymentTerms: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Response Time</label>

@@ -8,8 +8,8 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { systemMastersService, DocumentType } from '@/services/system-masters.service';
 import { exportToCsv } from '@/lib/export';
-
-const CATEGORY_OPTIONS = ['identity', 'address', 'educational', 'employment', 'financial', 'medical', 'legal'];
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function DocumentTypeMasterPage() {
   const [documentTypes, setDocumentTypes] = useState<DocumentType[]>([]);
@@ -24,7 +24,7 @@ export default function DocumentTypeMasterPage() {
   const emptyForm = {
     typeCode: '',
     typeName: '',
-    category: 'identity',
+    category: listStart('masters_document_type_master_category'),
     description: '',
     isMandatory: false,
     isVerificationRequired: false,
@@ -364,15 +364,9 @@ export default function DocumentTypeMasterPage() {
           <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+              <ListSelect list="masters_document_type_master_category" keepEmpty value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                 <option value="all">All Categories</option>
-                <option value="identity">Identity</option>
-                <option value="financial">Financial</option>
-                <option value="educational">Educational</option>
-                <option value="employment">Employment</option>
-                <option value="medical">Medical</option>
-                <option value="legal">Legal</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}
@@ -420,15 +414,10 @@ export default function DocumentTypeMasterPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="masters_document_type_master_category"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c} value={c} className="capitalize">{c}</option>
-                ))}
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>

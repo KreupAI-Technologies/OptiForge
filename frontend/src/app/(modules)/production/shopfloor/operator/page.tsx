@@ -9,6 +9,8 @@ import { OperatorDetailModal, OperatorDetail } from '@/components/shopfloor/Shop
 import { exportToCsv } from '@/lib/export';
 import { OperatorExportModal, OperatorExportConfig } from '@/components/shopfloor/ShopFloorExportModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface Operator {
   id: string;
@@ -319,28 +321,20 @@ export default function ShopFloorOperatorPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
-          <select
+          <ListSelect list="departments" keepEmpty
             value={filterDepartment}
             onChange={(e) => setFilterDepartment(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Departments</option>
-            <option value="Cutting">Cutting</option>
-            <option value="Welding">Welding</option>
-            <option value="Finishing">Finishing</option>
-            <option value="Assembly">Assembly</option>
-            <option value="Quality Control">Quality Control</option>
-            <option value="Packaging">Packaging</option>
-          </select>
+          </ListSelect>
           <select
             value={filterShift}
             onChange={(e) => setFilterShift(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Shifts</option>
-            <option value="morning">Morning</option>
-            <option value="afternoon">Afternoon</option>
-            <option value="night">Night</option>
+            <ColumnOptions rows={operators} column="shift" />
           </select>
           <select
             value={filterStatus}

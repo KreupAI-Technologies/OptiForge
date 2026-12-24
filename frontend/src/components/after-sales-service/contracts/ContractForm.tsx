@@ -5,13 +5,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { customer360Service, CustomerOption } from '@/services/customer-360.service';
 import {
-  BILLING_FREQUENCIES,
-  CONTRACT_COVERAGE,
-  CONTRACT_TYPES,
   contractService,
   ServiceContract,
 } from '@/services/service-contract.service';
-import { humanise, isoDay } from '@/services/warranty.service';
+import { isoDay } from '@/services/warranty.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 const list = (v: string) => v.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -120,15 +118,11 @@ export function ContractForm({ existing }: { existing?: ServiceContract }) {
       <div className="grid md:grid-cols-4 gap-3">
         <label className="text-sm">
           Type
-          <select className={input} value={f.contractType} onChange={set('contractType')}>
-            {CONTRACT_TYPES.map((t) => <option key={t} value={t}>{humanise(t).toUpperCase()}</option>)}
-          </select>
+          <ListSelect list="after_sales_contract_type" className={input} value={f.contractType} onChange={set('contractType')} />
         </label>
         <label className="text-sm">
           Coverage
-          <select className={input} value={f.coverageType} onChange={set('coverageType')}>
-            {CONTRACT_COVERAGE.map((t) => <option key={t} value={t}>{humanise(t)}</option>)}
-          </select>
+          <ListSelect list="after_sales_contract_coverage_type" className={input} value={f.coverageType} onChange={set('coverageType')} />
         </label>
         <label className="text-sm">Start<input type="date" className={input} value={f.startDate} onChange={set('startDate')} disabled={!!existing} /></label>
         <label className="text-sm">Months<input type="number" min={1} className={input} value={f.durationMonths} onChange={set('durationMonths')} disabled={!!existing} /></label>
@@ -136,9 +130,7 @@ export function ContractForm({ existing }: { existing?: ServiceContract }) {
         <label className="text-sm">Tax %<input type="number" min={0} className={input} value={f.taxPercent} onChange={set('taxPercent')} disabled={priceLocked} /></label>
         <label className="text-sm">
           Billing
-          <select className={input} value={f.billingFrequency} onChange={set('billingFrequency')}>
-            {BILLING_FREQUENCIES.map((b) => <option key={b} value={b}>{humanise(b)}</option>)}
-          </select>
+          <ListSelect list="billing_frequency" className={input} value={f.billingFrequency} onChange={set('billingFrequency')} />
         </label>
         <label className="text-sm">Payment terms<input className={input} value={f.paymentTerms} onChange={set('paymentTerms')} /></label>
         <label className="text-sm">Visits included (blank: unlimited)<input type="number" min={0} className={input} value={f.visitsIncluded} onChange={set('visitsIncluded')} /></label>

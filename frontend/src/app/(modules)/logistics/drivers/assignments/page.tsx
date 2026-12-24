@@ -22,6 +22,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { TRIP_FIELDS } from '@/components/logistics/record-fields';
 import { compactMoney } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 interface DriverAssignment {
   id: number;
   assignmentId: string;
@@ -289,17 +290,13 @@ export default function DriverAssignmentsPage() {
             <option value="inactive">Inactive</option>
           </select>
 
-          <select
+          <ListSelect list="logistics_assignments_assignment_type" keepEmpty
             value={selectedAssignmentType}
             onChange={(e) => setSelectedAssignmentType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Assignment Types</option>
-            <option value="permanent">Permanent</option>
-            <option value="temporary">Temporary</option>
-            <option value="relief">Relief</option>
-            <option value="shared">Shared</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

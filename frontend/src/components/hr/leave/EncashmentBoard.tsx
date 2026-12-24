@@ -12,6 +12,8 @@ import {
   LeaveEncashmentService,
 } from '@/services/leave-encashment.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export type EncashmentView = 'requests' | 'approval' | 'history';
 
@@ -448,7 +450,7 @@ function PayoutDialog({
   onClose: () => void;
   onSubmit: (body: { paymentMode: string; paymentReference?: string; paymentMonth?: string }) => Promise<void>;
 }) {
-  const [paymentMode, setPaymentMode] = useState('payroll');
+  const [paymentMode, setPaymentMode] = useState(() => listStart('hr_encashment_payment_mode'));
   const [paymentReference, setPaymentReference] = useState('');
   const [paymentMonth, setPaymentMonth] = useState(new Date().toISOString().slice(0, 7));
   const [error, setError] = useState<string | null>(null);
@@ -472,9 +474,7 @@ function PayoutDialog({
         <div className="p-3 space-y-3">
           <label className="block text-sm font-medium text-gray-700">
             Paid
-            <select className={input} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)}>
-              {PAYMENT_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-            </select>
+            <ListSelect list="hr_encashment_payment_mode" className={input} value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} />
           </label>
           {paymentMode === 'payroll' ? (
             <label className="block text-sm font-medium text-gray-700">

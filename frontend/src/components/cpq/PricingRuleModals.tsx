@@ -28,6 +28,8 @@ import type {
 } from './PricingRulesEngine'
 import { currentActorName } from '@/lib/current-actor';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CreateRuleModalProps {
   isOpen: boolean
@@ -552,8 +554,8 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
   const [testData, setTestData] = useState({
     quantity: 10,
     totalPrice: 1000,
-    customerSegment: 'premium',
-    productCategory: 'electronics',
+    customerSegment: listStart('customer_segment'),
+    productCategory: listStart('product_category'),
     orderValue: 5000
   })
 
@@ -641,29 +643,18 @@ export const TestRuleModal: React.FC<TestRuleModalProps> = ({ isOpen, onClose, r
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Customer Segment</label>
-                <select
+                <ListSelect list="customer_segment"
                   value={testData.customerSegment}
                   onChange={(e) => setTestData({ ...testData, customerSegment: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="standard">Standard</option>
-                  <option value="premium">Premium</option>
-                  <option value="enterprise">Enterprise</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Category</label>
-                <select
+                <ListSelect list="product_category"
                   value={testData.productCategory}
                   onChange={(e) => setTestData({ ...testData, productCategory: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="electronics">Electronics</option>
-                  <option value="machinery">Machinery</option>
-                  <option value="components">Components</option>
-                  <option value="tools">Tools</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 

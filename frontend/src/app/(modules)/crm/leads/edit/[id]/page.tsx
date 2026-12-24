@@ -23,7 +23,7 @@ import {
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { SalesRepOptions, SalesTeamOptions } from '@/components/crm/SalesAssigneeOptions';
-import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Import the same interfaces and data from add page
 interface LeadFormData {
@@ -87,11 +87,6 @@ const leadSources = {
   'Marketing': ['Content Download', 'Free Trial', 'Demo Request', 'Newsletter Signup'],
   'Other': ['Walk-in', 'Existing Customer', 'Unknown'],
 };
-
-const industries = [
-  'Manufacturing', 'Technology', 'Healthcare', 'Finance', 'Retail', 'Education',
-  'Real Estate', 'Construction', 'Transportation', 'Energy', 'Agriculture', 'Other'
-];
 
 const products = [
   'Modular Kitchen Solutions',
@@ -518,49 +513,35 @@ export default function EditLeadPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Industry</label>
-                    <select
+                    <ListSelect list="industry" keepEmpty
                       value={formData.industry}
                       onChange={(e) => updateFormData('industry', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Industry</option>
-                      {industries.map(ind => (
-                        <option key={ind} value={ind}>{ind}</option>
-                      ))}
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Number of Employees</label>
-                    <select
+                    <ListSelect list="crm_leads_employee_count" keepEmpty
                       value={formData.employeeCount}
                       onChange={(e) => updateFormData('employeeCount', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Size</option>
-                      <option value="1-10">1-10</option>
-                      <option value="11-50">11-50</option>
-                      <option value="50-99">50-99</option>
-                      <option value="100-499">100-499</option>
-                      <option value="500-999">500-999</option>
-                      <option value="1000+">1000+</option>
-                    </select>
+                    </ListSelect>
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Annual Revenue</label>
-                    <select
+                    <ListSelect list="crm_lead_annual_revenue" keepEmpty
                       value={formData.annualRevenue}
                       onChange={(e) => updateFormData('annualRevenue', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
                       <option value="">Select Revenue Range</option>
-                      <option value="<$1M">Less than {currencySign()}1M</option>
-                      <option value="$1M-$10M">{currencySign()}1M - {currencySign()}10M</option>
-                      <option value="$10M-$50M">{currencySign()}10M - {currencySign()}50M</option>
-                      <option value="$50M-$100M">{currencySign()}50M - {currencySign()}100M</option>
-                      <option value="$100M+">{currencySign()}100M+</option>
-                    </select>
+                    </ListSelect>
                   </div>
                 </div>
 

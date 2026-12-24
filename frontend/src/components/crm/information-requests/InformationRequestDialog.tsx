@@ -7,10 +7,8 @@ import { customer360Service, CustomerOption } from '@/services/customer-360.serv
 import {
   InformationRequest,
   informationRequestService,
-  IR_CHANNELS,
-  IR_PRIORITIES,
-  IR_TYPES,
 } from '@/services/information-request.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm';
 
@@ -155,33 +153,15 @@ export function InformationRequestDialog({
       <div className="grid grid-cols-3 gap-3">
         <label className="text-sm">
           Type
-          <select className={input} value={form.requestType} onChange={set('requestType')}>
-            {IR_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="crm_information_request_type" className={input} value={form.requestType} onChange={set('requestType')} />
         </label>
         <label className="text-sm">
           Received via
-          <select className={input} value={form.channel} onChange={set('channel')}>
-            {IR_CHANNELS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="crm_information_request_channel" className={input} value={form.channel} onChange={set('channel')} />
         </label>
         <label className="text-sm">
           Priority
-          <select className={input} value={form.priority} onChange={set('priority')}>
-            {IR_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+          <ListSelect list="priority_urgent" className={input} value={form.priority} onChange={set('priority')} />
         </label>
       </div>
       <div className="grid grid-cols-3 gap-3">

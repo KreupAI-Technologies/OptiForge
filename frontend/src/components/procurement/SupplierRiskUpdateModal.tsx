@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { procurementRiskAssessmentService } from '@/services/procurement-risk-assessment.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const CATEGORIES = ['supply-chain', 'financial', 'compliance', 'operational', 'strategic', 'geopolitical'];
 const STATUSES = ['identified', 'assessed', 'mitigating', 'monitoring', 'closed'];
-const LEVELS = ['low', 'medium', 'high', 'critical'];
 
 /** Records a risk assessment for one supplier (procurement/risk-assessments). */
 export function SupplierRiskUpdateModal({
@@ -20,8 +21,8 @@ export function SupplierRiskUpdateModal({
   onSaved: () => void;
 }) {
   const [form, setForm] = useState({
-    category: 'supply-chain',
-    riskLevel: 'medium',
+    category: listStart('procurement_supplier_risk_update_category'),
+    riskLevel: listStart('projects_planning_risk_level'),
     likelihood: '3',
     impact: '3',
     status: 'assessed',
@@ -97,15 +98,11 @@ export function SupplierRiskUpdateModal({
       <div className="grid grid-cols-2 gap-3 text-sm">
         <label>
           Category
-          <select className={input} value={form.category} onChange={set('category')}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/-/g, ' ')}</option>)}
-          </select>
+          <ListSelect list="procurement_supplier_risk_update_category" className={input} value={form.category} onChange={set('category')} />
         </label>
         <label>
           Risk level
-          <select className={input} value={form.riskLevel} onChange={set('riskLevel')}>
-            {LEVELS.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <ListSelect list="projects_planning_risk_level" className={input} value={form.riskLevel} onChange={set('riskLevel')} />
         </label>
         <label>Likelihood (1-5)<input type="number" min={1} max={5} className={input} value={form.likelihood} onChange={set('likelihood')} /></label>
         <label>Impact (1-5)<input type="number" min={1} max={5} className={input} value={form.impact} onChange={set('impact')} /></label>

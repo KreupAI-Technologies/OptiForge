@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { MessageSquare, Star, ThumbsUp, AlertCircle, Plus, X, Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrProbationService, type FeedbackCategories, type Probationer, type ProbationFeedbackRow, type ProbationRecommendation } from '@/services/hr-probation.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type Feedback = ProbationFeedbackRow;
 
@@ -421,17 +422,14 @@ export default function Page() {
                   <label className="block text-sm font-semibold text-gray-900 mb-2">
                     Feedback Type <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="feedback_type"
                     value={requestFormData.feedbackType}
                     onChange={(e) => setRequestFormData({...requestFormData, feedbackType: e.target.value})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     required
                   >
                     <option value="">Select type</option>
-                    <option value="manager">Manager Feedback</option>
-                    <option value="peer">Peer Feedback</option>
-                    <option value="self">Self Assessment</option>
-                  </select>
+                  </ListSelect>
                 </div>
               </div>
 

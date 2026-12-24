@@ -25,6 +25,8 @@ import type {
   PriceChange
 } from './PricingVersionControl'
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CreateVersionModalProps {
   isOpen: boolean
@@ -50,7 +52,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
     version: '',
     name: '',
     description: '',
-    changeType: 'price_increase' as ChangeType,
+    changeType: listStart('sales_quotes_pricing_version_change_type') as ChangeType,
     status: 'draft' as VersionStatus,
     scheduledFor: '',
     notes: ''
@@ -66,14 +68,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
       reason: ''
     }
   ])
-
-  const changeTypes: { value: ChangeType; label: string }[] = [
-    { value: 'price_increase', label: 'Price Increase' },
-    { value: 'price_decrease', label: 'Price Decrease' },
-    { value: 'new_product', label: 'New Products' },
-    { value: 'discontinued', label: 'Discontinued Products' },
-    { value: 'restructure', label: 'Price Restructure' }
-  ]
 
   const handleAddPriceChange = () => {
     setPriceChanges([
@@ -219,15 +213,10 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
             <div className="grid grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Change Type *</label>
-                <select
+                <ListSelect list="sales_quotes_pricing_version_change_type"
                   value={formData.changeType}
                   onChange={(e) => setFormData({ ...formData, changeType: e.target.value as ChangeType })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {changeTypes.map(type => (
-                    <option key={type.value} value={type.value}>{type.label}</option>
-                  ))}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

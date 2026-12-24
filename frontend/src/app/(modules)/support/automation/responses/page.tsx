@@ -5,6 +5,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { Plus, Mail, Target, BarChart, Copy, Edit2, Trash2, AlertCircle, Loader2 } from 'lucide-react'
 import { supportAutomation, type ResponseTemplateRecord } from '@/services/support-automation.service'
 import { AutomationModal, errorText } from '@/components/support/automation/AutomationWidgets'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { listStart } from '@/lib/option-lists'
 
 const CATEGORIES = ['Acknowledgment', 'Update', 'Resolution', 'Escalation', 'Survey', 'Follow-up', 'General']
 const field = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm'
@@ -20,7 +22,7 @@ interface TemplateForm {
   active: boolean
 }
 
-const EMPTY: TemplateForm = { id: null, name: '', category: 'Acknowledgment', subject: '', body: '', keywords: '', language: 'English', active: true }
+const EMPTY: TemplateForm = { id: null, name: '', category: listStart('support_responses_category'), subject: '', body: '', keywords: '', language: 'English', active: true }
 
 const getCategoryColor = (category: string | null) => {
   const colors: Record<string, string> = {
@@ -282,9 +284,7 @@ export default function AutoResponses() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select className={field} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>
-                  {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-                </select>
+                <ListSelect list="support_responses_category" className={field} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
               </div>
             </div>
             <div>

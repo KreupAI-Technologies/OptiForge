@@ -6,6 +6,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { FileText, Plus, Search, Edit, Copy, Trash2, CheckCircle, Users, AlertCircle } from 'lucide-react';
 import { PayrollService } from '@/services/payroll.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface SalaryComponent {
   componentCode: string;
@@ -239,16 +241,13 @@ export default function PayrollTemplatesPage() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <select
+          <ListSelect list="customer_classification" keepEmpty
             value={selectedGrade}
             onChange={(e) => setSelectedGrade(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Grades</option>
-            <option value="A">Grade A</option>
-            <option value="B">Grade B</option>
-            <option value="C">Grade C</option>
-          </select>
+          </ListSelect>
           <Button
             onClick={handleAdd}
           >
@@ -373,7 +372,7 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
       templateCode: '',
       templateName: '',
       grade: '',
-      employmentType: 'permanent',
+      employmentType: listStart<SalaryTemplate['employmentType']>('hr_templates_employment_type'),
       ctcRange: '',
       status: 'active',
       components: []
@@ -484,15 +483,10 @@ function TemplateModal({ template, onClose, onSave }: TemplateModalProps) {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Employment Type *
               </label>
-              <select
-                value={formData.employmentType || 'permanent'}
+              <ListSelect list="hr_templates_employment_type"
+                value={formData.employmentType ?? ''}
                 onChange={(e) => setFormData({ ...formData, employmentType: e.target.value as 'permanent' | 'contract' | 'temporary' })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="permanent">Permanent</option>
-                <option value="contract">Contract</option>
-                <option value="temporary">Temporary</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

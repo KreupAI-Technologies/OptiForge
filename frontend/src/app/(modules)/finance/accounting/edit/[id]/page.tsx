@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import {
-  JOURNAL_TYPES,
   joinJournalNotes,
   journalLinesFromApi,
   journalLinesToApi,
@@ -29,6 +28,7 @@ import {
   splitJournalNotes,
 } from '@/components/finance/journal-form';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -410,13 +410,10 @@ export default function GLEntryEditPage() {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Entry Type
             </label>
-            <select
+            <ListSelect list="entry_type" keepEmpty
               value={entry.entryType}
               onChange={(e) => setEntry({ ...entry, entryType: e.target.value as any })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              {JOURNAL_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>

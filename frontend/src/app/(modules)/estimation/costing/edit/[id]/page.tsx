@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface CostItem {
   id: string;
@@ -50,8 +51,6 @@ interface CostingFormData {
   finalPrice: number;
   marginAmount: number;
 }
-
-const units = ['MT', 'Kg', 'Cum', 'Sqm', 'Sqft', 'Rmt', 'No', 'Set', 'Ltr', 'Box', 'Pcs', 'Hrs', 'Days'];
 const categories: Array<'materials' | 'labor' | 'overhead' | 'equipment'> = ['materials', 'labor', 'equipment', 'overhead'];
 
 export default function EditCostingPage() {
@@ -475,15 +474,10 @@ export default function EditCostingPage() {
                         </select>
                       </td>
                       <td>
-                        <select
+                        <ListSelect list="units" keepEmpty
                           value={item.unit}
                           onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {units.map(unit => (
-                            <option key={unit} value={unit}>{unit}</option>
-                          ))}
-                        </select>
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm" />
                       </td>
                       <td>
                         <input

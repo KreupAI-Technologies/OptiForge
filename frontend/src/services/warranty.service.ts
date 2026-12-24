@@ -35,14 +35,12 @@ export const CLAIM_TONE: Record<ClaimStatus, string> = {
   rejected: 'bg-red-100 text-red-700',
   closed: 'bg-gray-100 text-gray-700',
 };
-export const WARRANTY_COVERAGE = ['comprehensive', 'parts_only', 'labor_only', 'limited'];
 export const COVERAGE_HINT: Record<string, string> = {
   comprehensive: 'parts, labour and other costs',
   parts_only: 'parts only',
   labor_only: 'labour only',
   limited: 'parts and labour',
 };
-export const CLAIM_RESOLUTIONS = ['repair', 'replace', 'refund', 'credit_note'];
 
 export interface TimelineEvent {
   at: string;

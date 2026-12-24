@@ -28,6 +28,7 @@ import {
   FormProgressIndicator,
 } from '@/components/ui/FormUX';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 const FIELD_HELP = {
   inspectionType: {
@@ -283,8 +284,7 @@ export default function QualityInspectionEnhancedPage() {
                   className={`w-full px-4 py-2 border rounded-lg ${errors.inspector ? 'border-red-500' : 'border-gray-300'}`}
                 >
                   <option value="">Select inspector</option>
-                  <option value="QC-001">Ravi Kumar - Senior QC</option>
-                  <option value="QC-002">Priya Singh - QC Engineer</option>
+                  <EmployeeOptions value={formData.inspector} />
                 </select>
                 {errors.inspector && <p className="mt-1 text-sm text-red-500">{errors.inspector}</p>}
               </div>

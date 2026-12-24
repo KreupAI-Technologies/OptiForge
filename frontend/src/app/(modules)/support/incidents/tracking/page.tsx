@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { Activity, Users, Search, Filter, TrendingUp, Eye, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -247,17 +248,13 @@ const IncidentTrackingPage = () => {
               />
             </div>
           </div>
-          <select
+          <ListSelect list="support_changes_priority" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Priorities</option>
-            <option value="P0">P0 - Critical</option>
-            <option value="P1">P1 - High</option>
-            <option value="P2">P2 - Medium</option>
-            <option value="P3">P3 - Low</option>
-          </select>
+          </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -271,18 +268,13 @@ const IncidentTrackingPage = () => {
             <option value="Resolved">Resolved</option>
             <option value="Open">Open</option>
           </select>
-          <select
+          <ListSelect list="support_incidents_category" keepEmpty
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Application Error">Application Error</option>
-            <option value="Performance Issue">Performance Issue</option>
-            <option value="Data Issue">Data Issue</option>
-            <option value="Network Problem">Network Problem</option>
-            <option value="Integration Failure">Integration Failure</option>
-          </select>
+          </ListSelect>
         </div>
       </div>
 

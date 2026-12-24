@@ -9,6 +9,7 @@ import { FinanceService, AccountStatus, toAccountType } from '@/services/finance
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 /** Sub-types the ledger accepts (chart_of_accounts.accountSubType). */
@@ -19,7 +20,6 @@ const accountSubTypes = {
   revenue: ['Operating Income', 'Non-operating Income'],
   expense: ['Cost of Goods Sold', 'Operating Expense', 'Financial Expense', 'Other Expense']
 };
-const taxCategories = ['Standard Rate', 'Reduced Rate', 'Zero Rate', 'Exempt', 'Non-taxable'];
 
 const TYPE_KEY: Record<string, string> = {
   Asset: 'asset', Liability: 'liability', Equity: 'equity', Income: 'revenue', Revenue: 'revenue', Expense: 'expense',
@@ -790,15 +790,10 @@ function AccountModal({ account, accounts, onSave, onClose, activeTab, setActive
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Tax Category</label>
-                      <select
+                      <ListSelect list="masters_chart_of_accounts_tax_category"
                         value={formData.taxConfiguration?.taxCategory}
                         onChange={(e) => setFormData({ ...formData, taxConfiguration: { ...formData.taxConfiguration, taxCategory: e.target.value } })}
-                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      >
-                        {taxCategories.map(category => (
-                          <option key={category} value={category}>{category}</option>
-                        ))}
-                      </select>
+                        className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                     </div>
                   </>
                 )}

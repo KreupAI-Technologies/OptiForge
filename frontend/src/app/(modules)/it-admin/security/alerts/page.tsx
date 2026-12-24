@@ -11,8 +11,7 @@ import {
   SecurityAlertDto,
   SecurityAlertSummary,
 } from '@/services/it-admin.service';
-
-const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const severityClass: Record<string, string> = {
   critical: 'bg-red-100 text-red-700 border-red-200',
@@ -208,14 +207,9 @@ function AlertsTab({ rules, onBanner }: { rules: AlertRuleDto[]; onBanner: (b: B
           <option value="resolved">Resolved</option>
           <option value="dismissed">Dismissed</option>
         </select>
-        <select value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+        <ListSelect list="severity" keepEmpty value={severity} onChange={(e) => setSeverity(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All severities</option>
-          {SEVERITIES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+        </ListSelect>
         <select value={rule} onChange={(e) => setRule(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
           <option value="all">All rules</option>
           {rules.map((r) => (
@@ -512,17 +506,10 @@ function RuleCard({ rule, onSaved, onBanner }: { rule: AlertRuleDto; onSaved: (r
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3 text-sm">
         <label className="block">
           <span className="text-xs text-gray-500">Severity</span>
-          <select
+          <ListSelect list="severity"
             value={value('severity') as string}
             onChange={(e) => setDraft({ ...draft, severity: e.target.value })}
-            className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-          >
-            {SEVERITIES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
+            className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
         </label>
         {rule.counted ? (
           <>

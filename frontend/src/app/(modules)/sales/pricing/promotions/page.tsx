@@ -11,6 +11,8 @@ import apiClient from '@/lib/api-client'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 const PROMO_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -64,7 +66,7 @@ interface Promotion {
 export default function PromotionsPage() {
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedType, setSelectedType] = useState('all')
+  const [selectedType, setSelectedType] = useState(() => listStart('sales_promotions_type'))
 
   const [promotions, setPromotions] = useState<Promotion[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -122,8 +124,6 @@ export default function PromotionsPage() {
     load()
     return () => { cancelled = true }
   }, [reloadKey])
-
-  const promotionTypes = ['all', 'festival', 'clearance', 'combo', 'seasonal', 'launch']
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -261,17 +261,10 @@ export default function PromotionsPage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <select
+            <ListSelect list="sales_promotions_type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
-            >
-              {promotionTypes.map(type => (
-                <option key={type} value={type}>
-                  {type === 'all' ? 'All Promotion Types' : type.charAt(0).toUpperCase() + type.slice(1)}
-                </option>
-              ))}
-            </select>
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm" />
           </div>
         </div>
       </div>

@@ -45,6 +45,7 @@ import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { lookup } from '@/lib/lookup';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 // Use Lead interface from service - local type alias for component
 type Lead = LeadFromService;
@@ -121,7 +122,6 @@ const statusColors = {
   lost: 'bg-red-100 text-red-700',
 };
 
-const LEAD_SOURCES = ['Website', 'Referral', 'Trade Show', 'LinkedIn', 'Cold Call'];
 const SAVED_FILTERS_KEY = 'crm.leads.savedFilters';
 const LEAD_STATUSES: Lead['status'][] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
 
@@ -791,9 +791,7 @@ export default function LeadsPage() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Sources</option>
-                  {LEAD_SOURCES.map(source => (
-                    <option key={source} value={source}>{source}</option>
-                  ))}
+                  <ColumnOptions rows={leads} column="source" />
                 </select>
               </div>
 

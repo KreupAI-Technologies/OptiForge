@@ -6,6 +6,7 @@ import { HrExpensesService } from '@/services/hr-expenses.service';
 import { Plane, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface FlightBooking {
   id: string;
@@ -509,21 +510,11 @@ export default function FlightBookingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Class</label>
-                    <select name="bookingClass" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="economy">Economy</option>
-                      <option value="premium-economy">Premium Economy</option>
-                      <option value="business">Business</option>
-                      <option value="first">First Class</option>
-                    </select>
+                    <ListSelect list="booking_class" name="bookingClass" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Booking Source</label>
-                    <select name="bookingSource" className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                      <option value="corporate-agent">Corporate Agent</option>
-                      <option value="airline-direct">Airline Direct</option>
-                      <option value="online-portal">Online Portal</option>
-                      <option value="other">Other</option>
-                    </select>
+                    <ListSelect list="booking_source" name="bookingSource" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Ticket Status</label>

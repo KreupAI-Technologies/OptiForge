@@ -13,6 +13,7 @@ import {
   SalesReturnsService,
 } from '@/services/sales-returns.service';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
 const money = (n: number, currency = companyCurrency()) =>
@@ -153,11 +154,7 @@ export function NewReturnModal({
         </label>
         <label className="block text-sm">
           <span className="text-gray-700">Reason</span>
-          <select className={input} value={reasonCategory} onChange={(e) => setReasonCategory(e.target.value)}>
-            {RETURN_REASONS.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
+          <ListSelect list="reason_category" className={input} value={reasonCategory} onChange={(e) => setReasonCategory(e.target.value)} />
         </label>
       </div>
       <label className="block text-sm">

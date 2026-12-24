@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
 import { useWorkCenterOptions } from '@/lib/use-work-center-options';
 import { X, Save, Plus, Trash2, Edit3, CheckCircle, AlertCircle, User, MapPin, Calendar, ClipboardList, Hash, Package, FileText, CheckSquare } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Interfaces
 export interface DefectCategory {
@@ -495,17 +496,11 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Type *</label>
-                <select
+                <ListSelect list="quality_inspection_type"
                   value={formData.inspectionType}
                   onChange={(e) => setFormData({ ...formData, inspectionType: e.target.value as any })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="incoming">Incoming Inspection</option>
-                  <option value="in-process">In-Process Inspection</option>
-                  <option value="final">Final Inspection</option>
-                  <option value="pre-shipment">Pre-Shipment Inspection</option>
-                </select>
+                  required />
               </div>
 
               <div>
@@ -670,15 +665,10 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
 
                       <div className="col-span-4">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Severity</label>
-                        <select
+                        <ListSelect list="severity_defect"
                           value={defect.severity}
                           onChange={(e) => handleDefectCategoryChange(index, 'severity', e.target.value)}
-                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        >
-                          <option value="minor">Minor</option>
-                          <option value="major">Major</option>
-                          <option value="critical">Critical</option>
-                        </select>
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                       </div>
 
                       <div className="col-span-1 pt-3">

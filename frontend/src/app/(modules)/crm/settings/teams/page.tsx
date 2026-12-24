@@ -26,6 +26,7 @@ import {
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEAM_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Team name', required: true },
@@ -560,19 +561,13 @@ export default function TeamsPage() {
                   <Filter className="w-4 h-4 inline mr-1" />
                   Role
                 </label>
-                <select
+                <ListSelect list="crm_teams_role" keepEmpty
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
-                  <option value="director">Director</option>
-                  <option value="sales_manager">Sales Manager</option>
-                  <option value="team_lead">Team Lead</option>
-                  <option value="account_executive">Account Executive</option>
-                  <option value="sales_rep">Sales Rep</option>
-                  <option value="sdr">SDR</option>
-                </select>
+                </ListSelect>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

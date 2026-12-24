@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { HrTalentService, type SuccessionPosition, type SuccessorEntry } from '@/services/hr-talent.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export const READINESS_LABEL: Record<string, string> = {
   ready_now: 'Ready now',
@@ -231,11 +232,7 @@ export function SuccessorsDialog({ position, onClose, onSaved }: { position: Suc
           </label>
           <label className="col-span-2 text-xs text-gray-600">
             Flight risk
-            <select value={s.risk} onChange={(e) => update(i, { risk: e.target.value as SuccessorEntry['risk'] })} className={field}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
+            <ListSelect list="risk" value={s.risk} onChange={(e) => update(i, { risk: e.target.value as SuccessorEntry['risk'] })} className={field} />
           </label>
           <button type="button" onClick={() => setList(list.filter((_, j) => j !== i))} className="col-span-1 pb-2 text-sm text-red-600 hover:text-red-800">
             Remove

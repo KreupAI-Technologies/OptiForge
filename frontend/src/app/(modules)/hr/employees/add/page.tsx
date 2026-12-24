@@ -5,7 +5,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
 import {
-  EMPLOYMENT_TYPES,
   NEW_EMPLOYEE_STATUSES,
   emptyEmployeeForm,
   employeeFormErrors,
@@ -15,6 +14,7 @@ import {
 } from '@/components/hr/employee-form';
 import { ArrowLeft, Save, X } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 type EmployeeForm = EmployeeFormValues;
 
@@ -26,15 +26,6 @@ export default function AddEmployeePage() {
   const [formData, setFormData] = useState<EmployeeForm>(emptyEmployeeForm);
 
   const { departments, designations, error: mastersError } = useEmployeeMasters();
-  const indianStates = [
-    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
-    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
-    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi',
-  ];
-  const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
   const handleInputChange = (field: keyof EmployeeForm, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -243,29 +234,23 @@ export default function AddEmployeePage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Gender <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="gender" keepEmpty
                   value={formData.gender}
                   onChange={(e) => handleInputChange('gender', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Blood Group
                 </label>
-                <select
+                <ListSelect list="blood_group" keepEmpty
                   value={formData.bloodGroup}
                   onChange={(e) => handleInputChange('bloodGroup', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select blood group</option>
-                  {bloodGroups.map(bg => <option key={bg} value={bg}>{bg}</option>)}
-                </select>
+                </ListSelect>
               </div>
             </div>
           </div>
@@ -350,14 +335,13 @@ export default function AddEmployeePage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">State</label>
-                <select
+                <ListSelect list="states" keepEmpty
                   value={formData.state}
                   onChange={(e) => handleInputChange('state', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select state</option>
-                  {indianStates.map(state => <option key={state} value={state}>{state}</option>)}
-                </select>
+                </ListSelect>
               </div>
 
               <div>
@@ -434,13 +418,10 @@ export default function AddEmployeePage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Employment Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="hr_employees_employment_type"
                   value={formData.employmentType}
                   onChange={(e) => handleInputChange('employmentType', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  {EMPLOYMENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
 
               <div>

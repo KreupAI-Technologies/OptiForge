@@ -27,6 +27,8 @@ import {
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface CostCenter {
   id: string;
@@ -62,7 +64,7 @@ export default function CostCentersPage() {
     name: '',
     department: '',
     manager: '',
-    type: 'Service' as CostCenter['type'],
+    type: listStart('finance_cost_centers_type') as CostCenter['type'],
     status: 'Active' as CostCenter['status'],
     budgetAllocated: '',
     actualCost: '',
@@ -484,35 +486,24 @@ export default function CostCentersPage() {
 
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-gray-600" />
-              <select
+              <ListSelect list="finance_cost_centers_type" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Types</option>
-                <option value="Production">Production</option>
-                <option value="Service">Service</option>
-                <option value="Administrative">Administrative</option>
-                <option value="Sales">Sales</option>
-                <option value="R&D">R&D</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-gray-600" />
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Operations">Operations</option>
-                <option value="IT">IT</option>
-                <option value="Sales">Sales</option>
-                <option value="Human Resources">Human Resources</option>
-                <option value="Engineering">Engineering</option>
-                <option value="Finance">Finance</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div className="flex items-center gap-2">
@@ -747,17 +738,10 @@ export default function CostCentersPage() {
                 </div>
                 <div>
                   <label className="block text-sm text-gray-700 mb-1">Type</label>
-                  <select
+                  <ListSelect list="finance_cost_centers_type"
                     value={form.type}
                     onChange={(e) => handleFormChange('type', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Production">Production</option>
-                    <option value="Service">Service</option>
-                    <option value="Administrative">Administrative</option>
-                    <option value="Sales">Sales</option>
-                    <option value="R&D">R&D</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-700 mb-1">Status</label>

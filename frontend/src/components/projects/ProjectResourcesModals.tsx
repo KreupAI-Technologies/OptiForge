@@ -12,6 +12,7 @@ import {
   type ResourceWorkloadPerson,
 } from '@/services/ProjectManagementService';
 import { useLoader } from '@/components/ui/LiveTabShell';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const localDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -172,20 +173,13 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Role in Project *</label>
-            <select
+            <ListSelect list="projects_project_resources_role"
               value={formData.role}
               onChange={(e) => setFormData({ ...formData, role: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Role</option>
-              <option value="Project Manager">Project Manager</option>
-              <option value="Lead Engineer">Lead Engineer</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Developer">Developer</option>
-              <option value="Designer">Designer</option>
-              <option value="QA Engineer">QA Engineer</option>
-              <option value="Consultant">Consultant</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -596,20 +590,13 @@ export function EditAllocationModal({ isOpen, onClose, onUpdate, allocation }: E
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Role *</label>
-            <select
+            <ListSelect list="projects_project_resources_role"
               value={formData.role}
               onChange={(e) => setFormData({ ...formData, role: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Role</option>
-              <option value="Project Manager">Project Manager</option>
-              <option value="Lead Engineer">Lead Engineer</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Developer">Developer</option>
-              <option value="Designer">Designer</option>
-              <option value="QA Engineer">QA Engineer</option>
-              <option value="Consultant">Consultant</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -1086,18 +1073,13 @@ export function RequestResourceModal({ isOpen, onClose, onRequest }: RequestReso
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Resource Type *</label>
-            <select
+            <ListSelect list="projects_project_resources_resource_type"
               value={formData.resourceType}
               onChange={(e) => setFormData({ ...formData, resourceType: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Resource Type</option>
-              <option value="Project Manager">Project Manager</option>
-              <option value="Engineer">Engineer</option>
-              <option value="Developer">Developer</option>
-              <option value="Designer">Designer</option>
-              <option value="QA Engineer">QA Engineer</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -1163,16 +1145,10 @@ export function RequestResourceModal({ isOpen, onClose, onRequest }: RequestReso
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
-            <select
+            <ListSelect list="priority_urgent"
               value={formData.priority}
               onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
-            </select>
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
           </div>
 
           <div>
@@ -1281,18 +1257,13 @@ export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: R
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Reason for Release</label>
-            <select
+            <ListSelect list="projects_project_resources_reason"
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Reason</option>
-              <option value="project-complete">Project Completed</option>
-              <option value="early-completion">Early Completion</option>
-              <option value="scope-change">Scope Change</option>
-              <option value="resource-reallocation">Resource Reallocation</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>
@@ -1576,21 +1547,13 @@ export function TimeTrackingModal({ isOpen, onClose, onSubmit, resource }: TimeT
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Activity *</label>
-            <select
+            <ListSelect list="activity"
               value={formData.activity}
               onChange={(e) => setFormData({ ...formData, activity: e.target.value })}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="">Select Activity</option>
-              <option value="design">Design</option>
-              <option value="development">Development</option>
-              <option value="testing">Testing</option>
-              <option value="meeting">Meeting</option>
-              <option value="documentation">Documentation</option>
-              <option value="installation">Installation</option>
-              <option value="support">Support</option>
-              <option value="other">Other</option>
-            </select>
+            </ListSelect>
           </div>
 
           <div>

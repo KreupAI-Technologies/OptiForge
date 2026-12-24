@@ -5,6 +5,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, X, Search, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface ItemOption {
   itemId: string;
@@ -25,7 +27,7 @@ export default function CreateReplenishmentPage() {
   const [formData, setFormData] = useState({
     itemCode: '',
     quantity: '',
-    priority: 'medium',
+    priority: listStart('priority'),
     requiredBy: '',
     notes: ''
   });
@@ -293,17 +295,11 @@ export default function CreateReplenishmentPage() {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Priority <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="priority"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  required
-                >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="critical">Critical</option>
-                </select>
+                  required />
               </div>
 
               <div>

@@ -7,6 +7,7 @@ import { Laptop, User, Calendar, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 import { currencySign } from '@/lib/currency';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface LaptopAsset {
   id: string;
@@ -205,9 +206,7 @@ export default function Page() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>
             <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Brands</option>
-              <option value="Dell">Dell</option>
-              <option value="HP">HP</option>
-              <option value="Lenovo">Lenovo</option>
+              <ColumnOptions rows={loadedLaptops} column="brand" />
             </select>
           </div>
           <div className="flex items-end">

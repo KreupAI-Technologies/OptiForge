@@ -6,6 +6,8 @@ import { Wrench, Search, AlertCircle, CheckCircle, Clock, Zap, Plus, ChevronDown
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
 import { AfterSalesKnowledgeService, KbGuide, apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface TroubleshootingGuide {
   id: string;
@@ -62,7 +64,7 @@ interface GuideForm {
 const EMPTY_GUIDE: GuideForm = {
   title: '',
   category: 'Refrigeration',
-  difficulty: 'medium',
+  difficulty: listStart('after_sales_troubleshooting_difficulty'),
   timeEstimate: '',
   symptoms: '',
   causes: '',
@@ -377,16 +379,13 @@ export default function TroubleshootingPage() {
 
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Difficulty</label>
-              <select
+              <ListSelect list="after_sales_troubleshooting_difficulty" keepEmpty
                 value={selectedDifficulty}
                 onChange={(e) => setSelectedDifficulty(e.target.value)}
                 className="h-8 w-full text-gray-900 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Levels</option>
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard / Requires Service</option>
-              </select>
+              </ListSelect>
             </div>
 
             <div>
@@ -582,11 +581,7 @@ export default function TroubleshootingPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Difficulty</label>
-              <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as GuideForm['difficulty'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
+              <ListSelect list="after_sales_troubleshooting_difficulty" value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as GuideForm['difficulty'] })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Time estimate (min)</label>

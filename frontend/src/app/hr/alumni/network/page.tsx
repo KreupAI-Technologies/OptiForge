@@ -9,6 +9,8 @@ import { useToast } from '@/hooks/use-toast';
 import { HrSelfServiceService, type Alumni, type AlumniComment } from '@/services/hr-self-service.service';
 import { currentActorId } from '@/lib/current-actor';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface AlumniEvent {
   id: string;
@@ -126,7 +128,7 @@ export default function Page() {
     title: '',
     company: '',
     location: '',
-    jobType: 'full_time' as 'full_time' | 'part_time' | 'contract' | 'internship',
+    jobType: listStart('hr_network_job_type') as 'full_time' | 'part_time' | 'contract' | 'internship',
     experience: '',
     description: '',
     skills: '',
@@ -147,7 +149,7 @@ export default function Page() {
   const [postRows, setPostRows] = useState<AlumniPost[]>([]);
   const [opportunityRows, setOpportunityRows] = useState<Opportunity[]>([]);
   const [memberRows, setMemberRows] = useState<Alumni[]>([]);
-  const [postType, setPostType] = useState<AlumniPost['type']>('update');
+  const [postType, setPostType] = useState<AlumniPost['type']>(() => listStart('post_type'));
   const [busy, setBusy] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = () => setReloadKey((k) => k + 1);
@@ -349,7 +351,7 @@ export default function Page() {
       title: '',
       company: '',
       location: '',
-      jobType: 'full_time',
+      jobType: listStart('hr_network_job_type'),
       experience: '',
       description: '',
       skills: '',
@@ -470,17 +472,11 @@ export default function Page() {
               rows={3}
             />
             <div className="flex justify-end gap-2 mt-3">
-              <select
+              <ListSelect list="post_type"
                 value={postType}
                 onChange={(e) => setPostType(e.target.value as AlumniPost['type'])}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
-                aria-label="Post type"
-              >
-                <option value="update">Update</option>
-                <option value="achievement">Achievement</option>
-                <option value="opportunity">Opportunity</option>
-                <option value="question">Question</option>
-              </select>
+                aria-label="Post type" />
               <Button
                 onClick={handlePostUpdate}
                 disabled={busy}
@@ -946,17 +942,11 @@ export default function Page() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Job Type <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="hr_network_job_type"
                     value={jobFormData.jobType}
                     onChange={(e) => setJobFormData({...jobFormData, jobType: e.target.value as any})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  >
-                    <option value="full_time">Full Time</option>
-                    <option value="part_time">Part Time</option>
-                    <option value="contract">Contract</option>
-                    <option value="internship">Internship</option>
-                  </select>
+                    required />
                 </div>
               </div>
 

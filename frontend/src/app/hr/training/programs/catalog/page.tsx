@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface TrainingProgram {
   id: string;
@@ -269,19 +270,13 @@ export default function ProgramCatalogPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-              <select
+              <ListSelect list="hr_training_category" keepEmpty
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="technical">Technical</option>
-                <option value="safety">Safety</option>
-                <option value="quality">Quality</option>
-                <option value="leadership">Leadership</option>
-                <option value="soft_skills">Soft Skills</option>
-                <option value="compliance">Compliance</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Mode</label>

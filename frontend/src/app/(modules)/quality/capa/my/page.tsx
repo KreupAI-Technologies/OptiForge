@@ -31,6 +31,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ProjectInfo {
   id: string;
@@ -402,11 +403,9 @@ export default function MyCAPAsPage() {
                   <option value="pending-verification">Pending Verification</option>
                   <option value="closed">Closed</option>
                 </select>
-                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <ListSelect list="production_requests_request_type" keepEmpty value={filterType} onChange={(e) => setFilterType(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
                   <option value="all">All Types</option>
-                  <option value="corrective">Corrective</option>
-                  <option value="preventive">Preventive</option>
-                </select>
+                </ListSelect>
               </div>
             </div>
 

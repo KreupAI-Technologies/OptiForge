@@ -33,6 +33,8 @@ import {
   Loader2,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface LineItem {
   id: string;
@@ -122,19 +124,6 @@ interface VendorOption {
   address: string;
 }
 
-const indianStates = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
-  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
-  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
-  'Uttarakhand', 'West Bengal',
-];
-
-const paymentTermsOptions = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Net 90', 'Advance Payment', 'Letter of Credit (LC)', 'Post-Dated Cheque (PDC)', 'Custom'];
-const incotermsOptions = ['Ex-Works', 'FOB', 'CIF', 'DDP', 'DDU', 'FCA', 'CPT', 'CIP', 'DAP', 'DPU'];
-const freightTermsOptions = ['Vendor Paid', 'Buyer Paid', 'Shared', 'FOB Destination', 'FOB Origin'];
-const unitsOptions = ['MT', 'KG', 'PC', 'BOX', 'LTR', 'SQM', 'CFT', 'SET', 'BAG', 'ROLL', 'BUNDLE', 'DRUM', 'TON', 'METER'];
-
 export default function AddPurchaseOrderPage() {
   const router = useRouter();
   const [showPreview, setShowPreview] = useState(false);
@@ -208,9 +197,9 @@ export default function AddPurchaseOrderPage() {
     vendorPhone: '',
     poDate: new Date().toISOString().split('T')[0],
     expectedDelivery: '',
-    paymentTerms: 'Net 45',
-    incoterms: 'Ex-Works',
-    freightTerms: 'Vendor Paid',
+    paymentTerms: listStart('payment_terms'),
+    incoterms: listStart('incoterms'),
+    freightTerms: listStart('freight_terms'),
     buyerName: '',
     requisitionRef: '',
     rfqRef: '',
@@ -608,7 +597,7 @@ export default function AddPurchaseOrderPage() {
     deliveryDate: formData.expectedDelivery || new Date().toISOString().split('T')[0],
     deliveryAddress:
       [formData.deliveryAddress.street, formData.deliveryAddress.city].filter(Boolean).join(', ') || undefined,
-    paymentTerms: formData.paymentTerms || 'Net 30',
+    paymentTerms: formData.paymentTerms,
     currency: companyCurrency(),
     prNumber: formData.requisitionRef || undefined,
     prId: loadedPrId || undefined,
@@ -927,41 +916,26 @@ export default function AddPurchaseOrderPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Payment Terms</label>
-                    <select
+                    <ListSelect list="payment_terms"
                       value={formData.paymentTerms}
                       onChange={(e) => updateFormData('paymentTerms', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {paymentTermsOptions.map(term => (
-                        <option key={term} value={term}>{term}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Incoterms</label>
-                    <select
+                    <ListSelect list="incoterms"
                       value={formData.incoterms}
                       onChange={(e) => updateFormData('incoterms', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {incotermsOptions.map(term => (
-                        <option key={term} value={term}>{term}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Freight Terms</label>
-                    <select
+                    <ListSelect list="freight_terms"
                       value={formData.freightTerms}
                       onChange={(e) => updateFormData('freightTerms', e.target.value)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      {freightTermsOptions.map(term => (
-                        <option key={term} value={term}>{term}</option>
-                      ))}
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
 
                   <div>
@@ -1014,15 +988,10 @@ export default function AddPurchaseOrderPage() {
                           className="h-8 rounded border border-gray-300 px-2 text-sm"
                           placeholder="City"
                         />
-                        <select
+                        <ListSelect list="states" keepEmpty
                           value={formData.billingAddress.state}
                           onChange={(e) => updateAddress('billingAddress', 'state', e.target.value)}
-                          className="h-8 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {indianStates.map(state => (
-                            <option key={state} value={state}>{state}</option>
-                          ))}
-                        </select>
+                          className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <input
                         type="text"
@@ -1053,15 +1022,10 @@ export default function AddPurchaseOrderPage() {
                           className="h-8 rounded border border-gray-300 px-2 text-sm"
                           placeholder="City"
                         />
-                        <select
+                        <ListSelect list="states" keepEmpty
                           value={formData.deliveryAddress.state}
                           onChange={(e) => updateAddress('deliveryAddress', 'state', e.target.value)}
-                          className="h-8 rounded border border-gray-300 px-2 text-sm"
-                        >
-                          {indianStates.map(state => (
-                            <option key={state} value={state}>{state}</option>
-                          ))}
-                        </select>
+                          className="h-8 rounded border border-gray-300 px-2 text-sm" />
                       </div>
                       <input
                         type="text"
@@ -1181,15 +1145,10 @@ export default function AddPurchaseOrderPage() {
 
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">Unit</label>
-                          <select
+                          <ListSelect list="units"
                             value={item.unit}
                             onChange={(e) => updateLineItem(index, 'unit', e.target.value)}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                          >
-                            {unitsOptions.map(unit => (
-                              <option key={unit} value={unit}>{unit}</option>
-                            ))}
-                          </select>
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </div>
 
                         <div>
@@ -1219,17 +1178,10 @@ export default function AddPurchaseOrderPage() {
 
                         <div>
                           <label className="block text-xs font-medium text-gray-700 mb-1">GST Rate (%)</label>
-                          <select
+                          <ListSelect list="tax_rate"
                             value={item.taxRate}
                             onChange={(e) => updateLineItem(index, 'taxRate', e.target.value)}
-                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                          >
-                            <option value="0">0%</option>
-                            <option value="5">5%</option>
-                            <option value="12">12%</option>
-                            <option value="18">18%</option>
-                            <option value="28">28%</option>
-                          </select>
+                            className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                         </div>
 
                         <div>

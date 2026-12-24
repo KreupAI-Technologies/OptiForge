@@ -8,6 +8,7 @@ import { Flag, Search, Filter, PlusCircle, CalendarDays, Link2, TrendingUp, Aler
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { pmPlanningService, apiError, type ProjectOption } from '@/services/pm-planning.service';
 import { Shell } from '@/components/sales/DialogShell';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // Maps the backend milestone status vocabulary onto this page's status set.
 const STATUS_MAP: Record<string, Milestone['status']> = {
@@ -297,33 +298,23 @@ export default function MilestonesPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-              <select
+              <ListSelect list="projects_milestones_category" keepEmpty
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Categories</option>
-                <option value="technical">Technical</option>
-                <option value="commercial">Commercial</option>
-                <option value="quality">Quality</option>
-                <option value="delivery">Delivery</option>
-                <option value="stakeholder">Stakeholder</option>
-                <option value="regulatory">Regulatory</option>
-              </select>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-              <select
+              <ListSelect list="projects_planning_risk_level" keepEmpty
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Priorities</option>
-                <option value="critical">Critical</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

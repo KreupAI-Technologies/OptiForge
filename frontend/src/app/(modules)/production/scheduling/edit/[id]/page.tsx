@@ -20,6 +20,7 @@ import {
   Send,
   AlertCircle,
 } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -762,7 +763,7 @@ const ProductionSchedulingEditPage = () => {
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Shift
                       </label>
-                      <select
+                      <ListSelect list="production_quality_shift" keepEmpty
                         value={wo.shift}
                         onChange={(e) =>
                           handleWOUpdate(wo.id, "shift", e.target.value)
@@ -770,10 +771,7 @@ const ProductionSchedulingEditPage = () => {
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select...</option>
-                        <option value="Morning">Morning</option>
-                        <option value="Afternoon">Afternoon</option>
-                        <option value="Night">Night</option>
-                      </select>
+                      </ListSelect>
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">

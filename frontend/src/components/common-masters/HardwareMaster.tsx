@@ -19,6 +19,7 @@ import { manufacturingMastersService } from '@/services/manufacturing-masters.se
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Hardware {
   id: string;
@@ -240,20 +241,13 @@ export default function HardwareMaster() {
                   className="h-8 pl-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
-              <select
+              <ListSelect list="masters_hardware_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Categories</option>
-                <option value="Hinges">Hinges</option>
-                <option value="Handles">Handles</option>
-                <option value="Drawer Slides">Drawer Slides</option>
-                <option value="Locks">Locks</option>
-                <option value="Knobs">Knobs</option>
-                <option value="Pull-outs">Pull-outs</option>
-                <option value="Accessories">Accessories</option>
-              </select>
+              </ListSelect>
             </div>
             <Button
               onClick={() => {
@@ -418,19 +412,10 @@ export default function HardwareMaster() {
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Category *
                     </label>
-                    <select
+                    <ListSelect list="masters_hardware_category"
                       ref={categoryRef}
-                      defaultValue={selectedHardware?.category || 'Hinges'}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Hinges">Hinges</option>
-                      <option value="Handles">Handles</option>
-                      <option value="Drawer Slides">Drawer Slides</option>
-                      <option value="Locks">Locks</option>
-                      <option value="Knobs">Knobs</option>
-                      <option value="Pull-outs">Pull-outs</option>
-                      <option value="Accessories">Accessories</option>
-                    </select>
+                      defaultValue={selectedHardware?.category ?? ''}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">

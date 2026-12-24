@@ -8,6 +8,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { logisticsInsightsService } from '@/services/logistics-insights.service';
 import { EMPTY_CARRIER_FORM, carrierPayload, carrierToForm, type CarrierForm } from '@/components/logistics/carrier-form';
 import { ArrowLeft, Save, X } from 'lucide-react';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 export default function EditCarrierPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
@@ -18,16 +19,6 @@ export default function EditCarrierPage({ params: paramsPromise }: { params: Pro
   const [formData, setFormData] = useState<CarrierForm>(EMPTY_CARRIER_FORM);
   const [loadedStatus, setLoadedStatus] = useState<CarrierForm['status'] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-
-  // Available options
-  const carrierTypes = [
-    'Courier Service',
-    'Freight Forwarder',
-    'Logistics Provider',
-    'Transportation Company',
-    'Express Delivery',
-    'International Shipper',
-  ];
 
   const allServiceTypes = [
     'Express',
@@ -41,15 +32,6 @@ export default function EditCarrierPage({ params: paramsPromise }: { params: Pro
   ];
 
   const allTransportModes = ['Air', 'Surface', 'Rail', 'Sea', 'Multimodal'];
-
-  const indianStates = [
-    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
-    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
-    'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
-    'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-    'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi',
-  ];
 
   useEffect(() => {
     let active = true;
@@ -278,17 +260,14 @@ export default function EditCarrierPage({ params: paramsPromise }: { params: Pro
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Carrier Type <span className="text-red-500">*</span>
                 </label>
-                <select
+                <ListSelect list="carrier_type" keepEmpty
                   value={formData.carrierType}
                   onChange={(e) => handleInputChange('carrierType', e.target.value)}
                   className={`w-full px-4 py-2.5 border rounded-lg ${errors.carrierType ? 'border-red-500' : 'border-gray-300'
                     }`}
                 >
                   <option value="">Select carrier type</option>
-                  {carrierTypes.map(type => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                </ListSelect>
                 {errors.carrierType && (
                   <p className="mt-1 text-sm text-red-500">{errors.carrierType}</p>
                 )}
@@ -421,17 +400,14 @@ export default function EditCarrierPage({ params: paramsPromise }: { params: Pro
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     State <span className="text-red-500">*</span>
                   </label>
-                  <select
+                  <ListSelect list="states" keepEmpty
                     value={formData.state}
                     onChange={(e) => handleInputChange('state', e.target.value)}
                     className={`w-full px-4 py-2.5 border rounded-lg ${errors.state ? 'border-red-500' : 'border-gray-300'
                       }`}
                   >
                     <option value="">Select state</option>
-                    {indianStates.map(state => (
-                      <option key={state} value={state}>{state}</option>
-                    ))}
-                  </select>
+                  </ListSelect>
                   {errors.state && (
                     <p className="mt-1 text-sm text-red-500">{errors.state}</p>
                   )}

@@ -10,6 +10,7 @@ import { NewOvertimeRequestModal } from '@/components/hr/NewOvertimeRequestModal
 import { EmptyState } from '@/components/ui/EmptyState';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface OvertimeRequest {
   id: string;
@@ -312,19 +313,13 @@ export default function OvertimeRequestsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select
+              <ListSelect list="departments" keepEmpty
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Departments</option>
-                <option value="Production">Production</option>
-                <option value="Quality">Quality</option>
-                <option value="IT">IT</option>
-                <option value="HR">HR</option>
-                <option value="Finance">Finance</option>
-                <option value="Logistics">Logistics</option>
-              </select>
+              </ListSelect>
             </div>
           </div>
         )}

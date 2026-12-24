@@ -20,6 +20,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, DrawingTimeline, Project } from '@/services/ProjectManagementService';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 export default function DrawingTimelinePage() {
   const router = useRouter();
@@ -35,7 +37,7 @@ export default function DrawingTimelinePage() {
 
   // Calculator state
   const [calcDrawingCount, setCalcDrawingCount] = useState(10);
-  const [calcComplexity, setCalcComplexity] = useState<'Low' | 'Medium' | 'High' | 'Very High'>('Medium');
+  const [calcComplexity, setCalcComplexity] = useState<'Low' | 'Medium' | 'High' | 'Very High'>(() => listStart('projects_timeline_complexity'));
   const [calcDesignerCount, setCalcDesignerCount] = useState(2);
   const [calcEstimatedDays, setCalcEstimatedDays] = useState(0);
 
@@ -277,16 +279,10 @@ export default function DrawingTimelinePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Complexity Level
                     </label>
-                    <select
+                    <ListSelect list="projects_timeline_complexity"
                       value={calcComplexity}
                       onChange={(e) => setCalcComplexity(e.target.value as any)}
-                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    >
-                      <option value="Low">Low (0.5x)</option>
-                      <option value="Medium">Medium (1x)</option>
-                      <option value="High">High (1.8x)</option>
-                      <option value="Very High">Very High (2.5x)</option>
-                    </select>
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">

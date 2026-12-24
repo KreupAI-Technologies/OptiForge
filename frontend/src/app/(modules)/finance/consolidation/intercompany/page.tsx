@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { companyCurrency } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface IntercompanyTransaction {
   id: string
@@ -374,15 +375,10 @@ export default function IntercompanyTransactionsPage() {
               </div>
             </div>
 
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
+            <ListSelect list="finance_intercompany_type" keepEmpty value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm">
               <option value="all">All Types</option>
-              <option value="sale">Sale</option>
-              <option value="purchase">Purchase</option>
-              <option value="transfer">Transfer</option>
-              <option value="loan">Loan</option>
-              <option value="service">Service</option>
-            </select>
+            </ListSelect>
 
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm">

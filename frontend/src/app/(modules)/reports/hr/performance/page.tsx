@@ -80,8 +80,6 @@ export default function PerformanceReport() {
                     title="Avg Rating"
                     value={data.avgRating.toString()}
                     icon={TrendingUp}
-                    trend="+0.2 vs last qtr"
-                    trendUp={true}
                     onClick={() => router.push('/reports/hr/performance/department')}
                 />
                 <ClickableKPICard

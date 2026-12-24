@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface LocalizationPrefs {
   language: string;
@@ -13,27 +15,10 @@ interface LocalizationPrefs {
 }
 
 const DEFAULT_PREFS: LocalizationPrefs = {
-  language: 'en',
-  timezone: 'Asia/Kolkata',
+  language: listStart('language'),
+  timezone: listStart('time_zone'),
   dateFormat: 'DD/MM/YYYY',
 };
-
-const LANGUAGES = [
-  { value: 'en', label: 'English' },
-  { value: 'hi', label: 'Hindi' },
-  { value: 'ta', label: 'Tamil' },
-  { value: 'ar', label: 'Arabic' },
-  { value: 'fr', label: 'French' },
-];
-
-const TIMEZONES = [
-  'Asia/Kolkata',
-  'Asia/Dubai',
-  'UTC',
-  'America/New_York',
-  'Europe/London',
-  'Asia/Singapore',
-];
 
 const DATE_FORMATS = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'DD-MMM-YYYY'];
 
@@ -120,19 +105,11 @@ export default function LocalizationSettingsPage() {
             <>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Language</label>
-                <select value={prefs.language} onChange={(e) => update('language', e.target.value)} className={selectClass}>
-                  {LANGUAGES.map((l) => (
-                    <option key={l.value} value={l.value}>{l.label}</option>
-                  ))}
-                </select>
+                <ListSelect list="language" value={prefs.language} onChange={(e) => update('language', e.target.value)} className={selectClass} />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
-                <select value={prefs.timezone} onChange={(e) => update('timezone', e.target.value)} className={selectClass}>
-                  {TIMEZONES.map((tz) => (
-                    <option key={tz} value={tz}>{tz}</option>
-                  ))}
-                </select>
+                <ListSelect list="time_zone" value={prefs.timezone} onChange={(e) => update('timezone', e.target.value)} className={selectClass} />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Date Format</label>

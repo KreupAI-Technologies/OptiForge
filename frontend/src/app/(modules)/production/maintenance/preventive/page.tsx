@@ -7,6 +7,8 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, CheckCircle, AlertCircle, Filter, Search, Plus, Edit, Trash2, PlayCircle } from 'lucide-react';
 import { readable } from '@/lib/readable';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 
 interface PreventiveMaintenance {
   id: string;
@@ -36,12 +38,12 @@ export default function PreventiveMaintenancePage() {
   const emptyForm = {
     equipmentCode: '',
     equipmentName: '',
-    taskType: 'inspection',
-    frequency: 'monthly',
+    taskType: listStart('task_type'),
+    frequency: listStart('production_preventive_frequency'),
     nextDue: '',
     estimatedDuration: 1,
     assignedTo: '',
-    priority: 'medium',
+    priority: listStart('priority'),
     status: 'scheduled',
   };
   const [form, setForm] = useState<Record<string, any>>(emptyForm);
@@ -303,18 +305,13 @@ export default function PreventiveMaintenancePage() {
           </div>
           <div className="relative">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <select
+            <ListSelect list="production_preventive_frequency" keepEmpty
               value={filterFrequency}
               onChange={(e) => setFilterFrequency(e.target.value)}
               className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Frequencies</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="yearly">Yearly</option>
-            </select>
+            </ListSelect>
           </div>
         </div>
       </div>
@@ -455,31 +452,17 @@ export default function PreventiveMaintenancePage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Task Type</label>
-                <select
+                <ListSelect list="task_type"
                   value={form.taskType}
                   onChange={(e) => setForm({ ...form, taskType: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="inspection">Inspection</option>
-                  <option value="lubrication">Lubrication</option>
-                  <option value="calibration">Calibration</option>
-                  <option value="replacement">Replacement</option>
-                  <option value="cleaning">Cleaning</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Frequency</label>
-                <select
+                <ListSelect list="production_preventive_frequency"
                   value={form.frequency}
                   onChange={(e) => setForm({ ...form, frequency: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="quarterly">Quarterly</option>
-                  <option value="yearly">Yearly</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Next Due</label>
@@ -511,16 +494,10 @@ export default function PreventiveMaintenancePage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Priority</label>
-                <select
+                <ListSelect list="priority"
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="critical">Critical</option>
-                  <option value="high">High</option>
-                  <option value="medium">Medium</option>
-                  <option value="low">Low</option>
-                </select>
+                  className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
             <div className="flex justify-end gap-2">

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
 import { X, Plus, Warehouse, Grid3x3, Package, Edit, CheckCircle } from 'lucide-react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
+import { ListSelect } from '@/components/ui/ListSelect'
+import { RecordOptions } from '@/components/ui/RecordOptions';
 
 // ==================== INTERFACES ====================
 
@@ -141,17 +143,6 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [selectedFeature, setSelectedFeature] = useState('')
 
-  const availableFeatures = [
-    'Climate Controlled',
-    'Refrigerated Storage',
-    'Hazmat Storage',
-    'High Security',
-    '24/7 Operations',
-    'Loading Docks',
-    'Rail Access',
-    'Automated Systems'
-  ]
-
   const addFeature = () => {
     if (selectedFeature && !formData.features.includes(selectedFeature)) {
       setFormData({ ...formData, features: [...formData.features, selectedFeature] })
@@ -244,17 +235,10 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Warehouse Type *
                 </label>
-                <select
+                <ListSelect list="inventory_warehouse_type_2"
                   value={formData.warehouseType}
                   onChange={(e) => setFormData({ ...formData, warehouseType: e.target.value as any })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="main">Main Warehouse</option>
-                  <option value="distribution">Distribution Center</option>
-                  <option value="transit">Transit Hub</option>
-                  <option value="production">Production Warehouse</option>
-                  <option value="cold-storage">Cold Storage</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
           </div>
@@ -428,16 +412,13 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
           <div className="mb-3">
             <h3 className="font-semibold text-gray-700 mb-2">Warehouse Features</h3>
             <div className="flex gap-2 mb-3">
-              <select
+              <ListSelect list="feature"
                 value={selectedFeature}
                 onChange={(e) => setSelectedFeature(e.target.value)}
                 className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Feature</option>
-                {availableFeatures.map((feature) => (
-                  <option key={feature} value={feature}>{feature}</option>
-                ))}
-              </select>
+              </ListSelect>
               <Button
                 type="button"
                 onClick={addFeature}
@@ -609,17 +590,10 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Zone Type *
               </label>
-              <select
+              <ListSelect list="zone_type"
                 value={formData.zoneType}
                 onChange={(e) => setFormData({ ...formData, zoneType: e.target.value as any })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="receiving">Receiving</option>
-                <option value="storage">Storage</option>
-                <option value="picking">Picking</option>
-                <option value="shipping">Shipping</option>
-                <option value="quarantine">Quarantine</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
           </div>
 
@@ -797,9 +771,7 @@ export const CreateBinModal: React.FC<CreateBinModalProps> = ({
               disabled={!!zoneId}
             >
               <option value="">Select Zone</option>
-              <option value="ZONE-A">Zone A - Storage</option>
-              <option value="ZONE-B">Zone B - Picking</option>
-              <option value="ZONE-C">Zone C - Receiving</option>
+              <RecordOptions of="zones" value={formData.zoneId} />
             </select>
             {errors.zoneId && <p className="text-red-500 text-xs mt-1">{errors.zoneId}</p>}
           </div>

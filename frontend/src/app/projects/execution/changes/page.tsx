@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 interface ChangeRequest {
   id: string;
@@ -303,19 +304,13 @@ export default function ChangeRequestsPage() {
             <option value="implemented">Implemented</option>
           </select>
 
-          <select
+          <ListSelect list="projects_changes_category" keepEmpty
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="scope">Scope</option>
-            <option value="schedule">Schedule</option>
-            <option value="cost">Cost</option>
-            <option value="quality">Quality</option>
-            <option value="resource">Resource</option>
-            <option value="technical">Technical</option>
-          </select>
+          </ListSelect>
 
           <div className="ml-auto text-sm text-gray-600">
             Showing {filteredChanges.length} of {rows.length} requests

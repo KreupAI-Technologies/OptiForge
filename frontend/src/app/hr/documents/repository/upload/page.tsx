@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { ListSelect } from '@/components/ui/ListSelect';
 
 const FOLDERS = [
   'HR Policies',
@@ -52,15 +53,10 @@ export default function UploadRepositoryPage() {
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
         <h2 className="text-base font-semibold text-gray-900 mb-2">Select Destination Folder</h2>
-        <select
+        <ListSelect list="folder"
           value={folder}
           onChange={(e) => setFolder(e.target.value)}
-          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-        >
-          {FOLDERS.map((f) => (
-            <option key={f} value={f}>{f}</option>
-          ))}
-        </select>
+          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">

@@ -5,6 +5,8 @@ import { useRef, useState } from 'react';
 import { X, FileText, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { currencySign } from '@/lib/currency';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // ============================================================================
 // 1. Report Issue Modal (Blue gradient)
@@ -110,46 +112,24 @@ export function ReportIssueModal({ isOpen, onClose, onReport }: ReportIssueModal
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-                  <select
+                  <ListSelect list="projects_site_issues_issue_type"
                     value={formData.issueType}
                     onChange={(e) => setFormData({ ...formData, issueType: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Safety">Safety</option>
-                    <option value="Quality">Quality</option>
-                    <option value="Technical">Technical</option>
-                    <option value="Material">Material</option>
-                    <option value="Resource">Resource</option>
-                    <option value="Schedule">Schedule</option>
-                    <option value="Client">Client</option>
-                    <option value="Other">Other</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-                  <select
+                  <ListSelect list="severity_planning"
                     value={formData.severity}
                     onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="Critical">Critical</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select
+                  <ListSelect list="projects_priority"
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="P1">P1 - Immediate</option>
-                    <option value="P2">P2 - High</option>
-                    <option value="P3">P3 - Medium</option>
-                    <option value="P4">P4 - Low</option>
-                  </select>
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
                 </div>
               </div>
             </div>
@@ -300,46 +280,24 @@ export function EditIssueModal({ isOpen, onClose, onEdit, issue }: EditIssueModa
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Issue Type</label>
-                <select
+                <ListSelect list="projects_site_issues_issue_type"
                   value={formData.issueType}
                   onChange={(e) => setFormData({ ...formData, issueType: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Safety">Safety</option>
-                  <option value="Quality">Quality</option>
-                  <option value="Technical">Technical</option>
-                  <option value="Material">Material</option>
-                  <option value="Resource">Resource</option>
-                  <option value="Schedule">Schedule</option>
-                  <option value="Client">Client</option>
-                  <option value="Other">Other</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Severity</label>
-                <select
+                <ListSelect list="severity_planning"
                   value={formData.severity}
                   onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Critical">Critical</option>
-                  <option value="High">High</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Low">Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select
+                <ListSelect list="projects_priority"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="P1">P1 - Immediate</option>
-                  <option value="P2">P2 - High</option>
-                  <option value="P3">P3 - Medium</option>
-                  <option value="P4">P4 - Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 
@@ -470,12 +428,7 @@ export function AssignIssueModal({ isOpen, onClose, onAssign, issue }: AssignIss
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="">Select Team Member</option>
-                <option value="Ramesh Kumar (Site Supervisor)">Ramesh Kumar (Site Supervisor)</option>
-                <option value="Prakash Rao (Plumbing Team)">Prakash Rao (Plumbing Team)</option>
-                <option value="Anil Joshi (HVAC Team)">Anil Joshi (HVAC Team)</option>
-                <option value="Deepak Shah (HVAC Team)">Deepak Shah (HVAC Team)</option>
-                <option value="Suresh Patel (Procurement)">Suresh Patel (Procurement)</option>
-                <option value="Dinesh Kumar (Installation Team)">Dinesh Kumar (Installation Team)</option>
+                <EmployeeOptions value={formData.assignedTo} />
               </select>
             </div>
 
@@ -493,16 +446,10 @@ export function AssignIssueModal({ isOpen, onClose, onAssign, issue }: AssignIss
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                <select
+                <ListSelect list="projects_priority"
                   value={formData.priority}
                   onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="P1">P1 - Immediate</option>
-                  <option value="P2">P2 - High</option>
-                  <option value="P3">P3 - Medium</option>
-                  <option value="P4">P4 - Low</option>
-                </select>
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
 
@@ -714,17 +661,10 @@ export function AddRootCauseModal({ isOpen, onClose, onAdd, issue }: AddRootCaus
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Analysis Method</label>
-              <select
+              <ListSelect list="analysis_method"
                 value={formData.analysisMethod}
                 onChange={(e) => setFormData({ ...formData, analysisMethod: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="5 Why">5 Why Analysis</option>
-                <option value="Fishbone">Fishbone Diagram</option>
-                <option value="Pareto">Pareto Analysis</option>
-                <option value="Fault Tree">Fault Tree Analysis</option>
-                <option value="Other">Other Method</option>
-              </select>
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
             </div>
 
             <div>

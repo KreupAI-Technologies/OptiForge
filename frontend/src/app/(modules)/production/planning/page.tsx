@@ -40,6 +40,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { localDay } from '@/lib/local-day';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 // TypeScript Interfaces
 interface MPSPeriod {
@@ -949,38 +951,30 @@ const ProductionPlanningPage = () => {
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Families</option>
-                    <option value="Control Panels">Control Panels</option>
-                    <option value="Switchgear">Switchgear</option>
-                    <option value="Transformers">Transformers</option>
+                    <ColumnOptions rows={mpsData} column="family" />
                   </select>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">Planning Strategy:</label>
-                  <select
+                  <ListSelect list="production_planning_strategy" keepEmpty
                     value={filterStrategy}
                     onChange={(e) => setFilterStrategy(e.target.value)}
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Strategies</option>
-                    <option value="MTS">Make-to-Stock (MTS)</option>
-                    <option value="MTO">Make-to-Order (MTO)</option>
-                    <option value="ATO">Assemble-to-Order (ATO)</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">ABC Class:</label>
-                  <select
+                  <ListSelect list="customer_classification" keepEmpty
                     value={filterClass}
                     onChange={(e) => setFilterClass(e.target.value)}
                     className="h-8 rounded border border-gray-300 px-2 text-sm"
                   >
                     <option value="all">All Classes</option>
-                    <option value="A">Class A</option>
-                    <option value="B">Class B</option>
-                    <option value="C">Class C</option>
-                  </select>
+                  </ListSelect>
                 </div>
 
                 <Button

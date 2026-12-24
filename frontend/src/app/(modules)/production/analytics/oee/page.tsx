@@ -36,7 +36,7 @@ interface EquipmentOEE {
 
 export default function OEEAnalyticsPage() {
   const router = useRouter();
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('current-month');
+  const [selectedPeriod, setSelectedPeriod] = useState('');
 
   // OEE records rolled up per month and per machine (production/oee-records)
   const [records, setRecords] = useState<OeeRecord[]>([]);
@@ -117,8 +117,9 @@ export default function OEEAnalyticsPage() {
     goodPieces: 0,
     defectPieces: 0,
   };
-  const currentMetrics = oeeMetrics[0] ?? emptyOee;
-  const previousMetrics = oeeMetrics[1] ?? emptyOee;
+  const chosen = Math.max(0, oeeMetrics.findIndex((m) => m.period === selectedPeriod));
+  const currentMetrics = oeeMetrics[chosen] ?? emptyOee;
+  const previousMetrics = oeeMetrics[chosen + 1] ?? emptyOee;
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
@@ -181,14 +182,12 @@ export default function OEEAnalyticsPage() {
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
           <select
-            value={selectedPeriod}
+            value={currentMetrics.period}
             onChange={(e) => setSelectedPeriod(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
-            <option value="current-month">Current Month (Oct 2025)</option>
-            <option value="last-month">Last Month (Sep 2025)</option>
-            <option value="last-quarter">Last Quarter (Jul-Sep 2025)</option>
-            <option value="ytd">Year to Date (2025)</option>
+            {oeeMetrics.length === 0 && <option value="">No OEE records</option>}
+            {oeeMetrics.map((m) => <option key={m.period} value={m.period}>{m.period}</option>)}
           </select>
         </div>
       </div>
