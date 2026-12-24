@@ -8,7 +8,7 @@ import { ArrowLeft, Download, Plus, RefreshCw, Search } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { quotationService } from '@/services/quotation.service';
 import { Shell } from './DialogShell';
-import { companyCurrency } from '@/lib/currency';
+import { companyCurrency, sharedCurrency } from '@/lib/currency';
 
 /** A quotation row as the backend returns it (status in lower case). */
 export interface QuotationRow {
@@ -249,7 +249,7 @@ export default function QuotationsBoard({
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Value</p>
-          <p className="text-xl font-semibold">{money(total)}</p>
+          <p className="text-xl font-semibold">{money(total, sharedCurrency(rows))}</p>
         </div>
         <div className="bg-white border rounded-lg p-3">
           <p className="text-xs text-gray-500">Sent, expiring within 7 days</p>

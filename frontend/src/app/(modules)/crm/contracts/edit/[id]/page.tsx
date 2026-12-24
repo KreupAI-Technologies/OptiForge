@@ -11,6 +11,8 @@ import { compactMoney, currencySign } from '@/lib/currency';
 const toDateInput = (v: any): string => (v ? String(v).split('T')[0] : '');
 
 export default function EditContractPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const contractId = params?.id as string;
@@ -57,6 +59,7 @@ export default function EditContractPage() {
     (async () => {
       try {
         const c: any = await crmService.contracts.getById(contractId);
+        setDocCurrency((c as { currency?: string } | null)?.currency);
         if (!active || !c) return;
         setFormData({
           title: c.title ?? '',
@@ -370,7 +373,7 @@ export default function EditContractPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Total Contract Value * ({currencySign()})
+                        Total Contract Value * ({currencySign(docCurrency)})
                       </label>
                       <input
                         type="number"
@@ -388,7 +391,7 @@ export default function EditContractPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Recurring Value ({currencySign()})
+                        Recurring Value ({currencySign(docCurrency)})
                       </label>
                       <input
                         type="number"

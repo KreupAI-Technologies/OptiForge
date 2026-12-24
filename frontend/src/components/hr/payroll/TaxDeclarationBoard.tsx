@@ -17,7 +17,8 @@ const TONE: Record<string, string> = {
   approved: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
 };
-const inr = (v: unknown) => `${currencySign()}${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+// Indian income-tax declarations: rupees whatever the company currency is.
+const inr = (v: unknown) => `${currencySign('INR')}${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const empName = (e: EmployeeOption) => e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode;
 
 type Dialog =

@@ -61,7 +61,7 @@ export default function PurchaseBillDetailPage() {
                         description: it.itemName ?? it.description ?? '',
                         quantity: Number(it.invoicedQuantity ?? it.quantity ?? 0),
                         rate: Number(it.netUnitPrice ?? it.unitPrice ?? it.rate ?? 0),
-                        amount: Number(it.lineTotal ?? it.totalAmount ?? it.amount ?? 0), currency: it.currency,
+                        amount: Number(it.lineTotal ?? it.totalAmount ?? it.amount ?? 0), currency: it.currency ?? raw.currency,
                     }))
                     : [];
                 const total = Number(raw.totalAmount ?? raw.total ?? 0);

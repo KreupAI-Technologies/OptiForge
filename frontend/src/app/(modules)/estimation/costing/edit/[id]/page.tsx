@@ -113,7 +113,7 @@ export default function EditCostingPage() {
               quantity: it.quantity != null ? Number(it.quantity) : 0,
               unit: it.unit ?? 'No',
               unitCost: it.unitCost != null ? Number(it.unitCost) : 0,
-              totalCost: it.totalCost != null ? Number(it.totalCost) : 0, currency: it.currency,
+              totalCost: it.totalCost != null ? Number(it.totalCost) : 0, currency: it.currency ?? raw.currency,
             };
           });
           setFormData((prev) => ({

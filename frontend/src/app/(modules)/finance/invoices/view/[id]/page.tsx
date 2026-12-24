@@ -642,13 +642,13 @@ export default function ViewInvoicePage() {
                         </td>
                         <td className="text-gray-900">{item.hsn}</td>
                         <td className="text-gray-900 text-right">{item.quantity}</td>
-                        <td className="text-gray-900 text-right">{currencySign()}{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-gray-900 text-right">{currencySign(invoice?.currency)}{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
                         <td className="text-gray-900 text-right">
                           {item.taxRate}%
                           <span className="block text-xs text-gray-500">{item.taxType}</span>
                         </td>
-                        <td className="text-gray-900 text-right">{currencySign()}{(item.taxAmount ?? 0).toLocaleString('en-IN')}</td>
-                        <td className="font-semibold text-gray-900 text-right">{currencySign()}{(item.total ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="text-gray-900 text-right">{currencySign(invoice?.currency)}{(item.taxAmount ?? 0).toLocaleString('en-IN')}</td>
+                        <td className="font-semibold text-gray-900 text-right">{currencySign(invoice?.currency)}{(item.total ?? 0).toLocaleString('en-IN')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -755,7 +755,7 @@ export default function ViewInvoicePage() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="text-xl font-semibold text-green-900">{currencySign()}{(payment.amount ?? 0).toLocaleString('en-IN')}</p>
+                            <p className="text-xl font-semibold text-green-900">{currencySign(invoice?.currency)}{(payment.amount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
 

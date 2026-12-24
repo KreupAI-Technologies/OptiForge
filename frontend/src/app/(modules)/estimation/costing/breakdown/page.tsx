@@ -245,7 +245,7 @@ export default function CostBreakdownPage() {
                       style={{ width: `${comp.percent}%` }}
                     />
                   </div>
-                  <p className="text-xs text-gray-600">{compactMoney(Number(comp.amount) || 0)} total</p>
+                  <p className="text-xs text-gray-600">{compactMoney(Number(comp.amount) || 0, sharedCurrency(costBreakdowns))} total</p>
                 </div>
               ))}
             </div>

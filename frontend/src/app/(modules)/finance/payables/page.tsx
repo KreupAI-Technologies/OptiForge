@@ -481,7 +481,7 @@ export default function PayablesPage() {
                     </td>
                     <td>
                       <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
-                        {currencySign()}{balance.toLocaleString()}
+                        {currencySign(payable.currency)}{balance.toLocaleString()}
                       </div>
                       {balance > 0 && isOverdue && (
                         <div className="text-xs text-red-600 font-semibold">Payment Overdue</div>

@@ -205,6 +205,8 @@ const paymentStatusColors = {
 };
 
 export default function ViewPayablePage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const payableId = params.id as string;
@@ -257,6 +259,7 @@ export default function ViewPayablePage() {
     (async () => {
       try {
         const raw = await FinanceService.getPayable(payableId);
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (cancelled) return;
         if (!raw || (raw.id == null && raw.vendorName == null)) {
           setNotFound(true);
@@ -305,9 +308,9 @@ export default function ViewPayablePage() {
 
   const formatLakhsCrores = (amount: number) => {
     if (amount >= 10000000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else if (amount >= 100000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else {
       return formatCurrency(amount);
     }

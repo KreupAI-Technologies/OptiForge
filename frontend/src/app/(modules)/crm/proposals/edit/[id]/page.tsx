@@ -35,6 +35,8 @@ interface Proposal {
 }
 
 export default function ProposalEditPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const proposalId = params?.id as string;
@@ -90,6 +92,7 @@ export default function ProposalEditPage() {
     crmService.proposals
       .getById(proposalId)
       .then((record: any) => {
+        setDocCurrency((record as { currency?: string } | null)?.currency);
         if (cancelled || !record || typeof record !== 'object') return;
         setExistingProposal(record);
         setFormData(prev => ({
@@ -377,7 +380,7 @@ export default function ProposalEditPage() {
                   {/* Total Value */}
                   <div>
                     <label htmlFor="totalValue" className="block text-sm font-medium text-gray-700 mb-1">
-                      Total Value ({currencySign()}) *
+                      Total Value ({currencySign(docCurrency)}) *
                     </label>
                     <input
                       type="number"
@@ -518,7 +521,7 @@ export default function ProposalEditPage() {
 
                 <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total Value</p>
-                  <p className="text-xl font-semibold text-green-600">{currencySign()}{(formData.totalValue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">{currencySign(docCurrency)}{(formData.totalValue ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

@@ -23,6 +23,8 @@ function toMoney(value?: number | string): number {
 }
 
 export default function ExpenseClaimDetailPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
     const params = useParams();
     const router = useRouter();
     const claimId = params.id as string;
@@ -37,6 +39,7 @@ export default function ExpenseClaimDetailPage() {
         setError(null);
         FinanceService.getExpenseClaim(claimId)
             .then((data) => {
+        setDocCurrency((data as { currency?: string } | null)?.currency);
                 if (active) setClaim(data);
             })
             .catch((e) => {
@@ -205,7 +208,7 @@ export default function ExpenseClaimDetailPage() {
                                             <td>
                                                 <Badge variant="outline">{item.category}</Badge>
                                             </td>
-                                            <td className="text-right font-semibold">{currencySign()}{(item.amount ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold">{currencySign(docCurrency)}{(item.amount ?? 0).toLocaleString()}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -216,7 +219,7 @@ export default function ExpenseClaimDetailPage() {
                                 <div className="w-64">
                                     <div className="flex justify-between py-2 border-t-2 border-gray-300">
                                         <span className="text-base font-semibold">Total Amount:</span>
-                                        <span className="text-base font-semibold text-green-600">{currencySign()}{amount.toLocaleString()}</span>
+                                        <span className="text-base font-semibold text-green-600">{currencySign(docCurrency)}{amount.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
@@ -286,7 +289,7 @@ export default function ExpenseClaimDetailPage() {
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-gray-600">Total Amount:</span>
-                                <span className="font-medium text-green-600">{currencySign()}{amount.toLocaleString()}</span>
+                                <span className="font-medium text-green-600">{currencySign(docCurrency)}{amount.toLocaleString()}</span>
                             </div>
                         </CardContent>
                     </Card>

@@ -203,7 +203,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Pending Invoices</p>
-                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.pending.total) || 0)}</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.pending.total) || 0, sharedCurrency(invoices))}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.pending.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -218,7 +218,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Paid Invoices</p>
-                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.paid.total) || 0)}</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.paid.total) || 0, sharedCurrency(invoices))}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.paid.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -233,7 +233,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Overdue Invoices</p>
-                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.overdue.total) || 0)}</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.overdue.total) || 0, sharedCurrency(invoices))}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.overdue.count} invoices</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -248,7 +248,7 @@ export default function InvoicesPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm font-medium">Credit Notes</p>
-                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.creditNotes.total) || 0)}</p>
+                  <p className="text-xl font-semibold mt-2">{compactMoney(Number(summaryData.creditNotes.total) || 0, sharedCurrency(invoices))}</p>
                   <p className="text-gray-600 text-xs mt-1">{summaryData.creditNotes.count} notes</p>
                 </div>
                 <div className="flex-shrink-0 text-gray-400">
@@ -368,7 +368,7 @@ export default function InvoicesPage() {
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Outstanding</p>
-              <p className="text-xl font-semibold text-orange-600">{compactMoney(summaryData.pending.total + summaryData.overdue.total)}</p>
+              <p className="text-xl font-semibold text-orange-600">{compactMoney(summaryData.pending.total + summaryData.overdue.total, sharedCurrency(invoices))}</p>
             </div>
           </div>
         </div>

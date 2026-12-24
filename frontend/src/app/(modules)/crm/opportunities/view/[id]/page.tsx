@@ -198,7 +198,7 @@ export default function ViewOpportunityPage() {
                 name: p.name ?? p.productName ?? 'Item',
                 quantity: Number(p.quantity ?? 1),
                 unitPrice: Number(p.unitPrice ?? p.price ?? 0),
-                total: Number(p.total ?? (p.quantity ?? 1) * (p.unitPrice ?? p.price ?? 0)), currency: p.currency,
+                total: Number(p.total ?? (p.quantity ?? 1) * (p.unitPrice ?? p.price ?? 0)), currency: p.currency ?? raw.currency,
               })),
             );
           }

@@ -225,7 +225,7 @@ export default function BOQAnalysisPage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="font-medium text-gray-700">{item.label}</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-600">{compactMoney(Number(item.value) || 0)}</span>
+                  <span className="text-gray-600">{compactMoney(Number(item.value) || 0, selectedProjectData?.currency)}</span>
                   <span className="font-semibold text-gray-900 w-16 text-right">{Number(item.percentage ?? 0).toFixed(1)}%</span>
                 </div>
               </div>
@@ -263,7 +263,7 @@ export default function BOQAnalysisPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-blue-50 rounded-lg p-2 border border-blue-200">
                   <p className="text-xs text-blue-700">Value</p>
-                  <p className="font-semibold text-blue-900">{compactMoney(Number(category.value) || 0)}</p>
+                  <p className="font-semibold text-blue-900">{compactMoney(Number(category.value) || 0, selectedProjectData?.currency)}</p>
                 </div>
                 <div className="bg-purple-50 rounded-lg p-2 border border-purple-200">
                   <p className="text-xs text-purple-700">% of Total</p>

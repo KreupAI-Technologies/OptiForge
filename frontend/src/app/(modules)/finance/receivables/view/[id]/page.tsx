@@ -230,6 +230,8 @@ const activityIcons = {
 };
 
 export default function ViewReceivablePage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const receivableId = params.id as string;
@@ -339,6 +341,7 @@ export default function ViewReceivablePage() {
     (async () => {
       try {
         const raw = await FinanceService.getReceivable(receivableId);
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (cancelled) return;
         const m: any = raw || {};
         if (!raw || (m.id == null && m.customerName == null)) {
@@ -387,9 +390,9 @@ export default function ViewReceivablePage() {
 
   const formatLakhsCrores = (amount: number) => {
     if (amount >= 10000000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else if (amount >= 100000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else {
       return formatCurrency(amount);
     }

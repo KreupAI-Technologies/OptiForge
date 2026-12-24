@@ -61,6 +61,8 @@ const statusColors = {
 };
 
 export default function ViewCostingPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const costingId = params.id as string;
@@ -79,6 +81,7 @@ export default function ViewCostingPage() {
       setLoadError(null);
       try {
         const raw = (await costEstimateService.findOne('default', costingId)) as any;
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (!cancelled && raw) {
           setCosting({
             id: raw.id ?? costingId,
@@ -397,19 +400,19 @@ export default function ViewCostingPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Materials</p>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.materials ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(categoryTotals.materials ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Labor</p>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.labor ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(categoryTotals.labor ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Equipment</p>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.equipment ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(categoryTotals.equipment ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs font-medium text-gray-600 mb-1">Overhead</p>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
               </div>
             </div>
 

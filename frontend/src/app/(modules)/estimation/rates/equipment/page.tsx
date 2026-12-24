@@ -19,7 +19,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
-import { currencySign } from '@/lib/currency';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface EquipmentRate {
   id: string
@@ -222,7 +222,7 @@ export default function EquipmentRatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Hourly Rate</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{avgHourlyRate.toFixed(0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign(sharedCurrency(equipmentRates))}{avgHourlyRate.toFixed(0)}</p>
               <p className="text-xs text-gray-600 mt-1">Per hour</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />

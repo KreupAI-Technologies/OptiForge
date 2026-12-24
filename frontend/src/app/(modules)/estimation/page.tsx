@@ -15,7 +15,7 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { compactMoney } from '@/lib/currency';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface EstimationStats {
   totalEstimates: number
@@ -222,7 +222,7 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Est. Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalEstimatedValue) || 0)}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalEstimatedValue) || 0, sharedCurrency(recentEstimates))}</p>
                 <p className="text-xs text-gray-600 mt-1">Pipeline value</p>
               </div>
               <Banknote className="h-4 w-4 text-gray-400" />
@@ -343,7 +343,7 @@ export default function EstimationDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">Avg Estimate Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgEstimateValue) || 0)}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgEstimateValue) || 0, sharedCurrency(recentEstimates))}</p>
                 <p className="text-xs text-green-600 mt-1">+12% from last month</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">

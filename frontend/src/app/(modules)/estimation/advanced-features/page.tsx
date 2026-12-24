@@ -573,7 +573,7 @@ export default function EstimationAdvancedFeaturesPage() {
       currentValue: base,
       min: Math.round(base * 0.7),
       max: Math.round(base * 1.3),
-      unit: currencySign(),
+      unit: currencySign(e.currency),
       impact: 'high',
     });
     setWhatIfVariables(

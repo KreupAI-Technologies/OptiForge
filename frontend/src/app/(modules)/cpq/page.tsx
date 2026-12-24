@@ -13,7 +13,7 @@ import {
   Clock,
   Target,
 } from 'lucide-react'
-import { compactMoney } from '@/lib/currency';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface DashboardMetric {
   label: string
@@ -94,7 +94,7 @@ export default function CPQDashboardPage() {
     { label: 'Active Quotes', value: String(active.length), note: `${allQuotes.length} quotes in total`, icon: FileText, color: 'blue' },
     {
       label: 'Open Quote Value',
-      value: activeValue >= 10000000 ? `${compactMoney(activeValue)}` : `${compactMoney(activeValue)}`,
+      value: compactMoney(activeValue, sharedCurrency(active)),
       note: 'Quotes not yet won or lost',
       icon: Banknote,
       color: 'green',

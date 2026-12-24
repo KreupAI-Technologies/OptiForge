@@ -20,7 +20,7 @@ import { useRouter } from 'next/navigation'
 import { StatementModal } from '@/components/finance/ar/StatementModal'
 import { FinanceService } from '@/services/finance.service'
 import { readable } from '@/lib/readable';
-import { compactMoney } from '@/lib/currency';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ARAgingRecord {
   id: string
@@ -176,7 +176,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">Total Outstanding</p>
-              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.total) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.total) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Banknote className="h-4 w-4" />
@@ -188,7 +188,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">Current (0-30)</p>
-              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.current) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.current) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Calendar className="h-4 w-4" />
@@ -200,7 +200,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">30-60 days</p>
-              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days30to60) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days30to60) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Clock className="h-4 w-4" />
@@ -212,7 +212,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">60-90 days</p>
-              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days60to90) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days60to90) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <AlertTriangle className="h-4 w-4" />
@@ -224,7 +224,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">90+ days</p>
-              <p className="text-xl font-semibold text-gray-900">{compactMoney(stats.days90to120 + stats.over120)}</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(stats.days90to120 + stats.over120, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <TrendingDown className="h-4 w-4" />

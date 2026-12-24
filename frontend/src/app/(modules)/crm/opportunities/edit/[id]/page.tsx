@@ -135,7 +135,7 @@ export default function EditOpportunityPage() {
               ? (raw.products ?? []).map((p: any) => ({
                   product: p.name ?? p.productName ?? '',
                   quantity: String(p.quantity ?? '1'),
-                  unitPrice: String(p.unitPrice ?? p.price ?? '0'), currency: p.currency,
+                  unitPrice: String(p.unitPrice ?? p.price ?? '0'), currency: p.currency ?? raw.currency,
                 }))
               : [],
             competitors: raw.competitors ?? '',

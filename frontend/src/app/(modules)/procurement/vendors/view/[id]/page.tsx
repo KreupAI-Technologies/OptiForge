@@ -320,6 +320,8 @@ function toDocuments(value: unknown): Document[] {
 }
 
 export default function VendorViewPage({ params }: { params: Promise<{ id: string }> }) {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const { id } = use(params);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'performance' | 'transactions'>('overview');
@@ -343,6 +345,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
       setNotFound(false);
       try {
         const raw = (await vendorService.getVendorById(id)) as any;
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (cancelled) return;
         if (!raw || (raw.id == null && raw.legalName == null && raw.vendorCode == null)) {
           setNotFound(true);
@@ -545,11 +548,11 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
 
   const formatCurrency = (amount: number) => {
     if (amount >= 10000000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else if (amount >= 100000) {
-      return `${compactMoney(amount)}`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else {
-      return `${currencySign()}${amount.toLocaleString('en-IN')}`;
+      return `${currencySign(docCurrency)}${amount.toLocaleString('en-IN')}`;
     }
   };
 

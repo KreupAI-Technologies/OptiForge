@@ -207,7 +207,7 @@ export default function ViewBOQPage() {
               unitRate: Number(it.unitRate ?? 0),
               totalAmount: Number(it.totalAmount ?? 0),
               category: it.category ?? '',
-              specifications: it.specifications ?? '', currency: it.currency,
+              specifications: it.specifications ?? '', currency: it.currency ?? raw.currency,
             })));
           }
         } catch { /* no items */ }

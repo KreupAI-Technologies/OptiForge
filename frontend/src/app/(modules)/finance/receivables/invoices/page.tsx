@@ -13,10 +13,11 @@ import {
   VoidInvoiceModal,
 } from '@/components/finance/ar/InvoiceActionModals';
 import { readable } from '@/lib/readable';
-import { companyCurrency } from '@/lib/currency';
+import { companyCurrency, sharedCurrency } from '@/lib/currency';
 
 interface Invoice {
   id: string;
+  currency?: string;
   invoiceNumber: string;
   invoiceDate: string;
   dueDate: string;
@@ -78,6 +79,7 @@ function InvoicesPageContent() {
             (r.taxBreakup ?? []).filter((t) => re.test(t.taxName)).reduce((sum, t) => sum + Number(t.taxAmount || 0), 0);
           return {
             id: r.id,
+            currency: r.currency,
             invoiceNumber: r.invoiceNumber,
             invoiceDate: r.invoiceDate.toISOString().slice(0, 10),
             dueDate: r.dueDate.toISOString().slice(0, 10),
@@ -150,10 +152,10 @@ function InvoicesPageContent() {
   const totalOutstanding = invoices.reduce((sum, inv) => sum + (Number(inv.balanceAmount) || 0), 0);
   const overdueCount = invoices.filter(inv => inv.status === 'Overdue').length;
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number, currency?: string) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: companyCurrency(),
+      currency: currency || companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -269,7 +271,7 @@ function InvoicesPageContent() {
               <Banknote className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue, sharedCurrency(invoices))}</div>
             <div className="text-green-700 text-sm">Total Revenue</div>
             <div className="mt-2 text-xs text-green-700">Invoiced amount</div>
           </div>
@@ -279,7 +281,7 @@ function InvoicesPageContent() {
               <AlertTriangle className="w-4 h-4" />
               <Clock className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutstanding)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutstanding, sharedCurrency(invoices))}</div>
             <div className="text-orange-700 text-sm">Outstanding Amount</div>
             <div className="mt-2 text-xs text-orange-700">
               {percentText(totalOutstanding, totalRevenue, 0)}% of revenue
@@ -394,14 +396,14 @@ function InvoicesPageContent() {
                         </div>
                       </td>
                       <td className="text-right text-gray-900 font-medium">
-                        {formatCurrency(invoice.totalAmount)}
+                        {formatCurrency(invoice.totalAmount, invoice.currency)}
                       </td>
                       <td className="text-right text-green-700 font-medium">
-                        {formatCurrency(invoice.paidAmount)}
+                        {formatCurrency(invoice.paidAmount, invoice.currency)}
                       </td>
                       <td className="text-right">
                         <span className={`font-medium ${invoice.balanceAmount > 0 ? 'text-orange-700' : 'text-gray-600'}`}>
-                          {formatCurrency(invoice.balanceAmount)}
+                          {formatCurrency(invoice.balanceAmount, invoice.currency)}
                         </span>
                       </td>
                       <td className="text-center">

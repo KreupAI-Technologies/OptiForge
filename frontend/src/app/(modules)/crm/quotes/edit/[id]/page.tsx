@@ -39,6 +39,8 @@ interface QuoteItem {
 }
 
 export default function QuoteEditPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const quoteId = params?.id as string;
@@ -109,6 +111,7 @@ export default function QuoteEditPage() {
     crmService.quotes
       .getById(quoteId)
       .then((record: any) => {
+        setDocCurrency((record as { currency?: string } | null)?.currency);
         if (cancelled || !record || typeof record !== 'object') return;
         setExistingQuote({
           id: record.id ?? quoteId,
@@ -625,7 +628,7 @@ export default function QuoteEditPage() {
                         {/* Unit Price */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Unit Price ({currencySign()}) *
+                            Unit Price ({currencySign(docCurrency)}) *
                           </label>
                           <input
                             type="number"
@@ -645,7 +648,7 @@ export default function QuoteEditPage() {
                         {/* Discount */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Discount ({currencySign()})
+                            Discount ({currencySign(docCurrency)})
                           </label>
                           <input
                             type="number"
@@ -663,7 +666,7 @@ export default function QuoteEditPage() {
                             Total
                           </label>
                           <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg font-semibold text-gray-900">
-                            {currencySign()}{calculateItemTotal(item).toLocaleString()}
+                            {currencySign(docCurrency)}{calculateItemTotal(item).toLocaleString()}
                           </div>
                         </div>
                       </div>
@@ -678,15 +681,15 @@ export default function QuoteEditPage() {
                   <div className="w-full max-w-xs space-y-2">
                     <div className="flex items-center justify-between text-gray-700">
                       <span>Subtotal:</span>
-                      <span className="font-semibold">{currencySign()}{(totals.subtotal ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold">{currencySign(docCurrency)}{(totals.subtotal ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-orange-600">
                       <span>Total Discount:</span>
-                      <span className="font-semibold">-{currencySign()}{(totals.totalDiscount ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold">-{currencySign(docCurrency)}{(totals.totalDiscount ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-xl font-semibold text-gray-900 pt-2 border-t border-gray-300">
                       <span>Total:</span>
-                      <span>{currencySign()}{(totals.total ?? 0).toLocaleString()}</span>
+                      <span>{currencySign(docCurrency)}{(totals.total ?? 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -720,7 +723,7 @@ export default function QuoteEditPage() {
 
                 <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total</p>
-                  <p className="text-xl font-semibold text-green-600">{currencySign()}{(totals.total ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">{currencySign(docCurrency)}{(totals.total ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

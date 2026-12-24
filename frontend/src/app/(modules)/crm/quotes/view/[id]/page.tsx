@@ -91,7 +91,7 @@ export default function QuoteViewPage() {
               quantity: Number(it.quantity ?? 1),
               unitPrice: Number(it.unitPrice ?? it.price ?? 0),
               discount: Number(it.discount ?? it.discountAmount ?? 0),
-              total: Number(it.total ?? it.lineTotal ?? 0), currency: it.currency,
+              total: Number(it.total ?? it.lineTotal ?? 0), currency: it.currency ?? raw.currency,
             })),
           );
         }
