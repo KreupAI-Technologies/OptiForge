@@ -1,6 +1,7 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
+import { sharedCurrency } from '@/lib/currency';
 import { Button, buttonVariants } from '@/components/ui/button';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -127,17 +128,17 @@ export default function SalesInvoicesBoard({
     bucket === 'paid'
       ? [
           { label: 'Paid invoices', value: String(rows.length), hint: 'Fully settled' },
-          { label: 'Collected', value: money(collected), hint: 'Receipts posted against them' },
-          { label: 'Invoiced value', value: money(totalAmount), hint: 'Total of these invoices' },
+          { label: 'Collected', value: money(collected, sharedCurrency(rows)), hint: 'Receipts posted against them' },
+          { label: 'Invoiced value', value: money(totalAmount, sharedCurrency(rows)), hint: 'Total of these invoices' },
         ]
       : bucket === 'overdue'
         ? [
-            { label: 'Overdue amount', value: money(totalDue), hint: `${rows.length} invoices past due` },
+            { label: 'Overdue amount', value: money(totalDue, sharedCurrency(rows)), hint: `${rows.length} invoices past due` },
             { label: 'Average days overdue', value: String(avgOverdue), hint: 'Across these invoices' },
             { label: 'Can be reminded by email', value: `${withEmail.length} / ${remindable.length}`, hint: 'Customers with an email on file' },
           ]
         : [
-            { label: 'Outstanding', value: money(totalDue), hint: `${rows.length} open invoices` },
+            { label: 'Outstanding', value: money(totalDue, sharedCurrency(rows)), hint: `${rows.length} open invoices` },
             { label: 'Due within 7 days', value: String(dueSoon), hint: 'Posted and unpaid' },
             { label: 'Not yet posted', value: String(awaitingApproval), hint: 'Draft or awaiting approval' },
           ];

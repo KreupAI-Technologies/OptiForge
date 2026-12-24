@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Headphones, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface AccessoryAsset {
   id: string;
@@ -230,7 +231,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Unit Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(accessory.unitCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(accessory.unitCost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

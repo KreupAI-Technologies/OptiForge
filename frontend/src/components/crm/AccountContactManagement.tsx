@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Building2, Users, User, Star, Mail, Phone, MapPin, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 export interface Contact {
   id: string;
@@ -32,7 +33,7 @@ export interface Account {
   contacts: Contact[];
   totalDeals: number;
   dealValue: number;
-  lastActivity: string;
+  lastActivity: string; currency?: string;
 }
 
 const roleColors = {
@@ -87,7 +88,7 @@ export default function AccountContactManagement() {
             : [],
           totalDeals: Number(c.totalDeals ?? 0),
           dealValue: Number(c.dealValue ?? 0),
-          lastActivity: c.lastActivity ?? c.updatedAt ?? '',
+          lastActivity: c.lastActivity ?? c.updatedAt ?? '', currency: c.currency,
         }));
         if (mounted) { setAccounts(mapped); setError(null); }
       } catch (e) {
@@ -172,7 +173,7 @@ export default function AccountContactManagement() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Deal Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalDealValue) || 0) / 1000000).toFixed(1)}M</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalDealValue) || 0, sharedCurrency(accounts))}</p>
             </div>
             <Award className="h-4 w-4 text-gray-400" />
           </div>
@@ -243,7 +244,7 @@ export default function AccountContactManagement() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Revenue</p>
-                <p className="text-sm font-semibold text-gray-900">${((Number(account.revenue) || 0) / 1000000).toFixed(0)}M</p>
+                <p className="text-sm font-semibold text-gray-900">{compactMoney(Number(account.revenue) || 0, account.currency)}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Employees</p>
@@ -251,7 +252,7 @@ export default function AccountContactManagement() {
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Deal Value</p>
-                <p className="text-sm font-semibold text-indigo-600">${((Number(account.dealValue) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-semibold text-indigo-600">{compactMoney(Number(account.dealValue) || 0, account.currency)}</p>
               </div>
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Health Score</p>

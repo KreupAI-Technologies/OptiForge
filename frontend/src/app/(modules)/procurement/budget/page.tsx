@@ -9,7 +9,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import {
   AlertTriangle,
   CheckCircle,
-  DollarSign,
+  Banknote,
   Download,
   Edit,
   Info,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { procurementOperationsService, ProcurementBudget } from '@/services/procurement-operations.service'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 /**
  * Procurement budgets per department (and optionally per category) and fiscal
@@ -33,7 +34,7 @@ import { exportToCsv } from '@/lib/export'
 
 const num = (v: unknown) => Number(v) || 0
 const currentYear = String(new Date().getFullYear())
-const inr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
+const inr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(v)
 
 interface Row {
   id: string
@@ -267,7 +268,7 @@ export default function BudgetTracking() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-2">
         {[
-          { label: 'Total Budget', value: inr(totals.budget), icon: DollarSign, tone: 'bg-blue-100 text-blue-600' },
+          { label: 'Total Budget', value: inr(totals.budget), icon: Banknote, tone: 'bg-blue-100 text-blue-600' },
           { label: 'Committed (open POs)', value: inr(totals.committed), icon: Target, tone: 'bg-amber-100 text-amber-600' },
           { label: 'Spent (closed POs)', value: inr(totals.spent), icon: TrendingUp, tone: 'bg-purple-100 text-purple-600' },
           { label: `Available · ${utilization}% used`, value: inr(available), icon: CheckCircle, tone: 'bg-green-100 text-green-600' },
@@ -459,7 +460,7 @@ export default function BudgetTracking() {
                 </span>
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block font-medium text-gray-700">Budget amount (₹) *</span>
+                <span className="mb-1 block font-medium text-gray-700">Budget amount ({currencySign()}) *</span>
                 <input
                   type="number"
                   min={0}

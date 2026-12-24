@@ -2,12 +2,13 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Award, DollarSign, Users, Shield, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, Award, Banknote, Users, Shield, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { Grade } from '@/data/common-masters/grades';
 import { exportToCsv } from '@/lib/export';
 import { commonMastersService } from '@/services/common-masters.service';
+import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
 export default function GradeMasterPage() {
   const [grades, setGrades] = useState<Grade[]>([]);
@@ -41,7 +42,7 @@ export default function GradeMasterPage() {
           salaryRange: {
             minSalary: g.minSalary ?? 0,
             maxSalary: g.maxSalary ?? 0,
-            currency: g.currency ?? 'INR',
+            currency: g.currency ?? companyCurrency(),
           },
           benefits: g.benefits ?? {
             pfApplicable: false,
@@ -161,10 +162,10 @@ export default function GradeMasterPage() {
       render: (value) => (
         <div className="text-sm">
           <div className="font-mono font-medium text-gray-900">
-            ₹{((Number(value.minSalary) || 0) / 100000).toFixed(1)}L - ₹{((Number(value.maxSalary) || 0) / 100000).toFixed(1)}L
+            {compactMoney(Number(value.minSalary) || 0)} - {compactMoney(Number(value.maxSalary) || 0)}
           </div>
           <div className="text-xs text-gray-500">
-            Mid: ₹{((value.minSalary + value.maxSalary) / 200000).toFixed(1)}L
+            Mid: {currencySign()}{((value.minSalary + value.maxSalary) / 200000).toFixed(1)}L
           </div>
         </div>
       )
@@ -374,9 +375,9 @@ export default function GradeMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-            <DollarSign className="w-4 h-4" /> Avg Salary
+            <Banknote className="w-4 h-4" /> Avg Salary
           </div>
-          <div className="text-xl font-semibold text-orange-600">₹{stats.avgSalary}L</div>
+          <div className="text-xl font-semibold text-orange-600">{currencySign()}{stats.avgSalary}L</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

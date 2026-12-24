@@ -22,6 +22,7 @@ import {
   Trash2,
   Plus,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================
 // INTERFACES
@@ -906,7 +907,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
                         <span className={`px-2 py-1 rounded text-xs ${tone}`}>{h}</span>
                       </td>
                       <td className="text-gray-900">{Math.round(Number(p.progress) || 0)}%</td>
-                      <td className="text-gray-900">₹{(Number(p.budgetAllocated) || 0).toLocaleString('en-IN')}</td>
+                      <td className="text-gray-900">{currencySign()}{(Number(p.budgetAllocated) || 0).toLocaleString('en-IN')}</td>
                     </tr>
                   );
                 })}

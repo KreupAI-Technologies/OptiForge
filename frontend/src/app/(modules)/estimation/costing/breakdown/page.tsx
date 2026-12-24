@@ -9,6 +9,7 @@ import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CostBreakdown {
   id: string
@@ -26,7 +27,7 @@ interface CostBreakdown {
   costPerUnit: number
   sellingPrice: number
   profitMargin: number
-  profitPercent: number
+  profitPercent: number; currency?: string;
 }
 
 interface CostComponent {
@@ -79,7 +80,7 @@ export default function CostBreakdownPage() {
             costPerUnit: totalCost,
             sellingPrice,
             profitMargin,
-            profitPercent: totalCost > 0 ? (profitMargin / totalCost) * 100 : 0,
+            profitPercent: totalCost > 0 ? (profitMargin / totalCost) * 100 : 0, currency: e.currency,
           }
         })
         if (!cancelled) {
@@ -177,7 +178,7 @@ export default function CostBreakdownPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Material Costs</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalMaterialCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalMaterialCost, sharedCurrency(costBreakdowns))}</p>
               <p className="text-xs text-gray-600 mt-1">{avgMaterialPercent.toFixed(1)}% of total</p>
             </div>
             <Package className="h-4 w-4 text-gray-400" />
@@ -188,7 +189,7 @@ export default function CostBreakdownPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Labor Costs</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalLaborCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalLaborCost, sharedCurrency(costBreakdowns))}</p>
               <p className="text-xs text-gray-600 mt-1">{avgLaborPercent.toFixed(1)}% of total</p>
             </div>
             <Users className="h-4 w-4 text-gray-400" />
@@ -199,7 +200,7 @@ export default function CostBreakdownPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Overhead Costs</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalOverheadCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalOverheadCost, sharedCurrency(costBreakdowns))}</p>
               <p className="text-xs text-gray-600 mt-1">{avgOverheadPercent.toFixed(1)}% of total</p>
             </div>
             <Building className="h-4 w-4 text-gray-400" />
@@ -244,7 +245,7 @@ export default function CostBreakdownPage() {
                       style={{ width: `${comp.percent}%` }}
                     />
                   </div>
-                  <p className="text-xs text-gray-600">₹{((Number(comp.amount) || 0) / 10000000).toFixed(2)} Cr total</p>
+                  <p className="text-xs text-gray-600">{compactMoney(Number(comp.amount) || 0, sharedCurrency(costBreakdowns))} total</p>
                 </div>
               ))}
             </div>
@@ -272,11 +273,11 @@ export default function CostBreakdownPage() {
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">Total Cost per Unit</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.costPerUnit ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(selectedProduct.currency)}{(selectedProduct.costPerUnit ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">Selling Price</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.sellingPrice ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(selectedProduct.currency)}{(selectedProduct.sellingPrice ?? 0).toLocaleString()}</p>
               </div>
             </div>
 
@@ -287,7 +288,7 @@ export default function CostBreakdownPage() {
                     <Package className="h-4 w-4 text-blue-600" />
                     <span className="font-semibold text-blue-900 text-sm">Material Cost</span>
                   </div>
-                  <span className="font-semibold text-blue-900">₹{(selectedProduct.materialCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-blue-900">{currencySign(selectedProduct.currency)}{(selectedProduct.materialCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-blue-200 rounded-full h-2">
                   <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${selectedProduct.materialPercent}%` }} />
@@ -301,7 +302,7 @@ export default function CostBreakdownPage() {
                     <Users className="h-4 w-4 text-green-600" />
                     <span className="font-semibold text-green-900 text-sm">Labor Cost</span>
                   </div>
-                  <span className="font-semibold text-green-900">₹{(selectedProduct.laborCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-green-900">{currencySign(selectedProduct.currency)}{(selectedProduct.laborCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-green-200 rounded-full h-2">
                   <div className="bg-green-600 h-2 rounded-full" style={{ width: `${selectedProduct.laborPercent}%` }} />
@@ -315,7 +316,7 @@ export default function CostBreakdownPage() {
                     <Building className="h-4 w-4 text-orange-600" />
                     <span className="font-semibold text-orange-900 text-sm">Overhead Cost</span>
                   </div>
-                  <span className="font-semibold text-orange-900">₹{(selectedProduct.overheadCost ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-orange-900">{currencySign(selectedProduct.currency)}{(selectedProduct.overheadCost ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-orange-200 rounded-full h-2">
                   <div className="bg-orange-600 h-2 rounded-full" style={{ width: `${selectedProduct.overheadPercent}%` }} />
@@ -331,7 +332,7 @@ export default function CostBreakdownPage() {
                   <p className="text-xs text-gray-600 mt-1">{selectedProduct.unitsProduced} units produced</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-semibold text-gray-900">₹{(selectedProduct.profitMargin ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign(selectedProduct.currency)}{(selectedProduct.profitMargin ?? 0).toLocaleString()}</p>
                   <p className="text-sm font-semibold text-gray-600">{Number(selectedProduct.profitPercent ?? 0).toFixed(1)}%</p>
                 </div>
               </div>
@@ -397,28 +398,28 @@ export default function CostBreakdownPage() {
                     </div>
                   </td>
                   <td>
-                    <p className="font-semibold text-gray-900">₹{(product.totalCost ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(product.currency)}{(product.totalCost ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-blue-600">₹{(product.materialCost ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-blue-600">{currencySign(product.currency)}{(product.materialCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-blue-600">{Number(product.materialPercent ?? 0).toFixed(1)}%</p>
                   </td>
                   <td>
-                    <p className="font-medium text-green-600">₹{(product.laborCost ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-green-600">{currencySign(product.currency)}{(product.laborCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-green-600">{Number(product.laborPercent ?? 0).toFixed(1)}%</p>
                   </td>
                   <td>
-                    <p className="font-medium text-orange-600">₹{(product.overheadCost ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-orange-600">{currencySign(product.currency)}{(product.overheadCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-orange-600">{Number(product.overheadPercent ?? 0).toFixed(1)}%</p>
                   </td>
                   <td>
                     <p className="text-gray-900">{product.unitsProduced}</p>
                   </td>
                   <td>
-                    <p className="font-semibold text-gray-900">₹{(product.sellingPrice ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(product.currency)}{(product.sellingPrice ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
-                    <p className="font-semibold text-purple-600">₹{(product.profitMargin ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-purple-600">{currencySign(product.currency)}{(product.profitMargin ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-purple-600">{Number(product.profitPercent ?? 0).toFixed(1)}%</p>
                   </td>
                 </tr>

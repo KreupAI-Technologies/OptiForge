@@ -19,7 +19,7 @@ import {
   Search,
   ChevronDown,
   ChevronRight,
-  IndianRupee,
+  Banknote,
   Package,
   AlertCircle,
   CheckCircle,
@@ -911,7 +911,7 @@ export default function BOMAddPage() {
                           </div>
                           <div className="text-right ml-4">
                             <div className="flex items-center text-base font-semibold text-green-700">
-                              <IndianRupee className="h-4 w-4" />
+                              <Banknote className="h-4 w-4" />
                               <span>{Number(item.cost ?? 0).toFixed(2)}</span>
                             </div>
                             <div className="text-xs text-gray-500 mt-1">per {item.uom}</div>
@@ -961,13 +961,13 @@ export default function BOMAddPage() {
         </td>
         <td>
           <div className="flex items-center justify-end text-gray-900">
-            <IndianRupee className="h-3.5 w-3.5" />
+            <Banknote className="h-3.5 w-3.5" />
             <span>{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td>
           <div className="flex items-center justify-end text-gray-900 font-semibold">
-            <IndianRupee className="h-4 w-4" />
+            <Banknote className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
@@ -1443,35 +1443,35 @@ export default function BOMAddPage() {
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Material Cost:</span>
                   <div className="flex items-center text-base font-semibold text-gray-900">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{materialCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Labor Cost (Est.):</span>
                   <div className="flex items-center text-base font-semibold text-gray-900">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{laborCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Overhead (Est.):</span>
                   <div className="flex items-center text-base font-semibold text-gray-900">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{overheadCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-blue-200">
                   <span className="text-sm font-medium text-gray-700">Scrap Cost ({bom.scrapPercentage}%):</span>
                   <div className="flex items-center text-base font-semibold text-orange-700">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{scrapCost.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pt-3 rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <span className="text-md font-semibold text-gray-600">Total Product Cost:</span>
                   <div className="flex items-center text-xl font-semibold text-gray-900">
-                    <IndianRupee className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <span>{grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
@@ -1488,21 +1488,21 @@ export default function BOMAddPage() {
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Total Cost:</span>
                   <div className="flex items-center text-base font-semibold text-gray-900">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{grandTotal.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Price with 30% Margin:</span>
                   <div className="flex items-center text-base font-semibold text-blue-700">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{suggestedPrice30.toFixed(2)}</span>
                   </div>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-green-200">
                   <span className="text-sm font-medium text-gray-700">Price with 40% Margin:</span>
                   <div className="flex items-center text-base font-semibold text-green-700">
-                    <IndianRupee className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{suggestedPrice40.toFixed(2)}</span>
                   </div>
                 </div>

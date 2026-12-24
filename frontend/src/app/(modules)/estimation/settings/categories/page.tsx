@@ -15,13 +15,14 @@ import {
   FolderOpen,
   TrendingUp,
   Package,
-  IndianRupee,
+  Banknote,
   Calendar,
   CheckCircle2,
   XCircle,
   AlertCircle,
 } from 'lucide-react';
 import { estimationCategoryService } from '@/services/estimation-category.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface EstimationCategory {
   id: string;
@@ -43,7 +44,7 @@ interface EstimationCategory {
   lastUsed: string;
   createdBy: string;
   createdDate: string;
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive'; currency?: string;
 }
 
 export default function EstimationCategoriesPage() {
@@ -94,7 +95,7 @@ export default function EstimationCategoriesPage() {
             lastUsed: '',
             createdBy: '',
             createdDate: c.createdAt ?? '',
-            status: c.status === 'inactive' ? 'inactive' : 'active',
+            status: c.status === 'inactive' ? 'inactive' : 'active', currency: c.currency,
           };
         });
         if (!cancelled) setCategories(mapped);
@@ -178,7 +179,7 @@ export default function EstimationCategoriesPage() {
           lastUsed: '',
           createdBy: '',
           createdDate: created.createdAt ?? '',
-          status: created.status === 'inactive' ? 'inactive' : 'active',
+          status: created.status === 'inactive' ? 'inactive' : 'active', currency: created.currency,
         },
       ]);
     } catch (err) {
@@ -278,9 +279,9 @@ export default function EstimationCategoriesPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-600">Total Value</span>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{(totalValue / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(totalValue, sharedCurrency(categories))}</div>
           <div className="text-xs text-gray-600 mt-1">Cumulative</div>
         </div>
 
@@ -289,7 +290,7 @@ export default function EstimationCategoriesPage() {
             <span className="text-sm font-medium text-gray-600">Avg Estimate</span>
             <Calendar className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{(totalEstimates > 0 ? totalValue / totalEstimates / 1000 : 0).toFixed(0)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{currencySign(sharedCurrency(categories))}{(totalEstimates > 0 ? totalValue / totalEstimates / 1000 : 0).toFixed(0)}K</div>
           <div className="text-xs text-gray-600 mt-1">Per estimate</div>
         </div>
       </div>
@@ -387,7 +388,7 @@ export default function EstimationCategoriesPage() {
                     <div className="font-medium text-gray-900">{Number(category.defaultMarkup ?? 0).toFixed(1)}%</div>
                   </td>
                   <td>
-                    <div className="text-gray-900">₹{(category.minimumOrderValue ?? 0).toLocaleString()}</div>
+                    <div className="text-gray-900">{currencySign(category.currency)}{(category.minimumOrderValue ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
                     <div className="text-gray-900">{category.standardLeadTime} days</div>
@@ -404,7 +405,7 @@ export default function EstimationCategoriesPage() {
                           <CheckCircle2 className="h-3 w-3" />
                           Required
                         </div>
-                        <div className="text-xs text-gray-500">&gt;₹{((Number(category.approvalThreshold) || 0) / 1000).toFixed(0)}K</div>
+                        <div className="text-xs text-gray-500">&gt;{compactMoney(Number(category.approvalThreshold) || 0, category.currency)}</div>
                       </div>
                     ) : (
                       <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -416,7 +417,7 @@ export default function EstimationCategoriesPage() {
                   <td>
                     <div>
                       <div className="font-medium text-gray-900">{category.estimateCount}</div>
-                      <div className="text-xs text-gray-500">₹{((Number(category.totalValue) || 0) / 100000).toFixed(1)}L</div>
+                      <div className="text-xs text-gray-500">{compactMoney(Number(category.totalValue) || 0, category.currency)}</div>
                     </div>
                   </td>
                   <td>

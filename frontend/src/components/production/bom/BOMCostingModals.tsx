@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import React, { useState } from 'react';
 import { X, Calculator, TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface ComponentCostChange {
   id: string;
@@ -150,7 +151,7 @@ export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
   };
 
   const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `${currencySign()}${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
 
   if (!isOpen) return null;

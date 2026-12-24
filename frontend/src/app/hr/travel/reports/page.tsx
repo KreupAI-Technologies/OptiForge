@@ -6,6 +6,7 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { TrendingUp, Users, Calendar, CreditCard, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface DeptRow { name: string; trips: number; expenses: number; avgCost: number }
 interface TravelerRow { name: string; trips: number; expenses: number }
@@ -198,7 +199,7 @@ export default function Page() {
             <TrendingUp className="h-4 w-4 text-gray-400" />
             <span className="text-sm font-medium text-gray-600">Total Expenses</span>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(travelStats.totalExpenses) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(travelStats.totalExpenses) || 0)}</p>
           <p className="text-sm text-gray-600 mt-1">+8% from last period</p>
         </div>
 
@@ -207,7 +208,7 @@ export default function Page() {
             <CreditCard className="h-4 w-4 text-gray-400" />
             <span className="text-sm font-medium text-gray-600">Avg Trip Cost</span>
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(travelStats.avgTripCost) || 0) / 1000).toFixed(1)}k</p>
+          <p className="text-xl font-semibold text-gray-900">{currencySign()}{((Number(travelStats.avgTripCost) || 0) / 1000).toFixed(1)}k</p>
           <p className="text-sm text-gray-600 mt-1">Per trip average</p>
         </div>
 
@@ -229,7 +230,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Corporate Card</span>
-                <span className="text-sm font-semibold text-blue-600">₹{((Number(travelStats.cardExpenses) || 0) / 100000).toFixed(1)}L (67%)</span>
+                <span className="text-sm font-semibold text-blue-600">{compactMoney(Number(travelStats.cardExpenses) || 0)} (67%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-blue-600 h-2 rounded-full" style={{width: '67%'}}></div>
@@ -238,7 +239,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Advance</span>
-                <span className="text-sm font-semibold text-orange-600">₹{((Number(travelStats.totalAdvances) || 0) / 100000).toFixed(1)}L (31%)</span>
+                <span className="text-sm font-semibold text-orange-600">{compactMoney(Number(travelStats.totalAdvances) || 0)} (31%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-orange-600 h-2 rounded-full" style={{width: '31%'}}></div>
@@ -247,7 +248,7 @@ export default function Page() {
             <div>
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm font-medium text-gray-700">Cash</span>
-                <span className="text-sm font-semibold text-green-600">₹{((Number(travelStats.cashExpenses) || 0) / 1000).toFixed(0)}k (2%)</span>
+                <span className="text-sm font-semibold text-green-600">{currencySign()}{((Number(travelStats.cashExpenses) || 0) / 1000).toFixed(0)}k (2%)</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div className="bg-green-600 h-2 rounded-full" style={{width: '2%'}}></div>
@@ -263,7 +264,7 @@ export default function Page() {
               <div key={item.category}>
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-sm font-medium text-gray-700">{item.category}</span>
-                  <span className="text-sm font-semibold text-gray-900">₹{((Number(item.amount) || 0) / 100000).toFixed(2)}L ({item.percentage}%)</span>
+                  <span className="text-sm font-semibold text-gray-900">{compactMoney(Number(item.amount) || 0)} ({item.percentage}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -296,8 +297,8 @@ export default function Page() {
                 <tr key={dept.name}>
                   <td className="font-semibold text-gray-900">{dept.name}</td>
                   <td className="text-gray-700">{dept.trips}</td>
-                  <td className="font-semibold text-gray-900">₹{((Number(dept.expenses) || 0) / 100000).toFixed(2)}L</td>
-                  <td className="text-gray-700">₹{((Number(dept.avgCost) || 0) / 1000).toFixed(1)}k</td>
+                  <td className="font-semibold text-gray-900">{compactMoney(Number(dept.expenses) || 0)}</td>
+                  <td className="text-gray-700">{currencySign()}{((Number(dept.avgCost) || 0) / 1000).toFixed(1)}k</td>
                   <td className="text-gray-700">{percentText(dept.expenses, travelStats.totalExpenses, 1)}%</td>
                 </tr>
               ))}
@@ -324,7 +325,7 @@ export default function Page() {
                     <p className="text-xs text-gray-600">{traveler.trips} trips</p>
                   </div>
                 </div>
-                <span className="font-semibold text-blue-600">₹{((Number(traveler.expenses) || 0) / 1000).toFixed(0)}k</span>
+                <span className="font-semibold text-blue-600">{currencySign()}{((Number(traveler.expenses) || 0) / 1000).toFixed(0)}k</span>
               </div>
             ))}
           </div>
@@ -346,7 +347,7 @@ export default function Page() {
                     <p className="text-xs text-gray-600">{dest.trips} trips</p>
                   </div>
                 </div>
-                <span className="font-semibold text-green-600">₹{((Number(dest.expenses) || 0) / 1000).toFixed(0)}k</span>
+                <span className="font-semibold text-green-600">{currencySign()}{((Number(dest.expenses) || 0) / 1000).toFixed(0)}k</span>
               </div>
             ))}
           </div>
@@ -364,7 +365,7 @@ export default function Page() {
                   <span className="font-semibold text-gray-900 w-12">{month.month}</span>
                   <span className="text-sm text-gray-600">{month.trips} trips</span>
                 </div>
-                <span className="font-semibold text-blue-600">₹{((Number(month.expenses) || 0) / 100000).toFixed(2)}L</span>
+                <span className="font-semibold text-blue-600">{compactMoney(Number(month.expenses) || 0)}</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div

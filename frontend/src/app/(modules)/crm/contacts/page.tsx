@@ -12,6 +12,7 @@ import { ContactService, Contact, ContactRole, Department, ContactRoleData } fro
 import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
+import { compactMoney } from '@/lib/currency';
 
 interface ContactList {
   id: string;
@@ -599,7 +600,7 @@ export default function ContactsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
               </div>
               <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>

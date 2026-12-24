@@ -6,6 +6,7 @@ import { dateText, dateTimeText } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
 import { bomService, BomItemOption } from '@/services/bom.service'
 import { X, Plus, Copy, Package, CheckCircle, AlertTriangle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // INTERFACES
@@ -614,8 +615,8 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
                           <td className="text-gray-700">{component.itemName}</td>
                           <td className="text-right text-gray-900">{component.quantity}</td>
                           <td className="text-gray-700">{component.uom}</td>
-                          <td className="text-right text-gray-900">₹{(component.unitCost ?? 0).toLocaleString()}</td>
-                          <td className="text-right font-medium text-gray-900">₹{(component.totalCost ?? 0).toLocaleString()}</td>
+                          <td className="text-right text-gray-900">{currencySign()}{(component.unitCost ?? 0).toLocaleString()}</td>
+                          <td className="text-right font-medium text-gray-900">{currencySign()}{(component.totalCost ?? 0).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -976,19 +977,19 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Material Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(bom.costs.material ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(bom.costs.material ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Labor Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(bom.costs.labor ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(bom.costs.labor ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Overhead Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(bom.costs.overhead ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(bom.costs.overhead ?? 0).toLocaleString()}</p>
               </div>
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600 mb-1">Total Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(bom.costs.total ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(bom.costs.total ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -1042,8 +1043,8 @@ export function ViewBOMDetailsModal({ isOpen, onClose, bom }: ViewBOMDetailsModa
                           <td className="text-gray-700">{component.itemName}</td>
                           <td className="text-right text-gray-900">{component.quantity}</td>
                           <td className="text-gray-700">{component.uom}</td>
-                          <td className="text-right text-gray-900">₹{(component.unitCost ?? 0).toLocaleString()}</td>
-                          <td className="text-right font-medium text-gray-900">₹{(component.totalCost ?? 0).toLocaleString()}</td>
+                          <td className="text-right text-gray-900">{currencySign()}{(component.unitCost ?? 0).toLocaleString()}</td>
+                          <td className="text-right font-medium text-gray-900">{currencySign()}{(component.totalCost ?? 0).toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>

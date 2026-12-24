@@ -13,7 +13,7 @@ import {
   Package,
   Users,
   Zap,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   CheckCircle,
   BarChart3,
@@ -23,6 +23,7 @@ import {
   Cpu,
   Calendar,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -479,7 +480,7 @@ export function ProductionSimulation({
               min={10}
               max={50}
               step={1}
-              unit="$/unit"
+              unit={`${currencySign()}/unit`}
               icon={Package}
               onChange={(v) => updateParam('materialCost', v)}
               highlight={getParamHighlight('materialCost')}
@@ -531,14 +532,14 @@ export function ProductionSimulation({
                 <ResultCard
                   label="Total Cost"
                   value={results.totalCost}
-                  unit="$"
-                  icon={DollarSign}
+                  unit={currencySign()}
+                  icon={Banknote}
                   color="border-orange-200 bg-orange-50"
                 />
                 <ResultCard
                   label="Profit"
                   value={results.profit}
-                  unit="$"
+                  unit={currencySign()}
                   icon={TrendingUp}
                   trend={results.profit > 0 ? 'up' : 'down'}
                   color="border-green-200 bg-green-50"

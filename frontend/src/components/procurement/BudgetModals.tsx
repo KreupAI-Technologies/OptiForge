@@ -5,7 +5,7 @@ import { percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
   X,
-  DollarSign,
+  Banknote,
   TrendingUp,
   TrendingDown,
   AlertCircle,
@@ -22,6 +22,7 @@ import {
   ArrowUpRight,
   ArrowDownRight,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ==================== TYPES ====================
 
@@ -94,7 +95,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                 <Target className="h-4 w-4 text-gray-400" />
                 <span className="text-sm font-medium text-gray-600">Total Budget</span>
               </div>
-              <p className="text-xl font-semibold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{budget?.budgetAmount?.toLocaleString()}</p>
               <p className="text-xs text-gray-600 mt-1">{budget?.period}</p>
             </div>
 
@@ -103,7 +104,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                 <TrendingDown className="h-4 w-4 text-gray-400" />
                 <span className="text-sm font-medium text-gray-600">Spent</span>
               </div>
-              <p className="text-xl font-semibold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{budget?.spentAmount?.toLocaleString()}</p>
               <p className="text-xs text-gray-600 mt-1">
                 {((budget?.spentAmount || 0) / (budget?.budgetAmount || 1) * 100).toFixed(1)}% of budget
               </p>
@@ -114,7 +115,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                 <Activity className="h-4 w-4 text-gray-400" />
                 <span className="text-sm font-medium text-gray-600">Committed</span>
               </div>
-              <p className="text-xl font-semibold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{budget?.committedAmount?.toLocaleString()}</p>
               <p className="text-xs text-gray-600 mt-1">Pending obligations</p>
             </div>
 
@@ -123,7 +124,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                 <CheckCircle className="h-4 w-4 text-gray-400" />
                 <span className="text-sm font-medium text-gray-600">Available</span>
               </div>
-              <p className="text-xl font-semibold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{budget?.availableAmount?.toLocaleString()}</p>
               <p className="text-xs text-gray-600 mt-1">
                 {((budget?.availableAmount || 0) / (budget?.budgetAmount || 1) * 100).toFixed(1)}% remaining
               </p>
@@ -166,7 +167,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-red-500 rounded"></div>
                     <span className="text-sm font-medium text-gray-900">
-                      ${budget?.spentAmount?.toLocaleString()}
+                      {currencySign()}{budget?.spentAmount?.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -175,7 +176,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-orange-500 rounded"></div>
                     <span className="text-sm font-medium text-gray-900">
-                      ${budget?.committedAmount?.toLocaleString()}
+                      {currencySign()}{budget?.committedAmount?.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -184,7 +185,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-green-500 rounded"></div>
                     <span className="text-sm font-medium text-gray-900">
-                      ${budget?.availableAmount?.toLocaleString()}
+                      {currencySign()}{budget?.availableAmount?.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -232,7 +233,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Variance Amount:</span>
                   <span className={`font-semibold ${(budget?.variance || 0) < 0 ? 'text-green-600' : 'text-red-600'}`}>
-                    {(budget?.variance || 0) < 0 ? '-' : '+'}${Math.abs(budget?.variance || 0).toLocaleString()}
+                    {(budget?.variance || 0) < 0 ? '-' : '+'}{currencySign()}{Math.abs(budget?.variance || 0).toLocaleString()}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
@@ -247,8 +248,8 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
                   }`}>
                     <p className={`text-xs ${(budget?.variance || 0) < 0 ? 'text-green-700' : 'text-red-700'}`}>
                       {(budget?.variance || 0) < 0
-                        ? `Under budget by $${Math.abs(budget?.variance || 0).toLocaleString()}. Good budget management.`
-                        : `Over budget by $${Math.abs(budget?.variance || 0).toLocaleString()}. Review spending immediately.`
+                        ? `Under budget by ${currencySign()}${Math.abs(budget?.variance || 0).toLocaleString()}. Good budget management.`
+                        : `Over budget by ${currencySign()}${Math.abs(budget?.variance || 0).toLocaleString()}. Review spending immediately.`
                       }
                     </p>
                   </div>
@@ -342,15 +343,15 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
             <div className="grid grid-cols-3 gap-2 text-sm">
               <div>
                 <span className="text-gray-600">Current Budget:</span>
-                <p className="font-semibold text-gray-900 text-base">${budget?.budgetAmount?.toLocaleString()}</p>
+                <p className="font-semibold text-gray-900 text-base">{currencySign()}{budget?.budgetAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-gray-600">Spent:</span>
-                <p className="font-medium text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
+                <p className="font-medium text-gray-900">{currencySign()}{budget?.spentAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-gray-600">Available:</span>
-                <p className="font-medium text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
+                <p className="font-medium text-gray-900">{currencySign()}{budget?.availableAmount?.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -417,7 +418,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                     useAmount ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-700'
                   }`}
                 >
-                  Amount ($)
+                  Amount ({currencySign()})
                 </button>
                 <button
                   type="button"
@@ -433,7 +434,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
 
             {useAmount ? (
               <div className="relative">
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                 <input
                   type="number"
                   value={adjustmentAmount}
@@ -476,7 +477,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                   <p className={`text-xl font-semibold ${
                     adjustmentType === 'increase' ? 'text-green-700' : 'text-red-700'
                   }`}>
-                    ${calculatedNewBudget.toLocaleString()}
+                    {currencySign()}{calculatedNewBudget.toLocaleString()}
                   </p>
                 </div>
                 <div className="text-right">
@@ -485,7 +486,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
                     adjustmentType === 'increase' ? 'text-green-700' : 'text-red-700'
                   }`}>
                     {adjustmentType === 'increase' ? '+' : '-'}
-                    ${(useAmount ? parseFloat(adjustmentAmount || '0') : Math.abs((budget?.budgetAmount || 0) - calculatedNewBudget)).toLocaleString()}
+                    {currencySign()}{(useAmount ? parseFloat(adjustmentAmount || '0') : Math.abs((budget?.budgetAmount || 0) - calculatedNewBudget)).toLocaleString()}
                   </p>
                 </div>
               </div>
@@ -630,19 +631,19 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
             <div className="grid grid-cols-4 gap-2">
               <div>
                 <span className="text-xs text-gray-600">Total Budget</span>
-                <p className="text-base font-semibold text-gray-900">${budget?.budgetAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.budgetAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Spent to Date</span>
-                <p className="text-base font-semibold text-gray-900">${budget?.spentAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.spentAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Committed</span>
-                <p className="text-base font-semibold text-gray-900">${budget?.committedAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.committedAmount?.toLocaleString()}</p>
               </div>
               <div>
                 <span className="text-xs text-gray-600">Remaining</span>
-                <p className="text-base font-semibold text-gray-900">${budget?.availableAmount?.toLocaleString()}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.availableAmount?.toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -750,7 +751,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <span className="text-xs text-gray-600">Projected Total Spend</span>
-                <p className="text-xl font-semibold text-gray-900">${(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex-1 bg-gray-100 rounded-full h-2">
                     <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100}%` }}></div>
@@ -763,7 +764,7 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
 
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <span className="text-xs text-gray-600">Budget Remaining</span>
-                <p className="text-xl font-semibold text-gray-900">${(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-gray-600 mt-2">
                   Confidence: {forecastData.confidence}%
                 </p>
@@ -774,8 +775,8 @@ export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: Budge
               <p className="text-sm text-cyan-900">
                 <strong>Analysis:</strong> Based on current spending trends, you're projected to finish {
                   forecastData.projectedTotal <= (budget?.budgetAmount || 0)
-                    ? `under budget by $${((budget?.budgetAmount || 0) - forecastData.projectedTotal).toLocaleString()}`
-                    : `over budget by $${(forecastData.projectedTotal - (budget?.budgetAmount || 0)).toLocaleString()}`
+                    ? `under budget by ${currencySign()}${((budget?.budgetAmount || 0) - forecastData.projectedTotal).toLocaleString()}`
+                    : `over budget by ${currencySign()}${(forecastData.projectedTotal - (budget?.budgetAmount || 0)).toLocaleString()}`
                 }
               </p>
             </div>
@@ -889,13 +890,13 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
           {/* Threshold */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Alert Threshold {alertType === 'utilization' ? '(%)' : '($)'}
+              Alert Threshold {alertType === 'utilization' ? '(%)' : `(${currencySign()})`}
             </label>
             <div className="relative">
               {alertType === 'utilization' ? (
                 <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               ) : (
-                <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               )}
               <input
                 type="number"
@@ -911,8 +912,8 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
             </div>
             <p className="text-xs text-gray-500 mt-1">
               {alertType === 'utilization' && `Alert when budget utilization reaches ${alertThreshold}%`}
-              {alertType === 'remaining' && `Alert when remaining budget falls below $${alertThreshold}`}
-              {alertType === 'overrun' && `Alert when spending exceeds budget by $${alertThreshold}`}
+              {alertType === 'remaining' && `Alert when remaining budget falls below ${currencySign()}${alertThreshold}`}
+              {alertType === 'overrun' && `Alert when spending exceeds budget by ${currencySign()}${alertThreshold}`}
             </p>
           </div>
 
@@ -1003,7 +1004,7 @@ export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: Bud
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
             <h4 className="text-sm font-semibold text-orange-900 mb-2">Alert Preview</h4>
             <p className="text-sm text-orange-800">
-              <strong>Trigger:</strong> When {alertType === 'utilization' ? `budget utilization reaches ${alertThreshold}%` : alertType === 'remaining' ? `remaining budget falls below $${alertThreshold}` : `spending exceeds budget by $${alertThreshold}`}
+              <strong>Trigger:</strong> When {alertType === 'utilization' ? `budget utilization reaches ${alertThreshold}%` : alertType === 'remaining' ? `remaining budget falls below ${currencySign()}${alertThreshold}` : `spending exceeds budget by ${currencySign()}${alertThreshold}`}
             </p>
             <p className="text-sm text-orange-800 mt-1">
               <strong>Recipients:</strong> {recipients.length} group(s) will be notified

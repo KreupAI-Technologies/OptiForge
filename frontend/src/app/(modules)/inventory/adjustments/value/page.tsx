@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { inventoryService } from '@/services/InventoryService';
-import { DollarSign, TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3 } from 'lucide-react';
+import { Banknote, TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface ValueAdjustment {
   id: number;
@@ -24,7 +25,7 @@ interface ValueAdjustment {
   reason: string;
   createdBy: string;
   status: 'draft' | 'approved' | 'rejected';
-  priceReference?: string;
+  priceReference?: string; currency?: string;
 }
 
 export default function ValueAdjustmentsPage() {
@@ -73,7 +74,7 @@ export default function ValueAdjustmentsPage() {
               reason: r?.reason ?? line?.adjustmentReason ?? '',
               createdBy: r?.approvedBy ?? '',
               status,
-              priceReference: r?.remarks ?? undefined,
+              priceReference: r?.remarks ?? undefined, currency: r?.currency,
             };
           });
         setAdjustments(mapped);
@@ -130,7 +131,7 @@ export default function ValueAdjustmentsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
             <span className="text-xl font-semibold text-gray-900">{totalAdjustments}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Adjustments</div>
@@ -159,7 +160,7 @@ export default function ValueAdjustmentsPage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className={`w-8 h-8 ${netValueImpact >= 0 ? 'text-blue-600' : 'text-orange-600'}`} />
             <span className={`text-xl font-semibold ${netValueImpact >= 0 ? 'text-blue-900' : 'text-orange-900'}`}>
-              ₹{Math.abs(netValueImpact / 1000).toFixed(1)}K
+              {currencySign(sharedCurrency(adjustments))}{Math.abs(netValueImpact / 1000).toFixed(1)}K
             </span>
           </div>
           <div className={`text-sm font-medium ${netValueImpact >= 0 ? 'text-blue-700' : 'text-orange-700'}`}>Net Impact</div>
@@ -266,20 +267,20 @@ export default function ValueAdjustmentsPage() {
                     </div>
                   </td>
                   <td className="text-gray-900">
-                    ₹{(adj.currentUnitValue ?? 0).toLocaleString()}
+                    {currencySign(adj.currency)}{(adj.currentUnitValue ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-900">
                     <div className="flex flex-col">
-                      <span className="font-medium">₹{(adj.adjustedUnitValue ?? 0).toLocaleString()}</span>
+                      <span className="font-medium">{currencySign(adj.currency)}{(adj.adjustedUnitValue ?? 0).toLocaleString()}</span>
                       <span className={`text-xs ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
-                        ({adj.adjustmentType === 'increase' ? '+' : ''}₹{(adj.valueChange ?? 0).toLocaleString()})
+                        ({adj.adjustmentType === 'increase' ? '+' : ''}{currencySign(adj.currency)}{(adj.valueChange ?? 0).toLocaleString()})
                       </span>
                     </div>
                   </td>
                   <td>
                     <div className={`flex items-center space-x-1 font-semibold ${adj.adjustmentType === 'increase' ? 'text-green-600' : 'text-red-600'}`}>
                       {adj.adjustmentType === 'increase' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                      <span>₹{Math.abs((Number(adj.totalImpact) || 0) / 1000).toFixed(1)}K</span>
+                      <span>{currencySign(adj.currency)}{Math.abs((Number(adj.totalImpact) || 0) / 1000).toFixed(1)}K</span>
                     </div>
                   </td>
                   <td className="text-gray-900">
@@ -307,7 +308,7 @@ export default function ValueAdjustmentsPage() {
 
         {filteredAdjustments.length === 0 && (
           <div className="text-center py-6">
-            <DollarSign className="w-5 h-5 text-gray-400 mb-2" />
+            <Banknote className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500">No value adjustments found matching your filters</p>
           </div>
         )}

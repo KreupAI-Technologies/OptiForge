@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Monitor, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
+import { currencySign } from '@/lib/currency';
 
 interface MonitorAsset {
   id: string;
@@ -200,7 +201,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Purchase Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(monitor.cost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(monitor.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

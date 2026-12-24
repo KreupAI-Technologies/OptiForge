@@ -8,7 +8,7 @@ import {
   TrendingDown,
   AlertTriangle,
   AlertCircle,
-  DollarSign,
+  Banknote,
   Calendar,
   Users,
   FileText,
@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation'
 import { StatementModal } from '@/components/finance/ar/StatementModal'
 import { FinanceService } from '@/services/finance.service'
 import { readable } from '@/lib/readable';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ARAgingRecord {
   id: string
@@ -40,7 +41,7 @@ interface ARAgingRecord {
   creditLimit: number
   creditDays: number
   lastPaymentDate: string
-  lastPaymentAmount: number
+  lastPaymentAmount: number; currency?: string;
 }
 
 export default function ARAgingPage() {
@@ -76,7 +77,7 @@ export default function ARAgingPage() {
           creditLimit: 0,
           creditDays: Number(r.creditDays ?? 0),
           lastPaymentDate: '',
-          lastPaymentAmount: 0,
+          lastPaymentAmount: 0, currency: r.currency,
         }))
         if (!cancelled) setArData(mapped)
       } catch (err) {
@@ -175,10 +176,10 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">Total Outstanding</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.total) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.total) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -187,7 +188,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">Current (0-30)</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.current) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.current) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Calendar className="h-4 w-4" />
@@ -199,7 +200,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">30-60 days</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.days30to60) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days30to60) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <Clock className="h-4 w-4" />
@@ -211,7 +212,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">60-90 days</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.days60to90) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.days60to90) || 0, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <AlertTriangle className="h-4 w-4" />
@@ -223,7 +224,7 @@ export default function ARAgingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600 mb-1">90+ days</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((stats.days90to120 + stats.over120) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(stats.days90to120 + stats.over120, sharedCurrency(arData))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <TrendingDown className="h-4 w-4" />
@@ -332,42 +333,42 @@ export default function ARAgingPage() {
                 {/* Total Outstanding */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">Total Outstanding</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.totalOutstanding) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.totalOutstanding) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{record.invoiceCount} invoices</p>
                 </div>
 
                 {/* Current */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">Current (0-30)</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.current) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.current) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{percentText(record.current, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 30-60 days */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">30-60 days</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days30to60) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.days30to60) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{percentText(record.days30to60, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 60-90 days */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">60-90 days</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days60to90) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.days60to90) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{percentText(record.days60to90, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* 90-120 days */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">90-120 days</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.days90to120) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.days90to120) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{percentText(record.days90to120, record.totalOutstanding, 0)}%</p>
                 </div>
 
                 {/* Over 120 days */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <h4 className="text-sm font-semibold text-gray-600 mb-2">Over 120 days</h4>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(record.over120) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(record.over120) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-600 mt-1">{percentText(record.over120, record.totalOutstanding, 0)}%</p>
                 </div>
               </div>
@@ -381,7 +382,7 @@ export default function ARAgingPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Credit Limit</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{((Number(record.creditLimit) || 0) / 100000).toFixed(1)}L</p>
+                  <p className="text-sm font-semibold text-gray-900">{compactMoney(Number(record.creditLimit) || 0, record.currency)}</p>
                   <p className={`text-xs font-semibold ${getUtilizationColor(getCreditUtilization(record.totalOutstanding, record.creditLimit))}`}>
                     {getCreditUtilization(record.totalOutstanding, record.creditLimit)}% utilized
                   </p>
@@ -392,7 +393,7 @@ export default function ARAgingPage() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-600">Last Payment</p>
-                  <p className="text-sm font-semibold text-gray-900">₹{((Number(record.lastPaymentAmount) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-sm font-semibold text-gray-900">{compactMoney(Number(record.lastPaymentAmount) || 0, record.currency)}</p>
                   <p className="text-xs text-gray-500">{dateText(record.lastPaymentDate, 'en-IN')}</p>
                 </div>
               </div>

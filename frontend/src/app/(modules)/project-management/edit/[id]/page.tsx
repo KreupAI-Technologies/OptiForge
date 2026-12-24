@@ -43,6 +43,7 @@ import {
 import { useProjectContext } from '@/context/ProjectContext';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useProjectFormOptions } from '@/components/project-management/project-form-options';
+import { companyCurrency } from '@/lib/currency';
 
 // Field help content
 const FIELD_HELP = {
@@ -272,7 +273,7 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(value);
   };

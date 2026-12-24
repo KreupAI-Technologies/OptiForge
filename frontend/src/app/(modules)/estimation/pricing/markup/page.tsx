@@ -8,7 +8,7 @@ import {
   Percent,
   TrendingUp,
   Target,
-  DollarSign,
+  Banknote,
   Search,
   Filter,
   Download,
@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -36,7 +37,7 @@ interface MarkupRule {
   status: 'active' | 'inactive'
   products: number
   avgSellingPrice: number
-  avgMargin: number
+  avgMargin: number; currency?: string;
 }
 
 interface CategoryMarkup {
@@ -79,7 +80,7 @@ export default function PricingMarkupPage() {
         status: r.isActive === false ? 'inactive' : 'active',
         products: 0,
         avgSellingPrice: 0,
-        avgMargin: 0,
+        avgMargin: 0, currency: r.currency,
       }))
       setMarkupRules(mapped)
     } catch (err) {
@@ -289,7 +290,7 @@ export default function PricingMarkupPage() {
               <p className="text-xl font-semibold text-gray-900 mt-1">{totalProducts}</p>
               <p className="text-xs text-gray-600 mt-1">Unique products</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -426,7 +427,7 @@ export default function PricingMarkupPage() {
                     <p className="text-gray-900">
                       {rule.minimumPrice == null && rule.maximumPrice == null
                         ? 'Any price'
-                        : `₹${((rule.minimumPrice ?? 0) / 1000).toFixed(0)}K ${rule.maximumPrice == null ? 'and above' : `- ₹${((Number(rule.maximumPrice) || 0) / 1000).toFixed(0)}K`}`}
+                        : `${compactMoney(rule.minimumPrice ?? 0, rule.currency)} ${rule.maximumPrice == null ? 'and above' : `- ${compactMoney(Number(rule.maximumPrice) || 0, rule.currency)}`}`}
                     </p>
                   </td>
                   <td>
@@ -434,7 +435,7 @@ export default function PricingMarkupPage() {
                     <p className="text-xs text-gray-600">products</p>
                   </td>
                   <td>
-                    <p className="text-gray-900">₹{((Number(rule.avgSellingPrice) || 0) / 1000).toFixed(1)}K</p>
+                    <p className="text-gray-900">{compactMoney(Number(rule.avgSellingPrice) || 0, rule.currency)}</p>
                     <p className="text-xs text-green-600">{Number(rule.avgMargin ?? 0).toFixed(1)}% margin</p>
                   </td>
                   <td>

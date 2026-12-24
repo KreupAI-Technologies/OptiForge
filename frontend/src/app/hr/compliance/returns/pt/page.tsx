@@ -3,10 +3,11 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react';
-import { DollarSign, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
+import { Banknote, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface PTReturn {
   id: string;
@@ -176,7 +177,7 @@ export default function Page() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount);
   };
@@ -216,7 +217,7 @@ export default function Page() {
               <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalReturns}</p>
               <p className="text-xs text-gray-600 mt-1">Monthly returns</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -383,7 +384,7 @@ export default function Page() {
           })
         ) : (
           <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
-            <DollarSign className="h-5 w-5 text-gray-400 mb-2" />
+            <Banknote className="h-5 w-5 text-gray-400 mb-2" />
             <h3 className="text-sm font-semibold text-gray-900 mb-2">No returns found</h3>
             <p className="text-gray-600">No PT returns for the selected filters</p>
           </div>
@@ -405,8 +406,8 @@ export default function Page() {
               {detailReturn.filingDate && <div><span className="text-gray-500">Filing Date:</span> <span className="font-medium text-gray-900">{detailReturn.filingDate}</span></div>}
               <div><span className="text-gray-500">Total Employees:</span> <span className="font-medium text-gray-900">{detailReturn.totalEmployees}</span></div>
               <div><span className="text-gray-500">Covered Employees:</span> <span className="font-medium text-gray-900">{detailReturn.coveredEmployees}</span></div>
-              <div><span className="text-gray-500">PT Deducted:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalPTDeducted ?? 0).toLocaleString()}</span></div>
-              <div><span className="text-gray-500">PT Paid:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalPTPaid ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">PT Deducted:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailReturn.totalPTDeducted ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">PT Paid:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailReturn.totalPTPaid ?? 0).toLocaleString()}</span></div>
               {detailReturn.challanNumber && <div><span className="text-gray-500">Challan Number:</span> <span className="font-medium text-gray-900">{detailReturn.challanNumber}</span></div>}
             </div>
             {detailReturn.remarks && (

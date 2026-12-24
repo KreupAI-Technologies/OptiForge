@@ -32,6 +32,7 @@ import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { JournalService } from '@/services/journal.service';
 import { journalLinesFromApi, splitJournalNotes } from '@/components/finance/journal-form';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface JournalLine {
@@ -435,7 +436,7 @@ export default function GLEntryViewPage() {
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-green-900">Entry Balanced</h3>
               <p className="text-sm text-green-700 mt-1">
-                Total Debits (₹{(entry.totalDebit ?? 0).toLocaleString()}) = Total Credits (₹{(entry.totalCredit ?? 0).toLocaleString()})
+                Total Debits ({currencySign()}{(entry.totalDebit ?? 0).toLocaleString()}) = Total Credits ({currencySign()}{(entry.totalCredit ?? 0).toLocaleString()})
               </p>
             </div>
           </div>
@@ -445,7 +446,7 @@ export default function GLEntryViewPage() {
             <div className="flex-1">
               <h3 className="text-sm font-semibold text-red-900">Entry Not Balanced</h3>
               <p className="text-sm text-red-700 mt-1">
-                Difference: ₹{Math.abs(entry.difference).toLocaleString()} ({entry.difference > 0 ? 'Debit' : 'Credit'} excess)
+                Difference: {currencySign()}{Math.abs(entry.difference).toLocaleString()} ({entry.difference > 0 ? 'Debit' : 'Credit'} excess)
               </p>
             </div>
           </div>
@@ -546,7 +547,7 @@ export default function GLEntryViewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Total Debits</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{(entry.totalDebit ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(entry.totalDebit ?? 0).toLocaleString()}</p>
                   </div>
                   <ArrowUpCircle className="h-4 w-4 text-gray-400" />
                 </div>
@@ -556,7 +557,7 @@ export default function GLEntryViewPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Total Credits</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{(entry.totalCredit ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(entry.totalCredit ?? 0).toLocaleString()}</p>
                   </div>
                   <ArrowDownCircle className="h-4 w-4 text-gray-400" />
                 </div>
@@ -572,7 +573,7 @@ export default function GLEntryViewPage() {
                       Difference
                     </p>
                     <p className={`text-xl font-semibold mt-1 ${entry.isBalanced ? 'text-blue-900' : 'text-red-900'}`}>
-                      ₹{Math.abs(entry.difference).toLocaleString()}
+                      {currencySign()}{Math.abs(entry.difference).toLocaleString()}
                     </p>
                     <p className={`text-xs mt-1 ${entry.isBalanced ? 'text-blue-600' : 'text-red-600'}`}>
                       {entry.isBalanced ? 'Balanced ✓' : 'Not Balanced'}
@@ -663,8 +664,8 @@ export default function GLEntryViewPage() {
                   <th>Line #</th>
                   <th>Account</th>
                   <th>Description</th>
-                  <th className="text-right">Debit (₹)</th>
-                  <th className="text-right">Credit (₹)</th>
+                  <th className="text-right">Debit ({currencySign()})</th>
+                  <th className="text-right">Credit ({currencySign()})</th>
                   <th>Cost Center</th>
                   <th>Dimensions</th>
                 </tr>
@@ -732,12 +733,12 @@ export default function GLEntryViewPage() {
                   </td>
                   <td className="text-right">
                     <span className="font-semibold text-orange-700 text-base">
-                      ₹{(entry.totalDebit ?? 0).toLocaleString()}
+                      {currencySign()}{(entry.totalDebit ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td className="text-right">
                     <span className="font-semibold text-green-700 text-base">
-                      ₹{(entry.totalCredit ?? 0).toLocaleString()}
+                      {currencySign()}{(entry.totalCredit ?? 0).toLocaleString()}
                     </span>
                   </td>
                   <td colSpan={2}>
@@ -749,7 +750,7 @@ export default function GLEntryViewPage() {
                     ) : (
                       <span className="flex items-center text-red-700 font-semibold">
                         <AlertCircle className="h-4 w-4 mr-1" />
-                        Difference: ₹{Math.abs(entry.difference).toLocaleString()}
+                        Difference: {currencySign()}{Math.abs(entry.difference).toLocaleString()}
                       </span>
                     )}
                   </td>

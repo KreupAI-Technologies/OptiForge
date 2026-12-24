@@ -13,7 +13,7 @@ import {
   MapPin,
   Navigation,
   Clock,
-  DollarSign,
+  Banknote,
   TrendingUp,
   Truck,
   AlertCircle,
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { routeService, Route as ServiceRoute, Trip, CreateRouteDto } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface RouteDetails {
   id: number;
@@ -515,11 +516,11 @@ export default function RoutePlanningPage() {
                   </td>
                   <td>
                     <div className="flex items-center space-x-1 font-medium text-gray-900">
-                      <DollarSign className="w-4 h-4 text-gray-400" />
-                      <span>₹{((Number(route.routeCost) || 0) / 1000).toFixed(1)}K</span>
+                      <Banknote className="w-4 h-4 text-gray-400" />
+                      <span>{compactMoney(Number(route.routeCost) || 0)}</span>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      Fuel: ₹{((Number(route.fuelCost) || 0) / 1000).toFixed(1)}K | Toll: ₹{((Number(route.tollCost) || 0) / 1000).toFixed(1)}K
+                      Fuel: {compactMoney(Number(route.fuelCost) || 0)} | Toll: {compactMoney(Number(route.tollCost) || 0)}
                     </div>
                   </td>
                   <td className="text-center">
@@ -740,7 +741,7 @@ export default function RoutePlanningPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Toll Cost (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Toll Cost ({currencySign()})</label>
                   <input
                     type="number"
                     min={0}
@@ -750,7 +751,7 @@ export default function RoutePlanningPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Cost Estimate (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Fuel Cost Estimate ({currencySign()})</label>
                   <input
                     type="number"
                     min={0}
@@ -798,9 +799,9 @@ export default function RoutePlanningPage() {
                 ['Stops', (viewingRoute.waypoints ?? []).length ? (viewingRoute.waypoints ?? []).join(', ') : 'None'],
                 ['Distance', `${(viewingRoute.distance ?? 0).toLocaleString('en-IN')} km`],
                 ['Estimated time', `${viewingRoute.estimatedTime} h`],
-                ['Fuel estimate', `₹${(viewingRoute.fuelCost ?? 0).toLocaleString('en-IN')}`],
-                ['Tolls', `₹${(viewingRoute.tollCost ?? 0).toLocaleString('en-IN')}`],
-                ['Cost per km', viewingRoute.distance ? `₹${(viewingRoute.routeCost / viewingRoute.distance).toFixed(2)}` : '—'],
+                ['Fuel estimate', `${currencySign()}${(viewingRoute.fuelCost ?? 0).toLocaleString('en-IN')}`],
+                ['Tolls', `${currencySign()}${(viewingRoute.tollCost ?? 0).toLocaleString('en-IN')}`],
+                ['Cost per km', viewingRoute.distance ? `${currencySign()}${(viewingRoute.routeCost / viewingRoute.distance).toFixed(2)}` : '—'],
                 ['Open trips', String(viewingRoute.activeTrips)],
                 ['Completed trips', String(viewingRoute.completedTrips)],
                 ['On time', viewingRoute.reliability === null ? 'No completed trips yet' : `${viewingRoute.reliability}% of completed trips`],

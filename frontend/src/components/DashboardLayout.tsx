@@ -12,6 +12,7 @@ import CompanySwitcher from '@/components/layout/CompanySwitcher';
 import PalettePicker from '@/components/layout/PalettePicker';
 import SignOutButton from '@/components/layout/SignOutButton';
 import { useCompanyBranding } from '@/components/layout/useCompanyBranding';
+import { companyCurrency } from '@/lib/currency';
 import NotificationCenter from '@/components/notifications/NotificationCenter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAuth } from '@/context/AuthContext';
@@ -154,7 +155,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <Breadcrumbs />
               <h1 className="of-page-title mt-0.5 text-xl font-semibold text-gray-900">{pageLabel(pathname)}</h1>
             </div>
-            <div className="of-page-body">{children}</div>
+            <div key={companyCurrency()} className="of-page-body">{children}</div>
           </div>
         </main>
       </div>

@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
-import { X, Building2, Mail, Phone, MapPin, DollarSign, Calendar, Briefcase, Shield } from 'lucide-react';
+import { X, Building2, Mail, Phone, MapPin, Banknote, Calendar, Briefcase, Shield } from 'lucide-react';
 
 interface AddDepartmentModalProps {
   isOpen: boolean;
@@ -212,7 +212,7 @@ export function AddDepartmentModal({ isOpen, onClose, onSubmit }: AddDepartmentM
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-                  <DollarSign className="h-3 w-3" />
+                  <Banknote className="h-3 w-3" />
                   Annual Budget Allocation
                 </label>
                 <input

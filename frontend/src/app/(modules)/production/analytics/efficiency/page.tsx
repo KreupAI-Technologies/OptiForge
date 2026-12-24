@@ -27,6 +27,7 @@ import {
   WorkCenterSummary,
 } from '@/services/production/production-mes.service'
 import { exportToCsv } from '@/lib/export'
+import { currencySign } from '@/lib/currency';
 
 interface EfficiencyMetrics {
   overallEfficiency: number
@@ -502,7 +503,7 @@ export default function EfficiencyAnalytics() {
                       </span>
                     </td>
                     <td className="text-gray-900 text-right font-medium">
-                      {resource.totalCost ? `₹${(resource.totalCost ?? 0).toLocaleString()}` : '—'}
+                      {resource.totalCost ? `${currencySign()}${(resource.totalCost ?? 0).toLocaleString()}` : '—'}
                     </td>
                   </tr>
                 ))}

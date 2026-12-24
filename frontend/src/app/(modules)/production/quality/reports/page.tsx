@@ -9,6 +9,7 @@ import { ExportQualityReportModal } from '@/components/quality/QualityExportModa
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface QualityMetric {
   period: string;
@@ -334,7 +335,7 @@ export default function QualityReportsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Cost of Quality</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(currentMetrics.costOfQuality) || 0) / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(currentMetrics.costOfQuality) || 0)}</p>
               <p className="text-xs text-gray-600 mt-1">
                 {currentMetrics.ncrCount} NCRs this month
               </p>
@@ -377,7 +378,7 @@ export default function QualityReportsPage() {
                   <td className="text-yellow-600 text-right">{metric.reworkCount}</td>
                   <td className="text-red-600 text-right">{metric.scrapCount}</td>
                   <td className="text-orange-600 text-right">{metric.ncrCount}</td>
-                  <td className="text-gray-900 text-right">₹{((Number(metric.costOfQuality) || 0) / 100000).toFixed(1)}L</td>
+                  <td className="text-gray-900 text-right">{compactMoney(Number(metric.costOfQuality) || 0)}</td>
                 </tr>
               ))}
             </tbody>
@@ -467,7 +468,7 @@ export default function QualityReportsPage() {
                   <td className="text-gray-900 text-right">{defect.occurrences}</td>
                   <td className="font-semibold text-gray-900 text-right">{defect.percentage}%</td>
                   <td className="text-gray-700 text-right">{defect.affectedProducts}</td>
-                  <td className="text-orange-600 text-right">₹{(defect.estimatedCost ?? 0).toLocaleString()}</td>
+                  <td className="text-orange-600 text-right">{currencySign()}{(defect.estimatedCost ?? 0).toLocaleString()}</td>
                   <td className="text-center">
                     <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${getTrendColor(defect.trend)}`}>
                       {getTrendIcon(defect.trend)}

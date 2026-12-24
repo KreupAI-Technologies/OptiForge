@@ -6,6 +6,7 @@ import React, { useState } from 'react'
 import { X, CheckCircle, XCircle, AlertTriangle, Package, ClipboardCheck, Eye, Edit, Warehouse, Printer, Download, History } from 'lucide-react'
 import { PurchaseOrderOptions, WarehouseOptions } from '@/components/ui/MasterOptions'
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -485,7 +486,7 @@ export const CreateGRNModal: React.FC<CreateGRNModalProps> = ({
                   </div>
                   <div>
                     <p className="text-gray-600">Invoice Value:</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(formData.invoiceValue ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(formData.invoiceValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -906,7 +907,7 @@ export const AcceptRejectGRNModal: React.FC<AcceptRejectGRNModalProps> = ({
               </div>
               <div>
                 <p className="text-gray-600">Invoice Value:</p>
-                <p className="font-semibold">₹{(grn.invoiceValue ?? 0).toLocaleString()}</p>
+                <p className="font-semibold">{currencySign()}{(grn.invoiceValue ?? 0).toLocaleString()}</p>
               </div>
             </div>
           </div>

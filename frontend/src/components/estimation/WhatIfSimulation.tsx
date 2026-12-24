@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { TrendingUp, TrendingDown, Play, RefreshCw } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 export interface SimulationVariable {
   id: string;
@@ -32,6 +33,7 @@ export interface WhatIfSimulationProps {
   baseEstimate: {
     id: string;
     name: string;
+    currency?: string;
     totalCost: number;
     margin: number;
     suggestedPrice: number;
@@ -80,7 +82,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
         <div className="grid grid-cols-3 gap-2 mt-3">
           <div>
             <p className="text-sm opacity-90">Total Cost</p>
-            <p className="text-xl font-semibold">${(baseEstimate.totalCost ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">{currencySign(baseEstimate.currency)}{(baseEstimate.totalCost ?? 0).toLocaleString()}</p>
           </div>
           <div>
             <p className="text-sm opacity-90">Margin</p>
@@ -88,7 +90,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
           </div>
           <div>
             <p className="text-sm opacity-90">Suggested Price</p>
-            <p className="text-xl font-semibold">${(baseEstimate.suggestedPrice ?? 0).toLocaleString()}</p>
+            <p className="text-xl font-semibold">{currencySign(baseEstimate.currency)}{(baseEstimate.suggestedPrice ?? 0).toLocaleString()}</p>
           </div>
         </div>
       </div>
@@ -219,7 +221,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
                   <div className="grid grid-cols-4 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Total Cost</p>
-                      <p className="text-sm font-semibold">${(scenario.totalCost ?? 0).toLocaleString()}</p>
+                      <p className="text-sm font-semibold">{currencySign(baseEstimate.currency)}{(scenario.totalCost ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Margin</p>
@@ -227,7 +229,7 @@ export const WhatIfSimulation: React.FC<WhatIfSimulationProps> = ({
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">Price</p>
-                      <p className="text-sm font-semibold">${(scenario.suggestedPrice ?? 0).toLocaleString()}</p>
+                      <p className="text-sm font-semibold">{currencySign(baseEstimate.currency)}{(scenario.suggestedPrice ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500">vs Base</p>

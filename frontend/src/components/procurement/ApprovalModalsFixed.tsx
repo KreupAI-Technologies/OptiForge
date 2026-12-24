@@ -1,7 +1,6 @@
 'use client'
 
 import { cn } from '@/lib/utils';
-import { DataGrid } from '@/components/data-grid';
 import { Button, cardLink } from '@/components/ui/button';
 import { useState } from 'react'
 import {
@@ -916,10 +915,6 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                           <p className="text-gray-500 mb-1">Status</p>
                           <span className="text-green-600 bg-green-50 px-2 py-1 rounded text-xs font-medium">Preferred</span>
                         </div>
-                        <div>
-                          <p className="text-gray-500 mb-1">Contract</p>
-                          <p className="font-medium">MSA-2023-089</p>
-                        </div>
                       </div>
                     </>
                   ) : (
@@ -928,34 +923,6 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  Line Items (Summary)
-                </h3>
-                <div className="border rounded-lg overflow-hidden">
-                  <DataGrid emptyText={null}>
-                    <thead className="text-gray-600">
-                      <tr>
-                        <th>Item</th>
-                        <th className="text-right">Qty</th>
-                        <th className="text-right">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>Industrial Components</td>
-                        <td className="text-right">500</td>
-                        <td className="text-right">$45,000</td>
-                      </tr>
-                      <tr>
-                        <td>Shipping</td>
-                        <td className="text-right">1</td>
-                        <td className="text-right">$5,000</td>
-                      </tr>
-                    </tbody>
-                  </DataGrid>
-                </div>
-              </div>
             </div>
           </div>
         </div>

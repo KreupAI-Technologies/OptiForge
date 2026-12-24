@@ -27,6 +27,7 @@ import {
   Search,
   UserPlus,
 } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 interface Resource {
   id: string
@@ -356,7 +357,7 @@ export default function ResourceCapacityPage() {
                           </div>
                           <div className="ml-3">
                             <div className="font-medium text-gray-900">{resource.name}</div>
-                            <div className="text-gray-500">${resource.hourlyRate}/hr</div>
+                            <div className="text-gray-500">{currencySign()}{resource.hourlyRate}/hr</div>
                           </div>
                         </div>
                       </td>

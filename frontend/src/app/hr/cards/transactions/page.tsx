@@ -8,6 +8,7 @@ import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { CardControls, RECEIPT_REQUIRED_FROM } from '@/services/hr-card-controls.service';
 import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Transaction {
   id: string;
@@ -80,7 +81,7 @@ export default function Page() {
           merchantName: r.merchantName ?? '',
           category: (r.category as Transaction['category']) ?? 'other',
           amount: Number(r.amount ?? 0),
-          currency: r.currency ?? 'INR',
+          currency: r.currency ?? companyCurrency(),
           transactionDate: r.transactionDate ?? '',
           transactionTime: r.transactionTime ?? '',
           location: r.location ?? '',
@@ -166,7 +167,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Spent</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.total ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign(sharedCurrency(filteredTransactions))}{(stats.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -296,7 +297,7 @@ export default function Page() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xl font-semibold text-gray-900">₹{(transaction.amount ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign(transaction.currency)}{(transaction.amount ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-500 mt-1">{transaction.currency}</p>
               </div>
             </div>

@@ -2,9 +2,10 @@
 
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Users, BookOpen, Award, TrendingUp, Clock, Calendar, BarChart3, IndianRupee, AlertCircle } from 'lucide-react';
+import { Users, BookOpen, Award, TrendingUp, Clock, Calendar, BarChart3, Banknote, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface DepartmentTraining {
   department: string;
@@ -173,8 +174,8 @@ export default function TrainingSummaryPage() {
     { key: 'budgetSpent', label: 'Budget Used', sortable: true,
       render: (v: number, row: DepartmentTraining) => (
         <div className="text-sm text-gray-700">
-          <div>₹{(v / 100000).toFixed(1)}L</div>
-          <div className="text-xs text-gray-500">of ₹{((Number(row.budgetTotal) || 0) / 100000).toFixed(1)}L</div>
+          <div>{compactMoney(v)}</div>
+          <div className="text-xs text-gray-500">of {compactMoney(Number(row.budgetTotal) || 0)}</div>
         </div>
       )
     }
@@ -284,10 +285,10 @@ export default function TrainingSummaryPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Budget Utilized</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)}Cr</p>
-              <p className="text-xs text-gray-500">of ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(overallStats.totalBudgetSpent) || 0)}</p>
+              <p className="text-xs text-gray-500">of {compactMoney(Number(overallStats.totalBudget) || 0)}</p>
             </div>
-            <IndianRupee className="h-5 w-5 text-indigo-400" />
+            <Banknote className="h-5 w-5 text-indigo-400" />
           </div>
         </div>
         <div className="bg-white border-2 border-gray-200 rounded-lg p-3">
@@ -351,13 +352,13 @@ export default function TrainingSummaryPage() {
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Budget Allocated</p>
               <p className="text-xl font-semibold text-gray-900">
-                ₹{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)} Crore
+                {currencySign()}{((Number(overallStats.totalBudget) || 0) / 10000000).toFixed(2)} Crore
               </p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Budget Spent</p>
               <p className="text-xl font-semibold text-gray-900">
-                ₹{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)} Crore
+                {currencySign()}{((Number(overallStats.totalBudgetSpent) || 0) / 10000000).toFixed(2)} Crore
               </p>
               <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
                 <div
@@ -372,13 +373,13 @@ export default function TrainingSummaryPage() {
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Remaining Budget</p>
               <p className="text-xl font-semibold text-gray-900">
-                ₹{((overallStats.totalBudget - overallStats.totalBudgetSpent) / 10000000).toFixed(2)} Crore
+                {currencySign()}{((overallStats.totalBudget - overallStats.totalBudgetSpent) / 10000000).toFixed(2)} Crore
               </p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Cost per Employee</p>
               <p className="text-xl font-semibold text-gray-900">
-                ₹{costPerEmployee.toLocaleString('en-IN')}
+                {currencySign()}{costPerEmployee.toLocaleString('en-IN')}
               </p>
             </div>
           </div>

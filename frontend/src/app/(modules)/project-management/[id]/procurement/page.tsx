@@ -15,6 +15,7 @@ import {
     type RequisitionCandidate,
 } from '@/services/pm-execution.service';
 import { Truck, CheckCircle2, FileText } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface MaterialStatus {
     id: string;
@@ -175,7 +176,7 @@ export default function ProcurementDashboard() {
                 </div>
                 <div className="p-3 rounded-lg border border-gray-200 bg-white">
                     <div className="text-xs font-semibold text-slate-400 mb-2">Requisitioned Value</div>
-                    <div className="text-xl font-semibold italic">₹{prs.reduce((n, p) => n + (Number(p.totalAmount) || 0), 0).toLocaleString()}</div>
+                    <div className="text-xl font-semibold italic">{currencySign()}{prs.reduce((n, p) => n + (Number(p.totalAmount) || 0), 0).toLocaleString()}</div>
                     <div className="text-xs text-slate-500 font-semibold mt-1 capitalize">{prs.length} requisition(s) for this project</div>
                 </div>
             </div>

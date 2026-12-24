@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Plus, X, Percent, DollarSign, TrendingUp, Users, Package, Calendar, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, X, Percent, Banknote, TrendingUp, Users, Package, Calendar, AlertCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 export default function EditPricingRulePage() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function EditPricingRulePage() {
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const [stats, setStats] = useState<{ usageCount: number; totalSavings: number; createdDate: string }>({
+  const [stats, setStats] = useState<{ usageCount: number; totalSavings: number; createdDate: string; currency?: string; }>({
     usageCount: 0,
     totalSavings: 0,
     createdDate: '',
@@ -63,7 +64,7 @@ export default function EditPricingRulePage() {
         setStats({
           usageCount: Number(r.usageCount ?? 0),
           totalSavings: Number(r.totalSavings ?? 0),
-          createdDate: (r.createdDate ?? r.createdAt ?? '').toString().slice(0, 10),
+          createdDate: (r.createdDate ?? r.createdAt ?? '').toString().slice(0, 10), currency: r.currency,
         });
       })
       .catch(() => { /* leave defaults on failure */ });
@@ -309,7 +310,7 @@ export default function EditPricingRulePage() {
                         {formData.discountType === 'percentage' ? (
                           <Percent className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         ) : (
-                          <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                          <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         )}
                       </div>
                       {errors.discountValue && <p className="text-red-600 text-sm mt-1">{errors.discountValue}</p>}
@@ -509,7 +510,7 @@ export default function EditPricingRulePage() {
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Total Savings</div>
                     <div className="text-xl font-semibold text-gray-900">
-                      ${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(stats.totalSavings) || 0, stats.currency)}
                     </div>
                   </div>
 
@@ -540,11 +541,11 @@ export default function EditPricingRulePage() {
                       {formData.discountType === 'percentage' ? (
                         <Percent className="w-4 h-4" />
                       ) : (
-                        <DollarSign className="w-4 h-4" />
+                        <Banknote className="w-4 h-4" />
                       )}
                       <span>
                         {formData.discountValue ? (
-                          formData.discountType === 'percentage' ? `${formData.discountValue}%` : `$${formData.discountValue}`
+                          formData.discountType === 'percentage' ? `${formData.discountValue}%` : `${currencySign(stats.currency)}${formData.discountValue}`
                         ) : (
                           '-'
                         )}

@@ -29,6 +29,7 @@ import {
   FormProgressIndicator,
 } from '@/components/ui/FormUX';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
+import { companyCurrency } from '@/lib/currency';
 
 // Field help content
 const FIELD_HELP = {
@@ -162,7 +163,7 @@ export default function UploadBOQEnhancedPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(value);
   };

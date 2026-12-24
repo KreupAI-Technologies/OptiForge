@@ -10,7 +10,7 @@ import {
     User,
     BarChart3,
     ArrowUpRight,
-    DollarSign,
+    Banknote,
     Briefcase,
     Target,
     Filter,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface PipelineData {
     totalPipeline: number;
@@ -108,10 +109,10 @@ export default function PipelineAnalysisReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-xs font-semibold text-gray-400">Total Pipeline</p>
-                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">${((Number(data.totalPipeline) || 0) / 1000000).toFixed(2)}M</p>
+                                    <p className="text-xl font-semibold text-gray-900 mt-1 italic">{compactMoney(Number(data.totalPipeline) || 0)}</p>
                                 </div>
                                 <div className="flex-shrink-0 text-gray-400">
-                                    <DollarSign className="h-4 w-4" />
+                                    <Banknote className="h-4 w-4" />
                                 </div>
                             </div>
                             <p className="mt-3 text-xs font-semibold text-gray-400">Gross unweighted value</p>
@@ -160,13 +161,12 @@ export default function PipelineAnalysisReport() {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <p className="text-xs font-semibold text-gray-400">Weighted Value</p>
-                                    <p className="text-xl font-semibold text-white mt-1 italic">${((Number(data.weightedValue) || 0) / 1000000).toFixed(2)}M</p>
+                                    <p className="text-xl font-semibold text-white mt-1 italic">{compactMoney(Number(data.weightedValue) || 0)}</p>
                                 </div>
                                 <div className="flex-shrink-0 text-gray-400">
                                     <BarChart3 className="h-4 w-4" />
                                 </div>
                             </div>
-                            <p className="mt-3 text-xs font-semibold text-orange-400">Forecast Confidence: High</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -191,26 +191,6 @@ export default function PipelineAnalysisReport() {
                                     <p className="text-xs text-blue-600 mt-1">Detailed conversion metrics by stage</p>
                                 </div>
                             </div>
-                            <div className="mt-3 space-y-2">
-                                <div className="space-y-1.5">
-                                    <div className="flex justify-between text-xs font-semibold capitalize">
-                                        <span className="text-gray-400">Negotiation</span>
-                                        <span className="text-gray-900">$840K (33%)</span>
-                                    </div>
-                                    <div className="w-full bg-gray-100 h-1.5 rounded-full">
-                                        <div className="bg-blue-600 h-full w-[33%] rounded-full"></div>
-                                    </div>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <div className="flex justify-between text-xs font-semibold capitalize">
-                                        <span className="text-gray-400">Proposal</span>
-                                        <span className="text-gray-900">$1.1M (45%)</span>
-                                    </div>
-                                    <div className="w-full bg-gray-100 h-1.5 rounded-full">
-                                        <div className="bg-orange-500 h-full w-[45%] rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
                         </CardContent>
                     </Card>
 
@@ -232,34 +212,8 @@ export default function PipelineAnalysisReport() {
                                     <p className="text-xs text-green-600 mt-1">Inventory of deals per representative</p>
                                 </div>
                             </div>
-                            <div className="mt-3 grid grid-cols-2 gap-2">
-                                <div className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                    <p className="text-xs font-semibold text-gray-400">Top Performer</p>
-                                    <p className="text-sm font-semibold text-gray-900 mt-1">Eleanor Shellstrop</p>
-                                    <p className="text-xs font-semibold text-green-600">$450K in Pipeline</p>
-                                </div>
-                                <div className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                                    <p className="text-xs font-semibold text-gray-400">Velocity King</p>
-                                    <p className="text-sm font-semibold text-gray-900 mt-1">Chidi Anagonye</p>
-                                    <p className="text-xs font-semibold text-blue-600">12 Days Avg Cycle</p>
-                                </div>
-                            </div>
                         </CardContent>
                     </Card>
-                </div>
-
-                {/* Velocity Insights Panel */}
-                <div className="rounded-lg p-3 flex items-center gap-3 border border-gray-200 bg-white">
-                    <div className="flex-shrink-0 text-gray-400">
-                        <TrendingUp className="h-4 w-4" />
-                    </div>
-                    <div>
-                        <h4 className="text-sm font-semibold text-orange-500 mb-1">Funnel Acceleration</h4>
-                        <p className="text-xl font-semibold italic">Your pipeline velocity improved by {data.pipelineVelocity}% since Q3</p>
-                        <p className="text-gray-400 text-xs mt-1 max-w-2xl font-medium">
-                            Average deal closing time has decreased from 45 to 38 days. Focus on moving deals from 'Proposal' to 'Negotiation' to maintain this momentum.
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>

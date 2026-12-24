@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
-import { X, Plus, CheckCircle, XCircle, FileText, Eye, Edit, DollarSign, Users, Send, Download, GitCompare, Award, Clock, Target } from 'lucide-react'
+import { X, Plus, CheckCircle, XCircle, FileText, Eye, Edit, Banknote, Users, Send, Download, GitCompare, Award, Clock, Target } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
 import { currentActorName } from '@/lib/current-actor';
+import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -121,7 +122,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
     category: '',
     priority: 'medium',
     estimatedValue: 0,
-    currency: 'USD',
+    currency: companyCurrency(),
     publishDate: '',
     responseDeadline: '',
     evaluationPeriod: '',
@@ -534,7 +535,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 
               <div className="space-y-2">
                 {[
-                  { key: 'priceWeight', label: 'Price / Commercial', icon: DollarSign },
+                  { key: 'priceWeight', label: 'Price / Commercial', icon: Banknote },
                   { key: 'qualityWeight', label: 'Quality Standards', icon: Award },
                   { key: 'deliveryWeight', label: 'Delivery Time', icon: Clock },
                   { key: 'technicalWeight', label: 'Technical Capability', icon: Target },
@@ -671,7 +672,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
                   </div>
                   <div>
                     <p className="text-purple-700">Estimated Value:</p>
-                    <p className="font-semibold text-gray-900">${(formData.estimatedValue ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(formData.currency)}{(formData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>
@@ -1282,7 +1283,7 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
               </div>
               <div>
                 <p className="text-purple-700">Total Amount:</p>
-                <p className="font-semibold text-gray-900">${((Number(bid.totalAmount) || 0) / 1000).toFixed(0)}K</p>
+                <p className="font-semibold text-gray-900">{compactMoney(Number(bid.totalAmount) || 0)}</p>
               </div>
               <div>
                 <p className="text-purple-700">Overall Score:</p>

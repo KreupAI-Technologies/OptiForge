@@ -8,11 +8,12 @@ import { exportToCsv } from '@/lib/export'
 import {
   Building2,
   PieChart,
-  DollarSign,
+  Banknote,
   TrendingUp,
   Download,
   RefreshCw,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface ConsolidatedEntity {
   name: string
@@ -93,7 +94,7 @@ export default function FinancialConsolidationPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       notation: 'compact',
       compactDisplay: 'short'
@@ -144,7 +145,7 @@ export default function FinancialConsolidationPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           {[
-            { label: 'Consolidated Revenue', value: consolidated.revenue, icon: DollarSign, color: 'blue' },
+            { label: 'Consolidated Revenue', value: consolidated.revenue, icon: Banknote, color: 'blue' },
             { label: 'Consolidated Assets', value: consolidated.assets, icon: Building2, color: 'green' },
             { label: 'Net Income', value: consolidated.netIncome, icon: TrendingUp, color: 'purple' },
             { label: 'Total Equity', value: consolidated.equity, icon: PieChart, color: 'orange' }

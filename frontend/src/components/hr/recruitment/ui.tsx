@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Shell } from '@/components/sales/DialogShell';
+import { companyCurrency } from '@/lib/currency';
 
 export { Shell };
 
@@ -15,7 +16,7 @@ export const when = (s?: string | null) => (s ? dateTimeText(s, 'en-IN', { dateS
 export const money = (n?: number | string | null) =>
   n === undefined || n === null || n === ''
     ? '—'
-    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(Number(n) || 0);
 export const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
 export const TONE: Record<string, string> = {

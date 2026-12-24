@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { procurementRFQService, RFQStatus } from '@/services/procurement-rfq.service'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency } from '@/lib/currency';
 
 interface RFQ {
   id: string
@@ -143,7 +144,7 @@ export default function ProcurementRFQPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(value)
   }

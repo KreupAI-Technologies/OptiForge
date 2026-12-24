@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Edit, Trash2, Eye, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ContactRole {
   id: string;
@@ -23,7 +24,7 @@ interface ContactRole {
   isBudgetHolder: boolean;
   isInfluencer: boolean;
   createdDate: string;
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive'; currency?: string;
 }
 
 interface RoleContact {
@@ -38,7 +39,7 @@ interface RoleContact {
   status: 'engaged' | 'cold' | 'hot';
   dealsPending: number;
   dealsClosed: number;
-  totalValue: number;
+  totalValue: number; currency?: string;
 }
 
 const toRole = (r: any): ContactRole => ({
@@ -57,7 +58,7 @@ const toRole = (r: any): ContactRole => ({
     isBudgetHolder: r.isBudgetHolder ?? false,
     isInfluencer: r.isInfluencer ?? false,
     createdDate: r.createdDate ?? r.createdAt ?? '',
-    status: (r.status ?? 'active') as ContactRole['status'],
+    status: (r.status ?? 'active') as ContactRole['status'], currency: r.currency,
   });
 
 const ROLE_FIELDS: FieldDef[] = [
@@ -150,7 +151,7 @@ export default function ContactRolesPage() {
           status: (c.status ?? 'cold') as RoleContact['status'],
           dealsPending: Number(c.dealsPending ?? 0),
           dealsClosed: Number(c.dealsClosed ?? 0),
-          totalValue: Number(c.totalValue ?? 0),
+          totalValue: Number(c.totalValue ?? 0), currency: c.currency,
         })));
       } catch (e: any) {
         if (!mounted) return;
@@ -258,7 +259,7 @@ export default function ContactRolesPage() {
             <div className="flex items-center justify-between mb-2">
               <Target className="w-5 h-5" />
             </div>
-            <div className="text-xl font-semibold mb-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(roles))}</div>
             <div className="text-gray-600">Avg Deal Size</div>
           </div>
 
@@ -410,7 +411,7 @@ export default function ContactRolesPage() {
                     Avg Deal Size
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(role.avgDealSize) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(role.avgDealSize) || 0, role.currency)}
                   </div>
                 </div>
 
@@ -555,7 +556,7 @@ export default function ContactRolesPage() {
                           <div>
                             <div className="text-xs text-gray-600 mb-1">Value</div>
                             <div className="text-base font-semibold text-blue-600">
-                              ${((Number(contact.totalValue) || 0) / 1000000).toFixed(1)}M
+                              {compactMoney(Number(contact.totalValue) || 0, contact.currency)}
                             </div>
                           </div>
                         </div>

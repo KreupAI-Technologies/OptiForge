@@ -34,6 +34,7 @@ import { apiErrorMessage, pmRequisitions } from '@/services/pm-execution.service
 import { PrintPreview } from '@/components/print/PrintPreview';
 import { POTemplate } from '@/components/print/PDFTemplates';
 import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
+import { companyCurrency } from '@/lib/currency';
 
 // Field help content
 const FIELD_HELP = {
@@ -291,7 +292,7 @@ export default function POCreationEnhancedPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(value);
   };

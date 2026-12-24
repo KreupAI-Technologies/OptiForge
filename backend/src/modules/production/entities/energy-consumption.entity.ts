@@ -44,7 +44,7 @@ export class EnergyConsumption {
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   cost: number;
 
-  @Column({ type: 'varchar', length: 10, default: 'USD' })
+  @Column({ type: 'varchar', length: 10, default: 'INR' })
   currency: string;
 
   @Column({ type: 'decimal', precision: 8, scale: 4, nullable: true })

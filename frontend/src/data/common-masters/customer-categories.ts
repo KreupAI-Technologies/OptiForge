@@ -37,7 +37,7 @@ export interface CustomerCategory {
 
   isActive: boolean;
   createdBy: string;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 export function getCustomerCategoryStats(rows: CustomerCategory[]) {

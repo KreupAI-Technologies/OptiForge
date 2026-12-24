@@ -27,6 +27,7 @@ import {
   CreateVersionModal,
   BOMVersion as ModalBOMVersion
 } from '@/components/production/bom/BOMVersionModals';
+import { currencySign } from '@/lib/currency';
 
 interface BOMVersion {
   id: string;
@@ -49,7 +50,7 @@ interface BOMVersion {
   approvedDate: string;
   effectiveFrom: string;
   effectiveTo: string;
-  notes: string;
+  notes: string; currency?: string;
 }
 
 export default function BOMVersionsPage() {
@@ -89,7 +90,7 @@ export default function BOMVersionsPage() {
           approvedDate: r.approvedDate ?? '',
           effectiveFrom: r.effectiveFrom ?? '',
           effectiveTo: r.effectiveTo ?? '',
-          notes: r.notes ?? '',
+          notes: r.notes ?? '', currency: r.currency,
         }));
         if (!cancelled) setVersions(mapped);
       } catch (err) {
@@ -139,7 +140,7 @@ export default function BOMVersionsPage() {
       <div className={`flex items-center gap-1 ${isIncrease ? 'text-red-600' : 'text-green-600'}`}>
         {isIncrease ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
         <span className="text-sm font-medium">
-          {isIncrease ? '+' : ''}₹{Math.abs(change).toLocaleString()} ({isIncrease ? '+' : ''}{changePercent.toFixed(1)}%)
+          {isIncrease ? '+' : ''}{currencySign()}{Math.abs(change).toLocaleString()} ({isIncrease ? '+' : ''}{changePercent.toFixed(1)}%)
         </span>
       </div>
     );
@@ -380,7 +381,7 @@ export default function BOMVersionsPage() {
                       <div className="text-gray-900">{version.totalComponents}</div>
                     </td>
                     <td>
-                      <div className="font-medium text-gray-900">₹{(version.totalMfgCost ?? 0).toLocaleString()}</div>
+                      <div className="font-medium text-gray-900">{currencySign(version.currency)}{(version.totalMfgCost ?? 0).toLocaleString()}</div>
                     </td>
                     <td>
                       {getCostChangeIndicator(version.costChange, version.costChangePercent)}

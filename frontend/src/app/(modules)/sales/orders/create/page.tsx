@@ -16,6 +16,7 @@ import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSal
 import { DocLine, documentTotals, lineErrors, newLine, parseLinesCsv } from '@/components/sales/document/lines';
 import { printSalesDocument } from '@/components/sales/document/print';
 import ViewDialog from '@/components/sales/ViewDialog';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
@@ -81,7 +82,7 @@ function FromQuotationDialog({ onClose }: { onClose: () => void }) {
               <tr key={q.id} className="border-t">
                 <td>{q.quotationNumber}</td>
                 <td>{q.customerName}</td>
-                <td className="text-right">₹{money(Number(q.totalAmount) || 0)}</td>
+                <td className="text-right">{currencySign(q.currency)}{money(Number(q.totalAmount) || 0)}</td>
                 <td className="text-right">
                   <Button size="sm" type="button" disabled={busy !== null} onClick={() => convert(q)}>
                     {busy === q.id ? 'Creating…' : 'Create order'}
@@ -238,7 +239,7 @@ export default function CreateSalesOrderPage() {
           ['Shipping', shippingMethod],
           ['Priority', priority],
         ],
-        currency: 'INR',
+        currency: companyCurrency(),
         lines,
         notes,
         terms,
@@ -398,7 +399,7 @@ export default function CreateSalesOrderPage() {
               date={orderDate}
               products={masters.products}
               taxRates={masters.taxRates}
-              currencySymbol="₹"
+              currencySymbol={currencySign()}
             />
           </section>
 
@@ -420,10 +421,10 @@ export default function CreateSalesOrderPage() {
                Summary
             </h2>
             <dl className="space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>₹{money(totals.gross)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd className="text-orange-600">-₹{money(totals.discount)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-500">Tax</dt><dd>₹{money(totals.tax)}</dd></div>
-              <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd className="text-blue-700">₹{money(totals.total)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>{currencySign()}{money(totals.gross)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd className="text-orange-600">-{currencySign()}{money(totals.discount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Tax</dt><dd>{currencySign()}{money(totals.tax)}</dd></div>
+              <div className="flex justify-between border-t pt-2 text-base font-semibold"><dt>Total</dt><dd className="text-blue-700">{currencySign()}{money(totals.total)}</dd></div>
             </dl>
             <p className="text-xs text-gray-500 mt-3">
               Confirming needs the customer&apos;s PO number and a delivery address; the order then waits for approval by another user before production and billing.

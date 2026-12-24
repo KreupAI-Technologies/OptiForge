@@ -8,11 +8,12 @@ import {
   Clock,
   CheckCircle2,
   Users,
-  DollarSign,
+  Banknote,
   Target,
   Activity,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney } from '@/lib/currency';
 
 interface Project {
   id: string;
@@ -38,7 +39,7 @@ interface Project {
   issuesOpen: number;
   riskLevel: 'low' | 'medium' | 'high' | 'critical';
   healthScore: number;
-  lastUpdated: string;
+  lastUpdated: string; currency?: string;
 }
 
 const CATEGORIES: Project['category'][] = ['construction', 'it', 'manufacturing', 'infrastructure', 'r&d'];
@@ -107,7 +108,7 @@ export default function ProjectsDashboardPage() {
               ? (r.riskLevel as Project['riskLevel'])
               : 'low',
             healthScore: 0,
-            lastUpdated: String(r.updatedAt ?? ''),
+            lastUpdated: String(r.updatedAt ?? ''), currency: r.currency as string | undefined,
           };
         });
         setRows(mapped);
@@ -299,10 +300,10 @@ export default function ProjectsDashboardPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-gray-600 text-sm font-medium">Total Budget</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
-          <p className="text-xs text-gray-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalBudget) || 0)}</p>
+          <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(stats.totalSpent) || 0)} spent</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -434,7 +435,7 @@ export default function ProjectsDashboardPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
               <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
                 <p className="text-xs text-blue-600 font-medium mb-1">Budget</p>
-                <p className="text-base font-semibold text-blue-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(2)}Cr</p>
+                <p className="text-base font-semibold text-blue-900">{compactMoney(Number(project.budget) || 0, project.currency)}</p>
                 <p className="text-xs text-blue-700 mt-1">
                   {(project.budget > 0 ? (project.spent / project.budget) * 100 : 0).toFixed(0)}% spent
                 </p>
@@ -442,7 +443,7 @@ export default function ProjectsDashboardPage() {
 
               <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
                 <p className="text-xs text-purple-600 font-medium mb-1">Actual Spent</p>
-                <p className="text-base font-semibold text-purple-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(2)}Cr</p>
+                <p className="text-base font-semibold text-purple-900">{compactMoney(Number(project.spent) || 0, project.currency)}</p>
                 <p className="text-xs text-purple-700 mt-1">To date</p>
               </div>
 
@@ -459,7 +460,7 @@ export default function ProjectsDashboardPage() {
                 <p className={`text-base font-semibold ${
                   project.forecast <= project.budget ? 'text-green-900' : 'text-red-900'
                 }`}>
-                  ₹{((Number(project.forecast) || 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney(Number(project.forecast) || 0, project.currency)}
                 </p>
                 <p className={`text-xs mt-1 ${
                   project.forecast <= project.budget ? 'text-green-700' : 'text-red-700'

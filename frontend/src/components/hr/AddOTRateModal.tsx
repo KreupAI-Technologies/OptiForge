@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
-import { X, DollarSign, Save, AlertCircle } from 'lucide-react';
+import { X, Banknote, Save, AlertCircle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface AddOTRateModalProps {
   isOpen: boolean;
@@ -74,7 +75,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
         {/* Header */}
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4" />
+            <Banknote className="w-4 h-4" />
             <h2 className="text-base font-semibold">Add New OT Rate</h2>
           </div>
           <button
@@ -122,7 +123,7 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Base Hourly Rate (₹) <span className="text-red-500">*</span>
+                Base Hourly Rate ({currencySign()}) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -160,13 +161,13 @@ export function AddOTRateModal({ isOpen, onClose, onSubmit }: AddOTRateModalProp
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Calculated OT Rate</p>
                   <p className="text-xl font-semibold text-gray-900">
-                    ₹{calculateOTRate().toLocaleString('en-IN')}/hr
+                    {currencySign()}{calculateOTRate().toLocaleString('en-IN')}/hr
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    ₹{parseFloat(formData.hourlyRate).toLocaleString('en-IN')} × {formData.multiplier}x
+                    {currencySign()}{parseFloat(formData.hourlyRate).toLocaleString('en-IN')} × {formData.multiplier}x
                   </p>
                 </div>
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
               </div>
             </div>
           )}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Save, Phone, Mail, AlertCircle, X } from 'lucide-react';
 import { estimationResourceRateService } from '@/services/estimation-resource-rate.service'
+import { currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -365,10 +366,10 @@ export default function AddSubcontractorPage() {
 
                   <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Rate (₹) <span className="text-red-500">*</span>
+                      Rate ({currencySign()}) <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                       <input
                         type="number"
                         value={rate}
@@ -620,7 +621,7 @@ export default function AddSubcontractorPage() {
                   <div className="pt-3 border-t border-gray-200">
                     <p className="text-xs text-gray-500 mb-2">Rate Information</p>
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                      <p className="text-xl font-semibold text-gray-900">₹{rate || '0.00'}</p>
+                      <p className="text-xl font-semibold text-gray-900">{currencySign()}{rate || '0.00'}</p>
                       <p className="text-sm text-gray-600 mt-1">per {unit}</p>
                       {minimumOrder && (
                         <p className="text-xs text-gray-600 mt-2">Min: {minimumOrder} {unit}</p>

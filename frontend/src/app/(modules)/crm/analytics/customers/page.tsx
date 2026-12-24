@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Users, TrendingUp, DollarSign, Repeat, ShoppingCart } from 'lucide-react';
+import { Users, TrendingUp, Banknote, Repeat, ShoppingCart } from 'lucide-react';
 import crmService from '@/services/crm.service';
+import { compactMoney } from '@/lib/currency';
 
 const SEGMENT_COLORS = [
   'bg-primary-600',
@@ -160,20 +161,20 @@ export default function CustomerAnalyticsPage() {
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Total Revenue</span>
-              <DollarSign className="w-4 h-4 text-purple-600" />
+              <Banknote className="w-4 h-4 text-purple-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900">
-              ${(totalRevenue / 1000000).toFixed(2)}M
+              {compactMoney(totalRevenue)}
             </div>
           </div>
 
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-600">Avg LTV</span>
-              <DollarSign className="w-4 h-4 text-teal-600" />
+              <Banknote className="w-4 h-4 text-teal-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900">
-              ${(avgLifetimeValue / 1000).toFixed(0)}K
+              {compactMoney(avgLifetimeValue)}
             </div>
           </div>
 
@@ -191,7 +192,7 @@ export default function CustomerAnalyticsPage() {
               <Repeat className="w-4 h-4 text-blue-600" />
             </div>
             <div className="text-xl font-semibold text-gray-900">
-              ${(avgRevPerCustomer / 1000).toFixed(1)}K
+              {compactMoney(avgRevPerCustomer)}
             </div>
           </div>
         </div>
@@ -220,7 +221,7 @@ export default function CustomerAnalyticsPage() {
                         style={{ width: `${item.percentage}%` }}
                       ></div>
                     </div>
-                    <span className="text-xs text-gray-600 w-20 text-right">${((Number(item.revenue) || 0) / 1000).toFixed(0)}K</span>
+                    <span className="text-xs text-gray-600 w-20 text-right">{compactMoney(Number(item.revenue) || 0)}</span>
                   </div>
                 </div>
               ))}
@@ -249,7 +250,7 @@ export default function CustomerAnalyticsPage() {
                         style={{ width: `${item.percentage}%` }}
                       ></div>
                     </div>
-                    <span className="text-xs text-gray-600 w-20 text-right">${((Number(item.revenue) || 0) / 1000).toFixed(0)}K</span>
+                    <span className="text-xs text-gray-600 w-20 text-right">{compactMoney(Number(item.revenue) || 0)}</span>
                   </div>
                 </div>
               ))}
@@ -273,11 +274,11 @@ export default function CustomerAnalyticsPage() {
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Revenue</div>
-                    <div className="text-xl font-semibold">${((Number(segment.revenue) || 0) / 1000000).toFixed(2)}M</div>
+                    <div className="text-xl font-semibold">{compactMoney(Number(segment.revenue) || 0)}</div>
                   </div>
                   <div>
                     <div className="text-sm opacity-90">Avg LTV</div>
-                    <div className="text-xl font-semibold">${((Number(segment.avgLifetimeValue) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-xl font-semibold">{compactMoney(Number(segment.avgLifetimeValue) || 0)}</div>
                   </div>
                 </div>
               </div>
@@ -312,7 +313,7 @@ export default function CustomerAnalyticsPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-semibold text-gray-900">${((customer.lifetimeValue ?? 0) / 1000).toFixed(0)}K</div>
+                      <div className="font-semibold text-gray-900">{compactMoney(customer.lifetimeValue ?? 0)}</div>
                       <span className="text-xs text-gray-600">{customer.totalOrders ?? 0} orders</span>
                     </div>
                   </div>

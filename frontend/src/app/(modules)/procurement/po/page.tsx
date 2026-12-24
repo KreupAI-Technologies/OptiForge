@@ -4,9 +4,10 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, ShoppingCart, Package, Clock, CheckCircle, DollarSign, Calendar, AlertCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, ShoppingCart, Package, Clock, CheckCircle, Banknote, Calendar, AlertCircle } from 'lucide-react';
 import { purchaseOrderService } from '@/services/purchase-order.service';
 import { readable } from '@/lib/readable';
+import { compactMoney, companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface PurchaseOrder {
   id: string;
@@ -83,7 +84,7 @@ function mapPurchaseOrder(raw: any): PurchaseOrder {
     createdBy: raw?.createdBy ?? '',
     approvedBy: raw?.approvedBy ?? undefined,
     notes: raw?.notes ?? '',
-    currency: raw?.currency ?? 'USD',
+    currency: raw?.currency ?? companyCurrency(),
   };
 }
 
@@ -252,10 +253,10 @@ export default function PurchaseOrdersPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(purchaseOrders))}
                 </p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -377,9 +378,9 @@ export default function PurchaseOrdersPage() {
                     </div>
                   </td>
                   <td>
-                    <div className="font-semibold text-green-700">${(po.grandTotal ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Base: ${(po.totalAmount ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Tax: ${(po.taxAmount ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-green-700">{currencySign(po.currency)}{(po.grandTotal ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Base: {currencySign(po.currency)}{(po.totalAmount ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Tax: {currencySign(po.currency)}{(po.taxAmount ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${priorityColors[po.priority]}`}>

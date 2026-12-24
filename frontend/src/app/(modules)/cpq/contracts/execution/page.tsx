@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { sharedCurrency } from '@/lib/currency';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileCheck, Search, Download, CheckCircle, Clock, AlertTriangle, RefreshCw, Eye, Mail, Printer, PenTool } from 'lucide-react'
@@ -89,7 +90,7 @@ export default function CPQContractsExecutionPage() {
         <Stat icon={<PenTool className="h-4 w-4 text-blue-600" />} label="In signature" value={contracts.filter((c) => inTab(c, 'signature')).length} />
         <Stat icon={<CheckCircle className="h-4 w-4 text-green-600" />} label="Active" value={contracts.filter((c) => c.status === 'Active').length} />
         <Stat icon={<AlertTriangle className="h-4 w-4 text-orange-600" />} label="Expiring" value={contracts.filter(expiring).length} />
-        <Stat icon={<FileCheck className="h-4 w-4 text-purple-600" />} label="Active value" value={money(contracts.filter((c) => c.status === 'Active').reduce((s, c) => s + Number(c.totalValue || 0), 0))} />
+        <Stat icon={<FileCheck className="h-4 w-4 text-purple-600" />} label="Active value" value={money(contracts.filter((c) => c.status === 'Active').reduce((s, c) => s + Number(c.totalValue || 0), 0), sharedCurrency(contracts))} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">

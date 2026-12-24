@@ -5,6 +5,7 @@ import { percentOf } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import { currencySign } from '@/lib/currency';
 
 /** A row of procurement/sourcing-strategies as the backend returns it. */
 export interface SourcingStrategyRecord {
@@ -29,7 +30,7 @@ export interface SourcingStrategyRecord {
 
 export const STRATEGY_STATUSES = ['planned', 'active', 'in_progress', 'on_hold', 'completed', 'cancelled'] as const
 
-const money = (n: number) => `$${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`
+const money = (n: number) => `${currencySign()}${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`
 const label = (s: string) => s.replace(/_/g, ' ')
 
 export function ViewStrategyModal({

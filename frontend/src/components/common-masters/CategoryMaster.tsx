@@ -3,9 +3,10 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Folder, FolderTree, DollarSign, List, ChevronRight, ChevronDown } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Folder, FolderTree, Banknote, List, ChevronRight, ChevronDown } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { currencySign } from '@/lib/currency';
 
 interface Category {
   id: string;
@@ -306,7 +307,7 @@ export default function CategoryMaster() {
                 {category.statistics.itemCount} items
               </div>
               <div className="text-sm text-gray-600">
-                ${(category.statistics.totalValue ?? 0).toLocaleString()}
+                {currencySign()}{(category.statistics.totalValue ?? 0).toLocaleString()}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -494,8 +495,8 @@ export default function CategoryMaster() {
                     </td>
                     <td>
                       <div className="text-gray-900">{category.statistics.itemCount} items</div>
-                      <div className="text-gray-500">${(category.statistics.totalValue ?? 0).toLocaleString()}</div>
-                      <div className="text-gray-500">Avg: ${category.statistics.averagePrice}</div>
+                      <div className="text-gray-500">{currencySign()}{(category.statistics.totalValue ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">Avg: {currencySign()}{category.statistics.averagePrice}</div>
                     </td>
                     <td>
                       <span className={getStatusBadge(category.status)}>
@@ -603,7 +604,7 @@ function CategoryModal({ category, categories, onSave, onClose, activeTab, setAc
 
   const tabs = [
     { id: 'basic', label: 'Basic Info', icon: Folder },
-    { id: 'rules', label: 'Business Rules', icon: DollarSign },
+    { id: 'rules', label: 'Business Rules', icon: Banknote },
     { id: 'display', label: 'Display Settings', icon: Eye }
   ];
 

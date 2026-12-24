@@ -8,6 +8,7 @@ import { ArrowLeft, Save, X, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { MasterDataService, MDCustomer, MDEmployee, mdLabel } from '@/services/master-data.service';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 interface Quote {
   id: string;
@@ -38,6 +39,8 @@ interface QuoteItem {
 }
 
 export default function QuoteEditPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const quoteId = params?.id as string;
@@ -58,7 +61,7 @@ export default function QuoteEditPage() {
   const [employeesLoading, setEmployeesLoading] = useState(false);
 
   // Live product catalogue for the "Add from catalogue" picker.
-  const [products, setProducts] = useState<{ id: string; name: string; price: number; description: string }[]>([]);
+  const [products, setProducts] = useState<{ id: string; name: string; price: number; description: string; currency?: string; }[]>([]);
   const [showProductPicker, setShowProductPicker] = useState(false);
 
   useEffect(() => {
@@ -80,7 +83,7 @@ export default function QuoteEditPage() {
             id: p.id ?? String(i),
             name: p.name ?? p.productName ?? 'Product',
             price: Number(p.basePrice ?? p.price ?? p.unitPrice ?? 0),
-            description: p.description ?? '',
+            description: p.description ?? '', currency: p.currency,
           })),
         );
       })
@@ -108,6 +111,7 @@ export default function QuoteEditPage() {
     crmService.quotes
       .getById(quoteId)
       .then((record: any) => {
+        setDocCurrency((record as { currency?: string } | null)?.currency);
         if (cancelled || !record || typeof record !== 'object') return;
         setExistingQuote({
           id: record.id ?? quoteId,
@@ -538,7 +542,7 @@ export default function QuoteEditPage() {
                           <div className="font-medium text-gray-900 text-sm">{p.name}</div>
                           <div className="text-xs text-gray-600">{p.description}</div>
                         </div>
-                        <div className="text-sm font-semibold text-blue-600">${(p.price ?? 0).toLocaleString()}</div>
+                        <div className="text-sm font-semibold text-blue-600">{currencySign(p.currency)}{(p.price ?? 0).toLocaleString()}</div>
                       </div>
                     </button>
                   ))}
@@ -624,7 +628,7 @@ export default function QuoteEditPage() {
                         {/* Unit Price */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Unit Price ($) *
+                            Unit Price ({currencySign(docCurrency)}) *
                           </label>
                           <input
                             type="number"
@@ -644,7 +648,7 @@ export default function QuoteEditPage() {
                         {/* Discount */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Discount ($)
+                            Discount ({currencySign(docCurrency)})
                           </label>
                           <input
                             type="number"
@@ -662,7 +666,7 @@ export default function QuoteEditPage() {
                             Total
                           </label>
                           <div className="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg font-semibold text-gray-900">
-                            ${calculateItemTotal(item).toLocaleString()}
+                            {currencySign(docCurrency)}{calculateItemTotal(item).toLocaleString()}
                           </div>
                         </div>
                       </div>
@@ -677,15 +681,15 @@ export default function QuoteEditPage() {
                   <div className="w-full max-w-xs space-y-2">
                     <div className="flex items-center justify-between text-gray-700">
                       <span>Subtotal:</span>
-                      <span className="font-semibold">${(totals.subtotal ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold">{currencySign(docCurrency)}{(totals.subtotal ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-orange-600">
                       <span>Total Discount:</span>
-                      <span className="font-semibold">-${(totals.totalDiscount ?? 0).toLocaleString()}</span>
+                      <span className="font-semibold">-{currencySign(docCurrency)}{(totals.totalDiscount ?? 0).toLocaleString()}</span>
                     </div>
                     <div className="flex items-center justify-between text-xl font-semibold text-gray-900 pt-2 border-t border-gray-300">
                       <span>Total:</span>
-                      <span>${(totals.total ?? 0).toLocaleString()}</span>
+                      <span>{currencySign(docCurrency)}{(totals.total ?? 0).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -719,7 +723,7 @@ export default function QuoteEditPage() {
 
                 <div className="pt-3 border-t border-gray-200">
                   <p className="text-sm text-gray-500 mb-1">Current Total</p>
-                  <p className="text-xl font-semibold text-green-600">${(totals.total ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">{currencySign(docCurrency)}{(totals.total ?? 0).toLocaleString()}</p>
                 </div>
               </div>
             </div>

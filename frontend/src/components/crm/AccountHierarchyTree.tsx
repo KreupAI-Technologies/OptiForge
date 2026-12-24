@@ -11,7 +11,7 @@ import {
   MapPin,
   Package,
   Users,
-  DollarSign,
+  Banknote,
   Mail,
   Phone,
   Globe,
@@ -22,6 +22,7 @@ import {
   Link as LinkIcon,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 export interface AccountNode {
   id: string;
@@ -39,7 +40,7 @@ export interface AccountNode {
   activeContracts: number;
   relationshipStart: string;
   status: 'active' | 'inactive' | 'pending';
-  children?: AccountNode[];
+  children?: AccountNode[]; currency?: string;
 }
 
 export interface AccountHierarchyTreeProps {
@@ -294,14 +295,14 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                     <div className="bg-green-50 rounded p-2">
                       <p className="text-xs text-green-600 mb-1">Revenue</p>
                       <p className="text-base font-semibold text-green-900">
-                        ${((Number(node.annualRevenue) || 0) / 1000000).toFixed(1)}M
+                        {compactMoney(Number(node.annualRevenue) || 0, node.currency)}
                       </p>
                     </div>
                   )}
                   <div className="bg-purple-50 rounded p-2">
                     <p className="text-xs text-purple-600 mb-1">Account Value</p>
                     <p className="text-base font-semibold text-purple-900">
-                      ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
+                      {compactMoney(Number(node.accountValue) || 0, node.currency)}
                     </p>
                   </div>
                   <div className="bg-orange-50 rounded p-2">
@@ -402,13 +403,13 @@ export const AccountHierarchyTree: React.FC<AccountHierarchyTreeProps> = ({
           <p className="text-sm text-gray-600">Employees</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
-          <DollarSign className="w-4 h-4 mb-2" />
-          <p className="text-xl font-semibold">${(stats.revenue / 1000000000).toFixed(1)}B</p>
+          <Banknote className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">{currencySign(stats.currency)}{(stats.revenue / 1000000000).toFixed(1)}B</p>
           <p className="text-sm text-gray-600">Total Revenue</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
-          <DollarSign className="w-4 h-4 mb-2" />
-          <p className="text-xl font-semibold">${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M</p>
+          <Banknote className="w-4 h-4 mb-2" />
+          <p className="text-xl font-semibold">{compactMoney(Number(stats.accountValue) || 0)}</p>
           <p className="text-sm text-gray-600">Account Value</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">

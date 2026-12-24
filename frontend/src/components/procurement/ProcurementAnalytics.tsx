@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Calendar,
-  DollarSign,
+  Banknote,
   Download,
   Eye,
   FileText,
@@ -205,7 +205,7 @@ const ProcurementAnalytics: React.FC = () => {
     <div className="space-y-2">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
         <Kpi
-          icon={<DollarSign className="h-5 w-5 text-blue-500" />}
+          icon={<Banknote className="h-5 w-5 text-blue-500" />}
           label="Spend (approved purchase orders)"
           value={t ? money(t.spend) : '—'}
           sub={t ? <span className={changeTone(t.change)}>{changeText(t.change)}</span> : null}

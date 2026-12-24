@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { TrendingUp, TrendingDown, Filter, Target, Award, XCircle, Calendar, BarChart3 } from 'lucide-react';
 import { estimationAnalyticsService, WinLossAnalysis } from '@/services/estimation-analytics.service'
+import { compactMoney } from '@/lib/currency';
 
 interface WinLossData {
   category: string
@@ -17,7 +18,7 @@ interface WinLossData {
   avgWinValue: number
   avgLossValue: number
   totalWonValue: number
-  totalLostValue: number
+  totalLostValue: number; currency?: string;
 }
 
 interface LossReason {
@@ -75,7 +76,7 @@ export default function EstimationAnalyticsWinLossPage() {
       avgWinValue: 0,
       avgLossValue: 0,
       totalWonValue: 0,
-      totalLostValue: 0
+      totalLostValue: 0, currency: c.currency
     }
   })
 
@@ -163,7 +164,7 @@ export default function EstimationAnalyticsWinLossPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Won</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{totalWon}</p>
-              <p className="text-xs text-gray-600 mt-1">₹{(totalWonValue / 10000000).toFixed(1)}Cr value</p>
+              <p className="text-xs text-gray-600 mt-1">{compactMoney(totalWonValue)} value</p>
             </div>
             <Award className="h-4 w-4 text-gray-400" />
           </div>
@@ -174,7 +175,7 @@ export default function EstimationAnalyticsWinLossPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Lost</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{totalLost}</p>
-              <p className="text-xs text-gray-600 mt-1">₹{(totalLostValue / 10000000).toFixed(1)}Cr value</p>
+              <p className="text-xs text-gray-600 mt-1">{compactMoney(totalLostValue)} value</p>
             </div>
             <XCircle className="h-4 w-4 text-gray-400" />
           </div>
@@ -247,13 +248,13 @@ export default function EstimationAnalyticsWinLossPage() {
                   <td className="text-center">
                     <div className="flex flex-col items-center">
                       <span className="font-semibold text-green-600">{data.won}</span>
-                      <span className="text-xs text-gray-500">₹{((Number(data.totalWonValue) || 0) / 10000000).toFixed(1)}Cr</span>
+                      <span className="text-xs text-gray-500">{compactMoney(Number(data.totalWonValue) || 0, data.currency)}</span>
                     </div>
                   </td>
                   <td className="text-center">
                     <div className="flex flex-col items-center">
                       <span className="font-semibold text-red-600">{data.lost}</span>
-                      <span className="text-xs text-gray-500">₹{((Number(data.totalLostValue) || 0) / 10000000).toFixed(1)}Cr</span>
+                      <span className="text-xs text-gray-500">{compactMoney(Number(data.totalLostValue) || 0, data.currency)}</span>
                     </div>
                   </td>
                   <td className="text-center">
@@ -273,15 +274,15 @@ export default function EstimationAnalyticsWinLossPage() {
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-gray-900">
-                      ₹{((Number(data.totalWonValue) || 0) / 10000000).toFixed(2)}Cr
+                      {compactMoney(Number(data.totalWonValue) || 0, data.currency)}
                     </div>
-                    <div className="text-xs text-gray-500">Avg: ₹{((Number(data.avgWinValue) || 0) / 100000).toFixed(1)}L</div>
+                    <div className="text-xs text-gray-500">Avg: {compactMoney(Number(data.avgWinValue) || 0, data.currency)}</div>
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-gray-900">
-                      ₹{((Number(data.totalLostValue) || 0) / 10000000).toFixed(2)}Cr
+                      {compactMoney(Number(data.totalLostValue) || 0, data.currency)}
                     </div>
-                    <div className="text-xs text-gray-500">Avg: ₹{((Number(data.avgLossValue) || 0) / 100000).toFixed(1)}L</div>
+                    <div className="text-xs text-gray-500">Avg: {compactMoney(Number(data.avgLossValue) || 0, data.currency)}</div>
                   </td>
                 </tr>
               ))}
@@ -321,7 +322,7 @@ export default function EstimationAnalyticsWinLossPage() {
                     <div className="flex items-center justify-between mt-1">
                       <span className="text-xs text-gray-500">{Number(reason.percentage ?? 0).toFixed(1)}% of losses</span>
                       {reason.avgValue > 0 && (
-                        <span className="text-xs text-gray-500">Avg: ₹{((Number(reason.avgValue) || 0) / 100000).toFixed(1)}L</span>
+                        <span className="text-xs text-gray-500">Avg: {compactMoney(Number(reason.avgValue) || 0)}</span>
                       )}
                     </div>
                   </div>

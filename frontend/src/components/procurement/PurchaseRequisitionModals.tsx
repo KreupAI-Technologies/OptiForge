@@ -27,6 +27,7 @@ import {
   Upload,
   Download,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // ============================================================================
 // SUBMIT REQUISITION MODAL
@@ -368,7 +369,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
                       <label className="block text-sm font-medium text-gray-700 mb-1">Total Price</label>
                       <input
                         type="text"
-                        value={`$${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}`}
+                        value={`${currencySign()}${((parseFloat(item.quantity) || 0) * (parseFloat(item.unitPrice) || 0)).toFixed(2)}`}
                         readOnly
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       />
@@ -392,7 +393,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
             {/* Total */}
             <div className="rounded-lg flex items-center justify-between px-3 py-2 bg-white border border-gray-200">
               <span className="text-base font-semibold text-gray-900">Total Requisition Amount</span>
-              <span className="text-xl font-semibold text-gray-900">${calculateTotal().toFixed(2)}</span>
+              <span className="text-xl font-semibold text-gray-900">{currencySign()}{calculateTotal().toFixed(2)}</span>
             </div>
           </div>
 
@@ -548,7 +549,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
               </div>
               <div>
                 <span className="text-gray-600">Total Amount:</span>
-                <span className="ml-2 font-medium text-blue-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
+                <span className="ml-2 font-medium text-blue-600">{currencySign()}{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-gray-600">Priority:</span>
@@ -772,7 +773,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
   const [billingAddress, setBillingAddress] = useState('')
   const [specialInstructions, setSpecialInstructions] = useState('')
   const [incoterms, setIncoterms] = useState('FOB')
-  const [currency, setCurrency] = useState('USD')
+  const [currency, setCurrency] = useState(companyCurrency())
   const [taxRate, setTaxRate] = useState('10')
   const [discountPercent, setDiscountPercent] = useState('0')
   const [includeTax, setIncludeTax] = useState(true)
@@ -842,7 +843,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600">Requisition Total</p>
-                <p className="text-xl font-semibold text-gray-900">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{requisition?.totalAmount?.toLocaleString('en-IN')}</p>
               </div>
             </div>
           </div>
@@ -1074,23 +1075,23 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
             <div className="bg-white p-3 rounded-lg border border-gray-200 space-y-2">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600">Subtotal</span>
-                <span className="font-medium">${Number(totals.subtotal ?? 0).toFixed(2)}</span>
+                <span className="font-medium">{currencySign()}{Number(totals.subtotal ?? 0).toFixed(2)}</span>
               </div>
               {parseFloat(discountPercent) > 0 && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Discount ({discountPercent}%)</span>
-                  <span className="font-medium text-green-600">-${Number(totals.discount ?? 0).toFixed(2)}</span>
+                  <span className="font-medium text-green-600">-{currencySign()}{Number(totals.discount ?? 0).toFixed(2)}</span>
                 </div>
               )}
               {includeTax && (
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Tax ({taxRate}%)</span>
-                  <span className="font-medium">${Number(totals.tax ?? 0).toFixed(2)}</span>
+                  <span className="font-medium">{currencySign()}{Number(totals.tax ?? 0).toFixed(2)}</span>
                 </div>
               )}
               <div className="border-t pt-2 flex items-center justify-between">
                 <span className="font-semibold text-gray-900">Total Amount</span>
-                <span className="text-xl font-semibold text-gray-900">${Number(totals.total ?? 0).toFixed(2)}</span>
+                <span className="text-xl font-semibold text-gray-900">{currencySign()}{Number(totals.total ?? 0).toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1202,7 +1203,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
               </div>
               <div>
                 <span className="text-gray-600">Total Amount:</span>
-                <span className="ml-2 font-medium text-blue-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
+                <span className="ml-2 font-medium text-blue-600">{currencySign()}{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-gray-600">Priority:</span>

@@ -38,6 +38,7 @@ import { useProjectContext } from '@/context/ProjectContext';
 import { apiClient } from '@/services/api/client';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface TeamMember {
     id: string;
@@ -75,7 +76,7 @@ export default function CreateProjectPage() {
     const [endDate, setEndDate] = useState('');
     const [estimatedBudget, setEstimatedBudget] = useState('');
     const [contractValue, setContractValue] = useState('');
-    const [currency, setCurrency] = useState('INR');
+    const [currency, setCurrency] = useState(companyCurrency());
 
     // Project Management
     const [projectManager, setProjectManager] = useState('');
@@ -568,7 +569,7 @@ export default function CreateProjectPage() {
                                     Estimated Budget <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                                     <input
                                         type="number"
                                         value={estimatedBudget}
@@ -585,7 +586,7 @@ export default function CreateProjectPage() {
                                     Contract Value <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
                                     <input
                                         type="number"
                                         value={contractValue}
@@ -603,7 +604,7 @@ export default function CreateProjectPage() {
                                         <p className="text-sm text-green-900">
                                             <span className="font-semibold">Estimated Profit Margin:</span>{' '}
                                             {percentText(parseFloat(contractValue) - parseFloat(estimatedBudget), parseFloat(contractValue), 2)}%
-                                            {' '}(₹{(parseFloat(contractValue) - parseFloat(estimatedBudget)).toLocaleString('en-IN')})
+                                            {' '}({currencySign()}{(parseFloat(contractValue) - parseFloat(estimatedBudget)).toLocaleString('en-IN')})
                                         </p>
                                     </div>
                                 </div>

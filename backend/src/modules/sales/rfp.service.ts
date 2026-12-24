@@ -50,7 +50,7 @@ export class RFPService {
       createdBy,
       // A new RFP is a draft or submitted for review; approval is its own action.
       status: createRFPDto.status === RFPStatus.SUBMITTED ? RFPStatus.SUBMITTED : RFPStatus.DRAFT,
-      currency: createRFPDto.currency || 'USD',
+      currency: createRFPDto.currency || 'INR',
       items: createRFPDto.items.map((item) => ({
         ...item,
         id: uuidv4(),

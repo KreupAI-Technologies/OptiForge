@@ -4,6 +4,7 @@
  * approval is capped by what the coverage pays and the value cap left.
  */
 import { apiClient, call } from './crm-api';
+import { currencySign } from '@/lib/currency';
 
 export type WarrantyState = 'active' | 'expiring' | 'expired' | 'void';
 export type ClaimStatus = 'submitted' | 'under_review' | 'approved' | 'rejected' | 'closed';
@@ -239,7 +240,7 @@ export const fmtDate = (v: string | null | undefined) =>
 export const fmtDateTime = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
 export const fmtMoney = (v: string | number | null | undefined) =>
-  v == null ? '-' : `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  v == null ? '-' : `${currencySign()}${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 export const humanise = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ') : '-');
 export const isoDay = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

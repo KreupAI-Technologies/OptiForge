@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { MasterDataService, MDVendor, mdLabel } from '@/services/master-data.service';
 import { InvoiceService, InvoiceType } from '@/services/invoice.service';
 import { ArrowLeft, Save, Plus, Trash2, FileCheck } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface BillLineItem {
@@ -326,7 +327,7 @@ export default function AddPayablePage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 2,
     }).format(amount);
   };
@@ -595,7 +596,7 @@ export default function AddPayablePage() {
                   {/* Unit Price */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Unit Price (₹) <span className="text-red-500">*</span>
+                      Unit Price ({currencySign()}) <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="number"

@@ -8,6 +8,7 @@ import { Download, MapPin, Package } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface StockAvailabilityData {
     totalItems: number;
@@ -90,7 +91,7 @@ export default function StockAvailabilityReport() {
                 />
                 <ClickableKPICard
                     title="Total Value"
-                    value={`₹${((Number(data.totalValue) || 0) / 100000).toFixed(1)}L`}
+                    value={`${compactMoney(Number(data.totalValue) || 0)}`}
                     color="green"
                     onClick={() => router.push('/reports/inventory/valuation')}
                 />

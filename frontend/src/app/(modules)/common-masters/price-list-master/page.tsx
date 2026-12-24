@@ -10,7 +10,7 @@ import {
   Download,
   Filter,
   X,
-  DollarSign,
+  Banknote,
   Calendar,
   Tag,
   CheckCircle,
@@ -24,9 +24,10 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { PriceList } from '@/data/common-masters/price-lists';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 function getCurrencySymbol(currency: string): string {
-  const symbols: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£', AED: 'د.إ' };
+  const symbols: Record<string, string> = { INR: currencySign(), USD: currencySign(), EUR: '€', GBP: '£', AED: 'د.إ' };
   return symbols[currency] || currency;
 }
 
@@ -57,7 +58,7 @@ export default function PriceListMasterPage() {
     priceListName: '',
     description: '',
     priceListType: 'standard',
-    currency: 'INR',
+    currency: companyCurrency(),
     effectiveFrom: '',
     effectiveTo: '',
     isActive: true,
@@ -95,7 +96,7 @@ export default function PriceListMasterPage() {
           discountPercentage: p.discountPercentage !== null && p.discountPercentage !== undefined ? Number(p.discountPercentage) : undefined,
           applicableFor: (p.applicableFor === 'purchase' ? 'purchase' : 'sales') as PriceList['applicableFor'],
           customerCategory: p.customerCategory ?? undefined,
-          currency: p.currency ?? 'INR',
+          currency: p.currency ?? companyCurrency(),
           effectiveFrom,
           validFrom: effectiveFrom,
           effectiveTo,
@@ -153,7 +154,7 @@ export default function PriceListMasterPage() {
       priceListName: '',
       description: '',
       priceListType: 'standard',
-      currency: 'INR',
+      currency: companyCurrency(),
       effectiveFrom: '',
       effectiveTo: '',
       isActive: true,
@@ -168,7 +169,7 @@ export default function PriceListMasterPage() {
       priceListName: priceList.priceListName,
       description: priceList.description || '',
       priceListType: priceList.priceListType || 'standard',
-      currency: priceList.currency || 'INR',
+      currency: priceList.currency || companyCurrency(),
       effectiveFrom: (priceList.effectiveFrom || '').slice(0, 10),
       effectiveTo: (priceList.effectiveTo || '').slice(0, 10),
       isActive: priceList.isActive,
@@ -736,7 +737,7 @@ export default function PriceListMasterPage() {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <DollarSign className={`w-6 h-6 ${selectedPriceList.isActive ? 'text-green-600' : 'text-gray-500'}`} />
+                    <Banknote className={`w-6 h-6 ${selectedPriceList.isActive ? 'text-green-600' : 'text-gray-500'}`} />
                     <h2 className="text-base font-semibold text-gray-900">
                       {selectedPriceList.priceListName}
                     </h2>

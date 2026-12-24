@@ -2,6 +2,7 @@
 
 import { PricingCrud, FieldDef, ColumnDef, opts, dateRange } from '@/components/cpq/PricingCrud'
 import { cpqProductService, ProductBundle } from '@/services/cpq/cpq-product.service'
+import { companyCurrency } from '@/lib/currency';
 
 const fields: FieldDef[] = [
   { key: 'bundleCode', label: 'Bundle code', type: 'text', required: true },
@@ -65,7 +66,7 @@ export default function CPQProductsBundlesPage() {
       resource={resource as never}
       fields={fields}
       columns={columns}
-      defaults={{ bundleType: 'fixed', basePrice: 0, discountPercentage: 0, currency: 'INR', isActive: true, items: [{ quantity: 1, isOptional: 'false' }] }}
+      defaults={{ bundleType: 'fixed', basePrice: 0, discountPercentage: 0, currency: companyCurrency(), isActive: true, items: [{ quantity: 1, isOptional: 'false' }] }}
       csvName="cpq-bundles"
       search={(r) => `${r.bundleCode} ${r.name} ${r.description ?? ''}`}
       rowLabel={(r) => `Bundle ${r.bundleCode}`}

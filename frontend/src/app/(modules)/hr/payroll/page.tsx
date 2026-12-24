@@ -9,7 +9,7 @@ import {
   FileDown,
   Eye,
   CheckCircle,
-  DollarSign,
+  Banknote,
   AlertCircle,
   TrendingUp,
   Loader2,
@@ -18,6 +18,7 @@ import { PayrollService, SalarySlip } from '@/services/payroll.service'
 import { PayrollRunsService, apiError } from '@/services/payroll-runs.service'
 import { exportToCsv } from '@/lib/export'
 import { readable } from '@/lib/readable';
+import { currencySign } from '@/lib/currency';
 
 interface PayrollRecord {
   id: string
@@ -205,9 +206,9 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Payroll</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalPayroll ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalPayroll ?? 0).toLocaleString()}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -215,7 +216,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Paid This Month</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.paidThisMonth ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.paidThisMonth ?? 0).toLocaleString()}</p>
               </div>
               <CheckCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -225,7 +226,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Pending Payments</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.pendingPayments ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.pendingPayments ?? 0).toLocaleString()}</p>
               </div>
               <AlertCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -235,7 +236,7 @@ export default function PayrollPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Avg Salary</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.avgSalary ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.avgSalary ?? 0).toLocaleString()}</p>
               </div>
               <TrendingUp className="h-4 w-4 text-gray-400" />
             </div>
@@ -345,22 +346,22 @@ export default function PayrollPage() {
                       {record.payPeriod}
                     </td>
                     <td className="text-gray-900">
-                      ₹{(record.basicSalary ?? 0).toLocaleString()}
+                      {currencySign()}{(record.basicSalary ?? 0).toLocaleString()}
                     </td>
                     <td>
-                      <div className="text-gray-900">₹{totalAllowances.toLocaleString()}</div>
+                      <div className="text-gray-900">{currencySign()}{totalAllowances.toLocaleString()}</div>
                       <div className="text-xs text-gray-500">
                         HRA + Transport + Medical
                       </div>
                     </td>
                     <td>
-                      <div className="text-gray-900">₹{totalDeductions.toLocaleString()}</div>
+                      <div className="text-gray-900">{currencySign()}{totalDeductions.toLocaleString()}</div>
                       <div className="text-xs text-gray-500">
                         Tax + PF + Insurance
                       </div>
                     </td>
                     <td className="font-semibold text-gray-900">
-                      ₹{(record.netSalary ?? 0).toLocaleString()}
+                      {currencySign()}{(record.netSalary ?? 0).toLocaleString()}
                     </td>
                     <td>
                       <span className={`px-1.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded ${getStatusColor(record.status)}`}>

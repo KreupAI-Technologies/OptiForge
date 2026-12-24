@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Plus, AlertCircle, CheckCircle, TrendingUp, TrendingDown, Award, Lightbulb, Save } from 'lucide-react';
 import { QuoteMarginAnalysis, MarginGuardrail, GuardrailType } from './MarginAnalysis';
+import { currencySign } from '@/lib/currency';
 
 // Create/Edit Guardrail Modal
 interface GuardrailModalProps {
@@ -114,7 +115,7 @@ export const GuardrailModal: React.FC<GuardrailModalProps> = ({ isOpen, onClose,
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Threshold * {formData.type.includes('margin') || formData.type.includes('discount') ? '(%)' : '($)'}
+                Threshold * {formData.type.includes('margin') || formData.type.includes('discount') ? '(%)' : `(${currencySign()})`}
               </label>
               <input
                 type="number"
@@ -272,15 +273,15 @@ export const ViewQuoteDetailModal: React.FC<ViewQuoteDetailModalProps> = ({ isOp
           <div className="grid grid-cols-4 gap-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Revenue</p>
-              <p className="text-xl font-semibold text-gray-900">${(quote.totalRevenue ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{(quote.totalRevenue ?? 0).toLocaleString()}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Cost</p>
-              <p className="text-xl font-semibold text-gray-900">${(quote.totalCost ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{(quote.totalCost ?? 0).toLocaleString()}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Margin</p>
-              <p className="text-xl font-semibold text-gray-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign()}{(quote.totalMargin ?? 0).toLocaleString()}</p>
             </div>
             <div className={`rounded-lg p-3 border ${getStatusColor(quote.status)} border-l-${quote.status === 'excellent' ? 'purple' : quote.status === 'healthy' ? 'green' : quote.status === 'warning' ? 'yellow' : 'red'}-500`}>
               <p className="text-sm mb-1">Margin %</p>
@@ -338,35 +339,35 @@ export const ViewQuoteDetailModal: React.FC<ViewQuoteDetailModalProps> = ({ isOp
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-gray-600">Quantity: {product.quantity}</p>
-                      <p className="text-base font-semibold text-blue-600">${(product.totalRevenue ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-blue-600">{currencySign()}{(product.totalRevenue ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-6 gap-2 text-sm">
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Base Price</p>
-                      <p className="font-semibold">${Number(product.basePrice ?? 0).toFixed(2)}</p>
+                      <p className="font-semibold">{currencySign()}{Number(product.basePrice ?? 0).toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Discount</p>
                       <p className="font-semibold text-orange-600">{Number(product.discountPercent ?? 0).toFixed(1)}%</p>
-                      <p className="text-xs text-gray-600">${Number(product.discountAmount ?? 0).toFixed(2)}</p>
+                      <p className="text-xs text-gray-600">{currencySign()}{Number(product.discountAmount ?? 0).toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Selling Price</p>
-                      <p className="font-semibold text-blue-600">${Number(product.sellingPrice ?? 0).toFixed(2)}</p>
+                      <p className="font-semibold text-blue-600">{currencySign()}{Number(product.sellingPrice ?? 0).toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Cost</p>
-                      <p className="font-semibold">${Number(product.cost ?? 0).toFixed(2)}</p>
+                      <p className="font-semibold">{currencySign()}{Number(product.cost ?? 0).toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Margin</p>
-                      <p className="font-semibold text-green-600">${Number(product.marginAmount ?? 0).toFixed(2)}</p>
+                      <p className="font-semibold text-green-600">{currencySign()}{Number(product.marginAmount ?? 0).toFixed(2)}</p>
                     </div>
                     <div>
                       <p className="text-gray-500 text-xs mb-1">Total Margin</p>
-                      <p className="font-semibold text-green-700">${(product.totalMargin ?? 0).toLocaleString()}</p>
+                      <p className="font-semibold text-green-700">{currencySign()}{(product.totalMargin ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
 
@@ -396,9 +397,9 @@ export const ViewQuoteDetailModal: React.FC<ViewQuoteDetailModalProps> = ({ isOp
                       <div className="flex-1 text-xs">
                         <p className="font-semibold text-blue-900 mb-1">Optimization Recommendation:</p>
                         <p className="text-blue-800">
-                          Adjust selling price to <span className="font-semibold">${Number(product.recommendedPrice ?? 0).toFixed(2)}</span> to achieve{' '}
+                          Adjust selling price to <span className="font-semibold">{currencySign()}{Number(product.recommendedPrice ?? 0).toFixed(2)}</span> to achieve{' '}
                           <span className="font-semibold">{product.recommendedMargin?.toFixed(1)}% margin</span>
-                          {' '}(+${((product.recommendedPrice || 0) * product.quantity - product.totalRevenue).toFixed(0)} revenue)
+                          {' '}(+{currencySign()}{((product.recommendedPrice || 0) * product.quantity - product.totalRevenue).toFixed(0)} revenue)
                         </p>
                       </div>
                     </div>

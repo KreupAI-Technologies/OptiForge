@@ -25,7 +25,7 @@ export interface Opportunity {
   createdAt: string;
   winReason?: string;
   lossReason?: string;
-  competitor?: string;
+  competitor?: string; currency?: string;
 }
 
 export interface CreateOpportunityDto {

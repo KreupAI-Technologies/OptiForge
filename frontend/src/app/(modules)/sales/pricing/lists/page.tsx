@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Search,
-  IndianRupee,
+  Banknote,
   TrendingUp,
   TrendingDown,
   Edit,
@@ -18,14 +18,15 @@ import apiClient from '@/lib/api-client';
 import { exportToCsv } from '@/lib/export';
 import RecordDialog, { Field } from '@/components/sales/RecordDialog';
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const ITEM_FIELDS = (editing: boolean): Field[] => [
   { key: 'productCode', label: 'Product code', required: true, readOnly: editing, help: 'The item code quotations and orders use' },
   { key: 'productName', label: 'Product name', required: true },
   { key: 'category', label: 'Category' },
   { key: 'unit', label: 'Unit', placeholder: 'Nos' },
-  { key: 'basePrice', label: 'Base (list) price ₹', type: 'number', min: 0 },
-  { key: 'currentPrice', label: 'Current price ₹', type: 'number', required: true, min: 0.01 },
+  { key: 'basePrice', label: `Base (list) price ${currencySign()}`, type: 'number', min: 0 },
+  { key: 'currentPrice', label: `Current price ${currencySign()}`, type: 'number', required: true, min: 0.01 },
   { key: 'effectiveFrom', label: 'Effective from', type: 'date' },
   { key: 'moq', label: 'Minimum order qty', type: 'number', min: 0, step: 1 },
 ];
@@ -185,11 +186,11 @@ export default function PriceListsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-gray-600 text-sm font-medium">Average Price</p>
-                <p className="text-xl font-semibold mt-2">₹{(avgPrice / 1000).toFixed(1)}K</p>
+                <p className="text-xl font-semibold mt-2">{compactMoney(avgPrice)}</p>
                 <p className="text-gray-600 text-xs mt-1">Across all products</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
-                <IndianRupee className="h-4 w-4" />
+                <Banknote className="h-4 w-4" />
               </div>
             </div>
           </div>
@@ -282,10 +283,10 @@ export default function PriceListsPage() {
                       </span>
                     </td>
                     <td className="text-right">
-                      <span className="text-gray-600">₹{(product.basePrice ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-gray-600">{currencySign()}{(product.basePrice ?? 0).toLocaleString('en-IN')}</span>
                     </td>
                     <td className="text-right">
-                      <span className="font-semibold text-gray-900">₹{(product.currentPrice ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">{currencySign()}{(product.currentPrice ?? 0).toLocaleString('en-IN')}</span>
                     </td>
                     <td className="text-center">
                       {product.priceChange !== 0 ? (
@@ -396,9 +397,9 @@ export default function PriceListsPage() {
             rows={[
               ['Category', viewing.category],
               ['Unit', viewing.unit],
-              ['Base price', `₹${(viewing.basePrice ?? 0).toLocaleString('en-IN')}`],
-              ['Current price', `₹${(viewing.currentPrice ?? 0).toLocaleString('en-IN')}`],
-              ['Last change', viewing.priceChange ? `${viewing.priceChange > 0 ? '+' : ''}₹${(viewing.priceChange ?? 0).toLocaleString('en-IN')} (${viewing.priceChangePercent}%)` : 'None'],
+              ['Base price', `${currencySign()}${(viewing.basePrice ?? 0).toLocaleString('en-IN')}`],
+              ['Current price', `${currencySign()}${(viewing.currentPrice ?? 0).toLocaleString('en-IN')}`],
+              ['Last change', viewing.priceChange ? `${viewing.priceChange > 0 ? '+' : ''}${currencySign()}${(viewing.priceChange ?? 0).toLocaleString('en-IN')} (${viewing.priceChangePercent}%)` : 'None'],
               ['Effective from', viewing.effectiveFrom ? String(viewing.effectiveFrom).slice(0, 10) : ''],
               ['Minimum order qty', viewing.moq || ''],
             ]}
@@ -424,7 +425,7 @@ export default function PriceListsPage() {
                   <tr key={i} className="border-t">
                     <td>{b.minQuantity}{b.maxQuantity && b.maxQuantity < 1e9 ? `–${b.maxQuantity}` : '+'}</td>
                     <td className="text-right">{b.discountPercentage}%</td>
-                    <td className="text-right">{b.pricePerUnit !== undefined ? `₹${(b.pricePerUnit ?? 0).toLocaleString('en-IN')}` : '—'}</td>
+                    <td className="text-right">{b.pricePerUnit !== undefined ? `${currencySign()}${(b.pricePerUnit ?? 0).toLocaleString('en-IN')}` : '—'}</td>
                   </tr>
                 ))}
               </tbody>

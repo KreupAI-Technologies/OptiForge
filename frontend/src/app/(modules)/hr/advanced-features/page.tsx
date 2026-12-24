@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Users,
-  DollarSign,
+  Banknote,
   Shield,
   TrendingUp,
   UserPlus,
@@ -111,7 +111,7 @@ export default function HRAdvancedFeaturesPage() {
 
   const tabs = [
     { id: 'self-service', label: 'Employee Self-Service', icon: Users, component: EmployeeSelfService },
-    { id: 'payroll', label: 'Advanced Payroll', icon: DollarSign, component: AdvancedPayroll },
+    { id: 'payroll', label: 'Advanced Payroll', icon: Banknote, component: AdvancedPayroll },
     { id: 'compliance', label: 'Compliance Tracking', icon: Shield, component: ComplianceTracking },
     { id: 'analytics', label: 'Talent Analytics', icon: TrendingUp, component: TalentAnalytics },
     { id: 'onboarding', label: 'Onboarding Workflow', icon: UserPlus, component: OnboardingWorkflow },

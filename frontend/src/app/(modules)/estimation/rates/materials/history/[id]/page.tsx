@@ -3,8 +3,9 @@
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import { ArrowLeft, TrendingUp, TrendingDown, Calendar, User, DollarSign, Clock } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, Calendar, User, Banknote, Clock } from 'lucide-react';
 import { estimationMaterialCostService } from '@/services/estimation-material-cost.service'
+import { currencySign } from '@/lib/currency';
 
 interface RateHistory {
   id: string
@@ -148,7 +149,7 @@ export default function MaterialRateHistoryPage() {
               </div>
               <div>
                 <p className="text-sm text-gray-500 mb-1">Current Rate</p>
-                <p className="text-base font-semibold text-blue-600">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
+                <p className="text-base font-semibold text-blue-600">{currencySign()}{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
               </div>
             </div>
           </div>
@@ -159,10 +160,10 @@ export default function MaterialRateHistoryPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Current Rate</p>
-                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{Number(materialInfo.currentRate ?? 0).toFixed(2)}</p>
                   <p className="text-xs text-gray-600 mt-1">per {materialInfo.unit}</p>
                 </div>
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
               </div>
             </div>
 
@@ -170,7 +171,7 @@ export default function MaterialRateHistoryPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Average Rate</p>
-                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgRate.toFixed(2)}</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{avgRate.toFixed(2)}</p>
                   <p className="text-xs text-gray-600 mt-1">Historical avg</p>
                 </div>
                 <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -181,7 +182,7 @@ export default function MaterialRateHistoryPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Rate Range</p>
-                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{minRate} - ₹{maxRate}</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{minRate} - {currencySign()}{maxRate}</p>
                   <p className="text-xs text-gray-600 mt-1">Min - Max</p>
                 </div>
                 <TrendingDown className="h-4 w-4 text-gray-400" />
@@ -223,11 +224,11 @@ export default function MaterialRateHistoryPage() {
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex items-center gap-3">
                       <div className={`p-2 rounded-lg ${getTrendBgColor(record.changePercentage)}`}>
-                        {getTrendIcon(record.changePercentage) || <DollarSign className="w-4 h-4 text-gray-500" />}
+                        {getTrendIcon(record.changePercentage) || <Banknote className="w-4 h-4 text-gray-500" />}
                       </div>
                       <div>
                         <div className="flex items-center gap-3">
-                          <p className="text-xl font-semibold text-gray-900">₹{Number(record.rate ?? 0).toFixed(2)}</p>
+                          <p className="text-xl font-semibold text-gray-900">{currencySign()}{Number(record.rate ?? 0).toFixed(2)}</p>
                           {record.changePercentage !== null && (
                             <span className={`px-2 py-1 rounded text-sm font-semibold ${getTrendColor(record.changePercentage)}`}>
                               {record.changePercentage > 0 ? '+' : ''}{Number(record.changePercentage ?? 0).toFixed(2)}%

@@ -17,7 +17,7 @@ import {
   ArrowDownCircle,
   Eye,
   TrendingUp,
-  DollarSign,
+  Banknote,
   RefreshCw,
   Info,
   CheckCircle,
@@ -26,6 +26,7 @@ import { exportToCsv, printCurrentView } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
 import { monthRange } from '@/lib/local-day';
 import { lookup } from '@/lib/lookup';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface LedgerTransaction {
@@ -47,7 +48,7 @@ interface Account {
   name: string;
   type: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
   openingBalance: number;
-  openingBalanceType: 'Dr' | 'Cr';
+  openingBalanceType: 'Dr' | 'Cr'; currency?: string;
 }
 
 interface MonthBreakdown {
@@ -120,7 +121,7 @@ export default function LedgerReportPage() {
           name: a.name,
           type: mapAccountType(a.type),
           openingBalance: Number(a.balance) || 0,
-          openingBalanceType: Number(a.balance) >= 0 ? 'Dr' : 'Cr',
+          openingBalanceType: Number(a.balance) >= 0 ? 'Dr' : 'Cr', currency: a.currency,
         }));
         setAccounts(mapped);
         // Honour URL param (by code) if present, otherwise default to first
@@ -355,7 +356,7 @@ export default function LedgerReportPage() {
                 <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Opening Balance:</span>
                   <span className={`text-sm font-semibold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
-                    ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
+                    {currencySign(account.currency)}{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </div>
               </div>
@@ -369,7 +370,7 @@ export default function LedgerReportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Opening Balance</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(account.openingBalance) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(account.openingBalance) || 0, account.currency)}</p>
                 <p className="text-xs text-gray-600 mt-1">{account.openingBalanceType}</p>
               </div>
               <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -380,7 +381,7 @@ export default function LedgerReportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Debits</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalDebit / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalDebit)}</p>
               </div>
               <ArrowUpCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -390,7 +391,7 @@ export default function LedgerReportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Credits</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalCredit / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalCredit)}</p>
               </div>
               <ArrowDownCircle className="h-4 w-4 text-gray-400" />
             </div>
@@ -400,10 +401,10 @@ export default function LedgerReportPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Closing Balance</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">₹{(closingBalance / 1000).toFixed(0)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(closingBalance)}</p>
                 <p className="text-xs text-gray-600 mt-1">Dr</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -510,16 +511,16 @@ export default function LedgerReportPage() {
                   <tr key={month.month}>
                     <td className="font-semibold text-gray-900">{month.month}</td>
                     <td className="text-right font-semibold text-gray-700">
-                      ₹{(month.openingBalance ?? 0).toLocaleString()}
+                      {currencySign()}{(month.openingBalance ?? 0).toLocaleString()}
                     </td>
                     <td className="text-right font-semibold text-orange-700">
-                      ₹{(month.totalDebit ?? 0).toLocaleString()}
+                      {currencySign()}{(month.totalDebit ?? 0).toLocaleString()}
                     </td>
                     <td className="text-right font-semibold text-green-700">
-                      ₹{(month.totalCredit ?? 0).toLocaleString()}
+                      {currencySign()}{(month.totalCredit ?? 0).toLocaleString()}
                     </td>
                     <td className="text-right font-semibold text-blue-700">
-                      ₹{(month.closingBalance ?? 0).toLocaleString()} {month.balanceType}
+                      {currencySign()}{(month.closingBalance ?? 0).toLocaleString()} {month.balanceType}
                     </td>
                     <td className="text-center">
                       <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-semibold">
@@ -549,9 +550,9 @@ export default function LedgerReportPage() {
                 <th>Entry No.</th>
                 <th>Description</th>
                 <th>Type</th>
-                <th className="text-right">Debit (₹)</th>
-                <th className="text-right">Credit (₹)</th>
-                <th className="text-right">Balance (₹)</th>
+                <th className="text-right">Debit ({currencySign()})</th>
+                <th className="text-right">Credit ({currencySign()})</th>
+                <th className="text-right">Balance ({currencySign()})</th>
                 <th className="text-center">Actions</th>
               </tr>
             </thead>
@@ -568,7 +569,7 @@ export default function LedgerReportPage() {
                 <td className="text-right text-gray-400">-</td>
                 <td className="text-right">
                   <span className={`font-semibold ${account.openingBalanceType === 'Dr' ? 'text-orange-700' : 'text-green-700'}`}>
-                    ₹{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
+                    {currencySign(account.currency)}{(account.openingBalance ?? 0).toLocaleString()} {account.openingBalanceType}
                   </span>
                 </td>
                 <td></td>
@@ -632,11 +633,11 @@ export default function LedgerReportPage() {
                     <span className="text-gray-900">Closing Balance</span>
                   </div>
                 </td>
-                <td className="text-right text-orange-700">₹{totalDebit.toLocaleString()}</td>
-                <td className="text-right text-green-700">₹{totalCredit.toLocaleString()}</td>
+                <td className="text-right text-orange-700">{currencySign()}{totalDebit.toLocaleString()}</td>
+                <td className="text-right text-green-700">{currencySign()}{totalCredit.toLocaleString()}</td>
                 <td className="text-right">
                   <span className="font-semibold text-gray-900 text-base">
-                    ₹{closingBalance.toLocaleString()} Dr
+                    {currencySign()}{closingBalance.toLocaleString()} Dr
                   </span>
                 </td>
                 <td></td>

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { LogisticsService, type LogisticsSpendAnalytics } from '@/services/logistics.service';
 import { toCsv } from '@/lib/csv';
+import { currencySign } from '@/lib/currency';
 
 /**
  * Logistics spend: carrier freight invoices (before tax), fuel fills,
@@ -37,7 +38,7 @@ function periodRange(id: string, today = new Date()): { startDate: string; endDa
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 const money = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `₹${inr.format(v)}`;
+  v === null || v === undefined ? '—' : `${currencySign()}${inr.format(v)}`;
 const monthLabel = (key: string) =>
   new Date(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1).toLocaleString('en-IN', {
     month: 'short',
@@ -171,7 +172,7 @@ export default function SpendAnalyticsPage() {
             />
             <Stat
               label="Fleet cost per km"
-              value={data.costPerKm === null ? '—' : `₹${Number(data.costPerKm ?? 0).toFixed(2)}`}
+              value={data.costPerKm === null ? '—' : `${currencySign()}${Number(data.costPerKm ?? 0).toFixed(2)}`}
               sub={`${inr.format(data.distanceKm)} km over ${data.trips} trips`}
             />
             <Stat

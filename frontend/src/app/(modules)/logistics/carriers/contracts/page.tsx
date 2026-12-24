@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import { FileText, Search, Plus, DollarSign, Clock, CheckCircle2, AlertTriangle, XCircle, ChevronRight, MoreVertical, Eye, Edit, AlertCircle } from 'lucide-react';
+import { FileText, Search, Plus, Banknote, Clock, CheckCircle2, AlertTriangle, XCircle, ChevronRight, MoreVertical, Eye, Edit, AlertCircle } from 'lucide-react';
 import {
     RecordDetailsDialog,
     RecordFormDialog,
@@ -12,6 +12,7 @@ import {
     type FieldDef,
     type FormValues,
 } from '@/components/logistics/RecordDialogs';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CarrierContract {
     id: string;
@@ -274,11 +275,11 @@ export default function CarrierContractsPage() {
                         <div>
                             <p className="text-xs font-semibold text-gray-500">Total Value</p>
                             <p className="text-xl font-semibold text-gray-900 mt-1 italic">
-                                ₹{((Number(contractStats.totalValue) || 0) / 1000000).toFixed(2)}M
+                                {compactMoney(Number(contractStats.totalValue) || 0)}
                             </p>
                         </div>
                         <div className="flex-shrink-0 text-gray-400">
-                            <DollarSign className="h-4 w-4" />
+                            <Banknote className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -371,7 +372,7 @@ export default function CarrierContractsPage() {
                                         </div>
                                     </td>
                                     <td className="text-center">
-                                        <span className="font-semibold text-gray-900">₹{(contract.value ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold text-gray-900">{currencySign()}{(contract.value ?? 0).toLocaleString()}</span>
                                     </td>
                                     <td className="text-center">
                                         <span className="text-xs font-semibold text-blue-600">{contract.sla}</span>

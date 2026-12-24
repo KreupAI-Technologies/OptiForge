@@ -8,6 +8,7 @@ import { useLoader } from '@/components/ui/LiveTabShell';
 import { FinancialReportsService, type TrialBalanceRow } from '@/services/financial-reports.service';
 import { Figure, PeriodControls, StatementFrame } from '@/components/finance/statements/StatementParts';
 import { formatAmount, resolvePeriod, type PeriodKey } from '@/components/finance/statements/statement-periods';
+import { companyCurrency } from '@/lib/currency';
 
 const TYPES = ['Asset', 'Liability', 'Equity', 'Income', 'Expense'] as const;
 const amt = (n: number, cur: string) => (n ? formatAmount(n, cur) : '');
@@ -24,7 +25,7 @@ export default function TrialBalanceReportPage() {
     () => FinancialReportsService.getTrialBalance({ startDate: range.from, endDate: range.to, includeZeroBalances: showZero }),
     [range.from, range.to, showZero],
   );
-  const cur = tb?.currency ?? 'INR';
+  const cur = tb?.currency ?? companyCurrency();
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (tb?.data ?? []).filter(

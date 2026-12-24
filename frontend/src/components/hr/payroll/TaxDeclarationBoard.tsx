@@ -8,6 +8,7 @@ import { Shell } from '@/components/sales/DialogShell';
 import { EmployeeOption, HrLoansService } from '@/services/hr-loans.service';
 import { apiError, cappedTotal, currentFinancialYear, TAX_SECTIONS, TaxDeclaration, TaxDeclarationService } from '@/services/payroll-revisions.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, SearchBox, StatGrid, TableShell, useBoardAction } from '@/components/hr/safety/BoardKit';
+import { currencySign } from '@/lib/currency';
 
 const TONE: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-700',
@@ -16,7 +17,8 @@ const TONE: Record<string, string> = {
   approved: 'bg-green-100 text-green-800',
   rejected: 'bg-red-100 text-red-800',
 };
-const inr = (v: unknown) => `₹${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+// Indian income-tax declarations: rupees whatever the company currency is.
+const inr = (v: unknown) => `${currencySign('INR')}${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const empName = (e: EmployeeOption) => e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode;
 
 type Dialog =

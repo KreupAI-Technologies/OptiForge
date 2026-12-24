@@ -14,7 +14,7 @@ import {
   Download,
   MapPin,
   Mail,
-  DollarSign,
+  Banknote,
   CheckCircle,
   XCircle,
   AlertCircle,
@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
+import { companyCurrency } from '@/lib/currency';
 
 // Interface matching the structure used in the UI
 // Mapped from Backend Entity: Company
@@ -243,7 +244,7 @@ const CompanyMaster: React.FC = () => {
           fax: ''
         },
         financial: {
-          baseCurrency: 'USD',
+          baseCurrency: companyCurrency(),
           fiscalYearStart: '01-01',
           reportingCurrency: ''
         },
@@ -263,7 +264,7 @@ const CompanyMaster: React.FC = () => {
           name: formData.name,
           taxId: formData.taxId,
           registrationNumber: formData.registrationNumber,
-          baseCurrency: formData.financial?.baseCurrency || 'USD',
+          baseCurrency: formData.financial?.baseCurrency || companyCurrency(),
           fiscalYearStart: formData.incorporationDate ? new Date(formData.incorporationDate) : new Date(),
           address: `${formData.address?.line1 || ''} ${formData.address?.city || ''}`,
           email: formData.contact?.email,
@@ -699,7 +700,7 @@ const CompanyMaster: React.FC = () => {
                     <span>{company.contact.email}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4" />
+                    <Banknote className="h-4 w-4" />
                     <span>{company.financial.baseCurrency}</span>
                   </div>
                 </div>

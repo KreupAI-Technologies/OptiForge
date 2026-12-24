@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Users, TrendingUp, Target, Award, Clock, CheckCircle, BarChart3 } from 'lucide-react';
 import crmService from '@/services/crm.service';
+import { compactMoney } from '@/lib/currency';
 
 interface BackendMember {
   member: string;
@@ -171,7 +172,7 @@ export default function TeamAnalyticsPage() {
             <div className="text-xl font-semibold mb-1">{teamStats.teamSize}</div>
             <div className="text-gray-600">Team Members</div>
             <div className="text-sm mt-2">
-              ${((Number(teamStats.totalRevenue) || 0) / 1000000).toFixed(2)}M total won value
+              {compactMoney(Number(teamStats.totalRevenue) || 0)} total won value
             </div>
           </div>
 
@@ -195,7 +196,7 @@ export default function TeamAnalyticsPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <TrendingUp className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(teamStats.pipelineValue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(teamStats.pipelineValue) || 0)}</div>
             <div className="text-gray-600">Active Pipeline</div>
             <div className="text-sm mt-2">
               {teamStats.activePipeline} deals in pipeline
@@ -265,7 +266,7 @@ export default function TeamAnalyticsPage() {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-xl font-semibold text-gray-900">${((Number(member.revenue) || 0) / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(member.revenue) || 0)}</div>
                 <div className="text-sm text-gray-600">{member.dealsWon} deals won</div>
               </div>
             </div>
@@ -291,7 +292,7 @@ export default function TeamAnalyticsPage() {
                   {member.activePipeline}
                 </div>
                 <div className="text-xs text-gray-600 mt-1">
-                  ${((Number(member.pipelineValue) || 0) / 1000).toFixed(0)}K value
+                  {compactMoney(Number(member.pipelineValue) || 0)} value
                 </div>
               </div>
 
@@ -301,7 +302,7 @@ export default function TeamAnalyticsPage() {
                   <span className="text-xs font-medium">Avg Deal</span>
                 </div>
                 <div className="text-xl font-semibold text-gray-900">
-                  ${((Number(member.avgDealSize) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(member.avgDealSize) || 0)}
                 </div>
               </div>
 

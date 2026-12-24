@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Users, TrendingUp, DollarSign, ArrowLeft, Search, Filter, Wrench, Activity, Award, AlertCircle } from 'lucide-react';
+import { Users, TrendingUp, Banknote, ArrowLeft, Search, Filter, Wrench, Activity, Award, AlertCircle } from 'lucide-react';
 import { estimationLaborCostService } from '@/services/estimation-labor-cost.service'
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface LaborRate {
   id: string
@@ -22,7 +23,7 @@ interface LaborRate {
   avgHoursPerMonth: number
   efficiency: number
   utilization: number
-  status: 'optimal' | 'over-budget' | 'under-utilized'
+  status: 'optimal' | 'over-budget' | 'under-utilized'; currency?: string;
 }
 
 interface DepartmentStats {
@@ -76,7 +77,7 @@ export default function LaborCostingPage() {
         avgHoursPerMonth: AVG_HOURS_PER_MONTH,
         efficiency: Number(r.efficiency ?? 0),
         utilization: Number(r.utilization ?? 0),
-        status: statusMap[String(r.status ?? '').toLowerCase()] ?? 'optimal',
+        status: statusMap[String(r.status ?? '').toLowerCase()] ?? 'optimal', currency: r.currency,
       }))
       setLaborRates(mapped)
     } catch (err) {
@@ -228,10 +229,10 @@ export default function LaborCostingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Monthly Cost</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalMonthlyCost / 10000000).toFixed(2)}Cr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalMonthlyCost, sharedCurrency(laborRates))}</p>
               <p className="text-xs text-gray-600 mt-1">Total labor cost</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -288,11 +289,11 @@ export default function LaborCostingPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Avg Rate:</span>
-                    <span className="font-semibold text-gray-900">₹{dept.avgRate}/hr</span>
+                    <span className="font-semibold text-gray-900">{currencySign()}{dept.avgRate}/hr</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Monthly Cost:</span>
-                    <span className="font-semibold text-gray-900">₹{((Number(dept.totalCost) || 0) / 100000).toFixed(1)}L</span>
+                    <span className="font-semibold text-gray-900">{compactMoney(Number(dept.totalCost) || 0)}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Efficiency:</span>
@@ -360,18 +361,18 @@ export default function LaborCostingPage() {
                     </span>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{labor.standardRate}/hr</p>
-                    <p className="text-xs text-gray-600">OT: ₹{labor.overtimeRate}/hr</p>
+                    <p className="font-medium text-gray-900">{currencySign(labor.currency)}{labor.standardRate}/hr</p>
+                    <p className="text-xs text-gray-600">OT: {currencySign(labor.currency)}{labor.overtimeRate}/hr</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{labor.actualRate}/hr</p>
+                    <p className="font-medium text-gray-900">{currencySign(labor.currency)}{labor.actualRate}/hr</p>
                     <p className="text-xs text-gray-600">{labor.avgHoursPerMonth} hrs/month</p>
                   </td>
                   <td>
                     <p className={`font-semibold ${getVarianceColor(labor.variancePercent)}`}>
                       {labor.variancePercent > 0 ? '+' : ''}{Number(labor.variancePercent ?? 0).toFixed(1)}%
                     </p>
-                    <p className="text-xs text-gray-600">₹{labor.variance > 0 ? '+' : ''}{labor.variance}/hr</p>
+                    <p className="text-xs text-gray-600">{currencySign(labor.currency)}{labor.variance > 0 ? '+' : ''}{labor.variance}/hr</p>
                   </td>
                   <td>
                     <p className="font-medium text-gray-900">{labor.headcount}</p>

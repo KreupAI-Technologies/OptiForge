@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { CardControls, CardReconciliation } from '@/services/hr-card-controls.service';
 import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { currencySign } from '@/lib/currency';
 
 interface ReconciliationItem {
   id: string;
@@ -145,7 +146,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Statement Total</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalStatement ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalStatement ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <FileText className="h-4 w-4 text-gray-400" />
           </div>
@@ -155,7 +156,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Recorded Total</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalRecorded ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalRecorded ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -175,7 +176,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Discrepancies</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalDifference ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalDifference ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <AlertCircle className="h-4 w-4 text-gray-400" />
           </div>
@@ -311,7 +312,7 @@ export default function Page() {
                 ) : (
                   <div>
                     <p className="text-sm text-red-600 font-semibold mb-1">Difference</p>
-                    <p className="text-xl font-semibold text-red-600">₹{Math.abs(item.difference).toLocaleString('en-IN')}</p>
+                    <p className="text-xl font-semibold text-red-600">{currencySign()}{Math.abs(item.difference).toLocaleString('en-IN')}</p>
                   </div>
                 )}
               </div>
@@ -320,11 +321,11 @@ export default function Page() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-2 py-3 border-y border-gray-200">
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Statement Amount</p>
-                <p className="text-base font-semibold text-gray-900">₹{(item.statementAmount ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{(item.statementAmount ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Recorded Amount</p>
-                <p className="text-base font-semibold text-gray-900">₹{(item.recordedAmount ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-gray-900">{currencySign()}{(item.recordedAmount ?? 0).toLocaleString('en-IN')}</p>
               </div>
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Transactions</p>
@@ -393,9 +394,9 @@ export default function Page() {
 
             {expanded === item.id && (
               <div className="mb-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
-                <p>Statement {item.period}: ₹{(item.statementAmount ?? 0).toLocaleString('en-IN')} against ₹{(item.recordedAmount ?? 0).toLocaleString('en-IN')} recorded ({item.transactions} transactions).</p>
+                <p>Statement {item.period}: {currencySign()}{(item.statementAmount ?? 0).toLocaleString('en-IN')} against {currencySign()}{(item.recordedAmount ?? 0).toLocaleString('en-IN')} recorded ({item.transactions} transactions).</p>
                 {item.discrepancies > 0 && <p className="text-red-700">{item.discrepancies} issue(s): receipts missing for spends of ₹2,000 or more, or a statement difference.</p>}
-                {item.recoverableAmount > 0 && <p className="text-amber-700">₹{(item.recoverableAmount ?? 0).toLocaleString('en-IN')} of rejected spends to recover from the cardholder.</p>}
+                {item.recoverableAmount > 0 && <p className="text-amber-700">{currencySign()}{(item.recoverableAmount ?? 0).toLocaleString('en-IN')} of rejected spends to recover from the cardholder.</p>}
                 {item.notes && <p className="mt-1 whitespace-pre-wrap">{item.notes}</p>}
               </div>
             )}

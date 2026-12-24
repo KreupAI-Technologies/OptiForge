@@ -21,6 +21,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CustomerCategory, getCustomerCategoryStats } from '@/data/common-masters/customer-categories';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -69,7 +70,7 @@ export default function CustomerCategoryMasterPage() {
           outstandingAmount: Number(c.metrics?.outstandingAmount ?? c.outstandingAmount ?? 0),
           isActive: c.isActive ?? (c.status ? c.status === 'active' : true),
           createdBy: c.createdBy ?? '',
-          createdDate: c.createdDate ?? c.createdAt ?? '',
+          createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
         }));
         if (!cancelled) setCategories(mapped);
       } catch (err) {
@@ -130,7 +131,7 @@ export default function CustomerCategoryMasterPage() {
         outstandingAmount: Number(c.metrics?.outstandingAmount ?? c.outstandingAmount ?? 0),
         isActive: c.isActive ?? (c.status ? c.status === 'active' : true),
         createdBy: c.createdBy ?? '',
-        createdDate: c.createdDate ?? c.createdAt ?? '',
+        createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
       }));
       setCategories(mapped);
     } catch (err) {
@@ -295,7 +296,7 @@ export default function CustomerCategoryMasterPage() {
         <div className="text-sm">
           <div className="font-medium text-gray-900 flex items-center gap-1">
             <CreditCard className="w-3 h-3" />
-            ₹{(value / 1000000).toFixed(2)}M
+            {compactMoney(value)}
           </div>
           <div className="text-xs text-gray-500">{row.defaultPaymentTerms}</div>
           {row.creditDays && (
@@ -329,9 +330,9 @@ export default function CustomerCategoryMasterPage() {
             <Users className="w-3 h-3" />
             {value} customers
           </div>
-          <div className="text-green-600">Sales: ₹{((Number(row.totalSales) || 0) / 1000000).toFixed(1)}M</div>
-          <div className="text-orange-600">Outstanding: ₹{((Number(row.outstandingAmount) || 0) / 1000000).toFixed(1)}M</div>
-          <div className="text-gray-500">Avg Order: ₹{((Number(row.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-green-600">Sales: {compactMoney(Number(row.totalSales) || 0, row.currency)}</div>
+          <div className="text-orange-600">Outstanding: {compactMoney(Number(row.outstandingAmount) || 0, row.currency)}</div>
+          <div className="text-gray-500">Avg Order: {compactMoney(Number(row.avgOrderValue) || 0, row.currency)}</div>
         </div>
       )
     },
@@ -454,11 +455,11 @@ export default function CustomerCategoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-xl font-semibold text-green-600">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-green-600">{compactMoney(Number(stats.totalSales) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Outstanding</div>
-          <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalOutstanding) || 0)}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Discount</div>
@@ -466,7 +467,7 @@ export default function CustomerCategoryMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Order Value</div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.avgOrderValue) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.avgOrderValue) || 0)}</div>
         </div>
       </div>
 

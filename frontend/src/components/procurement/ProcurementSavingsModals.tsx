@@ -10,9 +10,10 @@ import {
   type SavingsInitiative as ApiInitiative,
 } from '@/services/procurement-savings.service';
 import type { SavingsInitiative } from './ProcurementSavings';
+import { currencySign } from '@/lib/currency';
 
 const money = (n: number) =>
-  `$${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  `${currencySign()}${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
 /** Edit baseline and current spend per initiative; saving recalculates savings. */
 export function SavingsBaselinesModal({

@@ -3,11 +3,12 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
-import { FileText, Search, Plus, DollarSign, Clock, CheckCircle2, XCircle, ChevronRight, Eye, Edit, Truck, Package, MapPin, Send, AlertCircle, TrendingUp } from 'lucide-react';
+import { FileText, Search, Plus, Banknote, Clock, CheckCircle2, XCircle, ChevronRight, Eye, Edit, Truck, Package, MapPin, Send, AlertCircle, TrendingUp } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { FREIGHT_CHARGE_FIELDS } from '@/components/logistics/record-fields';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 interface FreightQuote {
     id: string;
     customer: string;
@@ -21,7 +22,7 @@ interface FreightQuote {
     status: string;
     carrier: string;
     transitTime: string;
-    rejectionReason?: string;
+    rejectionReason?: string; currency?: string;
 }
 
 export default function FreightQuotesPage() {
@@ -56,7 +57,7 @@ export default function FreightQuotesPage() {
                     status: r?.isApproved ? 'Approved' : (r?.status ?? 'Pending'),
                     carrier: r?.carrier ?? '',
                     transitTime: r?.transitTime ?? '',
-                    rejectionReason: r?.rejectionReason ?? undefined,
+                    rejectionReason: r?.rejectionReason ?? undefined, currency: r?.currency,
                 }));
                 mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
                 if (!cancelled) setQuotes(mapped);
@@ -220,11 +221,11 @@ export default function FreightQuotesPage() {
                         <div>
                             <p className="text-xs font-semibold text-gray-500">Total Value</p>
                             <p className="text-xl font-semibold text-gray-900 mt-1 italic">
-                                ${((Number(quoteStats.totalValue) || 0) / 1000000).toFixed(2)}M
+                                {compactMoney(Number(quoteStats.totalValue) || 0, sharedCurrency(quotes))}
                             </p>
                         </div>
                         <div className="flex-shrink-0 text-gray-400">
-                            <DollarSign className="h-4 w-4" />
+                            <Banknote className="h-4 w-4" />
                         </div>
                     </div>
                 </div>
@@ -305,7 +306,7 @@ export default function FreightQuotesPage() {
                                         {quote.weight}
                                     </td>
                                     <td className="text-center">
-                                        <span className="font-semibold text-gray-900">${(quote.amount ?? 0).toLocaleString()}</span>
+                                        <span className="font-semibold text-gray-900">{currencySign(quote.currency)}{(quote.amount ?? 0).toLocaleString()}</span>
                                         <p className="text-xs text-gray-400">{quote.transitTime}</p>
                                     </td>
                                     <td className="text-center text-gray-600">

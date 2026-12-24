@@ -62,6 +62,7 @@ import {
   Award,
   AlertTriangle,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface CompletedWorkOrder {
   id: string;
@@ -359,7 +360,7 @@ export default function CompletedWorkOrdersPage() {
                     </td>
                     <td>
                       <div className={`font-medium ${order.costVariance <= 0 ? 'text-gray-900' : 'text-gray-900'}`}>
-                        {order.costVariance <= 0 ? '-' : '+'}₹{Math.abs(order.costVariance).toLocaleString()}
+                        {order.costVariance <= 0 ? '-' : '+'}{currencySign()}{Math.abs(order.costVariance).toLocaleString()}
                       </div>
                       <div className="text-xs text-gray-500">
                         {percentText(Math.abs(order.costVariance), order.plannedCost, 1)}%

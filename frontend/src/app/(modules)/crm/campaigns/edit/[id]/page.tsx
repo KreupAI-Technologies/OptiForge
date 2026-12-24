@@ -6,6 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, X, Mail, Users, Activity, BarChart3, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { crmService } from '@/services/crm.service';
+import { currencySign } from '@/lib/currency';
 
 interface Campaign {
   id: string;
@@ -470,7 +471,7 @@ export default function CampaignEditPage() {
                 {/* Budget */}
                 <div>
                   <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-1">
-                    Budget ($) *
+                    Budget ({currencySign()}) *
                   </label>
                   <input
                     type="number"
@@ -597,12 +598,12 @@ export default function CampaignEditPage() {
               <div className="space-y-2">
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Amount Spent</p>
-                  <p className="text-xl font-semibold text-gray-900">${(existingCampaign?.spent ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(existingCampaign?.spent ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Revenue</p>
-                  <p className="text-xl font-semibold text-green-600">${(existingCampaign?.revenue ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-green-600">{currencySign()}{(existingCampaign?.revenue ?? 0).toLocaleString()}</p>
                 </div>
 
                 <div>

@@ -17,7 +17,7 @@ import {
   Package,
   Wrench,
   Users,
-  DollarSign,
+  Banknote,
   Target,
   HelpCircle,
   ChevronRight,
@@ -68,7 +68,7 @@ const suggestedQueries: SuggestedQuery[] = [
   { query: 'What are the top 5 causes of downtime?', category: 'Analytics', icon: AlertTriangle },
   { query: 'Show inventory levels below reorder point', category: 'Inventory', icon: Package },
   { query: 'Who are the top performing operators?', category: 'Workforce', icon: Users },
-  { query: 'What is the cost per unit trend?', category: 'Cost', icon: DollarSign },
+  { query: 'What is the cost per unit trend?', category: 'Cost', icon: Banknote },
 ];
 
 // ============================================================================

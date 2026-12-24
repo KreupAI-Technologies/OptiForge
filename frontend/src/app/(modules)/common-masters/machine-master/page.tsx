@@ -8,6 +8,7 @@ import { DataTable, Column } from '@/components/ui/DataTable';
 import { Machine } from '@/data/common-masters/machines';
 import { manufacturingMastersService, Machine as BackendMachine } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { companyCurrency } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -80,7 +81,7 @@ export default function MachineMasterPage() {
           },
           purchaseDate: m.purchaseDate ?? '',
           purchaseCost: Number(m.purchaseCost ?? 0),
-          currency: m.currency ?? 'INR',
+          currency: m.currency ?? companyCurrency(),
           depreciationRate: Number(m.depreciationRate ?? 0),
           currentValue: Number(m.currentValue ?? 0),
           oee: Number(m.oee ?? 0),

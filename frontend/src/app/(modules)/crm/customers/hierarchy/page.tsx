@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, ChevronDown, ChevronRight, Users, DollarSign, Package, MapPin, Phone, Mail, Globe, Edit, Eye, Network } from 'lucide-react';
+import { Building2, ChevronDown, ChevronRight, Users, Banknote, Package, MapPin, Phone, Mail, Globe, Edit, Eye, Network } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CustomerNode {
   id: string;
@@ -23,7 +24,7 @@ interface CustomerNode {
   activeContracts: number;
   relationshipStart: string;
   status: 'active' | 'inactive' | 'pending';
-  children?: CustomerNode[];
+  children?: CustomerNode[]; currency?: string;
 }
 
 interface HierarchyNodeProps {
@@ -179,21 +180,21 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     Annual Revenue
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${(node.annualRevenue / 1000000000).toFixed(1)}B
+                    {currencySign(node.currency)}{(node.annualRevenue / 1000000000).toFixed(1)}B
                   </div>
                 </div>
 
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     Account Value
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(node.accountValue) || 0) / 1000000).toFixed(1)}M
+                    {compactMoney(Number(node.accountValue) || 0, node.currency)}
                   </div>
                 </div>
 
@@ -255,7 +256,7 @@ export default function CustomerHierarchyPage() {
       activeContracts: Number(n?.activeContracts ?? 0),
       relationshipStart: n?.relationshipStart ?? '',
       status: (n?.status === 'inactive' ? 'inactive' : 'active') as CustomerNode['status'],
-      children: Array.isArray(n?.children) ? (n.children ?? []).map(mapNode) : [],
+      children: Array.isArray(n?.children) ? (n.children ?? []).map(mapNode) : [], currency: n?.currency,
     });
     (async () => {
       try {
@@ -341,20 +342,20 @@ export default function CustomerHierarchyPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5" />
+              <Banknote className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
-              ${(stats.revenue / 1000000000).toFixed(1)}B
+              {currencySign()}{(stats.revenue / 1000000000).toFixed(1)}B
             </div>
             <div className="text-gray-600">Total Revenue</div>
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5" />
+              <Banknote className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
-              ${((Number(stats.accountValue) || 0) / 1000000).toFixed(1)}M
+              {compactMoney(Number(stats.accountValue) || 0)}
             </div>
             <div className="text-gray-600">Account Value</div>
           </div>

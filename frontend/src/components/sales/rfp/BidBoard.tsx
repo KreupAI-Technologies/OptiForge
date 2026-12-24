@@ -9,8 +9,9 @@ import { exportToCsv } from '@/lib/export';
 import { BidStatus, RFP, RFPStatus } from '@/types/rfp';
 import { RFPService } from '@/services/rfp.service';
 import BidModal, { BidAction } from './BidModals';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n?: number, currency = 'INR') =>
+const money = (n?: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
 const day = (s?: string) => (s ? String(s).slice(0, 10) : '—');
 

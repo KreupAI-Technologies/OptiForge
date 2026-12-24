@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Package, TrendingUp, TrendingDown, AlertTriangle, ArrowLeft, Search, Filter, RefreshCw, AlertCircle } from 'lucide-react';
 import { estimationMaterialCostService } from '@/services/estimation-material-cost.service'
+import { currencySign } from '@/lib/currency';
 
 interface MaterialCost {
   id: string
@@ -23,7 +24,7 @@ interface MaterialCost {
   avgLeadTime: number
   minimumOrderQty: number
   usagePerMonth: number
-  status: 'stable' | 'increasing' | 'decreasing' | 'volatile'
+  status: 'stable' | 'increasing' | 'decreasing' | 'volatile'; currency?: string;
 }
 
 interface CategoryStats {
@@ -74,7 +75,7 @@ export default function MaterialsCostingPage() {
           avgLeadTime: 0,
           minimumOrderQty: 0,
           usagePerMonth: 0,
-          status: statusMap[String(m.status ?? '').toLowerCase()] ?? 'stable',
+          status: statusMap[String(m.status ?? '').toLowerCase()] ?? 'stable', currency: m.currency,
         }
       })
       setMaterialCosts(mapped)
@@ -267,7 +268,7 @@ export default function MaterialsCostingPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Avg Cost:</span>
-                    <span className="font-semibold text-gray-900">₹{(cat.avgCost ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">{currencySign()}{(cat.avgCost ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Variance:</span>
@@ -327,11 +328,11 @@ export default function MaterialsCostingPage() {
                     <p className="text-gray-900">{material.category}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(material.standardCost ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(material.currency)}{(material.standardCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">per {material.unit}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(material.currentCost ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(material.currency)}{(material.currentCost ?? 0).toLocaleString()}</p>
                     <p className="text-xs text-gray-600">{material.lastPurchaseDate}</p>
                   </td>
                   <td>
@@ -347,7 +348,7 @@ export default function MaterialsCostingPage() {
                         <p className={`font-semibold ${getVarianceColor(material.variancePercent)}`}>
                           {material.variancePercent > 0 ? '+' : ''}{Number(material.variancePercent ?? 0).toFixed(1)}%
                         </p>
-                        <p className="text-xs text-gray-600">₹{material.variance > 0 ? '+' : ''}{material.variance}</p>
+                        <p className="text-xs text-gray-600">{currencySign(material.currency)}{material.variance > 0 ? '+' : ''}{material.variance}</p>
                       </div>
                     </div>
                   </td>

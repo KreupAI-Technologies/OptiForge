@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api-client';
+import { companyCurrency } from '@/lib/currency';
 
 /**
  * Purchase requisitions, against the NestJS backend
@@ -225,7 +226,7 @@ export function fromBackend(pr: BackendPR): PurchaseRequisition {
     requestDate: day(pr.prDate),
     requiredDate: day(pr.requiredByDate),
     estimatedTotal: Number(pr.totalAmount) || 0,
-    currency: 'INR',
+    currency: companyCurrency(),
     items: (pr.items ?? []).map((it, i) => ({
       id: `${pr.id}-${it.lineNumber ?? i + 1}`,
       itemId: it.itemId,

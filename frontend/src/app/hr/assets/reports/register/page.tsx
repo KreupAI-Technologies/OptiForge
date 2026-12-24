@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useEffect } from 'react';
-import { Calendar, IndianRupee, Tag } from 'lucide-react';
+import { Calendar, Banknote, Tag } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface AssetRegister {
   assetTag: string;
@@ -134,7 +135,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Value</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
         </div>
       </div>
 
@@ -218,8 +219,8 @@ export default function Page() {
               <div>
                 <p className="text-xs text-gray-500 font-medium mb-1">Purchase Cost</p>
                 <p className="text-sm font-semibold text-gray-900 flex items-center gap-1">
-                  <IndianRupee className="h-4 w-4 text-gray-500" />
-                  ₹{(asset.purchaseCost ?? 0).toLocaleString('en-IN')}
+                  <Banknote className="h-4 w-4 text-gray-500" />
+                  {currencySign()}{(asset.purchaseCost ?? 0).toLocaleString('en-IN')}
                 </p>
               </div>
               <div>

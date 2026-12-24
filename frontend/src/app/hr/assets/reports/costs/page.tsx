@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
-import { IndianRupee, TrendingDown, TrendingUp } from 'lucide-react';
+import { Banknote, TrendingDown, TrendingUp } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CostSummary {
   category: string;
@@ -88,19 +89,19 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Purchase Cost</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.purchase) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.purchase) || 0)}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Maintenance Cost</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.maintenance) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.maintenance) || 0)}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Cost</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.total) || 0) / 10000000).toFixed(2)}Cr</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.total) || 0)}</p>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Monthly Avg</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
         </div>
       </div>
 
@@ -138,11 +139,11 @@ export default function Page() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
                 <div className="flex-shrink-0 text-gray-400">
-                  <IndianRupee className="h-4 w-4" />
+                  <Banknote className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{item.category}</h3>
-                  <p className="text-sm text-gray-600">Total Cost: ₹{(item.totalCost ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-sm text-gray-600">Total Cost: {currencySign()}{(item.totalCost ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -162,17 +163,17 @@ export default function Page() {
             <div className="grid grid-cols-3 gap-2 mb-2">
               <div className="bg-blue-50 rounded-lg p-3">
                 <p className="text-xs text-blue-600 font-medium mb-1">Purchase Cost</p>
-                <p className="text-base font-semibold text-blue-700">₹{((Number(item.purchaseCost) || 0) / 100000).toFixed(2)}L</p>
+                <p className="text-base font-semibold text-blue-700">{compactMoney(Number(item.purchaseCost) || 0)}</p>
                 <p className="text-xs text-blue-600 mt-1">{percentText(item.purchaseCost, item.totalCost, 1)}%</p>
               </div>
               <div className="bg-orange-50 rounded-lg p-3">
                 <p className="text-xs text-orange-600 font-medium mb-1">Maintenance</p>
-                <p className="text-base font-semibold text-orange-700">₹{(item.maintenanceCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-orange-700">{currencySign()}{(item.maintenanceCost ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-orange-600 mt-1">{percentText(item.maintenanceCost, item.totalCost, 1)}%</p>
               </div>
               <div className="bg-green-50 rounded-lg p-3">
                 <p className="text-xs text-green-600 font-medium mb-1">Monthly Avg</p>
-                <p className="text-base font-semibold text-green-700">₹{(item.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-green-700">{currencySign()}{(item.monthlyAvg ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 

@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { Building, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface HotelBooking {
   id: string;
@@ -232,7 +233,7 @@ export default function HotelBookingPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalSpent) || 0)}</div>
         </div>
       </div>
 
@@ -291,8 +292,8 @@ export default function HotelBookingPage() {
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-xl font-semibold text-gray-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
-                <div className="text-xs text-gray-600">₹{(booking.ratePerNight ?? 0).toLocaleString('en-IN')}/night × {booking.nights} nights</div>
+                <div className="text-xl font-semibold text-gray-900">{currencySign()}{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xs text-gray-600">{currencySign()}{(booking.ratePerNight ?? 0).toLocaleString('en-IN')}/night × {booking.nights} nights</div>
               </div>
             </div>
 
@@ -479,15 +480,15 @@ export default function HotelBookingPage() {
                 {/* Pricing */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Rate Per Night (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Rate Per Night ({currencySign()})</label>
                     <input name="ratePerNight" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Taxes & Fees (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Taxes & Fees ({currencySign()})</label>
                     <input name="taxes" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount ({currencySign()})</label>
                     <input name="totalAmount" type="number" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                 </div>

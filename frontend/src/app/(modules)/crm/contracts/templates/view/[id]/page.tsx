@@ -9,7 +9,7 @@ import {
   Edit,
   Copy,
   Calendar,
-  DollarSign,
+  Banknote,
   Clock,
   CheckCircle,
   RefreshCw,
@@ -17,8 +17,10 @@ import {
   Star,
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ContractTemplate {
+  currency?: string;
   id: string;
   name: string;
   description: string;
@@ -97,7 +99,7 @@ export default function ViewTemplatePage() {
           includesSLA: Boolean(t.includesSLA),
           includesTermination: Boolean(t.includesTermination),
           includesIPRights: Boolean(t.includesIPRights),
-          includesConfidentiality: Boolean(t.includesConfidentiality),
+          includesConfidentiality: Boolean(t.includesConfidentiality), currency: t.currency,
         });
       } catch (err) {
         console.error('Failed to load template', err);
@@ -201,9 +203,9 @@ export default function ViewTemplatePage() {
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
+            <Banknote className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">
-              ${((Number(template.defaultValue) || 0) / 1000).toFixed(0)}K
+              {compactMoney(Number(template.defaultValue) || 0, template.currency)}
             </div>
             <div className="text-gray-600">Default Value</div>
           </div>
@@ -244,7 +246,7 @@ export default function ViewTemplatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Default Value</p>
                   <p className="text-base font-semibold text-gray-900">
-                    ${(template.defaultValue ?? 0).toLocaleString()}
+                    {currencySign(template.currency)}{(template.defaultValue ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div>

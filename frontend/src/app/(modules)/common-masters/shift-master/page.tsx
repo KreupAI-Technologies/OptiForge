@@ -3,12 +3,13 @@
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Search, Download, Filter, X, Clock, Sun, Moon, CalendarDays, DollarSign, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Search, Download, Filter, X, Clock, Sun, Moon, CalendarDays, Banknote, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Shift } from '@/data/common-masters/shifts';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -309,10 +310,10 @@ export default function ShiftMasterPage() {
       render: (value) => (
         <div className="text-xs text-gray-600">
           {value.shiftAllowance > 0 && (
-            <div>Shift: ₹{(value.shiftAllowance ?? 0).toLocaleString()}/mo</div>
+            <div>Shift: {currencySign()}{(value.shiftAllowance ?? 0).toLocaleString()}/mo</div>
           )}
           {value.nightAllowance && (
-            <div>Night: ₹{(value.nightAllowance ?? 0).toLocaleString()}/mo</div>
+            <div>Night: {currencySign()}{(value.nightAllowance ?? 0).toLocaleString()}/mo</div>
           )}
           <div className="text-gray-500">OT: {value.overtimeMultiplier}x</div>
         </div>
@@ -477,9 +478,9 @@ export default function ShiftMasterPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-            <DollarSign className="w-4 h-4" /> Avg Allow.
+            <Banknote className="w-4 h-4" /> Avg Allow.
           </div>
-          <div className="text-xl font-semibold text-orange-600">₹{stats.avgAllowance}</div>
+          <div className="text-xl font-semibold text-orange-600">{currencySign()}{stats.avgAllowance}</div>
         </div>
       </div>
 

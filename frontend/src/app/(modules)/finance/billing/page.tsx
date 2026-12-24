@@ -13,6 +13,7 @@ import { ArrowRight, FileText, Plus, Search, FolderKanban, Building2, Loader2 } 
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { FinanceService } from '@/services/finance.service';
 import { InvoiceService } from '@/services/invoice.service';
+import { currencySign } from '@/lib/currency';
 
 interface ProjectInfo {
     id: string;
@@ -30,7 +31,7 @@ interface BillingEntry {
     taxAmount: number;
     totalAmount: number;
     dueDate: string;
-    status: 'Draft' | 'Generated' | 'Sent' | 'Paid';
+    status: 'Draft' | 'Generated' | 'Sent' | 'Paid'; currency?: string;
 }
 
 // Map backend invoice status -> the coarse billing lifecycle used on this page
@@ -82,7 +83,7 @@ export default function BillingPage() {
                         taxAmount,
                         totalAmount: Number(inv.totalAmount ?? inv.total ?? amount + taxAmount),
                         dueDate: String(inv.dueDate ?? '').slice(0, 10),
-                        status: mapInvoiceStatus(inv.status),
+                        status: mapInvoiceStatus(inv.status), currency: inv.currency,
                     };
                 })
             );
@@ -353,9 +354,9 @@ export default function BillingPage() {
                                         <td className="font-medium">{entry.invoiceNumber}</td>
                                         <td>{entry.orderNumber}</td>
                                         <td>{entry.customerName}</td>
-                                        <td>₹{(entry.amount ?? 0).toLocaleString()}</td>
-                                        <td>₹{(entry.taxAmount ?? 0).toLocaleString()}</td>
-                                        <td className="font-semibold">₹{(entry.totalAmount ?? 0).toLocaleString()}</td>
+                                        <td>{currencySign(entry.currency)}{(entry.amount ?? 0).toLocaleString()}</td>
+                                        <td>{currencySign(entry.currency)}{(entry.taxAmount ?? 0).toLocaleString()}</td>
+                                        <td className="font-semibold">{currencySign(entry.currency)}{(entry.totalAmount ?? 0).toLocaleString()}</td>
                                         <td>{entry.dueDate}</td>
                                         <td>{getStatusBadge(entry.status)}</td>
                                         <td className="text-right">

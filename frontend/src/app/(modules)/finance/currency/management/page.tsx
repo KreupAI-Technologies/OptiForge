@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
-import { DollarSign, Globe, TrendingUp, Plus, Search, Filter, Eye, Edit, ToggleLeft, ToggleRight, Trash2, CheckCircle } from 'lucide-react';
+import { Banknote, Globe, TrendingUp, Plus, Search, Filter, Eye, Edit, ToggleLeft, ToggleRight, Trash2, CheckCircle } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service'
+import { currencySign } from '@/lib/currency';
 
 interface Currency {
   id: string
@@ -247,7 +248,7 @@ export default function CurrencyManagementPage() {
                 <p className="text-xl font-semibold text-gray-900 mt-1">{activeCurrencies}</p>
                 <p className="text-xs text-gray-600 mt-1">Out of {currencies.length}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -464,7 +465,7 @@ export default function CurrencyManagementPage() {
                     type="text"
                     value={form.symbol}
                     onChange={(e) => setForm({ ...form, symbol: e.target.value })}
-                    placeholder="$"
+                    placeholder={currencySign()}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>

@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Save, Plus, Trash2, Calculator } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -39,6 +40,8 @@ function rowsFromItems(lines: CostEstimateItem[]): EstimateItem[] {
 }
 
 export default function EditDraftPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter()
   const params = useParams()
   const draftId = params?.id as string
@@ -72,6 +75,7 @@ export default function EditDraftPage() {
     const load = async () => {
       try {
         const est = await costEstimateService.findOne(companyId, draftId)
+        setDocCurrency((est as { currency?: string } | null)?.currency);
         if (!mounted || !est) return
         setProjectName(est.title || '')
         setCustomerName(est.customerName || '')
@@ -383,7 +387,7 @@ export default function EditDraftPage() {
                         </td>
                         <td>
                           <div className="font-semibold text-gray-900 text-right">
-                            ₹{(item.amount ?? 0).toLocaleString()}
+                            {currencySign(docCurrency)}{(item.amount ?? 0).toLocaleString()}
                           </div>
                         </td>
                         <td className="text-center">
@@ -405,7 +409,7 @@ export default function EditDraftPage() {
                         Total Estimated Value:
                       </td>
                       <td className="font-semibold text-blue-600 text-right">
-                        ₹{calculateTotal().toLocaleString()}
+                        {currencySign(docCurrency)}{calculateTotal().toLocaleString()}
                       </td>
                       <td></td>
                     </tr>

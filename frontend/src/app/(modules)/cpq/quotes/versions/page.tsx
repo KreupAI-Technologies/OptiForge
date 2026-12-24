@@ -23,8 +23,9 @@ import { ViewVersionModal, CompareVersionsModal, VersionTimelineModal, FilterMod
 import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
 import { cpqQuoteService } from '@/services/cpq/cpq-quote.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
 
 interface QuoteVersion {
@@ -79,7 +80,7 @@ export default function CPQQuotesVersionsPage() {
           version: r.version ?? '',
           customerName: r.customerName ?? '',
           value: Number(r.value) || 0,
-          currency: r.currency || 'INR',
+          currency: r.currency || companyCurrency(),
           changes: Array.isArray(r.changes) ? r.changes : [],
           changeType: (r.changeType ?? 'terms-updated') as QuoteVersion['changeType'],
           createdBy: r.createdBy ?? '',

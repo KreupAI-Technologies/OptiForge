@@ -12,7 +12,7 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
-  DollarSign,
+  Banknote,
   ArrowRight,
   ArrowDown,
   Layers,
@@ -21,6 +21,7 @@ import {
 import { ItemOptions } from '@/components/ui/MasterOptions';
 import { manufacturingMastersService, Routing as BackendRouting, RoutingStep as BackendRoutingStep } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface RoutingStep {
   stepNumber: number;
@@ -360,8 +361,8 @@ export default function RoutingMaster() {
                     </div>
                     <div>
                       <div className="flex items-center gap-1 text-sm">
-                        <DollarSign className="h-3 w-3 text-gray-400" />
-                        <span>${Number(routing.totalCost ?? 0).toFixed(2)}</span>
+                        <Banknote className="h-3 w-3 text-gray-400" />
+                        <span>{currencySign()}{Number(routing.totalCost ?? 0).toFixed(2)}</span>
                       </div>
                       <div className="text-xs text-gray-500">Total Cost</div>
                     </div>
@@ -439,7 +440,7 @@ export default function RoutingMaster() {
                               </div>
                               <div>
                                 <span className="text-gray-500">Cost:</span>
-                                <div className="font-medium">${(step.setupCost + step.runCost).toFixed(2)}</div>
+                                <div className="font-medium">{currencySign()}{(step.setupCost + step.runCost).toFixed(2)}</div>
                               </div>
                             </div>
                           </div>

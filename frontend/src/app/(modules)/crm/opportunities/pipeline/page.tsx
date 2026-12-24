@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   Target,
   Users,
   Calendar,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { crmService } from '@/services/crm.service';
+import { compactMoney } from '@/lib/currency';
 
 interface Opportunity {
   id: string;
@@ -176,7 +177,7 @@ export default function OpportunitiesPipelinePage() {
             source: o?.source ?? '',
             products: [],
             priority: 'medium',
-            daysInStage: 0,
+            daysInStage: 0, currency: o?.currency,
           }));
         }
       } catch {
@@ -292,9 +293,9 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pipeline Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -302,7 +303,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Weighted Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.weightedValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.weightedValue) || 0)}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -312,7 +313,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgDealSize) || 0)}</p>
             </div>
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
@@ -332,7 +333,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Won Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.wonValue) || 0)}</p>
             </div>
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
@@ -401,7 +402,7 @@ export default function OpportunitiesPipelinePage() {
                         </div>
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-gray-600">
-                            ${(stageValue / 1000).toFixed(0)}K
+                            {compactMoney(stageValue)}
                           </span>
                           <span className="text-gray-500">{stage.probability}% prob</span>
                         </div>
@@ -426,7 +427,7 @@ export default function OpportunitiesPipelinePage() {
                                   <div className="flex items-center space-x-2">
                                     {getPriorityIcon(opportunity.priority)}
                                     <span className="text-base font-semibold text-gray-900">
-                                      ${((Number(opportunity.value) || 0) / 1000).toFixed(0)}K
+                                      {compactMoney(Number(opportunity.value) || 0)}
                                     </span>
                                   </div>
                                   <span className="text-xs font-semibold px-2 py-1 bg-blue-100 text-blue-700 rounded">
@@ -533,7 +534,7 @@ export default function OpportunitiesPipelinePage() {
                       {stages.find((s) => s.id === opp.stage)?.name}
                     </span>
                   </td>
-                  <td className="font-semibold text-gray-900">${((Number(opp.value) || 0) / 1000).toFixed(0)}K</td>
+                  <td className="font-semibold text-gray-900">{compactMoney(Number(opp.value) || 0)}</td>
                   <td>
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">

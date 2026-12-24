@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
-import { TrendingUp, FileText, CheckCircle, XCircle, Clock, DollarSign, Users, Loader2 } from 'lucide-react';
+import { TrendingUp, FileText, CheckCircle, XCircle, Clock, Banknote, Users, Loader2 } from 'lucide-react';
 import { cpqAnalyticsService, type QuotesDashboard } from '@/services/cpq/cpq-analytics.service'
 import {
   LineChart,
@@ -22,6 +22,7 @@ import {
 } from 'recharts'
 import { useRouter } from 'next/navigation'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
+import { currencySign } from '@/lib/currency';
 
 const STATUS_COLORS = ['var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)', 'var(--chart-5)', 'var(--chart-1)', 'var(--chart-3)', 'var(--chart-6)']
 
@@ -193,7 +194,7 @@ export default function CPQAnalyticsQuotesPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Total Value</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{fmtMoney(metrics.totalValue)}</p>
         </div>
@@ -285,9 +286,9 @@ export default function CPQAnalyticsQuotesPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-sm font-semibold text-gray-900">Average Quote Value Trend</h3>
-              <p className="text-sm text-gray-600">Average and median quote values (₹L)</p>
+              <p className="text-sm text-gray-600">Average and median quote values ({currencySign()}L)</p>
             </div>
-            <DollarSign className="h-4 w-4 text-green-600" />
+            <Banknote className="h-4 w-4 text-green-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={avgQuoteValue}>

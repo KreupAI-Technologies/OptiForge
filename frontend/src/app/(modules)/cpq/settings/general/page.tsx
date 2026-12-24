@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Save, Settings } from 'lucide-react'
 import { cpqSettingsService, type CPQSettings } from '@/services/cpq/cpq-settings.service'
 import { apiError } from '@/services/cpq/http'
+import { companyCurrency } from '@/lib/currency';
 
 type Form = {
   defaultCurrency: string
@@ -24,7 +25,7 @@ const str = (v: unknown) => (v === null || v === undefined ? '' : String(Number(
 
 function toForm(s: CPQSettings): Form {
   return {
-    defaultCurrency: s.defaultCurrency ?? 'INR',
+    defaultCurrency: s.defaultCurrency ?? companyCurrency(),
     defaultQuoteValidityDays: str(s.defaultQuoteValidityDays),
     maxDiscountPercentage: str(s.maxDiscountPercentage),
     requireQuoteApproval: !!s.requireQuoteApproval,

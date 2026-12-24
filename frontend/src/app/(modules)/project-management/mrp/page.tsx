@@ -38,6 +38,7 @@ import {
  GenerateReportModal,
  ForecastDemandModal,
 } from '@/components/project-management/MRPModals';
+import { companyCurrency } from '@/lib/currency';
 
 interface Material {
  id: string;
@@ -134,7 +135,7 @@ export default function MRPPage() {
  const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
    style: 'currency',
-   currency: 'INR',
+   currency: companyCurrency(),
    minimumFractionDigits: 0,
   }).format(amount);
  };

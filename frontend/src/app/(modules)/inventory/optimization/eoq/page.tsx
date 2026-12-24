@@ -4,7 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
-import { ArrowLeft, Calculator, DollarSign, Package, RotateCcw, BarChart2, Info } from 'lucide-react';
+import { ArrowLeft, Calculator, Banknote, Package, RotateCcw, BarChart2, Info } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface EOQItem {
     id: string;
@@ -16,7 +17,7 @@ interface EOQItem {
     unitCost: number;
     holdingCostPercentage: number; // e.g. 0.20 for 20%
     eoq?: number; // Backend-computed EOQ, when available
-    orderFrequency?: number; // annualDemand / eoq
+    orderFrequency?: number; currency?: string; // annualDemand / eoq
 }
 
 const EOQPage = () => {
@@ -57,7 +58,7 @@ const EOQPage = () => {
                     unitCost,
                     holdingCostPercentage: Number(row?.holdingCostPercentage) || 0.20,
                     eoq,
-                    orderFrequency,
+                    orderFrequency, currency: row?.currency,
                 };
             });
             setSimulationItems(mapped);
@@ -153,7 +154,7 @@ const EOQPage = () => {
                             Ordering Cost (Per Order)
                         </label>
                         <div className="relative">
-                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                             <input
                                 type="number"
                                 value={orderCost}
@@ -169,7 +170,7 @@ const EOQPage = () => {
                             Annual Holding Cost (Per Unit)
                         </label>
                         <div className="relative">
-                            <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                            <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                             <input
                                 type="number"
                                 value={holdingCost}
@@ -177,7 +178,7 @@ const EOQPage = () => {
                                 className="h-8 w-full pl-9 rounded border border-gray-300 px-2 text-sm"
                             />
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">Storage, insurance, obsolescence (Annual $/unit)</p>
+                        <p className="text-xs text-gray-500 mt-1">Storage, insurance, obsolescence (Annual {currencySign()}/unit)</p>
                     </div>
 
                     <div className="bg-blue-50 p-3 rounded-lg flex gap-3 text-sm text-blue-800">
@@ -204,15 +205,15 @@ const EOQPage = () => {
                         <div className="mt-3 pt-3 border-t border-blue-500/50 flex flex-wrap gap-3">
                             <div>
                                 <p className="text-gray-600 text-sm">Total Annual Cost</p>
-                                <p className="text-xl font-semibold">${totalCost.toLocaleString()}</p>
+                                <p className="text-xl font-semibold">{currencySign()}{totalCost.toLocaleString()}</p>
                             </div>
                             <div>
                                 <p className="text-gray-600 text-sm">Holding Cost</p>
-                                <p className="text-xl font-semibold">${(Math.round((eoq / 2) * holdingCost)).toLocaleString()}</p>
+                                <p className="text-xl font-semibold">{currencySign()}{(Math.round((eoq / 2) * holdingCost)).toLocaleString()}</p>
                             </div>
                             <div>
                                 <p className="text-gray-600 text-sm">Ordering Cost</p>
-                                <p className="text-xl font-semibold">${(Math.round(annualOrders * orderCost)).toLocaleString()}</p>
+                                <p className="text-xl font-semibold">{currencySign()}{(Math.round(annualOrders * orderCost)).toLocaleString()}</p>
                             </div>
                         </div>
                     </div>
@@ -305,16 +306,16 @@ const EOQPage = () => {
                                         {(item.annualDemand ?? 0).toLocaleString()}
                                     </td>
                                     <td className="text-right text-gray-700">
-                                        ${item.orderingCost}
+                                        {currencySign(item.currency)}{item.orderingCost}
                                     </td>
                                     <td className="text-right text-gray-700">
-                                        ${(item.unitCost * item.holdingCostPercentage).toFixed(2)} <span className="text-xs text-gray-400">/unit</span>
+                                        {currencySign(item.currency)}{(item.unitCost * item.holdingCostPercentage).toFixed(2)} <span className="text-xs text-gray-400">/unit</span>
                                     </td>
                                     <td className="text-right bg-blue-50/50">
                                         <span className="text-base font-semibold text-blue-700">{calculateItemEOQ(item).toLocaleString()}</span>
                                     </td>
                                     <td className="text-right font-medium text-green-700">
-                                        ${calculateItemTotalCost(item).toLocaleString()}
+                                        {currencySign()}{calculateItemTotalCost(item).toLocaleString()}
                                     </td>
                                 </tr>
                             ))}

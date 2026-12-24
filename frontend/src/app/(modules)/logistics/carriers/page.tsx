@@ -20,7 +20,7 @@ import {
   Star,
   TrendingUp,
   Package,
-  DollarSign,
+  Banknote,
   Award,
   Ship,
   Plane,
@@ -407,7 +407,7 @@ export default function LogisticsCarriersPage() {
               <p className="text-sm font-medium text-gray-600">Avg Cost per Shipment</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{stats.avgCostPerShipment}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -595,7 +595,7 @@ export default function LogisticsCarriersPage() {
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
-                      <DollarSign className="w-3 h-3 text-gray-400" />
+                      <Banknote className="w-3 h-3 text-gray-400" />
                       <span className="text-gray-900">Rs.{carrier.average_cost_per_shipment}</span>
                     </div>
                   </td>

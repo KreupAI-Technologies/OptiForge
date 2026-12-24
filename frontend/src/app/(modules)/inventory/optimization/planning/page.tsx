@@ -8,6 +8,7 @@ import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Calendar, Download, TrendingUp, Package, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { compactMoney } from '@/lib/currency';
 
 interface PlanningItem {
   id: string;
@@ -202,7 +203,7 @@ export default function PlanningOptimizationPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Order Value</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${(getTotalOrderValue() / 1000).toFixed(0)}K
+                {compactMoney(getTotalOrderValue())}
               </p>
               <p className="text-xs text-gray-600 mt-1">Planned purchases</p>
             </div>

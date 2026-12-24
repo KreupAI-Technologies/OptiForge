@@ -18,7 +18,7 @@ import {
   Printer,
   Package,
   Layers,
-  IndianRupee,
+  Banknote,
   Percent,
   Calendar,
   User,
@@ -452,13 +452,13 @@ export default function BOMViewPage() {
         </td>
         <td className="text-right">
           <div className="flex items-center justify-end text-gray-900">
-            <IndianRupee className="h-3.5 w-3.5" />
+            <Banknote className="h-3.5 w-3.5" />
             <span className="font-semibold">{Number(component.costPerUnit ?? 0).toFixed(2)}</span>
           </div>
         </td>
         <td className="text-right">
           <div className="flex items-center justify-end text-gray-900 font-semibold">
-            <IndianRupee className="h-4 w-4" />
+            <Banknote className="h-4 w-4" />
             <span>{Number(component.extendedCost ?? 0).toFixed(2)}</span>
           </div>
         </td>
@@ -665,11 +665,11 @@ export default function BOMViewPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Cost</p>
               <div className="flex items-center text-xl font-semibold text-gray-900 mt-1">
-                <IndianRupee className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
                 <span>{Number(bom.totalCost ?? 0).toFixed(2)}</span>
               </div>
             </div>
-            <IndianRupee className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -715,7 +715,7 @@ export default function BOMViewPage() {
                   : 'text-gray-600 hover:bg-gray-100'
                 }`}
             >
-              <IndianRupee className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
               <span>Cost Analysis</span>
             </button>
             <button
@@ -910,7 +910,7 @@ export default function BOMViewPage() {
                     </td>
                     <td colSpan={3}>
                       <div className="flex items-center text-xl font-semibold text-green-700">
-                        <IndianRupee className="h-4 w-4" />
+                        <Banknote className="h-4 w-4" />
                         <span>{calculateTotalRolledUpCost(bom.components).toFixed(2)}</span>
                       </div>
                     </td>
@@ -931,7 +931,7 @@ export default function BOMViewPage() {
                   <div className="flex justify-between items-center py-2">
                     <span className="text-sm font-medium text-gray-600">Total Cost:</span>
                     <div className="flex items-center text-xl font-semibold text-green-700">
-                      <IndianRupee className="h-4 w-4" />
+                      <Banknote className="h-4 w-4" />
                       <span>{(costBreakdown as CostBreakdown).totalCost.toFixed(2)}</span>
                     </div>
                   </div>

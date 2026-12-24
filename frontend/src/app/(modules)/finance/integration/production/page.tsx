@@ -4,7 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
-import { Factory, DollarSign, Package, Zap, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react'
+import { Factory, Banknote, Package, Zap, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface ProductionSync {
   id: string
@@ -101,7 +102,7 @@ export default function ProductionIntegrationPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }
@@ -158,7 +159,7 @@ export default function ProductionIntegrationPage() {
 
           <div className="bg-white rounded-lg border border-gray-200 p-3 col-span-2">
             <div className="flex items-center gap-3 mb-2">
-              <DollarSign className="h-4 w-4 text-purple-600" />
+              <Banknote className="h-4 w-4 text-purple-600" />
               <span className="text-sm text-gray-600">Production Value</span>
             </div>
             <p className="text-xl font-semibold text-gray-900">{formatCurrency(integrationStats.totalProductionValue)}</p>

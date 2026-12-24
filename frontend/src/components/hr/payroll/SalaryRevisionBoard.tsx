@@ -26,6 +26,7 @@ import {
   today,
   useBoardAction,
 } from '@/components/hr/safety/BoardKit';
+import { currencySign } from '@/lib/currency';
 
 /**
  * Salary revisions and increments, one record per change of gross salary.
@@ -48,7 +49,7 @@ const Status = ({ s }: { s: string }) => (
   <span className={`px-1.5 py-0.5 rounded text-xs whitespace-nowrap ${TONE[s] ?? 'bg-gray-100 text-gray-700'}`}>{s}</span>
 );
 
-const inr = (v: unknown) => `₹${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+const inr = (v: unknown) => `${currencySign()}${(Number(v) || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const empName = (e: EmployeeSalary) => e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim() || e.employeeCode;
 const fmtDate = (d?: string | null) => (d ? dateText(d, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 

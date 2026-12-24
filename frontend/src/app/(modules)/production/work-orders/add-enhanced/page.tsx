@@ -28,6 +28,7 @@ import {
 import { StepIndicator, Step } from '@/components/ui/StepIndicator';
 import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { companyCurrency } from '@/lib/currency';
 
 const COMPANY_ID = 'default-company-id';
 
@@ -376,7 +377,7 @@ export default function AddWorkOrderEnhancedPage() {
     router.push('/production/work-orders');
   };
 
-  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(amount);
 
   const totalEstimatedCost = formData.estimatedMaterialCost + formData.estimatedLaborCost + formData.estimatedOverheadCost;
 

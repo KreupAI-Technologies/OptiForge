@@ -7,11 +7,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
 import { PaymentService } from '@/services/payment.service';
-import { CreditCard, Plus, Search, Filter, Eye, CheckCircle, Clock, AlertTriangle, XCircle, Calendar, DollarSign, TrendingDown } from 'lucide-react';
+import { CreditCard, Plus, Search, Filter, Eye, CheckCircle, Clock, AlertTriangle, XCircle, Calendar, Banknote, TrendingDown } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency, sharedCurrency } from '@/lib/currency';
 
 interface Payment {
   id: string;
+  currency?: string;
   paymentNumber: string;
   paymentDate: string;
   vendorName: string;
@@ -65,6 +67,7 @@ export default function PaymentsPage() {
         const firstAlloc = Array.isArray(r.invoiceAllocations) ? r.invoiceAllocations[0] : undefined;
         return {
           id: r.id ?? '',
+          currency: r.currency,
           paymentNumber: r.paymentNumber ?? '',
           paymentDate: r.paymentDate ? String(r.paymentDate).slice(0, 10) : '',
           vendorName: r.partyName ?? '',
@@ -141,10 +144,10 @@ export default function PaymentsPage() {
   const totalProcessed = payments.filter(p => p.status === 'Processed').reduce((sum, p) => sum + (Number(p.netPayment) || 0), 0);
   const pendingApproval = payments.filter(p => p.status === 'Pending Approval').length;
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number, currency?: string) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: currency || companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -233,10 +236,10 @@ export default function PaymentsPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalAmount)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalAmount, sharedCurrency(payments))}</div>
             <div className="text-purple-700 text-sm">Total Amount</div>
             <div className="mt-2 text-xs text-purple-700">Gross payment value</div>
           </div>
@@ -246,7 +249,7 @@ export default function PaymentsPage() {
               <CheckCircle className="w-4 h-4" />
               <TrendingDown className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalProcessed)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalProcessed, sharedCurrency(payments))}</div>
             <div className="text-green-700 text-sm">Processed Payments</div>
             <div className="mt-2 text-xs text-green-700">
               {payments.filter(p => p.status === 'Processed').length} transactions
@@ -367,13 +370,13 @@ export default function PaymentsPage() {
                       <div className="text-xs text-gray-600 mt-1">{payment.bankAccount}</div>
                     </td>
                     <td className="text-right text-gray-900 font-medium">
-                      {formatCurrency(payment.amount)}
+                      {formatCurrency(payment.amount, payment.currency)}
                     </td>
                     <td className="text-right text-orange-700 font-medium">
-                      {payment.tdsDeducted > 0 ? formatCurrency(payment.tdsDeducted) : '-'}
+                      {payment.tdsDeducted > 0 ? formatCurrency(payment.tdsDeducted, payment.currency) : '-'}
                     </td>
                     <td className="text-right text-green-700 font-medium">
-                      {formatCurrency(payment.netPayment)}
+                      {formatCurrency(payment.netPayment, payment.currency)}
                     </td>
                     <td className="text-center">
                       {getStatusBadge(payment.status)}
@@ -472,15 +475,15 @@ export default function PaymentsPage() {
                   </div>
                   <div>
                     <p className="text-gray-600 mb-1">Amount</p>
-                    <p className="text-gray-900 font-medium">{formatCurrency(viewPayment.amount)}</p>
+                    <p className="text-gray-900 font-medium">{formatCurrency(viewPayment.amount, viewPayment.currency)}</p>
                   </div>
                   <div>
                     <p className="text-gray-600 mb-1">TDS Deducted</p>
-                    <p className="text-orange-700 font-medium">{formatCurrency(viewPayment.tdsDeducted)}</p>
+                    <p className="text-orange-700 font-medium">{formatCurrency(viewPayment.tdsDeducted, viewPayment.currency)}</p>
                   </div>
                   <div>
                     <p className="text-gray-600 mb-1">Net Payment</p>
-                    <p className="text-green-700 font-medium">{formatCurrency(viewPayment.netPayment)}</p>
+                    <p className="text-green-700 font-medium">{formatCurrency(viewPayment.netPayment, viewPayment.currency)}</p>
                   </div>
                   <div>
                     <p className="text-gray-600 mb-1">Created By</p>

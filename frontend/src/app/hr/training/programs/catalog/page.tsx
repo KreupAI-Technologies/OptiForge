@@ -2,11 +2,12 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { BookOpen, Search, Filter, Clock, Users, Award, Calendar, MapPin, IndianRupee, AlertCircle } from 'lucide-react';
+import { BookOpen, Search, Filter, Clock, Users, Award, Calendar, MapPin, Banknote, AlertCircle } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { currencySign } from '@/lib/currency';
 
 interface TrainingProgram {
   id: string;
@@ -366,8 +367,8 @@ export default function ProgramCatalogPage() {
                     <span>{program.enrolled}/{program.capacity}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <IndianRupee className="h-4 w-4" />
-                    <span>₹{(program.cost ?? 0).toLocaleString('en-IN')}</span>
+                    <Banknote className="h-4 w-4" />
+                    <span>{currencySign()}{(program.cost ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                 </div>
 

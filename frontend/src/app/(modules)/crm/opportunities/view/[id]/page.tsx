@@ -12,7 +12,7 @@ import {
   Building2,
   Calendar,
   TrendingUp,
-  DollarSign,
+  Banknote,
   Target,
   Clock,
   CheckCircle,
@@ -32,8 +32,10 @@ import { useToast } from '@/components/ui';
 import { useRecordActivity } from '@/components/crm/use-record-activity';
 import { Shell } from '@/components/sales/DialogShell';
 import { lookup } from '@/lib/lookup';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Opportunity {
+  currency?: string;
   id: string;
   name: string;
   account: string;
@@ -81,7 +83,7 @@ interface Product {
   name: string;
   quantity: number;
   unitPrice: number;
-  total: number;
+  total: number; currency?: string;
 }
 
 const getOpportunityStages = (opportunity: Opportunity): OpportunityStage[] => {
@@ -187,7 +189,7 @@ export default function ViewOpportunityPage() {
               ['Decision Criteria', raw.decisionCriteria],
               ['Timeline', raw.timeline],
               ['Internal Notes', raw.internalNotes],
-            ].filter((row): row is [string, string] => Boolean(row[1])),
+            ].filter((row): row is [string, string] => Boolean(row[1])), currency: raw.currency,
           });
           // Products are carried on the opportunity record itself.
           if (Array.isArray(raw.products)) {
@@ -196,7 +198,7 @@ export default function ViewOpportunityPage() {
                 name: p.name ?? p.productName ?? 'Item',
                 quantity: Number(p.quantity ?? 1),
                 unitPrice: Number(p.unitPrice ?? p.price ?? 0),
-                total: Number(p.total ?? (p.quantity ?? 1) * (p.unitPrice ?? p.price ?? 0)),
+                total: Number(p.total ?? (p.quantity ?? 1) * (p.unitPrice ?? p.price ?? 0)), currency: p.currency ?? raw.currency,
               })),
             );
           }
@@ -353,7 +355,7 @@ export default function ViewOpportunityPage() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-3 mt-2">
-                  <span className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</span>
+                  <span className="text-xl font-semibold text-gray-900">{currencySign(opportunity.currency)}{(opportunity.amount ?? 0).toLocaleString()}</span>
                   <span className="text-sm text-gray-500">• Owner: {opportunity.owner}</span>
                 </div>
               </div>
@@ -385,7 +387,7 @@ export default function ViewOpportunityPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Amount</p>
-              <p className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(opportunity.currency)}{(opportunity.amount ?? 0).toLocaleString()}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Probability</p>
@@ -542,10 +544,10 @@ export default function ViewOpportunityPage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <p className="text-xs font-medium text-gray-600">Deal Value</p>
                   </div>
-                  <p className="text-xl font-semibold text-gray-900">${(opportunity.amount ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign(opportunity.currency)}{(opportunity.amount ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center space-x-2 mb-2">
@@ -719,8 +721,8 @@ export default function ViewOpportunityPage() {
                       <tr key={index}>
                         <td className="font-medium text-gray-900">{product.name}</td>
                         <td className="text-gray-900 text-right">{product.quantity}</td>
-                        <td className="text-gray-900 text-right">${(product.unitPrice ?? 0).toLocaleString()}</td>
-                        <td className="font-semibold text-gray-900 text-right">${(product.total ?? 0).toLocaleString()}</td>
+                        <td className="text-gray-900 text-right">{currencySign(product.currency)}{(product.unitPrice ?? 0).toLocaleString()}</td>
+                        <td className="font-semibold text-gray-900 text-right">{currencySign(product.currency)}{(product.total ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
                     {products.length === 0 && (
@@ -734,7 +736,7 @@ export default function ViewOpportunityPage() {
                       <tr className="bg-blue-50">
                         <td colSpan={3} className="font-semibold text-gray-900 text-right">Grand Total</td>
                         <td className="text-base font-semibold text-gray-900 text-right">
-                          ${products.reduce((sum, p) => sum + (Number(p.total) || 0), 0).toLocaleString()}
+                          {currencySign(sharedCurrency(products))}{products.reduce((sum, p) => sum + (Number(p.total) || 0), 0).toLocaleString()}
                         </td>
                       </tr>
                     )}

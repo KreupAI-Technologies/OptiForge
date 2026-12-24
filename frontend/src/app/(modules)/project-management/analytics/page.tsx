@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
-import { BarChart3, TrendingUp, TrendingDown, DollarSign, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
+import { BarChart3, TrendingUp, TrendingDown, Banknote, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
 import {
  CustomDashboardModal,
  TimePeriodFilterModal,
@@ -21,6 +21,7 @@ import {
 import { projectManagementService, Project, PmAnalyticsSummary } from '@/services/ProjectManagementService';
 import { projectPortfolioService } from '@/services/project-portfolio.service';
 import { projectAnalyticsService, AnalyticsConfig, AnalyticsPeriod, periodRange } from '@/services/project-analytics.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ProjectMetrics {
  totalProjects: number;
@@ -255,7 +256,7 @@ export default function ProjectAnalyticsPage() {
  const busiestResource = [...resourceUtilization].sort((a, b) => b.utilization - a.utilization)[0];
  const bestSuccessType = [...projectTypeMetrics].sort((a, b) => b.successRate - a.successRate)[0];
 
- const revenueInsight = `Total revenue of ₹${((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr at a ${metrics.profitMargin}% margin (₹${(totalProfit / 10000000).toFixed(1)}Cr profit).${topRevenueType ? ` ${topRevenueType.type} is the top revenue contributor.` : ''}`;
+ const revenueInsight = `Total revenue of ${compactMoney(Number(metrics.totalRevenue) || 0)} at a ${metrics.profitMargin}% margin (${compactMoney(totalProfit)} profit).${topRevenueType ? ` ${topRevenueType.type} is the top revenue contributor.` : ''}`;
  const resourceInsight = busiestResource
   ? `${busiestResource.department} is at ${busiestResource.utilization}% utilization${busiestResource.utilization >= 80 ? ' — consider hiring or reallocating resources for upcoming projects.' : ' and has spare capacity.'}`
   : 'Resource utilization data is being collected.';
@@ -354,7 +355,7 @@ export default function ProjectAnalyticsPage() {
  const breaches = alertConfig?.enabled
   ? [
      Number(alertConfig.thresholds.revenueMin) > 0 && metrics.totalRevenue < Number(alertConfig.thresholds.revenueMin)
-      ? `Revenue below ₹${Number(alertConfig.thresholds.revenueMin).toLocaleString('en-IN')}` : null,
+      ? `Revenue below ${currencySign()}${Number(alertConfig.thresholds.revenueMin).toLocaleString('en-IN')}` : null,
      metrics.profitMargin < Number(alertConfig.thresholds.profitMarginMin || 0)
       ? `Profit margin ${metrics.profitMargin}% is under ${alertConfig.thresholds.profitMarginMin}%` : null,
      metrics.onTimeDelivery < Number(alertConfig.thresholds.onTimeDeliveryMin || 0)
@@ -546,7 +547,7 @@ export default function ProjectAnalyticsPage() {
      className="bg-white p-3 rounded-lg border border-gray-200 cursor-pointer">
      <div className="flex items-center justify-between mb-2">
       <div className="flex-shrink-0 text-gray-400">
-       <DollarSign className="h-4 w-4" />
+       <Banknote className="h-4 w-4" />
       </div>
       <span className="text-xs text-green-600 font-semibold flex items-center">
        <TrendingUp className="h-3 w-3 mr-1" />
@@ -554,8 +555,8 @@ export default function ProjectAnalyticsPage() {
       </span>
      </div>
      <p className="text-sm text-gray-600">Total Revenue</p>
-     <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
-     <p className="text-xs text-gray-500 mt-1">Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(1)}Cr</p>
+     <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(metrics.totalRevenue) || 0)}</p>
+     <p className="text-xs text-gray-500 mt-1">Cost: {compactMoney(Number(metrics.totalCost) || 0)}</p>
     </div>
 
     <div
@@ -572,7 +573,7 @@ export default function ProjectAnalyticsPage() {
      </div>
      <p className="text-sm text-gray-600">Profit Margin</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.profitMargin}%</p>
-     <p className="text-xs text-gray-500 mt-1">Profit: ₹{((metrics.totalRevenue - metrics.totalCost) / 10000000).toFixed(1)}Cr</p>
+     <p className="text-xs text-gray-500 mt-1">Profit: {compactMoney(metrics.totalRevenue - metrics.totalCost)}</p>
     </div>
 
     <div
@@ -673,7 +674,7 @@ export default function ProjectAnalyticsPage() {
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block bg-gray-900 text-white text-xs rounded py-1 px-2 whitespace-nowrap">
              {selectedMetric === 'projects'
               ? `${data.projectsCompleted} projects`
-              : `₹${(value / 100000).toFixed(1)}L`}
+              : `${compactMoney(value)}`}
             </div>
            </div>
           </div>
@@ -756,7 +757,7 @@ export default function ProjectAnalyticsPage() {
         <div className="grid grid-cols-3 gap-2 text-xs">
          <div className="bg-gray-50 p-2 rounded">
           <p className="text-gray-500">Revenue</p>
-          <p className="font-semibold text-gray-900">₹{((Number(type.revenue) || 0) / 10000000).toFixed(1)}Cr</p>
+          <p className="font-semibold text-gray-900">{compactMoney(Number(type.revenue) || 0)}</p>
          </div>
          <div className="bg-gray-50 p-2 rounded">
           <p className="text-gray-500">Avg Duration</p>
@@ -841,10 +842,10 @@ export default function ProjectAnalyticsPage() {
         <tr key={index}>
          <td className="font-medium text-gray-900">{project.name}</td>
          <td className="text-right text-gray-900">
-          ₹{((Number(project.revenue) || 0) / 100000).toFixed(1)}L
+          {compactMoney(Number(project.revenue) || 0)}
          </td>
          <td className="text-right text-green-600 font-medium">
-          ₹{((Number(project.profit) || 0) / 100000).toFixed(1)}L
+          {compactMoney(Number(project.profit) || 0)}
          </td>
          <td className="text-right">
           <span className={`font-semibold ${

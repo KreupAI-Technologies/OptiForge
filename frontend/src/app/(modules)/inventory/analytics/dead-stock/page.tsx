@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
-import { AlertTriangle, Package, Calendar, DollarSign, Download, Trash2, TrendingDown } from 'lucide-react';
+import { AlertTriangle, Package, Calendar, Banknote, Download, Trash2, TrendingDown } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface DeadStockItem {
   itemCode: string;
@@ -17,7 +18,7 @@ interface DeadStockItem {
   daysSinceMovement: number;
   recommendedAction: 'liquidate' | 'write-off' | 'repurpose' | 'monitor';
   agingCategory: '90-180' | '180-365' | '1-2 years' | '>2 years';
-  potentialLoss: number;
+  potentialLoss: number; currency?: string;
 }
 
 export default function DeadStockPage() {
@@ -54,7 +55,7 @@ export default function DeadStockPage() {
             daysSinceMovement: days,
             recommendedAction,
             agingCategory,
-            potentialLoss: Math.round(value * 0.75),
+            potentialLoss: Math.round(value * 0.75), currency: it?.currency,
           };
         });
         setDeadStockData(mapped);
@@ -137,8 +138,8 @@ export default function DeadStockPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalValue / 1000000).toFixed(1)}M</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalValue, sharedCurrency(deadStockData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Value Locked</div>
           <div className="text-xs text-gray-600 mt-1">At Cost Price</div>
@@ -147,7 +148,7 @@ export default function DeadStockPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <TrendingDown className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalPotentialLoss / 1000000).toFixed(1)}M</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalPotentialLoss, sharedCurrency(deadStockData))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Potential Loss</div>
           <div className="text-xs text-gray-600 mt-1">Est. Write-off Value</div>
@@ -229,7 +230,7 @@ export default function DeadStockPage() {
                     </div>
                   </td>
                   <td className="font-medium text-gray-900">
-                    ₹{(item.valueAtCost ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.valueAtCost ?? 0).toLocaleString()}
                   </td>
                   <td className="text-gray-600">
                     <div className="flex items-center space-x-1">
@@ -253,7 +254,7 @@ export default function DeadStockPage() {
                     </span>
                   </td>
                   <td className="font-semibold text-red-600">
-                    ₹{(item.potentialLoss ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.potentialLoss ?? 0).toLocaleString()}
                   </td>
                 </tr>
               ))}
@@ -270,7 +271,7 @@ export default function DeadStockPage() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
           <div className="bg-white p-3 rounded border border-gray-200">
             <div className="font-semibold text-blue-700 mb-1 flex items-center space-x-1">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <span>Liquidate</span>
             </div>
             <div className="text-gray-600">Sell at discounted price to recover partial value. Market demand exists.</div>

@@ -4,12 +4,15 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Plus, X, DollarSign, TrendingUp, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Plus, X, Banknote, TrendingUp, CheckCircle } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const toDateInput = (v: any): string => (v ? String(v).split('T')[0] : '');
 
 export default function EditContractPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const contractId = params?.id as string;
@@ -56,6 +59,7 @@ export default function EditContractPage() {
     (async () => {
       try {
         const c: any = await crmService.contracts.getById(contractId);
+        setDocCurrency((c as { currency?: string } | null)?.currency);
         if (!active || !c) return;
         setFormData({
           title: c.title ?? '',
@@ -369,7 +373,7 @@ export default function EditContractPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Total Contract Value * ($)
+                        Total Contract Value * ({currencySign(docCurrency)})
                       </label>
                       <input
                         type="number"
@@ -387,7 +391,7 @@ export default function EditContractPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Recurring Value ($)
+                        Recurring Value ({currencySign(docCurrency)})
                       </label>
                       <input
                         type="number"
@@ -665,11 +669,11 @@ export default function EditContractPage() {
                 <div className="space-y-2">
                   <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                     <div className="flex items-center gap-2 text-gray-600 mb-1">
-                      <DollarSign className="h-4 w-4 text-gray-400" />
+                      <Banknote className="h-4 w-4 text-gray-400" />
                       <span className="text-sm font-medium">Total Invoiced</span>
                     </div>
                     <div className="text-xl font-semibold text-gray-900">
-                      ${((Number(stats.totalInvoiced) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(stats.totalInvoiced) || 0)}
                     </div>
                   </div>
 
@@ -685,7 +689,7 @@ export default function EditContractPage() {
                     <div className={`text-xl font-semibold ${
                       stats.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                     }`}>
-                      ${((Number(stats.outstandingAmount) || 0) / 1000).toFixed(1)}K
+                      {compactMoney(Number(stats.outstandingAmount) || 0)}
                     </div>
                   </div>
 
@@ -705,9 +709,9 @@ export default function EditContractPage() {
                   <div>
                     <div className="text-sm text-gray-600 mb-1">Total Value</div>
                     <div className="flex items-center gap-2 text-gray-900 font-semibold">
-                      <DollarSign className="w-4 h-4" />
+                      <Banknote className="w-4 h-4" />
                       <span>
-                        {formData.value ? `$${(parseInt(formData.value) / 1000).toFixed(0)}K` : '-'}
+                        {formData.value ? `${compactMoney(parseInt(formData.value))}` : '-'}
                       </span>
                     </div>
                   </div>
@@ -717,7 +721,7 @@ export default function EditContractPage() {
                     <div className="flex items-center gap-2 text-gray-900 font-semibold">
                       <TrendingUp className="w-4 h-4" />
                       <span>
-                        {formData.recurringValue ? `$${(parseInt(formData.recurringValue) / 1000).toFixed(0)}K` : '-'}
+                        {formData.recurringValue ? `${compactMoney(parseInt(formData.recurringValue))}` : '-'}
                       </span>
                     </div>
                   </div>

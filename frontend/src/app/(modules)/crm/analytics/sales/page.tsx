@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownRight, ArrowUpRight, Award, Calendar, DollarSign, Percent, Target } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Award, Calendar, Banknote, Percent, Target } from 'lucide-react';
 import { crmService, type SalesDashboard, type SalesDashboardMetric } from '@/services/crm.service';
+import { companyCurrency } from '@/lib/currency';
 
 type Range = SalesDashboard['range'];
 type TrendMetric = 'revenue' | 'deals' | 'newLeads';
 
 const inr = (n: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(n || 0);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(n || 0);
 
 const BAND_COLOURS = ['bg-blue-500', 'bg-purple-500', 'bg-yellow-500', 'bg-orange-500', 'bg-green-500'];
 
@@ -93,13 +94,13 @@ export default function SalesAnalyticsPage() {
       {data && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-2">
-            <Tile label="Revenue won" icon={<DollarSign className="w-4 h-4 text-green-600" />} value={inr(data.metrics.revenue.value)}>
+            <Tile label="Revenue won" icon={<Banknote className="w-4 h-4 text-green-600" />} value={inr(data.metrics.revenue.value)}>
               <Change m={data.metrics.revenue} />
             </Tile>
             <Tile label="Deals won" icon={<Target className="w-4 h-4 text-blue-600" />} value={data.metrics.deals.value}>
               <Change m={data.metrics.deals} />
             </Tile>
-            <Tile label="Avg deal size" icon={<DollarSign className="w-4 h-4 text-purple-600" />} value={inr(data.metrics.avgDealSize.value)}>
+            <Tile label="Avg deal size" icon={<Banknote className="w-4 h-4 text-purple-600" />} value={inr(data.metrics.avgDealSize.value)}>
               <Change m={data.metrics.avgDealSize} />
             </Tile>
             <Tile label="Win rate" icon={<Award className="w-4 h-4 text-yellow-600" />} value={`${data.metrics.winRate.value}%`}>

@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { DollarSign, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
+import { Banknote, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { openCertificateLetter } from '@/lib/hr-certificate-letter';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
@@ -166,7 +166,7 @@ export default function SalaryCertificatePage() {
               <p className="text-sm font-medium text-gray-600">Total Requests</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{stats.total}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 

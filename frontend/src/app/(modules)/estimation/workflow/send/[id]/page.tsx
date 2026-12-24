@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService, type CostEstimate } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Send, AlertCircle, Download } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 /** Drafts the cover email from the estimate; the user can edit it. */
 function draftEmail(est: CostEstimate | null): { subject: string; message: string } {
@@ -146,7 +147,7 @@ export default function SendEstimatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Value</p>
                   <p className="font-semibold text-base text-blue-600">
-                    {estimate ? `${estimate.currency || '₹'} ${Number(estimate.totalCost || 0).toLocaleString()}` : '—'}
+                    {estimate ? `${estimate.currency || currencySign()} ${Number(estimate.totalCost || 0).toLocaleString()}` : '—'}
                   </p>
                 </div>
                 <div>

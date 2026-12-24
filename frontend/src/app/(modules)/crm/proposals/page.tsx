@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Send, Download, Copy, Trash2, FileText, DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Calendar, User } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Send, Download, Copy, Trash2, FileText, Banknote, Clock, CheckCircle, XCircle, AlertCircle, Calendar, User } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService, asArray } from '@/services/crm.service';
 import { downloadProposalPdf } from '@/lib/crm/document-pdf';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Proposal {
   id: string;
@@ -30,7 +31,7 @@ interface Proposal {
   notes: string;
   attachments: number;
   lastActivity: string;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 const toProposal = (p: any): Proposal => ({
@@ -54,7 +55,7 @@ const toProposal = (p: any): Proposal => ({
   notes: p?.notes ?? '',
   attachments: Number(p?.attachments ?? 0),
   lastActivity: p?.lastActivity ?? '',
-  createdDate: p?.createdDate ?? (p?.createdAt ?? ''),
+  createdDate: p?.createdDate ?? (p?.createdAt ?? ''), currency: p?.currency,
 });
 
 export default function ProposalsPage() {
@@ -226,8 +227,8 @@ export default function ProposalsPage() {
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+            <Banknote className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(proposals))}</div>
             <div className="text-gray-600">Total Value</div>
           </div>
 
@@ -381,11 +382,11 @@ export default function ProposalsPage() {
                 {/* Total Value */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-1 text-gray-600 mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(proposal.totalValue) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(proposal.totalValue) || 0, proposal.currency)}
                   </div>
                 </div>
 

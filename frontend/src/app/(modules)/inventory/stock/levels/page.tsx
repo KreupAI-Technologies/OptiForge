@@ -7,6 +7,7 @@ import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { Package, Search, RefreshCw, AlertTriangle, TrendingUp, TrendingDown, Warehouse, BarChart3, Eye, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
 import { useRouter } from 'next/navigation';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface StockItem {
   id: number;
@@ -21,7 +22,7 @@ interface StockItem {
   unitValue: number;
   totalValue: number;
   lastUpdated: string;
-  status: 'adequate' | 'low' | 'critical' | 'overstock';
+  status: 'adequate' | 'low' | 'critical' | 'overstock'; currency?: string;
 }
 
 export default function StockLevelsPage() {
@@ -71,7 +72,7 @@ export default function StockLevelsPage() {
             unitValue: currentStock > 0 ? Number((totalValue / currentStock).toFixed(2)) : 0,
             totalValue,
             lastUpdated: b.lastUpdated ? String(b.lastUpdated).replace('T', ' ').slice(0, 16) : '',
-            status,
+            status, currency: b.currency,
           };
         });
         if (!cancelled) setStockItems(mapped);
@@ -180,7 +181,7 @@ export default function StockLevelsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalStockValue / 100000).toFixed(1)}L</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalStockValue, sharedCurrency(stockItems))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Total Stock Value</div>
           <div className="text-xs text-gray-600 mt-1">Current Valuation</div>
@@ -290,7 +291,7 @@ export default function StockLevelsPage() {
                   <td className="text-gray-600">{item.reorderLevel} {item.uom}</td>
                   <td className="text-gray-600">{item.maxLevel} {item.uom}</td>
                   <td className="font-semibold text-gray-900">
-                    ₹{(item.totalValue ?? 0).toLocaleString()}
+                    {currencySign(item.currency)}{(item.totalValue ?? 0).toLocaleString()}
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium border flex items-center space-x-1 w-fit ${getStatusColor(item.status)}`}>

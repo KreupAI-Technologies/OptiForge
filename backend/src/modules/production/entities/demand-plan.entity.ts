@@ -85,7 +85,7 @@ export class DemandPlan {
   @Column({ name: 'total_forecast_value', type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalForecastValue: number;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ name: 'confidence_level', type: 'decimal', precision: 5, scale: 2, default: 95 })

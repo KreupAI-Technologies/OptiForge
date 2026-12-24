@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, TAClaim } from '@/services/ProjectManagementService';
+import { currencySign } from '@/lib/currency';
 
 interface TASettlementProps {
     projectId: string;
@@ -75,7 +76,7 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
                     <form onSubmit={handleSubmit} className="space-y-2">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             <div className="space-y-2">
-                                <Label htmlFor="amount">Amount (₹)</Label>
+                                <Label htmlFor="amount">Amount ({currencySign()})</Label>
                                 <Input
                                     id="amount"
                                     type="number"
@@ -131,7 +132,7 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
                                         <TableCell>{claim.claimNumber ?? claim.id}{claim.employeeName ? <div className="text-xs text-muted-foreground">{claim.employeeName}</div> : null}</TableCell>
                                         <TableCell>{claim.date}</TableCell>
                                         <TableCell>{claim.description}</TableCell>
-                                        <TableCell>₹{claim.amount}</TableCell>
+                                        <TableCell>{currencySign()}{claim.amount}</TableCell>
                                         <TableCell>
                                             <Badge variant={claim.status === 'Approved' ? 'default' : 'secondary'}>
                                                 {claim.status}

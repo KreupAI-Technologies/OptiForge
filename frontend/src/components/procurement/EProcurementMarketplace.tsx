@@ -10,7 +10,7 @@ import {
   Filter,
   Star,
   Heart,
-  DollarSign,
+  Banknote,
   Clock,
   Truck,
   Grid,
@@ -675,7 +675,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           {[
             { icon: <ShoppingBag className="h-5 w-5 text-blue-500" />, tag: 'This Month', value: o ? String(o.ordersThisMonth) : '—', label: 'Cart orders' },
             { icon: <Clock className="h-5 w-5 text-amber-500" />, tag: 'Open', value: o ? String(o.awaitingApproval) : '—', label: 'Awaiting approval' },
-            { icon: <DollarSign className="h-5 w-5 text-purple-500" />, tag: 'This Month', value: o ? money(o.valueThisMonth) : '—', label: 'Order value' },
+            { icon: <Banknote className="h-5 w-5 text-purple-500" />, tag: 'This Month', value: o ? money(o.valueThisMonth) : '—', label: 'Order value' },
             { icon: <Truck className="h-5 w-5 text-green-500" />, tag: 'All time', value: o ? `${o.convertedToPo} / ${o.totalOrders}` : '—', label: 'Turned into POs' },
           ].map((c) => (
             <div key={c.label} className="bg-white rounded-lg p-3">

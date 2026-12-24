@@ -10,7 +10,7 @@ import { exportToCsv } from '@/lib/export';
 import {
   TrendingUp,
   TrendingDown,
-  DollarSign,
+  Banknote,
   PieChart,
   BarChart3,
   ArrowUpRight,
@@ -33,6 +33,7 @@ import {
   BenchmarkComparisonModal,
   RiskAssessmentModal,
 } from '@/components/project-management/ProfitabilityModals';
+import { compactMoney } from '@/lib/currency';
 
 interface ProjectProfitability {
   id: string;
@@ -306,7 +307,7 @@ export default function ProfitabilityAnalysisPage() {
               <div>
                 <p className="text-sm text-gray-600">Total Revenue</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ₹{((Number(metrics.totalRevenue) || 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney(Number(metrics.totalRevenue) || 0)}
                 </p>
                 <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
                   <ArrowUpRight className="w-3 h-3" />
@@ -314,7 +315,7 @@ export default function ProfitabilityAnalysisPage() {
                 </p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
-                <DollarSign className="h-4 w-4" />
+                <Banknote className="h-4 w-4" />
               </div>
             </div>
           </div>
@@ -324,10 +325,10 @@ export default function ProfitabilityAnalysisPage() {
               <div>
                 <p className="text-sm text-gray-600">Total Profit</p>
                 <p className="text-xl font-semibold text-green-600 mt-1">
-                  ₹{((Number(metrics.totalProfit) || 0) / 10000000).toFixed(2)}Cr
+                  {compactMoney(Number(metrics.totalProfit) || 0)}
                 </p>
                 <p className="text-xs text-gray-600 mt-1">
-                  Cost: ₹{((Number(metrics.totalCost) || 0) / 10000000).toFixed(2)}Cr
+                  Cost: {compactMoney(Number(metrics.totalCost) || 0)}
                 </p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
@@ -484,23 +485,23 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="text-right">
                     <div className="font-medium text-gray-900">
-                      ₹{((Number(project.contractValue) || 0) / 100000).toFixed(2)}L
+                      {compactMoney(Number(project.contractValue) || 0)}
                     </div>
                     <div className="text-xs text-gray-500">
-                      Budget: ₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L
+                      Budget: {compactMoney(Number(project.totalBudget) || 0)}
                     </div>
                   </td>
                   <td className="text-right">
                     <div className="text-gray-900">
-                      ₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L
+                      {compactMoney(Number(project.actualCost) || 0)}
                     </div>
                     <div className="text-xs text-gray-500">
-                      + ₹{((Number(project.indirectCosts?.total) || 0) / 100000).toFixed(2)}L indirect
+                      + {compactMoney(Number(project.indirectCosts?.total) || 0)} indirect
                     </div>
                   </td>
                   <td className="text-right">
                     <div className={`font-medium ${project.grossProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{((Number(project.grossProfit) || 0) / 100000).toFixed(2)}L
+                      {compactMoney(Number(project.grossProfit) || 0)}
                     </div>
                   </td>
                   <td className="text-center">
@@ -510,7 +511,7 @@ export default function ProfitabilityAnalysisPage() {
                   </td>
                   <td className="text-right">
                     <div className={`font-medium ${project.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{((Number(project.netProfit) || 0) / 100000).toFixed(2)}L
+                      {compactMoney(Number(project.netProfit) || 0)}
                     </div>
                   </td>
                   <td className="text-center">
@@ -523,7 +524,7 @@ export default function ProfitabilityAnalysisPage() {
                       {project.paymentStatus}
                     </span>
                     <div className="text-xs text-gray-500 mt-1">
-                      Outstanding: ₹{((Number(project.outstandingAmount) || 0) / 100000).toFixed(1)}L
+                      Outstanding: {compactMoney(Number(project.outstandingAmount) || 0)}
                     </div>
                   </td>
                   <td className="text-center">
@@ -567,7 +568,7 @@ export default function ProfitabilityAnalysisPage() {
                         className="h-7 w-7"
                         title="Revenue Analysis"
                       >
-                        <DollarSign />
+                        <Banknote />
                       </Button>
                       <Button
                         variant="ghost"
@@ -585,7 +586,7 @@ export default function ProfitabilityAnalysisPage() {
                         className="h-7 w-7"
                         title="Payment Analysis"
                       >
-                        <DollarSign />
+                        <Banknote />
                       </Button>
                     </div>
                   </td>

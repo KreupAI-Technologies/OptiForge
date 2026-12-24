@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Package, Plus, Search } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 import { dateText } from '@/lib/date-text';
+import { companyCurrency } from '@/lib/currency';
 
 /** A freight booking is a shipment: same record as Logistics > Shipping. */
 interface Booking {
@@ -61,7 +62,7 @@ const toBooking = (s: any): Booking => ({
   deliveryDate: s.actualDeliveryDate ?? s.estimatedDeliveryDate ?? s.plannedDeliveryDate ?? null,
   createdAt: s.createdAt ?? null,
   freight: Number(s.freightCharges) || 0,
-  currency: s.currency || 'INR',
+  currency: s.currency || companyCurrency(),
   contactPerson: s.destinationContactPerson ?? '',
   contactPhone: s.destinationContactPhone ?? '',
 });

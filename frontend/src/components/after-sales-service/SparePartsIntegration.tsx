@@ -22,6 +22,7 @@ import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { useToast } from '@/hooks/use-toast';
 import { AfterSalesPartsService, CatalogPart, PartsRecord } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { companyCurrency } from '@/lib/currency';
 
 /** A part at or below this many units counts as low stock. */
 const LOW_STOCK = 5;
@@ -34,7 +35,7 @@ type Priority = 'low' | 'medium' | 'high' | 'urgent';
 type Part = Omit<CatalogPart, 'stockLevel'> & { stockLevel: number };
 
 const inr = (n: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(n || 0);
 
 export default function SparePartsIntegration() {
   const { toast } = useToast();

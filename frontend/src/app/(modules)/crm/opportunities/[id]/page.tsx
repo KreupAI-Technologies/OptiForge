@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import RecordAttachments from '@/components/procurement/RecordAttachments'
-import { ArrowLeft, Edit, Trash2, Phone, Mail, Calendar, User, Building2, DollarSign, Target, TrendingUp, Clock } from 'lucide-react'
+import { ArrowLeft, Edit, Trash2, Phone, Mail, Calendar, User, Building2, Banknote, Target, TrendingUp, Clock } from 'lucide-react'
 import { CRMToSalesConnections, type CRMToSalesConnection } from '@/components/inter-module/ModuleConnections'
 import { useToast } from '@/components/ui'
 import { crmService, asArray } from '@/services/crm.service'
 import { useRecordActivity } from '@/components/crm/use-record-activity'
+import { compactMoney } from '@/lib/currency';
 
 interface OpportunityDetail {
+  currency?: string;
   id: string
   name: string
   account: string
@@ -87,7 +89,7 @@ export default function OpportunityDetailPage() {
             contactEmail: raw.contactEmail ?? '',
             contactPhone: raw.contactPhone ?? '',
             nextStep: raw.nextStep ?? '',
-            competitorInfo: raw.competitorInfo ?? raw.competitors ?? '',
+            competitorInfo: raw.competitorInfo ?? raw.competitors ?? '', currency: raw.currency,
           })
         }
 
@@ -212,11 +214,11 @@ export default function OpportunityDetailPage() {
           <div className="grid grid-cols-5 gap-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="text-sm text-gray-600 font-medium flex items-center gap-1">
-                <DollarSign className="h-4 w-4 text-gray-400" />
+                <Banknote className="h-4 w-4 text-gray-400" />
                 Amount
               </div>
               <div className="text-xl font-semibold text-gray-900 mt-1">
-                ₹{((Number(opportunity.amount) || 0) / 100000).toFixed(2)}L
+                {compactMoney(Number(opportunity.amount) || 0, opportunity.currency)}
               </div>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

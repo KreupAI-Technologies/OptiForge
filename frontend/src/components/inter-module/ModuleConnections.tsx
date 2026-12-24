@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Link2, ExternalLink, ArrowRight, FileText, Package, CreditCard, Wrench, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui'
+import { compactMoney } from '@/lib/currency';
 
 /**
  * Inter-Module Connection Types
@@ -320,7 +321,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
           'bg-gray-100 text-gray-700',
         url: q.url,
         metadata: [
-          { label: 'Amount', value: `₹${((Number(q.amount) || 0) / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `${compactMoney(Number(q.amount) || 0)}` },
           { label: 'Valid Until', value: q.validUntil }
         ]
       }))
@@ -339,7 +340,7 @@ export function CRMToSalesConnections({ connection }: { connection: CRMToSalesCo
           'bg-yellow-100 text-yellow-700',
         url: o.url,
         metadata: [
-          { label: 'Amount', value: `₹${((Number(o.amount) || 0) / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `${compactMoney(Number(o.amount) || 0)}` },
           { label: 'Order Date', value: o.orderDate }
         ]
       }))
@@ -371,7 +372,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           'bg-gray-100 text-gray-700',
         url: inv.url,
         metadata: [
-          { label: 'Amount', value: `₹${((Number(inv.amount) || 0) / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `${compactMoney(Number(inv.amount) || 0)}` },
           { label: 'Due Date', value: inv.dueDate }
         ]
       }))
@@ -389,7 +390,7 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           'bg-yellow-100 text-yellow-700',
         url: pay.url,
         metadata: [
-          { label: 'Amount', value: `₹${((Number(pay.amount) || 0) / 100000).toFixed(2)}L` },
+          { label: 'Amount', value: `${compactMoney(Number(pay.amount) || 0)}` },
           { label: 'Date', value: pay.paymentDate },
           { label: 'Method', value: pay.method }
         ]
@@ -405,19 +406,19 @@ export function CRMToFinanceConnections({ connection }: { connection: CRMToFinan
           <div>
             <div className="text-xs text-purple-600 font-medium">Credit Limit</div>
             <div className="text-base font-semibold text-purple-900">
-              ₹{((Number(connection.creditLimit) || 0) / 100000).toFixed(2)}L
+              {compactMoney(Number(connection.creditLimit) || 0)}
             </div>
           </div>
           <div>
             <div className="text-xs text-orange-600 font-medium">Outstanding</div>
             <div className="text-base font-semibold text-orange-900">
-              ₹{((Number(connection.outstandingBalance) || 0) / 100000).toFixed(2)}L
+              {compactMoney(Number(connection.outstandingBalance) || 0)}
             </div>
           </div>
           <div>
             <div className="text-xs text-green-600 font-medium">Available Credit</div>
             <div className="text-base font-semibold text-green-900">
-              ₹{((connection.creditLimit - connection.outstandingBalance) / 100000).toFixed(2)}L
+              {compactMoney(connection.creditLimit - connection.outstandingBalance)}
             </div>
           </div>
         </div>

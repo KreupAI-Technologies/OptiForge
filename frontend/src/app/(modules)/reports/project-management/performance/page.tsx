@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface ProjectPerformanceData {
     totalProjects: number;
@@ -155,7 +156,7 @@ export default function ProjectPerformanceReport() {
                                 >
                                     <td className="font-medium text-blue-600">{proj.name}</td>
                                     <td className="text-right">
-                                        <div>${((Number(proj.budget) || 0) / 1000).toFixed(0)}K / ${((Number(proj.actual) || 0) / 1000).toFixed(0)}K</div>
+                                        <div>{compactMoney(Number(proj.budget) || 0)} / {compactMoney(Number(proj.actual) || 0)}</div>
                                         <div className={`text-xs ${proj.actual > proj.budget ? 'text-red-600' : 'text-green-600'}`}>
                                             {proj.actual > proj.budget ? '+' : ''}{((proj.actual - proj.budget) / 1000).toFixed(0)}K
                                         </div>

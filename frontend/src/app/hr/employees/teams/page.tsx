@@ -9,6 +9,7 @@ import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { CreateTeamModal } from '@/components/hr/CreateTeamModal';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { readable } from '@/lib/readable';
+import { currencySign } from '@/lib/currency';
 
 interface TeamMember {
   id: string;
@@ -38,7 +39,7 @@ interface Team {
   location: string;
   shift: string;
   status: 'active' | 'inactive' | 'on_hold';
-  members: TeamMember[];
+  members: TeamMember[]; currency?: string;
 }
 
 export default function TeamsPage() {
@@ -109,7 +110,7 @@ export default function TeamsPage() {
             status: (statusValues.includes(st as Team['status'])
               ? (st as Team['status'])
               : 'active'),
-            members,
+            members, currency: t.currency,
           };
         });
         if (!cancelled) setTeams(mapped);
@@ -510,7 +511,7 @@ export default function TeamsPage() {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <p className="text-xs text-gray-500">
-                    Budget Utilization{team.budgetAllocation > 0 && ` of ₹${team.budgetAllocation.toLocaleString('en-IN')}`}
+                    Budget Utilization{team.budgetAllocation > 0 && ` of ${currencySign(team.currency)}${team.budgetAllocation.toLocaleString('en-IN')}`}
                   </p>
                   <p className="text-sm font-semibold text-gray-700">{team.budgetUtilization}%</p>
                 </div>

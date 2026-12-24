@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { projectAnalyticsService, AnalyticsConfig } from '@/services/project-analytics.service';
 import {
   BarChart3,
-  DollarSign,
+  Banknote,
   Clock,
   Target,
   Download,
@@ -20,6 +20,7 @@ import {
   Eye,
   FileText,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // ============================================================
 // INTERFACES
@@ -602,7 +603,7 @@ export function KPIConfigurationModal({ isOpen, onClose, onSave }: KPIConfigurat
   const [targets, setTargets] = useState<Record<string, string>>({});
 
   const availableKPIs = [
-    { id: 'Total Revenue', unit: '₹', target: '15000000' },
+    { id: 'Total Revenue', unit: currencySign(), target: '15000000' },
     { id: 'Total Projects', unit: '', target: '50' },
     { id: 'Profit Margin', unit: '%', target: '30' },
     { id: 'Customer Satisfaction', unit: '/5', target: '4.5' },
@@ -736,7 +737,7 @@ const DRILL_LABELS: Record<string, string> = {
   margin: 'Margin %', profit: 'Profit', avgDuration: 'Avg duration (days)', onTimeDelivery: 'On-time %', delayed: 'Delayed',
 };
 const MONEY_KEYS = new Set(['revenue', 'cost', 'profit']);
-const crore = (n: number) => `₹${(n / 10000000).toFixed(2)}Cr`;
+const crore = (n: number) => `${compactMoney(n)}`;
 
 export function DrillDownDetailsModal({ isOpen, onClose, metric, data, breakdown = [] }: DrillDownDetailsModalProps) {
   if (!isOpen || !metric) return null;
@@ -889,7 +890,7 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: Compari
     { metric: 'Profit Margin', kind: 'pct', period1: a.profitMargin, period2: b.profitMargin },
     { metric: 'On-Time Delivery', kind: 'pct', period1: a.onTimeDelivery, period2: b.onTimeDelivery },
   ].map((r) => ({ ...r, change: change(r.period1, r.period2) }));
-  const show = (kind: string, v: number) => (kind === 'money' ? `₹${(v / 10000000).toFixed(1)}Cr` : kind === 'pct' ? `${v}%` : String(v));
+  const show = (kind: string, v: number) => (kind === 'money' ? `${compactMoney(v)}` : kind === 'pct' ? `${v}%` : String(v));
   const insights = comparisonData
     .filter((r) => r.change != null && r.change !== 0)
     .map((r) => `${r.metric} ${r.change! > 0 ? 'up' : 'down'} ${Math.abs(r.change!)}% (${PERIOD_LABELS[period1]} vs ${PERIOD_LABELS[period2]})`);
@@ -1047,7 +1048,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
               <div className="bg-white border border-gray-200 rounded-lg p-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center space-x-2">
-                    <DollarSign className="h-4 w-4 text-gray-600" />
+                    <Banknote className="h-4 w-4 text-gray-600" />
                     <h4 className="text-sm font-semibold text-gray-900">Revenue Alert</h4>
                   </div>
                 </div>
@@ -1055,7 +1056,7 @@ export function AlertThresholdModal({ isOpen, onClose, onSave }: AlertThresholdM
                   <div>
                     <label className="block text-xs text-gray-600 mb-1">Minimum Monthly Revenue</label>
                     <div className="flex items-center">
-                      <span className="text-sm text-gray-600 mr-2">₹</span>
+                      <span className="text-sm text-gray-600 mr-2">{currencySign()}</span>
                       <input
                         type="number"
                         value={thresholds.revenueMin}

@@ -20,6 +20,7 @@ import {
  AddCommentsModal,
  GenerateVarianceReportModal,
 } from '@/components/project-management/MaterialConsumptionModals';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface MaterialConsumption {
  id: string;
@@ -380,7 +381,7 @@ export default function MaterialConsumptionPage() {
       <div>
        <p className="text-sm text-gray-600">Total Cost</p>
        <p className="text-xl font-semibold text-gray-900">
-        ₹{((Number(stats.totalCost) || 0) / 100000).toFixed(2)}L
+        {compactMoney(Number(stats.totalCost) || 0)}
        </p>
       </div>
       <TrendingUp className="h-5 w-5 text-purple-600" />
@@ -518,10 +519,10 @@ export default function MaterialConsumptionPage() {
          </td>
          <td className="text-right">
           <div className="font-medium text-gray-900">
-           ₹{(consumption.totalCost ?? 0).toLocaleString('en-IN')}
+           {currencySign()}{(consumption.totalCost ?? 0).toLocaleString('en-IN')}
           </div>
           <div className="text-xs text-gray-500">
-           @ ₹{consumption.unitCost}/{consumption.unit}
+           @ {currencySign()}{consumption.unitCost}/{consumption.unit}
           </div>
          </td>
          <td>

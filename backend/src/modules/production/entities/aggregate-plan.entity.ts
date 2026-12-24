@@ -75,7 +75,7 @@ export class AggregatePlan {
     totalCost: number;
   } | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ type: 'jsonb', nullable: true })

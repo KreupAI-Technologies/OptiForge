@@ -7,7 +7,7 @@ import {
   User,
   Building2,
   FileText,
-  DollarSign,
+  Banknote,
   Bell,
   Settings,
   Clock,
@@ -81,13 +81,14 @@ function Delta({ cur, prev, label }: { cur: number; prev: number; label: string 
 
 const ACTIVITY_ICON = {
   receipt: { icon: Truck, className: 'text-green-600' },
-  invoice: { icon: DollarSign, className: 'text-blue-600' },
+  invoice: { icon: Banknote, className: 'text-blue-600' },
   quote: { icon: FileText, className: 'text-purple-600' },
   evaluation: { icon: Star, className: 'text-amber-600' },
   message: { icon: MessageSquare, className: 'text-teal-600' },
 } as const
 import apiClient from '@/lib/api-client'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface PortalSupplier {
   id: string
@@ -129,7 +130,7 @@ interface SupplierPurchaseOrder {
   items: number
   value: number
   status: string
-  delivery: string
+  delivery: string; currency?: string;
 }
 
 export default function SupplierPortal() {
@@ -189,7 +190,7 @@ export default function SupplierPortal() {
           items: Number(r.lineItemCount ?? r.itemCount ?? r.items ?? 0) || 0,
           value: Number(r.totalAmount ?? 0) || 0,
           status: r.status ?? '',
-          delivery: (r.deliveryDate ?? '').toString().split('T')[0] || '',
+          delivery: (r.deliveryDate ?? '').toString().split('T')[0] || '', currency: r.currency,
         }))
         setPurchaseOrders(mapped)
       })
@@ -210,7 +211,7 @@ export default function SupplierPortal() {
   const [rfqs, setRfqs] = useState<Array<{ id: string; title: string; deadline: string; items: number; status: string }>>([])
 
   // Invoices (loaded from API)
-  const [allInvoices, setInvoices] = useState<Array<{ uuid: string; vendorId: string; id: string; poNumber: string; date: string; amount: number; status: string; dueDate: string }>>([])
+  const [allInvoices, setInvoices] = useState<Array<{ uuid: string; vendorId: string; id: string; poNumber: string; date: string; amount: number; status: string; dueDate: string; currency?: string; }>>([])
   const invoices = allInvoices.filter((i) => !supplierId || i.vendorId === supplierId)
 
   useEffect(() => {
@@ -245,7 +246,7 @@ export default function SupplierPortal() {
             date: (r.invoiceDate ?? r.date ?? '').toString().split('T')[0] || '',
             amount: Number(r.totalAmount ?? r.amount ?? 0) || 0,
             status: r.status ?? '',
-            dueDate: (r.dueDate ?? '').toString().split('T')[0] || '',
+            dueDate: (r.dueDate ?? '').toString().split('T')[0] || '', currency: r.currency,
           })),
         )
       })
@@ -436,7 +437,7 @@ export default function SupplierPortal() {
           date: (r.invoiceDate ?? r.date ?? '').toString().split('T')[0] || '',
           amount: Number(r.totalAmount ?? r.amount ?? 0) || 0,
           status: r.status ?? '',
-          dueDate: (r.dueDate ?? '').toString().split('T')[0] || '',
+          dueDate: (r.dueDate ?? '').toString().split('T')[0] || '', currency: r.currency,
         })),
       )
     } catch {
@@ -452,7 +453,7 @@ export default function SupplierPortal() {
     itemDescription: '',
     quantity: '1',
     unitPrice: '',
-    currency: 'USD',
+    currency: companyCurrency(),
     paymentTerms: '',
     deliveryDays: '',
     notes: '',
@@ -518,7 +519,7 @@ export default function SupplierPortal() {
     itemDescription: '',
     quantity: '1',
     unitPrice: '',
-    currency: 'USD',
+    currency: companyCurrency(),
     paymentTerms: '',
     notes: '',
   }
@@ -640,7 +641,7 @@ export default function SupplierPortal() {
         <div className="bg-white rounded-lg p-3 border">
           <div className="flex items-center justify-between mb-2">
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
             <span className="text-sm text-gray-500">YTD</span>
           </div>
@@ -847,7 +848,7 @@ export default function SupplierPortal() {
                   </td>
                   <td className="text-gray-600">{po.date}</td>
                   <td className="text-gray-600">{po.items}</td>
-                  <td className="text-right font-medium">${(po.value ?? 0).toLocaleString()}</td>
+                  <td className="text-right font-medium">{currencySign(po.currency)}{(po.value ?? 0).toLocaleString()}</td>
                   <td>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${po.status === 'Delivered' ? 'bg-green-100 text-green-700' :
                       po.status === 'In Progress' ? 'bg-blue-100 text-blue-700' :
@@ -966,7 +967,7 @@ export default function SupplierPortal() {
                     <td className="font-medium text-gray-900">{invoice.id}</td>
                     <td className="text-gray-600">{invoice.poNumber}</td>
                     <td className="text-gray-600">{invoice.date}</td>
-                    <td className="text-right font-medium">${(invoice.amount ?? 0).toLocaleString()}</td>
+                    <td className="text-right font-medium">{currencySign(invoice.currency)}{(invoice.amount ?? 0).toLocaleString()}</td>
                     <td className="text-gray-600">{invoice.dueDate}</td>
                     <td>
                       <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${invoice.status === 'Paid' ? 'bg-green-100 text-green-700' :
@@ -1384,7 +1385,7 @@ export default function SupplierPortal() {
                 >
                   {step.kind === 'overdue-po' && <Truck className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />}
                   {step.kind === 'document' && <Shield className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />}
-                  {step.kind === 'invoice' && <DollarSign className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />}
+                  {step.kind === 'invoice' && <Banknote className="h-4 w-4 text-red-600 mt-0.5 flex-shrink-0" />}
                   {step.kind === 'message' && <MessageSquare className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />}
                   <span className="text-sm text-gray-700">{step.text}</span>
                   <ChevronRight className="h-4 w-4 text-gray-400 ml-auto mt-0.5" />

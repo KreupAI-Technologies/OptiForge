@@ -7,6 +7,7 @@ import { Users, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } fr
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface LWFReturn {
   id: string;
@@ -178,7 +179,7 @@ export default function Page() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount);
   };
@@ -412,9 +413,9 @@ export default function Page() {
               {detailReturn.filingDate && <div><span className="text-gray-500">Filing Date:</span> <span className="font-medium text-gray-900">{detailReturn.filingDate}</span></div>}
               <div><span className="text-gray-500">Total Employees:</span> <span className="font-medium text-gray-900">{detailReturn.totalEmployees}</span></div>
               <div><span className="text-gray-500">Covered Employees:</span> <span className="font-medium text-gray-900">{detailReturn.coveredEmployees}</span></div>
-              <div><span className="text-gray-500">Employee Contribution:</span> <span className="font-medium text-gray-900">₹{(detailReturn.employeeContribution ?? 0).toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Employer Contribution:</span> <span className="font-medium text-gray-900">₹{(detailReturn.employerContribution ?? 0).toLocaleString()}</span></div>
-              <div><span className="text-gray-500">Total Contribution:</span> <span className="font-medium text-gray-900">₹{(detailReturn.totalContribution ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Employee Contribution:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailReturn.employeeContribution ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Employer Contribution:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailReturn.employerContribution ?? 0).toLocaleString()}</span></div>
+              <div><span className="text-gray-500">Total Contribution:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailReturn.totalContribution ?? 0).toLocaleString()}</span></div>
               {detailReturn.challanNumber && <div><span className="text-gray-500">Challan Number:</span> <span className="font-medium text-gray-900">{detailReturn.challanNumber}</span></div>}
             </div>
             {detailReturn.remarks && (

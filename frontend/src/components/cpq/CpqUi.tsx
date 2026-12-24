@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { errorText } from '@/services/cpq/http';
 import { exportToCsv } from '@/lib/export';
+import { companyCurrency } from '@/lib/currency';
 
 export { Shell };
 
@@ -169,10 +170,10 @@ export function Field({ label, children }: { label: string; children: React.Reac
   );
 }
 
-export const money = (value: number | string | undefined, currency = 'INR') =>
+export const money = (value: number | string | undefined, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: currency || 'INR',
+    currency: currency || companyCurrency(),
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 

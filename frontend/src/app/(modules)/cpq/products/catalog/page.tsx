@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Copy, Settings2 } from 'lucide-react'
 import { PricingCrud, FieldDef, ColumnDef } from '@/components/cpq/PricingCrud'
 import { cpqProductService, CPQProduct } from '@/services/cpq/cpq-product.service'
+import { companyCurrency } from '@/lib/currency';
 
 const fields: FieldDef[] = [
   { key: 'sku', label: 'SKU', type: 'text', required: true },
@@ -31,8 +32,8 @@ const fields: FieldDef[] = [
   { key: 'isActive', label: 'Active (sellable)', type: 'checkbox' },
 ]
 
-const inr = (v: unknown, currency = 'INR') =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR', maximumFractionDigits: 2 }).format(Number(v) || 0)
+const inr = (v: unknown, currency = companyCurrency()) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || companyCurrency(), maximumFractionDigits: 2 }).format(Number(v) || 0)
 
 const columns: ColumnDef[] = [
   { label: 'SKU', render: (r) => r.sku },
@@ -54,7 +55,7 @@ export default function CPQProductsCatalogPage() {
       resource={cpqProductService.products}
       fields={fields}
       columns={columns}
-      defaults={{ currency: 'INR', unit: 'pcs', isActive: true, isConfigurable: false, specifications: [] }}
+      defaults={{ currency: companyCurrency(), unit: 'pcs', isActive: true, isConfigurable: false, specifications: [] }}
       csvName="cpq-product-catalog"
       search={(r) => `${r.sku} ${r.name} ${r.category} ${r.subCategory ?? ''}`}
       rowLabel={(r) => `${r.sku} ${r.name}`}

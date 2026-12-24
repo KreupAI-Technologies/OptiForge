@@ -3,10 +3,11 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, List } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Eye, Calculator, TrendingUp, Banknote, BookOpen, ChevronRight, ChevronDown, Building, List } from 'lucide-react';
 import type { Account } from '@/services/common-masters.service';
 import { FinanceService, AccountStatus, toAccountType } from '@/services/finance.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 /** Sub-types the ledger accepts (chart_of_accounts.accountSubType). */
@@ -38,7 +39,7 @@ export function toMasterAccount(a: any): Account {
     description: a.description ?? undefined,
     isControlAccount: a.allowPosting === false,
     allowPosting: a.allowPosting !== false,
-    currency: a.currency ?? 'INR',
+    currency: a.currency ?? companyCurrency(),
     balanceInfo: { currentBalance: Number(a.currentBalance ?? 0) },
   };
 }
@@ -120,7 +121,7 @@ export default function ChartOfAccountsMaster() {
       description: '',
       isControlAccount: false,
       allowPosting: true,
-      currency: 'USD',
+      currency: companyCurrency(),
       taxConfiguration: {
         taxable: false,
         taxCategory: 'Non-taxable'
@@ -222,10 +223,10 @@ export default function ChartOfAccountsMaster() {
   };
 
   const formatBalance = (balance: number | undefined) => {
-    if (balance === undefined) return '$0.00';
+    if (balance === undefined) return `${currencySign()}0.00`;
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(balance);
   };
@@ -570,7 +571,7 @@ function AccountModal({ account, accounts, onSave, onClose, activeTab, setActive
     description: account?.description || '',
     isControlAccount: account?.isControlAccount || false,
     allowPosting: account?.allowPosting !== undefined ? account.allowPosting : true,
-    currency: account?.currency || 'USD',
+    currency: account?.currency || companyCurrency(),
     taxConfiguration: account?.taxConfiguration || {
       taxable: false,
       defaultTaxCode: '',
@@ -598,7 +599,7 @@ function AccountModal({ account, accounts, onSave, onClose, activeTab, setActive
 
   const tabs = [
     { id: 'basic', label: 'Basic Info', icon: Calculator },
-    { id: 'tax', label: 'Tax Settings', icon: DollarSign },
+    { id: 'tax', label: 'Tax Settings', icon: Banknote },
     { id: 'reporting', label: 'Reporting', icon: TrendingUp },
     { id: 'balance', label: 'Balance Info', icon: Building }
   ];

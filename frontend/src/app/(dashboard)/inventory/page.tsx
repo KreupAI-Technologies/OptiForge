@@ -23,13 +23,14 @@ import {
   Boxes,
   RefreshCw,
   MapPin,
-  DollarSign,
+  Banknote,
   Archive,
   Eye,
   FileText,
   Settings,
   Search,
 } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface StockItem {
   id: string;
@@ -266,13 +267,13 @@ export default function InventoryPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Inventory Value</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">${(totalValue / 1000).toFixed(1)}K</p>
+                <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalValue)}</p>
                 <p className="text-xs text-gray-600 mt-1 flex items-center">
                   <TrendingUp className="h-4 w-4 text-gray-400" />
                   +5.2% from last month
                 </p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 

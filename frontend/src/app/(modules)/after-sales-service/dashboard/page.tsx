@@ -5,7 +5,8 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { AfterSalesPagesService, type AfterSalesDashboard } from '@/services/after-sales-pages.service';
 import { useRouter } from 'next/navigation';
-import { FileText, Shield, AlertCircle, Wrench, Navigation, DollarSign, TrendingUp, TrendingDown, CheckCircle, Clock, Users, ArrowRight, X, Eye, Calendar, Package } from 'lucide-react';
+import { FileText, Shield, AlertCircle, Wrench, Navigation, Banknote, TrendingUp, TrendingDown, CheckCircle, Clock, Users, ArrowRight, X, Eye, Calendar, Package } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 const PRIORITIES = [
   { key: 'critical', label: 'Critical', tone: 'bg-red-100 text-red-700 border-red-300' },
@@ -117,7 +118,7 @@ export default function AfterSalesDashboard() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
@@ -193,7 +194,7 @@ export default function AfterSalesDashboard() {
           <div className="bg-white rounded-lg border border-gray-200 p-3 cursor-pointer"
             onClick={() => router.push('/after-sales-service/billing')}>
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="h-5 w-5 text-purple-600" />
+              <Banknote className="h-5 w-5 text-purple-600" />
               <TrendBadge value={dash?.trends.revenue} upIsBad={false} />
             </div>
             <h3 className="text-sm font-medium text-gray-600 mb-1">Total Revenue</h3>

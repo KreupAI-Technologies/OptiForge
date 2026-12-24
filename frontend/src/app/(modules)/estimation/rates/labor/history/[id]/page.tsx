@@ -11,6 +11,7 @@ import {
   type ResourceRateHistoryEntry,
 } from '@/services/estimation-resource-rate.service'
 import { ArrowLeft, Edit2, AlertCircle, Clock } from 'lucide-react'
+import { currencySign } from '@/lib/currency';
 
 const COMPANY_ID = 'company-001'
 
@@ -56,7 +57,7 @@ export default function LaborRateHistoryPage({ params: paramsPromise }: { params
   }, [params.id])
 
   const fmtCurrency = (v?: number) =>
-    v == null ? '—' : `₹${Number(v).toLocaleString('en-IN')}`
+    v == null ? '—' : `${currencySign(rate?.currency)}${Number(v).toLocaleString('en-IN')}`
 
   return (
     <div className="p-3">

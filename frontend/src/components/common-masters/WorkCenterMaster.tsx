@@ -24,6 +24,7 @@ import {
 import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '../../services/manufacturing-masters.service';
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
+import { companyCurrency } from '@/lib/currency';
 
 interface WorkCenter {
   id: string;
@@ -122,7 +123,7 @@ const emptyWorkCenter = (wc: Partial<BackendWorkCenter>): WorkCenter => ({
     setupCost: 0,
     maintenanceCost: 0,
     overheadRate: 0,
-    currency: 'INR'
+    currency: companyCurrency()
   },
   schedule: {
     workingHours: '',
@@ -871,7 +872,7 @@ export default function WorkCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Currency
                       </label>
-                      <select data-field="costs.currency" defaultValue={draft?.costs.currency || 'INR'}
+                      <select data-field="costs.currency" defaultValue={draft?.costs.currency || companyCurrency()}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>

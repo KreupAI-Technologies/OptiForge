@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import {
   Sparkles,
-  DollarSign,
+  Banknote,
   GitBranch,
   Wand2,
   Shield,
@@ -39,6 +39,7 @@ import Link from 'next/link';
 import { MarginAnalysis, QuoteMarginAnalysis, MarginGuardrail } from '@/components/cpq/MarginAnalysis';
 import { GuardrailModal, ViewQuoteDetailModal } from '@/components/cpq/MarginAnalysisModals';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 // Live APIs: pricing-rules (/cpq/pricing/rules), version-control
 // (/cpq/advanced/pricing-versions, activate/archive), approval matrix
@@ -853,7 +854,7 @@ export default function CPQAdvancedFeaturesPage() {
     {
       id: 'pricing-rules',
       name: 'Pricing Rules Engine',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'text-blue-600',
       bg: 'bg-blue-50',
       description: 'Automated pricing logic with conditional rules',
@@ -947,10 +948,10 @@ export default function CPQAdvancedFeaturesPage() {
             </div>
             <div className="rounded-lg border border-gray-200 bg-white p-3">
               <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
-                <DollarSign className="h-4 w-4" /> Pipeline Value
+                <Banknote className="h-4 w-4" /> Pipeline Value
               </div>
               <div className="mt-1 text-xl font-semibold text-gray-900">
-                ${(summary.valueMetrics?.totalPipelineValue ?? 0).toLocaleString()}
+                {currencySign()}{(summary.valueMetrics?.totalPipelineValue ?? 0).toLocaleString()}
               </div>
             </div>
             <div className="rounded-lg border border-gray-200 bg-white p-3">
@@ -966,7 +967,7 @@ export default function CPQAdvancedFeaturesPage() {
                 <CheckCircle className="h-4 w-4" /> Avg Deal Size
               </div>
               <div className="mt-1 text-xl font-semibold text-gray-900">
-                ${(summary.valueMetrics?.avgDealSize ?? 0).toLocaleString()}
+                {currencySign()}{(summary.valueMetrics?.avgDealSize ?? 0).toLocaleString()}
               </div>
             </div>
           </div>

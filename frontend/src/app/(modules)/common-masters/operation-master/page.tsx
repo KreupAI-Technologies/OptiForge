@@ -20,6 +20,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Operation, getOperationStats } from '@/data/common-masters/operations';
 import { manufacturingMastersService, Operation as BackendOperation, WorkCenter } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 export default function OperationMasterPage() {
   const [operations, setOperations] = useState<Operation[]>([]);
@@ -327,9 +328,9 @@ export default function OperationMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">₹{value + row.machineRatePerHour}</div>
-          <div className="text-xs text-gray-500">L: ₹{value}</div>
-          <div className="text-xs text-gray-500">M: ₹{row.machineRatePerHour}</div>
+          <div className="font-medium text-gray-900">{currencySign(row.currency)}{value + row.machineRatePerHour}</div>
+          <div className="text-xs text-gray-500">L: {currencySign()}{value}</div>
+          <div className="text-xs text-gray-500">M: {currencySign(row.currency)}{row.machineRatePerHour}</div>
         </div>
       )
     },

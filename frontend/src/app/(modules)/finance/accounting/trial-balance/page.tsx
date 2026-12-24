@@ -17,7 +17,7 @@ import {
   Building,
   CreditCard,
   TrendingUp,
-  DollarSign,
+  Banknote,
   ShoppingBag,
   ArrowUpCircle,
   ArrowDownCircle,
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv, printCurrentView } from '@/lib/export';
 import { lookup } from '@/lib/lookup';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface TrialBalance {
@@ -41,7 +42,7 @@ interface TrialBalance {
   closingBalanceType: 'Dr' | 'Cr';
   level: number;
   parentCode?: string;
-  hasChildren: boolean;
+  hasChildren: boolean; currency?: string;
 }
 
 const TYPE_MAP: Record<string, TrialBalance['accountType']> = {
@@ -69,7 +70,7 @@ function mapTrialBalanceRow(r: any): TrialBalance {
     closingBalanceType: (r.closingBalanceType ?? (closing < 0 ? 'Cr' : 'Dr')) as 'Dr' | 'Cr',
     level: Number(r.level ?? 0),
     parentCode: r.parentCode ?? r.parentAccountCode ?? undefined,
-    hasChildren: Boolean(r.hasChildren ?? false),
+    hasChildren: Boolean(r.hasChildren ?? false), currency: r.currency,
   };
 }
 
@@ -175,7 +176,7 @@ export default function TrialBalancePage() {
     Assets: { color: 'bg-blue-100 text-blue-700 border-blue-300', icon: Building },
     Liabilities: { color: 'bg-red-100 text-red-700 border-red-300', icon: CreditCard },
     Equity: { color: 'bg-purple-100 text-purple-700 border-purple-300', icon: TrendingUp },
-    Income: { color: 'bg-green-100 text-green-700 border-green-300', icon: DollarSign },
+    Income: { color: 'bg-green-100 text-green-700 border-green-300', icon: Banknote },
     Expenses: { color: 'bg-orange-100 text-orange-700 border-orange-300', icon: ShoppingBag },
   };
 
@@ -242,14 +243,14 @@ export default function TrialBalancePage() {
           </td>
           <td className="text-right">
             {account.openingBalanceType === 'Dr' ? (
-              <span className="font-semibold text-orange-700">₹{(account.openingBalance ?? 0).toLocaleString()}</span>
+              <span className="font-semibold text-orange-700">{currencySign(account.currency)}{(account.openingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
           </td>
           <td className="text-right">
             {account.openingBalanceType === 'Cr' ? (
-              <span className="font-semibold text-green-700">₹{(account.openingBalance ?? 0).toLocaleString()}</span>
+              <span className="font-semibold text-green-700">{currencySign(account.currency)}{(account.openingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
@@ -258,14 +259,14 @@ export default function TrialBalancePage() {
             <>
               <td className="text-right">
                 {account.debitMovement > 0 ? (
-                  <span className="font-semibold text-orange-600">₹{(account.debitMovement ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-orange-600">{currencySign(account.currency)}{(account.debitMovement ?? 0).toLocaleString()}</span>
                 ) : (
                   <span className="text-gray-400">-</span>
                 )}
               </td>
               <td className="text-right">
                 {account.creditMovement > 0 ? (
-                  <span className="font-semibold text-green-600">₹{(account.creditMovement ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold text-green-600">{currencySign(account.currency)}{(account.creditMovement ?? 0).toLocaleString()}</span>
                 ) : (
                   <span className="text-gray-400">-</span>
                 )}
@@ -274,14 +275,14 @@ export default function TrialBalancePage() {
           )}
           <td className="text-right">
             {account.closingBalanceType === 'Dr' ? (
-              <span className="font-semibold text-orange-700">₹{(account.closingBalance ?? 0).toLocaleString()}</span>
+              <span className="font-semibold text-orange-700">{currencySign(account.currency)}{(account.closingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
           </td>
           <td className="text-right">
             {account.closingBalanceType === 'Cr' ? (
-              <span className="font-semibold text-green-700">₹{(account.closingBalance ?? 0).toLocaleString()}</span>
+              <span className="font-semibold text-green-700">{currencySign(account.currency)}{(account.closingBalance ?? 0).toLocaleString()}</span>
             ) : (
               <span className="text-gray-400">-</span>
             )}
@@ -371,7 +372,7 @@ export default function TrialBalancePage() {
                 <div className="flex-1">
                   <h3 className="text-sm font-semibold text-green-900">Trial Balance is Balanced</h3>
                   <p className="text-sm text-green-700 mt-1">
-                    Total Debits (₹{(totals.totalClosingDebit ?? 0).toLocaleString()}) = Total Credits (₹{(totals.totalClosingCredit ?? 0).toLocaleString()})
+                    Total Debits ({currencySign()}{(totals.totalClosingDebit ?? 0).toLocaleString()}) = Total Credits ({currencySign()}{(totals.totalClosingCredit ?? 0).toLocaleString()})
                   </p>
                 </div>
               </div>
@@ -381,7 +382,7 @@ export default function TrialBalancePage() {
                 <div className="flex-1">
                   <h3 className="text-sm font-semibold text-red-900">Trial Balance Not Balanced</h3>
                   <p className="text-sm text-red-700 mt-1">
-                    Difference: ₹{Math.abs(totals.closingDifference).toLocaleString()} ({totals.closingDifference > 0 ? 'Debit' : 'Credit'} excess)
+                    Difference: {currencySign()}{Math.abs(totals.closingDifference).toLocaleString()} ({totals.closingDifference > 0 ? 'Debit' : 'Credit'} excess)
                   </p>
                 </div>
               </div>
@@ -394,7 +395,7 @@ export default function TrialBalancePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Total Debits</p>
-                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(totals.totalClosingDebit) || 0) / 1000).toFixed(0)}K</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(totals.totalClosingDebit) || 0)}</p>
                 </div>
                 <ArrowUpCircle className="h-4 w-4 text-gray-400" />
               </div>
@@ -404,7 +405,7 @@ export default function TrialBalancePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Total Credits</p>
-                  <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(totals.totalClosingCredit) || 0) / 1000).toFixed(0)}K</p>
+                  <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(totals.totalClosingCredit) || 0)}</p>
                 </div>
                 <ArrowDownCircle className="h-4 w-4 text-gray-400" />
               </div>
@@ -418,7 +419,7 @@ export default function TrialBalancePage() {
                 <div>
                   <p className={`text-sm font-medium ${isBalanced ? 'text-blue-600' : 'text-red-600'}`}>Difference</p>
                   <p className={`text-xl font-semibold mt-1 ${isBalanced ? 'text-blue-900' : 'text-red-900'}`}>
-                    ₹{Math.abs(totals.closingDifference).toLocaleString()}
+                    {currencySign()}{Math.abs(totals.closingDifference).toLocaleString()}
                   </p>
                 </div>
                 {isBalanced ? (
@@ -573,16 +574,16 @@ export default function TrialBalancePage() {
                 <tfoot className="bg-gray-50 border-t-2 border-gray-300">
                   <tr className="font-semibold">
                     <td className="text-gray-900">TOTAL</td>
-                    <td className="text-right text-orange-700">₹{(totals.totalOpeningDebit ?? 0).toLocaleString()}</td>
-                    <td className="text-right text-green-700">₹{(totals.totalOpeningCredit ?? 0).toLocaleString()}</td>
+                    <td className="text-right text-orange-700">{currencySign()}{(totals.totalOpeningDebit ?? 0).toLocaleString()}</td>
+                    <td className="text-right text-green-700">{currencySign()}{(totals.totalOpeningCredit ?? 0).toLocaleString()}</td>
                     {showMovements && (
                       <>
-                        <td className="text-right text-orange-600">₹{(totals.totalDebitMovement ?? 0).toLocaleString()}</td>
-                        <td className="text-right text-green-600">₹{(totals.totalCreditMovement ?? 0).toLocaleString()}</td>
+                        <td className="text-right text-orange-600">{currencySign()}{(totals.totalDebitMovement ?? 0).toLocaleString()}</td>
+                        <td className="text-right text-green-600">{currencySign()}{(totals.totalCreditMovement ?? 0).toLocaleString()}</td>
                       </>
                     )}
-                    <td className="text-right text-orange-700 text-base">₹{(totals.totalClosingDebit ?? 0).toLocaleString()}</td>
-                    <td className="text-right text-green-700 text-base">₹{(totals.totalClosingCredit ?? 0).toLocaleString()}</td>
+                    <td className="text-right text-orange-700 text-base">{currencySign()}{(totals.totalClosingDebit ?? 0).toLocaleString()}</td>
+                    <td className="text-right text-green-700 text-base">{currencySign()}{(totals.totalClosingCredit ?? 0).toLocaleString()}</td>
                     <td className="text-center">
                       {isBalanced ? (
                         <CheckCircle className="h-4 w-4 text-green-600" />

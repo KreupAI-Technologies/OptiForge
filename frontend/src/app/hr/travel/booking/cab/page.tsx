@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { Car, Plus, Calendar, User, MapPin, Trash2, X, Save, AlertCircle, Download, Navigation } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CabBooking {
   id: string;
@@ -251,7 +252,7 @@ export default function CabBookingPage() {
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Spent</div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSpent) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalSpent) || 0)}</div>
         </div>
       </div>
 
@@ -309,7 +310,7 @@ export default function CabBookingPage() {
                 </span>
               </div>
               <div className="text-right">
-                <div className="text-xl font-semibold text-gray-900">₹{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                <div className="text-xl font-semibold text-gray-900">{currencySign()}{(booking.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                 <div className="text-xs text-gray-600">{booking.distance}km • {booking.duration}</div>
               </div>
             </div>
@@ -518,15 +519,15 @@ export default function CabBookingPage() {
                 {/* Pricing */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Base Fare (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Base Fare ({currencySign()})</label>
                     <input type="number" value={form.baseFare} onChange={(e) => setForm({ ...form, baseFare: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Taxes (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Taxes ({currencySign()})</label>
                     <input type="number" value={form.taxes} onChange={(e) => setForm({ ...form, taxes: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount (₹)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Total Amount ({currencySign()})</label>
                     <input type="number" value={form.totalAmount} onChange={(e) => setForm({ ...form, totalAmount: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder="0" />
                   </div>
                 </div>

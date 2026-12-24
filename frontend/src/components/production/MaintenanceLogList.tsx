@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, History, CheckCircle, AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { workCenterService } from '@/services/work-center.service';
+import { currencySign } from '@/lib/currency';
 
 interface MaintenanceLog {
     id: string;
@@ -149,7 +150,7 @@ export const MaintenanceLogList: React.FC<MaintenanceLogListProps> = ({ workCent
                                     By: <span className="font-semibold text-gray-700">{log.performedBy || 'System'}</span>
                                 </div>
                                 <div className="text-xs text-orange-600 font-semibold">
-                                    Cost: ₹{(log.cost ?? 0).toLocaleString()}
+                                    Cost: {currencySign()}{(log.cost ?? 0).toLocaleString()}
                                 </div>
                             </div>
                             <div className="flex justify-end mt-1 opacity-0 group-hover:opacity-100 transition-opacity">

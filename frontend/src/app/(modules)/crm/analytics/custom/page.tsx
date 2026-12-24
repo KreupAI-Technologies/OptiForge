@@ -19,7 +19,7 @@ import {
   Eye,
   Star,
   Users,
-  DollarSign,
+  Banknote,
   Target,
   Activity,
   FileText,
@@ -40,7 +40,7 @@ const sourceOf = (r: SavedReportRecord) => r.definition?.dataSource ?? r.module 
 const getCategoryIcon = (category: string) => {
   switch (category) {
     case 'sales':
-      return DollarSign;
+      return Banknote;
     case 'customers':
       return Users;
     case 'revenue':

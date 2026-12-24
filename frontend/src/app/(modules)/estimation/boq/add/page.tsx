@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Send,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface BOQItem {
   id: string;
@@ -53,7 +54,7 @@ export default function AddBOQPage() {
     clientName: '',
     projectLocation: '',
     projectDuration: '',
-    currency: 'INR',
+    currency: companyCurrency(),
     estimatedValue: 0,
     notes: '',
     items: [
@@ -460,7 +461,7 @@ export default function AddBOQPage() {
                       </td>
                       <td className="text-right">
                         <span className="font-semibold text-gray-900">
-                          {formData.currency === 'INR' ? '₹' : formData.currency} {(item.totalAmount ?? 0).toLocaleString()}
+                          {formData.currency === 'INR' ? currencySign() : formData.currency} {(item.totalAmount ?? 0).toLocaleString()}
                         </span>
                       </td>
                       <td>
@@ -493,7 +494,7 @@ export default function AddBOQPage() {
                     </td>
                     <td className="text-right">
                       <span className="text-xl font-semibold text-gray-900">
-                        {formData.currency === 'INR' ? '₹' : formData.currency} {(formData.estimatedValue ?? 0).toLocaleString()}
+                        {formData.currency === 'INR' ? currencySign() : formData.currency} {(formData.estimatedValue ?? 0).toLocaleString()}
                       </span>
                     </td>
                     <td></td>

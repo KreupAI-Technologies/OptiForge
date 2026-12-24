@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, X, Save, Send, Eye } from 'lucide-react';
 import { InvoiceService } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
+import { currencySign } from '@/lib/currency';
 
 interface InvoiceItem {
   id: string;
@@ -382,7 +383,7 @@ export default function CreateInvoicePage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Unit Price (₹)
+                      Unit Price ({currencySign()})
                     </label>
                     <input
                       type="number"
@@ -413,7 +414,7 @@ export default function CreateInvoicePage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Amount (₹)
+                      Amount ({currencySign()})
                     </label>
                     <input
                       type="text"
@@ -446,26 +447,26 @@ export default function CreateInvoicePage() {
               <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Subtotal:</span>
-                  <span className="font-medium text-gray-900">₹{subtotal.toFixed(2)}</span>
+                  <span className="font-medium text-gray-900">{currencySign()}{subtotal.toFixed(2)}</span>
                 </div>
                 {totalDiscount > 0 && (
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Discount:</span>
-                    <span className="font-medium text-green-600">-₹{totalDiscount.toFixed(2)}</span>
+                    <span className="font-medium text-green-600">-{currencySign()}{totalDiscount.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Taxable Amount:</span>
-                  <span className="font-medium text-gray-900">₹{taxableAmount.toFixed(2)}</span>
+                  <span className="font-medium text-gray-900">{currencySign()}{taxableAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Total Tax:</span>
-                  <span className="font-medium text-gray-900">₹{totalTax.toFixed(2)}</span>
+                  <span className="font-medium text-gray-900">{currencySign()}{totalTax.toFixed(2)}</span>
                 </div>
                 <div className="border-t border-gray-200 pt-3">
                   <div className="flex items-center justify-between">
                     <span className="text-base font-semibold text-gray-900">Total:</span>
-                    <span className="text-xl font-semibold text-gray-900">₹{total.toFixed(2)}</span>
+                    <span className="text-xl font-semibold text-gray-900">{currencySign()}{total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

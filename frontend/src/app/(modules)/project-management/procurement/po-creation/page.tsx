@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { useAuth } from '@/context/AuthContext';
 import { apiErrorMessage, pmRequisitions, requisitionCandidates } from '@/services/pm-execution.service';
+import { currencySign } from '@/lib/currency';
 
 interface POItem {
   id: string;
@@ -326,16 +327,16 @@ export default function POCreationPage() {
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-20" value={item.qty} onChange={(e) => updateItem(item.id, { qty: Number(e.target.value) })} /></TableCell>
                         <TableCell className="font-medium"><Input className="w-20" value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value })} /></TableCell>
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-24" value={item.rate} onChange={(e) => updateItem(item.id, { rate: Number(e.target.value) })} /></TableCell>
-                        <TableCell className="text-right font-semibold pr-6">₹ {(item.amount ?? 0).toLocaleString()}</TableCell>
+                        <TableCell className="text-right font-semibold pr-6">{currencySign()} {(item.amount ?? 0).toLocaleString()}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </CardContent>
               <CardFooter className="flex flex-col items-end space-y-2 border-t pt-3 bg-gray-50/30 pr-6">
-                <div className="flex justify-between w-48 text-sm"><span>Subtotal:</span><span className="font-medium">₹ {totalAmount.toLocaleString()}</span></div>
-                <div className="flex justify-between w-48 text-sm"><span>GST (18%):</span><span className="font-medium">₹ {tax.toLocaleString()}</span></div>
-                <div className="flex justify-between w-48 font-semibold text-base"><span>Total:</span><span>₹ {grandTotal.toLocaleString()}</span></div>
+                <div className="flex justify-between w-48 text-sm"><span>Subtotal:</span><span className="font-medium">{currencySign()} {totalAmount.toLocaleString()}</span></div>
+                <div className="flex justify-between w-48 text-sm"><span>GST (18%):</span><span className="font-medium">{currencySign()} {tax.toLocaleString()}</span></div>
+                <div className="flex justify-between w-48 font-semibold text-base"><span>Total:</span><span>{currencySign()} {grandTotal.toLocaleString()}</span></div>
               </CardFooter>
             </Card>
           </div>

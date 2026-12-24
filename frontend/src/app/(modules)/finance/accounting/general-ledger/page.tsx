@@ -8,6 +8,7 @@ import { FinanceService, Account } from '@/services/finance.service';
 import { printCurrentView } from '@/lib/export';
 import { BookOpen, Search, Eye, ChevronDown, ChevronRight, TrendingUp, TrendingDown, FileText } from 'lucide-react';
 import { monthRange } from '@/lib/local-day';
+import { companyCurrency } from '@/lib/currency';
 
 interface LedgerEntry {
   id: string;
@@ -189,7 +190,7 @@ export default function GeneralLedgerPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);

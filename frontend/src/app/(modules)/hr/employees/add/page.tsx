@@ -14,6 +14,7 @@ import {
   type EmployeeFormValues,
 } from '@/components/hr/employee-form';
 import { ArrowLeft, Save, X } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 type EmployeeForm = EmployeeFormValues;
 
@@ -491,7 +492,7 @@ export default function AddEmployeePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Gross Salary (₹) <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Gross Salary ({currencySign()}) <span className="text-red-500">*</span></label>
                 <input
                   type="number"
                   value={formData.salary || ''}
@@ -504,7 +505,7 @@ export default function AddEmployeePage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Basic Salary (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Monthly Basic Salary ({currencySign()})</label>
                 <input
                   type="number"
                   value={formData.basicSalary || ''}

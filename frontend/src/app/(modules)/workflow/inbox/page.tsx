@@ -14,7 +14,7 @@ import {
   ShoppingCart,
   Truck,
   Users,
-  DollarSign,
+  Banknote,
   Package,
   ClipboardCheck,
   Calendar,
@@ -28,6 +28,7 @@ import {
 import Link from 'next/link';
 import { WorkflowService } from '@/services/workflow.service';
 import { useAuth } from '@/context/AuthContext';
+import { currencySign } from '@/lib/currency';
 
 // Map a backend module string to a display icon.
 const MODULE_ICONS: Record<string, React.ElementType> = {
@@ -38,7 +39,7 @@ const MODULE_ICONS: Record<string, React.ElementType> = {
     logistics: Truck,
     shipping: Truck,
     hr: Users,
-    finance: DollarSign,
+    finance: Banknote,
     quality: ClipboardCheck,
     inventory: Package,
     project: ClipboardCheck,
@@ -65,7 +66,7 @@ interface UserTask {
     dueDate?: string;
     slaStatus?: 'on-track' | 'warning' | 'breached';
     requester: string;
-    amount?: number;
+    amount?: number; currency?: string;
 }
 
 interface TaskCounts {
@@ -134,7 +135,7 @@ export default function TaskInbox() {
                     dueDate: t.dueDate ?? undefined,
                     slaStatus: t.slaStatus ?? undefined,
                     requester: t.assignedBy ?? t.requester ?? '',
-                    amount: t.metadata?.amount ?? t.amount ?? undefined,
+                    amount: t.metadata?.amount ?? t.amount ?? undefined, currency: t.currency,
                 }));
                 const c = rawCounts ?? {};
                 const derivedCounts: TaskCounts = {
@@ -418,7 +419,7 @@ export default function TaskInbox() {
                                                 <div className="text-right flex-shrink-0">
                                                     {task.amount && (
                                                         <p className="text-base font-semibold text-gray-900 italic">
-                                                            ${(task.amount ?? 0).toLocaleString()}
+                                                            {currencySign(task.currency)}{(task.amount ?? 0).toLocaleString()}
                                                         </p>
                                                     )}
                                                     <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

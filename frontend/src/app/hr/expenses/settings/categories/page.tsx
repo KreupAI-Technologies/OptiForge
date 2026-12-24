@@ -11,6 +11,7 @@ import {
   ExpenseCategoryInput,
   ExpenseSettingsService,
 } from '@/services/expense-settings.service';
+import { currencySign } from '@/lib/currency';
 
 const EMPTY: ExpenseCategoryInput = {
   name: '',
@@ -24,7 +25,7 @@ const EMPTY: ExpenseCategoryInput = {
 
 const money = (v: unknown) => {
   const n = amountOrNull(v);
-  return n === null ? 'No limit' : `₹${n.toLocaleString('en-IN')}`;
+  return n === null ? 'No limit' : `${currencySign()}${n.toLocaleString('en-IN')}`;
 };
 
 const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
@@ -236,7 +237,7 @@ export default function ExpenseCategoriesPage() {
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {numberInput('maxAmount', 'Cap per claim (₹)', 'No limit')}
+                {numberInput('maxAmount', `Cap per claim (${currencySign()})`, 'No limit')}
                 {numberInput('submissionWindowDays', 'Submit within (days of bill)', 'No limit')}
               </div>
               <label className="flex items-center gap-2 text-sm">
@@ -247,7 +248,7 @@ export default function ExpenseCategoriesPage() {
                 />
                 Receipt required
               </label>
-              {form.requiresReceipt && numberInput('receiptThreshold', 'Only above (₹)', 'Every claim')}
+              {form.requiresReceipt && numberInput('receiptThreshold', `Only above (${currencySign()})`, 'Every claim')}
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={!!form.isActive} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
                 Active

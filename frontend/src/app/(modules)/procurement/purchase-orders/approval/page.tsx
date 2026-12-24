@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { POApprovalWorkflowUI, PurchaseOrderApproval } from '@/components/procurement/POApprovalWorkflowUI';
 import { purchaseOrderService, PurchaseOrder } from '@/services/purchase-order.service';
 import { apiErrorMessage } from '@/services/purchase-requisition.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const APPROVER_ID = 'current-approver';
 
@@ -33,7 +34,7 @@ function toApproval(po: PurchaseOrder): PurchaseOrderApproval {
     description: po.notes || `Delivery by ${po.deliveryDate}${po.department ? `, ${po.department}` : ''}.`,
     vendor: { name: po.vendorName, id: po.vendorId },
     amount: po.totalAmount,
-    currency: po.currency || 'INR',
+    currency: po.currency || companyCurrency(),
     requestedBy: requester,
     requestDate: po.createdAt,
     urgency: 'medium',
@@ -154,7 +155,7 @@ export default function POApprovalWorkflowPage() {
                 >
                   <div className="font-medium text-gray-900">{po.poNumber}</div>
                   <div className="text-sm text-gray-600">{po.vendorName}</div>
-                  <div className="text-sm font-semibold text-gray-900">₹{(po.totalAmount ?? 0).toLocaleString('en-IN')}</div>
+                  <div className="text-sm font-semibold text-gray-900">{currencySign(po.currency)}{(po.totalAmount ?? 0).toLocaleString('en-IN')}</div>
                   {po.infoRequested && <div className="text-xs text-yellow-700">Information requested</div>}
                 </button>
               ))}

@@ -10,7 +10,7 @@ import { crmService, asArray } from '@/services/crm.service';
 import {
   Globe,
   Users,
-  DollarSign,
+  Banknote,
   Award,
   Target,
   Eye,
@@ -23,6 +23,7 @@ import {
   ChevronDown,
   Trash2,
 } from 'lucide-react';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface LeadSource {
   id: string;
@@ -38,7 +39,7 @@ interface LeadSource {
   lastMonth: number;
   trend: 'up' | 'down' | 'stable';
   trendPercentage: number;
-  color: string;
+  color: string; currency?: string;
 }
 
 export default function LeadSourcesPage() {
@@ -84,7 +85,7 @@ export default function LeadSourcesPage() {
             lastMonth: 0,
             trend: 'stable',
             trendPercentage: 0,
-            color: item.color ?? 'bg-blue-500',
+            color: item.color ?? 'bg-blue-500', currency: item.currency,
           };
         });
         setSources(mapped);
@@ -237,7 +238,7 @@ export default function LeadSourcesPage() {
         lastMonth: 0,
         trend: 'stable',
         trendPercentage: 0,
-        color: created?.color ?? newColor,
+        color: created?.color ?? newColor, currency: created?.currency,
       };
       setSources((prev) => [...prev, newSource]);
       setShowModal(false);
@@ -295,10 +296,10 @@ export default function LeadSourcesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M
+                {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(sources))}
               </p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -458,7 +459,7 @@ export default function LeadSourcesPage() {
                       </span>
                     </td>
                     <td className="font-semibold text-gray-900">
-                      ${((Number(agg.totalValue) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(agg.totalValue) || 0, agg.currency)}
                     </td>
                     <td>
                       <div className="flex items-center space-x-1">
@@ -555,7 +556,7 @@ export default function LeadSourcesPage() {
                         </span>
                       </td>
                       <td className="font-semibold text-gray-900">
-                        ${((Number(child.totalValue) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(child.totalValue) || 0, child.currency)}
                       </td>
                       <td>
                         <div className="flex items-center space-x-1">

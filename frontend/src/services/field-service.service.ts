@@ -6,6 +6,7 @@
  * (assign, start, resolve).
  */
 import { apiClient, call } from './crm-api';
+import { currencySign } from '@/lib/currency';
 
 export type FieldJobStatus = 'scheduled' | 'assigned' | 'dispatched' | 'in_progress' | 'completed' | 'cancelled';
 export type FieldJobPriority = 'critical' | 'high' | 'medium' | 'low';
@@ -347,5 +348,5 @@ export const fmtDate = (v: string | null | undefined) =>
 export const fmtDateTime = (v: string | null | undefined) =>
   v ? new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
 export const fmtMoney = (v: string | number | null | undefined) =>
-  v == null ? '-' : `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  v == null ? '-' : `${currencySign()}${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 export const humanise = (s: string | null | undefined) => (s ? s.replace(/_/g, ' ') : '-');

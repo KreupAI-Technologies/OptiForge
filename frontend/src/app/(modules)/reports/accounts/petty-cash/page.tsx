@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { currencySign } from '@/lib/currency';
 
 interface PettyCashData {
     openingBalance: number;
@@ -90,25 +91,25 @@ export default function PettyCashReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Opening Balance"
-                    value={`$${(data.openingBalance ?? 0).toLocaleString()}`}
+                    value={`${currencySign()}${(data.openingBalance ?? 0).toLocaleString()}`}
                     color="blue"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions')}
                 />
                 <ClickableKPICard
                     title="Total Disbursed"
-                    value={`$${(data.totalDisbursed ?? 0).toLocaleString()}`}
+                    value={`${currencySign()}${(data.totalDisbursed ?? 0).toLocaleString()}`}
                     color="red"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions?type=Disbursement')}
                 />
                 <ClickableKPICard
                     title="Replenished"
-                    value={`$${(data.totalReplenished ?? 0).toLocaleString()}`}
+                    value={`${currencySign()}${(data.totalReplenished ?? 0).toLocaleString()}`}
                     color="green"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions?type=Replenishment')}
                 />
                 <ClickableKPICard
                     title="Closing Balance"
-                    value={`$${(data.closingBalance ?? 0).toLocaleString()}`}
+                    value={`${currencySign()}${(data.closingBalance ?? 0).toLocaleString()}`}
                     color="purple"
                     onClick={() => router.push('/reports/accounts/petty-cash/transactions')}
                 />
@@ -123,7 +124,7 @@ export default function PettyCashReport() {
                                 <div key={item.id} className="cursor-pointer hover:bg-gray-50 p-1 rounded" onClick={() => router.push(`/reports/accounts/petty-cash/transactions?category=${item.category}`)}>
                                     <div className="flex justify-between mb-2">
                                         <span className="font-medium">{item.category}</span>
-                                        <span className="text-sm"><span className="font-semibold">${item.amount}</span><span className="text-gray-500 ml-2">({item.count} txns)</span></span>
+                                        <span className="text-sm"><span className="font-semibold">{currencySign()}{item.amount}</span><span className="text-gray-500 ml-2">({item.count} txns)</span></span>
                                     </div>
                                     <div className="w-full bg-gray-200 rounded-full h-2">
                                         <div className="bg-orange-600 h-2 rounded-full" style={{ width: `${(item.amount / (data.totalDisbursed || 1)) * 100}%` }} />
@@ -138,10 +139,10 @@ export default function PettyCashReport() {
                     <CardHeader><CardTitle>Cash Flow Summary</CardTitle></CardHeader>
                     <CardContent>
                         <div className="space-y-2">
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Opening Balance:</span><span className="font-semibold">${(data.openingBalance ?? 0).toLocaleString()}</span></div>
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Total Disbursed:</span><span className="font-semibold text-red-600">-${(data.totalDisbursed ?? 0).toLocaleString()}</span></div>
-                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Replenished:</span><span className="font-semibold text-green-600">+${(data.totalReplenished ?? 0).toLocaleString()}</span></div>
-                            <div className="flex justify-between pt-2 font-semibold text-base"><span>Closing Balance:</span><span className="text-purple-600">${(data.closingBalance ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Opening Balance:</span><span className="font-semibold">{currencySign()}{(data.openingBalance ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Total Disbursed:</span><span className="font-semibold text-red-600">-{currencySign()}{(data.totalDisbursed ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pb-2 border-b"><span className="text-gray-600">Replenished:</span><span className="font-semibold text-green-600">+{currencySign()}{(data.totalReplenished ?? 0).toLocaleString()}</span></div>
+                            <div className="flex justify-between pt-2 font-semibold text-base"><span>Closing Balance:</span><span className="text-purple-600">{currencySign()}{(data.closingBalance ?? 0).toLocaleString()}</span></div>
                         </div>
                     </CardContent>
                 </Card>
@@ -168,7 +169,7 @@ export default function PettyCashReport() {
                                     <td>{dateText(txn.date)}</td>
                                     <td>{txn.description}</td>
                                     <td>{txn.custodian}</td>
-                                    <td className="text-right font-semibold text-red-600">-${txn.amount}</td>
+                                    <td className="text-right font-semibold text-red-600">-{currencySign()}{txn.amount}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

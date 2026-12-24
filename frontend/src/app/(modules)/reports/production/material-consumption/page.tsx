@@ -8,6 +8,7 @@ import { Download, Package, AlertCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface MaterialConsumptionData {
     totalCost: number;
@@ -71,13 +72,13 @@ export default function MaterialConsumptionReport() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                 <ClickableKPICard
                     title="Total Material Cost"
-                    value={`₹${((Number(data.totalCost) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.totalCost) || 0)}`}
                     color="blue"
                     onClick={() => router.push('/reports/production/material-consumption/wo')}
                 />
                 <ClickableKPICard
                     title="Cost Variance"
-                    value={`₹${((Number(data.variance) || 0) / 1000).toFixed(1)}K`}
+                    value={`${compactMoney(Number(data.variance) || 0)}`}
                     color="red"
                     description="Click for breakdown"
                     onClick={() => router.push('/reports/production/material-consumption/material')}

@@ -18,7 +18,8 @@ const RATE_FIELDS: FieldDef[] = [
   { name: 'effectiveTo', label: 'Effective to', type: 'date' },
   { name: 'isActive', label: 'Active', type: 'checkbox' },
 ];
-import { ArrowLeft, Search, DollarSign, TrendingUp, TrendingDown, Package, Truck, MapPin, Calculator, Filter, Edit } from 'lucide-react';
+import { ArrowLeft, Search, Banknote, TrendingUp, TrendingDown, Package, Truck, MapPin, Calculator, Filter, Edit } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface CarrierRate {
   id: string;
@@ -77,7 +78,7 @@ export default function CarrierRatesPage() {
           transitTime: r.transitTime ?? '',
           effectiveFrom: r.effectiveFrom ?? '',
           effectiveTo: r.effectiveTo ?? '',
-          currency: r.currency ?? 'INR',
+          currency: r.currency ?? companyCurrency(),
           isActive: r.isActive !== false,
           lastUpdated: r.lastUpdated ?? '',
           rateChange: Number(r.rateChange ?? 0),
@@ -148,7 +149,7 @@ export default function CarrierRatesPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-2">
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-4 h-4" />
+            <Banknote className="w-4 h-4" />
             <span className="text-xl font-semibold">{rateStats.totalRates}</span>
           </div>
           <p className="text-xs font-medium">Total Rates</p>
@@ -355,7 +356,7 @@ export default function CarrierRatesPage() {
 
         {filteredRates.length === 0 && (
           <div className="text-center py-6">
-            <DollarSign className="w-5 h-5 text-gray-400 mb-2" />
+            <Banknote className="w-5 h-5 text-gray-400 mb-2" />
             <p className="text-gray-500 text-base mb-2">No rates found</p>
             <p className="text-sm text-gray-400">Try adjusting your search or filter criteria</p>
           </div>

@@ -9,7 +9,7 @@ import {
   Calendar,
   ChevronRight,
   CreditCard,
-  DollarSign,
+  Banknote,
   Download,
   FileText,
   PiggyBank,
@@ -188,7 +188,7 @@ export default function SpendAnalysis() {
           status: 'identified',
           savingsPercentage: Number(s.savingsPercentage) || 0,
           currentSpend: Number(s.currentSpend) || 0,
-          vendors: Array.isArray(s.vendors) ? s.vendors : [],
+          vendors: Array.isArray(s.vendors) ? s.vendors : [], currency: s.currency,
         })),
       )
     } catch (err) {
@@ -338,7 +338,7 @@ export default function SpendAnalysis() {
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
           <Kpi
-            icon={<DollarSign className="w-4 h-4 text-blue-600" />}
+            icon={<Banknote className="w-4 h-4 text-blue-600" />}
             label="Total spend"
             value={totals ? money(totals.spend) : '—'}
             sub={totals ? <span className={changeTone(totals.change)}>{changeText(totals.change)} vs prior period</span> : null}

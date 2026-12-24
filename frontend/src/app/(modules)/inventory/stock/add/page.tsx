@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, MapPin, AlertTriangle, CheckCircle, Info, Plus } from 'lucide-react';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { useWarehouseOptions } from '@/components/inventory/StockPickers';
+import { currencySign } from '@/lib/currency';
 
 interface StockItemForm {
   itemCode: string;
@@ -513,7 +514,7 @@ export default function StockAddPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Unit Cost (₹) <span className="text-red-500">*</span>
+                Unit Cost ({currencySign()}) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
@@ -534,7 +535,7 @@ export default function StockAddPage() {
               <div className="rounded-lg w-full px-3 py-2 bg-white border border-gray-200">
                 <div className="text-sm text-gray-600 mb-1">Estimated Max Stock Value</div>
                 <div className="text-xl font-semibold text-gray-900">
-                  ₹{(formData.maxLevel * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                  {currencySign()}{(formData.maxLevel * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                 </div>
               </div>
             </div>
@@ -545,7 +546,7 @@ export default function StockAddPage() {
                   <div className="flex items-center justify-between">
                     <div className="text-sm text-gray-600">Initial Stock Value:</div>
                     <div className="text-xl font-semibold text-gray-900">
-                      ₹{(formData.initialStock * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      {currencySign()}{(formData.initialStock * formData.unitCost).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                     </div>
                   </div>
                 </div>

@@ -8,6 +8,7 @@ import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface CardTransaction {
   id: string;
@@ -253,9 +254,9 @@ export default function Page() {
       key: 'amount', label: 'Amount', sortable: true,
       render: (v: number, row: CardTransaction) => (
         <div>
-          <div className="text-sm font-semibold text-gray-900">₹{v.toLocaleString('en-IN')}</div>
+          <div className="text-sm font-semibold text-gray-900">{currencySign()}{v.toLocaleString('en-IN')}</div>
           {row.gstAmount && (
-            <div className="text-xs text-gray-500">GST: ₹{row.gstAmount}</div>
+            <div className="text-xs text-gray-500">GST: {currencySign(row.currency)}{row.gstAmount}</div>
           )}
         </div>
       )
@@ -360,7 +361,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Amount</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(sharedCurrency(transactions))}{((Number(stats.totalAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <Calendar className="h-5 w-5 text-indigo-400" />
           </div>
@@ -405,7 +406,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Linked Amt</p>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(sharedCurrency(transactions))}{((Number(stats.linkedAmount) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <CheckCircle className="h-5 w-5 text-teal-400" />
           </div>

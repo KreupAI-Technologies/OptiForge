@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
-import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, DollarSign, TrendingUp, Clock, CheckCircle, Target } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, Banknote, TrendingUp, Clock, CheckCircle, Target } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ProjectPlan {
   id: string;
@@ -130,11 +131,11 @@ export default function ProjectPlanningPage() {
 
   const formatIndianCurrency = (amount: number) => {
     if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+      return `${compactMoney(amount)}`;
     } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
+      return `${compactMoney(amount)}`;
     } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
+      return `${currencySign()}${amount.toLocaleString('en-IN')}`;
     }
   };
 
@@ -195,7 +196,7 @@ export default function ProjectPlanningPage() {
                 <p className="text-sm font-medium text-gray-600">Total Budget</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatIndianCurrency(stats.totalBudget)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>

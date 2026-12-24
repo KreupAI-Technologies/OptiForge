@@ -14,8 +14,9 @@ import {
   STATUS_LABEL,
   stageIndex,
 } from '@/services/sales-fulfilment.service';
+import { companyCurrency } from '@/lib/currency';
 
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n || 0);
 const day = (s?: string) => (s ? s.slice(0, 10) : '—');
 

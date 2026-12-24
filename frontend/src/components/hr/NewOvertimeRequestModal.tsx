@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Calendar, AlertCircle, CheckCircle, Calculator } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface NewOvertimeRequestModalProps {
   isOpen: boolean;
@@ -324,7 +325,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                 </div>
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Estimated Amount</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{(calculatedHours.estimatedAmount ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(calculatedHours.estimatedAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
               <p className="text-xs text-gray-500 mt-2">*Based on standard OT rate of ₹250/hour</p>

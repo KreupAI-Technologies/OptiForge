@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useRef, useState } from 'react';
 import { X, FileText, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { currencySign } from '@/lib/currency';
 
 // ============================================================================
 // 1. Report Issue Modal (Blue gradient)
@@ -857,7 +858,7 @@ export function AddSolutionModal({ isOpen, onClose, onAdd, issue }: AddSolutionM
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Cost (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Cost ({currencySign()})</label>
                 <input
                   type="number"
                   value={formData.estimatedCost}
@@ -1009,7 +1010,7 @@ export function AddResolutionModal({ isOpen, onClose, onAdd, issue }: AddResolut
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Actual Cost (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Actual Cost ({currencySign()})</label>
                 <input
                   type="number"
                   value={formData.actualCost}
@@ -1705,7 +1706,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, issue }: ViewFullDetails
                   <div className="grid grid-cols-2 gap-2 mt-3">
                     <div>
                       <p className="text-xs text-gray-600">Cost Impact</p>
-                      <p className="text-sm font-semibold text-red-600">₹{(issue.costImpact ?? 0).toLocaleString('en-IN')}</p>
+                      <p className="text-sm font-semibold text-red-600">{currencySign()}{(issue.costImpact ?? 0).toLocaleString('en-IN')}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-600">Schedule Impact</p>

@@ -26,6 +26,7 @@ import {
   BarChart3,
   Settings,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // ============================================================
 // INTERFACES
@@ -183,7 +184,7 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
             <h3 className="text-sm font-semibold text-gray-900 mb-2">Impact Analysis</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Cost Impact (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Cost Impact ({currencySign()})</label>
                 <input type="number" value={impactOnCost} onChange={(e) => setImpactOnCost(e.target.value)} placeholder="0" className={input} />
               </div>
               <div>
@@ -193,9 +194,9 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
             </div>
             {project && (
               <p className="text-xs text-gray-600 mt-3">
-                Current project budget ₹{(project.budgetAllocated ?? 0).toLocaleString('en-IN')}
+                Current project budget {currencySign()}{(project.budgetAllocated ?? 0).toLocaleString('en-IN')}
                 {project.endDate ? `, ends ${String(project.endDate).slice(0, 10)}` : ''}. On approval the budget becomes
-                ₹{((project.budgetAllocated ?? 0) + cost).toLocaleString('en-IN')}.
+                {currencySign()}{((project.budgetAllocated ?? 0) + cost).toLocaleString('en-IN')}.
               </p>
             )}
           </div>
@@ -311,7 +312,7 @@ export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditC
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Cost Impact (₹)</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Cost Impact ({currencySign()})</label>
               <input disabled={!editable} type="number" value={impactOnCost} onChange={(e) => setImpactOnCost(e.target.value)} className={input} />
             </div>
             <div>
@@ -380,8 +381,8 @@ export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: Ap
             <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
             <p className="text-gray-600">{order.projectName} · status {order.status}</p>
             <p className="text-gray-600 mt-1">
-              Cost impact ₹{(order.impactOnCost ?? 0).toLocaleString('en-IN')} · schedule impact {order.impactOnSchedule} days.
-              Approving adds these to the project budget (₹{(order.originalBudget ?? 0).toLocaleString('en-IN')} → ₹
+              Cost impact {currencySign()}{(order.impactOnCost ?? 0).toLocaleString('en-IN')} · schedule impact {order.impactOnSchedule} days.
+              Approving adds these to the project budget ({currencySign()}{(order.originalBudget ?? 0).toLocaleString('en-IN')} → {currencySign()}
               {(order.originalBudget + order.impactOnCost).toLocaleString('en-IN')}) and end date.
             </p>
             {order.rejectionReason && <p className="text-red-700 mt-1">Last rejection: {order.rejectionReason}</p>}
@@ -492,15 +493,15 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Original Budget</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(order.originalBudget) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(order.originalBudget) || 0)}</p>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Cost Impact</p>
-                  <p className="text-xl font-semibold text-gray-900">+₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">+{compactMoney(Number(order.impactOnCost) || 0)}</p>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs text-gray-600 mb-1">Revised Budget</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{((Number(order.revisedBudget) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(order.revisedBudget) || 0)}</p>
                 </div>
               </div>
 
@@ -871,7 +872,7 @@ export function BulkChangeOrderModal({ isOpen, onClose, orders, onBulkAction }: 
                   <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)} />
                   <div className="text-sm">
                     <p className="font-medium text-gray-900">{o.changeOrderNumber} — {o.title}</p>
-                    <p className="text-xs text-gray-500">{o.projectName} · ₹{(o.impactOnCost ?? 0).toLocaleString('en-IN')}</p>
+                    <p className="text-xs text-gray-500">{o.projectName} · {currencySign()}{(o.impactOnCost ?? 0).toLocaleString('en-IN')}</p>
                   </div>
                 </label>
               ))}
@@ -1078,19 +1079,19 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Total Cost Impact</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(totalImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(totalImpact)}</p>
               <p className="text-xs text-gray-500 mt-1">{orders.length} change orders</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Approved Impact</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(approvedImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(approvedImpact)}</p>
               <p className="text-xs text-gray-500 mt-1">
                 {percentText(approvedImpact, totalImpact, 0)}% of total
               </p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-sm text-gray-600 mb-1">Pending Impact</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(pendingImpact / 100000).toFixed(2)}L</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(pendingImpact)}</p>
               <p className="text-xs text-gray-500 mt-1">
                 {percentText(pendingImpact, totalImpact, 0)}% of total
               </p>
@@ -1108,7 +1109,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-gray-700">{type}</span>
                       <span className="font-semibold text-gray-900">
-                        ₹{(amount / 100000).toFixed(2)}L ({percentage.toFixed(1)}%)
+                        {compactMoney(amount)} ({percentage.toFixed(1)}%)
                       </span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
@@ -1142,7 +1143,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-semibold text-red-600">₹{((Number(order.impactOnCost) || 0) / 100000).toFixed(2)}L</p>
+                      <p className="text-sm font-semibold text-red-600">{compactMoney(Number(order.impactOnCost) || 0)}</p>
                       <p className="text-xs text-gray-500">{order.status}</p>
                     </div>
                   </div>
@@ -1163,7 +1164,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
                   <div key={status} className="bg-gray-50 border border-gray-200 rounded-lg p-3">
                     <p className="text-xs text-gray-600">{status}</p>
                     <p className="text-base font-semibold text-gray-900">{count}</p>
-                    <p className="text-xs text-gray-500">₹{(statusImpact / 100000).toFixed(2)}L</p>
+                    <p className="text-xs text-gray-500">{compactMoney(statusImpact)}</p>
                   </div>
                 );
               })}

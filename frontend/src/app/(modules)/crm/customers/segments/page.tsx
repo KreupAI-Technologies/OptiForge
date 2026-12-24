@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, TrendingUp, DollarSign, Target, Search, Download, Plus, Edit, Trash2, Eye, PieChart } from 'lucide-react';
+import { Users, TrendingUp, Banknote, Target, Search, Download, Plus, Edit, Trash2, Eye, PieChart } from 'lucide-react';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { exportToCsv } from '@/lib/export';
@@ -195,7 +195,7 @@ export default function CustomerSegmentsPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-5 h-5" />
+              <Banknote className="w-5 h-5" />
             </div>
             <div className="text-xl font-semibold mb-1">
               {compact(totalStats.totalRevenue)}
@@ -335,7 +335,7 @@ export default function CustomerSegmentsPage() {
 
                 <div>
                   <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <DollarSign className="w-4 h-4" />
+                    <Banknote className="w-4 h-4" />
                     Total Revenue
                   </div>
                   <div className="text-xl font-semibold text-gray-900">

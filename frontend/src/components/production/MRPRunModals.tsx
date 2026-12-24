@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { X, Play, CheckCircle, AlertTriangle } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // Run MRP Modal
 interface RunMRPModalProps {
@@ -264,7 +265,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Auto-Approve Threshold (₹)
+                  Auto-Approve Threshold ({currencySign()})
                 </label>
                 <input
                   type="number"
@@ -509,11 +510,11 @@ export function ViewItemDetailsModal({ isOpen, onClose, item }: ViewItemDetailsM
               </div>
               <div>
                 <p className="text-sm text-gray-600">Unit Cost</p>
-                <p className="font-semibold text-gray-900">₹{item.unitCost?.toLocaleString()}</p>
+                <p className="font-semibold text-gray-900">{currencySign()}{item.unitCost?.toLocaleString()}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600">Total Cost</p>
-                <p className="font-semibold text-gray-900">₹{item.totalCost?.toLocaleString()}</p>
+                <p className="font-semibold text-gray-900">{currencySign()}{item.totalCost?.toLocaleString()}</p>
               </div>
             </div>
           </div>

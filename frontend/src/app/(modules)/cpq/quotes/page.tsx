@@ -1,6 +1,7 @@
 'use client'
 
 import { DataGrid } from '@/components/data-grid';
+import { sharedCurrency } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -147,9 +148,9 @@ export default function CPQQuotesPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <Stat label="Total Quotes" value={String(quotes.length)} hint="All quotes" tone="blue" />
-        <Stat label="Won" value={String(won.length)} hint={`${money(wonValue)} value`} tone="green" />
+        <Stat label="Won" value={String(won.length)} hint={`${money(wonValue, sharedCurrency(won))} value`} tone="green" />
         <Stat label="Win Rate" value={`${winRate}%`} hint="Won of decided quotes" tone="purple" />
-        <Stat label="Total Value" value={money(totalValue)} hint="All quotes" tone="orange" />
+        <Stat label="Total Value" value={money(totalValue, sharedCurrency(quotes))} hint="All quotes" tone="orange" />
       </div>
 
       <div className="mb-2 flex flex-wrap gap-3">

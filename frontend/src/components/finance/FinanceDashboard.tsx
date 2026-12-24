@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import { FinanceService, type FinanceDashboardStats, type DashboardAgingSummary } from '@/services/finance.service';
 import { exportToCsv } from '@/lib/export';
+import { companyCurrency } from '@/lib/currency';
 
 type PeriodKey = 'this-month' | 'last-month' | 'quarter' | 'year' | 'custom';
 
@@ -64,7 +65,7 @@ function rangeFor(key: PeriodKey, custom: { from: string; to: string }) {
 }
 
 const money = (n: number | null | undefined) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n ?? 0));
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(Number(n ?? 0));
 const compact = (n: number) =>
   new Intl.NumberFormat('en-IN', { notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(n);
 const num = (n: number | null | undefined, suffix = '') => (n === null || n === undefined ? '—' : `${n.toFixed(2)}${suffix}`);

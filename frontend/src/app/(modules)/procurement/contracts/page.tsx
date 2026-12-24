@@ -14,7 +14,7 @@ import {
   CheckCircle,
   Clock,
   Building2,
-  DollarSign,
+  Banknote,
   User,
   Shield,
   AlertTriangle,
@@ -55,6 +55,7 @@ import {
 import { AttachmentsService } from '@/services/attachments.service'
 import { exportToCsv } from '@/lib/export'
 import { openUrl } from '@/lib/safe-url';
+import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
 const CONTRACT_ENTITY = 'vendor_contract'
 
@@ -146,7 +147,7 @@ export default function ContractsPage() {
           type: typeMap[c?.contractType] ?? 'framework',
           status: statusMap[c?.status] ?? 'draft',
           value: Number(c?.totalValue ?? 0),
-          currency: c?.currency ?? 'INR',
+          currency: c?.currency ?? companyCurrency(),
           startDate: toDate(c?.startDate),
           endDate: toDate(c?.endDate),
           renewalDate: c?.terminationDate ? toDate(c?.terminationDate) : undefined,
@@ -223,7 +224,7 @@ export default function ContractsPage() {
           startDate: data.startDate,
           endDate: data.endDate,
           totalValue: Number(data.value) || 0,
-          currency: (data.currency || 'INR').slice(0, 3),
+          currency: (data.currency || companyCurrency()).slice(0, 3),
           paymentTerms: data.paymentTerms || undefined,
           department: data.department || undefined,
           autoRenewal: Boolean(data.autoRenew),
@@ -391,7 +392,7 @@ export default function ContractsPage() {
             startDate,
             endDate,
             totalValue: Number(pick(r, 'value', 'totalvalue', 'amount')) || 0,
-            currency: (pick(r, 'currency') || 'INR').slice(0, 3),
+            currency: (pick(r, 'currency') || companyCurrency()).slice(0, 3),
             contractType: toBackendContractType(pick(r, 'type', 'contracttype').toLowerCase()),
             department: pick(r, 'department') || undefined,
             paymentTerms: pick(r, 'paymentterms') || undefined,
@@ -594,9 +595,9 @@ export default function ContractsPage() {
 
         <div className="bg-white p-3 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-5 w-5 text-purple-500" />
+            <Banknote className="h-5 w-5 text-purple-500" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalValue) || 0)}</p>
           <p className="text-sm text-gray-500 mt-1">Total Value</p>
         </div>
 
@@ -733,7 +734,7 @@ export default function ContractsPage() {
                         </span>
                         {contract.value > 0 && (
                           <span className="flex items-center gap-1 font-medium text-gray-900">
-                            <DollarSign className="h-3 w-3" />
+                            <Banknote className="h-3 w-3" />
                             {contract.currency} {(contract.value ?? 0).toLocaleString()}
                           </span>
                         )}
@@ -897,7 +898,7 @@ export default function ContractsPage() {
                               </div>
                               {milestone.value && (
                                 <span className="text-sm font-medium text-gray-900">
-                                  ${(milestone.value ?? 0).toLocaleString()}
+                                  {currencySign()}{(milestone.value ?? 0).toLocaleString()}
                                 </span>
                               )}
                             </div>

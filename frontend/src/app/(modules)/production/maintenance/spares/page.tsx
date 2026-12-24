@@ -6,6 +6,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Package, Search, Filter, Plus, AlertTriangle, CheckCircle, TrendingUp, Edit, ShoppingCart, Eye } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface SparePart {
   id: string;
@@ -134,7 +135,7 @@ export default function SparePartsPage() {
   // Delegates to the Procurement module via production/spare-parts/:id/create-po.
   const handleOrderPart = async (part: SparePart) => {
     const reorderQty = Math.max(part.reorderPoint - part.quantityInStock, part.minimumStock, 1);
-    if (!confirm(`Create purchase requisition for ${reorderQty} ${part.unit} of ${part.partName}?\n\nEstimated Cost: ₹${(reorderQty * part.unitCost).toLocaleString()}\nSupplier: ${part.supplier}\nLead Time: ${part.leadTime} days`)) {
+    if (!confirm(`Create purchase requisition for ${reorderQty} ${part.unit} of ${part.partName}?\n\nEstimated Cost: ${currencySign()}${(reorderQty * part.unitCost).toLocaleString()}\nSupplier: ${part.supplier}\nLead Time: ${part.leadTime} days`)) {
       return;
     }
     setActionError(null);
@@ -280,7 +281,7 @@ export default function SparePartsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-green-600">₹{(totalValue / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-green-600">{compactMoney(totalValue)}</p>
             </div>
             <CheckCircle className="w-5 h-5 text-green-600" />
           </div>
@@ -382,11 +383,11 @@ export default function SparePartsPage() {
                     </span>
                   </td>
                   <td>
-                    <span className="text-gray-900">₹{(part.unitCost ?? 0).toLocaleString()}</span>
+                    <span className="text-gray-900">{currencySign()}{(part.unitCost ?? 0).toLocaleString()}</span>
                   </td>
                   <td>
                     <span className="font-semibold text-gray-900">
-                      ₹{(part.quantityInStock * part.unitCost).toLocaleString()}
+                      {currencySign()}{(part.quantityInStock * part.unitCost).toLocaleString()}
                     </span>
                   </td>
                   <td>
@@ -485,11 +486,11 @@ export default function SparePartsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Unit Cost</label>
-                  <p className="text-gray-900 font-semibold">₹{(selectedPart.unitCost ?? 0).toLocaleString()}</p>
+                  <p className="text-gray-900 font-semibold">{currencySign()}{(selectedPart.unitCost ?? 0).toLocaleString()}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Total Value</label>
-                  <p className="text-gray-900 font-semibold">₹{(selectedPart.quantityInStock * selectedPart.unitCost).toLocaleString()}</p>
+                  <p className="text-gray-900 font-semibold">{currencySign()}{(selectedPart.quantityInStock * selectedPart.unitCost).toLocaleString()}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-700">Location</label>

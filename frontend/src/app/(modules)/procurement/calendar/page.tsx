@@ -26,6 +26,7 @@ import { procurementCalendarService, UpsertCalendarEventPayload } from '@/servic
 import { purchaseOrderService } from '@/services/purchase-order.service'
 import { exportToCsv } from '@/lib/export'
 import { rowMatches } from '@/lib/row-search'
+import { currencySign } from '@/lib/currency';
 
 type CalendarEventView = {
   id: string
@@ -146,7 +147,7 @@ function EventForm({
           <input value={form.vendor} onChange={(e) => set('vendor', e.target.value)} className={input} placeholder="Vendor name" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Value (₹)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Value ({currencySign()})</label>
           <input type="number" min={0} value={form.value} onChange={(e) => set('value', e.target.value)} className={input} />
         </div>
       </div>
@@ -450,7 +451,7 @@ export default function ProcurementCalendar() {
               {selectedEvent.value && (
                 <div>
                   <label className="text-sm text-gray-500">Value</label>
-                  <p className="font-medium text-base">₹{(selectedEvent.value ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="font-medium text-base">{currencySign()}{(selectedEvent.value ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               )}
 

@@ -6,16 +6,18 @@ import { dateText, percentText } from '@/lib/date-text';
 import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Invoice as ApiInvoice, InvoiceService, InvoiceType } from '@/services/invoice.service';
-import { FileText, Plus, Search, Filter, Send, Eye, Edit, CheckCircle, Clock, AlertTriangle, XCircle, Copy, Calendar, DollarSign, TrendingUp } from 'lucide-react';
+import { FileText, Plus, Search, Filter, Send, Eye, Edit, CheckCircle, Clock, AlertTriangle, XCircle, Copy, Calendar, Banknote, TrendingUp } from 'lucide-react';
 import {
   RecordPaymentModal,
   SendInvoiceModal,
   VoidInvoiceModal,
 } from '@/components/finance/ar/InvoiceActionModals';
 import { readable } from '@/lib/readable';
+import { companyCurrency, sharedCurrency } from '@/lib/currency';
 
 interface Invoice {
   id: string;
+  currency?: string;
   invoiceNumber: string;
   invoiceDate: string;
   dueDate: string;
@@ -77,6 +79,7 @@ function InvoicesPageContent() {
             (r.taxBreakup ?? []).filter((t) => re.test(t.taxName)).reduce((sum, t) => sum + Number(t.taxAmount || 0), 0);
           return {
             id: r.id,
+            currency: r.currency,
             invoiceNumber: r.invoiceNumber,
             invoiceDate: r.invoiceDate.toISOString().slice(0, 10),
             dueDate: r.dueDate.toISOString().slice(0, 10),
@@ -149,10 +152,10 @@ function InvoicesPageContent() {
   const totalOutstanding = invoices.reduce((sum, inv) => sum + (Number(inv.balanceAmount) || 0), 0);
   const overdueCount = invoices.filter(inv => inv.status === 'Overdue').length;
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number, currency?: string) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: currency || companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -265,10 +268,10 @@ function InvoicesPageContent() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalRevenue, sharedCurrency(invoices))}</div>
             <div className="text-green-700 text-sm">Total Revenue</div>
             <div className="mt-2 text-xs text-green-700">Invoiced amount</div>
           </div>
@@ -278,7 +281,7 @@ function InvoicesPageContent() {
               <AlertTriangle className="w-4 h-4" />
               <Clock className="w-4 h-4" />
             </div>
-            <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutstanding)}</div>
+            <div className="text-xl font-semibold mb-1">{formatCurrency(totalOutstanding, sharedCurrency(invoices))}</div>
             <div className="text-orange-700 text-sm">Outstanding Amount</div>
             <div className="mt-2 text-xs text-orange-700">
               {percentText(totalOutstanding, totalRevenue, 0)}% of revenue
@@ -393,14 +396,14 @@ function InvoicesPageContent() {
                         </div>
                       </td>
                       <td className="text-right text-gray-900 font-medium">
-                        {formatCurrency(invoice.totalAmount)}
+                        {formatCurrency(invoice.totalAmount, invoice.currency)}
                       </td>
                       <td className="text-right text-green-700 font-medium">
-                        {formatCurrency(invoice.paidAmount)}
+                        {formatCurrency(invoice.paidAmount, invoice.currency)}
                       </td>
                       <td className="text-right">
                         <span className={`font-medium ${invoice.balanceAmount > 0 ? 'text-orange-700' : 'text-gray-600'}`}>
-                          {formatCurrency(invoice.balanceAmount)}
+                          {formatCurrency(invoice.balanceAmount, invoice.currency)}
                         </span>
                       </td>
                       <td className="text-center">
@@ -447,7 +450,7 @@ function InvoicesPageContent() {
                               className="h-7 w-7"
                               title="Record Payment"
                             >
-                              <DollarSign />
+                              <Banknote />
                             </Button>
                           )}
                           <Button

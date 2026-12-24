@@ -26,6 +26,7 @@ import {
   Trash2,
   Save,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // ============================================================================
 // 1. ADVANCED FILTER MODAL
@@ -128,7 +129,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
             </h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Min Budget (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Min Budget ({currencySign()})</label>
                 <input
                   type="number"
                   value={budgetMin}
@@ -138,7 +139,7 @@ export function AdvancedFilterModal({ isOpen, onClose, onApply, options }: Advan
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Max Budget (₹)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Max Budget ({currencySign()})</label>
                 <input
                   type="number"
                   value={budgetMax}
@@ -808,7 +809,7 @@ export function QuickViewModal({ isOpen, onClose, project }: QuickViewModalProps
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
     }).format(amount)
   }

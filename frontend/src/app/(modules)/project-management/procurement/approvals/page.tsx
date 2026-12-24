@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
+import { currencySign } from '@/lib/currency';
 
 interface ApprovalRequest {
   id: string;
@@ -80,7 +81,7 @@ export default function ApprovalWorkflowPage() {
           number: pr.prNumber || pr.id,
           type: 'Purchase Requisition',
           project: project.name,
-          amount: `₹ ${Number(pr.totalAmount || 0).toLocaleString('en-IN')}`,
+          amount: `${currencySign()} ${Number(pr.totalAmount || 0).toLocaleString('en-IN')}`,
           requester: pr.requesterName || '—',
           date: String(pr.prDate || pr.createdAt || '').split('T')[0],
           status: ['Approved', 'Partially Ordered', 'Fully Ordered'].includes(pr.status)

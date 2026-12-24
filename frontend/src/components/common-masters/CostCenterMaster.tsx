@@ -13,7 +13,7 @@ import {
   Trash2,
   TrendingUp,
   Users,
-  DollarSign,
+  Banknote,
   Target,
   AlertTriangle,
   CheckCircle2,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface CostCenter {
   id: string;
@@ -105,7 +106,7 @@ const emptyCostCenter = (row: Partial<ApiCostCenter>) => ({
   level: 1,
   manager: '',
   status: row.isActive === false ? 'Inactive' : 'Active',
-  budget: { annual: 0, quarterly: 0, monthly: 0, allocated: 0, utilized: 0, available: 0, currency: 'INR' },
+  budget: { annual: 0, quarterly: 0, monthly: 0, allocated: 0, utilized: 0, available: 0, currency: companyCurrency() },
   performance: { efficiency: 0, variance: 0, utilizationRate: 0 },
   allocation: { method: 'Direct', basis: '', rate: 0, drivers: [] },
   accounting: {},
@@ -245,7 +246,7 @@ export default function CostCenterMaster() {
   const getCategoryBadge = (category: string) => {
     const categoryConfig = {
       'Revenue': { bg: 'bg-green-100', text: 'text-green-800', icon: TrendingUp },
-      'Cost': { bg: 'bg-red-100', text: 'text-red-800', icon: DollarSign },
+      'Cost': { bg: 'bg-red-100', text: 'text-red-800', icon: Banknote },
       'Profit': { bg: 'bg-blue-100', text: 'text-blue-800', icon: Target },
       'Investment': { bg: 'bg-purple-100', text: 'text-purple-800', icon: Activity }
     };
@@ -265,7 +266,7 @@ export default function CostCenterMaster() {
     return (
       <div className="w-full">
         <div className="flex justify-between text-xs mb-1">
-          <span>Utilized: ${((Number(budget.utilized) || 0) / 1000000).toFixed(1)}M</span>
+          <span>Utilized: {compactMoney(Number(budget.utilized) || 0)}</span>
           <span>{utilization.toFixed(1)}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-2">
@@ -317,7 +318,7 @@ export default function CostCenterMaster() {
               {getStatusBadge(node.status)}
             </div>
             <div className="text-sm text-gray-500 mt-1">
-              Manager: {node.manager} | Budget: ${((Number(node.budget.annual) || 0) / 1000000).toFixed(1)}M
+              Manager: {node.manager} | Budget: {compactMoney(Number(node.budget.annual) || 0)}
             </div>
           </div>
         </div>
@@ -487,7 +488,7 @@ export default function CostCenterMaster() {
                       <td>
                         <div className="w-48">
                           <div className="font-medium mb-1">
-                            ${((Number(cc.budget.annual) || 0) / 1000000).toFixed(1)}M Annual
+                            {compactMoney(Number(cc.budget.annual) || 0)} Annual
                           </div>
                           {getBudgetUtilization(cc.budget)}
                         </div>
@@ -698,7 +699,7 @@ export default function CostCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Currency *
                       </label>
-                      <select data-field="budget.currency" defaultValue={draft?.budget.currency || 'INR'}
+                      <select data-field="budget.currency" defaultValue={draft?.budget.currency || companyCurrency()}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
                         <option value="USD">USD</option>
                         <option value="EUR">EUR</option>

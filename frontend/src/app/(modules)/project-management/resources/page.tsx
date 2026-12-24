@@ -20,7 +20,7 @@ import {
   UserPlus,
   Activity,
   Award,
-  DollarSign,
+  Banknote,
   FileText,
   GitCompare,
 } from 'lucide-react';
@@ -41,6 +41,7 @@ import {
 
 import { projectManagementService } from '@/services/ProjectManagementService'
 import { apiError, pmPlanningService, ProjectOption, ResourceAllocation } from '@/services/pm-planning.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface PageResource {
  id: string;
@@ -346,7 +347,7 @@ export default function ResourcesListPage() {
  const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('en-IN', {
    style: 'currency',
-   currency: 'INR',
+   currency: companyCurrency(),
    minimumFractionDigits: 0,
   }).format(amount);
  };
@@ -711,7 +712,7 @@ export default function ResourcesListPage() {
               }}
               className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
              >
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               Cost Rates
              </button>
              <button

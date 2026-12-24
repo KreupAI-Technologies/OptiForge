@@ -3,8 +3,9 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { Filter, Calendar, Clock, Users, DollarSign, Printer } from 'lucide-react';
+import { Filter, Calendar, Clock, Users, Banknote, Printer } from 'lucide-react';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface OvertimeReport {
     id: string;
@@ -97,7 +98,7 @@ export default function OvertimeReportsPage() {
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {
             style: 'currency',
-            currency: 'USD',
+            currency: companyCurrency(),
             minimumFractionDigits: 0
         }).format(value);
     };
@@ -136,7 +137,7 @@ export default function OvertimeReportsPage() {
                         <p className="text-xl font-semibold text-gray-900">{totalStats.compOffHours}h</p>
                     </div>
                     <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
-                        <DollarSign className="h-4 w-4 text-gray-400" />
+                        <Banknote className="h-4 w-4 text-gray-400" />
                         <div>
                             <p className="text-gray-600 text-sm">Total Cost</p>
                             <p className="text-xl font-semibold text-gray-900">{formatCurrency(totalStats.totalCost)}</p>
@@ -263,7 +264,7 @@ export default function OvertimeReportsPage() {
                                     </div>
                                     <div className="col-span-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
                                         <div className="flex items-center gap-2 mb-1">
-                                            <DollarSign className="h-4 w-4 text-gray-400" />
+                                            <Banknote className="h-4 w-4 text-gray-400" />
                                             <span className="text-sm text-gray-600">Total Cost</span>
                                         </div>
                                         <p className="text-xl font-semibold text-gray-900">{formatCurrency(dept.totalCost)}</p>

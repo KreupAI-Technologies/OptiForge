@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect, useCallback } from 'react'
-import { Wrench, Calendar, CheckCircle, AlertCircle, Clock, DollarSign, User, Eye, Plus, Search, Loader2, XCircle } from 'lucide-react'
+import { Wrench, Calendar, CheckCircle, AlertCircle, Clock, Banknote, User, Eye, Plus, Search, Loader2, XCircle } from 'lucide-react'
 import {
   supportAssets,
   daysUntil,
@@ -12,6 +12,7 @@ import {
   type SupportHardwareAssetRecord,
 } from '@/services/support-assets.service'
 import { CompleteMaintenanceModal, MaintenanceModal } from '@/components/support/assets/AssetModals'
+import { currencySign } from '@/lib/currency';
 
 type DisplayStatus = MaintenanceRecord['status'] | 'Overdue'
 
@@ -39,7 +40,7 @@ const getPriorityColor = (priority: string) => {
   }
 }
 
-const money = (n: number | null | undefined) => `$${Number(n ?? 0).toLocaleString()}`
+const money = (n: number | null | undefined) => `${currencySign()}${Number(n ?? 0).toLocaleString()}`
 
 export default function AssetMaintenance() {
   const [selectedPriority, setSelectedPriority] = useState<string>('All')
@@ -165,7 +166,7 @@ export default function AssetMaintenance() {
           { label: 'Overdue', value: stats.overdue, icon: AlertCircle, tone: 'text-red-600' },
           { label: 'Completed (month)', value: stats.completedThisMonth, icon: CheckCircle, tone: 'text-green-600' },
           { label: 'Open estimate', value: money(stats.openEstimate), icon: Clock, tone: 'text-purple-600' },
-          { label: 'Spent (month)', value: money(stats.spentThisMonth), icon: DollarSign, tone: 'text-green-600' },
+          { label: 'Spent (month)', value: money(stats.spentThisMonth), icon: Banknote, tone: 'text-green-600' },
         ].map(card => (
           <div key={card.label} className="bg-white rounded-lg border p-3">
             <div className="flex items-center justify-between">

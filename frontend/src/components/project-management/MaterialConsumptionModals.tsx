@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // ==================== 1. Add Consumption Modal ====================
 interface AddConsumptionModalProps {
@@ -160,7 +161,7 @@ export function AddConsumptionModal({ isOpen, onClose, onAdd }: AddConsumptionMo
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Unit Cost (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Unit Cost ({currencySign()})</label>
               <input
                 type="number"
                 value={formData.unitCost}
@@ -351,7 +352,7 @@ export function ViewDetailsModal({ isOpen, onClose, consumption }: ViewDetailsMo
                 <p className="text-xs text-gray-600">Variance {consumption.unit}</p>
               </div>
               <div className="bg-purple-50 rounded-lg p-3 text-center">
-                <p className="text-base font-semibold text-purple-600">₹{(consumption.totalCost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-base font-semibold text-purple-600">{currencySign()}{(consumption.totalCost ?? 0).toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600">Total Cost</p>
               </div>
             </div>

@@ -54,6 +54,8 @@
   }
 
   :root {
+    --font-sans: 'IBM Plex Sans';
+    --font-mono: 'IBM Plex Mono';
     --background: 0 0% 100%;
     --foreground: 220 26% 14%;
     --card: 0 0% 100%;

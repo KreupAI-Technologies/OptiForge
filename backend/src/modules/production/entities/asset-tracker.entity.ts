@@ -111,7 +111,7 @@ export class AssetTracker {
   @Column({ name: 'current_value', type: 'decimal', precision: 15, scale: 2, nullable: true })
   currentValue: number | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ name: 'depreciation_rate', type: 'decimal', precision: 5, scale: 2, nullable: true })

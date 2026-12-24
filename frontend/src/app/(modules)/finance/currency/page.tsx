@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { cardLink } from '@/components/ui/button';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { DollarSign, TrendingUp, RefreshCw, ArrowRight } from 'lucide-react';
+import { Banknote, TrendingUp, RefreshCw, ArrowRight } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 
 export default function CurrencyPage() {
@@ -50,7 +50,7 @@ export default function CurrencyPage() {
       title: 'Currency Management',
       description: 'Manage multiple currencies and their configurations',
       href: '/finance/currency/management',
-      icon: DollarSign,
+      icon: Banknote,
       color: 'blue',
       count: currencyCount,
     },

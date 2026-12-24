@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Upload, Download, Edit, FileText } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // 1. Add Account Modal (Blue) - Create new account
 export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
@@ -11,7 +12,7 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
     subType: '',
     parentAccount: '',
     description: '',
-    currency: 'INR',
+    currency: companyCurrency(),
     costCenterEnabled: false,
     projectTrackingEnabled: false,
     departmentEnabled: false,
@@ -321,7 +322,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
               <label className="block text-sm font-medium text-gray-700 mb-1">Current Balance</label>
               <input
                 type="text"
-                value={`₹${(formData.balance ?? 0).toLocaleString('en-IN')}`}
+                value={`${currencySign(formData.currency)}${(formData.balance ?? 0).toLocaleString('en-IN')}`}
                 disabled
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               />
@@ -377,7 +378,7 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
 export function ViewAccountDetailsModal({ isOpen, onClose, account, onViewLedger, onEdit }: any) {
   const acct: any = account;
   const shown = (v: any) => (v === undefined || v === null || v === '' ? '—' : v);
-  const money = (v: any) => `₹${Number(v ?? 0).toLocaleString('en-IN')}`;
+  const money = (v: any) => `${currencySign()}${Number(v ?? 0).toLocaleString('en-IN')}`;
 
   if (!isOpen || !acct) return null;
   return (
@@ -543,7 +544,7 @@ export function ToggleAccountStatusModal({ isOpen, onClose, onConfirm, account, 
                 <li>Historical data is preserved</li>
                 <li>Reports will still show this account's history</li>
               </ul>
-              <p className="text-sm font-medium text-gray-900 mt-3">Current Balance: ₹{account?.balance?.toLocaleString('en-IN')}</p>
+              <p className="text-sm font-medium text-gray-900 mt-3">Current Balance: {currencySign()}{account?.balance?.toLocaleString('en-IN')}</p>
             </div>
           ) : (
             <div className="space-y-2">

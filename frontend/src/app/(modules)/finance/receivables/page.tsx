@@ -11,6 +11,7 @@ import { Plus, Search, Eye, Edit, Download, Building, Calendar, TrendingUp, Aler
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { readable } from '@/lib/readable';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface Receivable {
   id: string;
@@ -29,7 +30,7 @@ interface Receivable {
   salesOrder: string;
   agingBucket: '0-30' | '31-60' | '61-90' | '90+';
   agingDays: number;
-  collectionAgent: string;
+  collectionAgent: string; currency?: string;
 }
 
 // Calculate aging bucket based on days since due date
@@ -88,7 +89,7 @@ function transformToReceivable(invoice: ServiceInvoice, index: number): Receivab
     salesOrder: invoice.poNumber || '',
     agingBucket: calculateAgingBucket(dueDate),
     agingDays: calculateAgingDays(dueDate),
-    collectionAgent: invoice.submittedBy || 'Finance Team',
+    collectionAgent: invoice.submittedBy || 'Finance Team', currency: invoice.currency,
   };
 }
 
@@ -323,7 +324,7 @@ export default function ReceivablesPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Total Receivables</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalReceivables) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalReceivables) || 0, sharedCurrency(receivables))}</p>
                   </div>
                   <TrendingUp className="h-4 w-4 text-gray-400" />
                 </div>
@@ -333,7 +334,7 @@ export default function ReceivablesPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Collected This Month</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.collectedThisMonth) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.collectedThisMonth) || 0, sharedCurrency(receivables))}</p>
                   </div>
                   <CheckCircle className="h-4 w-4 text-gray-400" />
                 </div>
@@ -343,7 +344,7 @@ export default function ReceivablesPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Due This Week</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.dueThisWeek) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.dueThisWeek) || 0, sharedCurrency(receivables))}</p>
                   </div>
                   <Clock className="h-4 w-4 text-gray-400" />
                 </div>
@@ -353,7 +354,7 @@ export default function ReceivablesPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Overdue</p>
-                    <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.overdue) || 0) / 1000).toFixed(0)}K</p>
+                    <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.overdue) || 0, sharedCurrency(receivables))}</p>
                   </div>
                   <AlertCircle className="h-4 w-4 text-gray-400" />
                 </div>
@@ -543,12 +544,12 @@ export default function ReceivablesPage() {
                           </div>
                         </td>
                         <td>
-                          <div className="font-semibold text-gray-900">₹{(receivable.totalAmount ?? 0).toLocaleString()}</div>
-                          <div className="text-xs text-gray-500">Base: ₹{(receivable.amount ?? 0).toLocaleString()}</div>
-                          <div className="text-xs text-gray-500">Tax: ₹{(receivable.taxAmount ?? 0).toLocaleString()}</div>
+                          <div className="font-semibold text-gray-900">{currencySign(receivable.currency)}{(receivable.totalAmount ?? 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Base: {currencySign(receivable.currency)}{(receivable.amount ?? 0).toLocaleString()}</div>
+                          <div className="text-xs text-gray-500">Tax: {currencySign(receivable.currency)}{(receivable.taxAmount ?? 0).toLocaleString()}</div>
                         </td>
                         <td>
-                          <div className="font-semibold text-green-700">₹{(receivable.collectedAmount ?? 0).toLocaleString()}</div>
+                          <div className="font-semibold text-green-700">{currencySign(receivable.currency)}{(receivable.collectedAmount ?? 0).toLocaleString()}</div>
                           {receivable.collectedAmount > 0 && (
                             <div className="text-xs text-gray-500">
                               {percentText(receivable.collectedAmount, receivable.totalAmount, 0)}% collected
@@ -557,7 +558,7 @@ export default function ReceivablesPage() {
                         </td>
                         <td>
                           <div className={`font-semibold ${balance > 0 ? 'text-orange-700' : 'text-green-700'}`}>
-                            ₹{balance.toLocaleString()}
+                            {currencySign()}{balance.toLocaleString()}
                           </div>
                           {balance > 0 && isOverdue && (
                             <div className="text-xs text-red-600 font-semibold">Collection Overdue</div>

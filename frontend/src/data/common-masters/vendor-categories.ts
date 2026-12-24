@@ -43,7 +43,7 @@ export interface VendorCategory {
 
   isActive: boolean;
   createdBy: string;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 export function getVendorCategoryStats(rows: VendorCategory[]) {

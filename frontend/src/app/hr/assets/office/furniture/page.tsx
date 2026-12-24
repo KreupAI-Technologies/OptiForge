@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Armchair, User, MapPin } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface FurnitureAsset {
   id: string;
@@ -205,7 +206,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Value</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{((Number(stats.totalValue) || 0) / 100000).toFixed(2)}L</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
         </div>
       </div>
 
@@ -264,7 +265,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Purchase Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(furniture.cost ?? 0).toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(furniture.cost ?? 0).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -320,7 +321,7 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 font-medium">Category</p><p className="font-semibold text-gray-900">{selected.category}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Status</p><p className="font-semibold text-gray-900">{selected.status}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Condition</p><p className="font-semibold text-gray-900">{selected.condition}</p></div>
-              <div><p className="text-xs text-gray-500 font-medium">Cost</p><p className="font-semibold text-gray-900">₹{(selected.cost ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium">Cost</p><p className="font-semibold text-gray-900">{currencySign()}{(selected.cost ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Purchase Date</p><p className="font-semibold text-gray-900">{selected.purchaseDate || '—'}</p></div>
               <div><p className="text-xs text-gray-500 font-medium">Location</p><p className="font-semibold text-gray-900">{selected.location || '—'}</p></div>
               {selected.assignedTo && <div><p className="text-xs text-gray-500 font-medium">Assigned To</p><p className="font-semibold text-gray-900">{selected.assignedTo}</p></div>}

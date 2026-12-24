@@ -102,7 +102,7 @@ export class PlannedOrder {
   @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })
   estimatedCost: number | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({ name: 'priority', type: 'int', default: 5 })

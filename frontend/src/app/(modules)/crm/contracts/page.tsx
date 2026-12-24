@@ -3,9 +3,10 @@
 import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Plus, Search, Eye, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Download, FileText, Banknote, Calendar, AlertCircle, CheckCircle, TrendingUp, User, Building2, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface Contract {
   id: string;
@@ -31,7 +32,7 @@ interface Contract {
   nextInvoiceDate?: string;
   totalInvoiced: number;
   outstandingAmount: number;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 export default function ContractsPage() {
   const router = useRouter();
@@ -72,7 +73,7 @@ export default function ContractsPage() {
           nextInvoiceDate: c.nextInvoiceDate ?? c.renewalDate ?? undefined,
           totalInvoiced: Number(c.totalInvoiced ?? 0),
           outstandingAmount: Number(c.outstandingAmount ?? 0),
-          createdDate: c.createdAt ?? c.createdDate ?? '',
+          createdDate: c.createdAt ?? c.createdDate ?? '', currency: c.currency,
         }));
         if (!cancelled) setContracts(mapped);
       } catch (err) {
@@ -206,14 +207,14 @@ export default function ContractsPage() {
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(1)}M</div>
+            <Banknote className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(contracts))}</div>
             <div className="text-gray-600 text-sm">Total Value</div>
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <TrendingUp className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.recurringRevenue) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.recurringRevenue) || 0, sharedCurrency(contracts))}</div>
             <div className="text-gray-600 text-sm">MRR/ARR</div>
           </div>
 
@@ -225,7 +226,7 @@ export default function ContractsPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <AlertCircle className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.outstanding) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.outstanding) || 0, sharedCurrency(contracts))}</div>
             <div className="text-gray-600 text-sm">Outstanding</div>
           </div>
         </div>
@@ -357,15 +358,15 @@ export default function ContractsPage() {
                 {/* Contract Value */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-1 text-gray-600 mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Total Value</span>
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(contract.value) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(contract.value) || 0, contract.currency)}
                   </div>
                   {contract.recurringValue && (
                     <div className="text-xs text-gray-600 mt-1">
-                      ${((Number(contract.recurringValue) || 0) / 1000).toFixed(1)}K {contract.billingCycle}
+                      {compactMoney(Number(contract.recurringValue) || 0, contract.currency)} {contract.billingCycle}
                     </div>
                   )}
                 </div>
@@ -387,11 +388,11 @@ export default function ContractsPage() {
                 {/* Invoiced */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-1 text-gray-600 mb-1">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <span className="text-xs font-medium">Invoiced</span>
                   </div>
                   <div className="text-xl font-semibold text-gray-900">
-                    ${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(contract.totalInvoiced) || 0, contract.currency)}
                   </div>
                   <div className="text-xs text-gray-600">
                     {percentText(contract.totalInvoiced, contract.value, 0)}% of total
@@ -413,7 +414,7 @@ export default function ContractsPage() {
                   <div className={`text-xl font-semibold ${
                     contract.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
                   }`}>
-                    ${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K
+                    {compactMoney(Number(contract.outstandingAmount) || 0, contract.currency)}
                   </div>
                   <div className={`text-xs ${
                     contract.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-600'

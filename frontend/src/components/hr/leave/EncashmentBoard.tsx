@@ -11,6 +11,7 @@ import {
   LeaveEncashment,
   LeaveEncashmentService,
 } from '@/services/leave-encashment.service';
+import { currencySign } from '@/lib/currency';
 
 export type EncashmentView = 'requests' | 'approval' | 'history';
 
@@ -41,7 +42,7 @@ const PAYMENT_MODES = [
   { value: 'cheque', label: 'Cheque' },
 ];
 
-const inr = (v: unknown) => `₹${Number(v ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const inr = (v: unknown) => `${currencySign()}${Number(v ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const day = (v?: string | null) => (v ? String(v).slice(0, 10) : '—');
 const errText = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
 const empLabel = (e: EmployeeOption) =>

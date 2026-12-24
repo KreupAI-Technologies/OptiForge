@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, Printer, Mail, CheckCircle } from 'lucide-react';
 import { InvoiceService, Invoice, InvoiceStatus } from '@/services/invoice.service';
 import { RecordPaymentModal, SendInvoiceModal, VoidInvoiceModal } from '@/components/finance/ar/InvoiceActionModals';
+import { currencySign } from '@/lib/currency';
 
 const NEXT_STEP: Partial<Record<InvoiceStatus, { label: string; run: (id: string) => Promise<Invoice> }>> = {
     [InvoiceStatus.DRAFT]: { label: 'Submit for approval', run: (id) => InvoiceService.submitInvoice(id) },
@@ -70,7 +71,7 @@ export default function InvoiceDetailPage() {
         const date = typeof d === 'string' ? new Date(d) : d;
         return isNaN(date.getTime()) ? '-' : date.toISOString().split('T')[0];
     };
-    const money = (n?: number) => `₹${(n ?? 0).toLocaleString()}`;
+    const money = (n?: number) => `${currencySign(invoice?.currency)}${(n ?? 0).toLocaleString()}`;
 
     if (loading) {
         return <div className="w-full px-3 py-3 text-gray-600">Loading invoice…</div>;

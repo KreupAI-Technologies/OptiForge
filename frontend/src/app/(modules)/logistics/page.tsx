@@ -16,6 +16,7 @@ import { KPICard, CardSkeleton } from '@/components/ui'
 import { shipmentService, Shipment as ServiceShipment } from '@/services/shipment.service'
 import { routeService } from '@/services/route.service'
 import { toast } from 'react-hot-toast'
+import { companyCurrency } from '@/lib/currency';
 
 interface LogisticsStats {
   activeShipments: number
@@ -372,7 +373,7 @@ export default function LogisticsDashboard() {
                       <div>
                         <p className="text-xs text-gray-500 font-semibold">Total Variance</p>
                         <p className={`text-xl font-semibold ${freightAnalysis.variance > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                          {freightAnalysis.variance > 0 ? '+' : ''}{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(freightAnalysis.variance)}
+                          {freightAnalysis.variance > 0 ? '+' : ''}{new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency() }).format(freightAnalysis.variance)}
                         </p>
                       </div>
                       <span className={`px-2 py-0.5 rounded text-xs font-semibold ${freightAnalysis.variancePercentage > 5 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>

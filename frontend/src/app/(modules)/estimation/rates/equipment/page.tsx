@@ -19,6 +19,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface EquipmentRate {
   id: string
@@ -34,7 +35,7 @@ interface EquipmentRate {
   minimumHours: number
   effectiveFrom: string
   lastUpdated: string
-  status: 'active' | 'maintenance' | 'inactive'
+  status: 'active' | 'maintenance' | 'inactive'; currency?: string;
 }
 
 export default function EquipmentRatesPage() {
@@ -70,7 +71,7 @@ export default function EquipmentRatesPage() {
           minimumHours: Number(e.minimumHours ?? 0),
           effectiveFrom: e.effectiveFrom ?? '',
           lastUpdated: e.updatedAt ?? e.createdAt ?? '',
-          status: e.isActive === false ? 'inactive' : 'active',
+          status: e.isActive === false ? 'inactive' : 'active', currency: e.currency,
         }))
         if (!cancelled) setEquipmentRates(mapped)
       } catch (err) {
@@ -221,7 +222,7 @@ export default function EquipmentRatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Hourly Rate</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgHourlyRate.toFixed(0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign(sharedCurrency(equipmentRates))}{avgHourlyRate.toFixed(0)}</p>
               <p className="text-xs text-gray-600 mt-1">Per hour</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -308,17 +309,17 @@ export default function EquipmentRatesPage() {
                         <span className="text-xs text-gray-600">/hr</span>
                       </div>
                     ) : (
-                      <p className="font-semibold text-blue-600">₹{equipment.hourlyRate}/hr</p>
+                      <p className="font-semibold text-blue-600">{currencySign(equipment.currency)}{equipment.hourlyRate}/hr</p>
                     )}
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(equipment.dailyRate ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(equipment.currency)}{(equipment.dailyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(equipment.weeklyRate ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(equipment.currency)}{(equipment.weeklyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
-                    <p className="font-medium text-gray-900">₹{(equipment.monthlyRate ?? 0).toLocaleString()}</p>
+                    <p className="font-medium text-gray-900">{currencySign(equipment.currency)}{(equipment.monthlyRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
                     <div className="space-y-1">

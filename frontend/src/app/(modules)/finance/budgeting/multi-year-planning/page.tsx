@@ -11,13 +11,14 @@ import {
   Calendar,
   TrendingUp,
   Target,
-  DollarSign,
+  Banknote,
   Plus,
   Download,
   Edit,
   Copy,
   CheckCircle,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface YearlyBudget {
   year: number
@@ -196,7 +197,7 @@ export default function MultiYearPlanningPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
       notation: amount >= 10000000 ? 'compact' : 'standard',
@@ -284,7 +285,7 @@ export default function MultiYearPlanningPage() {
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalPlannedRevenue)}</p>
                 <p className="text-xs text-gray-600 mt-1">{planHorizon}-year total</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 

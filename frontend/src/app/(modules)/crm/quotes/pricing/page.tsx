@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Edit, Trash2, ToggleLeft, ToggleRight, Percent, DollarSign, Users, Package, Calendar, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, ToggleLeft, ToggleRight, Percent, Banknote, Users, Package, Calendar, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface PricingRule {
   id: string;
@@ -24,7 +25,7 @@ interface PricingRule {
   validUntil?: string;
   usageCount: number;
   totalSavings: number;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 export default function PricingRulesPage() {
@@ -56,7 +57,7 @@ export default function PricingRulesPage() {
           validUntil: r.validUntil ?? undefined,
           usageCount: Number(r.usageCount ?? 0),
           totalSavings: Number(r.totalSavings ?? 0),
-          createdDate: r.createdDate ?? r.createdAt ?? '',
+          createdDate: r.createdDate ?? r.createdAt ?? '', currency: r.currency,
         }));
         if (!cancelled) setRules(mapped);
       } catch (err) {
@@ -196,8 +197,8 @@ export default function PricingRulesPage() {
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalSavings) || 0) / 1000).toFixed(0)}K</div>
+            <Banknote className="w-5 h-5 mb-2" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalSavings) || 0, sharedCurrency(rules))}</div>
             <div className="text-gray-600">Total Savings</div>
           </div>
 
@@ -318,12 +319,12 @@ export default function PricingRulesPage() {
                   {rule.discountType === 'percentage' ? (
                     <Percent className="h-4 w-4 text-gray-400" />
                   ) : (
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                   )}
                   <span className="text-xs font-medium">Discount</span>
                 </div>
                 <div className="text-xl font-semibold text-gray-900">
-                  {rule.discountType === 'percentage' ? `${rule.discountValue}%` : `$${rule.discountValue}`}
+                  {rule.discountType === 'percentage' ? `${rule.discountValue}%` : `${currencySign(rule.currency)}${rule.discountValue}`}
                 </div>
                 <div className="text-xs text-gray-600 mt-1 capitalize">{rule.discountType}</div>
               </div>
@@ -341,11 +342,11 @@ export default function PricingRulesPage() {
               {/* Total Savings */}
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <DollarSign className="h-4 w-4 text-gray-400" />
+                  <Banknote className="h-4 w-4 text-gray-400" />
                   <span className="text-xs font-medium">Savings</span>
                 </div>
                 <div className="text-xl font-semibold text-gray-900">
-                  ${((Number(rule.totalSavings) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(rule.totalSavings) || 0, rule.currency)}
                 </div>
                 <div className="text-xs text-gray-600 mt-1">Customer Savings</div>
               </div>

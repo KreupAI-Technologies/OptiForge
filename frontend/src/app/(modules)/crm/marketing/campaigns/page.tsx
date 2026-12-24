@@ -20,7 +20,7 @@ import {
   Clock,
   CheckCircle,
   XCircle,
-  DollarSign,
+  Banknote,
   Activity,
   List,
   MousePointer,
@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 const CAMPAIGN_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true, wide: true },
@@ -77,7 +78,7 @@ interface Campaign {
   }[];
   owner: string;
   createdAt: string;
-  tags: string[];
+  tags: string[]; currency?: string;
 }
 
 interface CampaignStage {
@@ -124,7 +125,7 @@ function mapCampaign(c: any): Campaign {
       : [],
     owner: c?.owner ?? '',
     createdAt: c?.createdAt ?? '',
-    tags: Array.isArray(c?.tags) ? c.tags : [],
+    tags: Array.isArray(c?.tags) ? c.tags : [], currency: c?.currency,
   };
 }
 
@@ -385,9 +386,9 @@ export default function MarketingCampaignsPage() {
 
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="w-5 h-5" />
+            <Banknote className="w-5 h-5" />
           </div>
-          <div className="text-xl font-semibold mb-1">${((Number(stats.totalRevenue) || 0) / 1000000).toFixed(2)}M</div>
+          <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalRevenue) || 0, sharedCurrency(campaigns))}</div>
           <div className="text-gray-600 text-sm">Revenue</div>
         </div>
 
@@ -395,7 +396,7 @@ export default function MarketingCampaignsPage() {
           <div className="flex items-center justify-between mb-2">
             <BarChart3 className="w-5 h-5" />
           </div>
-          <div className="text-xl font-semibold mb-1">${((Number(stats.totalBudget) || 0) / 1000).toFixed(0)}K</div>
+          <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalBudget) || 0, sharedCurrency(campaigns))}</div>
           <div className="text-gray-600 text-sm">Budget</div>
         </div>
 
@@ -610,10 +611,10 @@ export default function MarketingCampaignsPage() {
 
                   <div className="bg-teal-50 rounded-lg p-3">
                     <div className="flex items-center gap-1 text-teal-600 mb-1">
-                      <DollarSign className="w-3 h-3" />
+                      <Banknote className="w-3 h-3" />
                       <span className="text-xs">Revenue</span>
                     </div>
-                    <div className="text-base font-semibold text-teal-900">${((Number(campaign.metrics.revenue) || 0) / 1000).toFixed(0)}K</div>
+                    <div className="text-base font-semibold text-teal-900">{compactMoney(Number(campaign.metrics.revenue) || 0, campaign.currency)}</div>
                   </div>
 
                   <div className="bg-pink-50 rounded-lg p-3">
@@ -669,7 +670,7 @@ export default function MarketingCampaignsPage() {
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-gray-600">Budget Progress</span>
                     <span className="font-medium text-gray-900">
-                      ${((Number(campaign.spent) || 0) / 1000).toFixed(1)}K / ${((Number(campaign.budget) || 0) / 1000).toFixed(0)}K
+                      {compactMoney(Number(campaign.spent) || 0, campaign.currency)} / {compactMoney(Number(campaign.budget) || 0, campaign.currency)}
                     </span>
                   </div>
                   <div className="w-full bg-gray-200 rounded-full h-2">

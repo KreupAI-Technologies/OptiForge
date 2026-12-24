@@ -7,6 +7,7 @@ import { MapPin, RefreshCw, Truck, Warehouse } from 'lucide-react';
 import apiClient from '@/lib/api-client';
 import { useToast } from '@/hooks/use-toast';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
+import { compactMoney } from '@/lib/currency';
 
 interface Balance {
   itemId: string;
@@ -182,7 +183,7 @@ export default function MultiWarehouseOptimization() {
               </div>
               <div>
                 <p className="text-gray-600">Value</p>
-                <p className="font-semibold text-green-600">₹{((Number(wh.value) || 0) / 100000).toFixed(1)}L</p>
+                <p className="font-semibold text-green-600">{compactMoney(Number(wh.value) || 0)}</p>
               </div>
               <div>
                 <p className="text-gray-600">Below reorder</p>

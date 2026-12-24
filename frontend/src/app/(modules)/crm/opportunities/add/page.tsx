@@ -8,7 +8,7 @@ import {
   Save,
   User,
   Building2,
-  DollarSign,
+  Banknote,
   Target,
   ShoppingCart,
   FileText,
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface OpportunityFormData {
   // Step 1: Basic Info
@@ -90,7 +91,7 @@ export default function AddOpportunityPage() {
     contact: '',
     type: 'new_business',
     amount: '',
-    currency: 'USD',
+    currency: companyCurrency(),
     probability: '50',
     expectedCloseDate: '',
     stage: 'prospecting',
@@ -392,7 +393,7 @@ export default function AddOpportunityPage() {
                       Amount <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
                         type="number"
                         value={formData.amount}
@@ -609,7 +610,7 @@ export default function AddOpportunityPage() {
                           <div className="col-span-2">
                             <label className="block text-xs font-medium text-gray-700 mb-1">Total</label>
                             <div className="px-3 py-2 bg-gray-200 rounded-lg text-sm font-semibold text-gray-900">
-                              ${calculateTotal(item.quantity, item.unitPrice).toLocaleString()}
+                              {currencySign(formData.currency)}{calculateTotal(item.quantity, item.unitPrice).toLocaleString()}
                             </div>
                           </div>
                           <div className="col-span-1">
@@ -628,7 +629,7 @@ export default function AddOpportunityPage() {
                         <div className="text-right">
                           <p className="text-sm font-medium text-gray-600">Grand Total</p>
                           <p className="text-xl font-semibold text-gray-900">
-                            ${(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
+                            {currencySign(formData.currency)}{(formData.customProducts ?? []).reduce((sum, item) => sum + calculateTotal(item.quantity, item.unitPrice), 0).toLocaleString()}
                           </p>
                         </div>
                       </div>

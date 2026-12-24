@@ -7,7 +7,7 @@ import React, { useState, useEffect } from 'react';
 import {
   TrendingDown,
   Calendar,
-  DollarSign,
+  Banknote,
   BarChart3,
   Plus,
   Search,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { FinanceService } from '@/services/finance.service';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface DepreciationSchedule {
   id: string;
@@ -86,7 +87,7 @@ export default function DepreciationPage() {
     try {
       const res = await FinanceService.runDepreciation();
       showToast(
-        `${res.periodName}: depreciation posted for ${res.processed} asset(s), ₹${Number(res.totalDepreciation).toLocaleString('en-IN')}` +
+        `${res.periodName}: depreciation posted for ${res.processed} asset(s), ${currencySign()}${Number(res.totalDepreciation).toLocaleString('en-IN')}` +
           (res.alreadyDone ? `; ${res.alreadyDone} already done for this period` : '') +
           (res.skipped ? `; ${res.skipped} fully depreciated.` : '.'),
         'success',
@@ -116,7 +117,7 @@ export default function DepreciationPage() {
     try {
       await FinanceService.manualDepreciationEntry(assetCode, Number(amount), 'Manual adjustment');
       showToast(
-        `Depreciation adjustment of ₹${Number(amount).toLocaleString('en-IN')} recorded for ${assetCode}`,
+        `Depreciation adjustment of ${currencySign()}${Number(amount).toLocaleString('en-IN')} recorded for ${assetCode}`,
         'success',
       );
       setManualEntryOpen(false);
@@ -315,7 +316,7 @@ export default function DepreciationPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -420,7 +421,7 @@ export default function DepreciationPage() {
 
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <div className="flex items-center justify-between mb-2">
-                  <DollarSign className="w-5 h-5" />
+                  <Banknote className="w-5 h-5" />
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div className="text-xl font-semibold mb-1">{formatCurrency(totalAccumulatedDepreciation)}</div>
@@ -750,7 +751,7 @@ export default function DepreciationPage() {
                   className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
               </label>
               <label className="block text-sm">
-                <span className="text-gray-700">Depreciation Amount (₹) *</span>
+                <span className="text-gray-700">Depreciation Amount ({currencySign()}) *</span>
                 <input
                   type="number"
                   value={manualForm.amount}

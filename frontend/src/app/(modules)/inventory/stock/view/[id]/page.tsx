@@ -11,7 +11,7 @@ import {
   Calendar,
   TrendingUp,
   AlertTriangle,
-  DollarSign,
+  Banknote,
   ShoppingCart,
   CheckCircle,
   XCircle,
@@ -129,7 +129,7 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
           <div className="text-gray-600 text-sm">Committed / reserved</div>
         </div>
         <div className="p-3 rounded-lg border border-gray-200 bg-white">
-          <DollarSign className="w-5 h-5 mb-2" />
+          <Banknote className="w-5 h-5 mb-2" />
           <div className="text-xl font-semibold mb-1">{money(num(b.stockValue))}</div>
           <div className="text-gray-600 text-sm">Stock value ({b.currency})</div>
         </div>

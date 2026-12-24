@@ -23,6 +23,7 @@ import { QuickAnalysisModal } from '@/components/production/downtime/DowntimeAna
 import { ExportDowntimeDataModal, ExportDowntimeConfig } from '@/components/production/downtime/DowntimeExportModals';
 import { useNames } from '@/lib/names';
 import { readable } from '@/lib/readable';
+import { compactMoney } from '@/lib/currency';
 
 interface DowntimeEvent {
   id: string;
@@ -41,7 +42,7 @@ interface DowntimeEvent {
   productionLoss: number;
   costImpact: number;
   reportedBy: string;
-  assignedTo: string | null;
+  assignedTo: string | null; currency?: string;
 }
 
 interface DowntimeSummary {
@@ -123,7 +124,7 @@ export default function DowntimeDashboardPage() {
             productionLoss: Number(d?.impactAssessment?.lostProductionQuantity ?? d?.lostProductionQuantity ?? 0),
             costImpact: Number(d?.impactAssessment?.totalCost ?? d?.totalCost ?? 0),
             reportedBy: d?.reportedBy ?? '',
-            assignedTo: d?.resolvedBy ?? null,
+            assignedTo: d?.resolvedBy ?? null, currency: d?.currency,
           };
         });
         if (!cancelled) setDowntimeEvents(mapped);
@@ -573,7 +574,7 @@ export default function DowntimeDashboardPage() {
                       </div>
                       <div>
                         <p className="text-gray-500">Cost Impact</p>
-                        <p className="font-semibold text-orange-600">₹{((Number(event.costImpact) || 0) / 1000).toFixed(0)}K</p>
+                        <p className="font-semibold text-orange-600">{compactMoney(Number(event.costImpact) || 0, event.currency)}</p>
                       </div>
                       <div>
                         <p className="text-gray-500">Reported By</p>

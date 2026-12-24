@@ -1,4 +1,5 @@
 import type { ProcurementRFQ, VendorQuote } from '@/services/procurement-rfq.service';
+import { companyCurrency } from '@/lib/currency';
 
 /** Every RFQ advanced-features tab gets the company's RFQs from the page. */
 export interface RfqTabProps {
@@ -6,7 +7,7 @@ export interface RfqTabProps {
   reload: () => void;
 }
 
-export const money = (n: number, currency = 'INR') =>
+export const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency, maximumFractionDigits: 0 }).format(
     Number.isFinite(n) ? n : 0,
   );

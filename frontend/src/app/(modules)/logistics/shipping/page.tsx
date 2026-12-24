@@ -4,11 +4,12 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
-import { Search, Filter, Plus, Edit2, Trash2, Eye, Package, Truck, CheckCircle, AlertCircle, MapPin, Calendar, User, Weight, Clock, RefreshCw, DollarSign, FileText, Phone, Navigation, BoxSelect, Archive, X, Loader2 } from 'lucide-react';
+import { Search, Filter, Plus, Edit2, Trash2, Eye, Package, Truck, CheckCircle, AlertCircle, MapPin, Calendar, User, Weight, Clock, RefreshCw, Banknote, FileText, Phone, Navigation, BoxSelect, Archive, X, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '@/services/shipment.service';
 import { isToday } from '@/lib/local-day';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 // ShipmentOrder Interface for UI display
 interface ShipmentOrder {
@@ -512,7 +513,7 @@ export default function LogisticsShippingPage() {
               <p className="text-sm font-medium text-gray-600">Total Shipping Value</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{(stats.totalValue ?? 0).toLocaleString()}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -724,7 +725,7 @@ export default function LogisticsShippingPage() {
                   </td>
                   <td>
                     <div className="flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-gray-400" />
+                      <Banknote className="w-4 h-4 text-gray-400" />
                       <div>
                         <div className="font-medium text-gray-900">Rs.{shipment.shipping_cost}</div>
                       </div>
@@ -915,7 +916,7 @@ export default function LogisticsShippingPage() {
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-3">
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-600">Shipping Cost</p>
                       <p className="text-xl font-semibold text-gray-900">Rs.{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
@@ -1375,7 +1376,7 @@ export default function LogisticsShippingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Shipping Cost (₹)
+                      Shipping Cost ({currencySign()})
                     </label>
                     <input
                       type="number"
@@ -1388,7 +1389,7 @@ export default function LogisticsShippingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Declared Value (₹)
+                      Declared Value ({currencySign()})
                     </label>
                     <input
                       type="number"

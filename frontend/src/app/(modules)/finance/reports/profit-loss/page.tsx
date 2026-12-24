@@ -5,6 +5,7 @@ import { useLoader } from '@/components/ui/LiveTabShell';
 import { FinancialReportsService } from '@/services/financial-reports.service';
 import { Figure, PeriodControls, SectionRows, StatementFrame, StatementTable, TotalRow } from '@/components/finance/statements/StatementParts';
 import { formatAmount, formatPercent, resolvePeriod, type PeriodKey } from '@/components/finance/statements/statement-periods';
+import { companyCurrency } from '@/lib/currency';
 
 /** Profit and loss by account from the posted ledger, against the same number of days just before. */
 export default function ProfitLossPage() {
@@ -16,7 +17,7 @@ export default function ProfitLossPage() {
     () => FinancialReportsService.getProfitLoss({ startDate: range.from, endDate: range.to }),
     [range.from, range.to],
   );
-  const cur = pl?.currency ?? 'INR';
+  const cur = pl?.currency ?? companyCurrency();
 
   return (
     <StatementFrame

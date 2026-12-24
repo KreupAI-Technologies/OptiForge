@@ -20,6 +20,7 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { FinanceBankingService } from '@/services/finance-banking.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 interface CloseTask {
     id: string;
@@ -41,7 +42,7 @@ interface CloseHistory {
 
 export default function PeriodClosePage() {
     const [taskFilter, setTaskFilter] = useState('all');
-    const [activeTab, setActiveTab] = useState<'checklist' | 'overview' | 'history'>('checklist');
+    const [activeTab, setActiveTab] = useState<'checklist' | 'history'>('checklist');
     const [tasks, setTasks] = useState<CloseTask[]>([]);
     const [history, setHistory] = useState<CloseHistory[]>([]);
     const [loading, setLoading] = useState(true);
@@ -202,16 +203,6 @@ export default function PeriodClosePage() {
                             <ChevronRight className={`w-4 h-4 ${activeTab === 'checklist' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
                         </button>
                         <button
-                            onClick={() => setActiveTab('overview')}
-                            className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'overview' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
-                        >
-                            <div className="flex items-center gap-3">
-                                <BarChart className="w-4 h-4" />
-                                Financial Overview
-                            </div>
-                            <ChevronRight className={`w-4 h-4 ${activeTab === 'overview' ? 'rotate-90 text-blue-500' : 'text-gray-400'}`} />
-                        </button>
-                        <button
                             onClick={() => setActiveTab('history')}
                             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-colors ${activeTab === 'history' ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}`}
                         >
@@ -293,50 +284,6 @@ export default function PeriodClosePage() {
                                         </div>
                                     </div>
                                 ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {activeTab === 'overview' && (
-                        <div className="space-y-2 animate-in fade-in slide-in-from-right-4 duration-300">
-                            <h2 className="text-base font-semibold text-gray-900">Period Financial Overview</h2>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-                                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                                    <p className="text-sm font-medium text-gray-500">Total Revenue</p>
-                                    <p className="text-xl font-semibold text-gray-900 mt-2">$1,245,300</p>
-                                    <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                                        <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +12.5% vs Last Period
-                                    </p>
-                                </div>
-                                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                                    <p className="text-sm font-medium text-gray-500">Total Expenses</p>
-                                    <p className="text-xl font-semibold text-gray-900 mt-2">$845,120</p>
-                                    <p className="text-xs text-red-600 mt-1 flex items-center gap-1">
-                                        <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +5.2% vs Last Period
-                                    </p>
-                                </div>
-                                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                                    <p className="text-sm font-medium text-gray-500">Net Income</p>
-                                    <p className="text-xl font-semibold text-gray-900 mt-2">$400,180</p>
-                                    <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                                        <ArrowRight className="w-3 h-3 rotate-[-45deg]" /> +22.1% vs Last Period
-                                    </p>
-                                </div>
-                                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                                    <p className="text-sm font-medium text-gray-500">Open Variances</p>
-                                    <p className="text-xl font-semibold text-orange-600 mt-2">14</p>
-                                    <p className="text-xs text-gray-500 mt-1">Requires reconciliation</p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                                <div className="bg-white p-3 rounded-lg border border-gray-200 h-64 flex items-center justify-center">
-                                    <p className="text-gray-400">Revenue Trend Chart Placeholder</p>
-                                </div>
-                                <div className="bg-white p-3 rounded-lg border border-gray-200 h-64 flex items-center justify-center">
-                                    <p className="text-gray-400">Expense Breakdown Chart Placeholder</p>
-                                </div>
                             </div>
                         </div>
                     )}

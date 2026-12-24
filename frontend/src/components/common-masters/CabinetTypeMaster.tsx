@@ -12,11 +12,12 @@ import {
   CheckCircle2,
   XCircle,
   Ruler,
-  DollarSign,
+  Banknote,
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface CabinetType {
   id: string;
@@ -322,8 +323,8 @@ export default function CabinetTypeMaster() {
                   </td>
                   <td>
                     <div className="flex items-center gap-1 font-medium text-green-600">
-                      <DollarSign className="h-3 w-3" />
-                      ₹{(cabinet.basePrice ?? 0).toLocaleString()}
+                      <Banknote className="h-3 w-3" />
+                      {currencySign()}{(cabinet.basePrice ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td>
@@ -449,7 +450,7 @@ export default function CabinetTypeMaster() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Base Price (₹) *
+                      Base Price ({currencySign()}) *
                     </label>
                     <input
                       type="number"

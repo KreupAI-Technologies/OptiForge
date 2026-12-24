@@ -7,7 +7,7 @@ import {
   TrendingUp,
   TrendingDown,
   Minus,
-  DollarSign,
+  Banknote,
   Percent,
   AlertCircle,
   CheckCircle,
@@ -28,6 +28,7 @@ import {
   ChevronUp,
   Lightbulb,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 export type MarginStatus = 'healthy' | 'warning' | 'critical' | 'excellent';
 export type GuardrailType = 'min_margin' | 'max_discount' | 'floor_price' | 'target_margin';
@@ -130,7 +131,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
       case 'max_discount':
         return { icon: Percent, color: 'text-orange-600', bg: 'bg-orange-50', label: 'Maximum Discount' };
       case 'floor_price':
-        return { icon: DollarSign, color: 'text-green-600', bg: 'bg-green-50', label: 'Floor Price' };
+        return { icon: Banknote, color: 'text-green-600', bg: 'bg-green-50', label: 'Floor Price' };
       case 'target_margin':
         return { icon: Target, color: 'text-purple-600', bg: 'bg-purple-50', label: 'Target Margin' };
     }
@@ -191,11 +192,11 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Total Revenue</p>
-          <p className="text-xl font-semibold">${((Number(stats.totalRevenue) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">{compactMoney(Number(stats.totalRevenue) || 0)}</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Total Margin</p>
-          <p className="text-xl font-semibold">${((Number(stats.totalMargin) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold">{compactMoney(Number(stats.totalMargin) || 0)}</p>
         </div>
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <p className="text-sm">Healthy/Critical</p>
@@ -302,15 +303,15 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                             <div className="grid grid-cols-4 gap-2 mb-2">
                               <div className="bg-blue-50 rounded-lg p-3">
                                 <p className="text-xs text-blue-600 mb-1">Revenue</p>
-                                <p className="text-base font-semibold text-blue-900">${(quote.totalRevenue ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-blue-900">{currencySign()}{(quote.totalRevenue ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-orange-50 rounded-lg p-3">
                                 <p className="text-xs text-orange-600 mb-1">Cost</p>
-                                <p className="text-base font-semibold text-orange-900">${(quote.totalCost ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-orange-900">{currencySign()}{(quote.totalCost ?? 0).toLocaleString()}</p>
                               </div>
                               <div className="bg-green-50 rounded-lg p-3">
                                 <p className="text-xs text-green-600 mb-1">Margin</p>
-                                <p className="text-base font-semibold text-green-900">${(quote.totalMargin ?? 0).toLocaleString()}</p>
+                                <p className="text-base font-semibold text-green-900">{currencySign()}{(quote.totalMargin ?? 0).toLocaleString()}</p>
                               </div>
                               <div className={`rounded-lg p-3 ${statusConfig.bg}`}>
                                 <p className={`text-xs ${statusConfig.color} mb-1`}>Margin %</p>
@@ -413,7 +414,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                     <div className="grid grid-cols-5 gap-2 text-xs">
                                       <div>
                                         <p className="text-gray-500">Base Price</p>
-                                        <p className="font-semibold text-gray-900">${Number(product.basePrice ?? 0).toFixed(2)}</p>
+                                        <p className="font-semibold text-gray-900">{currencySign()}{Number(product.basePrice ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Discount</p>
@@ -423,16 +424,16 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Selling Price</p>
-                                        <p className="font-semibold text-blue-600">${Number(product.sellingPrice ?? 0).toFixed(2)}</p>
+                                        <p className="font-semibold text-blue-600">{currencySign()}{Number(product.sellingPrice ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Cost</p>
-                                        <p className="font-semibold text-gray-900">${Number(product.cost ?? 0).toFixed(2)}</p>
+                                        <p className="font-semibold text-gray-900">{currencySign()}{Number(product.cost ?? 0).toFixed(2)}</p>
                                       </div>
                                       <div>
                                         <p className="text-gray-500">Margin</p>
                                         <p className={`font-semibold ${productStatus.color}`}>
-                                          ${Number(product.marginAmount ?? 0).toFixed(2)}
+                                          {currencySign()}{Number(product.marginAmount ?? 0).toFixed(2)}
                                         </p>
                                       </div>
                                     </div>
@@ -461,7 +462,7 @@ export const MarginAnalysis: React.FC<MarginAnalysisProps> = ({
                                         <div className="text-xs">
                                           <p className="font-semibold text-blue-900">Recommendation:</p>
                                           <p className="text-blue-800">
-                                            Price at ${Number(product.recommendedPrice ?? 0).toFixed(2)} for{' '}
+                                            Price at {currencySign()}{Number(product.recommendedPrice ?? 0).toFixed(2)} for{' '}
                                             {product.recommendedMargin?.toFixed(1)}% margin
                                           </p>
                                         </div>

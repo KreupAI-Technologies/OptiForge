@@ -7,7 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { FinanceService } from '@/services/finance.service';
 import {
   Building,
-  DollarSign,
+  Banknote,
   Users,
   TrendingUp,
   TrendingDown,
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 interface CostCenter {
   id: string;
@@ -155,7 +156,7 @@ export default function CostCentersPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(Math.abs(amount));
@@ -420,7 +421,7 @@ export default function CostCentersPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
-              <DollarSign className="w-4 h-4" />
+              <Banknote className="w-4 h-4" />
               <TrendingUp className="w-4 h-4" />
             </div>
             <div className="text-xl font-semibold mb-1">{formatCurrency(totalBudget)}</div>

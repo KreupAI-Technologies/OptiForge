@@ -9,7 +9,7 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Package,
   ArrowLeft,
   Download,
@@ -21,6 +21,7 @@ import {
   productionVarianceService,
   type ProductionVariance,
 } from '@/services/production/production-variance.service'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 
 interface VarianceSummary {
@@ -316,14 +317,14 @@ export default function VarianceAnalytics() {
             <div>
               <p className="text-sm font-medium text-gray-600">Cost Variance</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ₹{(Math.abs(summary.costVariance) / 100000).toFixed(1)}L
+                {compactMoney(Math.abs(summary.costVariance))}
               </p>
               <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
                 <TrendingDown className="h-4 w-4 text-gray-400" />
                 Unfavorable
               </p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -332,7 +333,7 @@ export default function VarianceAnalytics() {
             <div>
               <p className="text-sm font-medium text-gray-600">Schedule Variance</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ₹{(Math.abs(summary.scheduleVariance) / 100000).toFixed(1)}L
+                {compactMoney(Math.abs(summary.scheduleVariance))}
               </p>
               <p className="text-xs text-gray-600 mt-1">Time-related costs</p>
             </div>
@@ -345,7 +346,7 @@ export default function VarianceAnalytics() {
             <div>
               <p className="text-sm font-medium text-gray-600">Quantity Variance</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ₹{(Math.abs(summary.quantityVariance) / 100000).toFixed(1)}L
+                {compactMoney(Math.abs(summary.quantityVariance))}
               </p>
               <p className="text-xs text-gray-600 mt-1">Output differences</p>
             </div>
@@ -376,7 +377,7 @@ export default function VarianceAnalytics() {
                   </div>
                   <div className="text-right">
                     <p className={`text-xl font-semibold ${getVarianceColor(variance.variance)}`}>
-                      {variance.variance >= 0 ? '+' : ''}₹{(variance.variance ?? 0).toLocaleString()}
+                      {variance.variance >= 0 ? '+' : ''}{currencySign()}{(variance.variance ?? 0).toLocaleString()}
                     </p>
                     <p className={`text-xs font-semibold ${getVarianceColor(variance.variance)}`}>
                       {variance.variancePercent >= 0 ? '+' : ''}{variance.variancePercent}%
@@ -387,11 +388,11 @@ export default function VarianceAnalytics() {
                 <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
                   <div>
                     <p className="text-xs text-gray-600">Standard Cost</p>
-                    <p className="font-semibold text-gray-900">₹{(variance.standardCost ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign()}{(variance.standardCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-600">Actual Cost</p>
-                    <p className="font-semibold text-gray-900">₹{(variance.actualCost ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign()}{(variance.actualCost ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
 
@@ -456,7 +457,7 @@ export default function VarianceAnalytics() {
                     </td>
                     <td className="text-right">
                       <span className={`font-semibold ${getVarianceColor(variance.impactCost)}`}>
-                        {variance.impactCost >= 0 ? '+' : ''}₹{(Math.abs(variance.impactCost) / 1000).toFixed(0)}K
+                        {variance.impactCost >= 0 ? '+' : ''}{compactMoney(Math.abs(variance.impactCost))}
                       </span>
                     </td>
                   </tr>
@@ -551,7 +552,7 @@ export default function VarianceAnalytics() {
                     </div>
                     <div>
                       <p className="text-gray-600">Rework Cost</p>
-                      <p className="font-semibold text-gray-900">₹{((Number(variance.reworkCost) || 0) / 1000).toFixed(0)}K</p>
+                      <p className="font-semibold text-gray-900">{compactMoney(Number(variance.reworkCost) || 0)}</p>
                     </div>
                   </div>
                 </div>

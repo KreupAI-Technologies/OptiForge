@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/button';
 import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, User, Building2, CheckCircle, XCircle, Clock, Mail, Phone, MapPin } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, Banknote, User, Building2, CheckCircle, XCircle, Clock, Mail, Phone, MapPin } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { downloadQuotePdf } from '@/lib/crm/document-pdf';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface Quote {
+  currency?: string;
   id: string;
   quoteNumber: string;
   title: string;
@@ -36,7 +38,7 @@ interface QuoteItem {
   quantity: number;
   unitPrice: number;
   discount: number;
-  total: number;
+  total: number; currency?: string;
 }
 
 export default function QuoteViewPage() {
@@ -79,7 +81,7 @@ export default function QuoteViewPage() {
             acceptedDate: raw.acceptedDate ? raw.acceptedDate.toString().slice(0, 10) : undefined,
             owner: raw.preparedByName ?? '',
             products: items.length,
-            probability: Number(raw.probability ?? 0),
+            probability: Number(raw.probability ?? 0), currency: raw.currency,
           });
           setQuoteItems(
             items.map((it: any, i: number) => ({
@@ -89,7 +91,7 @@ export default function QuoteViewPage() {
               quantity: Number(it.quantity ?? 1),
               unitPrice: Number(it.unitPrice ?? it.price ?? 0),
               discount: Number(it.discount ?? it.discountAmount ?? 0),
-              total: Number(it.total ?? it.lineTotal ?? 0),
+              total: Number(it.total ?? it.lineTotal ?? 0), currency: it.currency ?? raw.currency,
             })),
           );
         }
@@ -304,26 +306,26 @@ export default function QuoteViewPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Original Amount</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${((Number(quote.amount) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(quote.amount) || 0, quote.currency)}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Discount</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{discountPercentage}%</p>
-          <p className="text-sm text-gray-600 mt-1">${((Number(quote.discount) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-sm text-gray-600 mt-1">{compactMoney(Number(quote.discount) || 0, quote.currency)}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Final Amount</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${((Number(quote.finalAmount) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(quote.finalAmount) || 0, quote.currency)}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -351,7 +353,7 @@ export default function QuoteViewPage() {
                       <p className="text-sm text-gray-600 mt-1">{item.description}</p>
                     </div>
                     <div className="text-right ml-4">
-                      <p className="text-base font-semibold text-gray-900">${(item.total ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-gray-900">{currencySign(item.currency)}{(item.total ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-600 mt-3 pt-3 border-t border-gray-100">
@@ -361,12 +363,12 @@ export default function QuoteViewPage() {
                     </div>
                     <div>
                       <span className="text-gray-500">Unit Price: </span>
-                      <span className="font-medium text-gray-900">${(item.unitPrice ?? 0).toLocaleString()}</span>
+                      <span className="font-medium text-gray-900">{currencySign(item.currency)}{(item.unitPrice ?? 0).toLocaleString()}</span>
                     </div>
                     {item.discount > 0 && (
                       <div>
                         <span className="text-gray-500">Discount: </span>
-                        <span className="font-medium text-orange-600">-${(item.discount ?? 0).toLocaleString()}</span>
+                        <span className="font-medium text-orange-600">-{currencySign(item.currency)}{(item.discount ?? 0).toLocaleString()}</span>
                       </div>
                     )}
                   </div>
@@ -379,17 +381,17 @@ export default function QuoteViewPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-gray-700">
                   <span>Subtotal</span>
-                  <span className="font-semibold">${(quote.amount ?? 0).toLocaleString()}</span>
+                  <span className="font-semibold">{currencySign(quote.currency)}{(quote.amount ?? 0).toLocaleString()}</span>
                 </div>
                 {quote.discount > 0 && (
                   <div className="flex items-center justify-between text-orange-600">
                     <span>Total Discount ({discountPercentage}%)</span>
-                    <span className="font-semibold">-${(quote.discount ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold">-{currencySign(quote.currency)}{(quote.discount ?? 0).toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between text-xl font-semibold text-gray-900 pt-3 border-t border-gray-300">
                   <span>Total Amount</span>
-                  <span>${(quote.finalAmount ?? 0).toLocaleString()}</span>
+                  <span>{currencySign(quote.currency)}{(quote.finalAmount ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>

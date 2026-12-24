@@ -6,7 +6,7 @@ import { percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Calendar,
-  DollarSign,
+  Banknote,
   AlertCircle,
   Clock,
   Download,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface VendorAging {
   vendorId: string;
@@ -44,7 +45,7 @@ interface AgingSummary {
   days61to90: number;
   over90days: number;
   vendorCount: number;
-  highRiskVendors: number;
+  highRiskVendors: number; currency?: string;
 }
 
 export default function PayablesAgingPage() {
@@ -97,7 +98,7 @@ export default function PayablesAgingPage() {
             lastPaymentAmount: Number(r.lastPaymentAmount ?? 0),
             contactPerson: r.contactPerson ?? r.contact ?? '-',
             riskRating: (r.riskRating ?? 'low') as VendorAging['riskRating'],
-            currency: r.currency ?? '₹',
+            currency: r.currency ?? currencySign(),
           };
         });
         const s: AgingSummary = summary
@@ -111,7 +112,7 @@ export default function PayablesAgingPage() {
                   (Number(summary.days90to120 ?? 0) + Number(summary.over120 ?? 0)),
               ),
               vendorCount: Number(summary.partyCount ?? summary.vendorCount ?? mapped.length),
-              highRiskVendors: mapped.filter((v) => v.riskRating === 'high').length,
+              highRiskVendors: mapped.filter((v) => v.riskRating === 'high').length, currency: summary.currency,
             }
           : emptySummary;
         if (!cancelled) {
@@ -230,9 +231,9 @@ export default function PayablesAgingPage() {
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-sm font-medium text-gray-600">Total Outstanding</p>
-                <DollarSign className="h-4 w-4 text-blue-600" />
+                <Banknote className="h-4 w-4 text-blue-600" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.totalOutstanding) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(agingSummary.totalOutstanding) || 0, agingSummary.currency)}</p>
               <p className="text-xs text-gray-500 mt-1">{agingSummary.vendorCount} vendors</p>
             </div>
 
@@ -241,7 +242,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-gray-600">Current (0-30)</p>
                 <ArrowDownRight className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(agingSummary.current) || 0, agingSummary.currency)}</p>
               <p className="text-xs text-gray-600 mt-1">{calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}% of total</p>
             </div>
 
@@ -250,7 +251,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-gray-600">31-90 Days</p>
                 <Clock className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((agingSummary.days31to60 + agingSummary.days61to90) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(agingSummary.days31to60 + agingSummary.days61to90, agingSummary.currency)}</p>
               <p className="text-xs text-gray-600 mt-1">{calculatePercentage(agingSummary.days31to60 + agingSummary.days61to90, agingSummary.totalOutstanding)}% of total</p>
             </div>
 
@@ -259,7 +260,7 @@ export default function PayablesAgingPage() {
                 <p className="text-sm font-medium text-gray-600">90+ Days</p>
                 <AlertCircle className="h-4 w-4 text-gray-400" />
               </div>
-              <p className="text-xl font-semibold text-gray-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(agingSummary.over90days) || 0, agingSummary.currency)}</p>
               <p className="text-xs text-gray-600 mt-1">{agingSummary.highRiskVendors} high-risk vendors</p>
             </div>
           </div>
@@ -271,7 +272,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Current (0-30 days)</span>
-                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.current) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">{compactMoney(Number(agingSummary.current) || 0, agingSummary.currency)} ({calculatePercentage(agingSummary.current, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -284,7 +285,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">31-60 days</span>
-                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.days31to60) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days31to60, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">{compactMoney(Number(agingSummary.days31to60) || 0, agingSummary.currency)} ({calculatePercentage(agingSummary.days31to60, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -297,7 +298,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">61-90 days</span>
-                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.days61to90) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.days61to90, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">{compactMoney(Number(agingSummary.days61to90) || 0, agingSummary.currency)} ({calculatePercentage(agingSummary.days61to90, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
@@ -310,7 +311,7 @@ export default function PayablesAgingPage() {
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Over 90 days</span>
-                  <span className="font-medium text-gray-900">₹{((Number(agingSummary.over90days) || 0) / 1000).toFixed(0)}K ({calculatePercentage(agingSummary.over90days, agingSummary.totalOutstanding)}%)</span>
+                  <span className="font-medium text-gray-900">{compactMoney(Number(agingSummary.over90days) || 0, agingSummary.currency)} ({calculatePercentage(agingSummary.over90days, agingSummary.totalOutstanding)}%)</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div

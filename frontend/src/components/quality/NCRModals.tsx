@@ -8,7 +8,7 @@ import {
   Upload,
   AlertTriangle,
   FileText,
-  DollarSign,
+  Banknote,
   CheckCircle,
   Edit3,
   AlertCircle,
@@ -16,6 +16,7 @@ import {
 import { currentActorName } from '@/lib/current-actor';
 import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
 import { useItemOptions } from '@/lib/use-item-options';
+import { currencySign } from '@/lib/currency';
 
 // Types
 export interface NCR {
@@ -457,10 +458,10 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Estimated Cost Impact ($)
+                  Estimated Cost Impact ({currencySign()})
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.costImpact}
@@ -719,7 +720,7 @@ export const ViewNCRDetailsModal: React.FC<ViewNCRDetailsModalProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">Cost Impact</p>
-                <p className="text-xl font-semibold text-gray-900">${Number(ncr.costImpact ?? 0).toFixed(2)}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{Number(ncr.costImpact ?? 0).toFixed(2)}</p>
               </div>
               <div className={`p-3 rounded-lg border ${
                 ncr.customerImpact
@@ -1206,9 +1207,9 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Cost Impact ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Cost Impact ({currencySign()})</label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.costImpact || 0}

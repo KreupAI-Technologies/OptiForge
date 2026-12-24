@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   ShoppingBag,
   Users,
   FileText,
@@ -19,6 +19,7 @@ import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/s
 import { quotationService, type Quotation } from '@/services/quotation.service'
 import { salesConfigService, type SalesTargetDto } from '@/services/sales-config.service'
 import { readable } from '@/lib/readable';
+import { compactMoney } from '@/lib/currency';
 
 interface SalesStats {
   totalRevenue: number
@@ -42,7 +43,7 @@ interface SalesOrder {
   status: 'draft' | 'confirmed' | 'in_production' | 'ready_to_ship' | 'shipped' | 'delivered'
   orderDate: string
   deliveryDate: string
-  priority: 'high' | 'medium' | 'low'
+  priority: 'high' | 'medium' | 'low'; currency?: string;
 }
 
 interface TopCustomer {
@@ -140,7 +141,7 @@ export default function SalesDashboard() {
             status: dashboardStatus,
             orderDate: order.orderDate,
             deliveryDate: order.expectedDeliveryDate,
-            priority: 'medium' as const // Default priority
+            priority: 'medium' as const, currency: order.currency // Default priority
           }
         })
         setRecentOrders(mappedOrders)
@@ -232,8 +233,8 @@ export default function SalesDashboard() {
               <KPICard
                 title="Total Revenue"
 
-                value={`₹${((Number(stats.totalRevenue) || 0) / 10000000).toFixed(1)}Cr`}
-                icon={DollarSign}
+                value={`${compactMoney(Number(stats.totalRevenue) || 0)}`}
+                icon={Banknote}
                 color="green"
                 description={stats.revenueGrowth == null ? 'No previous month to compare' : `${stats.revenueGrowth >= 0 ? '+' : ''}${stats.revenueGrowth}% vs previous month`}
               />
@@ -300,7 +301,7 @@ export default function SalesDashboard() {
                     </div>
                     <div className="flex items-center justify-between text-sm">
                       <div>
-                        <p className="font-semibold text-gray-900">₹{((Number(order.value) || 0) / 10000000).toFixed(2)}Cr</p>
+                        <p className="font-semibold text-gray-900">{compactMoney(Number(order.value) || 0, order.currency)}</p>
                       </div>
                       <div className="text-right">
                         <p className={`font-medium ${getPriorityColor(order.priority)}`}>
@@ -343,7 +344,7 @@ export default function SalesDashboard() {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Total Revenue</p>
-                        <p className="font-semibold text-gray-900">₹{((Number(customer.totalRevenue) || 0) / 10000000).toFixed(1)}Cr</p>
+                        <p className="font-semibold text-gray-900">{compactMoney(Number(customer.totalRevenue) || 0)}</p>
                       </div>
                       <div>
                         <p className="text-gray-600 text-xs">Active Orders</p>
@@ -355,7 +356,7 @@ export default function SalesDashboard() {
                       </div>
                       <div>
                         <p className="text-gray-600 text-xs">Outstanding</p>
-                        <p className="font-semibold text-orange-600">₹{((Number(customer.outstandingAmount) || 0) / 10000000).toFixed(1)}Cr</p>
+                        <p className="font-semibold text-orange-600">{compactMoney(Number(customer.outstandingAmount) || 0)}</p>
                       </div>
                     </div>
                   </div>
@@ -378,7 +379,7 @@ export default function SalesDashboard() {
               <KPICard
                 title="Avg Order Value"
 
-                value={`₹${((Number(stats.avgOrderValue) || 0) / 100000).toFixed(1)}L`}
+                value={`${compactMoney(Number(stats.avgOrderValue) || 0)}`}
                 icon={TrendingUp}
                 color="green"
               />

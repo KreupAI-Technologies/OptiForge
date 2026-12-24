@@ -18,6 +18,7 @@ import { OpportunityService } from '@/services/opportunity.service'
 import { ContactService } from '@/services/contact.service'
 import { crmService } from '@/services/crm.service'
 import { readable } from '@/lib/readable';
+import { compactMoney } from '@/lib/currency';
 
 interface CRMStats {
   totalLeads: number
@@ -42,7 +43,7 @@ interface Lead {
   source: string
   value: number
   lastContact: string
-  assignedTo: string
+  assignedTo: string; currency?: string;
 }
 
 interface Opportunity {
@@ -237,7 +238,7 @@ export default function CRMDashboard() {
               <KPICard
                 title="Pipeline Value"
                
-                value={`₹${((Number(stats.opportunityValue) || 0) / 10000000).toFixed(1)}Cr`}
+                value={`${compactMoney(Number(stats.opportunityValue) || 0)}`}
                 icon={Target}
                 color="green"
                 description={`${stats.activeOpportunities} active`}
@@ -304,7 +305,7 @@ export default function CRMDashboard() {
                     <div className="flex items-center justify-between text-sm">
                       <div>
                         <p className="text-gray-600 text-xs">Est. Value</p>
-                        <p className="font-semibold text-gray-900">₹{((Number(lead.value) || 0) / 100000).toFixed(1)}L</p>
+                        <p className="font-semibold text-gray-900">{compactMoney(Number(lead.value) || 0, lead.currency)}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-gray-600 text-xs">Last Contact</p>
@@ -347,7 +348,7 @@ export default function CRMDashboard() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-gray-600">Value</span>
-                        <span className="font-semibold text-gray-900">₹{((Number(opp.value) || 0) / 10000000).toFixed(2)}Cr</span>
+                        <span className="font-semibold text-gray-900">{compactMoney(Number(opp.value) || 0)}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-gray-600">Probability</span>
@@ -390,7 +391,7 @@ export default function CRMDashboard() {
               <KPICard
                 title="Avg Deal Size"
                
-                value={`₹${((Number(stats.avgDealSize) || 0) / 100000).toFixed(1)}L`}
+                value={`${compactMoney(Number(stats.avgDealSize) || 0)}`}
                 icon={TrendingUp}
                 color="green"
               />

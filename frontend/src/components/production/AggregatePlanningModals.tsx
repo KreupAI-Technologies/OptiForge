@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { X, Save, Download, BarChart3, Layers } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface AggregatePlan {
   id: string
@@ -579,7 +580,7 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
                   >
                     <p className="text-sm font-medium text-gray-600">{scenario.name}</p>
                     <p className="text-xl font-semibold text-gray-900 mt-1">
-                      ₹{((Number(scenario.totalCost) || 0) / 10000000).toFixed(1)}Cr
+                      {compactMoney(Number(scenario.totalCost) || 0)}
                     </p>
                     {scenario.type === 'current' && (
                       <span className="inline-block mt-2 px-1.5 py-0.5 bg-blue-600 text-white text-xs rounded">

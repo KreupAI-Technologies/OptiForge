@@ -2,8 +2,9 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Calculator, Search, Calendar, Users, DollarSign, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
+import { Calculator, Search, Calendar, Users, Banknote, TrendingUp, AlertCircle, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
+import { currencySign } from '@/lib/currency';
 
 interface IncrementArrears {
   id: string;
@@ -95,7 +96,7 @@ export default function IncrementArrearsPage() {
   const statuses = ['all', 'calculated', 'approved', 'processed', 'paid'];
 
   const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN')}`;
+    return `${currencySign()}${amount.toLocaleString('en-IN')}`;
   };
 
   const statusColors = {
@@ -151,7 +152,7 @@ export default function IncrementArrearsPage() {
                 <p className="text-xs font-medium text-gray-600">Total Arrears</p>
                 <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalArrears)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-orange-600" />
+              <Banknote className="h-4 w-4 text-orange-600" />
             </div>
           </div>
 
@@ -161,7 +162,7 @@ export default function IncrementArrearsPage() {
                 <p className="text-xs font-medium text-gray-600">PF Arrears</p>
                 <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalPFArrears)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-red-600" />
+              <Banknote className="h-4 w-4 text-red-600" />
             </div>
           </div>
 

@@ -12,6 +12,7 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 import { parseCsv } from '@/lib/import';
 import { AttachmentsService } from '@/services/attachments.service';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 const stageColors = {
   prospecting: 'bg-blue-100 text-blue-700',
@@ -673,7 +674,7 @@ export default function OpportunitiesPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Won This Month</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.wonThisMonth}</p>
-                <p className="text-xs text-gray-600 mt-1">${((Number(stats.wonValue) || 0) / 1000).toFixed(0)}K value</p>
+                <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(stats.wonValue) || 0, sharedCurrency(opportunities))} value</p>
               </div>
               <Trophy className="h-4 w-4 text-gray-400" />
             </div>
@@ -687,7 +688,7 @@ export default function OpportunitiesPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Lost This Month</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.lostThisMonth}</p>
-                <p className="text-xs text-gray-600 mt-1">Pipeline: ${((Number(stats.totalPipeline) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-xs text-gray-600 mt-1">Pipeline: {compactMoney(Number(stats.totalPipeline) || 0, sharedCurrency(opportunities))}</p>
               </div>
               <ThumbsDown className="h-4 w-4 text-gray-400" />
             </div>
@@ -838,7 +839,7 @@ export default function OpportunitiesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Min Amount ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Min Amount ({currencySign()})</label>
                 <input
                   type="number"
                   value={amountMinFilter}
@@ -849,7 +850,7 @@ export default function OpportunitiesPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Max Amount ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Max Amount ({currencySign()})</label>
                 <input
                   type="number"
                   value={amountMaxFilter}
@@ -1020,7 +1021,7 @@ export default function OpportunitiesPage() {
                     )}
                   </div>
                 </td>
-                <td className="font-semibold text-gray-900">${(opp.amount ?? 0).toLocaleString()}</td>
+                <td className="font-semibold text-gray-900">{currencySign(opp.currency)}{(opp.amount ?? 0).toLocaleString()}</td>
                 <td>
                   <div className="flex items-center space-x-2">
                     <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden w-16">

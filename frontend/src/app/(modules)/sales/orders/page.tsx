@@ -5,8 +5,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, ShoppingCart, Calendar, DollarSign, Package, Truck, AlertCircle, Loader2 } from 'lucide-react';
+import { Plus, Search, Eye, Edit, ShoppingCart, Calendar, Banknote, Package, Truck, AlertCircle, Loader2 } from 'lucide-react';
 import { salesOrderService, SalesOrder as ServiceSalesOrder } from '@/services/sales-order.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface SalesOrder {
   id: string;
@@ -22,7 +23,7 @@ interface SalesOrder {
   items: number;
   assignedTo: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  shippingAddress: string;
+  shippingAddress: string; currency?: string;
 }
 
 const statusColors = {
@@ -115,7 +116,7 @@ export default function SalesOrdersPage() {
             items: (order.items ?? []).length,
             assignedTo: order.salesPersonName || 'Unassigned',
             priority: 'medium' as const,
-            shippingAddress: order.shippingAddress,
+            shippingAddress: order.shippingAddress, currency: order.currency,
           };
         });
 
@@ -216,10 +217,10 @@ export default function SalesOrdersPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(orders))}
                 </p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -304,8 +305,8 @@ export default function SalesOrdersPage() {
                     </div>
                   </td>
                   <td>
-                    <div className="font-semibold text-gray-900">${(order.totalAmount ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">Paid: ${(order.paidAmount ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-gray-900">{currencySign(order.currency)}{(order.totalAmount ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-gray-500">Paid: {currencySign(order.currency)}{(order.paidAmount ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${paymentStatusColors[order.paymentStatus]}`}>

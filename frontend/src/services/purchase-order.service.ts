@@ -1,4 +1,5 @@
 import apiClient from '@/lib/api-client';
+import { companyCurrency } from '@/lib/currency';
 
 /**
  * Purchase orders, against the NestJS backend
@@ -275,7 +276,7 @@ export function fromBackend(po: BackendPO): PurchaseOrder {
     deliveryContactPhone: po.deliveryContactPhone ?? undefined,
     status: STATUS_FROM_BACKEND[po.status] ?? (po.status as POStatus),
     paymentTerms: po.paymentTerms ?? '',
-    currency: po.currency || 'INR',
+    currency: po.currency || companyCurrency(),
     exchangeRate: 1,
     subtotal: n(po.subtotal),
     discountAmount: 0,

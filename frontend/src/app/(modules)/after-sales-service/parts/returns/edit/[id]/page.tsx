@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { Save, X, AlertCircle, RotateCcw } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface PartsReturn {
   id: string;
@@ -235,7 +236,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Unit Cost (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Unit Cost ({currencySign()})</label>
                   <input
                     type="number"
                     min="0"
@@ -328,7 +329,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Refund Amount (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Refund Amount ({currencySign()})</label>
               <input
                 type="number"
                 value={refundAmount}
@@ -338,7 +339,7 @@ export default function EditReturnPage({ params: paramsPromise }: { params: Prom
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Restocking Fee (₹)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Restocking Fee ({currencySign()})</label>
               <input
                 type="number"
                 value={restockingFee}

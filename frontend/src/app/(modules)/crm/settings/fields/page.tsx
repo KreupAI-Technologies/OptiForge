@@ -56,7 +56,7 @@ import {
   Link,
   FileText,
   Percent,
-  DollarSign,
+  Banknote,
   Mail,
   Phone,
   Star,
@@ -281,7 +281,7 @@ export default function CustomFieldsPage() {
       case 'boolean': return ToggleLeft;
       case 'picklist':
       case 'multipicklist': return ListChecks;
-      case 'currency': return DollarSign;
+      case 'currency': return Banknote;
       case 'percent': return Percent;
       case 'lookup': return Users;
       default: return FileText;

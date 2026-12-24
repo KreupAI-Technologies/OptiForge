@@ -2,8 +2,9 @@
 
 import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Calendar, Users, DollarSign, TrendingUp, Star, CheckCircle } from 'lucide-react';
+import { Search, Calendar, Users, Banknote, TrendingUp, Star, CheckCircle } from 'lucide-react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
+import { currencySign } from '@/lib/currency';
 
 interface PerformanceIncrement {
   id: string;
@@ -97,7 +98,7 @@ export default function PerformanceIncrementPage() {
   const ratings = ['all', 'outstanding', 'excellent', 'good', 'average', 'below'];
 
   const formatCurrency = (amount: number) => {
-    return `₹${amount.toLocaleString('en-IN')}`;
+    return `${currencySign()}${amount.toLocaleString('en-IN')}`;
   };
 
   const statusColors = {
@@ -168,7 +169,7 @@ export default function PerformanceIncrementPage() {
                 <p className="text-xs font-medium text-gray-600">Current CTC</p>
                 <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalCurrent)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-600" />
+              <Banknote className="h-4 w-4 text-gray-600" />
             </div>
           </div>
 
@@ -188,7 +189,7 @@ export default function PerformanceIncrementPage() {
                 <p className="text-xs font-medium text-gray-600">Revised CTC</p>
                 <p className="text-base font-semibold text-gray-900 mt-1">{formatCurrency(totalStats.totalRevised)}</p>
               </div>
-              <DollarSign className="h-4 w-4 text-blue-600" />
+              <Banknote className="h-4 w-4 text-blue-600" />
             </div>
           </div>
 

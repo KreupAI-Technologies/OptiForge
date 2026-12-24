@@ -170,7 +170,7 @@ export class CustomerPricing {
   @Column({ type: 'decimal', precision: 15, scale: 4, nullable: true })
   value: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'int', default: 0 })
@@ -228,7 +228,7 @@ export class ContractPricing {
   @Column({ type: 'decimal', precision: 5, scale: 2, nullable: true })
   discountPercentage: number;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'int', nullable: true })

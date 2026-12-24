@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Pen, Package, AlertTriangle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface StationeryItem {
   id: string;
@@ -254,7 +255,7 @@ export default function Page() {
         </div>
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <p className="text-sm font-medium text-gray-600">Total Value</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">₹{(stats.totalValue ?? 0).toLocaleString('en-IN')}</p>
+          <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalValue ?? 0).toLocaleString('en-IN')}</p>
         </div>
       </div>
 
@@ -323,8 +324,8 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-gray-500 font-medium mb-1">Total Value</p>
-                  <p className="text-xl font-semibold text-gray-900">₹{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
-                  <p className="text-xs text-gray-600 mt-1">₹{item.unitCost}/{item.unit}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(item.totalValue ?? 0).toLocaleString('en-IN')}</p>
+                  <p className="text-xs text-gray-600 mt-1">{currencySign()}{item.unitCost}/{item.unit}</p>
                 </div>
               </div>
 
@@ -509,8 +510,8 @@ export default function Page() {
               <div><p className="text-xs text-gray-500 font-medium mb-1">Issued</p><p className="font-semibold text-gray-900">{selected.issued}</p></div>
               <div><p className="text-xs text-gray-500 font-medium mb-1">Available</p><p className="font-semibold text-gray-900">{selected.available}</p></div>
               <div><p className="text-xs text-gray-500 font-medium mb-1">Reorder Level</p><p className="font-semibold text-gray-900">{selected.reorderLevel}</p></div>
-              <div><p className="text-xs text-gray-500 font-medium mb-1">Unit Cost</p><p className="font-semibold text-gray-900">₹{selected.unitCost}</p></div>
-              <div><p className="text-xs text-gray-500 font-medium mb-1">Total Value</p><p className="font-semibold text-gray-900">₹{(selected.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium mb-1">Unit Cost</p><p className="font-semibold text-gray-900">{currencySign()}{selected.unitCost}</p></div>
+              <div><p className="text-xs text-gray-500 font-medium mb-1">Total Value</p><p className="font-semibold text-gray-900">{currencySign()}{(selected.totalValue ?? 0).toLocaleString('en-IN')}</p></div>
               <div><p className="text-xs text-gray-500 font-medium mb-1">Supplier</p><p className="font-semibold text-gray-900">{selected.supplier}</p></div>
               <div><p className="text-xs text-gray-500 font-medium mb-1">Location</p><p className="font-semibold text-gray-900">{selected.location}</p></div>
               <div><p className="text-xs text-gray-500 font-medium mb-1">Last Purchase</p><p className="font-semibold text-gray-900">{selected.lastPurchaseDate ? dateText(selected.lastPurchaseDate, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</p></div>

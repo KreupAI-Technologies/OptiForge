@@ -44,5 +44,5 @@ export interface PaymentTerm {
   createdBy: string;
   createdDate: string;
   modifiedBy: string;
-  modifiedDate: string;
+  modifiedDate: string; currency?: string;
 }

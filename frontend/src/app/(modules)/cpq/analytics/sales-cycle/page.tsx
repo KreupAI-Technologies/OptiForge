@@ -29,6 +29,7 @@ import {
 } from 'recharts'
 import { useRouter } from 'next/navigation'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
+import { companyCurrency } from '@/lib/currency';
 
 // Fixed colour palette for the conversion funnel bars (config, not data).
 const FUNNEL_COLORS = ['var(--chart-1)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-2)', 'var(--chart-6)']
@@ -115,7 +116,7 @@ export default function CPQAnalyticsSalesCyclePage() {
   }, [timeRange])
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-sales-cycle-analytics-${timeRange}`, {
       cycleTrend,

@@ -24,7 +24,7 @@ import {
   CheckCircle,
   AlertCircle,
   Calendar,
-  DollarSign,
+  Banknote,
   TrendingUp,
   Search,
   Plus,
@@ -70,6 +70,7 @@ import {
 } from '@/components/procurement/RFQModals'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface RFQ {
   id: string
@@ -85,7 +86,7 @@ interface RFQ {
   responsesReceived: number
   owner: string
   priority: 'low' | 'medium' | 'high' | 'urgent'
-  items: number
+  items: number; currency?: string;
 }
 
 interface BidResponse {
@@ -374,7 +375,7 @@ export default function RFQRFPManagement() {
         responsesReceived: Number(r.responsesReceived ?? (Array.isArray(r.quotes) ? (r.quotes ?? []).length : 0) ?? r.quotationCount ?? 0),
         owner: r.requestedByName ?? r.owner ?? r.createdBy ?? '—',
         priority: priorityMap[String(r.priority ?? '').toUpperCase()] ?? 'medium',
-        items: Array.isArray(r.items) ? (r.items ?? []).length : Number(r.itemCount ?? 0),
+        items: Array.isArray(r.items) ? (r.items ?? []).length : Number(r.itemCount ?? 0), currency: r.currency,
       })))
     } catch {
       // leave list empty on error
@@ -475,7 +476,7 @@ export default function RFQRFPManagement() {
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between mb-2">
               <span className="text-gray-600 text-sm font-medium">Open Value</span>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
             <div className="text-xl font-semibold text-gray-900">{money(kpi.openValue)}</div>
             <div className="text-sm text-gray-600">Estimated budget out for quotes</div>
@@ -612,7 +613,7 @@ export default function RFQRFPManagement() {
                             {rfq.responsesReceived}/{rfq.bidders} responses
                           </span>
                           <span className="flex items-center gap-1">
-                            <DollarSign className="w-3 h-3" />
+                            <Banknote className="w-3 h-3" />
                             {money(rfq.estimatedValue)}
                           </span>
                         </div>
@@ -730,7 +731,7 @@ export default function RFQRFPManagement() {
                           <span className="text-gray-900">{rfq.category}</span>
                         </td>
                         <td>
-                          <span className="font-medium text-gray-900">${((Number(rfq.estimatedValue) || 0) / 1000).toFixed(0)}K</span>
+                          <span className="font-medium text-gray-900">{compactMoney(Number(rfq.estimatedValue) || 0, rfq.currency)}</span>
                         </td>
                         <td>
                           <div>
@@ -1173,7 +1174,7 @@ export default function RFQRFPManagement() {
               department: data.category || 'General',
               responseDeadline: data.responseDeadline,
               requiredDeliveryDate: data.awardTargetDate || data.responseDeadline,
-              currency: data.currency || 'USD',
+              currency: data.currency || companyCurrency(),
               estimatedBudget: data.estimatedValue || undefined,
               notes: data.termsAndConditions || undefined,
               items: (data.items || []).map((it) => ({

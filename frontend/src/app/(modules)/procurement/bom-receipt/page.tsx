@@ -15,6 +15,7 @@ import {
     ShoppingCart,
 } from 'lucide-react';
 import { procurementBomReceiptService } from '@/services/procurement-bom-receipt.service';
+import { currencySign } from '@/lib/currency';
 
 interface BOMReceipt {
     id: string;
@@ -232,7 +233,7 @@ export default function BOMReceiptPage() {
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Value</p>
-                                                <p className="font-medium text-gray-900">₹{(receipt.totalValue ?? 0).toLocaleString()}</p>
+                                                <p className="font-medium text-gray-900">{currencySign()}{(receipt.totalValue ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Category Breakdown</p>

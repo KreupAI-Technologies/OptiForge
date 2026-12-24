@@ -43,7 +43,7 @@ export class EstimateTemplate {
   @Column({ default: false })
   isDefault: boolean;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   defaultCurrency: string;
 
   // Template Structure

@@ -23,6 +23,7 @@ import {
  GenerateReportModal,
  ViewFullDetailsModal,
 } from '@/components/project-management/SiteIssuesModals';
+import { compactMoney } from '@/lib/currency';
 
 interface SiteIssue {
  id: string;
@@ -563,7 +564,7 @@ export default function SiteIssuesPage() {
          <td>
           <div className="text-xs">
            {issue.costImpact > 0 && (
-            <div className="text-red-600">Cost: ₹{((Number(issue.costImpact) || 0) / 1000).toFixed(1)}K</div>
+            <div className="text-red-600">Cost: {compactMoney(Number(issue.costImpact) || 0)}</div>
            )}
            {issue.scheduleImpact > 0 && (
             <div className="text-orange-600">Schedule: +{issue.scheduleImpact}d</div>

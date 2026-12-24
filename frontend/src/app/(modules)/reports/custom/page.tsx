@@ -30,7 +30,7 @@ import {
   TrendingUp,
   Users,
   Package,
-  DollarSign,
+  Banknote,
   Search,
   Grid,
   List,
@@ -166,7 +166,7 @@ export default function CustomReportsPage() {
       id: 'sales-summary',
       name: 'Sales Summary',
       description: 'Overview of sales performance and trends',
-      icon: <DollarSign className="w-4 h-4" />,
+      icon: <Banknote className="w-4 h-4" />,
       category: 'Sales',
     },
     {

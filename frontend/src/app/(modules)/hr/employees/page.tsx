@@ -30,6 +30,7 @@ import {
   EmployeeStatus,
   EmploymentType
 } from '@/services/employee.service';
+import { currencySign } from '@/lib/currency';
 
 interface Employee {
   id: string;
@@ -385,7 +386,7 @@ export default function EmployeesPage() {
                   </td>
                   <td>
                     <div className="font-semibold text-gray-900">
-                      {emp.salary > 0 ? `₹${(emp.salary ?? 0).toLocaleString('en-IN')}` : '—'}
+                      {emp.salary > 0 ? `${currencySign()}${(emp.salary ?? 0).toLocaleString('en-IN')}` : '—'}
                     </div>
                     <div className="text-xs text-gray-500 mt-1">CTC</div>
                   </td>

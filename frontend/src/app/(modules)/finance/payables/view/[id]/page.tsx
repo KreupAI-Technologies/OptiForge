@@ -24,6 +24,7 @@ import {
   Send,
 } from 'lucide-react';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface AgingBucket {
@@ -204,6 +205,8 @@ const paymentStatusColors = {
 };
 
 export default function ViewPayablePage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const payableId = params.id as string;
@@ -256,6 +259,7 @@ export default function ViewPayablePage() {
     (async () => {
       try {
         const raw = await FinanceService.getPayable(payableId);
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (cancelled) return;
         if (!raw || (raw.id == null && raw.vendorName == null)) {
           setNotFound(true);
@@ -297,16 +301,16 @@ export default function ViewPayablePage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
 
   const formatLakhsCrores = (amount: number) => {
     if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(2)} Cr`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(2)} L`;
+      return `${compactMoney(amount, docCurrency)}`;
     } else {
       return formatCurrency(amount);
     }

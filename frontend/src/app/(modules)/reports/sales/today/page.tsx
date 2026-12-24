@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { useEffect, useState } from 'react';
 import { TrendingUp, Loader2, AlertCircle } from 'lucide-react';
 import { fetchReportRows } from '@/services/reports-management.service';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface SalesRow {
   orderNumber?: string;
@@ -64,13 +65,13 @@ export default function TodaysSalesReport() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Revenue Today</p>
           <p className="text-xl font-semibold text-green-600">
-            {loading ? '—' : `₹${(total / 100000).toFixed(2)}L`}
+            {loading ? '—' : `${compactMoney(total)}`}
           </p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <p className="text-sm text-gray-500">Avg Order Value</p>
           <p className="text-xl font-semibold text-gray-900">
-            {loading || rows.length === 0 ? '—' : `₹${(total / rows.length / 1000).toFixed(1)}K`}
+            {loading || rows.length === 0 ? '—' : `${compactMoney(total / rows.length)}`}
           </p>
         </div>
       </div>
@@ -104,7 +105,7 @@ export default function TodaysSalesReport() {
                     <td className="font-medium text-gray-900">{r.orderNumber || '—'}</td>
                     <td className="text-gray-600">{r.customer || '—'}</td>
                     <td className="text-gray-900">
-                      {r.amount !== undefined ? `₹${Number(r.amount).toLocaleString('en-IN')}` : '—'}
+                      {r.amount !== undefined ? `${currencySign()}${Number(r.amount).toLocaleString('en-IN')}` : '—'}
                     </td>
                     <td className="text-gray-600">{r.status || '—'}</td>
                     <td className="text-gray-600">{r.time || '—'}</td>

@@ -20,6 +20,7 @@ import {
 import { commonMastersService, Plant as ApiPlant } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
+import { companyCurrency } from '@/lib/currency';
 
 interface Plant {
   id: string;
@@ -235,7 +236,7 @@ const emptyPlant = (p: Partial<ApiPlant>): Plant => ({
     energyCost: 0,
     laborCost: 0,
     overheadRate: 0,
-    currency: 'INR'
+    currency: companyCurrency()
   },
   compliance: {
     licenses: [],

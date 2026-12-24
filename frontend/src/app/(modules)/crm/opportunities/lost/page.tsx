@@ -17,7 +17,7 @@ import {
   Calendar,
   Building2,
   Users,
-  DollarSign,
+  Banknote,
   Clock,
   Target,
   AlertCircle,
@@ -26,6 +26,7 @@ import {
   Info,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface LostOpportunity {
   id: string;
@@ -46,7 +47,7 @@ interface LostOpportunity {
   feedback?: string;
   createdDate: string;
   followUpDate?: string;
-  canReopen: boolean;
+  canReopen: boolean; currency?: string;
 }
 
 export default function LostOpportunitiesPage() {
@@ -95,7 +96,7 @@ export default function LostOpportunitiesPage() {
             lostToCompetitor: '',
             ourPrice: Number(o?.value ?? 0),
             createdDate: '',
-            canReopen: true,
+            canReopen: true, currency: o?.currency,
           })),
         );
       } catch {
@@ -207,7 +208,7 @@ export default function LostOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Lost Value</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(opportunities))}
               </p>
             </div>
             <TrendingDown className="h-4 w-4 text-gray-400" />
@@ -219,10 +220,10 @@ export default function LostOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                ${((Number(stats.avgDealSize) || 0) / 1000).toFixed(0)}K
+                {compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(opportunities))}
               </p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -438,20 +439,20 @@ export default function LostOpportunitiesPage() {
                       <div>
                         <p className="text-sm text-gray-600">Our Price</p>
                         <p className="text-base font-semibold text-gray-900">
-                          ${((Number(opp.ourPrice) || 0) / 1000).toFixed(0)}K
+                          {compactMoney(Number(opp.ourPrice) || 0, opp.currency)}
                         </p>
                       </div>
                       <AlertCircle className="h-4 w-4 text-amber-600" />
                       <div>
                         <p className="text-sm text-gray-600">Competitor Price</p>
                         <p className="text-base font-semibold text-red-700">
-                          ${((Number(opp.competitorPrice) || 0) / 1000).toFixed(0)}K
+                          {compactMoney(Number(opp.competitorPrice) || 0, opp.currency)}
                         </p>
                       </div>
                       <div>
                         <p className="text-sm text-gray-600">Difference</p>
                         <p className="text-base font-semibold text-amber-700">
-                          ${((opp.ourPrice - opp.competitorPrice) / 1000).toFixed(0)}K (
+                          {compactMoney(opp.ourPrice - opp.competitorPrice, opp.currency)} (
                           {percentText(opp.ourPrice - opp.competitorPrice, opp.ourPrice, 1)}
                           %)
                         </p>
@@ -479,7 +480,7 @@ export default function LostOpportunitiesPage() {
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm font-medium text-gray-600 mb-1">Lost Value</p>
                   <p className="text-xl font-semibold text-gray-900 mb-2">
-                    ${((Number(opp.value) || 0) / 1000).toFixed(0)}K
+                    {compactMoney(Number(opp.value) || 0, opp.currency)}
                   </p>
                 </div>
                 <div className="mt-3 space-y-2">

@@ -259,7 +259,7 @@ export default function DowntimeAnalysisPage() {
         'Schedule preventive maintenance',
         'Investigate recurring failure patterns',
         'Review operator training'
-      ] : []
+      ] : [], currency: equipment.currency
     };
     setSelectedEquipmentData(equipmentData);
     setIsEquipmentAnalysisOpen(true);
@@ -275,7 +275,7 @@ export default function DowntimeAnalysisPage() {
       totalCost: 0,
       trendStatus: category.trend,
       monthlyTrends: [],
-      topEquipment: []
+      topEquipment: [], currency: category.currency
     };
     setSelectedCategoryData(categoryData);
     setIsCategoryTrendOpen(true);

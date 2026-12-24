@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import {
   Gauge,
-  DollarSign,
+  Banknote,
   Users,
   FileEdit,
   MessageSquare,
@@ -78,7 +78,7 @@ export default function ProjectsAdvancedFeatures() {
 
   const tabs: Tab[] = [
     { id: 'health', label: 'Project Health', icon: Gauge, component: ProjectHealthScoring },
-    { id: 'financial', label: 'Financial Rollup', icon: DollarSign, component: FinancialRollup },
+    { id: 'financial', label: 'Financial Rollup', icon: Banknote, component: FinancialRollup },
     { id: 'resources', label: 'Resource Leveling', icon: Users, component: ResourceLeveling },
     { id: 'changes', label: 'Change Control', icon: FileEdit, component: ChangeControl },
     { id: 'stakeholders', label: 'Stakeholder Hub', icon: MessageSquare, component: StakeholderCommunication }

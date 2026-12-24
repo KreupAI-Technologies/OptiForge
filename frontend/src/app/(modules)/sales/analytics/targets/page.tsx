@@ -10,6 +10,7 @@ import { salesConfigService, TargetContributionDto } from '@/services/sales-conf
 import { exportToCsv } from '@/lib/export'
 import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog from '@/components/sales/ViewDialog'
+import { compactMoney, currencySign } from '@/lib/currency';
 
 const TARGET_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -25,7 +26,7 @@ const TARGET_FIELDS: Field[] = [
       { value: 'regional', label: 'A region (ship-to state)' },
     ],
   },
-  { key: 'target', label: 'Target (net sales ₹)', type: 'number', required: true, min: 1 },
+  { key: 'target', label: 'Target (net sales)', type: 'number', required: true, min: 1 },
   { key: 'period', label: 'Period label', placeholder: 'Q1 FY 2026-27' },
   { key: 'startDate', label: 'From', type: 'date', required: true },
   { key: 'endDate', label: 'To', type: 'date', required: true },
@@ -317,11 +318,11 @@ export default function TargetsPage() {
               <div className="grid grid-cols-2 gap-2 mb-2">
                 <div className="bg-gray-50 rounded-lg p-3">
                   <p className="text-xs text-gray-600 mb-1">Target</p>
-                  <p className="font-semibold text-gray-900">₹{((Number(target.target) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-gray-900">{compactMoney(Number(target.target) || 0)}</p>
                 </div>
                 <div className="bg-green-50 rounded-lg p-3 border border-green-200">
                   <p className="text-xs text-green-700 mb-1">Achieved</p>
-                  <p className="font-semibold text-green-900">₹{((Number(target.achieved) || 0) / 100000).toFixed(2)}L</p>
+                  <p className="font-semibold text-green-900">{compactMoney(Number(target.achieved) || 0)}</p>
                 </div>
               </div>
 
@@ -347,9 +348,9 @@ export default function TargetsPage() {
               {/* Gap Analysis */}
               <div className="mb-2 p-3 bg-orange-50 rounded-lg border border-orange-200">
                 <p className="text-xs text-orange-700 mb-1">Gap to Target</p>
-                <p className="font-semibold text-orange-900">₹{((target.target - target.achieved) / 100000).toFixed(2)}L</p>
+                <p className="font-semibold text-orange-900">{compactMoney(target.target - target.achieved)}</p>
                 <p className="text-xs text-orange-700 mt-1">
-                  Requires ₹{(((target.target - target.achieved) / target.daysRemaining) / 1000).toFixed(0)}K per day
+                  Requires {compactMoney((target.target - target.achieved) / target.daysRemaining)} per day
                 </p>
               </div>
 
@@ -432,7 +433,7 @@ export default function TargetsPage() {
       {details && (
         <ViewDialog
           title={details.target.name}
-          subtitle={`₹${(details.target.achieved ?? 0).toLocaleString('en-IN')} of ₹${(details.target.target ?? 0).toLocaleString('en-IN')} (${Number(details.target.progress ?? 0).toFixed(1)}%)`}
+          subtitle={`${currencySign()}${(details.target.achieved ?? 0).toLocaleString('en-IN')} of ${currencySign()}${(details.target.target ?? 0).toLocaleString('en-IN')} (${Number(details.target.progress ?? 0).toFixed(1)}%)`}
           onClose={() => setDetails(null)}
           wide
           actions={
@@ -482,7 +483,7 @@ export default function TargetsPage() {
                     <td>{r.orderDate}</td>
                     <td>{r.customerName}</td>
                     <td>{r.salesPerson}</td>
-                    <td className="text-right">₹{(r.value ?? 0).toLocaleString('en-IN')}</td>
+                    <td className="text-right">{currencySign()}{(r.value ?? 0).toLocaleString('en-IN')}</td>
                   </tr>
                 ))}
               </tbody>

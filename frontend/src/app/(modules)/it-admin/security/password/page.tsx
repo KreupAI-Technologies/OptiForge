@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { Shield, Lock, Clock, AlertTriangle, CheckCircle2, Settings, Save, RotateCcw, Eye, EyeOff, Info } from 'lucide-react';
 import { ItAdminService, UserPasswordStatusDto } from '@/services/it-admin.service';
+import { currencySign } from '@/lib/currency';
 
 interface PasswordPolicy {
   id: string;
@@ -586,7 +587,7 @@ const PasswordPolicyPage = () => {
                       })}
                       className="w-4 h-4 text-purple-600 border-gray-300 rounded"
                     />
-                    <span className="text-sm text-gray-700">Require special characters (!@#$%^&*)</span>
+                    <span className="text-sm text-gray-700">Require special characters (!@#{currencySign()}%^&*)</span>
                   </label>
 
                   <label className="flex items-center gap-2">

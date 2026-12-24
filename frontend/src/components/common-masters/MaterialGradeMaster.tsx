@@ -12,12 +12,13 @@ import {
   CheckCircle2,
   XCircle,
   Star,
-  DollarSign,
+  Banknote,
   Package,
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface MaterialGrade {
   id: string;
@@ -328,8 +329,8 @@ export default function MaterialGradeMaster() {
                   <td>
                     <div>
                       <div className="flex items-center gap-1 text-green-600 font-medium">
-                        <DollarSign className="h-3 w-3" />
-                        ₹{grade.pricePerUnit}
+                        <Banknote className="h-3 w-3" />
+                        {currencySign()}{grade.pricePerUnit}
                       </div>
                       <div className="text-xs text-gray-500">{grade.unit}</div>
                       <div className="text-xs text-gray-400">MOQ: {grade.minOrderQuantity}</div>
@@ -486,7 +487,7 @@ export default function MaterialGradeMaster() {
                 <div className="grid grid-cols-3 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Price/Unit (₹) *
+                      Price/Unit ({currencySign()}) *
                     </label>
                     <input
                       ref={pricePerUnitRef}

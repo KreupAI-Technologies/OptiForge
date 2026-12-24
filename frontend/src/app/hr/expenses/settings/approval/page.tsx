@@ -12,6 +12,7 @@ import {
   ExpenseCategory,
   ExpenseSettingsService,
 } from '@/services/expense-settings.service';
+import { currencySign } from '@/lib/currency';
 
 const EMPTY: ExpenseApprovalRuleInput = {
   name: '',
@@ -25,7 +26,7 @@ const EMPTY: ExpenseApprovalRuleInput = {
 
 const money = (v: unknown) => {
   const n = amountOrNull(v);
-  return n === null ? '' : `₹${n.toLocaleString('en-IN')}`;
+  return n === null ? '' : `${currencySign()}${n.toLocaleString('en-IN')}`;
 };
 const band = (r: ExpenseApprovalRule) =>
   amountOrNull(r.maxAmount) === null ? `${money(r.minAmount)} and above` : `${money(r.minAmount)} – ${money(r.maxAmount)}`;
@@ -252,7 +253,7 @@ export default function ApprovalMatrixPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">From (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">From ({currencySign()})</label>
                   <input
                     type="number"
                     min={0}
@@ -262,7 +263,7 @@ export default function ApprovalMatrixPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Up to (₹)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Up to ({currencySign()})</label>
                   <input
                     type="number"
                     min={0}

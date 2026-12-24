@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, GripVertical, Edit, Trash2, CheckCircle, Clock, Target, TrendingUp, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface DealStage {
   id: string;
@@ -22,7 +23,7 @@ interface DealStage {
   avgDealSize: number;
   avgDaysInStage: number;
   conversionRate: number;
-  createdDate: string;
+  createdDate: string; currency?: string;
 }
 
 export default function DealStagesPage() {
@@ -57,7 +58,7 @@ export default function DealStagesPage() {
             avgDealSize: Number(s.avgDealSize ?? 0),
             avgDaysInStage: Number(s.avgDaysInStage ?? 0),
             conversionRate: Number(s.conversionRate ?? 0),
-            createdDate: s.createdAt ?? s.createdDate ?? '',
+            createdDate: s.createdAt ?? s.createdDate ?? '', currency: s.currency,
           })),
         );
       } catch (e: any) {
@@ -170,7 +171,7 @@ export default function DealStagesPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <CheckCircle className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">${((Number(stats.totalValue) || 0) / 1000000).toFixed(2)}M</div>
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.totalValue) || 0, sharedCurrency(stages))}</div>
             <div className="text-gray-600">Pipeline Value</div>
           </div>
 
@@ -194,7 +195,7 @@ export default function DealStagesPage() {
                       {stage.name}
                     </div>
                     <div className="text-sm text-gray-700">
-                      {stage.dealsCount} deals • ${((Number(stage.totalValue) || 0) / 1000).toFixed(0)}K
+                      {stage.dealsCount} deals • {compactMoney(Number(stage.totalValue) || 0, stage.currency)}
                     </div>
                     <div className="text-xs text-gray-600 mt-1">
                       {stage.probability}% probability
@@ -302,7 +303,7 @@ export default function DealStagesPage() {
                         <span className="text-xs font-medium">Total Value</span>
                       </div>
                       <div className="text-xl font-semibold text-gray-900">
-                        ${((Number(stage.totalValue) || 0) / 1000).toFixed(0)}K
+                        {compactMoney(Number(stage.totalValue) || 0, stage.currency)}
                       </div>
                     </div>
 
@@ -312,7 +313,7 @@ export default function DealStagesPage() {
                         <span className="text-xs font-medium">Avg Deal Size</span>
                       </div>
                       <div className="text-base font-semibold text-purple-900">
-                        ${(stage.avgDealSize ?? 0).toLocaleString()}
+                        {currencySign(stage.currency)}{(stage.avgDealSize ?? 0).toLocaleString()}
                       </div>
                     </div>
 

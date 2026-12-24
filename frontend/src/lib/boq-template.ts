@@ -47,7 +47,7 @@ export function fromBoqTemplate<T extends Record<string, any>>(row: T) {
           quantity,
           rate,
           amount: quantity * rate,
-          specifications: line.specifications ?? '',
+          specifications: line.specifications ?? '', currency: line.currency,
         };
       })
   );

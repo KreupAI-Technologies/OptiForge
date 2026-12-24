@@ -112,6 +112,7 @@ export interface CustomerCategory {
 }
 
 export interface Customer {
+    currency?: string;
     id: string;
     customerCode: string;
     customerName: string;
@@ -140,6 +141,7 @@ export interface VendorCategory {
 }
 
 export interface Vendor {
+    currency?: string;
     id: string;
     vendorCode: string;
     vendorName: string;

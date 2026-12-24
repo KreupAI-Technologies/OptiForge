@@ -11,6 +11,7 @@ import { cpqQuoteService, Quote } from '@/services/cpq/cpq-quote.service'
 import { crmService } from '@/services/crm.service'
 import { errorText } from '@/services/cpq/http'
 import { Shell, inputCls, money, day } from '@/components/cpq/CpqUi'
+import { companyCurrency } from '@/lib/currency';
 
 export default function CPQContractsGeneratePage() {
   return (
@@ -36,7 +37,7 @@ function Generator() {
     customerName: '',
     contractType: 'standard' as ContractType,
     totalValue: 0,
-    currency: 'INR',
+    currency: companyCurrency(),
     startDate: today,
     endDate: new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10),
     autoRenewal: false,

@@ -5,7 +5,8 @@ import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import crmService from '@/services/crm.service';
 import { useFormDraft } from '@/lib/form-draft';
-import { Globe, Users, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Eye, Edit, Trash2, FileText, Package, DollarSign, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
+import { Globe, Users, Key, Settings, CheckCircle, XCircle, Clock, Activity, Download, Eye, Edit, Trash2, FileText, Package, Banknote, BarChart3, AlertCircle, Shield, Monitor } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface PortalUser {
   id: string;
@@ -17,7 +18,7 @@ interface PortalUser {
   lastLogin: string;
   loginCount: number;
   permissions: string[];
-  accountValue: number;
+  accountValue: number; currency?: string;
 }
 
 interface PortalAccess {
@@ -40,7 +41,7 @@ const portalFeatures: PortalAccess[] = [
     feature: 'Invoice & Payments',
     description: 'Access invoices, make payments, view history',
     enabled: true,
-    icon: DollarSign,
+    icon: Banknote,
     category: 'Finance',
   },
   {
@@ -124,7 +125,7 @@ export default function CustomerPortalPage() {
           lastLogin: r.lastLogin ?? '',
           loginCount: 0,
           permissions: r.permissions ?? [],
-          accountValue: 0,
+          accountValue: 0, currency: r.currency,
         }));
         setUsers(mapped);
       } catch (err) {
@@ -502,7 +503,7 @@ export default function CustomerPortalPage() {
                         <div className="bg-orange-50 rounded-lg p-3">
                           <div className="text-xs text-orange-600 mb-1">Account Value</div>
                           <div className="text-sm font-semibold text-orange-900">
-                            ${((Number(user.accountValue) || 0) / 1000000).toFixed(1)}M
+                            {compactMoney(Number(user.accountValue) || 0, user.currency)}
                           </div>
                         </div>
                       </div>
@@ -650,7 +651,7 @@ export default function CustomerPortalPage() {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Account Value</p>
-                    <p className="text-sm font-medium">${((Number(selectedUser.accountValue) || 0) / 1000000).toFixed(1)}M</p>
+                    <p className="text-sm font-medium">{compactMoney(Number(selectedUser.accountValue) || 0, selectedUser.currency)}</p>
                   </div>
                 </div>
               </div>

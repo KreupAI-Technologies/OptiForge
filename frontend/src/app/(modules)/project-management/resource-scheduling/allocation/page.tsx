@@ -35,6 +35,7 @@ import {
   DeleteAllocationModal,
   ViewDetailsModal,
 } from '@/components/project-management/ResourceAllocationModals';
+import { companyCurrency } from '@/lib/currency';
 
 // ... [Copying the interfaces and mock data from the original file] ...
 interface Resource {
@@ -209,7 +210,7 @@ export default function AllocationMatrixPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
     }).format(amount);
   };

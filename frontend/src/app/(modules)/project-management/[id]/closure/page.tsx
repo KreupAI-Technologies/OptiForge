@@ -8,7 +8,7 @@ import {
   AlertCircle,
   FileSignature,
   Award,
-  DollarSign,
+  Banknote,
   Hammer,
   Printer,
   Download,
@@ -22,7 +22,7 @@ const ICONS: Record<string, React.ReactNode> = {
     installation: <Hammer className="w-4 h-4" />,
     snags: <ClipboardCheck className="w-4 h-4" />,
     tasks: <Award className="w-4 h-4" />,
-    billing: <DollarSign className="w-4 h-4" />,
+    billing: <Banknote className="w-4 h-4" />,
 };
 
 export default function ProjectClosureDashboard() {

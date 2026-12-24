@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Territory, getChildTerritories } from '@/data/common-masters/territories';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 export default function TerritoryMasterPage() {
   const [territories, setTerritories] = useState<Territory[]>([]);
@@ -289,8 +290,8 @@ export default function TerritoryMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">₹{(value / 1000000).toFixed(1)}M</div>
-          <div className="text-xs text-gray-500">Target: ₹{((Number(row.salesTarget) || 0) / 1000000).toFixed(1)}M</div>
+          <div className="font-medium text-gray-900">{compactMoney(value)}</div>
+          <div className="text-xs text-gray-500">Target: {compactMoney(Number(row.salesTarget) || 0, row.currency)}</div>
         </div>
       )
     },
@@ -334,7 +335,7 @@ export default function TerritoryMasterPage() {
       render: (value, row) => (
         <div className="text-xs">
           <div className="text-gray-900">{value} days avg.</div>
-          <div className="text-gray-500">₹{row.transportCost}/km</div>
+          <div className="text-gray-500">{currencySign(row.currency)}{row.transportCost}/km</div>
           {row.warehouseLocation && <div className="text-blue-600">{row.warehouseLocation}</div>}
         </div>
       )
@@ -493,7 +494,7 @@ export default function TerritoryMasterPage() {
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Total Sales
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalSales) || 0) / 10000000).toFixed(1)}Cr</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalSales) || 0, sharedCurrency(territories))}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">

@@ -16,7 +16,7 @@ import {
   Palette,
   Droplet,
   Shield,
-  DollarSign,
+  Banknote,
   X,
   Eye,
   BarChart3,
@@ -26,6 +26,7 @@ import {
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface Finish {
   id: string;
@@ -328,9 +329,9 @@ export default function FinishMaster() {
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-gray-600 font-medium">Avg Price</span>
-            <DollarSign className="w-4 h-4 text-orange-600" />
+            <Banknote className="w-4 h-4 text-orange-600" />
           </div>
-          <div className="text-xl font-semibold text-orange-600">₹{stats.avgPrice}</div>
+          <div className="text-xl font-semibold text-orange-600">{currencySign()}{stats.avgPrice}</div>
           <div className="text-xs text-orange-600 mt-1">Per unit</div>
         </div>
       </div>
@@ -450,8 +451,8 @@ export default function FinishMaster() {
                   </td>
                   <td>
                     <div className="flex items-center gap-1 font-medium text-green-600">
-                      <DollarSign className="h-3 w-3" />
-                      ₹{finish.pricePerUnit}
+                      <Banknote className="h-3 w-3" />
+                      {currencySign()}{finish.pricePerUnit}
                     </div>
                     <div className="text-xs text-gray-500">{finish.coverage.value} {finish.coverage.unit}</div>
                   </td>
@@ -627,7 +628,7 @@ export default function FinishMaster() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Price per Unit (₹) *
+                      Price per Unit ({currencySign()}) *
                     </label>
                     <input
                       type="number"
@@ -839,7 +840,7 @@ export default function FinishMaster() {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-gray-600 font-medium mb-1">Price per Unit</div>
-                    <div className="text-xl font-semibold text-gray-900">₹{selectedFinishForDetails.pricePerUnit}</div>
+                    <div className="text-xl font-semibold text-gray-900">{currencySign()}{selectedFinishForDetails.pricePerUnit}</div>
                   </div>
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-xs text-gray-600 font-medium mb-1">Coverage</div>
@@ -963,9 +964,9 @@ export default function FinishMaster() {
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <div className="text-sm font-medium text-gray-600">Avg Price</div>
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                   </div>
-                  <div className="text-xl font-semibold text-gray-900">₹{stats.avgPrice}</div>
+                  <div className="text-xl font-semibold text-gray-900">{currencySign()}{stats.avgPrice}</div>
                   <div className="text-xs text-gray-600 mt-1">Per unit</div>
                 </div>
               </div>
@@ -1006,17 +1007,17 @@ export default function FinishMaster() {
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-sm text-gray-600 font-medium mb-2">Lowest Price</div>
                     <div className="text-xl font-semibold text-gray-900">
-                      ₹{Math.min(...finishes.map(f => f.pricePerUnit))}
+                      {currencySign()}{Math.min(...finishes.map(f => f.pricePerUnit))}
                     </div>
                   </div>
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-sm text-gray-600 font-medium mb-2">Average Price</div>
-                    <div className="text-xl font-semibold text-gray-900">₹{stats.avgPrice}</div>
+                    <div className="text-xl font-semibold text-gray-900">{currencySign()}{stats.avgPrice}</div>
                   </div>
                   <div className="bg-white rounded-lg p-3 border border-gray-200">
                     <div className="text-sm text-gray-600 font-medium mb-2">Highest Price</div>
                     <div className="text-xl font-semibold text-gray-900">
-                      ₹{Math.max(...finishes.map(f => f.pricePerUnit))}
+                      {currencySign()}{Math.max(...finishes.map(f => f.pricePerUnit))}
                     </div>
                   </div>
                 </div>

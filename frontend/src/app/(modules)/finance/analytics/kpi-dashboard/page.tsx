@@ -4,7 +4,7 @@ import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   Package,
   CreditCard,
   BarChart3,
@@ -14,6 +14,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface KPI {
   label: string
@@ -49,7 +50,7 @@ export default function KPIDashboardPage() {
         const fmt = (v: number): string =>
           new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'INR',
+            currency: companyCurrency(),
             minimumFractionDigits: 0,
             notation: 'compact',
           }).format(v)
@@ -63,7 +64,7 @@ export default function KPIDashboardPage() {
         const postedJournalCount = num(generalLedger.postedJournalCount)
 
         const built: KPI[] = [
-          { label: 'Cash Position', value: fmt(cashPosition), change: 0, trend: 'up', target: cashPosition || 1, actual: cashPosition, icon: DollarSign, color: 'blue' },
+          { label: 'Cash Position', value: fmt(cashPosition), change: 0, trend: 'up', target: cashPosition || 1, actual: cashPosition, icon: Banknote, color: 'blue' },
           { label: 'Open Receivable', value: fmt(openReceivable), change: 0, trend: 'up', target: openReceivable || 1, actual: openReceivable, icon: TrendingUp, color: 'green' },
           { label: 'Open Payable', value: fmt(openPayable), change: 0, trend: 'up', target: openPayable || 1, actual: openPayable, icon: CreditCard, color: 'orange' },
           { label: 'Net Cash Forecast', value: fmt(netProjected), change: 0, trend: netProjected >= 0 ? 'up' : 'down', target: netProjected || 1, actual: netProjected, icon: Activity, color: 'purple' },

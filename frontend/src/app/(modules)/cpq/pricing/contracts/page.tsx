@@ -3,6 +3,7 @@
 import { percentOf } from '@/lib/date-text';
 import { PricingCrud, FieldDef, ColumnDef, dateRange, pct } from '@/components/cpq/PricingCrud';
 import { cpqPricingService, ContractPricing } from '@/services/cpq/cpq-pricing.service';
+import { companyCurrency } from '@/lib/currency';
 
 const fields: FieldDef[] = [
   { key: 'contractId', label: 'Contract', type: 'contract', required: true },
@@ -43,7 +44,7 @@ export default function ContractPricingPage() {
       resource={cpqPricingService.contractPricing}
       fields={fields}
       columns={columns}
-      defaults={{ currency: 'INR', isActive: true }}
+      defaults={{ currency: companyCurrency(), isActive: true }}
       csvName="cpq-contract-pricing"
       search={(r) => `${r.contractNumber} ${r.productCategory ?? ''}`}
       rowLabel={(r) => `Contract price ${r.contractNumber}`}

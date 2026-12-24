@@ -8,7 +8,7 @@ import {
   FileText,
   BarChart3,
   TrendingUp,
-  DollarSign,
+  Banknote,
   Calendar,
   Download,
   Eye,
@@ -541,7 +541,7 @@ export default function AnalyticsReportsPage() {
             onClick={() => setIsValuationModalOpen(true)}
             className="flex flex-col items-center gap-2 p-3 bg-white rounded-lg border-2 border-gray-200 hover:border-green-500"
           >
-            <DollarSign className="w-4 h-4 text-green-600" />
+            <Banknote className="w-4 h-4 text-green-600" />
             <span className="text-sm font-medium text-gray-900">Valuation Report</span>
           </button>
           <button

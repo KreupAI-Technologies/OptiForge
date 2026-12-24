@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { ShoppingCart, Clock, CheckCircle, XCircle, AlertCircle, X, Eye, Package, User, Calendar as CalendarIcon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 interface AssetRequest {
   id: string;
@@ -387,7 +388,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500 font-medium mb-1">Estimated Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{request.estimatedCost?.toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{request.estimatedCost?.toLocaleString('en-IN')}</p>
               </div>
             </div>
 
@@ -585,7 +586,7 @@ export default function Page() {
                     </div>
                     <div>
                       <p className="text-xs text-gray-600">Estimated Cost</p>
-                      <p className="font-medium text-gray-900 text-xl">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
+                      <p className="font-medium text-gray-900 text-xl">{currencySign()}{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
                     </div>
                   </div>
                 </div>
@@ -684,7 +685,7 @@ export default function Page() {
 
               <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm font-medium text-gray-700 mb-2">Estimated Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{selectedRequest.estimatedCost?.toLocaleString('en-IN')}</p>
                 <p className="text-xs text-gray-600 mt-2">
                   {selectedRequest.quantity} unit(s) of {selectedRequest.assetType}
                 </p>

@@ -6,7 +6,7 @@ import React, { useState, useEffect } from 'react';
 import {
   Users,
   Calendar,
-  DollarSign,
+  Banknote,
   TrendingUp,
   TrendingDown,
   Clock,
@@ -24,6 +24,7 @@ import { AttendanceService } from '@/services/attendance.service';
 import { LeaveService, LeaveApplicationStatus, isLeaveAwaitingDecision } from '@/services/leave.service';
 import { PayrollService } from '@/services/payroll.service';
 import { fetchUpcomingHrEvents, type UpcomingHrEvent } from '@/services/hr-upcoming-events.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface DashboardStats {
   totalEmployees: number;
@@ -159,7 +160,7 @@ export default function HRDashboardPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount);
@@ -172,7 +173,7 @@ export default function HRDashboardPage() {
       case 'attendance':
         return Clock;
       case 'payroll':
-        return DollarSign;
+        return Banknote;
       case 'recruitment':
         return UserPlus;
       default:
@@ -244,7 +245,7 @@ export default function HRDashboardPage() {
               <KPICard
 
                 value={formatCurrency(stats.monthlyPayroll)}
-                icon={DollarSign}
+                icon={Banknote}
                 color="purple"
                 description={`Avg: ${formatCurrency(stats.averageSalary)}`}
                 onClick={() => router.push('/hr/payroll')}
@@ -401,7 +402,7 @@ export default function HRDashboardPage() {
               onClick={() => router.push('/hr/payroll')}
               className="flex flex-col items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              <DollarSign className="w-4 h-4 text-orange-700" />
+              <Banknote className="w-4 h-4 text-orange-700" />
               <span className="text-gray-900 text-sm font-medium">Payroll</span>
             </button>
           </div>

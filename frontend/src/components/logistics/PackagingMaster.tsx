@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import {
   Package, Plus, Search, Edit2, Trash2, Box, Ruler, Eye, X,
-  Download, Filter, CheckCircle2, AlertTriangle, DollarSign
+  Download, Filter, CheckCircle2, AlertTriangle, Banknote
 } from 'lucide-react';
 import { logisticsService, PackagingTypeDto } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
+import { companyCurrency } from '@/lib/currency';
 
 interface PackagingType {
   id: string;
@@ -123,7 +124,7 @@ export default function PackagingMaster() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount);
   };
@@ -192,7 +193,7 @@ export default function PackagingMaster() {
               <p className="text-sm text-gray-600">Avg Cost</p>
               <p className="text-xl font-semibold text-gray-900">{formatCurrency(stats.avgCost)}</p>
             </div>
-            <DollarSign className="h-5 w-5 text-purple-600" />
+            <Banknote className="h-5 w-5 text-purple-600" />
           </div>
         </div>
 

@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { projectCostingService } from '@/services/project-costing.service';
 import { exportToCsv } from '@/lib/export';
-import { DollarSign, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, BarChart3, Eye, Download, Plus, Calculator, Target, Users, PieChart, FileText, History, Lock, Filter } from 'lucide-react';
+import { Banknote, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, BarChart3, Eye, Download, Plus, Calculator, Target, Users, PieChart, FileText, History, Lock, Filter } from 'lucide-react';
 import {
  CostBreakdownModal,
  AddCostEntryModal,
@@ -21,6 +21,7 @@ import {
  CostApprovalModal,
  CostAlertModal,
 } from '@/components/project-management/ProjectCostingModals';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CostBreakdown {
  category: string;
@@ -215,7 +216,7 @@ export default function ProjectCostingPage() {
 
  const handleAddCostEntry = (entry: any) =>
   selectedProject &&
-  act(`₹${Number(entry.amount).toLocaleString('en-IN')} posted to ${selectedProject.projectName}`, async () => {
+  act(`${currencySign()}${Number(entry.amount).toLocaleString('en-IN')} posted to ${selectedProject.projectName}`, async () => {
    await projectCostingService.addEntry(selectedProject.id, entry);
    setShowAddCostEntryModal(false);
   });
@@ -338,18 +339,18 @@ export default function ProjectCostingPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Total Budget</p>
-       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalBudget) || 0) / 10000000).toFixed(1)}Cr</p>
+       <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalBudget) || 0)}</p>
       </div>
-      <DollarSign className="h-5 w-5 text-purple-600" />
+      <Banknote className="h-5 w-5 text-purple-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Actual Cost</p>
-       <p className="text-xl font-semibold text-gray-900">₹{((Number(stats.totalActual) || 0) / 10000000).toFixed(1)}Cr</p>
+       <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(stats.totalActual) || 0)}</p>
       </div>
-      <DollarSign className="h-5 w-5 text-cyan-600" />
+      <Banknote className="h-5 w-5 text-cyan-600" />
      </div>
     </div>
     <div className="bg-white p-3 rounded-lg border border-gray-200">
@@ -357,7 +358,7 @@ export default function ProjectCostingPage() {
       <div>
        <p className="text-sm text-gray-600">Variance</p>
        <p className={`text-xl font-semibold ${getVarianceColor(stats.totalVariance)}`}>
-        {stats.totalVariance > 0 ? '+' : ''}₹{(Math.abs(stats.totalVariance) / 100000).toFixed(1)}L
+        {stats.totalVariance > 0 ? '+' : ''}{compactMoney(Math.abs(stats.totalVariance))}
        </p>
       </div>
       {stats.totalVariance >= 0 ? (
@@ -440,20 +441,20 @@ export default function ProjectCostingPage() {
       <div className="grid grid-cols-2 gap-2 mb-2">
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Total Budget</p>
-        <p className="text-base font-semibold text-gray-900">₹{((Number(project.totalBudget) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">{compactMoney(Number(project.totalBudget) || 0)}</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Actual Cost</p>
-        <p className="text-base font-semibold text-gray-900">₹{((Number(project.actualCost) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">{compactMoney(Number(project.actualCost) || 0)}</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Forecasted</p>
-        <p className="text-base font-semibold text-gray-900">₹{((Number(project.forecastedCost) || 0) / 100000).toFixed(2)}L</p>
+        <p className="text-base font-semibold text-gray-900">{compactMoney(Number(project.forecastedCost) || 0)}</p>
        </div>
        <div className="bg-gray-50 p-3 rounded-lg">
         <p className="text-xs text-gray-500">Variance</p>
         <p className={`text-base font-semibold ${getVarianceColor(project.variance)}`}>
-         {project.variance > 0 ? '+' : ''}₹{(Math.abs(project.variance) / 100000).toFixed(2)}L
+         {project.variance > 0 ? '+' : ''}{compactMoney(Math.abs(project.variance))}
         </p>
         <p className={`text-xs font-semibold ${getVarianceColor(project.variance)}`}>
          ({project.variancePercent > 0 ? '+' : ''}{Number(project.variancePercent ?? 0).toFixed(1)}%)
@@ -485,7 +486,7 @@ export default function ProjectCostingPage() {
       <div className="grid grid-cols-3 gap-2 text-xs mb-2">
        <div className="text-center p-2 bg-blue-50 rounded">
         <p className="text-gray-600">Committed</p>
-        <p className="font-semibold text-gray-900">₹{((Number(project.committedCost) || 0) / 100000).toFixed(1)}L</p>
+        <p className="font-semibold text-gray-900">{compactMoney(Number(project.committedCost) || 0)}</p>
        </div>
        <div className="text-center p-2 bg-purple-50 rounded">
         <p className="text-gray-600">Profit Margin</p>
@@ -494,7 +495,7 @@ export default function ProjectCostingPage() {
        <div className="text-center p-2 bg-green-50 rounded">
         <p className="text-gray-600">Actual Profit</p>
         <p className={`font-semibold ${project.actualProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-         ₹{(Math.abs(project.actualProfit) / 100000).toFixed(1)}L
+         {compactMoney(Math.abs(project.actualProfit))}
         </p>
        </div>
       </div>

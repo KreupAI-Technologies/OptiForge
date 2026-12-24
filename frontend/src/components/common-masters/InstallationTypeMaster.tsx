@@ -13,11 +13,12 @@ import {
   XCircle,
   Clock,
   Users,
-  DollarSign,
+  Banknote,
 } from 'lucide-react';
 import { manufacturingMastersService } from '@/services/manufacturing-masters.service';
 import { commonMastersService } from '@/services/common-masters.service';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 interface InstallationType {
   id: string;
@@ -328,8 +329,8 @@ export default function InstallationTypeMaster() {
                         <span>{type.duration.value} {type.duration.unit}</span>
                       </div>
                       <div className="flex items-center gap-1 text-green-600 font-medium mt-1">
-                        <DollarSign className="h-3 w-3" />
-                        ₹{type.estimatedCost.min} - ₹{type.estimatedCost.max}
+                        <Banknote className="h-3 w-3" />
+                        {currencySign()}{type.estimatedCost.min} - {currencySign()}{type.estimatedCost.max}
                       </div>
                     </div>
                   </td>
@@ -478,7 +479,7 @@ export default function InstallationTypeMaster() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Min Cost (₹) *
+                      Min Cost ({currencySign()}) *
                     </label>
                     <input
                       ref={costMinRef}
@@ -489,7 +490,7 @@ export default function InstallationTypeMaster() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Max Cost (₹) *
+                      Max Cost ({currencySign()}) *
                     </label>
                     <input
                       ref={costMaxRef}

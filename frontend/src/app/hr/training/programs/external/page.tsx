@@ -5,7 +5,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ExternalLink, DollarSign, Search, AlertCircle } from 'lucide-react';
+import { ExternalLink, Banknote, Search, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
 import { rowMatches } from '@/lib/row-search';
@@ -114,7 +114,7 @@ export default function ExternalTrainingPage() {
           onClick={() => router.push('/hr/training/budget/tracking')}
          className={cn(cardLink, 'flex items-center gap-2')}>
           <div className="p-2 bg-green-100 rounded-full">
-            <DollarSign className="h-4 w-4 text-green-700" />
+            <Banknote className="h-4 w-4 text-green-700" />
           </div>
           <div className="text-left">
             <p className="text-xs text-green-600 font-medium">Training Budget</p>

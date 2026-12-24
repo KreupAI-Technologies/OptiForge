@@ -8,13 +8,14 @@ import {
   Briefcase,
   CheckCircle,
   Users,
-  DollarSign,
+  Banknote,
   AlertTriangle,
   Calendar,
   ArrowUpRight,
   Activity,
 } from 'lucide-react'
 import { useNames } from '@/lib/names';
+import { compactMoney } from '@/lib/currency';
 
 interface ProjectStats {
   totalProjects: number
@@ -41,7 +42,7 @@ interface Project {
   endDate: string
   manager: string
   team: number
-  priority: 'high' | 'medium' | 'low'
+  priority: 'high' | 'medium' | 'low'; currency?: string;
 }
 
 interface Milestone {
@@ -84,7 +85,7 @@ export default function ProjectsDashboard() {
           endDate: p.endDate ?? '',
           manager: p.manager ?? p.projectManager ?? '',
           team: Number(p.team ?? p.teamSize ?? 0),
-          priority: (String(p.priority ?? 'medium').toLowerCase() as Project['priority']),
+          priority: (String(p.priority ?? 'medium').toLowerCase() as Project['priority']), currency: p.currency,
         })))
       })
       .catch(() => setActiveProjects([]))
@@ -204,9 +205,9 @@ export default function ProjectsDashboard() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Budget Utilization</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.budgetUtilization}%</p>
-                <p className="text-xs text-gray-600 mt-1">₹{((Number(stats.totalSpent) || 0) / 10000000).toFixed(1)}Cr spent</p>
+                <p className="text-xs text-gray-600 mt-1">{compactMoney(Number(stats.totalSpent) || 0)} spent</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -279,11 +280,11 @@ export default function ProjectsDashboard() {
                       <div className="flex items-center justify-between text-sm mt-3">
                         <div>
                           <p className="text-gray-600 text-xs">Budget</p>
-                          <p className="font-semibold text-gray-900">₹{((Number(project.budget) || 0) / 10000000).toFixed(1)}Cr</p>
+                          <p className="font-semibold text-gray-900">{compactMoney(Number(project.budget) || 0, project.currency)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-gray-600 text-xs">Spent</p>
-                          <p className="font-semibold text-gray-900">₹{((Number(project.spent) || 0) / 10000000).toFixed(1)}Cr</p>
+                          <p className="font-semibold text-gray-900">{compactMoney(Number(project.spent) || 0, project.currency)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-gray-600 text-xs">Team</p>

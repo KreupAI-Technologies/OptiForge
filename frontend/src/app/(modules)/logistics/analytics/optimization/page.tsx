@@ -7,7 +7,7 @@ import {
   MapPin,
   Truck,
   Package,
-  DollarSign,
+  Banknote,
   Download,
   Play,
   RefreshCw,
@@ -18,6 +18,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface OptimizationMetric {
   name: string;
@@ -45,7 +46,7 @@ interface RouteOptimization {
   costSaving: number; // ₹
   savingPercentage: number;
   recommendation: string;
-  status: 'pending' | 'implemented' | 'rejected';
+  status: 'pending' | 'implemented' | 'rejected'; currency?: string;
 }
 
 interface LoadOptimization {
@@ -96,7 +97,7 @@ export default function OptimizationAnalyticsPage() {
       // Export route optimizations
       const routeHeaders = ['Route Name', 'Origin', 'Destination', 'Current Distance (km)', 'Optimized Distance (km)',
         'Distance Saving (km)', 'Current Time (h)', 'Optimized Time (h)', 'Time Saving (h)',
-        'Current Cost (₹)', 'Optimized Cost (₹)', 'Cost Saving (₹)', 'Saving %', 'Recommendation', 'Status'];
+        `Current Cost (${currencySign()})`, `Optimized Cost (${currencySign()})`, `Cost Saving (${currencySign()})`, 'Saving %', 'Recommendation', 'Status'];
       const routeRows = routeOptimizations.map(r => [
         r.routeName,
         r.origin,
@@ -117,7 +118,7 @@ export default function OptimizationAnalyticsPage() {
 
       // Export load optimizations
       const loadHeaders = ['Vehicle Type', 'Current Utilization %', 'Optimized Utilization %', 'Improvement %',
-        'Current Trips', 'Optimized Trips', 'Trip Reduction', 'Cost Saving (₹)', 'Recommendation'];
+        'Current Trips', 'Optimized Trips', 'Trip Reduction', `Cost Saving (${currencySign()})`, 'Recommendation'];
       const loadRows = loadOptimizations.map(l => [
         l.vehicleType,
         l.currentUtilization.toString(),
@@ -132,7 +133,7 @@ export default function OptimizationAnalyticsPage() {
 
       // Export driver optimizations
       const driverHeaders = ['Driver Name', 'Current Trips/Month', 'Optimized Trips/Month', 'Current Utilization %',
-        'Optimized Utilization %', 'Improvement %', 'Potential Revenue (₹)', 'Recommendation'];
+        'Optimized Utilization %', 'Improvement %', `Potential Revenue (${currencySign()})`, 'Recommendation'];
       const driverRows = driverOptimizations.map(d => [
         d.driverName,
         d.currentTripsPerMonth.toString(),
@@ -150,10 +151,10 @@ export default function OptimizationAnalyticsPage() {
         `Generated: ${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
         '',
         'SUMMARY',
-        `Total Potential Savings,₹${totalSavings.toLocaleString()}`,
-        `Route Optimization Savings,₹${totalRouteSavings.toLocaleString()}`,
-        `Load Optimization Savings,₹${totalLoadSavings.toLocaleString()}`,
-        `Driver Optimization Revenue,₹${totalDriverRevenue.toLocaleString()}`,
+        `Total Potential Savings,${currencySign()}${totalSavings.toLocaleString()}`,
+        `Route Optimization Savings,${currencySign()}${totalRouteSavings.toLocaleString()}`,
+        `Load Optimization Savings,${currencySign()}${totalLoadSavings.toLocaleString()}`,
+        `Driver Optimization Revenue,${currencySign()}${totalDriverRevenue.toLocaleString()}`,
         '',
         'OPTIMIZATION METRICS',
         metricsHeaders.join(','),
@@ -201,7 +202,7 @@ export default function OptimizationAnalyticsPage() {
     }
     const confirmed = confirm(
       `Implement route optimization for "${route.routeName}" (${route.origin} → ${route.destination})?\n\n` +
-      `Projected cost saving: ₹${(route.costSaving ?? 0).toLocaleString()} (${route.savingPercentage}%).\n\n` +
+      `Projected cost saving: ${currencySign(route.currency)}${(route.costSaving ?? 0).toLocaleString()} (${route.savingPercentage}%).\n\n` +
       `This calls the route optimization service to recalculate and apply the optimized route.`
     );
     if (!confirmed) return;
@@ -214,7 +215,7 @@ export default function OptimizationAnalyticsPage() {
       );
       toast({
         title: 'Optimization implemented',
-        description: `${route.routeName} was optimized. Est. monthly saving ₹${(route.costSaving * 4).toLocaleString()}.`,
+        description: `${route.routeName} was optimized. Est. monthly saving ${currencySign(route.currency)}${(route.costSaving * 4).toLocaleString()}.`,
         variant: 'success',
       });
     } catch (error) {
@@ -274,7 +275,7 @@ export default function OptimizationAnalyticsPage() {
       current: 14950,
       optimized: 12560,
       improvement: 16.0,
-      unit: '₹',
+      unit: currencySign(),
       status: 'needs-improvement'
     }
   ]);
@@ -308,7 +309,7 @@ export default function OptimizationAnalyticsPage() {
           costSaving: Number(r?.costSaving ?? 0),
           savingPercentage: Number(r?.savingPercentage ?? 0),
           recommendation: r?.recommendation ?? '',
-          status: (r?.status ?? 'pending') as RouteOptimization['status'],
+          status: (r?.status ?? 'pending') as RouteOptimization['status'], currency: r?.currency,
         }));
         if (!cancelled) setRouteOptimizations(mapped);
       } catch (err) {
@@ -521,10 +522,10 @@ export default function OptimizationAnalyticsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{(totalSavings / 100000).toFixed(1)}L</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(totalSavings, sharedCurrency(routeOptimizations))}</div>
           <div className="text-sm font-medium text-gray-600">Total Potential Savings</div>
           <div className="text-xs text-gray-600 mt-1">Per month</div>
         </div>
@@ -532,7 +533,7 @@ export default function OptimizationAnalyticsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <MapPin className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalRouteSavings / 1000).toFixed(0)}K</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalRouteSavings, sharedCurrency(routeOptimizations))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Route Optimization</div>
           <div className="text-xs text-gray-600 mt-1">{routeOptimizations.length} routes analyzed</div>
@@ -541,7 +542,7 @@ export default function OptimizationAnalyticsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Package className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalLoadSavings / 1000).toFixed(0)}K</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalLoadSavings)}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Load Optimization</div>
           <div className="text-xs text-gray-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + (Number(l.tripReduction) || 0), 0)} trips saved</div>
@@ -550,7 +551,7 @@ export default function OptimizationAnalyticsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <Truck className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalDriverRevenue / 1000).toFixed(0)}K</span>
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalDriverRevenue)}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Driver Optimization</div>
           <div className="text-xs text-gray-600 mt-1">Additional revenue potential</div>
@@ -573,13 +574,13 @@ export default function OptimizationAnalyticsPage() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Current:</span>
                   <span className="font-semibold text-gray-900">
-                    {metric.unit === '₹' ? '₹' : ''}{(metric.current ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
+                    {metric.unit === '₹' ? currencySign() : ''}{(metric.current ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-gray-600">Optimized:</span>
                   <span className="font-semibold text-green-600">
-                    {metric.unit === '₹' ? '₹' : ''}{(metric.optimized ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
+                    {metric.unit === '₹' ? currencySign() : ''}{(metric.optimized ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-gray-200">
@@ -632,7 +633,7 @@ export default function OptimizationAnalyticsPage() {
                     <div className="text-xs text-gray-500">{route.currentTime} → {route.optimizedTime}h</div>
                   </td>
                   <td>
-                    <div className="font-semibold text-green-600">₹{(route.costSaving ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-green-600">{currencySign(route.currency)}{(route.costSaving ?? 0).toLocaleString()}</div>
                     <div className="text-xs text-gray-500">{route.savingPercentage}% saving</div>
                   </td>
                   <td>
@@ -694,7 +695,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Cost Saving:</span>
-                    <span className="font-semibold text-green-600">₹{(load.costSaving ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-green-600">{currencySign()}{(load.costSaving ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{load.recommendation}</p>
@@ -735,7 +736,7 @@ export default function OptimizationAnalyticsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-gray-600">Additional Revenue:</span>
-                    <span className="font-semibold text-purple-600">₹{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-purple-600">{currencySign()}{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200">
                     <p className="text-xs text-gray-600">{driver.recommendation}</p>

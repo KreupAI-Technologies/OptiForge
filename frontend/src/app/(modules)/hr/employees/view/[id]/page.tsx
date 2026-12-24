@@ -23,12 +23,13 @@ import {
   Award,
   TrendingUp,
   Clock,
-  DollarSign,
+  Banknote,
   CheckCircle2,
   XCircle,
   AlertTriangle,
   Target,
 } from 'lucide-react';
+import { compactMoney } from '@/lib/currency';
 
 interface Employee {
   id: string;
@@ -82,7 +83,7 @@ interface Employee {
   skills: string[];
 
   createdDate: string;
-  lastUpdated: string;
+  lastUpdated: string; currency?: string;
 }
 
 interface AttendanceRecord {
@@ -187,7 +188,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
           previousExperience: Number(e.previousExperience ?? 0),
           skills: Array.isArray(e.skills) ? e.skills : [],
           createdDate: e.createdAt ? new Date(e.createdAt).toISOString().slice(0, 10) : '',
-          lastUpdated: e.updatedAt ? new Date(e.updatedAt).toISOString().slice(0, 10) : '',
+          lastUpdated: e.updatedAt ? new Date(e.updatedAt).toISOString().slice(0, 10) : '', currency: e.currency,
         };
         const fmtTime = (v: any) =>
           v ? timeText(v, 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '-';
@@ -450,8 +451,8 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
             <div className="text-gray-600 text-sm">Leave Balance</div>
           </div>
           <div className="p-3 rounded-lg border border-gray-200 bg-white">
-            <DollarSign className="w-5 h-5 mb-3" />
-            <div className="text-xl font-semibold mb-1">₹{((Number(employee.salary) || 0) / 1000).toFixed(0)}K</div>
+            <Banknote className="w-5 h-5 mb-3" />
+            <div className="text-xl font-semibold mb-1">{compactMoney(Number(employee.salary) || 0, employee.currency)}</div>
             <div className="text-gray-600 text-sm">Monthly Salary</div>
           </div>
           <div className="p-3 rounded-lg border border-gray-200 bg-white">

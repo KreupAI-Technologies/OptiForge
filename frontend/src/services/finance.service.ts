@@ -1,3 +1,4 @@
+import { companyCurrency } from '@/lib/currency';
 /**
  * Finance Service
  * Handles dashboard statistics and chart of accounts
@@ -56,7 +57,7 @@ export function toLedgerAccount(raw: any): Account & Record<string, any> {
     type: toAccountType(raw?.accountType ?? raw?.type),
     parentId: raw?.parentAccountId ?? raw?.parentId ?? undefined,
     balance: Number(raw?.currentBalance ?? raw?.balance ?? 0) || 0,
-    currency: raw?.currency ?? 'INR',
+    currency: raw?.currency ?? companyCurrency(),
     isReconcilable: Boolean(raw?.requiresReconciliation ?? raw?.isReconcilable),
     isBankAccount: String(raw?.accountSubType ?? '').toLowerCase().includes('bank'),
     status: raw?.isActive === false ? AccountStatus.INACTIVE : AccountStatus.ACTIVE,

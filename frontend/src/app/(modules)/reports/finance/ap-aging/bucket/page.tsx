@@ -8,6 +8,7 @@ import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fetchReportRows } from '@/services/reports-management.service';
 import { exportToCsv } from '@/lib/export';
+import { currencySign } from '@/lib/currency';
 
 interface BillRow {
     id: string;
@@ -105,7 +106,7 @@ function AgingBucketContent() {
                                         </span>
                                     </td>
                                     <td className="text-right font-medium">
-                                        ₹{(bill.amount ?? 0).toLocaleString()}
+                                        {currencySign()}{(bill.amount ?? 0).toLocaleString()}
                                     </td>
                                 </ClickableTableRow>
                             ))}

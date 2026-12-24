@@ -17,7 +17,7 @@ import {
   Calculator,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Download,
   Eye,
   FileText,
@@ -39,6 +39,7 @@ import {
   apiError,
 } from '@/services/payroll-runs.service';
 import { HrStatutoryService, ReturnKind, StatutoryReturn } from '@/services/hr-statutory.service';
+import { currencySign } from '@/lib/currency';
 
 type Tab = 'runs' | 'calculation' | 'tax' | 'compliance' | 'audit' | 'reports';
 
@@ -77,7 +78,7 @@ const num = (v: number | string | null | undefined) => {
   return Number.isFinite(n) ? (n as number) : 0;
 };
 const inr = (v: number | string | null | undefined) =>
-  `₹${num(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  `${currencySign()}${num(v).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const fmtDate = (v?: string | null) => (v ? dateTimeText(v, 'en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 const monthName = (m: number) => new Date(2000, m - 1, 1).toLocaleString('en-IN', { month: 'long' });
 
@@ -274,7 +275,7 @@ const AdvancedPayroll: React.FC = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3">
           <Stat icon={<FileText className="h-4 w-4 text-blue-600" />} label="Runs this year" value={String(summary.runsThisYear)} />
           <Stat icon={<Users className="h-4 w-4 text-purple-600" />} label="Employees (latest run)" value={String(summary.employees)} />
-          <Stat icon={<DollarSign className="h-4 w-4 text-green-600" />} label="Gross YTD" value={inr(summary.grossYtd)} sub={`Net ${inr(summary.netYtd)}`} />
+          <Stat icon={<Banknote className="h-4 w-4 text-green-600" />} label="Gross YTD" value={inr(summary.grossYtd)} sub={`Net ${inr(summary.netYtd)}`} />
           <Stat icon={<Clock className="h-4 w-4 text-orange-600" />} label="Runs awaiting a step" value={String(summary.pending)} />
         </div>
       </div>

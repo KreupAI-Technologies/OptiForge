@@ -11,7 +11,7 @@ import {
   Trash2,
   Settings,
   ChevronRight,
-  DollarSign,
+  Banknote,
   Clock,
   FileText,
   Tag,
@@ -28,6 +28,7 @@ import {
  CreateCategoryModal,
  EditCategoryModal,
 } from '@/components/project-management/ProjectTypesModals';
+import { compactMoney } from '@/lib/currency';
 
 interface ProjectType {
  id: string;
@@ -352,12 +353,12 @@ export default function ProjectTypesPage() {
        <div>
         <p className="text-sm text-gray-600">Total Revenue</p>
         <p className="text-xl font-semibold text-gray-900 mt-1">
-         ₹{(projectTypes.reduce((sum, t) => sum + (Number(t.totalRevenue) || 0), 0) / 10000000).toFixed(0)}Cr
+         {compactMoney(projectTypes.reduce((sum, t) => sum + (Number(t.totalRevenue) || 0), 0))}
         </p>
         <p className="text-xs text-green-600 mt-1">All time</p>
        </div>
        <div className="flex-shrink-0 text-gray-400">
-        <DollarSign className="h-4 w-4" />
+        <Banknote className="h-4 w-4" />
        </div>
       </div>
      </div>
@@ -460,7 +461,7 @@ export default function ProjectTypesPage() {
        <div className="bg-gray-50 rounded-lg p-3 mb-2">
         <p className="text-xs text-gray-600 mb-1">Budget Range</p>
         <p className="text-sm font-medium text-gray-900 flex items-center gap-1">
-         <DollarSign className="w-3 h-3" /> {type.budgetRange}
+         <Banknote className="w-3 h-3" /> {type.budgetRange}
         </p>
        </div>
 
@@ -482,7 +483,7 @@ export default function ProjectTypesPage() {
        <div className="border-t border-gray-200 pt-3 mb-2">
         <div className="flex items-center justify-between text-sm mb-2">
          <span className="text-gray-600">Total Revenue:</span>
-         <span className="font-medium text-gray-900">₹{(Number(type.totalRevenue ?? 0) / 10000000).toFixed(1)}Cr</span>
+         <span className="font-medium text-gray-900">{compactMoney(Number(type.totalRevenue ?? 0))}</span>
         </div>
         <div className="flex items-center justify-between text-sm">
          <span className="text-gray-600">Custom Fields:</span>

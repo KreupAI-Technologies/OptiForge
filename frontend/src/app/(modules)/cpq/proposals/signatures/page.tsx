@@ -1,6 +1,7 @@
 'use client'
 
 import { DataGrid } from '@/components/data-grid';
+import { sharedCurrency } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -83,7 +84,7 @@ export default function CPQProposalsSignaturesPage() {
         <Stat label="Awaiting signature" value={count('awaiting') + count('viewed')} icon={<Clock className="h-4 w-4 text-gray-600" />} />
         <Stat label="Signed" value={count('signed')} icon={<CheckCircle className="h-4 w-4 text-green-600" />} />
         <Stat label="Signature rate" value={`${rate}%`} icon={<PenTool className="h-4 w-4 text-blue-600" />} />
-        <Stat label="Signed value" value={money(signedValue)} icon={<CheckCircle className="h-4 w-4 text-purple-600" />} />
+        <Stat label="Signed value" value={money(signedValue, sharedCurrency(proposals))} icon={<CheckCircle className="h-4 w-4 text-purple-600" />} />
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">

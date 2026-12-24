@@ -4,9 +4,10 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useMemo, useState } from 'react';
-import { PieChart, Search, Filter, Download, TrendingUp, User, Briefcase, AlertTriangle, Users, DollarSign, Activity } from 'lucide-react';
+import { PieChart, Search, Filter, Download, TrendingUp, User, Briefcase, AlertTriangle, Users, Banknote, Activity } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { compactMoney } from '@/lib/currency';
 
 type ResourceUtilization = {
   id: string;
@@ -256,9 +257,9 @@ export default function ResourceUtilizationPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-gray-600 text-sm font-medium">Total Revenue</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalRevenue / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalRevenue)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>

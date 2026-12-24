@@ -17,6 +17,7 @@ import {
 } from '@/services/financial-reports.service';
 import { Figure, PeriodControls, SectionRows, StatementFrame, StatementTable } from './StatementParts';
 import { formatAmount, resolvePeriod, type PeriodKey } from './statement-periods';
+import { companyCurrency } from '@/lib/currency';
 
 /**
  * Drill-down views over the ledger statements: sections of the profit and
@@ -36,7 +37,7 @@ export function ProfitLossSectionView(props: {
     () => FinancialReportsService.getProfitLoss({ startDate: range.from, endDate: range.to }),
     [range.from, range.to],
   );
-  const cur = pl?.currency ?? 'INR';
+  const cur = pl?.currency ?? companyCurrency();
   const chosen = pl ? (props.sections ?? []).map((k) => pl.sections[k]) : [];
   const total = chosen.reduce((s, x) => s + (Number(x.total) || 0), 0);
   const previous = chosen.reduce((s, x) => s + (Number(x.previousTotal) || 0), 0);
@@ -91,7 +92,7 @@ export function BalanceSheetSectionView(props: {
     () => FinancialReportsService.getBalanceSheet({ asOfDate: asOf || localDay() }),
     [asOf],
   );
-  const cur = bs?.currency ?? 'INR';
+  const cur = bs?.currency ?? companyCurrency();
   const chosen = bs ? (props.sections ?? []).map((k) => bs.sections[k]) : [];
   const total = chosen.reduce((s, x) => s + (Number(x.total) || 0), 0);
   const previous = chosen.reduce((s, x) => s + (Number(x.previousTotal) || 0), 0);
@@ -190,7 +191,7 @@ export function CashActivityView({ activity, title }: { activity: CashFlowActivi
     () => FinancialReportsService.getCashFlow({ startDate: range.from, endDate: range.to }),
     [range.from, range.to],
   );
-  const cur = cf?.currency ?? 'INR';
+  const cur = cf?.currency ?? companyCurrency();
   const a = cf?.activities[activity];
   return (
     <StatementFrame
@@ -254,7 +255,7 @@ export function LedgerView({
         : FinancialReportsService.getGeneralLedger({ accountId: accountId || undefined, costCenter, startDate: range.from, endDate: range.to }),
     [waiting, accountId, costCenter, range.from, range.to],
   );
-  const cur = gl?.currency ?? 'INR';
+  const cur = gl?.currency ?? companyCurrency();
   const one = accountId && gl ? (gl.accounts ?? []).find((a) => a.accountId === accountId) : null;
   const signed = (n: number) => `${formatAmount(Math.abs(n), cur)} ${n < 0 ? 'Cr' : 'Dr'}`;
   return (

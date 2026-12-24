@@ -44,6 +44,7 @@ import { parseCsv } from '@/lib/import';
 import { crmService } from '@/services/crm.service';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { lookup } from '@/lib/lookup';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // Use Lead interface from service - local type alias for component
 type Lead = LeadFromService;
@@ -681,7 +682,7 @@ export default function LeadsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -827,7 +828,7 @@ export default function LeadsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Min Value ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Min Value ({currencySign()})</label>
                 <input
                   type="number"
                   value={valueMinFilter}
@@ -838,7 +839,7 @@ export default function LeadsPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Max Value ($)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Max Value ({currencySign()})</label>
                 <input
                   type="number"
                   value={valueMaxFilter}
@@ -1029,7 +1030,7 @@ export default function LeadsPage() {
                     </div>
                   </td>
                   <td>
-                    <span className="font-semibold text-gray-900">${(lead.value ?? 0).toLocaleString()}</span>
+                    <span className="font-semibold text-gray-900">{currencySign()}{(lead.value ?? 0).toLocaleString()}</span>
                   </td>
                   <td>
                     <div className="flex items-center space-x-1">
@@ -1350,7 +1351,7 @@ export default function LeadsPage() {
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-xs font-medium text-gray-600 mb-1">Deal Value</p>
-                  <p className="text-xl font-semibold text-gray-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedLead.value ?? 0).toLocaleString()}</p>
                 </div>
                 <div className="bg-white rounded-lg p-3 border border-gray-200">
                   <p className="text-xs font-medium text-purple-600 mb-1">Source</p>
@@ -1518,7 +1519,7 @@ export default function LeadsPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     <div>
                       <p className="text-xs font-medium text-gray-500 mb-1">Estimated Value</p>
-                      <p className="text-base font-semibold text-blue-900">${(selectedLead.value ?? 0).toLocaleString()}</p>
+                      <p className="text-base font-semibold text-blue-900">{currencySign()}{(selectedLead.value ?? 0).toLocaleString()}</p>
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-500 mb-1">Expected Close Date</p>

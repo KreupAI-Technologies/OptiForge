@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Mail, Printer, Truck, CheckCircle } from 'lucide-react';
 import { FulfilmentOrder, SalesFulfilmentService, STATUS_LABEL } from '@/services/sales-fulfilment.service';
 import OrderActions from '@/components/sales/OrderActions';
+import { currencySign } from '@/lib/currency';
 
 interface OrderLine {
     description: string;
@@ -136,7 +137,7 @@ export default function SalesOrderDetailPage() {
         return () => { active = false; };
     }, [orderId]);
 
-    const money = (n: number) => `₹${(n ?? 0).toLocaleString()}`;
+    const money = (n: number) => `${currencySign(live?.currency)}${(n ?? 0).toLocaleString()}`;
 
     if (loading) {
         return <div className="w-full px-3 py-3 text-gray-600">Loading order…</div>;

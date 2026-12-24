@@ -10,7 +10,7 @@ import {
   Trash2,
   ChevronDown,
   ChevronRight,
-  DollarSign,
+  Banknote,
   Building,
   CreditCard,
   TrendingUp,
@@ -38,6 +38,7 @@ import {
   ExportChartModal
 } from '@/components/finance/accounting/ChartOfAccountsModals2';
 import { lookup } from '@/lib/lookup';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface Account {
@@ -109,7 +110,7 @@ export default function ChartOfAccountsPage() {
           isActive: (a.isActive ?? (a.status ? a.status === 'ACTIVE' : true)),
           description: a.description ?? undefined,
           level: a.level ?? 0,
-          hasChildren: parents.has(a.accountCode ?? a.code),
+          hasChildren: parents.has(a.accountCode ?? a.code), currency: a.currency,
         };
       });
       setAccounts(mapped);
@@ -303,7 +304,7 @@ export default function ChartOfAccountsPage() {
     Assets: { color: 'bg-blue-100 text-blue-700 border-blue-300', icon: Building },
     Liabilities: { color: 'bg-red-100 text-red-700 border-red-300', icon: CreditCard },
     Equity: { color: 'bg-purple-100 text-purple-700 border-purple-300', icon: TrendingUp },
-    Income: { color: 'bg-green-100 text-green-700 border-green-300', icon: DollarSign },
+    Income: { color: 'bg-green-100 text-green-700 border-green-300', icon: Banknote },
     Expenses: { color: 'bg-orange-100 text-orange-700 border-orange-300', icon: ShoppingBag },
   };
 
@@ -364,14 +365,14 @@ export default function ChartOfAccountsPage() {
             </span>
 
             <div className="text-right min-w-[150px]">
-              <div className="font-semibold text-gray-900">₹{(account.balance ?? 0).toLocaleString()}</div>
+              <div className="font-semibold text-gray-900">{currencySign()}{(account.balance ?? 0).toLocaleString()}</div>
               {account.level > 0 && (
                 <div className="text-xs text-gray-500 flex items-center justify-end space-x-2">
                   {account.debitBalance > 0 && (
-                    <span className="text-orange-600">Dr: ₹{(account.debitBalance ?? 0).toLocaleString()}</span>
+                    <span className="text-orange-600">Dr: {currencySign()}{(account.debitBalance ?? 0).toLocaleString()}</span>
                   )}
                   {account.creditBalance > 0 && (
-                    <span className="text-green-600">Cr: ₹{(account.creditBalance ?? 0).toLocaleString()}</span>
+                    <span className="text-green-600">Cr: {currencySign()}{(account.creditBalance ?? 0).toLocaleString()}</span>
                   )}
                 </div>
               )}

@@ -1,4 +1,5 @@
 import { apiClient } from './api/client';
+import { companyCurrency } from '@/lib/currency';
 
 // Base URL for raw fetch calls (multipart uploads bypass the JSON apiClient).
 const API_BASE_URL =
@@ -128,7 +129,7 @@ export function toApprovalRequest(raw: any): ApprovalRequest {
         requesterId: raw.createdBy ?? undefined,
         requestedDate: String(raw.createdAt ?? '').slice(0, 10),
         amount: Number(meta.amount ?? 0),
-        currency: String(meta.currency ?? 'INR'),
+        currency: String(meta.currency ?? companyCurrency()),
         priority: (['low', 'medium', 'high', 'urgent'].includes(meta.priority) ? meta.priority : 'medium') as ApprovalRequest['priority'],
         status,
         currentApprover: current.map((s) => s.approverRole || s.approverId).join(', '),

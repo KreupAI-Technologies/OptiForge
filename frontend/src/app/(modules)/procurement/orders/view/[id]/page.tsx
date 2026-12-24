@@ -30,6 +30,7 @@ import {
   CheckCircle,
   Receipt,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface PurchaseOrder {
   id: string;
@@ -177,6 +178,8 @@ const getProgressStages = (status: PurchaseOrder['status']) => {
 };
 
 export default function ViewPurchaseOrderPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter();
   const params = useParams();
   const poId = params.id as string;
@@ -222,6 +225,7 @@ export default function ViewPurchaseOrderPage() {
       setLoadError(null);
       try {
         const raw = (await purchaseOrderService.getPurchaseOrderById(poId)) as any;
+        setDocCurrency((raw as { currency?: string } | null)?.currency);
         if (!cancelled && raw) {
           setRawStatus(raw.status);
           setPo((prev) => ({
@@ -263,7 +267,7 @@ export default function ViewPurchaseOrderPage() {
               taxType: 'CGST+SGST' as const,
               discountPercent: Number(it.discount ?? 0),
               taxAmount: Number(it.taxAmount ?? 0),
-              total: Number(it.totalAmount ?? 0),
+              total: Number(it.totalAmount ?? 0), currency: it.currency ?? raw.currency,
             })));
           }
         }
@@ -416,15 +420,15 @@ export default function ViewPurchaseOrderPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">PO Amount</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(po.total ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Received Value</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(po.receivedValue ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs font-medium text-gray-600 mb-1">Pending Amount</p>
-              <p className="text-xl font-semibold text-gray-900">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
+              <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</p>
             </div>
             <div className="bg-white rounded-lg p-3 border border-gray-200">
               <p className="text-xs font-medium text-purple-600 mb-1">Delivery Status</p>
@@ -808,13 +812,13 @@ export default function ViewPurchaseOrderPage() {
                             </div>
                           </td>
                           <td className="text-gray-900">{item.unit}</td>
-                          <td className="text-gray-900 text-right">₹{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
+                          <td className="text-gray-900 text-right">{currencySign(docCurrency)}{(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
                           <td className="text-gray-900 text-right">{item.discountPercent}%</td>
                           <td className="text-gray-900 text-right">
                             {item.taxRate}%
                             <span className="block text-xs text-gray-500">{item.taxType}</span>
                           </td>
-                          <td className="font-semibold text-gray-900 text-right">₹{(item.total ?? 0).toLocaleString('en-IN')}</td>
+                          <td className="font-semibold text-gray-900 text-right">{currencySign(docCurrency)}{(item.total ?? 0).toLocaleString('en-IN')}</td>
                         </tr>
                       );
                     })}
@@ -827,45 +831,45 @@ export default function ViewPurchaseOrderPage() {
                 <div className="max-w-md ml-auto space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Subtotal:</span>
-                    <span className="font-semibold text-gray-900">₹{(po.subtotal ?? 0).toLocaleString('en-IN')}</span>
+                    <span className="font-semibold text-gray-900">{currencySign(docCurrency)}{(po.subtotal ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   {po.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">CGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(po.cgst ?? 0).toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">{currencySign(docCurrency)}{(po.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">SGST (9%):</span>
-                        <span className="font-semibold text-gray-900">₹{(po.sgst ?? 0).toLocaleString('en-IN')}</span>
+                        <span className="font-semibold text-gray-900">{currencySign(docCurrency)}{(po.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {po.igst > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IGST (18%):</span>
-                      <span className="font-semibold text-gray-900">₹{(po.igst ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-gray-900">{currencySign(docCurrency)}{(po.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   {po.discount > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">Discount:</span>
-                      <span className="font-semibold text-red-600">-₹{(po.discount ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="font-semibold text-red-600">-{currencySign(docCurrency)}{(po.discount ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="border-t border-gray-300 pt-2 mt-2">
                     <div className="flex justify-between">
                       <span className="text-base font-semibold text-gray-900">Total Amount:</span>
-                      <span className="text-xl font-semibold text-gray-900">₹{(po.total ?? 0).toLocaleString('en-IN')}</span>
+                      <span className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(po.total ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   </div>
                   <div className="flex justify-between pt-2">
                     <span className="text-sm text-gray-600">Received Value:</span>
-                    <span className="text-sm font-semibold text-green-700">₹{(po.receivedValue ?? 0).toLocaleString('en-IN')}</span>
+                    <span className="text-sm font-semibold text-green-700">{currencySign(docCurrency)}{(po.receivedValue ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm text-gray-600">Pending Amount:</span>
-                    <span className="text-sm font-semibold text-orange-700">₹{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</span>
+                    <span className="text-sm font-semibold text-orange-700">{currencySign(docCurrency)}{(po.pendingAmount ?? 0).toLocaleString('en-IN')}</span>
                   </div>
                 </div>
               </div>

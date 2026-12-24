@@ -11,6 +11,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney } from '@/lib/currency';
 
 interface ShippingData {
     totalShipments: number;
@@ -103,7 +104,7 @@ export default function ShippingPerformanceReport() {
                 />
                 <ClickableKPICard
                     title="Shipping Cost"
-                    value={`$${((Number(data.shippingCost) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.shippingCost) || 0)}`}
                     color="purple"
                 />
             </div>

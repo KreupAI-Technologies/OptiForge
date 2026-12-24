@@ -18,9 +18,10 @@ import {
   TrendingDown,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Truck
 } from 'lucide-react';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
 
 interface ConsolidationOpportunity {
   id: number;
@@ -51,7 +52,7 @@ interface ConsolidationOpportunity {
   lastModified: string;
   remarks: string;
   shipmentIds: string[];
-  vehicleId?: string;
+  vehicleId?: string; currency?: string;
 }
 
 function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
@@ -87,7 +88,7 @@ function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
     lastModified: today,
     remarks: [s.reason, ...(s.warnings || [])].filter(Boolean).join('. '),
     shipmentIds: (s.orders || []).map((o: any) => String(o.id)),
-    vehicleId: s.vehicle?.id,
+    vehicleId: s.vehicle?.id, currency: s.currency,
   };
 }
 
@@ -205,8 +206,8 @@ export default function ConsolidationPlanningPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">₹{(totalPotentialSavings / 1000).toFixed(0)}K</span>
+            <Banknote className="h-4 w-4 text-gray-400" />
+            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalPotentialSavings, sharedCurrency(opportunities))}</span>
           </div>
           <div className="text-sm font-medium text-gray-600">Potential Savings</div>
           <div className="text-xs text-gray-600 mt-1">Cost Reduction</div>
@@ -343,10 +344,10 @@ export default function ConsolidationPlanningPage() {
                   <td>
                     <div className="flex items-center space-x-1 font-semibold text-green-600">
                       <TrendingDown className="w-4 h-4" />
-                      <span>₹{((Number(opportunity.potentialSavings) || 0) / 1000).toFixed(1)}K</span>
+                      <span>{compactMoney(Number(opportunity.potentialSavings) || 0, opportunity.currency)}</span>
                     </div>
                     <div className="text-xs text-gray-600 mt-1">
-                      ₹{((Number(opportunity.currentCost) || 0) / 1000).toFixed(1)}K → ₹{((Number(opportunity.consolidatedCost) || 0) / 1000).toFixed(1)}K
+                      {compactMoney(Number(opportunity.currentCost) || 0, opportunity.currency)} → {compactMoney(Number(opportunity.consolidatedCost) || 0, opportunity.currency)}
                     </div>
                     <div className="text-xs text-gray-500">
                       {percentText(opportunity.potentialSavings, opportunity.currentCost, 0)}% reduction

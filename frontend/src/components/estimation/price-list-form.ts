@@ -1,4 +1,5 @@
 import type { PriceList, PriceListStatus, PriceListType } from '@/services/estimation-price-list.service';
+import { companyCurrency } from '@/lib/currency';
 
 export const PRICE_LIST_STATUSES: PriceListStatus[] = ['draft', 'active', 'inactive', 'expired'];
 export const PRICE_LIST_TYPES: PriceListType[] = ['standard', 'promotional', 'bulk', 'custom'];
@@ -14,7 +15,7 @@ export interface PriceListFormValues {
   status: PriceListStatus;
 }
 
-export const emptyPriceList = (currency = 'INR'): PriceListFormValues => ({
+export const emptyPriceList = (currency = companyCurrency()): PriceListFormValues => ({
   priceListName: '',
   description: '',
   currency,
@@ -29,7 +30,7 @@ export function toFormValues(p: Partial<PriceList>): PriceListFormValues {
   return {
     priceListName: p.priceListName ?? '',
     description: p.description ?? '',
-    currency: p.currency ?? 'INR',
+    currency: p.currency ?? companyCurrency(),
     priceType: (PRICE_LIST_TYPES.includes(p.priceType as PriceListType) ? p.priceType : 'standard') as PriceListType,
     customerSegment: p.customerSegment ?? '',
     effectiveFrom: (p.effectiveFrom ?? '').slice(0, 10),

@@ -15,7 +15,7 @@ import {
   Wrench,
   AlertCircle,
   Calendar,
-  DollarSign,
+  Banknote,
   BarChart3,
   CheckCircle,
   XCircle,
@@ -23,6 +23,7 @@ import {
   RefreshCw,
   Plus,
 } from 'lucide-react'
+import { companyCurrency } from '@/lib/currency';
 
 interface AssetSummary {
   totalAssets: number
@@ -154,7 +155,7 @@ export default function AssetsManagementPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(amount)
@@ -266,7 +267,7 @@ export default function AssetsManagementPage() {
                     <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(summary.totalCost)}</p>
                     <p className="text-xs text-gray-600 mt-1">Original cost</p>
                   </div>
-                  <DollarSign className="h-4 w-4 text-gray-400" />
+                  <Banknote className="h-4 w-4 text-gray-400" />
                 </div>
               </div>
 

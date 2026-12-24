@@ -10,7 +10,7 @@ import {
   RefreshCw,
   Warehouse,
   AlertTriangle,
-  DollarSign,
+  Banknote,
 } from 'lucide-react';
 import {
   DemandPlanning,
@@ -22,6 +22,7 @@ import {
   MultiWarehouseOptimization,
 } from '@/components/inventory';
 import { inventoryService, StockBalance } from '@/services/InventoryService';
+import { currencySign } from '@/lib/currency';
 
 type TabId = 'demand' | 'abc' | 'tasking' | 'barcode' | 'cycle-count' | 'replenishment' | 'multi-warehouse';
 
@@ -117,9 +118,9 @@ export default function InventoryAdvancedFeaturesPage() {
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
-                  <DollarSign className="w-4 h-4" /> Stock Value
+                  <Banknote className="w-4 h-4" /> Stock Value
                 </div>
-                <div className="mt-1 text-xl font-semibold text-gray-900">₹{(invStats.totalValue ?? 0).toLocaleString()}</div>
+                <div className="mt-1 text-xl font-semibold text-gray-900">{currencySign()}{(invStats.totalValue ?? 0).toLocaleString()}</div>
               </div>
               <div className="rounded-lg border border-gray-200 bg-white p-3">
                 <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">

@@ -29,6 +29,7 @@ import { WorkflowApprovals, ApprovalRequest, ApprovalThreshold } from '@/compone
 import { BOMImport, BOMImportSession, ImportSource, BOMLineItem } from '@/components/estimation/BOMImport';
 import { HistoricalBenchmarking } from '@/components/estimation/HistoricalBenchmarking';
 import { WhatIfSimulation, SimulationVariable, SimulationScenario } from '@/components/estimation/WhatIfSimulation';
+import { currencySign } from '@/lib/currency';
 
 const COMPANY_ID = 'default-company-id';
 
@@ -58,11 +59,11 @@ function toCostBreakdownData(e: CostEstimate): CostBreakdownData {
     lastUpdated: e.updatedAt,
     updatedBy: e.approvedBy || e.submittedBy || '',
     lineItems: ([
-      { id: `${e.id}-material`, category: 'material', description: 'Material', quantity: 1, unit: 'lot', unitCost: e.materialCost, totalCost: e.materialCost },
-      { id: `${e.id}-labor`, category: 'labor', description: 'Labor', quantity: 1, unit: 'lot', unitCost: e.laborCost, totalCost: e.laborCost },
-      { id: `${e.id}-equipment`, category: 'equipment', description: 'Equipment', quantity: 1, unit: 'lot', unitCost: e.equipmentCost, totalCost: e.equipmentCost },
-      { id: `${e.id}-overhead`, category: 'overhead', description: 'Overhead', quantity: 1, unit: 'lot', unitCost: e.overheadCost, totalCost: e.overheadCost },
-      { id: `${e.id}-subcontractor`, category: 'subcontractor', description: 'Subcontractor', quantity: 1, unit: 'lot', unitCost: e.subcontractorCost, totalCost: e.subcontractorCost },
+      { id: `${e.id}-material`, category: 'material', description: 'Material', quantity: 1, unit: 'lot', unitCost: e.materialCost, totalCost: e.materialCost, currency: e.currency },
+      { id: `${e.id}-labor`, category: 'labor', description: 'Labor', quantity: 1, unit: 'lot', unitCost: e.laborCost, totalCost: e.laborCost, currency: e.currency },
+      { id: `${e.id}-equipment`, category: 'equipment', description: 'Equipment', quantity: 1, unit: 'lot', unitCost: e.equipmentCost, totalCost: e.equipmentCost, currency: e.currency },
+      { id: `${e.id}-overhead`, category: 'overhead', description: 'Overhead', quantity: 1, unit: 'lot', unitCost: e.overheadCost, totalCost: e.overheadCost, currency: e.currency },
+      { id: `${e.id}-subcontractor`, category: 'subcontractor', description: 'Subcontractor', quantity: 1, unit: 'lot', unitCost: e.subcontractorCost, totalCost: e.subcontractorCost, currency: e.currency },
     ] as CostLineItem[]).filter((li) => li.totalCost > 0),
     categorySummary: [
       cat('material', e.materialCost),
@@ -70,7 +71,7 @@ function toCostBreakdownData(e: CostEstimate): CostBreakdownData {
       cat('equipment', e.equipmentCost),
       cat('overhead', e.overheadCost),
       cat('subcontractor', e.subcontractorCost),
-    ],
+    ], currency: e.currency,
   };
 }
 
@@ -128,7 +129,7 @@ function toApprovalRequest(e: CostEstimate): ApprovalRequest {
     approvers: [{ id: `${e.id}-a1`, name: 'Director', email: '', role: 'director', order: 1, status: 'pending' }],
     threshold: APPROVAL_THRESHOLDS[0],
     currentLevel: 1,
-    totalLevels: 1,
+    totalLevels: 1, currency: e.currency,
   };
 }
 
@@ -572,7 +573,7 @@ export default function EstimationAdvancedFeaturesPage() {
       currentValue: base,
       min: Math.round(base * 0.7),
       max: Math.round(base * 1.3),
-      unit: '$',
+      unit: currencySign(e.currency),
       impact: 'high',
     });
     setWhatIfVariables(
@@ -705,7 +706,7 @@ export default function EstimationAdvancedFeaturesPage() {
           costLoading ? (
             <div className="py-6 text-center text-sm text-gray-500">Loading cost breakdown…</div>
           ) : costData ? (
-            <CostBreakdown data={costData} editable={true} />
+            <CostBreakdown data={{ ...costData, currency: primaryEstimate?.currency }} editable={true} />
           ) : (
             <EmptyState
               icon={Calculator}
@@ -722,6 +723,7 @@ export default function EstimationAdvancedFeaturesPage() {
             <div className="py-6 text-center text-sm text-gray-500">Loading versions…</div>
           ) : versions.length ? (
             <VersionComparison
+              currency={primaryEstimate?.currency}
               estimateId={estimateIdentity.estimateId}
               estimateName={estimateIdentity.estimateName}
               versions={versions}
@@ -742,6 +744,7 @@ export default function EstimationAdvancedFeaturesPage() {
             <div className="py-6 text-center text-sm text-gray-500">Loading risks…</div>
           ) : (
             <RiskAnalysis
+              currency={primaryEstimate?.currency}
               estimateId={estimateIdentity.estimateId}
               risks={risks}
               totalContingency={estimateIdentity.contingencyAmount}
@@ -800,7 +803,7 @@ export default function EstimationAdvancedFeaturesPage() {
               )}
               <WhatIfSimulation
                 key={whatIfVariables.length}
-                baseEstimate={{ id: estimateIdentity.estimateId, name: estimateIdentity.estimateName, totalCost: estimateIdentity.totalCost, margin: estimateIdentity.targetMargin, suggestedPrice: estimateIdentity.suggestedPrice }}
+                baseEstimate={{ id: estimateIdentity.estimateId, name: estimateIdentity.estimateName, currency: primaryEstimate?.currency, totalCost: estimateIdentity.totalCost, margin: estimateIdentity.targetMargin, suggestedPrice: estimateIdentity.suggestedPrice }}
                 variables={whatIfVariables}
                 scenarios={whatIfScenarios}
                 onRunSimulation={handleRunSimulation}

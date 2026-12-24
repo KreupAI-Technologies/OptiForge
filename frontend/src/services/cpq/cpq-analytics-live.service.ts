@@ -26,6 +26,7 @@ export interface CPQQuoteRow {
   customerName?: string | null;
   status?: string;
   totalAmount?: number | string;
+  currency?: string;
   quoteDate?: string;
   createdAt?: string;
   items?: unknown[] | null;

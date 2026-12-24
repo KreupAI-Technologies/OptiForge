@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  DollarSign,
+  Banknote,
   CheckCircle,
   XCircle,
   Clock,
@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { PaymentService } from '@/services/payment.service';
+import { currencySign } from '@/lib/currency';
 
 interface ProjectInfo {
     id: string;
@@ -350,7 +351,7 @@ export default function PaymentVerificationPage() {
                             <div key={ver.id} className="bg-white rounded-lg border p-3 transition">
                                 <div className="flex items-start gap-2">
                                     <div className={`w-16 h-16 rounded-lg ${ver.status === 'Verified' ? 'bg-green-500' : 'bg-yellow-500'} flex items-center justify-center`}>
-                                        <DollarSign className="w-5 h-5 text-white" />
+                                        <Banknote className="w-5 h-5 text-white" />
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex items-start justify-between mb-2">
@@ -371,11 +372,11 @@ export default function PaymentVerificationPage() {
                                         <div className="grid grid-cols-4 gap-2 mb-2 text-sm">
                                             <div>
                                                 <p className="text-xs text-gray-500">Total Amount</p>
-                                                <p className="font-semibold text-gray-900">₹{(ver.totalAmount ?? 0).toLocaleString()}</p>
+                                                <p className="font-semibold text-gray-900">{currencySign()}{(ver.totalAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Paid Amount</p>
-                                                <p className="font-semibold text-green-600">₹{(ver.paidAmount ?? 0).toLocaleString()}</p>
+                                                <p className="font-semibold text-green-600">{currencySign()}{(ver.paidAmount ?? 0).toLocaleString()}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs text-gray-500">Payment Method</p>
@@ -391,7 +392,7 @@ export default function PaymentVerificationPage() {
                                         <div className="mb-2">
                                             <div className="flex items-center justify-between text-xs mb-1">
                                                 <span className="font-semibold text-gray-700">
-                                                    Payment: ₹{(ver.paidAmount ?? 0).toLocaleString()} / ₹{(ver.totalAmount ?? 0).toLocaleString()} ({paymentPercentage.toFixed(0)}%)
+                                                    Payment: {currencySign()}{(ver.paidAmount ?? 0).toLocaleString()} / {currencySign()}{(ver.totalAmount ?? 0).toLocaleString()} ({paymentPercentage.toFixed(0)}%)
                                                 </span>
                                             </div>
                                             <div className="w-full bg-gray-200 rounded-full h-2.5">
@@ -409,7 +410,7 @@ export default function PaymentVerificationPage() {
                                                 <div className="grid grid-cols-3 gap-2 text-xs text-purple-800">
                                                     <span>Approved by: {ver.creditApproval.approvedBy}</span>
                                                     <span>Date: {ver.creditApproval.approvalDate}</span>
-                                                    <span>Credit Limit: ₹{(ver.creditApproval.creditLimit ?? 0).toLocaleString()}</span>
+                                                    <span>Credit Limit: {currencySign()}{(ver.creditApproval.creditLimit ?? 0).toLocaleString()}</span>
                                                 </div>
                                             </div>
                                         )}

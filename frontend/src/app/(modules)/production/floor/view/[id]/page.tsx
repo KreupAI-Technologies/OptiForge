@@ -28,7 +28,7 @@ import {
   AlertCircle,
   PackageCheck,
   TrendingDown,
-  DollarSign,
+  Banknote,
   Settings,
   RefreshCw,
   Calendar,
@@ -37,6 +37,7 @@ import {
   Factory,
   ClipboardList,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface FloorActivity {
@@ -1362,13 +1363,13 @@ export default function ProductionFloorViewPage() {
                     <div>
                       <p className="text-sm text-gray-600">Total Cost</p>
                       <p className="text-xl font-semibold text-gray-900">
-                        ₹
+                        {currencySign()}
                         {floorData.materialConsumption
                           .reduce((sum, mat) => sum + (Number(mat.totalCost) || 0), 0)
                           .toLocaleString()}
                       </p>
                     </div>
-                    <DollarSign className="h-4 w-4 text-gray-400" />
+                    <Banknote className="h-4 w-4 text-gray-400" />
                   </div>
                 </div>
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -1508,10 +1509,10 @@ export default function ProductionFloorViewPage() {
                             </td>
                             <td className="text-center">
                               <p className="font-medium text-gray-900">
-                                ₹{(material.totalCost ?? 0).toLocaleString()}
+                                {currencySign()}{(material.totalCost ?? 0).toLocaleString()}
                               </p>
                               <p className="text-xs text-gray-600">
-                                @₹{material.unitCost}/unit
+                                @{currencySign()}{material.unitCost}/unit
                               </p>
                             </td>
                             <td className="text-center">
@@ -1685,7 +1686,7 @@ export default function ProductionFloorViewPage() {
                       <div className="pt-3 border-t">
                         <div className="flex items-center justify-between text-sm mb-2">
                           <span className="text-gray-600">Cost per Part:</span>
-                          <span className="font-medium text-gray-900">₹{tool.costPerPart}</span>
+                          <span className="font-medium text-gray-900">{currencySign()}{tool.costPerPart}</span>
                         </div>
                         <div className="text-xs text-gray-600">
                           <p>Location: {tool.toolLocation}</p>

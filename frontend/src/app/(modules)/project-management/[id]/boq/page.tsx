@@ -19,6 +19,7 @@ import { boqService, BOQ, BOQItem } from '@/services/BOQService';
 import { AttachmentsService } from '@/services/attachments.service';
 import { apiErrorMessage, pmBoq, type BoqLineInput } from '@/services/pm-execution.service';
 import { boqRowToLine } from '@/components/project-management/boq-import';
+import { currencySign } from '@/lib/currency';
 
 const EMPTY_LINE = { description: '', quantity: '1', unit: 'PCS', rate: '0', category: '', specifications: '', itemCode: '' };
 
@@ -221,7 +222,7 @@ export default function BOQManagementPage() {
                                         </div>
                                     </div>
                                     <div className="text-xs text-gray-500 mt-1">{dateText(boq.createdAt)}</div>
-                                    <div className="text-xs font-semibold text-blue-600 mt-2">₹{(boq.totalAmount ?? 0).toLocaleString()}</div>
+                                    <div className="text-xs font-semibold text-blue-600 mt-2">{currencySign()}{(boq.totalAmount ?? 0).toLocaleString()}</div>
                                 </div>
                             ))}
                             {boqs.length === 0 && <p className="text-xs text-gray-400 py-3 text-center">No BOQs found</p>}
@@ -308,10 +309,10 @@ export default function BOQManagementPage() {
                                                     {item.quantity} {item.unit}
                                                 </td>
                                                 <td className="text-right font-semibold">
-                                                    ₹{(item.rate ?? 0).toLocaleString()}
+                                                    {currencySign(item.currency)}{(item.rate ?? 0).toLocaleString()}
                                                 </td>
                                                 <td className="text-right font-semibold text-gray-900 border-r">
-                                                    ₹{(item.amount ?? 0).toLocaleString()}
+                                                    {currencySign(item.currency)}{(item.amount ?? 0).toLocaleString()}
                                                 </td>
                                                 <td>
                                                     <div className="flex justify-center">
@@ -342,7 +343,7 @@ export default function BOQManagementPage() {
                                                 <td>{(b.status ?? '').replace('_', ' ')}</td>
                                                 <td className="text-right">{(b.items ?? []).length} lines</td>
                                                 <td className="text-right">{dateText(b.createdAt)}</td>
-                                                <td className="text-right font-semibold">₹{(b.totalAmount ?? 0).toLocaleString()}</td>
+                                                <td className="text-right font-semibold">{currencySign()}{(b.totalAmount ?? 0).toLocaleString()}</td>
                                                 <td colSpan={2} className="text-gray-500">{(b as any).approvedBy ? `Approved by ${(b as any).approvedBy}` : ''}</td>
                                             </tr>
                                         ))}
@@ -350,7 +351,7 @@ export default function BOQManagementPage() {
                                     <tfoot className="bg-gray-50">
                                         <tr>
                                             <td colSpan={4} className="text-right font-semibold text-gray-500">Subtotal</td>
-                                            <td className="text-right font-semibold text-blue-700">₹{(selectedBOQ.totalAmount ?? 0).toLocaleString()}</td>
+                                            <td className="text-right font-semibold text-blue-700">{currencySign()}{(selectedBOQ.totalAmount ?? 0).toLocaleString()}</td>
                                             <td colSpan={2}></td>
                                         </tr>
                                     </tfoot>
@@ -381,7 +382,7 @@ export default function BOQManagementPage() {
                             <label>Unit
                                 <input value={lineForm.unit} onChange={(e) => setLineForm({ ...lineForm, unit: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
-                            <label>Rate (₹)
+                            <label>Rate ({currencySign()})
                                 <input type="number" min="0" step="0.01" value={lineForm.rate} onChange={(e) => setLineForm({ ...lineForm, rate: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Category
@@ -394,7 +395,7 @@ export default function BOQManagementPage() {
                                 <input value={lineForm.specifications} onChange={(e) => setLineForm({ ...lineForm, specifications: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                         </div>
-                        <p className="text-xs text-gray-500">Line total: ₹{((Number(lineForm.quantity) || 0) * (Number(lineForm.rate) || 0)).toLocaleString()}</p>
+                        <p className="text-xs text-gray-500">Line total: {currencySign()}{((Number(lineForm.quantity) || 0) * (Number(lineForm.rate) || 0)).toLocaleString()}</p>
                         <div className="flex justify-end gap-2">
                             <Button variant="outline" onClick={() => { setLineForm(null); setEditingId(null); }}>Cancel</Button>
                             <Button onClick={saveLine} disabled={busy}>Save</Button>

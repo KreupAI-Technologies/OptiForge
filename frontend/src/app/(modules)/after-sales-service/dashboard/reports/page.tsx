@@ -9,7 +9,7 @@ import {
   Calendar,
   Clock,
   Copy,
-  DollarSign,
+  Banknote,
   Download,
   Eye,
   FileSpreadsheet,
@@ -39,7 +39,7 @@ import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 
 const ICONS: Record<ReportTemplateKey, React.ReactNode> = {
   sla: <Clock className="w-4 h-4 text-blue-600" />,
-  revenue: <DollarSign className="w-4 h-4 text-green-600" />,
+  revenue: <Banknote className="w-4 h-4 text-green-600" />,
   engineers: <Users className="w-4 h-4 text-purple-600" />,
   contracts: <FileText className="w-4 h-4 text-orange-600" />,
   satisfaction: <TrendingUp className="w-4 h-4 text-indigo-600" />,

@@ -3,10 +3,11 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Download, AlertTriangle, Calendar, Package, DollarSign, TrendingUp, Clock } from 'lucide-react';
+import { ArrowLeft, Download, AlertTriangle, Calendar, Package, Banknote, TrendingUp, Clock } from 'lucide-react';
 import { ResolveShortageModal, CreateEmergencyPOModal, ViewImpactAnalysisModal } from '@/components/production/ShortageModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface MaterialShortage {
   id: string;
@@ -29,7 +30,7 @@ interface MaterialShortage {
   preferredSupplier: string;
   alternativeSuppliers: string[];
   lastPurchasePrice: number;
-  status: 'pending-resolution' | 'order-placed' | 'expediting' | 'resolved';
+  status: 'pending-resolution' | 'order-placed' | 'expediting' | 'resolved'; currency?: string;
 }
 
 export default function MRPShortagePage() {
@@ -95,7 +96,7 @@ export default function MRPShortagePage() {
             preferredSupplier: s?.preferredSupplier ?? '',
             alternativeSuppliers: Array.isArray(s?.alternativeSuppliers) ? s.alternativeSuppliers : [],
             lastPurchasePrice: Number(s?.lastPurchasePrice ?? 0),
-            status: statusMap[s?.status] ?? 'pending-resolution',
+            status: statusMap[s?.status] ?? 'pending-resolution', currency: s?.currency,
           };
         });
         setShortages(mapped);
@@ -285,10 +286,10 @@ export default function MRPShortagePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Impact Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalImpactValue / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalImpactValue, sharedCurrency(shortages))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
           </div>
         </div>
@@ -401,10 +402,10 @@ export default function MRPShortagePage() {
                 </div>
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg">
                   <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-gray-400" />
+                    <Banknote className="w-4 h-4 text-gray-400" />
                     <span className="text-sm text-gray-600">Impact Value</span>
                   </div>
-                  <span className="text-sm font-semibold text-gray-900">₹{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</span>
+                  <span className="text-sm font-semibold text-gray-900">{currencySign(shortage.currency)}{(shortage.estimatedImpactValue ?? 0).toLocaleString()}</span>
                 </div>
               </div>
             </div>

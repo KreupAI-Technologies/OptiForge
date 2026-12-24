@@ -7,6 +7,7 @@ import { localDay } from '@/lib/local-day';
 import { FinancialReportsService } from '@/services/financial-reports.service';
 import { Figure, SectionRows, StatementFrame, StatementTable, TotalRow } from '@/components/finance/statements/StatementParts';
 import { formatAmount } from '@/components/finance/statements/statement-periods';
+import { companyCurrency } from '@/lib/currency';
 
 /** Balance sheet from the posted ledger as at a date, against the same date a year earlier (or a chosen date). */
 export default function BalanceSheetPage() {
@@ -17,7 +18,7 @@ export default function BalanceSheetPage() {
     () => FinancialReportsService.getBalanceSheet({ asOfDate: asOf || localDay(), compareAsOfDate: compareAsOf || undefined }),
     [asOf, compareAsOf],
   );
-  const cur = bs?.currency ?? 'INR';
+  const cur = bs?.currency ?? companyCurrency();
 
   return (
     <StatementFrame

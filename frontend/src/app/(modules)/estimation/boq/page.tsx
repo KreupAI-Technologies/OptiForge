@@ -4,8 +4,9 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Search, Eye, Edit, Trash2, ClipboardList, User, Package, DollarSign, CheckCircle, Clock, FileText, Hash, AlertCircle } from 'lucide-react';
+import { Plus, Search, Eye, Edit, Trash2, ClipboardList, User, Package, Banknote, CheckCircle, Clock, FileText, Hash, AlertCircle } from 'lucide-react';
 import { estimationBOQService } from '@/services/estimation-boq.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface BOQ {
   id: string;
@@ -21,7 +22,7 @@ interface BOQ {
   estimatedValue: number;
   assignedTo: string;
   linkedEstimation: string | null;
-  description: string;
+  description: string; currency?: string;
 }
 
 // Map the backend BOQStatus (PascalCase) to this page's lowercase status enum.
@@ -82,7 +83,7 @@ export default function BOQPage() {
           estimatedValue: Number(b.estimatedValue ?? 0),
           assignedTo: b.assignedTo ?? b.assigned_to ?? '',
           linkedEstimation: b.linkedEstimation ?? b.costEstimateId ?? null,
-          description: b.description ?? b.notes ?? '',
+          description: b.description ?? b.notes ?? '', currency: b.currency,
         }));
         if (!cancelled) setBOQs(mapped);
       } catch (err) {
@@ -192,10 +193,10 @@ export default function BOQPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.totalValue) || 0, sharedCurrency(boqs))}
                 </p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
         </div>
@@ -287,7 +288,7 @@ export default function BOQPage() {
                     </div>
                   </td>
                   <td>
-                    <div className="font-semibold text-gray-900">${(boq.estimatedValue ?? 0).toLocaleString()}</div>
+                    <div className="font-semibold text-gray-900">{currencySign(boq.currency)}{(boq.estimatedValue ?? 0).toLocaleString()}</div>
                   </td>
                   <td>
                     <div className="flex items-center space-x-2">

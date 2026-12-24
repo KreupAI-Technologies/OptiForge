@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { costEstimateService, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { ArrowLeft, Save, Plus, Trash2, Calculator } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -170,7 +171,7 @@ export default function CreateDraftPage() {
         {
           title: projectName,
           estimateType: 'Preliminary',
-          currency: 'INR',
+          currency: companyCurrency(),
           status: 'Draft',
           customerName,
           description: notes,
@@ -395,7 +396,7 @@ export default function CreateDraftPage() {
                         </td>
                         <td>
                           <div className="font-semibold text-gray-900 text-right">
-                            ₹{(item.amount ?? 0).toLocaleString()}
+                            {currencySign()}{(item.amount ?? 0).toLocaleString()}
                           </div>
                         </td>
                         <td className="text-center">
@@ -417,7 +418,7 @@ export default function CreateDraftPage() {
                         Total Estimated Value:
                       </td>
                       <td className="font-semibold text-blue-600 text-right">
-                        ₹{calculateTotal().toLocaleString()}
+                        {currencySign()}{calculateTotal().toLocaleString()}
                       </td>
                       <td></td>
                     </tr>

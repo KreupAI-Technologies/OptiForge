@@ -19,6 +19,7 @@ import {
   Calendar,
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
+import { currencySign } from '@/lib/currency';
 
 interface MaterialRate {
   id: string
@@ -36,7 +37,7 @@ interface MaterialRate {
   minimumOrderQty: number
   lastUpdated: string
   updatedBy: string
-  status: 'active' | 'inactive' | 'discontinued'
+  status: 'active' | 'inactive' | 'discontinued'; currency?: string;
 }
 
 const COMPANY_ID = ''
@@ -80,7 +81,7 @@ export default function MaterialsRatesPage() {
             minimumOrderQty: Number(r.minimumOrderQty ?? 0),
             lastUpdated: r.updatedAt ?? '',
             updatedBy: '',
-            status: r.isActive === false ? 'inactive' : 'active',
+            status: r.isActive === false ? 'inactive' : 'active', currency: r.currency,
           }
         })
         if (!cancelled) setMaterialRates(mapped)
@@ -237,7 +238,7 @@ export default function MaterialsRatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Rate</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgRate.toFixed(0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{avgRate.toFixed(0)}</p>
               <p className="text-xs text-gray-600 mt-1">Per unit</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -324,13 +325,13 @@ export default function MaterialsRatesPage() {
                       </div>
                     ) : (
                       <div>
-                        <p className="font-semibold text-gray-900">₹{(material.currentRate ?? 0).toLocaleString()}</p>
+                        <p className="font-semibold text-gray-900">{currencySign(material.currency)}{(material.currentRate ?? 0).toLocaleString()}</p>
                         <p className="text-xs text-gray-600">per {material.unit}</p>
                       </div>
                     )}
                   </td>
                   <td>
-                    <p className="text-gray-600">₹{(material.previousRate ?? 0).toLocaleString()}</p>
+                    <p className="text-gray-600">{currencySign(material.currency)}{(material.previousRate ?? 0).toLocaleString()}</p>
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
@@ -341,7 +342,7 @@ export default function MaterialsRatesPage() {
                       ) : null}
                       <div>
                         <p className={`font-semibold ${getRateChangeColor(material.rateChange)}`}>
-                          {material.rateChange > 0 ? '+' : ''}₹{material.rateChange}
+                          {material.rateChange > 0 ? '+' : ''}{currencySign(material.currency)}{material.rateChange}
                         </p>
                         <p className={`text-xs ${getRateChangeColor(material.rateChange)}`}>
                           {material.rateChangePercent > 0 ? '+' : ''}{Number(material.rateChangePercent ?? 0).toFixed(1)}%

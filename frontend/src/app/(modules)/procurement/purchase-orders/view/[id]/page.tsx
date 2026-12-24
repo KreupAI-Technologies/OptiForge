@@ -14,6 +14,7 @@ import { purchaseOrderService, PurchaseOrder } from '@/services/purchase-order.s
 import { apiErrorMessage } from '@/services/purchase-requisition.service';
 import ReasonDialog from '@/components/procurement/ReasonDialog';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
+import { currencySign } from '@/lib/currency';
 
 export default function PurchaseOrderDetailPage() {
     const params = useParams();
@@ -298,8 +299,8 @@ export default function PurchaseOrderDetailPage() {
                                                 <tr key={item.id || idx}>
                                                     <td>{item.itemName || item.description}</td>
                                                     <td className="text-center">{item.quantity}</td>
-                                                    <td className="text-right">₹{(item.unitPrice ?? 0).toLocaleString()}</td>
-                                                    <td className="text-right font-semibold">₹{(item.totalAmount ?? 0).toLocaleString()}</td>
+                                                    <td className="text-right">{currencySign(order?.currency)}{(item.unitPrice ?? 0).toLocaleString()}</td>
+                                                    <td className="text-right font-semibold">{currencySign(order?.currency)}{(item.totalAmount ?? 0).toLocaleString()}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -310,15 +311,15 @@ export default function PurchaseOrderDetailPage() {
                                         <div className="w-64">
                                             <div className="flex justify-between py-2">
                                                 <span className="text-gray-600">Subtotal:</span>
-                                                <span className="font-semibold">₹{(order.subtotal ?? 0).toLocaleString()}</span>
+                                                <span className="font-semibold">{currencySign(order.currency)}{(order.subtotal ?? 0).toLocaleString()}</span>
                                             </div>
                                             <div className="flex justify-between py-2">
                                                 <span className="text-gray-600">Tax:</span>
-                                                <span className="font-semibold">₹{(order.taxAmount ?? 0).toLocaleString()}</span>
+                                                <span className="font-semibold">{currencySign(order.currency)}{(order.taxAmount ?? 0).toLocaleString()}</span>
                                             </div>
                                             <div className="flex justify-between py-2 border-t-2 border-gray-300">
                                                 <span className="text-base font-semibold">Total:</span>
-                                                <span className="text-base font-semibold text-blue-600">₹{(order.totalAmount ?? 0).toLocaleString()}</span>
+                                                <span className="text-base font-semibold text-blue-600">{currencySign(order.currency)}{(order.totalAmount ?? 0).toLocaleString()}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -373,7 +374,7 @@ export default function PurchaseOrderDetailPage() {
                         <CardContent className="text-sm text-gray-700 space-y-1">
                             {order.budgetCommitment ? (
                                 <p>
-                                    ₹{(order.budgetCommitment.amount ?? 0).toLocaleString()} committed against{' '}
+                                    {currencySign(order.currency)}{(order.budgetCommitment.amount ?? 0).toLocaleString()} committed against{' '}
                                     <Link href="/procurement/budget" className="text-blue-600 hover:underline">
                                         {order.budgetCommitment.budgetName}
                                     </Link>

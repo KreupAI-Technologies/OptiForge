@@ -21,6 +21,7 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { bomService } from '@/services/bom.service';
 import { RecalculateCostsModal } from '@/components/production/bom/BOMCostingModals';
 import { ExportCostingModal } from '@/components/production/bom/BOMExportModals';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface CostComponent {
   id: string;
@@ -34,7 +35,7 @@ interface CostComponent {
   costType: 'material' | 'labor' | 'overhead' | 'subcontract';
   percentage: number;
   supplier: string;
-  lastUpdated: string;
+  lastUpdated: string; currency?: string;
 }
 
 interface CostSummary {
@@ -103,7 +104,7 @@ export default function BOMCostingPage() {
             costType,
             percentage: Number(c.percentage ?? 0),
             supplier: c.supplier ?? c.vendor ?? '-',
-            lastUpdated: (c.lastUpdated ?? c.updatedAt ?? c.createdAt ?? '').toString().slice(0, 10),
+            lastUpdated: (c.lastUpdated ?? c.updatedAt ?? c.createdAt ?? '').toString().slice(0, 10), currency: c.currency,
           };
         });
         if (!cancelled) setCostComponents(mapped);
@@ -255,7 +256,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-gray-600">Material Cost</span>
             <Package className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(costSummary.totalMaterialCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(costSummary.totalMaterialCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">{materialPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -264,7 +265,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-gray-600">Labor Cost</span>
             <Users className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(costSummary.totalLaborCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(costSummary.totalLaborCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">{laborPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -273,7 +274,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-gray-600">Overhead Cost</span>
             <Settings className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(costSummary.totalOverheadCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(costSummary.totalOverheadCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">{overheadPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -282,7 +283,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-gray-600">Subcontract</span>
             <Layers className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(costSummary.totalSubcontractCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(costSummary.totalSubcontractCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">{subcontractPercent.toFixed(1)}% of total</div>
         </div>
 
@@ -291,7 +292,7 @@ export default function BOMCostingPage() {
             <span className="text-sm font-medium text-gray-600">Total Mfg Cost</span>
             <Calculator className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">₹{((Number(costSummary.totalManufacturingCost) || 0) / 1000).toFixed(1)}K</div>
+          <div className="text-xl font-semibold text-gray-900">{compactMoney(Number(costSummary.totalManufacturingCost) || 0)}</div>
           <div className="text-xs text-gray-600 mt-1">Base cost</div>
         </div>
       </div>
@@ -352,7 +353,7 @@ export default function BOMCostingPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Manufacturing Cost</span>
-              <span className="text-sm font-medium text-gray-900">₹{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}</span>
+              <span className="text-sm font-medium text-gray-900">{currencySign()}{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Target Margin</span>
@@ -361,12 +362,12 @@ export default function BOMCostingPage() {
             <div className="flex items-center justify-between py-2 border-b border-gray-200">
               <span className="text-sm text-gray-700">Margin Amount</span>
               <span className="text-sm font-medium text-green-900">
-                ₹{(costSummary.sellingPrice - costSummary.totalManufacturingCost).toLocaleString()}
+                {currencySign()}{(costSummary.sellingPrice - costSummary.totalManufacturingCost).toLocaleString()}
               </span>
             </div>
             <div className="flex items-center justify-between rounded-lg mt-3 px-3 py-2 bg-white border border-gray-200">
               <span className="text-base font-semibold text-gray-600">Suggested Selling Price</span>
-              <span className="text-xl font-semibold text-gray-900">₹{(costSummary.sellingPrice ?? 0).toLocaleString()}</span>
+              <span className="text-xl font-semibold text-gray-900">{currencySign()}{(costSummary.sellingPrice ?? 0).toLocaleString()}</span>
             </div>
             <div className="mt-3 text-xs text-gray-600">
               * Margin calculated on manufacturing cost
@@ -475,10 +476,10 @@ export default function BOMCostingPage() {
                       <span className="text-gray-900">{comp.quantity} {comp.unit}</span>
                     </td>
                     <td>
-                      <span className="text-gray-900">₹{(comp.unitCost ?? 0).toLocaleString()}</span>
+                      <span className="text-gray-900">{currencySign(comp.currency)}{(comp.unitCost ?? 0).toLocaleString()}</span>
                     </td>
                     <td>
-                      <span className="font-medium text-gray-900">₹{(comp.totalCost ?? 0).toLocaleString()}</span>
+                      <span className="font-medium text-gray-900">{currencySign(comp.currency)}{(comp.totalCost ?? 0).toLocaleString()}</span>
                     </td>
                     <td>
                       <div className="flex items-center gap-2">
@@ -507,7 +508,7 @@ export default function BOMCostingPage() {
                   Total Manufacturing Cost:
                 </td>
                 <td className="font-semibold text-gray-900">
-                  ₹{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}
+                  {currencySign()}{(costSummary.totalManufacturingCost ?? 0).toLocaleString()}
                 </td>
                 <td className="font-medium text-gray-900">100.0%</td>
                 <td colSpan={2}></td>

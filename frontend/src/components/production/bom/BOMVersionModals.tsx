@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Save, Eye, Edit3, Plus, Calendar, TrendingUp, TrendingDown, Minus, FileText, CheckCircle, Clock, User, AlertCircle, Copy } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 export interface BOMVersion {
   id: string;
@@ -130,13 +131,13 @@ export const ViewVersionDetailsModal: React.FC<ViewVersionDetailsModalProps> = (
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-xs text-gray-600 mb-1">Current Total Cost</p>
-                <p className="text-xl font-semibold text-gray-900">₹{(version.totalCost ?? 0).toLocaleString()}</p>
+                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(version.totalCost ?? 0).toLocaleString()}</p>
               </div>
               {version.previousCost && (
                 <>
                   <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
                     <p className="text-xs text-gray-600 mb-1">Previous Total Cost</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(version.previousCost ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign()}{(version.previousCost ?? 0).toLocaleString()}</p>
                   </div>
                   <div className={`p-3 rounded-lg border ${
                     costChange > 0 ? 'bg-red-50 border-red-200' :

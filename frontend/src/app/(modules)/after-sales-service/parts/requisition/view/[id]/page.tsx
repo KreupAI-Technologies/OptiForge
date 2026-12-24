@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { ShoppingCart, Edit, AlertCircle, Package, Calendar, User, MapPin } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 interface RequisitionItem {
   id?: string;
@@ -51,7 +52,7 @@ const formatDate = (d?: string) => {
 const formatCurrency = (n?: number) =>
   n == null
     ? '—'
-    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+    : new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), maximumFractionDigits: 0 }).format(n);
 
 export default function ViewRequisitionPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);

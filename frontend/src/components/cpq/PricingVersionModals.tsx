@@ -24,6 +24,7 @@ import type {
   ChangeType,
   PriceChange
 } from './PricingVersionControl'
+import { currencySign } from '@/lib/currency';
 
 interface CreateVersionModalProps {
   isOpen: boolean
@@ -325,7 +326,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                     </div>
 
                     <div className="col-span-2">
-                      <label className="block text-xs font-medium text-gray-600 mb-1">Old Price (₹)</label>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Old Price ({currencySign()})</label>
                       <input
                         type="number"
                         value={change.oldPrice}
@@ -336,7 +337,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
                     </div>
 
                     <div className="col-span-2">
-                      <label className="block text-xs font-medium text-gray-600 mb-1">New Price (₹)</label>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">New Price ({currencySign()})</label>
                       <input
                         type="number"
                         value={change.newPrice}
@@ -514,12 +515,12 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
                     <tr key={index}>
                       <td className="text-gray-900 font-mono">{change.productId}</td>
                       <td className="text-gray-900">{change.productName}</td>
-                      <td className="text-gray-600 text-right">₹{(change.oldPrice ?? 0).toLocaleString()}</td>
+                      <td className="text-gray-600 text-right">{currencySign()}{(change.oldPrice ?? 0).toLocaleString()}</td>
                       <td className="text-center">
                         <ArrowRight className="h-4 w-4 text-gray-400" />
                       </td>
                       <td className="text-gray-900 font-semibold text-right">
-                        ₹{(change.newPrice ?? 0).toLocaleString()}
+                        {currencySign()}{(change.newPrice ?? 0).toLocaleString()}
                       </td>
                       <td className="text-right">
                         <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
@@ -675,23 +676,23 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
                           <div className="text-xs text-gray-500 font-mono">{productId}</div>
                         </td>
                         <td className="text-right text-gray-600">
-                          {v1 ? `₹${(v1.oldPrice ?? 0).toLocaleString()}` : '-'}
+                          {v1 ? `${currencySign()}${(v1.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="text-right font-semibold text-gray-900">
-                          {v1 ? `₹${(v1.newPrice ?? 0).toLocaleString()}` : '-'}
+                          {v1 ? `${currencySign()}${(v1.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="text-right text-gray-600">
-                          {v2 ? `₹${(v2.oldPrice ?? 0).toLocaleString()}` : '-'}
+                          {v2 ? `${currencySign()}${(v2.oldPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="text-right font-semibold text-gray-900">
-                          {v2 ? `₹${(v2.newPrice ?? 0).toLocaleString()}` : '-'}
+                          {v2 ? `${currencySign()}${(v2.newPrice ?? 0).toLocaleString()}` : '-'}
                         </td>
                         <td className="text-center">
                           {priceDiff !== 0 && (
                             <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${
                               priceDiff > 0 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                             }`}>
-                              {priceDiff > 0 ? '+' : ''}₹{Math.abs(priceDiff).toLocaleString()}
+                              {priceDiff > 0 ? '+' : ''}{currencySign()}{Math.abs(priceDiff).toLocaleString()}
                             </span>
                           )}
                           {priceDiff === 0 && v1 && v2 && (

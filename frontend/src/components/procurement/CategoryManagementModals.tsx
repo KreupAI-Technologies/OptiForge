@@ -13,9 +13,10 @@ import {
 } from '@/services/procurement-category.service';
 import { exportToCsv } from '@/lib/export';
 import type { Category } from './CategoryManagement';
+import { currencySign } from '@/lib/currency';
 
 const money = (n: number) =>
-  `$${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+  `${currencySign()}${(Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
 const errText = (err: unknown, fallback: string) =>
   err instanceof Error ? err.message : fallback;

@@ -12,7 +12,7 @@ export interface BOQItem {
     specifications?: string;
     itemId?: string;
     itemCode?: string;
-    itemName?: string;
+    itemName?: string; currency?: string;
 }
 
 export interface BOQ {

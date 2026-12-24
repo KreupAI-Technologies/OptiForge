@@ -9,6 +9,7 @@ import { Search, Filter, Eye, Edit2, Send, FileText, CheckCircle, Award, Loader2
 import { RFPService } from '@/services/rfp.service';
 import { RFP as ServiceRFP, RFPStatus } from '@/types/rfp';
 import { currentActorName } from '@/lib/current-actor';
+import { compactMoney } from '@/lib/currency';
 
 interface RFP {
   id: string;
@@ -25,7 +26,7 @@ interface RFP {
   technicalSpecs: string;
   commercialTerms: string;
   competitorInfo: string;
-  winProbability: number;
+  winProbability: number; currency?: string;
 }
 
 const statusColors = {
@@ -111,7 +112,7 @@ export default function RFPPage() {
           technicalSpecs: rfp.technicalSpecifications || '',
           commercialTerms: rfp.paymentTerms || '',
           competitorInfo: rfp.competitorAnalysis || '',
-          winProbability: rfp.winProbability || 50,
+          winProbability: rfp.winProbability || 50, currency: rfp.currency,
         };
       });
 
@@ -372,7 +373,7 @@ export default function RFPPage() {
                     </td>
                     <td>
                       <span className="font-medium text-gray-900">
-                        ₹{((Number(rfp.estimatedValue) || 0) / 100000).toFixed(2)}L
+                        {compactMoney(Number(rfp.estimatedValue) || 0, rfp.currency)}
                       </span>
                     </td>
                     <td>

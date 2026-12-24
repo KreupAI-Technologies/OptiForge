@@ -10,7 +10,7 @@ import {
   Mail,
   Phone,
   Globe,
-  DollarSign,
+  Banknote,
   Calendar,
   FileText,
   Paperclip,
@@ -26,6 +26,7 @@ import {
 import { type LeadFormData as ApiLeadFormData } from '@/lib/api/leads';
 import { crmService } from '@/services/crm.service';
 import { SalesRepOptions, SalesTeamOptions } from '@/components/crm/SalesAssigneeOptions';
+import { currencySign } from '@/lib/currency';
 
 interface LeadFormData {
   // Basic Information
@@ -652,11 +653,11 @@ export default function AddLeadPage() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Revenue Range</option>
-                  <option value="<$1M">Less than $1M</option>
-                  <option value="$1M-$10M">$1M - $10M</option>
-                  <option value="$10M-$50M">$10M - $50M</option>
-                  <option value="$50M-$100M">$50M - $100M</option>
-                  <option value="$100M+">$100M+</option>
+                  <option value="<$1M">Less than {currencySign()}1M</option>
+                  <option value="$1M-$10M">{currencySign()}1M - {currencySign()}10M</option>
+                  <option value="$10M-$50M">{currencySign()}10M - {currencySign()}50M</option>
+                  <option value="$50M-$100M">{currencySign()}50M - {currencySign()}100M</option>
+                  <option value="$100M+">{currencySign()}100M+</option>
                 </select>
               </div>
             </div>
@@ -1053,7 +1054,7 @@ export default function AddLeadPage() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Estimated Deal Value</label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                   <input
                     type="number"
                     value={formData.estimatedValue}

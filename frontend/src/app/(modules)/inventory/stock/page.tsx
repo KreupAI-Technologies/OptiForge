@@ -13,6 +13,7 @@ import { inventoryService } from '@/services/InventoryService';
 import { addStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
 import { dateText } from '@/lib/date-text';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface StockItem {
   id: string;
@@ -346,7 +347,7 @@ export default function StockPage() {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">
-                  ${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K
+                  {compactMoney(Number(stats.totalValue) || 0)}
                 </p>
               </div>
               <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -453,14 +454,14 @@ export default function StockPage() {
                   <div className="font-semibold text-gray-900">
                     {item.currentStock} {item.unit}
                   </div>
-                  <div className="text-xs text-gray-500">${Number(item.unitCost ?? 0).toFixed(2)}/{item.unit}</div>
+                  <div className="text-xs text-gray-500">{currencySign()}{Number(item.unitCost ?? 0).toFixed(2)}/{item.unit}</div>
                 </td>
                 <td>
                   <div className="text-gray-700">Min: {item.reorderLevel || '—'}</div>
                   <div className="text-gray-700">Max: {item.maxLevel || '—'}</div>
                 </td>
                 <td className="font-mono text-gray-600">{item.location}</td>
-                <td className="font-semibold text-green-700">${(item.totalValue ?? 0).toLocaleString()}</td>
+                <td className="font-semibold text-green-700">{currencySign()}{(item.totalValue ?? 0).toLocaleString()}</td>
                 <td>
                   <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusColors[item.status]}`}>
                     {statusLabels[item.status]}

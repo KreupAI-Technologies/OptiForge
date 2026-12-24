@@ -7,6 +7,7 @@ import { ReportDetailPage } from '@/components/reports/ReportDetailPage';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { fetchReportRows } from '@/services/reports-management.service';
+import { compactMoney } from '@/lib/currency';
 
 interface QuotationRow {
     id: string;
@@ -97,7 +98,7 @@ function QuotationsStatusContent() {
                                     <td className="font-medium text-blue-600">{quote.number}</td>
                                     <td className="text-gray-500">{quote.date}</td>
                                     <td className="text-gray-900">{quote.customer}</td>
-                                    <td className="text-right font-medium">₹{((Number(quote.value) || 0) / 1000).toFixed(0)}K</td>
+                                    <td className="text-right font-medium">{compactMoney(Number(quote.value) || 0)}</td>
                                     <td>
                                         <span className={`px-1.5 inline-flex text-xs leading-5 font-semibold rounded ${quote.status === 'Accepted' ? 'bg-green-100 text-green-800' :
                                                 quote.status === 'Sent' ? 'bg-blue-100 text-blue-800' :

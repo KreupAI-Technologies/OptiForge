@@ -5,7 +5,7 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react'
 import {
   Briefcase,
-  DollarSign,
+  Banknote,
   TrendingUp,
   TrendingDown,
   Settings,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'
+import { companyCurrency } from '@/lib/currency';
 
 interface JobCost {
   id: string
@@ -204,7 +205,7 @@ export default function JobCostingPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
     }).format(Math.abs(amount))
@@ -277,7 +278,7 @@ export default function JobCostingPage() {
                 <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(totalEstimatedCost)}</p>
                 <p className="text-xs text-gray-600 mt-1">Budgeted cost</p>
               </div>
-              <DollarSign className="h-4 w-4 text-gray-400" />
+              <Banknote className="h-4 w-4 text-gray-400" />
             </div>
           </div>
 
@@ -415,7 +416,7 @@ export default function JobCostingPage() {
                   {/* Actual */}
                   <div>
                     <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-orange-600" />
+                      <Banknote className="h-4 w-4 text-orange-600" />
                       Actual Cost
                     </h4>
                     <div className="space-y-2">

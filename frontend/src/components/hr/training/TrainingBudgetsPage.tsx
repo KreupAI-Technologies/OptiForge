@@ -6,6 +6,7 @@ import { Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { HrTrainingService, num, type TrainingBudget } from '@/services/hr-training.service';
 import { BudgetPanel } from './TrainingPanels';
+import { currencySign } from '@/lib/currency';
 
 /** Training budgets (allocated, used, remaining) on /hr/training-budgets. */
 export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtitle: string }) {
@@ -64,7 +65,7 @@ export function TrainingBudgetsPage({ title, subtitle }: { title: string; subtit
         ].map(([k, v, tone]) => (
           <div key={k as string} className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600">{k}</p>
-            <p className={`text-xl font-semibold ${tone}`}>₹{(v as number).toLocaleString('en-IN')}</p>
+            <p className={`text-xl font-semibold ${tone}`}>{currencySign()}{(v as number).toLocaleString('en-IN')}</p>
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@ import { costEstimateService } from '@/services/estimation-cost-estimate.service
 import { estimationCommentService } from '@/services/estimation-comment.service'
 import { ArrowLeft, Send, User, Calendar } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 const companyId = 'default-company-id'
 
@@ -21,6 +22,8 @@ interface Comment {
 }
 
 export default function EstimateCommentsPage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter()
   const params = useParams()
   const estimateId = params?.id as string
@@ -68,6 +71,7 @@ export default function EstimateCommentsPage() {
     const loadEstimate = async () => {
       try {
         const est = await costEstimateService.findOne(companyId, estimateId)
+        setDocCurrency((est as { currency?: string } | null)?.currency);
         if (!mounted || !est) return
         setEstimateData({
           estimateNumber: est.estimateNumber || '',
@@ -179,7 +183,7 @@ export default function EstimateCommentsPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-gray-600">Estimated Value</p>
-                    <p className="text-xl font-semibold text-gray-900">₹{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
+                    <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(estimateData.estimatedValue ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
               </div>

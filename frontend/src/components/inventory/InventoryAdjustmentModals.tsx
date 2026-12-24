@@ -8,6 +8,7 @@ import { ItemPicker } from '@/components/inventory/StockPickers'
 import { AttachmentsService } from '@/services/attachments.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
+import { currencySign } from '@/lib/currency';
 
 // ==================== INTERFACES ====================
 
@@ -25,7 +26,7 @@ export interface AdjustmentItem {
   costImpact: number
   uom?: string
   /** Cost per unit; without one the current stock cost is used. */
-  valuationRate?: number
+  valuationRate?: number; currency?: string;
 }
 
 export interface StockAdjustmentData {
@@ -437,7 +438,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                       <td className={`border border-gray-300 px-3 py-2 text-right ${
                         formData.totalCostImpact > 0 ? 'text-green-600' : formData.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
-                        ${Number(formData.totalCostImpact ?? 0).toFixed(2)}
+                        {currencySign()}{Number(formData.totalCostImpact ?? 0).toFixed(2)}
                       </td>
                       <td className="border border-gray-300"></td>
                     </tr>
@@ -778,7 +779,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                         <td className={`border border-gray-300 px-3 py-2 text-right ${
                           item.costImpact > 0 ? 'text-green-600' : 'text-red-600'
                         }`}>
-                          ${Number(item.costImpact ?? 0).toFixed(2)}
+                          {currencySign()}{Number(item.costImpact ?? 0).toFixed(2)}
                         </td>
                       </tr>
                     ))}
@@ -933,7 +934,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                       <td className={`border border-gray-300 px-3 py-2 text-right ${
                         item.costImpact > 0 ? 'text-green-600' : item.costImpact < 0 ? 'text-red-600' : 'text-gray-600'
                       }`}>
-                        ${Number(item.costImpact ?? 0).toFixed(2)}
+                        {currencySign(item.currency)}{Number(item.costImpact ?? 0).toFixed(2)}
                       </td>
                       <td className="border border-gray-300">{item.reason}</td>
                     </tr>
@@ -945,7 +946,7 @@ export const ViewAdjustmentDetailsModal: React.FC<ViewAdjustmentDetailsModalProp
                     <td className={`border border-gray-300 px-3 py-2 text-right ${
                       adjustment.totalCostImpact > 0 ? 'text-green-600' : adjustment.totalCostImpact < 0 ? 'text-red-600' : 'text-gray-600'
                     }`}>
-                      ${Number(adjustment.totalCostImpact ?? 0).toFixed(2)}
+                      {currencySign()}{Number(adjustment.totalCostImpact ?? 0).toFixed(2)}
                     </td>
                     <td className="border border-gray-300"></td>
                   </tr>

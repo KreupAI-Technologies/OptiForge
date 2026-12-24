@@ -302,7 +302,7 @@ export function toRecommendations(rows: any[]): Recommendation[] {
           ? asList(r.recommendedActions).map((a, i) => ({ label: a.action, primary: i === 0 }))
           : [{ label: 'Accept', primary: true }],
         generatedAt: date(r.generatedAt),
-        expiresAt: r.expiresAt ? date(r.expiresAt) : undefined,
+        expiresAt: r.expiresAt ? date(r.expiresAt) : undefined, currency: r.currency,
       };
     });
 }
@@ -421,7 +421,7 @@ export function toReorderSuggestions(risks: any[]): { suggestions: ReorderSugges
         confidence: 'medium',
         daysToStockout: num(item.daysOfSupply),
         preferredVendor: r.supplierName ?? '',
-        alternativeVendors: asList(r.alternateSuppliers).map((a: any) => a.supplierName),
+        alternativeVendors: asList(r.alternateSuppliers).map((a: any) => a.supplierName), currency: item.currency,
       } as ReorderSuggestion);
     }
   }

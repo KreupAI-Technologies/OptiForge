@@ -10,6 +10,7 @@ import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportReport } from '@/lib/report-export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface FleetData {
     totalVehicles: number;
@@ -91,7 +92,7 @@ export default function FleetUtilizationReport() {
                 />
                 <ClickableKPICard
                     title="Maintenance Cost"
-                    value={`$${((Number(data.maintenanceCost) || 0) / 1000).toFixed(0)}K`}
+                    value={`${compactMoney(Number(data.maintenanceCost) || 0)}`}
                     color="orange"
                     onClick={() => router.push('/reports/logistics/fleet/status?status=Maintenance')}
                 />
@@ -127,7 +128,7 @@ export default function FleetUtilizationReport() {
                                         </div>
                                     </td>
                                     <td className="text-right">{(vehicle.mileage ?? 0).toLocaleString()}</td>
-                                    <td className="text-right font-semibold">${vehicle.fuel}</td>
+                                    <td className="text-right font-semibold">{currencySign()}{vehicle.fuel}</td>
                                 </ClickableTableRow>
                             ))}
                         </tbody>

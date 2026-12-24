@@ -10,8 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, DollarSign, TrendingDown, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Plus, Banknote, TrendingDown, CheckCircle, XCircle, Clock } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { currencySign } from '@/lib/currency';
 
 interface PettyCashTransaction {
     id: string;
@@ -175,10 +176,10 @@ export default function PettyCashPage() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-sm font-medium text-gray-600">Current Balance</CardTitle>
-                        <DollarSign className="h-4 w-4 text-green-600" />
+                        <Banknote className="h-4 w-4 text-green-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-green-600">${balance.toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-green-600">{currencySign()}{balance.toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">Available cash</p>
                     </CardContent>
                 </Card>
@@ -189,7 +190,7 @@ export default function PettyCashPage() {
                         <TrendingDown className="h-4 w-4 text-red-600" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-xl font-semibold text-red-600">${(stats.spent ?? 0).toLocaleString()}</div>
+                        <div className="text-xl font-semibold text-red-600">{currencySign()}{(stats.spent ?? 0).toLocaleString()}</div>
                         <p className="text-xs text-gray-500 mt-1">This month</p>
                     </CardContent>
                 </Card>
@@ -223,7 +224,7 @@ export default function PettyCashPage() {
             ) : transactions.length === 0 ? (
                 <Card>
                     <CardContent className="text-center py-12">
-                        <DollarSign className="mx-auto h-5 w-5 text-gray-400 mb-2" />
+                        <Banknote className="mx-auto h-5 w-5 text-gray-400 mb-2" />
                         <p className="text-gray-500 mb-2">No petty cash transactions found</p>
                         <Button onClick={() => setShowForm(true)}>
                             <Plus className="mr-2 h-4 w-4" />
@@ -261,7 +262,7 @@ export default function PettyCashPage() {
                                             <td>{txn.purpose}</td>
                                             <td>{txn.category}</td>
                                             <td className="text-right font-medium">
-                                                ${Number(txn.amount).toLocaleString()}
+                                                {currencySign()}{Number(txn.amount).toLocaleString()}
                                             </td>
                                             <td className="text-center">
                                                 {txn.receiptNumber || '-'}

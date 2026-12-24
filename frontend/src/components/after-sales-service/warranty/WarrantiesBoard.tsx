@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { fmtDate, humanise, Warranty, WARRANTY_STATE_LABEL, WARRANTY_STATE_TONE, warrantyService, WarrantyStats } from '@/services/warranty.service';
 import { WARRANTY_ACTION_LABEL, WarrantyAction, WarrantyActionDialog, warrantyActions } from './WarrantyDialogs';
+import { currencySign } from '@/lib/currency';
 
 export type WarrantyPreset = 'all' | 'active' | 'expired';
 const PRESETS: Record<WarrantyPreset, { title: string; subtitle: string; state?: string }> = {
@@ -76,7 +77,7 @@ export function WarrantiesBoard({ preset = 'all' }: { preset?: WarrantyPreset })
             ['Expired', stats.expired],
             ['Pending claims', stats.pendingClaims],
             ['Approval rate', stats.approvalRate != null ? `${stats.approvalRate}%` : '-'],
-            ['Approved value', `₹${Number(stats.approvedValue).toLocaleString('en-IN')}`],
+            ['Approved value', `${currencySign()}${Number(stats.approvedValue).toLocaleString('en-IN')}`],
           ].map(([k, v]) => (
             <div key={String(k)} className="bg-white border rounded-lg p-3">
               <p className="text-xs text-gray-500">{k}</p>

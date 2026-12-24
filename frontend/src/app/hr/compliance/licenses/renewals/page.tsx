@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Calendar, CheckCircle, AlertCircle, Clock, FileText, Upload, RefreshCw } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface LicenseRenewal {
   id: string;
@@ -160,7 +161,7 @@ export default function Page() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0
     }).format(amount);
   };
@@ -417,7 +418,7 @@ export default function Page() {
               <div><span className="text-gray-500">Status:</span> <span className="font-medium text-gray-900">{detailRenewal.renewalStatus}</span></div>
               <div><span className="text-gray-500">Priority:</span> <span className="font-medium text-gray-900">{detailRenewal.priority}</span></div>
               <div><span className="text-gray-500">Assigned To:</span> <span className="font-medium text-gray-900">{detailRenewal.assignedTo}</span></div>
-              {detailRenewal.renewalCost !== undefined && <div><span className="text-gray-500">Renewal Cost:</span> <span className="font-medium text-gray-900">₹{(detailRenewal.renewalCost ?? 0).toLocaleString()}</span></div>}
+              {detailRenewal.renewalCost !== undefined && <div><span className="text-gray-500">Renewal Cost:</span> <span className="font-medium text-gray-900">{currencySign()}{(detailRenewal.renewalCost ?? 0).toLocaleString()}</span></div>}
               {detailRenewal.applicationNumber && <div><span className="text-gray-500">Application Number:</span> <span className="font-medium text-gray-900">{detailRenewal.applicationNumber}</span></div>}
               {detailRenewal.newExpiryDate && <div><span className="text-gray-500">New Expiry Date:</span> <span className="font-medium text-gray-900">{detailRenewal.newExpiryDate}</span></div>}
             </div>

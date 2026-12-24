@@ -5,11 +5,12 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
-import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, FileText, IndianRupee, Receipt, RefreshCw, Search, TrendingDown, TrendingUp, Truck } from 'lucide-react';
+import { AlertTriangle, BarChart3, CheckCircle2, Clock, Eye, FileText, Banknote, Receipt, RefreshCw, Search, TrendingDown, TrendingUp, Truck } from 'lucide-react';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { AuditRecord, TOLERANCE, auditSummary, toAuditRecord } from '@/components/logistics/freight-audit';
+import { currencySign } from '@/lib/currency';
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const inr = (n: number) => `${currencySign()}${Math.round(n).toLocaleString('en-IN')}`;
 
 const FILTERS = [
   ['all', 'All'],
@@ -76,7 +77,7 @@ function BillDialog({ record, onClose, onSaved }: { record: AuditRecord; onClose
           <input type="date" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
         </label>
         <label className="block text-xs font-medium text-gray-700">
-          Amount billed (₹)
+          Amount billed ({currencySign()})
           <input type="number" min="0" step="0.01" className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" value={billedAmount} onChange={(e) => setBilledAmount(e.target.value)} />
         </label>
         {diff !== null && (
@@ -170,7 +171,7 @@ export default function FreightAuditPage() {
       <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
         <Stat label="Bills checked" value={summary.billedCount} icon={<FileText className="w-4 h-4" />} tone="text-gray-900" />
         <Stat label="Discrepancies" value={summary.discrepancies} icon={<AlertTriangle className="w-4 h-4" />} tone="text-red-600" />
-        <Stat label="Overbilled" value={inr(summary.overbilledAmount)} icon={<IndianRupee className="w-4 h-4" />} tone="text-red-600" />
+        <Stat label="Overbilled" value={inr(summary.overbilledAmount)} icon={<Banknote className="w-4 h-4" />} tone="text-red-600" />
         <Stat label="Pending review" value={summary.pendingReview} icon={<Clock className="w-4 h-4" />} tone="text-yellow-600" />
         <Stat label="Bill accuracy" value={summary.accuracy === null ? '—' : `${summary.accuracy}%`} icon={<CheckCircle2 className="w-4 h-4" />} tone="text-blue-600" />
         <Stat
@@ -300,7 +301,7 @@ export default function FreightAuditPage() {
 
         <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
           <h4 className="text-sm font-semibold text-orange-800 mb-2 flex items-center gap-2 capitalize">
-            <IndianRupee className="w-4 h-4" /> Overbilled (by invoice date)
+            <Banknote className="w-4 h-4" /> Overbilled (by invoice date)
           </h4>
           <ul className="space-y-2 text-xs text-orange-800">
             <li className="flex justify-between"><span>This month</span><span className="font-semibold">{inr(summary.overbilled.thisMonth)}</span></li>

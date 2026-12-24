@@ -10,14 +10,12 @@ interface LocalizationPrefs {
   language: string;
   timezone: string;
   dateFormat: string;
-  currency: string;
 }
 
 const DEFAULT_PREFS: LocalizationPrefs = {
   language: 'en',
   timezone: 'Asia/Kolkata',
   dateFormat: 'DD/MM/YYYY',
-  currency: 'INR',
 };
 
 const LANGUAGES = [
@@ -38,14 +36,6 @@ const TIMEZONES = [
 ];
 
 const DATE_FORMATS = ['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD', 'DD-MMM-YYYY'];
-
-const CURRENCIES = [
-  { value: 'INR', label: 'INR — Indian Rupee (₹)' },
-  { value: 'USD', label: 'USD — US Dollar ($)' },
-  { value: 'EUR', label: 'EUR — Euro (€)' },
-  { value: 'AED', label: 'AED — UAE Dirham (د.إ)' },
-  { value: 'GBP', label: 'GBP — British Pound (£)' },
-];
 
 const CONFIG_KEY = 'preferences.localization';
 
@@ -152,14 +142,7 @@ export default function LocalizationSettingsPage() {
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Currency</label>
-                <select value={prefs.currency} onChange={(e) => update('currency', e.target.value)} className={selectClass}>
-                  {CURRENCIES.map((c) => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
-                  ))}
-                </select>
-              </div>
+              <p className="text-xs text-gray-600">Amounts are shown in the company&apos;s base currency, set under Common masters, Company master.</p>
             </>
           )}
         </div>

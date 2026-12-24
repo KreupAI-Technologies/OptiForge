@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { useUserPreferenceOptional } from '@/contexts/UserPreferenceContext';
 import { hexToRgbTriplet } from '@/lib/branding';
+import { setCompanyCurrency } from '@/lib/currency';
 
 export interface CompanyBranding {
   primaryColor: string | null;
@@ -11,6 +12,8 @@ export interface CompanyBranding {
   showLogoInHeader: boolean;
   logo: string | null;
   companyName: string | null;
+  /** The company's base currency, such as INR. */
+  currency?: string | null;
 }
 
 /** Sets the company's accent colour (or restores the palette's own). */
@@ -31,6 +34,7 @@ export function useCompanyBranding(): CompanyBranding | null {
       .get<CompanyBranding>('/auth/active-company/branding')
       .then((res) => {
         if (cancelled) return;
+        setCompanyCurrency(res.data?.currency);
         setBranding(res.data);
         setCompanyColor?.(res.data?.primaryColor ?? null);
         applyAccent(res.data?.accentColor);

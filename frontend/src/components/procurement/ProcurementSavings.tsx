@@ -4,7 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf, percentText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { DollarSign, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity } from 'lucide-react';
+import { Banknote, TrendingUp, Target, Zap, BarChart3, Plus, Edit, Trash2, RefreshCw, CheckCircle, AlertCircle, FileText, Star, Activity } from 'lucide-react';
 import { procurementSavingsService } from '@/services/procurement-savings.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { money } from '@/components/ui/LiveTabShell';
@@ -12,6 +12,7 @@ import { ComparePeriodsModal, SavingsBaselinesModal } from './ProcurementSavings
 import {
   Line, BarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ComposedChart
 } from 'recharts';
+import { currencySign } from '@/lib/currency';
 
 export interface SavingsInitiative {
   id: string;
@@ -185,7 +186,7 @@ const ProcurementSavings: React.FC = () => {
     const title = window.prompt('Initiative title:');
     if (!title) return;
     const category = window.prompt('Category (optional):') ?? undefined;
-    const targetSavings = Number(window.prompt('Target savings ($):', '0') ?? 0) || 0;
+    const targetSavings = Number(window.prompt(`Target savings (${currencySign()}):`, '0') ?? 0) || 0;
     try {
       await procurementSavingsService.createInitiative({
         title,
@@ -204,7 +205,7 @@ const ProcurementSavings: React.FC = () => {
   const handleEditInitiative = async (initiative: SavingsInitiative) => {
     const name = window.prompt('Initiative title:', initiative.name)?.trim();
     if (!name) return;
-    const actualStr = window.prompt('Actual savings ($):', String(initiative.actualSavings));
+    const actualStr = window.prompt(`Actual savings (${currencySign()}):`, String(initiative.actualSavings));
     if (actualStr === null) return;
     const actualSavings = Number(actualStr) || 0;
     try {
@@ -266,7 +267,7 @@ const ProcurementSavings: React.FC = () => {
               disabled={calculating}
               title="Calculate Savings"
             >
-              <DollarSign />
+              <Banknote />
               <span>{calculating ? 'Calculating…' : 'Calculate'}</span>
             </Button>
             <Button
@@ -285,7 +286,7 @@ const ProcurementSavings: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="bg-white rounded-lg p-3">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-5 w-5 text-green-500" />
+            <Banknote className="h-5 w-5 text-green-500" />
             <span className="text-sm text-gray-500">{totalInitiatives} initiatives</span>
           </div>
           <p className="text-xl font-semibold">{money(totalActualSavings)}</p>
@@ -758,7 +759,7 @@ const ProcurementSavings: React.FC = () => {
                   disabled={calculating}
                   className="w-full"
                 >
-                  <DollarSign />
+                  <Banknote />
                   <span>{calculating ? 'Calculating…' : 'Calculate Savings'}</span>
                 </Button>
                 <Button

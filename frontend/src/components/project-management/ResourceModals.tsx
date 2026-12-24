@@ -15,6 +15,7 @@ import {
   Target,
   Download,
 } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -1566,7 +1567,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
     overtimeRate: resource.costRate * 1.5,
     holidayRate: resource.costRate * 2,
     billingRate: resource.costRate * 1.3,
-    currency: 'INR',
+    currency: companyCurrency(),
     effectiveFrom: '',
   });
 
@@ -1581,7 +1582,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
     }).format(amount);
   };
@@ -2328,7 +2329,7 @@ export function ResourceComparisonModal({ isOpen, onClose, resources, onSelect }
                       </div>
                     </td>
                     <td>
-                      <p className="font-medium text-gray-900">₹{(resource.costRate ?? 0).toLocaleString()}/day</p>
+                      <p className="font-medium text-gray-900">{currencySign()}{(resource.costRate ?? 0).toLocaleString()}/day</p>
                     </td>
                     <td>
                       <div className="flex items-center gap-2">

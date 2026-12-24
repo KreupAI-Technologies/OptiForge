@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react'
 import { X, ShoppingCart, AlertTriangle, CheckCircle, Calendar, User, Send } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface Material {
   itemCode: string
@@ -223,7 +224,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
                     </div>
 
                     <div className="col-span-12 md:col-span-3">
-                      <label className="block text-xs font-medium text-gray-700 mb-1">Estimated Cost (₹)</label>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">Estimated Cost ({currencySign()})</label>
                       <input
                         type="number"
                         value={item.estimatedCost}
@@ -265,7 +266,7 @@ export function PurchaseRequisitionModal({ isOpen, onClose, materials, woNumber,
             <div className="flex justify-between items-center">
               <span className="text-sm font-semibold text-gray-900">Total Estimated Procurement Cost:</span>
               <span className="text-xl font-semibold text-gray-900">
-                ₹{calculateTotalEstimatedCost().toLocaleString('en-IN')}
+                {currencySign()}{calculateTotalEstimatedCost().toLocaleString('en-IN')}
               </span>
             </div>
           </div>

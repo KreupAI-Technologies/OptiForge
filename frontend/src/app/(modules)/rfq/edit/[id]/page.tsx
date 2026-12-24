@@ -17,6 +17,7 @@ import {
   AlertCircle,
   CheckCircle,
 } from 'lucide-react';
+import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
 interface RFQItem {
@@ -240,7 +241,7 @@ export default function EditRFQPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       maximumFractionDigits: 0,
     }).format(amount);
   };
@@ -253,7 +254,7 @@ export default function EditRFQPage() {
       department: formData.category || 'General',
       responseDeadline: formData.closingDate,
       requiredDeliveryDate: formData.closingDate,
-      currency: 'INR',
+      currency: companyCurrency(),
       notes: formData.notesToVendors || undefined,
       terms: formData.termsAndConditions || undefined,
       items: (formData.items ?? []).map((it) => ({

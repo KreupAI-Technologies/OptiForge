@@ -14,6 +14,7 @@ import {
   UpdateActionStatusData, VerifyRCAData
 } from '@/components/production/downtime/DowntimeRCAModals';
 import { ExportRCAReportModal, ExportRCAConfig } from '@/components/production/downtime/DowntimeExportModals';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 // Local interface definitions for RCA investigation view models
 interface CorrectiveAction {
@@ -54,7 +55,7 @@ interface RCAInvestigation {
   targetCloseDate: string;
   actualCloseDate: string | null;
   verifiedBy: string | null;
-  verificationDate: string | null;
+  verificationDate: string | null; currency?: string;
 }
 
 interface RootCause {
@@ -162,7 +163,7 @@ export default function DowntimeRCAPage() {
             targetCloseDate: String(r?.targetCloseDate ?? ''),
             actualCloseDate: r?.actualCloseDate != null ? String(r.actualCloseDate) : null,
             verifiedBy: r?.verifiedBy != null ? String(r.verifiedBy) : null,
-            verificationDate: r?.verificationDate != null ? String(r.verificationDate) : null,
+            verificationDate: r?.verificationDate != null ? String(r.verificationDate) : null, currency: r?.currency,
           };
         });
         if (!cancelled) setRcaInvestigations(mapped);
@@ -508,7 +509,7 @@ export default function DowntimeRCAPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Est. Cost</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{(totalEstimatedCost / 100000).toFixed(1)}L</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(totalEstimatedCost, sharedCurrency(rcaInvestigations))}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
               <AlertTriangle className="h-4 w-4" />
@@ -586,7 +587,7 @@ export default function DowntimeRCAPage() {
               </div>
               <div className="p-3 bg-orange-50 rounded-lg">
                 <p className="text-xs text-orange-600">Est. Cost</p>
-                <p className="text-sm font-semibold text-orange-900">₹{((Number(rca.estimatedCost) || 0) / 1000).toFixed(0)}K</p>
+                <p className="text-sm font-semibold text-orange-900">{compactMoney(Number(rca.estimatedCost) || 0, rca.currency)}</p>
               </div>
               <div className="p-3 bg-green-50 rounded-lg">
                 <p className="text-xs text-green-600">Target Close</p>
@@ -682,7 +683,7 @@ export default function DowntimeRCAPage() {
                     </div>
                     {rca.actualCost && (
                       <p className="text-sm text-green-700 mt-1">
-                        Actual Cost: ₹{(rca.actualCost ?? 0).toLocaleString()} (vs Estimated: ₹{(rca.estimatedCost ?? 0).toLocaleString()})
+                        Actual Cost: {currencySign(rca.currency)}{(rca.actualCost ?? 0).toLocaleString()} (vs Estimated: {currencySign(rca.currency)}{(rca.estimatedCost ?? 0).toLocaleString()})
                       </p>
                     )}
                   </div>

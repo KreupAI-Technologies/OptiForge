@@ -2,6 +2,7 @@
 
 import { dateText } from '@/lib/date-text';
 import React from 'react';
+import { companyCurrency } from '@/lib/currency';
 
 export interface HistoricalProject {
   id: string;
@@ -45,7 +46,7 @@ export const HistoricalBenchmarking: React.FC<HistoricalBenchmarkingProps> = ({
   currentEstimate,
   similarProjects,
   metrics,
-  currency = 'INR',
+  currency = companyCurrency(),
   className = '',
 }) => {
   const money = (n: number) =>

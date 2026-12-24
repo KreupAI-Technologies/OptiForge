@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { GitCompare } from 'lucide-react';
 import { cpqAnalyticsLiveService, type CPQQuoteVersionRow } from '@/services/cpq/cpq-analytics-live.service'
+import { companyCurrency } from '@/lib/currency';
 
 const MAX = 3
-const money = (n: number, currency = 'INR') =>
+const money = (n: number, currency = companyCurrency()) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
 
 /** Side-by-side comparison of the versions of a revised quote. */

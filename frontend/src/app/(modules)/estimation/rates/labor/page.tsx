@@ -19,6 +19,7 @@ import {
   Award
 } from 'lucide-react'
 import { rowMatches } from '@/lib/row-search'
+import { currencySign } from '@/lib/currency';
 
 interface LaborRate {
   id: string
@@ -31,7 +32,7 @@ interface LaborRate {
   holidayRate: number
   effectiveFrom: string
   lastUpdated: string
-  status: 'active' | 'inactive'
+  status: 'active' | 'inactive'; currency?: string;
 }
 
 const SKILL_LEVELS: LaborRate['skillLevel'][] = ['trainee', 'skilled', 'expert', 'supervisor']
@@ -110,7 +111,7 @@ export default function LaborRatesPage() {
             holidayRate: Number(r.maximumRate ?? Number(r.standardRate ?? 0) * 2),
             effectiveFrom: r.effectiveFrom ?? '',
             lastUpdated: r.updatedAt ?? '',
-            status: r.isActive === false ? 'inactive' : 'active',
+            status: r.isActive === false ? 'inactive' : 'active', currency: r.currency,
           }
         })
         if (!cancelled) setLaborRates(mapped)
@@ -240,7 +241,7 @@ export default function LaborRatesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Rate</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">₹{avgRate.toFixed(0)}/hr</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{avgRate.toFixed(0)}/hr</p>
               <p className="text-xs text-gray-600 mt-1">Standard rate</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
@@ -331,15 +332,15 @@ export default function LaborRatesPage() {
                         <span className="text-xs text-gray-600">/hr</span>
                       </div>
                     ) : (
-                      <p className="font-semibold text-gray-900">₹{labor.standardRate}/hr</p>
+                      <p className="font-semibold text-gray-900">{currencySign(labor.currency)}{labor.standardRate}/hr</p>
                     )}
                   </td>
                   <td>
-                    <p className="font-medium text-orange-600">₹{labor.overtimeRate}/hr</p>
+                    <p className="font-medium text-orange-600">{currencySign(labor.currency)}{labor.overtimeRate}/hr</p>
                     <p className="text-xs text-gray-600">1.5x standard</p>
                   </td>
                   <td>
-                    <p className="font-medium text-red-600">₹{labor.holidayRate}/hr</p>
+                    <p className="font-medium text-red-600">{currencySign(labor.currency)}{labor.holidayRate}/hr</p>
                     <p className="text-xs text-gray-600">2x standard</p>
                   </td>
                   <td>

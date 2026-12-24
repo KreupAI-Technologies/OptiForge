@@ -1,4 +1,5 @@
 import type { PurchaseReturnStatus } from '@/services/purchase-return.service'
+import { companyCurrency } from '@/lib/currency';
 
 export const STATUS_STYLE: Record<PurchaseReturnStatus, string> = {
   Draft: 'bg-gray-100 text-gray-700',
@@ -12,8 +13,8 @@ export const STATUS_STYLE: Record<PurchaseReturnStatus, string> = {
   Cancelled: 'bg-gray-200 text-gray-500',
 }
 
-export const formatMoney = (amount: number | undefined, currency = 'INR') =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR', maximumFractionDigits: 2 }).format(
+export const formatMoney = (amount: number | undefined, currency = companyCurrency()) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || companyCurrency(), maximumFractionDigits: 2 }).format(
     Number(amount ?? 0),
   )
 

@@ -24,11 +24,12 @@ import {
   type AssetRequest,
   type Vehicle,
 } from '@/services/hr-assets.service';
+import { currencySign } from '@/lib/currency';
 
 const day = (v?: string | null) => (v ? String(v).slice(0, 10) : '-');
 const today = () => new Date().toISOString().slice(0, 10);
 const norm = (v?: string | null) => String(v ?? '').toLowerCase();
-const money = (v?: number | string | null) => (v === null || v === undefined || v === '' ? '-' : `₹${Number(v).toLocaleString('en-IN')}`);
+const money = (v?: number | string | null) => (v === null || v === undefined || v === '' ? '-' : `${currencySign()}${Number(v).toLocaleString('en-IN')}`);
 
 export function errorText(e: unknown, fallback: string) {
   const d = (e as any)?.response?.data;

@@ -112,7 +112,7 @@ export class ProductivityMetric {
     costPerUnit: number;
   } | null;
 
-  @Column({ type: 'varchar', length: 3, default: 'USD' })
+  @Column({ type: 'varchar', length: 3, default: 'INR' })
   currency: string;
 
   @Column({

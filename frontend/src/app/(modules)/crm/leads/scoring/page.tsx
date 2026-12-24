@@ -7,7 +7,7 @@ import { crmService } from '@/services/crm.service';
 import {
   Star,
   Users,
-  DollarSign,
+  Banknote,
   Target,
   Award,
   ChevronRight,
@@ -21,6 +21,7 @@ import {
   Mail,
   Phone,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ScoredLead {
   id: string;
@@ -80,7 +81,7 @@ export default function LeadScoringPage() {
             engagement: 0,
             interest: 0,
             sourceQuality: 0,
-          },
+          }, currency: l?.currency,
         }));
         setError(null);
         setLeads(mapped);
@@ -192,9 +193,9 @@ export default function LeadScoringPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">${((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
             </div>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -287,8 +288,8 @@ export default function LeadScoringPage() {
                       {lead.company}
                     </div>
                     <div className="flex items-center text-gray-600">
-                      <DollarSign className="h-4 w-4 mr-2" />
-                      ${(lead.value ?? 0).toLocaleString()}
+                      <Banknote className="h-4 w-4 mr-2" />
+                      {currencySign()}{(lead.value ?? 0).toLocaleString()}
                     </div>
                     <div className="flex items-center text-gray-600">
                       <Mail className="h-4 w-4 mr-2" />

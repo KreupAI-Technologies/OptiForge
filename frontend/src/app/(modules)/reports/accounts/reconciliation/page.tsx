@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { currencySign } from '@/lib/currency';
 
 /**
  * Bank reconciliation position per bank account, from the live dataset
@@ -52,7 +53,7 @@ interface AccountPosition {
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 const money = (v: number | null | undefined) =>
-  v === null || v === undefined ? '—' : `₹${inr.format(v)}`;
+  v === null || v === undefined ? '—' : `${currencySign()}${inr.format(v)}`;
 
 export default function BankReconciliationReport() {
   const router = useRouter();

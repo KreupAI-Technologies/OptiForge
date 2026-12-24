@@ -11,11 +11,12 @@ import {
   TrendingUp,
   TrendingDown,
   Clock,
-  IndianRupee,
+  Banknote,
   Play,
   BarChart3,
   CheckCircle2,
 } from 'lucide-react';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface OptimizationScenario {
   id: string;
@@ -26,7 +27,7 @@ interface OptimizationScenario {
   currentMetrics: Metrics;
   optimizedMetrics: Metrics;
   improvements: Improvements;
-  parameters: OptimizationParameter[];
+  parameters: OptimizationParameter[]; currency?: string;
 }
 
 interface Metrics {
@@ -110,7 +111,7 @@ export default function ScheduleOptimizationPage() {
             name: String(p?.name ?? ''),
             value: Number(p?.value ?? 0),
             unit: String(p?.unit ?? ''),
-          })) as OptimizationParameter[],
+          })) as OptimizationParameter[], currency: r?.currency,
         }));
         if (!cancelled) setScenarios(mapped);
       } catch (err) {
@@ -253,7 +254,7 @@ export default function ScheduleOptimizationPage() {
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Total Cost</span>
-                <span className="font-semibold text-gray-900">₹{((Number(selected.currentMetrics.totalCost) || 0) / 100000).toFixed(1)}L</span>
+                <span className="font-semibold text-gray-900">{compactMoney(Number(selected.currentMetrics.totalCost) || 0, selected.currency)}</span>
               </div>
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded">
                 <span className="text-sm text-gray-700">Utilization</span>
@@ -297,10 +298,10 @@ export default function ScheduleOptimizationPage() {
               <div className="flex items-center justify-between p-3 bg-blue-50 rounded">
                 <span className="text-sm text-gray-700">Total Cost</span>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-blue-900">₹{((Number(selected.optimizedMetrics.totalCost) || 0) / 100000).toFixed(1)}L</span>
-                  <IndianRupee className={`h-4 w-4 ${getImprovementColor(selected.improvements.costSavings)}`} />
+                  <span className="font-semibold text-blue-900">{compactMoney(Number(selected.optimizedMetrics.totalCost) || 0, selected.currency)}</span>
+                  <Banknote className={`h-4 w-4 ${getImprovementColor(selected.improvements.costSavings)}`} />
                   <span className={`text-xs font-medium ${getImprovementColor(selected.improvements.costSavings)}`}>
-                    {selected.improvements.costSavings > 0 ? '-' : ''}₹{Math.abs((Number(selected.improvements.costSavings) || 0) / 1000).toFixed(0)}K
+                    {selected.improvements.costSavings > 0 ? '-' : ''}{currencySign(selected.currency)}{Math.abs((Number(selected.improvements.costSavings) || 0) / 1000).toFixed(0)}K
                   </span>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { GitBranch, CheckCircle, Clock, User, ArrowRight } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { companyCurrency } from '@/lib/currency';
 
 interface WorkflowRow {
   id: string
@@ -84,7 +85,7 @@ export default function ApprovalWorkflowsPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0
     }).format(amount)
   }

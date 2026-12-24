@@ -16,10 +16,11 @@ import {
   Clock,
   AlertTriangle,
   CheckCircle,
-  DollarSign,
+  Banknote,
   FileText,
   Trash2,
 } from 'lucide-react';
+import { currencySign, sharedCurrency } from '@/lib/currency';
 
 const STATUSES = ['scheduled', 'in_progress', 'completed', 'cancelled'] as const;
 type Status = (typeof STATUSES)[number];
@@ -30,7 +31,7 @@ interface PartLine {
   partName: string;
   partNumber: string;
   quantity: number;
-  cost: number;
+  cost: number; currency?: string;
 }
 
 interface MaintenanceJob {
@@ -57,7 +58,7 @@ interface MaintenanceJob {
   invoiceNumber: string;
   remarks: string;
   status: Status;
-  completedBy: string;
+  completedBy: string; currency?: string;
 }
 
 interface VehicleOption {
@@ -98,7 +99,7 @@ function toJob(row: any): MaintenanceJob {
       partName: p?.partName ?? '',
       partNumber: p?.partNumber ?? '',
       quantity: num(p?.quantity),
-      cost: num(p?.cost),
+      cost: num(p?.cost), currency: p?.currency,
     })),
     warrantyApplicable: Boolean(row.warrantyApplicable),
     nextServiceDue: day(row.nextServiceDue),
@@ -106,7 +107,7 @@ function toJob(row: any): MaintenanceJob {
     invoiceNumber: row.invoiceNumber ?? '',
     remarks: row.remarks ?? '',
     status: (STATUSES as readonly string[]).includes(status) ? status : 'scheduled',
-    completedBy: row.completedBy ?? '',
+    completedBy: row.completedBy ?? '', currency: row.currency,
   };
 }
 
@@ -330,7 +331,7 @@ export default function FleetMaintenancePage() {
           { title: 'Scheduled', value: stats.scheduled, icon: Calendar, color: 'text-blue-600' },
           { title: 'In Progress', value: stats.inProgress, icon: Clock, color: 'text-purple-600' },
           { title: 'Overdue', value: stats.overdue, icon: AlertTriangle, color: 'text-red-600' },
-          { title: 'Completed Cost', value: `₹${(stats.completedCost ?? 0).toLocaleString('en-IN')}`, icon: DollarSign, color: 'text-green-600' },
+          { title: 'Completed Cost', value: `${currencySign(sharedCurrency(jobs))}${(stats.completedCost ?? 0).toLocaleString('en-IN')}`, icon: Banknote, color: 'text-green-600' },
         ].map((s) => (
           <div key={s.title} className="bg-white rounded-lg p-3 flex items-center justify-between">
             <div>
@@ -414,7 +415,7 @@ export default function FleetMaintenancePage() {
                   </td>
                   <td>{job.scheduledDate || '—'}</td>
                   <td>{job.serviceCenterName || '—'}</td>
-                  <td className="text-right">₹{(job.totalCost ?? 0).toLocaleString('en-IN')}</td>
+                  <td className="text-right">{currencySign(job.currency)}{(job.totalCost ?? 0).toLocaleString('en-IN')}</td>
                   <td>
                     <span className={`px-2 py-1 text-xs font-medium rounded border ${STATUS_STYLE[overdue ? 'overdue' : job.status]}`}>
                       {overdue ? 'Overdue' : label(job.status)}
@@ -545,11 +546,11 @@ export default function FleetMaintenancePage() {
 
               <div className="grid grid-cols-3 gap-3">
                 <label className="block">
-                  <span className="block font-medium text-gray-700 mb-1">Labour cost (₹)</span>
+                  <span className="block font-medium text-gray-700 mb-1">Labour cost ({currencySign()})</span>
                   <input type="number" min={0} value={formData.laborCost} onChange={(e) => setFormData({ ...formData, laborCost: e.target.value })} className={input} />
                 </label>
                 <label className="block">
-                  <span className="block font-medium text-gray-700 mb-1">Parts cost (₹)</span>
+                  <span className="block font-medium text-gray-700 mb-1">Parts cost ({currencySign()})</span>
                   {(formData.parts ?? []).length ? (
                     <div className="px-3 py-2 text-gray-700">{partsFromLines.toLocaleString('en-IN')} (from parts)</div>
                   ) : (
@@ -558,7 +559,7 @@ export default function FleetMaintenancePage() {
                 </label>
                 <div>
                   <span className="block font-medium text-gray-700 mb-1">Total</span>
-                  <div className="px-3 py-2 font-semibold">₹{formTotal.toLocaleString('en-IN')}</div>
+                  <div className="px-3 py-2 font-semibold">{currencySign()}{formTotal.toLocaleString('en-IN')}</div>
                 </div>
               </div>
 
@@ -608,7 +609,7 @@ export default function FleetMaintenancePage() {
           ['Serviced on', viewing.actualDate || '—'],
           ['Odometer', viewing.odometer === null ? '—' : `${(viewing.odometer ?? 0).toLocaleString('en-IN')} km`],
           ['Service centre', [viewing.serviceCenterName, viewing.serviceCenterContact].filter(Boolean).join(', ') || '—'],
-          ['Cost', `Labour ₹${(viewing.laborCost ?? 0).toLocaleString('en-IN')}, parts ₹${(viewing.partsCost ?? 0).toLocaleString('en-IN')}, total ₹${(viewing.totalCost ?? 0).toLocaleString('en-IN')}`],
+          ['Cost', `Labour ${currencySign(viewing.currency)}${(viewing.laborCost ?? 0).toLocaleString('en-IN')}, parts ${currencySign(viewing.currency)}${(viewing.partsCost ?? 0).toLocaleString('en-IN')}, total ${currencySign(viewing.currency)}${(viewing.totalCost ?? 0).toLocaleString('en-IN')}`],
           ['Warranty', viewing.warrantyApplicable ? 'Covered' : 'Not covered'],
           ['Next service', [viewing.nextServiceDue, viewing.nextServiceKm === null ? '' : `${(viewing.nextServiceKm ?? 0).toLocaleString('en-IN')} km`].filter(Boolean).join(' or ') || '—'],
           ['Invoice', viewing.invoiceNumber || '—'],
@@ -639,7 +640,7 @@ export default function FleetMaintenancePage() {
                     <ul className="space-y-1">
                       {(viewing.parts ?? []).map((p, i) => (
                         <li key={i}>
-                          {p.partName}{p.partNumber ? ` (${p.partNumber})` : ''}: {p.quantity} × ₹{(p.cost ?? 0).toLocaleString('en-IN')}
+                          {p.partName}{p.partNumber ? ` (${p.partNumber})` : ''}: {p.quantity} × {currencySign(p.currency)}{(p.cost ?? 0).toLocaleString('en-IN')}
                         </li>
                       ))}
                     </ul>
@@ -659,7 +660,7 @@ export default function FleetMaintenancePage() {
                     <ul className="space-y-1">
                       {history.slice(0, 5).map((m) => (
                         <li key={m.id}>
-                          {m.actualDate || m.scheduledDate || '—'}: {m.code}, {label(m.maintenanceType)}, ₹{(m.totalCost ?? 0).toLocaleString('en-IN')} ({label(m.status)})
+                          {m.actualDate || m.scheduledDate || '—'}: {m.code}, {label(m.maintenanceType)}, {currencySign(m.currency)}{(m.totalCost ?? 0).toLocaleString('en-IN')} ({label(m.status)})
                         </li>
                       ))}
                     </ul>
@@ -691,7 +692,7 @@ export default function FleetMaintenancePage() {
 
       {stats.completed > 0 && (
         <p className="text-xs text-gray-500 flex items-center gap-1">
-          <CheckCircle className="w-3 h-3" /> {stats.completed} completed job(s) cost ₹{(stats.completedCost ?? 0).toLocaleString('en-IN')} in total.
+          <CheckCircle className="w-3 h-3" /> {stats.completed} completed job(s) cost {currencySign(sharedCurrency(jobs))}{(stats.completedCost ?? 0).toLocaleString('en-IN')} in total.
         </p>
       )}
     </div>

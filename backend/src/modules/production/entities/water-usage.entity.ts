@@ -56,7 +56,7 @@ export class WaterUsage {
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   cost: number;
 
-  @Column({ type: 'varchar', length: 10, default: 'USD' })
+  @Column({ type: 'varchar', length: 10, default: 'INR' })
   currency: string;
 
   @Column({ type: 'jsonb', nullable: true })

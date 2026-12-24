@@ -5,12 +5,14 @@ import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
-import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, AlertCircle, CheckCircle, XCircle, Clock, Eye, Mail, Phone, MapPin, Building2 } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, Banknote, Calendar, User, AlertCircle, CheckCircle, XCircle, Clock, Eye, Mail, Phone, MapPin, Building2 } from 'lucide-react';
 import Link from 'next/link';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { downloadProposalPdf } from '@/lib/crm/document-pdf';
+import { compactMoney } from '@/lib/currency';
 
 interface Proposal {
+  currency?: string;
   id: string;
   proposalNumber: string;
   title: string;
@@ -77,7 +79,7 @@ export default function ProposalViewPage() {
             notes: raw.notes ?? '',
             attachments: Array.isArray(raw.attachments) ? (raw.attachments ?? []).length : Number(raw.attachments ?? 0),
             lastActivity: (raw.updatedAt ?? raw.createdAt ?? '').toString().slice(0, 10),
-            createdDate: (raw.createdAt ?? '').toString().slice(0, 10),
+            createdDate: (raw.createdAt ?? '').toString().slice(0, 10), currency: raw.currency,
           });
         }
       } catch (err) {
@@ -274,9 +276,9 @@ export default function ProposalViewPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <p className="text-sm font-medium text-gray-600">Total Value</p>
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
           </div>
-          <p className="text-xl font-semibold text-gray-900">${((Number(proposal.totalValue) || 0) / 1000).toFixed(0)}K</p>
+          <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(proposal.totalValue) || 0, proposal.currency)}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

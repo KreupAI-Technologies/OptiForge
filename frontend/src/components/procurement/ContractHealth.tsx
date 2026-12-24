@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, AlertTriangle, RefreshCw, Clock, ExternalLink, CheckCircle } from 'lucide-react';
 import { vendorService, VendorContract } from '@/services/VendorService'
+import { compactMoney } from '@/lib/currency';
 
 export function ContractHealth() {
     const router = useRouter()
@@ -107,7 +108,7 @@ export function ContractHealth() {
                         </div>
                         <div className="bg-gray-50 p-2 rounded-lg border border-gray-100 text-center">
                             <p className="text-xs text-gray-400">Total Value</p>
-                            <p className="text-base font-semibold text-gray-900">₹{((Number(stats?.totalValue) || 0) / 1000000).toFixed(1)}M</p>
+                            <p className="text-base font-semibold text-gray-900">{compactMoney(Number(stats?.totalValue) || 0)}</p>
                         </div>
                     </div>
 

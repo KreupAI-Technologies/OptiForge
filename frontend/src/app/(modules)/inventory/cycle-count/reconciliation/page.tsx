@@ -16,8 +16,9 @@ import {
   Download,
   Send,
   Clock,
-  DollarSign,
+  Banknote,
 } from 'lucide-react';
+import { currencySign } from '@/lib/currency';
 
 interface ReconciliationAction {
   id: number;
@@ -242,9 +243,9 @@ export default function ReconciliationPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <DollarSign className="h-4 w-4 text-gray-400" />
+            <Banknote className="h-4 w-4 text-gray-400" />
             <span className="text-xl font-semibold text-gray-900">
-              ₹{Math.abs(totalVarianceValue / 1000).toFixed(1)}K
+              {currencySign()}{Math.abs(totalVarianceValue / 1000).toFixed(1)}K
             </span>
           </div>
           <div className="text-sm font-medium text-gray-600">Net Variance</div>
@@ -330,7 +331,7 @@ export default function ReconciliationPage() {
                   </td>
                   <td>
                     <span className={`font-semibold ${action.varianceValue >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      ₹{Math.abs(action.varianceValue).toLocaleString()}
+                      {currencySign()}{Math.abs(action.varianceValue).toLocaleString()}
                     </span>
                   </td>
                   <td>
@@ -404,7 +405,7 @@ export default function ReconciliationPage() {
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Reconciliation Value:</span>
               <span className={`font-semibold ${totalVarianceValue >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                ₹{Math.abs(totalVarianceValue).toLocaleString()}
+                {currencySign()}{Math.abs(totalVarianceValue).toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">

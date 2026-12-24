@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   CheckCircle,
   Clock,
-  DollarSign,
+  Banknote,
   Edit,
   Eye,
   FileText,
@@ -26,6 +26,7 @@ import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 import {
   LABOR_CATEGORIES, LABOR_SHIFTS, LaborEntry, laborApi, laborErrorMessage, laborStats, laborTemplateRows,
 } from '@/components/project-management/labor-entries';
+import { currencySign } from '@/lib/currency';
 
 type FormState = {
   date: string; projectId: string; workPackage: string; laborCategory: string; shift: string;
@@ -53,7 +54,7 @@ const payload = (f: FormState) => ({
   supervisor: f.supervisor, workDescription: (f.workDescription ?? '').trim(), remarks: (f.remarks ?? '').trim(),
 });
 
-const inr = (x: number) => `₹${x.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const inr = (x: number) => `${currencySign()}${x.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 const statusCls: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -251,7 +252,7 @@ export default function LaborTrackingPage() {
         <Stat label="Worker-days" value={String(stats.workerDays)} icon={<Users className="h-4 w-4 text-green-600" />} />
         <Stat label="Manhours" value={`${stats.manhours}h`} icon={<Clock className="h-4 w-4 text-purple-600" />} />
         <Stat label="Overtime" value={`${stats.overtimeHours}h`} icon={<AlertTriangle className="h-4 w-4 text-orange-600" />} />
-        <Stat label="Cost" value={inr(stats.cost)} icon={<DollarSign className="h-4 w-4 text-cyan-600" />} />
+        <Stat label="Cost" value={inr(stats.cost)} icon={<Banknote className="h-4 w-4 text-cyan-600" />} />
         <Stat
           label="Efficiency (plan / actual)"
           value={stats.efficiency === null ? '—' : `${stats.efficiency}%`}
@@ -392,8 +393,8 @@ export default function LaborTrackingPage() {
               </select>
             </Field>
             <Field label="Planned manhours"><input type="number" min={0} className={inputCls} value={form.plannedManhours} onChange={set('plannedManhours')} /></Field>
-            <Field label="Hourly rate (₹)"><input type="number" min={0} className={inputCls} value={form.hourlyRate} onChange={set('hourlyRate')} /></Field>
-            <Field label="Overtime rate (₹/h)"><input type="number" min={0} className={inputCls} value={form.overtimeRate} onChange={set('overtimeRate')} /></Field>
+            <Field label={`Hourly rate (${currencySign()})`}><input type="number" min={0} className={inputCls} value={form.hourlyRate} onChange={set('hourlyRate')} /></Field>
+            <Field label={`Overtime rate (${currencySign()}/h)`}><input type="number" min={0} className={inputCls} value={form.overtimeRate} onChange={set('overtimeRate')} /></Field>
             <Field label="Supervisor">
               <select className={inputCls} value={form.supervisor} onChange={set('supervisor')}>
                 <option value="">None</option>

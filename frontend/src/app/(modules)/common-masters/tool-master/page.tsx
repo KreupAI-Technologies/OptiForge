@@ -8,6 +8,7 @@ import { DataTable, Column } from '@/components/ui/DataTable';
 import { Tool, getToolStats, getLowStockTools } from '@/data/common-masters/tools';
 import { manufacturingMastersService, Tool as BackendTool } from '@/services/manufacturing-masters.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 export default function ToolMasterPage() {
   const [tools, setTools] = useState<Tool[]>([]);
@@ -297,8 +298,8 @@ export default function ToolMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div className="text-sm">
-          <div className="font-medium text-gray-900">₹{value}</div>
-          <div className="text-xs text-gray-500">Total: ₹{value * row.currentStock}</div>
+          <div className="font-medium text-gray-900">{currencySign()}{value}</div>
+          <div className="text-xs text-gray-500">Total: {currencySign(row.currency)}{value * row.currentStock}</div>
         </div>
       )
     },
@@ -450,7 +451,7 @@ export default function ToolMasterPage() {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="text-sm text-gray-600 mb-1">Total Value</div>
-            <div className="text-xl font-semibold text-orange-600">₹{((Number(stats.totalValue) || 0) / 1000).toFixed(0)}K</div>
+            <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalValue) || 0)}</div>
           </div>
         </div>
       </div>

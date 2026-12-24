@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Package, Truck, Grid, List, BarChart3, ThermometerSun } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { currencySign } from '@/lib/currency';
 
 interface WarehouseLocation {
   id: string;
@@ -410,7 +411,7 @@ export default function WarehouseMaster() {
                     </td>
                     <td>
                       <div className="text-gray-900">{(warehouse.inventory.totalItems ?? 0).toLocaleString()} items</div>
-                      <div className="text-gray-500">${(warehouse.inventory.totalValue ?? 0).toLocaleString()}</div>
+                      <div className="text-gray-500">{currencySign()}{(warehouse.inventory.totalValue ?? 0).toLocaleString()}</div>
                       <div className="text-gray-500">Count: {warehouse.inventory.cycleCountFrequency}</div>
                     </td>
                     <td>

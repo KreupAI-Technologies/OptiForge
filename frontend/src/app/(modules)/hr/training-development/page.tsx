@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   GraduationCap, BookOpen, Award, Users, Calendar, BarChart3,
   Plus, Search, Clock, CheckCircle, XCircle,
-  FileText, DollarSign, TrendingUp, Briefcase, Star, Video,
+  FileText, Banknote, TrendingUp, Briefcase, Star, Video,
   ClipboardList, UserCheck, Building2, Target, Zap, BookMarked,
 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
@@ -35,6 +35,7 @@ import {
   ProgramForm,
   WaitlistTable,
 } from '@/components/hr/training/TrainingPanels';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 // ============================================================================
 // Backend-derived aggregate types
@@ -96,7 +97,7 @@ function TrainingDashboardView({
     { icon: GraduationCap, tone: 'text-blue-700', value: programs.length, label: 'Total Programs', sub: `${programs.filter((p) => p.status === 'active').length} open for enrolment` },
     { icon: Calendar, tone: 'text-yellow-700', value: upcoming.length, label: 'Upcoming Batches', sub: `${enrollments.filter((e) => e.status === 'completed').length} completions` },
     { icon: Users, tone: 'text-green-700', value: enrollments.length, label: 'Enrolments', sub: `${enrollments.filter((e) => e.status === 'pending').length} awaiting approval` },
-    { icon: DollarSign, tone: 'text-purple-700', value: `${allocated ? percentOf(used, allocated) : 0}%`, label: 'Budget Utilised', sub: `₹${(allocated - used).toLocaleString('en-IN')} left` },
+    { icon: Banknote, tone: 'text-purple-700', value: `${allocated ? percentOf(used, allocated) : 0}%`, label: 'Budget Utilised', sub: `${currencySign()}${(allocated - used).toLocaleString('en-IN')} left` },
   ];
   return (
     <div className="space-y-2">
@@ -456,7 +457,7 @@ function ProgramCostSection({
       {error && !loading && <ErrorBanner message={error} />}
       {!loading && !error && programs.length === 0 && (
         <EmptyBanner
-          icon={DollarSign}
+          icon={Banknote}
           title="No training cost data yet"
           subtitle="Costs are derived from training program records."
         />
@@ -465,7 +466,7 @@ function ProgramCostSection({
         <>
           <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600">Total Programme Cost</p>
-            <p className="text-xl font-semibold text-gray-900">₹{(totalCost / 100000).toFixed(2)}L</p>
+            <p className="text-xl font-semibold text-gray-900">{compactMoney(totalCost)}</p>
           </div>
           <div className="bg-white rounded-lg p-3 border border-gray-200">
             <p className="text-sm text-gray-600 mb-2">By Category</p>
@@ -474,7 +475,7 @@ function ProgramCostSection({
                 <div key={cat}>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-gray-700">{cat}</span>
-                    <span className="text-gray-900">₹{(amt / 100000).toFixed(2)}L</span>
+                    <span className="text-gray-900">{compactMoney(amt)}</span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
@@ -505,7 +506,7 @@ function ProgramCostSection({
                   <td className="text-gray-900">{p.title || '-'}</td>
                   <td className="text-gray-700">{p.category || '-'}</td>
                   <td className="text-gray-700">{p.enrolled ?? 0}{p.capacity ? `/${p.capacity}` : ''}</td>
-                  <td className="text-gray-700">₹{Number(p.cost || 0).toLocaleString()}</td>
+                  <td className="text-gray-700">{currencySign()}{Number(p.cost || 0).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>
@@ -738,7 +739,7 @@ export default function TrainingDevelopmentPage() {
     { id: 'skills' as MainTab, label: 'Skill Development', icon: Target },
     { id: 'effectiveness' as MainTab, label: 'Training Effectiveness', icon: TrendingUp },
     { id: 'elearning' as MainTab, label: 'E-Learning', icon: Video },
-    { id: 'budget' as MainTab, label: 'Training Budget', icon: DollarSign },
+    { id: 'budget' as MainTab, label: 'Training Budget', icon: Banknote },
     { id: 'reports' as MainTab, label: 'Training Reports', icon: BarChart3 },
   ];
 
@@ -769,7 +770,7 @@ export default function TrainingDevelopmentPage() {
       { id: 'certifications', label: 'Certifications', icon: Award },
     ],
     budget: [
-      { id: 'allocation', label: 'Budget Allocation', icon: DollarSign },
+      { id: 'allocation', label: 'Budget Allocation', icon: Banknote },
       { id: 'tracking', label: 'Budget Tracking', icon: TrendingUp },
       { id: 'costs', label: 'Training Costs', icon: FileText },
     ],

@@ -12,12 +12,13 @@ import {
   Calculator,
   TrendingUp,
   TrendingDown,
-  DollarSign,
+  Banknote,
   Eye,
   Edit,
   AlertCircle,
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { companyCurrency } from '@/lib/currency';
 
 interface JobCosting {
   id: string;
@@ -129,7 +130,7 @@ export default function JobCostingListPage() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'INR',
+      currency: companyCurrency(),
       minimumFractionDigits: 0,
     }).format(amount);
   };
@@ -198,7 +199,7 @@ export default function JobCostingListPage() {
               <p className="text-xl font-semibold text-gray-900 mt-1">{formatCurrency(stats.totalActual)}</p>
             </div>
             <div className="flex-shrink-0 text-gray-400">
-              <DollarSign className="h-4 w-4" />
+              <Banknote className="h-4 w-4" />
             </div>
           </div>
         </div>

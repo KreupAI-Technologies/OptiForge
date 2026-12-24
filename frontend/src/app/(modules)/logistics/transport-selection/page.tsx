@@ -14,7 +14,7 @@ import {
   Ship,
   Plane,
   MapPin,
-  IndianRupee,
+  Banknote,
   Search,
   FolderKanban,
   Building2,
@@ -326,7 +326,7 @@ export default function TransportSelectionPage() {
                                 <div>
                                     <div className="text-sm text-muted-foreground">Cost</div>
                                     <div className="font-semibold text-base flex items-center">
-                                        <IndianRupee className="h-4 w-4" />
+                                        <Banknote className="h-4 w-4" />
                                         {(option.cost ?? 0).toLocaleString()}
                                     </div>
                                 </div>

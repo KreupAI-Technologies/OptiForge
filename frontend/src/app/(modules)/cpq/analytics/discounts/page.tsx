@@ -8,7 +8,7 @@ import {
   Percent,
   TrendingUp,
   TrendingDown,
-  DollarSign,
+  Banknote,
   Users,
   CheckCircle,
   XCircle,
@@ -33,6 +33,7 @@ import {
   Legend,
   ResponsiveContainer
 } from 'recharts'
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // Fixed colour palette for the discount-distribution pie (config, not data).
 const DISCOUNT_DIST_COLORS = ['var(--chart-4)', 'var(--chart-1)', 'var(--chart-3)', 'var(--chart-2)', 'var(--chart-6)', '#991b1b']
@@ -118,7 +119,7 @@ export default function CPQAnalyticsDiscountsPage() {
 
 
   const inr = (v?: number) =>
-    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), notation: 'compact', minimumFractionDigits: 0, maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
     exportDashboardCsv(`cpq-discounts-analytics-${timeRange}`, {
       discountTrend,
@@ -192,7 +193,7 @@ export default function CPQAnalyticsDiscountsPage() {
               <Tooltip />
               <Legend />
               <Line yAxisId="left" type="monotone" dataKey="avgDiscount" stroke="var(--chart-3)" strokeWidth={2} name="Avg Discount %" />
-              <Line yAxisId="right" type="monotone" dataKey="totalDiscountValue" stroke="var(--chart-6)" strokeWidth={2} name="Total Value (₹Cr)" />
+              <Line yAxisId="right" type="monotone" dataKey="totalDiscountValue" stroke="var(--chart-6)" strokeWidth={2} name={`Total Value (${currencySign()}Cr)`} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -204,7 +205,7 @@ export default function CPQAnalyticsDiscountsPage() {
               <h3 className="text-sm font-semibold text-gray-900">Discount Distribution</h3>
               <p className="text-sm text-gray-600">Deal count by discount range</p>
             </div>
-            <DollarSign className="h-4 w-4 text-blue-600" />
+            <Banknote className="h-4 w-4 text-blue-600" />
           </div>
           <div className="flex items-center gap-3">
             <ResponsiveContainer width="50%" height={250}>
@@ -284,7 +285,7 @@ export default function CPQAnalyticsDiscountsPage() {
                     <span className="text-gray-900 font-medium">{item.deals}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-blue-600 font-semibold">₹{item.totalValue}Cr</span>
+                    <span className="text-blue-600 font-semibold">{currencySign()}{item.totalValue}Cr</span>
                   </td>
                   <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${
@@ -397,7 +398,7 @@ export default function CPQAnalyticsDiscountsPage() {
             <h3 className="text-sm font-semibold text-gray-900">Discount Analysis by Product Category</h3>
             <p className="text-sm text-gray-600">Category-wise discount patterns and impact</p>
           </div>
-          <DollarSign className="h-4 w-4 text-purple-600" />
+          <Banknote className="h-4 w-4 text-purple-600" />
         </div>
         <div className="overflow-x-auto">
           <DataGrid>
@@ -430,7 +431,7 @@ export default function CPQAnalyticsDiscountsPage() {
                     <span className="text-gray-900 font-medium">{item.deals}</span>
                   </td>
                   <td className="text-right">
-                    <span className="text-blue-600 font-semibold">₹{item.totalValue}Cr</span>
+                    <span className="text-blue-600 font-semibold">{currencySign()}{item.totalValue}Cr</span>
                   </td>
                   <td className="text-right">
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${

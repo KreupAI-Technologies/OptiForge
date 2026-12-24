@@ -8,7 +8,7 @@ import {
   TrendingUp,
   TrendingDown,
   Package,
-  DollarSign,
+  Banknote,
   Shield,
   Download,
   RefreshCw,
@@ -20,6 +20,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 // ============================================================================
 // Types
@@ -123,7 +124,7 @@ const getCategoryIcon = (category: RiskCategory) => {
     case 'quality':
       return CheckCircle;
     case 'financial':
-      return DollarSign;
+      return Banknote;
     case 'compliance':
       return FileCheck;
     case 'capacity':
@@ -237,7 +238,7 @@ function VendorRow({
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs">Spend</p>
-            <p className="font-semibold">${((Number(vendor.totalSpend) || 0) / 1000000).toFixed(1)}M</p>
+            <p className="font-semibold">{compactMoney(Number(vendor.totalSpend) || 0)}</p>
           </div>
           <div className="text-center">
             <p className="text-gray-500 text-xs">On-Time</p>

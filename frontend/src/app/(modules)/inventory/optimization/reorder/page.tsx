@@ -11,6 +11,7 @@ import {
   ReorderAnalysisData
 } from '@/components/inventory/InventoryAnalyticsModals';
 import { inventoryService } from '@/services/InventoryService';
+import { currencySign } from '@/lib/currency';
 
 interface ReorderPointData {
   id: string;
@@ -193,7 +194,7 @@ export default function ReorderOptimizationPage() {
           criticalItems,
           highPriorityItems,
           totalReorderValue: mapped.reduce((sum, i) => sum + (i.variance > 0 ? i.variance : 0), 0)
-        }
+        }, currency: config?.currency
       });
       setIsReorderModalOpen(false);
     } catch (err) {
@@ -423,7 +424,7 @@ export default function ReorderOptimizationPage() {
           </div>
           <div className="text-sm text-red-800">
             <p><strong>{reorderResult.summary.criticalItems}</strong> items require immediate reordering</p>
-            <p className="mt-2">Total estimated reorder value: <strong>₹{(reorderResult.summary.totalReorderValue ?? 0).toLocaleString()}</strong></p>
+            <p className="mt-2">Total estimated reorder value: <strong>{currencySign(reorderResult.currency)}{(reorderResult.summary.totalReorderValue ?? 0).toLocaleString()}</strong></p>
           </div>
         </div>
       )}

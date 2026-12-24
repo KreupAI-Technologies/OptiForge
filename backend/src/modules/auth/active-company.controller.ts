@@ -70,7 +70,9 @@ export class ActiveCompanyController {
   }
 
   @Get('branding')
-  @ApiOperation({ summary: "The company's colours and header logo, for every signed-in user" })
+  @ApiOperation({
+    summary: "The company's colours, header logo and base currency, for every signed-in user",
+  })
   async branding() {
     const companyId = TenantContext.current()?.companyId ?? null;
     const none = {
@@ -79,6 +81,7 @@ export class ActiveCompanyController {
       showLogoInHeader: false,
       logo: null,
       companyName: null,
+      currency: null,
     };
     if (!companyId) return none;
     const branding = parseBranding(
@@ -86,13 +89,14 @@ export class ActiveCompanyController {
     );
     const c = await this.companies().findOne({
       where: { id: companyId },
-      select: ['id', 'name', 'logoUrl'],
+      select: ['id', 'name', 'logoUrl', 'baseCurrency'],
     });
     return {
       ...branding,
       showLogoInHeader: branding.showLogoInHeader && Boolean(c?.logoUrl),
       logo: c?.logoUrl ?? null,
       companyName: c?.name ?? null,
+      currency: c?.baseCurrency ?? null,
     };
   }
 

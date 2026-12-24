@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 // ==================== 1. Add Material Modal ====================
 interface AddMaterialModalProps {
@@ -120,7 +121,7 @@ export function AddMaterialModal({ isOpen, onClose, onAdd }: AddMaterialModalPro
                   type="number"
                   value={formData.unitCost}
                   onChange={(e) => setFormData({ ...formData, unitCost: e.target.value })}
-                  placeholder="₹0"
+                  placeholder={`${currencySign()}0`}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
@@ -238,7 +239,7 @@ export function ViewMaterialDetailsModal({ isOpen, onClose, material }: ViewMate
   if (!isOpen || !material) return null;
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(amount);
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: companyCurrency(), minimumFractionDigits: 0 }).format(amount);
   };
 
   return (

@@ -15,6 +15,7 @@ import {
   resolvePeriod,
   type PeriodKey,
 } from '@/components/finance/statements/statement-periods';
+import { companyCurrency } from '@/lib/currency';
 
 /** Cash flow by the direct method: every posting to a cash or bank account, classed by what it was posted against. */
 export default function CashFlowStatementPage() {
@@ -30,7 +31,7 @@ export default function CashFlowStatementPage() {
     () => FinancialReportsService.getCashFlow({ startDate: range.from, endDate: range.to }),
     [range.from, range.to]
   );
-  const cur = cf?.currency ?? 'INR';
+  const cur = cf?.currency ?? companyCurrency();
 
   return (
     <StatementFrame

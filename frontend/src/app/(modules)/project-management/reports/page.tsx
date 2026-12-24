@@ -15,7 +15,7 @@ import {
   TrendingUp,
   BarChart3,
   Clock,
-  DollarSign,
+  Banknote,
   Users,
   CheckCircle,
   AlertTriangle,
@@ -160,7 +160,7 @@ export default function ProjectReportsPage() {
    dataPoints: ['Revenue', 'Cost', 'Profit Margin', 'Budget Variance', 'Cash Flow', 'Billing Status'],
    filters: ['Date Range', 'Project', 'Cost Category', 'Client'],
    charts: ['Profitability Bar', 'Cost Breakdown Pie', 'Variance Waterfall', 'Cash Flow Line'],
-   icon: DollarSign,
+   icon: Banknote,
   },
   {
    id: 'T3',

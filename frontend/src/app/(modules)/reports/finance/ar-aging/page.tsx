@@ -6,10 +6,11 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Users, DollarSign, AlertTriangle } from 'lucide-react';
+import { Download, Users, Banknote, AlertTriangle } from 'lucide-react';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
 import { exportToCsv } from '@/lib/export';
+import { compactMoney, currencySign } from '@/lib/currency';
 
 interface ARAgingData {
     totalAR: number;
@@ -73,10 +74,10 @@ export default function ARAgingReport() {
             {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><DollarSign className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-gray-900">${((Number(data.totalAR) || 0) / 1000000).toFixed(2)}M</div></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Overdue</CardTitle><AlertTriangle className="h-4 w-4 text-red-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-red-600">${((Number(data.overdueAmount) || 0) / 1000).toFixed(0)}K</div><p className="text-xs text-gray-500 mt-1">{percentText(data.overdueAmount, data.totalAR, 0)}% of total</p></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><Banknote className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-gray-900">{compactMoney(Number(data.totalAR) || 0)}</div></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Overdue</CardTitle><AlertTriangle className="h-4 w-4 text-red-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-red-600">{compactMoney(Number(data.overdueAmount) || 0)}</div><p className="text-xs text-gray-500 mt-1">{percentText(data.overdueAmount, data.totalAR, 0)}% of total</p></CardContent></Card>
                 <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">DSO</CardTitle><Users className="h-4 w-4 text-orange-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-orange-600">{data.dso}</div><p className="text-xs text-gray-500 mt-1">Days Sales Outstanding</p></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><DollarSign className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-green-600">78.6%</div></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><Banknote className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-green-600">78.6%</div></CardContent></Card>
             </div>
 
             <Card className="mb-3">
@@ -92,7 +93,7 @@ export default function ARAgingReport() {
                                 <div className="flex justify-between mb-2">
                                     <span className="font-medium">{bucket.bucket}</span>
                                     <span className="text-sm">
-                                        <span className="font-semibold">${((Number(bucket.amount) || 0) / 1000).toFixed(0)}K</span>
+                                        <span className="font-semibold">{compactMoney(Number(bucket.amount) || 0)}</span>
                                         <span className="text-gray-500 ml-2">({bucket.count} invoices)</span>
                                     </span>
                                 </div>
@@ -125,9 +126,9 @@ export default function ARAgingReport() {
                                     onClick={() => router.push(`/crm/customers/${idx + 1}`)}
                                 >
                                     <td className="font-medium">{debtor.customer}</td>
-                                    <td className="text-right text-green-600">${(debtor.current ?? 0).toLocaleString()}</td>
-                                    <td className="text-right text-red-600">{debtor.overdue > 0 ? `$${(debtor.overdue ?? 0).toLocaleString()}` : '-'}</td>
-                                    <td className="text-right font-semibold">${(debtor.total ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-green-600">{currencySign()}{(debtor.current ?? 0).toLocaleString()}</td>
+                                    <td className="text-right text-red-600">{debtor.overdue > 0 ? `${currencySign()}${(debtor.overdue ?? 0).toLocaleString()}` : '-'}</td>
+                                    <td className="text-right font-semibold">{currencySign()}{(debtor.total ?? 0).toLocaleString()}</td>
                                     <td className="text-center">
                                         <span className={`font-semibold ${debtor.days > 90 ? 'text-red-600' : debtor.days > 60 ? 'text-orange-600' : 'text-green-600'}`}>
                                             {debtor.days} days

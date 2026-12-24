@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { costEstimateService, CostEstimate, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
 import { currentActorName } from '@/lib/current-actor';
+import { currencySign } from '@/lib/currency';
 
 interface EstimateItem {
   id: string
@@ -95,6 +96,8 @@ function mapItem(it: CostEstimateItem): EstimateItem {
 }
 
 export default function ViewPendingEstimatePage() {
+  // The document decides the sign; a new one follows the company.
+  const [docCurrency, setDocCurrency] = useState<string>();
   const router = useRouter()
   const params = useParams()
   const estimateId = params?.id as string
@@ -114,6 +117,7 @@ export default function ViewPendingEstimatePage() {
       setError(null)
       try {
         const est = await costEstimateService.findOne(COMPANY_ID, estimateId) as CostEstimate & { items?: CostEstimateItem[] }
+        setDocCurrency((est as { currency?: string } | null)?.currency);
         if (!mounted) return
         const submittedAt = est.submittedAt || est.createdAt
         setEstimateData({
@@ -330,7 +334,7 @@ export default function ViewPendingEstimatePage() {
                 <div>
                   <p className="text-sm text-gray-500 mb-1">Total Value</p>
                   <p className="font-semibold text-xl text-green-600">
-                    ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
+                    {currencySign(docCurrency)}{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </p>
                 </div>
                 <div className="col-span-2">
@@ -357,7 +361,7 @@ export default function ViewPendingEstimatePage() {
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-semibold text-gray-900">{category}</h3>
                     <span className="text-sm text-gray-600">
-                      {items.length} items · ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
+                      {items.length} items · {currencySign(docCurrency)}{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                     </span>
                   </div>
 
@@ -369,8 +373,8 @@ export default function ViewPendingEstimatePage() {
                           <th>Description</th>
                           <th className="text-right">Qty</th>
                           <th className="text-center">Unit</th>
-                          <th className="text-right">Rate (₹)</th>
-                          <th className="text-right">Amount (₹)</th>
+                          <th className="text-right">Rate ({currencySign(docCurrency)})</th>
+                          <th className="text-right">Amount ({currencySign(docCurrency)})</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -391,7 +395,7 @@ export default function ViewPendingEstimatePage() {
                             {category} Subtotal:
                           </td>
                           <td className="font-semibold text-gray-900 text-right">
-                            ₹{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
+                            {currencySign(docCurrency)}{items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toLocaleString()}
                           </td>
                         </tr>
                       </tfoot>
@@ -407,7 +411,7 @@ export default function ViewPendingEstimatePage() {
                     Grand Total ({(estimateData.items ?? []).length} items)
                   </div>
                   <div className="text-xl font-semibold text-green-600">
-                    ₹{(estimateData.estimatedValue ?? 0).toLocaleString()}
+                    {currencySign(docCurrency)}{(estimateData.estimatedValue ?? 0).toLocaleString()}
                   </div>
                 </div>
               </div>

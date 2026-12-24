@@ -74,7 +74,7 @@ export class Quote {
   validityDays: number;
 
   // Pricing
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })

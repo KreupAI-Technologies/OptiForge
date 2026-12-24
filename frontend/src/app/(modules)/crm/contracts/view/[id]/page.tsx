@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { ArrowLeft, Edit, Download, DollarSign, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, TrendingUp, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
+import { ArrowLeft, Edit, Download, Banknote, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, TrendingUp, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { printCurrentView } from '@/lib/export';
+import { compactMoney } from '@/lib/currency';
 
 export default function ViewContractPage() {
   const router = useRouter();
@@ -87,7 +88,7 @@ export default function ViewContractPage() {
           createdDate: c.createdDate ?? '',
           notes: c.notes ?? '',
           termsAndConditions: typeof c.termsAndConditions === 'string' ? c.termsAndConditions : (c.terms ?? ''),
-          deliverables: Array.isArray(c.deliverables) ? c.deliverables : [],
+          deliverables: Array.isArray(c.deliverables) ? c.deliverables : [], currency: c.currency,
         });
       } catch (err) {
         console.error('Failed to load contract', err);
@@ -222,20 +223,20 @@ export default function ViewContractPage() {
             {/* Key Metrics */}
             <div className="grid grid-cols-4 gap-2">
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
-                <DollarSign className="w-5 h-5 mb-2" />
-                <div className="text-xl font-semibold mb-1">${((Number(contract.value) || 0) / 1000).toFixed(0)}K</div>
+                <Banknote className="w-5 h-5 mb-2" />
+                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.value) || 0)}</div>
                 <div className="text-gray-600 text-sm">Total Value</div>
               </div>
 
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <TrendingUp className="w-5 h-5 mb-2" />
-                <div className="text-xl font-semibold mb-1">${((Number(contract.recurringValue) || 0) / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.recurringValue) || 0)}</div>
                 <div className="text-gray-600 text-sm capitalize">{contract.billingCycle}</div>
               </div>
 
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <CheckCircle className="w-5 h-5 mb-2" />
-                <div className="text-xl font-semibold mb-1">${((Number(contract.totalInvoiced) || 0) / 1000).toFixed(0)}K</div>
+                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.totalInvoiced) || 0)}</div>
                 <div className="text-gray-600 text-sm">Invoiced</div>
               </div>
 
@@ -243,7 +244,7 @@ export default function ViewContractPage() {
                 contract.outstandingAmount > 0 ? 'bg-red-600' : 'bg-gray-600'
               }`}>
                 <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
-                <div className="text-xl font-semibold mb-1">${((Number(contract.outstandingAmount) || 0) / 1000).toFixed(1)}K</div>
+                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.outstandingAmount) || 0)}</div>
                 <div className={`text-sm ${contract.outstandingAmount > 0 ? 'text-red-100' : 'text-gray-100'}`}>
                   Outstanding
                 </div>

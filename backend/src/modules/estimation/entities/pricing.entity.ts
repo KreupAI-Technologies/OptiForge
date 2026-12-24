@@ -74,7 +74,7 @@ export class Pricing {
   })
   pricingStrategy: PricingStrategy;
 
-  @Column({ default: 'USD' })
+  @Column({ default: 'INR' })
   currency: string;
 
   // Base Cost from Estimate
