@@ -36,7 +36,6 @@ function leaveTypeMeta(name: string): { code: string; color: string } {
   return { code: (name || '?').slice(0, 2).toUpperCase(), color: 'bg-gray-500' };
 }
 const leaveTypes = [
-  { code: 'ALL', name: 'All Types', color: 'bg-gray-500' },
   { code: 'EL', name: 'Earned Leave', color: 'bg-blue-500' },
   { code: 'CL', name: 'Casual Leave', color: 'bg-green-500' },
   { code: 'SL', name: 'Sick Leave', color: 'bg-red-500' },
@@ -46,9 +45,9 @@ const leaveTypes = [
 ];
 
 export default function TeamCalendarPage() {
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 9, 25)); // October 25, 2025
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
-  const [selectedLeaveType, setSelectedLeaveType] = useState(() => listStart('leave_types'));
+  const [currentDate, setCurrentDate] = useState(() => new Date());
+  const [selectedDepartment, setSelectedDepartment] = useState('All Departments');
+  const [selectedLeaveType, setSelectedLeaveType] = useState('ALL');
   const [showFilters, setShowFilters] = useState(false);
   const [teamLeaves, setTeamLeaves] = useState<TeamLeave[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,7 +98,7 @@ export default function TeamCalendarPage() {
   const filteredLeaves = useMemo(() => {
     return teamLeaves.filter(leave => {
       const matchesDept = selectedDepartment === 'All Departments' || leave.department === selectedDepartment;
-      const matchesType = selectedLeaveType === 'ALL' || leave.leaveTypeCode === selectedLeaveType;
+      const matchesType = selectedLeaveType === 'ALL' || leave.leaveType === selectedLeaveType;
       return matchesDept && matchesType;
     });
   }, [teamLeaves, selectedDepartment, selectedLeaveType]);
@@ -263,11 +262,15 @@ export default function TeamCalendarPage() {
           <div className="pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="All Departments">All departments</option>
+          </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Leave Type</label>
-              <ListSelect list="leave_types" value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="leave_types" value={selectedLeaveType} onChange={(e) => setSelectedLeaveType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="ALL">All leave types</option>
+          </ListSelect>
             </div>
           </div>
         )}
@@ -354,7 +357,7 @@ export default function TeamCalendarPage() {
       <div className="bg-white rounded-lg border p-3">
         <h3 className="font-semibold text-gray-900 mb-2">Leave Type Legend</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {leaveTypes.filter(t => t.code !== 'ALL').map(type => (
+          {leaveTypes.map(type => (
             <div key={type.code} className="flex items-center gap-2">
               <div className={`w-4 h-4 rounded ${type.color}`}></div>
               <div className="text-sm">

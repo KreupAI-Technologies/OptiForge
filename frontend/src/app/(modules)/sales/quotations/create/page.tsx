@@ -1,7 +1,9 @@
 'use client';
 
+import { listStartNumber } from '@/lib/option-lists';
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Eye, Save, Send, Upload, X } from 'lucide-react';
 import { quotationService } from '@/services/quotation.service';
@@ -44,13 +46,6 @@ export default function CreateQuotationPage() {
   const [saving, setSaving] = useState<'draft' | 'send' | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  // Default payment terms: the customer's, else the company default.
-  useEffect(() => {
-    if (paymentTerms || !masters.paymentTerms.length) return;
-    const def = (masters.paymentTerms ?? []).find((t) => t.isDefault) ?? masters.paymentTerms[0];
-    setPaymentTerms(def.name);
-  }, [masters.paymentTerms, paymentTerms]);
 
   const pickCustomer = (c: DocCustomer | null) => {
     setCustomer(c);
@@ -146,7 +141,7 @@ export default function CreateQuotationPage() {
 
   const importCsv = async (file: File) => {
     try {
-      const imported = parseLinesCsv(await file.text(), 18);
+      const imported = parseLinesCsv(await file.text(), listStartNumber('tax_rate'));
       setLines((cur) => [...cur.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim()), ...imported]);
       setErrors([]);
     } catch (err) {
@@ -231,15 +226,7 @@ export default function CreateQuotationPage() {
               </div>
               <label className="col-span-2">
                 <span className="text-xs text-gray-600">Payment terms</span>
-                <select className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
-                  {paymentTerms && !masters.paymentTerms.some((t) => t.name === paymentTerms) && <option>{paymentTerms}</option>}
-                  {(masters.paymentTerms ?? []).map((t) => (
-                    <option key={t.id} value={t.name}>
-                      {t.name}
-                      {t.isDefault ? ' (default)' : ''}
-                    </option>
-                  ))}
-                </select>
+                <ListSelect list="payment_terms" className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} />
               </label>
               <label className="col-span-2">
                 <span className="text-xs text-gray-600">Delivery terms</span>

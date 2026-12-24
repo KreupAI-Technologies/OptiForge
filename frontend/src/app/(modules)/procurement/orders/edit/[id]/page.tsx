@@ -1,5 +1,8 @@
 'use client';
 
+import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
+import { gstSupplyType } from '@/lib/gst-supply';
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -125,7 +128,10 @@ export default function EditPurchaseOrderPage() {
   const params = useParams();
   const poId = params.id as string;
 
-  const [companyState] = useState('Maharashtra'); // Our company state
+  // Inside the company's own state the tax splits into CGST and SGST, else it is IGST.
+  const letterhead = useCompanyLetterhead();
+  const taxTypeFor = (vendorGst?: string): 'CGST+SGST' | 'IGST' =>
+    gstSupplyType(letterhead?.taxId, vendorGst ?? formData.vendorGST) ?? 'CGST+SGST';
   const [indianVendors, setIndianVendors] = useState<VendorOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -179,14 +185,14 @@ export default function EditPurchaseOrderPage() {
     poDate: '',
     expectedDelivery: '',
     paymentTerms: '',
-    incoterms: 'Ex-Works',
+    incoterms: '',
     freightTerms: 'Vendor Paid',
     buyerName: '',
     requisitionRef: '',
     rfqRef: '',
-    vendorAddress: { street: '', city: '', state: 'Maharashtra', pincode: '' },
-    billingAddress: { street: '', city: '', state: 'Maharashtra', pincode: '' },
-    deliveryAddress: { street: '', city: '', state: 'Maharashtra', pincode: '' },
+    vendorAddress: { street: '', city: '', state: '', pincode: '' },
+    billingAddress: { street: '', city: '', state: '', pincode: '' },
+    deliveryAddress: { street: '', city: '', state: '', pincode: '' },
     lineItems: [
       {
         id: '1',
@@ -194,9 +200,9 @@ export default function EditPurchaseOrderPage() {
         description: '',
         hsn: '',
         quantity: '1',
-        unit: 'MT',
+        unit: listStart('units'),
         unitPrice: '0',
-        taxRate: '18',
+        taxRate: listStart('tax_rate'),
         taxType: 'CGST+SGST',
         discountPercent: '0',
       },
@@ -241,9 +247,9 @@ export default function EditPurchaseOrderPage() {
                 description: it.itemName || it.description || '',
                 hsn: '',
                 quantity: String(it.quantity ?? 1),
-                unit: it.unit || 'MT',
+                unit: it.unit || listStart('units'),
                 unitPrice: String(it.unitPrice ?? 0),
-                taxRate: String(it.taxRate ?? 18),
+                taxRate: String(it.taxRate ?? ''),
                 taxType: 'CGST+SGST',
                 discountPercent: String(it.discount ?? 0),
               }))
@@ -287,7 +293,7 @@ export default function EditPurchaseOrderPage() {
       updateAddress('vendorAddress', 'pincode', addressParts[addressParts.length - 1]);
 
       // Auto-determine tax type based on state
-      const taxType = companyState === vendor.state ? 'CGST+SGST' : 'IGST';
+      const taxType = taxTypeFor(vendor.gst);
       const updatedItems = (formData.lineItems ?? []).map(item => ({
         ...item,
         taxType: taxType as 'CGST+SGST' | 'IGST',
@@ -304,10 +310,10 @@ export default function EditPurchaseOrderPage() {
       description: '',
       hsn: '',
       quantity: '1',
-      unit: 'MT',
+      unit: listStart('units'),
       unitPrice: '0',
-      taxRate: '18',
-      taxType: companyState === formData.vendorAddress.state ? 'CGST+SGST' : 'IGST',
+      taxRate: listStart('tax_rate'),
+      taxType: taxTypeFor(),
       discountPercent: '0',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);

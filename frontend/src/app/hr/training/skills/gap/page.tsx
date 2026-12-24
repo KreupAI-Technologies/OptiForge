@@ -39,11 +39,13 @@ interface Recommendation {
 }
 
 export default function GapAnalysisPage() {
-  const [selectedDept, setSelectedDept] = useState('Engineering');
-  const [skillGaps, setSkillGaps] = useState<SkillGap[]>([]);
+  const [selectedDept, setSelectedDept] = useState('');
+  const [allGaps, setSkillGaps] = useState<SkillGap[]>([]);
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const skillGaps = React.useMemo(() => allGaps.filter((g) => !selectedDept || g.dept === selectedDept), [allGaps, selectedDept]);
 
   // Radar chart data derived from fetched skill gaps (expected vs actual).
   const gapData = React.useMemo(
@@ -174,7 +176,7 @@ export default function GapAnalysisPage() {
             value={selectedDept}
             onChange={(e) => setSelectedDept(e.target.value)}
           >
-            <option>All Departments</option>
+            <option value="">All Departments</option>
           </ListSelect>
         </div>
       </div>
@@ -200,7 +202,7 @@ export default function GapAnalysisPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {/* Radar Chart */}
         <div className="bg-white rounded-lg border border-gray-200 p-3 flex flex-col">
-          <h2 className="text-base font-semibold text-gray-900 mb-2">Target vs Actual Proficiency ({selectedDept})</h2>
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Target vs Actual Proficiency ({selectedDept || 'All departments'})</h2>
           <p className="text-sm text-gray-500 mb-2">Comparing required skill levels against current employee assessments.</p>
           <div className="flex-1 min-h-[300px]">
             <ResponsiveContainer width="100%" height="100%">

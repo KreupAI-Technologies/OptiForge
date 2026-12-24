@@ -1,5 +1,7 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart, useListValues } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useRef, useState } from 'react';
 import { Plus, RefreshCw, Trash2 } from 'lucide-react';
@@ -89,10 +91,12 @@ export default function SalesLinesEditor({
 
   const pickCode = (key: string, code: string) => {
     const p = products.find((x) => (x.productCode ?? '').toLowerCase() === code.trim().toLowerCase());
-    update(key, p ? { productCode: p.productCode ?? code, productName: p.productName, unit: p.unit || 'Nos', manual: false, priceNote: undefined } : { productCode: code, manual: false, priceNote: undefined });
+    update(key, p ? { productCode: p.productCode ?? code, productName: p.productName, unit: p.unit || listStart('units'), manual: false, priceNote: undefined } : { productCode: code, manual: false, priceNote: undefined });
   };
 
-  const rates = Array.from(new Set([0, 5, 12, 18, 28, ...taxRates.map((t) => Number(t.rate) || 0)])).sort((a, b) => a - b);
+  // Rates of the tax master that the company's tax rate list does not have.
+  const listedRates = useListValues('tax_rate').map(Number);
+  const otherRates = Array.from(new Set(taxRates.map((t) => Number(t.rate) || 0))).filter((r) => !listedRates.includes(r));
   const cell = 'w-full px-2 py-1 border border-gray-200 rounded text-xs focus:border-blue-500 outline-none';
 
   return (
@@ -112,7 +116,7 @@ export default function SalesLinesEditor({
           >
             <RefreshCw /> Reprice
           </Button>
-          <Button size="sm" type="button" onClick={() => onChange([...lines, newLine(lines[lines.length - 1]?.taxRate ?? 18)])}>
+          <Button size="sm" type="button" onClick={() => onChange([...lines, newLine(lines[lines.length - 1]?.taxRate)])}>
             <Plus /> Add line
           </Button>
         </div>
@@ -158,7 +162,7 @@ export default function SalesLinesEditor({
                     <input type="number" min={0} step="any" className={`${cell} text-right`} value={l.quantity} onChange={(e) => update(l.key, { quantity: Number(e.target.value) })} />
                   </td>
                   <td>
-                    <input className={cell} value={l.unit} onChange={(e) => update(l.key, { unit: e.target.value })} />
+                    <ListSelect list="units" className={cell} value={l.unit} onChange={(e) => update(l.key, { unit: e.target.value })} />
                   </td>
                   <td>
                     <input type="number" min={0} step="0.01" className={`${cell} text-right`} value={l.unitPrice} onChange={(e) => update(l.key, { unitPrice: Number(e.target.value), manual: true })} />
@@ -167,13 +171,13 @@ export default function SalesLinesEditor({
                     <input type="number" min={0} max={100} step="0.01" className={`${cell} text-right`} value={l.discountPercent} onChange={(e) => update(l.key, { discountPercent: Number(e.target.value), manual: true })} />
                   </td>
                   <td>
-                    <select className={cell} value={l.taxRate} onChange={(e) => update(l.key, { taxRate: Number(e.target.value) })}>
-                      {rates.map((r) => (
+                    <ListSelect list="tax_rate" className={cell} value={l.taxRate} onChange={(e) => update(l.key, { taxRate: Number(e.target.value) })}>
+                      {otherRates.map((r) => (
                         <option key={r} value={r}>
                           {r}%
                         </option>
                       ))}
-                    </select>
+                    </ListSelect>
                   </td>
                   {showMargin && (
                     <td className={`p-2 text-right text-xs font-semibold ${a.margin === undefined ? 'text-gray-400' : a.margin < 15 ? 'text-red-600' : a.margin < 25 ? 'text-orange-600' : 'text-green-700'}`}>

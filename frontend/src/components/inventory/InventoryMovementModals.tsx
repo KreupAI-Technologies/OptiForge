@@ -457,12 +457,10 @@ export const ReceiveStockModal: React.FC<ReceiveStockModalProps> = ({
                         )}
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        <ListSelect list="units"
                           value={item.uom}
                           onChange={(e) => updateItem(index, 'uom', e.target.value)}
-                          placeholder="UOM"
-                          className="h-8 w-16 rounded border border-gray-300 px-2 text-sm"
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                       <td>
@@ -841,12 +839,10 @@ export const IssueStockModal: React.FC<IssueStockModalProps> = ({
                         )}
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        <ListSelect list="units"
                           value={item.uom}
                           onChange={(e) => updateItem(index, 'uom', e.target.value)}
-                          placeholder="UOM"
-                          className="h-8 w-16 rounded border border-gray-300 px-2 text-sm"
+                          className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                         />
                       </td>
                       <td>

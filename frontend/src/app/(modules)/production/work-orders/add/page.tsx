@@ -174,7 +174,7 @@ export default function AddWorkOrderPage() {
             bomRef: b.id,
             bomCode: b.bomCode ?? '',
             itemId: b.itemId ?? '',
-            uom: b.uom ?? 'Pcs',
+            uom: b.uom ?? listStart('units'),
             routingRef: b.defaultRoutingCode ?? '',
           })),
         );
@@ -324,7 +324,7 @@ export default function AddWorkOrderPage() {
                 itemCode: it.itemCode ?? '',
                 description: it.itemName ?? '',
                 requiredQty: String(reqQty),
-                uom: it.uom ?? 'Pcs',
+                uom: it.uom ?? listStart('units'),
                 stockAvailable: 0,
                 stockStatus: 'available' as const,
                 canSubstitute: false,
@@ -362,7 +362,7 @@ export default function AddWorkOrderPage() {
 
   const blankMaterialRow = (): MaterialRequirement => ({
     id: Math.random().toString(36).substr(2, 9),
-    itemCode: '', description: '', requiredQty: '1', uom: 'Pcs',
+    itemCode: '', description: '', requiredQty: '1', uom: listStart('units'),
     stockAvailable: 0, stockStatus: 'available',
     canSubstitute: false, substituteItem: '', reserveStock: false,
   });
@@ -410,7 +410,7 @@ export default function AddWorkOrderPage() {
       itemCode: '',
       description: '',
       requiredQty: '1',
-      uom: 'Pcs',
+      uom: listStart('units'),
       stockAvailable: 0,
       stockStatus: 'available',
       canSubstitute: false,

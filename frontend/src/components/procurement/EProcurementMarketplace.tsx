@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -167,7 +168,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         supplierId: c.supplierId,
         category: c.category || 'Uncategorised',
         price: Number(c.unitPrice) || 0,
-        unit: c.uom || 'EA',
+        unit: c.uom || listStart('units'),
         rating: null,
         inStock: c.status === 'active',
         leadTime: c.leadTimeDays != null ? `${c.leadTimeDays} days` : '—',

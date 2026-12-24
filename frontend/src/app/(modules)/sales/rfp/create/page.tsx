@@ -31,7 +31,7 @@ const TYPES = [
 ];
 const today = () => new Date().toISOString().slice(0, 10);
 let seq = 0;
-const newItem = (): ItemRow => ({ key: `i${++seq}`, itemName: '', description: '', quantity: 1, unit: 'Nos', specifications: '' });
+const newItem = (): ItemRow => ({ key: `i${++seq}`, itemName: '', description: '', quantity: 1, unit: listStart('units'), specifications: '' });
 const esc = (v: unknown) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -125,7 +125,7 @@ export default function RegisterCustomerRFPPage() {
           itemName: (i.itemName ?? '').trim(),
           description: (i.description ?? '').trim() || (i.itemName ?? '').trim(),
           quantity: Number(i.quantity),
-          unit: i.unit || 'Nos',
+          unit: i.unit || listStart('units'),
           specifications: i.specifications || undefined,
           estimatedCost: i.estimatedCost,
         })),
@@ -250,7 +250,7 @@ export default function RegisterCustomerRFPPage() {
                   <input className={`${input} col-span-4`} placeholder="Item" value={i.itemName} onChange={(e) => update(i.key, { itemName: e.target.value })} />
                   <input className={`${input} col-span-4`} placeholder="Description" value={i.description} onChange={(e) => update(i.key, { description: e.target.value })} />
                   <input type="number" min={0} className={`${input} col-span-2`} value={i.quantity} onChange={(e) => update(i.key, { quantity: Number(e.target.value) })} aria-label="Quantity" />
-                  <input className={`${input} col-span-1`} value={i.unit} onChange={(e) => update(i.key, { unit: e.target.value })} aria-label="Unit" />
+                  <ListSelect list="units" className={`${input} col-span-1`} value={i.unit} onChange={(e) => update(i.key, { unit: e.target.value })} aria-label="Unit" />
                   <button type="button" aria-label="Remove line" disabled={items.length === 1} onClick={() => setItems((r) => r.filter((x) => x.key !== i.key))} className="col-span-1 flex items-center justify-center rounded hover:bg-red-50 disabled:opacity-30">
                     <Trash2 className="w-4 h-4 text-red-500" />
                   </button>

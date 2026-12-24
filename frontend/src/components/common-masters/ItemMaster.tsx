@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -190,7 +191,7 @@ const ItemMaster: React.FC = () => {
         itemCode: i.code,
         itemName: i.name,
         category: i.category?.name || 'Uncategorized',
-        primaryUOM: i.uom?.code || 'PCS',
+        primaryUOM: i.uom?.code || listStart('units'),
         status: i.status === 'ACTIVE' ? 'active' : 'inactive',
         type: i.itemType ? (i.itemType ?? '').toLowerCase() : 'raw_material'
       }));

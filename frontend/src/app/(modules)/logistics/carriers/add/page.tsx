@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,7 +15,7 @@ export default function AddCarrierPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState<CarrierForm>(EMPTY_CARRIER_FORM);
+  const [formData, setFormData] = useState<CarrierForm>(() => ({ ...EMPTY_CARRIER_FORM, country: listStart('countries') }));
 
   const allServiceTypes = [
     'Express',
@@ -419,12 +420,10 @@ export default function AddCarrierPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Country <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <ListSelect list="countries"
                     value={formData.country}
                     onChange={(e) => handleInputChange('country', e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    placeholder="India"
                   />
                 </div>
               </div>

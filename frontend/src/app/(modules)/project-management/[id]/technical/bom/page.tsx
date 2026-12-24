@@ -1,5 +1,7 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -101,7 +103,7 @@ export default function BOMManagementPage() {
             name: (form.name ?? '').trim(),
             sku: form.sku || null,
             quantity: Number(form.quantity) || 1,
-            uom: form.uom || 'NOS',
+            uom: form.uom || listStart('units'),
             level: form.parentId ? 1 : 0,
         }));
         if (ok) {
@@ -162,7 +164,7 @@ export default function BOMManagementPage() {
                     </button>
                     {!isLocked && (
                         <button
-                            onClick={() => setForm({ parentId: null, name: '', sku: '', quantity: '1', uom: 'NOS' })}
+                            onClick={() => setForm({ parentId: null, name: '', sku: '', quantity: '1', uom: listStart('units') })}
                             className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 border-b-2 border-indigo-800 flex items-center gap-2"
                         >
                             <Plus className="w-4 h-4" />
@@ -212,7 +214,7 @@ export default function BOMManagementPage() {
                                         </td>
                                         <td className="text-right space-x-2">
                                             <button
-                                                onClick={() => setForm({ parentId: item.id, name: '', sku: '', quantity: '1', uom: 'NOS' })}
+                                                onClick={() => setForm({ parentId: item.id, name: '', sku: '', quantity: '1', uom: listStart('units') })}
                                                 disabled={isLocked}
                                                 title="Add sub-component"
                                                 className="text-slate-400 hover:text-indigo-600 transition-colors disabled:opacity-30"
@@ -312,7 +314,7 @@ export default function BOMManagementPage() {
                                 <input type="number" min="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>UOM
-                                <input value={form.uom} onChange={(e) => setForm({ ...form, uom: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
+                                <ListSelect list="units" value={form.uom} onChange={(e) => setForm({ ...form, uom: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                         </div>
                         <div className="flex justify-end gap-2">

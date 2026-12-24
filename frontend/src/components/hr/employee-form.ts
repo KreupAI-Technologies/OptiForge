@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { useEffect, useState } from 'react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
@@ -72,13 +73,13 @@ export function emptyEmployeeForm(): EmployeeFormValues {
     phone: '',
     alternatePhone: '',
     dateOfBirth: '',
-    gender: 'Male',
+    gender: '',
     bloodGroup: '',
     address: '',
     city: '',
     state: '',
     pincode: '',
-    country: 'India',
+    country: listStart('countries'),
     department: '',
     position: '',
     employmentType: 'Full Time',
@@ -135,7 +136,7 @@ export function employeeToForm(raw: any): EmployeeFormValues {
     phone: str(raw.mobileNumber ?? raw.phone),
     alternatePhone: str(raw.alternateNumber),
     dateOfBirth: ymd(raw.dateOfBirth),
-    gender: pickCase(raw.gender, GENDERS, 'Male'),
+    gender: pickCase<string>(raw.gender, GENDERS, ''),
     bloodGroup: BLOOD_GROUPS.includes(str(raw.bloodGroup)) ? str(raw.bloodGroup) : '',
     address: str(raw.currentAddress ?? raw.address),
     city: str(raw.city),
@@ -198,7 +199,7 @@ export function employeeFormToApi(
     firstName: form.firstName.trim(),
     lastName: form.lastName.trim(),
     dateOfBirth: form.dateOfBirth,
-    gender: pickCase(form.gender, GENDERS, 'Other'),
+    gender: pickCase<string>(form.gender, GENDERS, '') || undefined,
     bloodGroup: BLOOD_GROUPS.includes(form.bloodGroup) ? form.bloodGroup : undefined,
     personalEmail: form.email.trim(),
     mobileNumber: form.phone.trim(),

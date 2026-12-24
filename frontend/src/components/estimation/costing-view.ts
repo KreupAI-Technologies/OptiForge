@@ -1,3 +1,5 @@
+import { listStart } from '@/lib/option-lists';
+
 /**
  * Read-side helpers for the cost estimate view: line items from the
  * estimate's cost breakdowns, and its history from the recorded dates.
@@ -23,7 +25,7 @@ export function costLines(e: any): CostLine[] {
       lines.push({ id: `m-${ci}`, description: cat?.categoryName || 'Materials', category: 'materials', quantity: 1, unit: 'lot', unitCost: n(cat.amount), totalCost: n(cat.amount) });
     }
     items.forEach((it, ii) =>
-      lines.push({ id: `m-${ci}-${ii}`, description: it?.itemName || cat?.categoryName || 'Material', category: 'materials', quantity: n(it?.quantity), unit: 'nos', unitCost: n(it?.unitCost), totalCost: n(it?.totalCost) }),
+      lines.push({ id: `m-${ci}-${ii}`, description: it?.itemName || cat?.categoryName || 'Material', category: 'materials', quantity: n(it?.quantity), unit: listStart('units'), unitCost: n(it?.unitCost), totalCost: n(it?.totalCost) }),
     );
   });
   arr(e?.laborCostBreakdown).forEach((l, i) =>

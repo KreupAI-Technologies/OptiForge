@@ -10,7 +10,6 @@ import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 const DISCOUNT_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -49,7 +48,7 @@ interface Discount {
 export default function DiscountsPage() {
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState(() => listStart('sales_products_category'))
+  const [selectedCategory, setSelectedCategory] = useState('all')
 
   const [discounts, setDiscounts] = useState<Discount[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -224,7 +223,9 @@ export default function DiscountsPage() {
             <ListSelect list="sales_products_category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All categories</option>
+          </ListSelect>
           </div>
         </div>
       </div>

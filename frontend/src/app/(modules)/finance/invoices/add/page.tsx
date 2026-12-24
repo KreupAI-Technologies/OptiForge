@@ -94,13 +94,13 @@ export default function AddInvoicePage() {
     billingAddress: {
       street: '',
       city: '',
-      state: 'Maharashtra',
+      state: '',
       pincode: '',
     },
     shippingAddress: {
       street: '',
       city: '',
-      state: 'Maharashtra',
+      state: '',
       pincode: '',
     },
     lineItems: [
@@ -111,7 +111,7 @@ export default function AddInvoicePage() {
         hsn: '',
         quantity: '1',
         unitPrice: '0',
-        taxRate: '18',
+        taxRate: listStart('tax_rate'),
         taxType: 'CGST+SGST',
       },
     ],
@@ -161,7 +161,7 @@ export default function AddInvoicePage() {
       hsn: '',
       quantity: '1',
       unitPrice: '0',
-      taxRate: '18',
+      taxRate: listStart('tax_rate'),
       taxType: gstMode === 'inter' ? 'IGST' : 'CGST+SGST',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);

@@ -1,3 +1,5 @@
+import { listStart } from '@/lib/option-lists';
+
 /**
  * The "new shipment" form as a POST /logistics/shipments body, and the freight
  * estimate from the carrier's rate card.
@@ -126,7 +128,7 @@ export function shipmentBody(f: ShipmentFormInput, items: ShipmentFormItem[], re
       itemDescription: [i.packageType, i.remarks].filter(Boolean).join(' · ') || undefined,
       orderedQuantity: i.quantity,
       shippedQuantity: i.quantity,
-      unit: 'Nos',
+      unit: listStart('units'),
       weight: i.weight || 0,
       volume: i.volume || 0,
     })),

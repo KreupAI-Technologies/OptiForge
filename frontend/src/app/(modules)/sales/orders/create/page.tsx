@@ -18,7 +18,7 @@ import { printSalesDocument } from '@/components/sales/document/print';
 import ViewDialog from '@/components/sales/ViewDialog';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
+import { listStart, listStartNumber } from '@/lib/option-lists';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
@@ -37,7 +37,7 @@ interface Address {
   postalCode: string;
   country: string;
 }
-const emptyAddress = (): Address => ({ addressLine1: '', city: '', state: '', postalCode: '', country: 'India' });
+const emptyAddress = (): Address => ({ addressLine1: '', city: '', state: '', postalCode: '', country: listStart('countries') });
 
 /** Accepted quotations become orders through the quotation's own conversion. */
 function FromQuotationDialog({ onClose }: { onClose: () => void }) {
@@ -130,11 +130,6 @@ export default function CreateSalesOrderPage() {
       .catch((err) => setErrors((e) => [...e, `Shipping methods: ${apiMessage(err, 'failed')}`]));
   }, []);
 
-  useEffect(() => {
-    if (paymentTerms || !masters.paymentTerms.length) return;
-    setPaymentTerms(((masters.paymentTerms ?? []).find((t) => t.isDefault) ?? masters.paymentTerms[0]).name);
-  }, [masters.paymentTerms, paymentTerms]);
-
   // Opened from a customer record with ?customerId=…
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('customerId');
@@ -196,7 +191,7 @@ export default function CreateSalesOrderPage() {
           itemName: (l.productName ?? '').trim(),
           description: l.description,
           quantity: Number(l.quantity),
-          unit: l.unit || 'Nos',
+          unit: l.unit || listStart('units'),
           unitPrice: Number(l.unitPrice),
           discount: Number(l.discountPercent) || 0,
           discountType: 'percentage',
@@ -253,7 +248,7 @@ export default function CreateSalesOrderPage() {
 
   const importCsv = async (file: File) => {
     try {
-      const imported = parseLinesCsv(await file.text(), 18);
+      const imported = parseLinesCsv(await file.text(), listStartNumber('tax_rate'));
       setLines((cur) => [...cur.filter((l) => (l.productName ?? '').trim() || (l.productCode ?? '').trim()), ...imported]);
       setErrors([]);
     } catch (err) {
@@ -268,7 +263,7 @@ export default function CreateSalesOrderPage() {
       <input className={input} placeholder="City" value={a.city} onChange={(e) => set({ ...a, city: e.target.value })} />
       <input className={input} placeholder="State" value={a.state} onChange={(e) => set({ ...a, state: e.target.value })} />
       <input className={input} placeholder="PIN code" value={a.postalCode} onChange={(e) => set({ ...a, postalCode: e.target.value })} />
-      <input className={input} placeholder="Country" value={a.country} onChange={(e) => set({ ...a, country: e.target.value })} />
+      <ListSelect list="countries" className={input} aria-label="Country" value={a.country} onChange={(e) => set({ ...a, country: e.target.value })} />
     </div>
   );
 
@@ -328,15 +323,7 @@ export default function CreateSalesOrderPage() {
               </label>
               <label>
                 <span className="text-xs text-gray-600">Payment terms</span>
-                <select className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
-                  {paymentTerms && !masters.paymentTerms.some((t) => t.name === paymentTerms) && <option>{paymentTerms}</option>}
-                  {(masters.paymentTerms ?? []).map((t) => (
-                    <option key={t.id} value={t.name}>
-                      {t.name}
-                      {t.isDefault ? ' (default)' : ''}
-                    </option>
-                  ))}
-                </select>
+                <ListSelect list="payment_terms" className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} />
               </label>
               <label>
                 <span className="text-xs text-gray-600">Delivery terms</span>

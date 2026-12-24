@@ -1,5 +1,7 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
@@ -21,7 +23,7 @@ import { apiErrorMessage, pmBoq, type BoqLineInput } from '@/services/pm-executi
 import { boqRowToLine } from '@/components/project-management/boq-import';
 import { currencySign } from '@/lib/currency';
 
-const EMPTY_LINE = { description: '', quantity: '1', unit: 'PCS', rate: '0', category: '', specifications: '', itemCode: '' };
+const emptyLine = () => ({ description: '', quantity: '1', unit: listStart('units'), rate: '0', category: '', specifications: '', itemCode: '' });
 
 export default function BOQManagementPage() {
     const { id } = useParams() as { id: string };
@@ -32,7 +34,7 @@ export default function BOQManagementPage() {
     const [error, setError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
-    const [lineForm, setLineForm] = useState<typeof EMPTY_LINE | null>(null);
+    const [lineForm, setLineForm] = useState<ReturnType<typeof emptyLine> | null>(null);
     const [editingId, setEditingId] = useState<string | null>(null);
     const editable = !!selectedBOQ && (selectedBOQ.status === 'draft' || selectedBOQ.status === 'rejected');
 
@@ -71,7 +73,7 @@ export default function BOQManagementPage() {
             category: item.category || '',
             specifications: item.specifications || '',
             itemCode: item.itemCode || '',
-        } : EMPTY_LINE);
+        } : emptyLine());
     };
 
     const saveLine = async () => {
@@ -80,7 +82,7 @@ export default function BOQManagementPage() {
         const payload = {
             description: (lineForm.description ?? '').trim(),
             quantity: Number(lineForm.quantity) || 0,
-            unit: lineForm.unit || 'PCS',
+            unit: lineForm.unit || listStart('units'),
             rate: Number(lineForm.rate) || 0,
             category: lineForm.category || undefined,
             specifications: lineForm.specifications || undefined,
@@ -380,7 +382,7 @@ export default function BOQManagementPage() {
                                 <input type="number" min="0" value={lineForm.quantity} onChange={(e) => setLineForm({ ...lineForm, quantity: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Unit
-                                <input value={lineForm.unit} onChange={(e) => setLineForm({ ...lineForm, unit: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
+                                <ListSelect list="units" value={lineForm.unit} onChange={(e) => setLineForm({ ...lineForm, unit: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
                             </label>
                             <label>Rate ({currencySign()})
                                 <input type="number" min="0" step="0.01" value={lineForm.rate} onChange={(e) => setLineForm({ ...lineForm, rate: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />

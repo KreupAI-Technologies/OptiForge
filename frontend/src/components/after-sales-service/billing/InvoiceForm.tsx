@@ -26,7 +26,7 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
       { description: '', kind: 'labor', partNumber: '', quantity: '1', unitPrice: '0' },
     ],
   );
-  const [taxRate, setTaxRate] = useState(existing ? String(Number(existing.taxRate)) : '18');
+  const [taxRate, setTaxRate] = useState(() => existing ? String(Number(existing.taxRate)) : listStart('tax_rate'));
   const [supply, setSupply] = useState<'intra' | 'inter'>(existing && Number(existing.igst ?? 0) > 0 ? 'inter' : 'intra');
   const [discount, setDiscount] = useState(existing ? String(Number(existing.discountPercent ?? 0)) : '0');
   const [dueDate, setDueDate] = useState(existing?.dueDate?.slice(0, 10) ?? '');
@@ -123,7 +123,7 @@ export function InvoiceForm({ existing }: { existing?: ServiceInvoice }) {
       )}
       <div className="grid md:grid-cols-5 gap-3">
         <label className="text-sm">Discount %<input type="number" className={input} value={discount} onChange={(e) => setDiscount(e.target.value)} disabled={contract} /></label>
-        <label className="text-sm">GST %<input type="number" className={input} value={taxRate} onChange={(e) => setTaxRate(e.target.value)} /></label>
+        <label className="text-sm">GST %<ListSelect list="tax_rate" className={input} value={taxRate} onChange={(e) => setTaxRate(e.target.value)} /></label>
         <label className="text-sm">
           Supply
           <select className={input} value={supply} onChange={(e) => setSupply(e.target.value as 'intra' | 'inter')}>

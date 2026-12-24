@@ -1,5 +1,6 @@
 'use client'
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
@@ -251,7 +252,7 @@ const InventoryWarehousePage = () => {
         city: warehouse.city,
         state: '',
         zipCode: '',
-        country: 'India'
+        country: listStart('countries')
       },
       contact: {
         managerName: warehouse.manager,

@@ -105,7 +105,7 @@ export default function LeadSourcesPage() {
   const [newType, setNewType] = useState<'main' | 'sub'>('main');
   const [newName, setNewName] = useState('');
   const [newParentId, setNewParentId] = useState<string>('');
-  const [newCategory, setNewCategory] = useState('Events');
+  const [newCategory, setNewCategory] = useState('Other');
   const [newColor, setNewColor] = useState('bg-blue-500');
 
   const categories = Array.from(new Set(sources.map((s) => s.category)));
@@ -208,7 +208,7 @@ export default function LeadSourcesPage() {
     setNewType('main');
     setNewName('');
     setNewParentId('');
-    setNewCategory(categories[0] || 'Events');
+    setNewCategory(categories[0] || 'Other');
     setNewColor('bg-blue-500');
   }
 

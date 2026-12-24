@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -17,7 +18,7 @@ export default function UploadRendersPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [project, setProject] = useState('');
   const [viewType, setViewType] = useState('');
-  const [stage, setStage] = useState('Concept Design');
+  const [stage, setStage] = useState(() => listStart('projects_design_stage'));
   const [description, setDescription] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);

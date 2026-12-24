@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -65,10 +66,10 @@ export default function EditInvoicePage() {
     dueDate: '',
     poReference: '',
     paymentTerms: '',
-    billingAddress: { street: '', city: '', state: 'Maharashtra', pincode: '' },
-    shippingAddress: { street: '', city: '', state: 'Maharashtra', pincode: '' },
+    billingAddress: { street: '', city: '', state: '', pincode: '' },
+    shippingAddress: { street: '', city: '', state: '', pincode: '' },
     lineItems: [
-      { id: '1', item: '', description: '', hsn: '', quantity: '1', unitPrice: '0', taxRate: '18', taxType: 'CGST+SGST' },
+      { id: '1', item: '', description: '', hsn: '', quantity: '1', unitPrice: '0', taxRate: listStart('tax_rate'), taxType: 'CGST+SGST' },
     ],
     discountType: 'amount',
     discountValue: '0',
@@ -175,7 +176,7 @@ export default function EditInvoicePage() {
       hsn: '',
       quantity: '1',
       unitPrice: '0',
-      taxRate: '18',
+      taxRate: listStart('tax_rate'),
       taxType: gstMode === 'inter' ? 'IGST' : 'CGST+SGST',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);

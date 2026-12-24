@@ -1,5 +1,6 @@
 'use client'
 
+import { listStart } from '@/lib/option-lists';
 import { useRouter } from 'next/navigation'
 import { Copy, Settings2 } from 'lucide-react'
 import { PricingCrud, FieldDef, ColumnDef } from '@/components/cpq/PricingCrud'
@@ -55,7 +56,7 @@ export default function CPQProductsCatalogPage() {
       resource={cpqProductService.products}
       fields={fields}
       columns={columns}
-      defaults={{ currency: companyCurrency(), unit: 'pcs', isActive: true, isConfigurable: false, specifications: [] }}
+      defaults={{ currency: companyCurrency(), unit: listStart('units'), isActive: true, isConfigurable: false, specifications: [] }}
       csvName="cpq-product-catalog"
       search={(r) => `${r.sku} ${r.name} ${r.category} ${r.subCategory ?? ''}`}
       rowLabel={(r) => `${r.sku} ${r.name}`}

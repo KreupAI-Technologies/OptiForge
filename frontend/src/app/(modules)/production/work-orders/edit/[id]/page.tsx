@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -93,7 +94,7 @@ export default function EditWorkOrderPage() {
     drawingNumber: '',
     revision: '',
     quantity: '',
-    uom: 'Pcs',
+    uom: listStart('units'),
     salesOrderRef: '',
     customerName: '',
     dueDate: '',
@@ -206,7 +207,7 @@ export default function EditWorkOrderPage() {
       itemCode: '',
       description: '',
       requiredQty: '1',
-      uom: 'Pcs',
+      uom: listStart('units'),
       stockAvailable: 0,
       stockStatus: 'available',
       canSubstitute: false,

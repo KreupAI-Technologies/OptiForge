@@ -8,7 +8,6 @@ import { Search, Download, UserX, RotateCcw, Eye } from 'lucide-react';
 import { UserManagementService, UserStatus } from '@/services/user-management.service';
 import { exportReport } from '@/lib/report-export';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface InactiveUser {
   id: string;
@@ -25,7 +24,7 @@ interface InactiveUser {
 export default function InactiveUsersPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedReason, setSelectedReason] = useState(() => listStart('admin_inactive_reason'));
+  const [selectedReason, setSelectedReason] = useState('all');
   const [inactiveUsers, setInactiveUsers] = useState<InactiveUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -136,7 +135,9 @@ export default function InactiveUsersPage() {
             <ListSelect list="admin_inactive_reason"
               value={selectedReason}
               onChange={(e) => setSelectedReason(e.target.value)}
-              className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All reasons</option>
+          </ListSelect>
           </div>
         </div>
 

@@ -1,5 +1,7 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
@@ -31,7 +33,7 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
   const [kitName, setKitName] = useState(kit?.kitName ?? '');
   const [category, setCategory] = useState(kit?.category ?? '');
   const [outputQuantity, setOutputQuantity] = useState(String(kit?.outputQuantity ?? 1));
-  const [outputUOM, setOutputUOM] = useState(kit?.outputUOM ?? 'Nos');
+  const [outputUOM, setOutputUOM] = useState(kit?.outputUOM ?? listStart('units'));
   const [outputItemCode, setOutputItemCode] = useState(kit?.outputItemCode ?? '');
   const [status, setStatus] = useState(kit?.status ?? 'active');
   const [components, setComponents] = useState(componentsToText(kit?.components));
@@ -105,7 +107,7 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
           </label>
           <label className="block text-sm">
             Output unit
-            <input value={outputUOM} onChange={(e) => setOutputUOM(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
+            <ListSelect list="units" value={outputUOM} onChange={(e) => setOutputUOM(e.target.value)} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm" />
           </label>
         </div>
         <label className="block text-sm">

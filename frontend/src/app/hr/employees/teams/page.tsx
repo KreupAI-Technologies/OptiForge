@@ -11,7 +11,6 @@ import { HrPagesService } from '@/services/hr-pages.service';
 import { readable } from '@/lib/readable';
 import { currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface TeamMember {
   id: string;
@@ -46,7 +45,7 @@ interface Team {
 
 export default function TeamsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
@@ -426,7 +425,9 @@ export default function TeamsPage() {
               <ListSelect list="departments"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

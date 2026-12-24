@@ -35,4 +35,15 @@ describe('dropdown lists', () => {
     });
     expect(unknown).toEqual([]);
   });
+
+  // A filter that starts on the default of its list hides every other record.
+  it('do not give a filter a start value', () => {
+    const wrong = files.flatMap((f) => {
+      const text = readFileSync(join(SRC, f), 'utf8');
+      return [...text.matchAll(/const \[(\w+), \w+\] = useState(?:<[^>]*>)?\((?:\(\) => )?listStart\(/g)]
+        .filter((m) => new RegExp(`\\b${m[1]} === '(?:all\\b|ALL\\b|All\\b)`).test(text))
+        .map((m) => `${f}: ${m[1]}`);
+    });
+    expect(wrong).toEqual([]);
+  });
 });

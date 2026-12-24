@@ -9,7 +9,6 @@ import DataTable from '@/components/DataTable';
 import { EmployeeService } from '@/services/employee.service';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface ActiveEmployee {
   id: string;
@@ -31,9 +30,9 @@ interface ActiveEmployee {
 
 export default function ActiveEmployeesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
-  const [selectedType, setSelectedType] = useState(() => listStart('hr_directory_type'));
-  const [selectedWorkMode, setSelectedWorkMode] = useState(() => listStart('work_mode'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedType, setSelectedType] = useState('all');
+  const [selectedWorkMode, setSelectedWorkMode] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [rows, setRows] = useState<ActiveEmployee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -222,13 +221,19 @@ export default function ActiveEmployeesPage() {
         {showFilters && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Employee Type</label>
-              <ListSelect list="hr_directory_type" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="hr_directory_type" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All types</option>
+          </ListSelect>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Work Mode</label>
-              <ListSelect list="work_mode" value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="work_mode" value={selectedWorkMode} onChange={(e) => setSelectedWorkMode(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All work modes</option>
+          </ListSelect>
             </div>
           </div>
         )}

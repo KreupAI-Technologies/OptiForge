@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
@@ -62,7 +63,7 @@ export default function BarcodeTrackingPage() {
             barcode: s.barcode || s.serialNumber || '',
             barcodeType: s.barcodeType ?? 'Code-128',
             quantity: Number(s.quantity ?? 1),
-            uom: s.uom ?? 'Nos',
+            uom: s.uom ?? listStart('units'),
             location,
             batchNumber: s.batchNumber ?? '',
             serialNumber: s.serialNumber ?? '',
@@ -175,7 +176,7 @@ export default function BarcodeTrackingPage() {
           barcode: s.barcode || s.serialNumber || '',
           barcodeType: s.barcodeType ?? 'Code-128',
           quantity: Number(s.quantity ?? 1),
-          uom: s.uom ?? 'Nos',
+          uom: s.uom ?? listStart('units'),
           location,
           batchNumber: s.batchNumber ?? '',
           serialNumber: s.serialNumber ?? '',

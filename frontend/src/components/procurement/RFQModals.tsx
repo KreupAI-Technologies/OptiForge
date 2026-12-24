@@ -437,12 +437,10 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">UOM</label>
-                    <input
-                      type="text"
+                    <ListSelect list="units"
                       value={currentItem.uom}
                       onChange={(e) => setCurrentItem({ ...currentItem, uom: e.target.value })}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      placeholder="Units, Kg, Liters"
                     />
                   </div>
 

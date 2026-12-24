@@ -6,7 +6,6 @@ import { Search, Calendar, Users, Banknote, TrendingUp, Star, CheckCircle } from
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface PerformanceIncrement {
   id: string;
@@ -33,8 +32,7 @@ interface PerformanceIncrement {
 
 export default function PerformanceIncrementPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
-  const [selectedQuarter, setSelectedQuarter] = useState('Q3-2025-26');
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedRating, setSelectedRating] = useState('all');
 
@@ -230,7 +228,9 @@ export default function PerformanceIncrementPage() {
           <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
           <select
             value={selectedRating}
             onChange={(e) => setSelectedRating(e.target.value)}

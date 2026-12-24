@@ -1,5 +1,6 @@
 'use client'
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
@@ -226,7 +227,7 @@ export default function AddRequisitionPage() {
       description: '',
       category: '',
       quantity: 1,
-      unit: 'Pcs',
+      unit: listStart('units'),
       estimatedPrice: 0,
       totalPrice: 0,
       urgency: 'normal'

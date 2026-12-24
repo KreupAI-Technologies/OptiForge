@@ -575,13 +575,11 @@ export default function Page() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Country *</label>
-                      <input
-                        type="text"
+                      <ListSelect list="countries"
                         required
                         value={formData.country}
                         onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        placeholder="e.g., India, Singapore"
                       />
                     </div>
                     {formData.locationType === 'domestic' && (

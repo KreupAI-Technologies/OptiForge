@@ -166,7 +166,7 @@ export default function VendorAddPage() {
         city: '',
         state: '',
         pinCode: '',
-        country: 'India',
+        country: listStart('countries'),
       },
     ],
     bankName: '',
@@ -286,7 +286,7 @@ export default function VendorAddPage() {
       city: '',
       state: '',
       pinCode: '',
-      country: 'India',
+      country: listStart('countries'),
     };
     setFormData((prev) => ({
       ...prev,
@@ -962,12 +962,10 @@ export default function VendorAddPage() {
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
-                        <input
-                          type="text"
+                        <ListSelect list="countries"
                           value={address.country}
                           onChange={(e) => updateAddress(address.id, 'country', e.target.value)}
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                          placeholder="India"
                         />
                       </div>
                     </div>

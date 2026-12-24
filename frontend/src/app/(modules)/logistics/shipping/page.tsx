@@ -273,7 +273,7 @@ export default function LogisticsShippingPage() {
       city: destCity,
       state: destState,
       postalCode: '',
-      country: 'India',
+      country: listStart('countries'),
       expectedDeliveryDate: createFormData.expected_delivery,
       pickupDate: createFormData.shipped_date || undefined,
       originName: createFormData.origin || undefined,

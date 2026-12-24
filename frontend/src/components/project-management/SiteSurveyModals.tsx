@@ -497,7 +497,7 @@ interface UploadPhotosModalProps {
 
 export function UploadPhotosModal({ isOpen, onClose, onUpload, survey }: UploadPhotosModalProps) {
   const [selectedFiles, setSelectedFiles] = useState<FileList | null>(null);
-  const [category, setCategory] = useState('General');
+  const [category, setCategory] = useState('');
 
   if (!isOpen || !survey) return null;
 

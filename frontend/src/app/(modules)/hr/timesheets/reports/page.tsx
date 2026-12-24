@@ -1,5 +1,6 @@
 'use client';
 
+import { recentMonths } from '@/lib/periods';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
@@ -20,7 +21,7 @@ interface TimesheetReport {
 }
 
 export default function TimesheetReportsPage() {
-    const [selectedMonth, setSelectedMonth] = useState('2025-01');
+    const [selectedMonth, setSelectedMonth] = useState(() => recentMonths(1)[0].value);
     const [departmentFilter, setDepartmentFilter] = useState('all');
     const [reportType, setReportType] = useState('summary');
 

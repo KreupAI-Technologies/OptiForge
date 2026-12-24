@@ -1939,7 +1939,7 @@ interface QuickNotesModalProps {
 export function QuickNotesModal({ isOpen, onClose, project, onSaveNote, onDeleteNote }: QuickNotesModalProps) {
   const [notes, setNotes] = useState<ProjectNote[]>([])
   const [noteText, setNoteText] = useState('')
-  const [noteCategory, setNoteCategory] = useState('General')
+  const [noteCategory, setNoteCategory] = useState(() => listStart('projects_note_category'))
   const [pinned, setPinned] = useState(false)
   const [filter, setFilter] = useState('all')
   const [busy, setBusy] = useState(false)

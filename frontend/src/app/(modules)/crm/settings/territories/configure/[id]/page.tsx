@@ -1,4 +1,5 @@
 'use client';
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import { use } from 'react';
 
@@ -140,8 +141,7 @@ export default function TerritoryConfigurePage({ params: paramsPromise }: { para
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-              <input
-                type="text"
+              <ListSelect list="countries" keepEmpty
                 value={form.country}
                 onChange={(e) => setForm({ ...form, country: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"

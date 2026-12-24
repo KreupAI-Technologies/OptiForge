@@ -12,7 +12,6 @@ import RecordDialog, { Field } from '@/components/sales/RecordDialog'
 import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 const PROMO_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
@@ -66,7 +65,7 @@ interface Promotion {
 export default function PromotionsPage() {
   const router = useRouter()
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedType, setSelectedType] = useState(() => listStart('sales_promotions_type'))
+  const [selectedType, setSelectedType] = useState('all')
 
   const [promotions, setPromotions] = useState<Promotion[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -264,7 +263,9 @@ export default function PromotionsPage() {
             <ListSelect list="sales_promotions_type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 w-full pl-8 appearance-none rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All types</option>
+          </ListSelect>
           </div>
         </div>
       </div>

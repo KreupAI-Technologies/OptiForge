@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -132,7 +133,7 @@ const emptyVendor: VendorFormData = {
     { id: '1', name: '', designation: '', mobile: '', email: '', department: '', isPrimary: true },
   ],
   addresses: [
-    { id: '1', type: 'registered', addressLine1: '', addressLine2: '', city: '', state: '', pinCode: '', country: 'India' },
+    { id: '1', type: 'registered', addressLine1: '', addressLine2: '', city: '', state: '', pinCode: '', country: '' },
   ],
   bankName: '',
   bankBranch: '',
@@ -300,7 +301,7 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
       city: '',
       state: '',
       pinCode: '',
-      country: 'India',
+      country: listStart('countries'),
     };
     setFormData((prev) => ({
       ...prev,
@@ -817,12 +818,10 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
-                    <input
-                      type="text"
+                    <ListSelect list="countries" keepEmpty
                       value={address.country}
                       onChange={(e) => updateAddress(address.id, 'country', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                      placeholder="India"
                     />
                   </div>
                 </div>

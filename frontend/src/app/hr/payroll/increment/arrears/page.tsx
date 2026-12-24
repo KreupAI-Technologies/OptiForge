@@ -6,7 +6,6 @@ import { Calculator, Search, Calendar, Users, Banknote, TrendingUp, AlertCircle,
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface IncrementArrears {
   id: string;
@@ -34,7 +33,7 @@ interface IncrementArrears {
 
 export default function IncrementArrearsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   const [rows, setRows] = useState<IncrementArrears[]>([]);
@@ -213,7 +212,9 @@ export default function IncrementArrearsPage() {
           <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}

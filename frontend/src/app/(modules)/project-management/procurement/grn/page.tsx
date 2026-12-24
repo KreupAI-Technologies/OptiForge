@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { currentActorName } from '@/lib/current-actor';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, PackageCheck, AlertTriangle, Save } from 'lucide-react';
@@ -42,9 +43,9 @@ export default function GRNEntryPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<GRNItem[]>([]);
-  const [poRef, setPoRef] = useState('PO-2025-088');
+  const [poRef, setPoRef] = useState('');
   const [invoiceNo, setInvoiceNo] = useState('');
-  const [receivedBy, setReceivedBy] = useState('Store Manager');
+  const [receivedBy, setReceivedBy] = useState(currentActorName);
   const [receivedDate, setReceivedDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [submitting, setSubmitting] = useState(false);
 
@@ -118,7 +119,7 @@ export default function GRNEntryPage() {
     try {
       const grn = await projectManagementService.createGoodsReceipt({
         purchaseOrderId: poRef.trim(),
-        receivedBy: receivedBy.trim() || 'Store Manager',
+        receivedBy: receivedBy.trim() || currentActorName(),
         deliveryNoteRef: invoiceNo.trim(),
         receivedDate,
         lines: items.map((i) => ({

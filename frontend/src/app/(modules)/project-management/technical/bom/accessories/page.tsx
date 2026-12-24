@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { listStart } from '@/lib/option-lists';
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Plus, Trash2, ArrowRight, Package, Info } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function AccessoriesBOMPage() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [items, setItems] = useState<AccessoryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [newItem, setNewItem] = useState<Partial<AccessoryItem>>({ category: '', name: '', quantity: 1, unit: 'pcs', notes: '' });
+  const [newItem, setNewItem] = useState<Partial<AccessoryItem>>({ category: '', name: '', quantity: 1, unit: listStart('units'), notes: '' });
 
   useEffect(() => {
     if (projectId) {
@@ -94,11 +95,11 @@ export default function AccessoriesBOMPage() {
         category: newItem.category || '',
         name: newItem.name || '',
         quantity: Number(newItem.quantity) || 1,
-        unit: newItem.unit || 'pcs',
+        unit: newItem.unit || listStart('units'),
         ...(newItem.notes ? { notes: newItem.notes } : {}),
       });
       if (saved) setItems([...items, { ...saved, quantity: Number(saved.quantity) || 0 }]);
-      setNewItem({ category: '', name: '', quantity: 1, unit: 'pcs', notes: '' });
+      setNewItem({ category: '', name: '', quantity: 1, unit: listStart('units'), notes: '' });
 
       toast({
         title: "Item Added",

@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useEffect, useRef, useState } from 'react';
 import apiClient from '@/lib/api-client';
 import { stockLocationService, type WarehouseOption } from '@/services/stock-location.service';
@@ -17,7 +18,7 @@ export function toPickedItem(raw: any): PickedItem {
     id: String(raw?.id ?? ''),
     code: String(raw?.itemCode ?? raw?.code ?? ''),
     name: String(raw?.itemName ?? raw?.name ?? ''),
-    uom: String(raw?.baseUOM ?? raw?.uom ?? raw?.stockUOM ?? 'PCS'),
+    uom: String(raw?.baseUOM ?? raw?.uom ?? raw?.stockUOM ?? listStart('units')),
   };
 }
 
