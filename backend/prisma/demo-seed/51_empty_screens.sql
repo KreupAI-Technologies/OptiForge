@@ -2442,10 +2442,12 @@ WHERE "companyId" = :company AND ("slaConfigs"::jsonb -> 0 ->> 'priority') = 'cr
 -- ============================================================================
 
 -- Issues, costs, resources and orders name these projects; without a record the links opened nothing
-INSERT INTO projects (id, "companyId", name, "clientName", description, status, "startDate", "endDate", project_code, planned_start, planned_end, priority, progress, budget_allocated, budget_spent, total_income, total_expenditure, net_profit, profit_margin, location, project_type, handover_status)
+INSERT INTO projects (id, "companyId", name, "clientName", description, status, "startDate", "endDate", project_code, planned_start, planned_end, priority, progress, budget_allocated, budget_spent, total_income, total_expenditure, net_profit, profit_margin, location, project_type, handover_status, "createdAt", "updatedAt")
 SELECT md5('prj51' || :company || p."projectCode")::uuid, :company, p."projectName", p.client, p."projectType" || ' for ' || p.client, p.status, p."startDate"::date, p."endDate"::date, p."projectCode", p."startDate"::date, p."endDate"::date,
   p.priority, p."progressPercentage", p."estimatedBudget", p."actualBudget", round(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100), p."actualBudget", round(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100) - p."actualBudget",
-  round(100 * (1 - p."actualBudget" / nullif(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100, 0)), 2), p.location, p."projectType", 'pending'
+  round(100 * (1 - p."actualBudget" / nullif(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100, 0)), 2), p.location, p."projectType", 'pending',
+  -- older than the other projects: screens open on the newest one
+  coalesce((SELECT min("createdAt") FROM projects WHERE "companyId" = :company), now()) - interval '1 day', now()
 FROM pm_project_plans p WHERE p."companyId" = :company AND p."projectCode" LIKE 'PRJ-DEMO-00%' AND NOT EXISTS (SELECT 1 FROM projects x WHERE x."companyId" = :company AND x.project_code = p."projectCode")
 ON CONFLICT DO NOTHING;
 
