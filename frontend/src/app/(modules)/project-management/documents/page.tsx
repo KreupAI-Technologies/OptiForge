@@ -242,7 +242,8 @@ export default function DocumentsPage() {
   const handleShare = (data: { email: string }) => {
     const doc = selectedDocument;
     if (!doc || !data?.email) return;
-    const link = doc.attachmentId ? AttachmentsService.downloadUrl(doc.attachmentId) : '';
+    // Full address: the API base can be a path on this origin, and an e-mail needs the host.
+    const link = doc.attachmentId ? new URL(AttachmentsService.downloadUrl(doc.attachmentId), window.location.origin).href : '';
     const body = `${doc.documentName} (${doc.documentNumber}, version ${doc.version})${doc.projectName ? ` for ${doc.projectName}` : ''}.${link ? `\n\nDownload: ${link}` : ''}`;
     openUrl(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent(`Document: ${doc.documentName}`)}&body=${encodeURIComponent(body)}`);
     setShowShareModal(false);
