@@ -23,8 +23,9 @@ env:
   API_PROXY_TARGET: ${{ vars.OPTIFORGE_BACKEND_URL || 'https://optiforge-backend-l6zd.onrender.com' }}
   NEXT_PUBLIC_API_URL: ${{ vars.OPTIFORGE_API_URL || '/api/v1' }}
   NEXT_PUBLIC_DOMAIN_API_URL: ${{ vars.OPTIFORGE_API_URL || '/api/v1' }}
-  # Demo build: bypass login, land on the dashboard. Set "false" for real auth.
-  NEXT_PUBLIC_DEMO_MODE: "true"
+  # "true" builds an open demo that skips the login page (needs DEMO_MODE=true
+  # on the backend). The site asks for a username and password.
+  NEXT_PUBLIC_DEMO_MODE: "false"
   # Tenant scoping for demo data (B3 MACBIS company row).
   NEXT_PUBLIC_DEFAULT_COMPANY_ID: b3000000-0000-4000-8000-000000000001
 

@@ -43,6 +43,13 @@ services:
         value: "true"
       - key: DEPLOYMENT_ENV
         value: demo
+      # Sign-in is username and password only here. A real deployment keeps the
+      # default: administrators must also use an authenticator app.
+      - key: MFA_REQUIRED_FOR_ADMINS
+        value: "false"
+      # New companies get sample data, whether or not sign-in is on.
+      - key: SEED_DEMO_DATA
+        value: "true"
       # The demo has one shared login, so it may approve what it created.
       # Real deployments keep separation of duties on (the default).
       - key: ALLOW_SELF_APPROVAL
@@ -68,13 +75,14 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       # Prod CORS is pinned to this exact origin with credentials:true — a
-      # mismatch blocks every browser call. Points at the frontend service below.
+      # mismatch blocks every browser call. E-mail links and SSO use it too.
+      # It is the frontend's custom domain (see `domains` below).
       - key: FRONTEND_URL
-        value: https://optiforge-frontend-l6zd.onrender.com
-      # The app also answers on its custom domain (see `domains` below); allow
-      # sign-in and saves from there too.
-      - key: CSRF_ALLOWED_ORIGINS
         value: https://optiforge.kreup.ai
+      # The frontend still answers on its Render address; allow sign-in and
+      # saves from there too.
+      - key: CSRF_ALLOWED_ORIGINS
+        value: https://optiforge-frontend-l6zd.onrender.com
       # Render puts one load balancer in front of the service. Trust exactly
       # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
       - key: TRUST_PROXY
