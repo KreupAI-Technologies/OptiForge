@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
@@ -14,6 +15,8 @@ export interface FieldDef {
   type?: FieldType;
   required?: boolean;
   options?: Array<string | { value: string; label: string }>;
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   /** Options loaded from the API when the form opens (e.g. vehicles). */
   optionsFrom?: () => Promise<Array<{ value: string; label: string }>>;
   placeholder?: string;
@@ -120,7 +123,17 @@ export function RecordFormDialog({
               {f.label}
               {f.required && <span className="text-red-500"> *</span>}
             </span>
-            {f.type === 'select' ? (
+            {f.list ? (
+              <ListSelect
+                list={f.list}
+                keepEmpty={Boolean(initial?.id) || f.name === 'gender'}
+                value={String(raw[f.name] ?? '')}
+                onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+              >
+                <option value="">Select…</option>
+              </ListSelect>
+            ) : f.type === 'select' ? (
               <select
                 value={String(raw[f.name] ?? '')}
                 onChange={(e) => setRaw((r) => ({ ...r, [f.name]: e.target.value }))}

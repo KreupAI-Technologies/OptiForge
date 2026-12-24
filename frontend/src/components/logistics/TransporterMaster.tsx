@@ -24,8 +24,8 @@ import { ListSelect } from '@/components/ui/ListSelect';
 const TRANSPORTER_FIELDS: FieldDef[] = [
   { name: 'companyCode', label: 'Code', required: true },
   { name: 'companyName', label: 'Name', required: true },
-  { name: 'serviceType', label: 'Mode', type: 'select', required: true, options: ['Road', 'Rail', 'Air', 'Sea', 'Courier', 'Multimodal'] },
-  { name: 'companyType', label: 'Company type', type: 'select', options: ['Own Fleet', 'Third Party', 'Courier', 'Freight Forwarder', 'Shipping Line', 'Airline', 'Railway'] },
+  { name: 'serviceType', label: 'Mode', type: 'select', required: true, list: 'logistics_transport_mode' },
+  { name: 'companyType', label: 'Company type', type: 'select', list: 'logistics_transport_company_type' },
   { name: 'contactPersonName', label: 'Contact person', required: true },
   { name: 'contactPersonPhone', label: 'Contact phone', required: true },
   { name: 'contactPersonEmail', label: 'Contact email', required: true },

@@ -11,7 +11,7 @@ import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['promotional', 'newsletter', 'transactional', 'event', 'announcement', 'nurture'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_campaign_template_category' },
   { key: 'subject', label: 'Subject line', wide: true },
   { key: 'previewText', label: 'Preview text', wide: true },
   { key: 'description', label: 'Description', type: 'textarea' },

@@ -154,7 +154,9 @@ export default function ResourceSchedulingPage() {
         <ListSelect list="production_resources_type" keepEmpty
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="h-8 rounded border border-gray-300 px-2 text-sm" />
+          className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All types</option>
+              </ListSelect>
       </div>
 
       <div className="space-y-2">

@@ -26,7 +26,7 @@ const PORT_FIELDS: FieldDef[] = [
   { name: 'code', label: 'Code', required: true },
   { name: 'name', label: 'Name', required: true },
   { name: 'portCode', label: 'UN/LOCODE' },
-  { name: 'type', label: 'Type', type: 'select', required: true, options: ['Seaport', 'Airport', 'Dry Port', 'Inland Port'] },
+  { name: 'type', label: 'Type', type: 'select', required: true, list: 'logistics_port_type' },
   { name: 'country', label: 'Country', required: true },
   { name: 'state', label: 'State' },
   { name: 'city', label: 'City', required: true },

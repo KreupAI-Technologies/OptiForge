@@ -28,7 +28,7 @@ interface PackagingType {
 const PACKAGING_FIELDS: FieldDef[] = [
   { name: 'code', label: 'Code', required: true },
   { name: 'name', label: 'Name', required: true },
-  { name: 'type', label: 'Type', type: 'select', required: true, options: ['Box', 'Pallet', 'Crate', 'Bag', 'Container', 'Roll'] },
+  { name: 'type', label: 'Type', type: 'select', required: true, list: 'logistics_packaging_type' },
   { name: 'material', label: 'Material' },
   { name: 'dimensions', label: 'Dimensions (L x W x H)' },
   { name: 'maxWeight', label: 'Max weight (kg)', type: 'number' },

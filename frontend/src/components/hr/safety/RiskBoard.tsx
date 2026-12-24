@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
-import { apiError, HAZARD_CATEGORIES, HazardRecord, riskLevel, SafetyRiskService } from '@/services/safety-workflows.service';
+import { apiError, HazardRecord, riskLevel, SafetyRiskService } from '@/services/safety-workflows.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { listStart } from '@/lib/option-lists';
@@ -358,7 +358,7 @@ export default function RiskBoard({ view, title, subtitle }: { view: RiskView; t
 type P<T> = { busy: boolean; error: string | null; onClose: () => void; onSave: (b: T) => void };
 
 function IdentifyDialog(p: P<{ title: string; category: string; location: string; department?: string; description?: string; activity?: string }>) {
-  const [f, setF] = useState({ title: '', category: HAZARD_CATEGORIES[0], location: '', department: '', activity: '', description: '' });
+  const [f, setF] = useState({ title: '', category: listStart('hr_risk_category'), location: '', department: '', activity: '', description: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell

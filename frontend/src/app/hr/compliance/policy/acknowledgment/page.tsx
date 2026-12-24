@@ -323,7 +323,9 @@ ${ack.acknowledgedVia ? `<tr><td><strong>Via</strong></td><td>${esc((ack.acknowl
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
-            <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+            <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All departments</option>
+              </ListSelect>
           </div>
         </div>
       </div>

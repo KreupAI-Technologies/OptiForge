@@ -14,7 +14,7 @@ import { ListSelect } from '@/components/ui/ListSelect';
 
 const SPECIAL_FIELDS: Field[] = [
   { key: 'customerName', label: 'Customer', required: true, help: 'As named on the customer master' },
-  { key: 'customerType', label: 'Customer type', type: 'select', required: true, options: ['contractor', 'dealer', 'builder', 'vip', 'institutional'].map((v) => ({ value: v, label: v })) },
+  { key: 'customerType', label: 'Customer type', type: 'select', required: true, list: 'sales_special_price_customer_type' },
   { key: 'productCode', label: 'Product code', required: true, help: 'Must match the price list' },
   { key: 'productName', label: 'Product name' },
   { key: 'category', label: 'Category' },

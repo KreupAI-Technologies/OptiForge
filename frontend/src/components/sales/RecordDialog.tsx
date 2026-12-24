@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import React, { useState } from 'react';
 import { Shell } from './DialogShell';
 
@@ -11,6 +12,8 @@ export interface Field {
   type?: FieldType;
   required?: boolean;
   options?: { value: string; label: string }[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   min?: number;
   max?: number;
   step?: number;
@@ -129,6 +132,10 @@ export default function RecordDialog({
                   </span>
                   {f.type === 'textarea' ? (
                     <textarea id={id} className={input} rows={4} value={values[f.key]} disabled={f.readOnly} placeholder={f.placeholder} onChange={(e) => set(e.target.value)} />
+                  ) : f.list ? (
+                    <ListSelect list={f.list} keepEmpty={Boolean(initial?.id)} id={id} className={input} value={values[f.key]} disabled={f.readOnly} onChange={(e) => set(e.target.value)}>
+                      {!f.required && <option value="">—</option>}
+                    </ListSelect>
                   ) : f.type === 'select' ? (
                     <select id={id} className={input} value={values[f.key]} disabled={f.readOnly} onChange={(e) => set(e.target.value)}>
                       {!f.required && <option value="">—</option>}

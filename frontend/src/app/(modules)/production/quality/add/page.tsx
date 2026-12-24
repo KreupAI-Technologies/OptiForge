@@ -1136,7 +1136,7 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Rotation Test
                 </label>
-                <ListSelect list="rotation_test"
+                <ListSelect list="rotation_test" keepEmpty
                   value={functional["rotation test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "rotation test": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
@@ -1147,7 +1147,7 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Noise Level
                 </label>
-                <ListSelect list="noise_level"
+                <ListSelect list="noise_level" keepEmpty
                   value={functional["noise level"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "noise level": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
@@ -1158,7 +1158,7 @@ const QualityInspectionAddPage = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Vibration Test
                 </label>
-                <ListSelect list="vibration_test"
+                <ListSelect list="vibration_test" keepEmpty
                   value={functional["vibration test"] ?? ""}
                   onChange={(e) => setFunctional((f) => ({ ...f, "vibration test": e.target.value }))}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm">

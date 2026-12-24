@@ -31,7 +31,7 @@ import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['welcome', 'follow-up', 'nurture', 'promotional', 'transactional'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_email_template_category' },
   { key: 'subject', label: 'Subject line', required: true, wide: true },
   { key: 'previewText', label: 'Preview text', wide: true },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'active', 'inactive'] },

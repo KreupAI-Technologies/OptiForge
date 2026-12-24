@@ -77,7 +77,7 @@ export function PageState({ loading, error, empty }: { loading: boolean; error: 
 }
 
 export type FieldSpec =
-  | { key: string; label: string; kind: 'select'; options: Array<[string, string]> }
+  | { key: string; label: string; kind: 'select'; list: string }
   | { key: string; label: string; kind: 'text' | 'date' | 'number' | 'list' };
 
 function Shell({ title, subtitle, onClose, onSave, busy, error, children }: { title: string; subtitle?: string; onClose: () => void; onSave: () => void; busy: boolean; error: string | null; children: React.ReactNode }) {
@@ -165,14 +165,9 @@ export function PlanFieldsDialog({
           <label key={f.key} className={`block text-sm font-medium text-gray-700 ${f.kind === 'list' ? 'md:col-span-2' : ''}`}>
             {f.label}
             {f.kind === 'select' ? (
-              <select value={values[f.key]} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} className={field}>
+              <ListSelect list={f.list} keepEmpty value={values[f.key]} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} className={field}>
                 <option value="">Not set</option>
-                {(f.options ?? []).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
+              </ListSelect>
             ) : f.kind === 'list' ? (
               <textarea value={values[f.key]} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} rows={3} className={field} placeholder="One per line" />
             ) : (

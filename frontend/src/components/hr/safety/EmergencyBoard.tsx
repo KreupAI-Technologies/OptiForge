@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bell, Phone, ShieldAlert } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -8,7 +9,6 @@ import {
   apiError,
   ContactInput,
   DRILL_RATINGS,
-  DRILL_TYPES,
   EmergencyRecord,
   PlanInput,
   SafetyEmergencyService,
@@ -463,7 +463,7 @@ function TextDialog({ title, label, ...p }: { title: string; label: string } & D
 }
 
 function DrillDialog({ plans, ...p }: { plans: EmergencyRecord[] } & DialogProps<Parameters<typeof SafetyEmergencyService.scheduleDrill>[0]>) {
-  const [f, setF] = useState({ drillType: DRILL_TYPES[0], location: '', department: '', scheduledDate: today(), startTime: '', coordinator: '', expectedParticipants: '', planId: '', description: '' });
+  const [f, setF] = useState({ drillType: listStart('drill_type'), location: '', department: '', scheduledDate: today(), startTime: '', coordinator: '', expectedParticipants: '', planId: '', description: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -596,7 +596,7 @@ function CompleteDrillDialog({ row, ...p }: { row: EmergencyRecord } & DialogPro
 function PlanDialog({ row, ...p }: { row?: EmergencyRecord } & DialogProps<PlanInput>) {
   const [f, setF] = useState({
     name: row?.name ?? '',
-    scenario: row?.drillType ?? DRILL_TYPES[0],
+    scenario: row?.drillType ?? listStart('drill_type'),
     priority: row?.meta?.priority ?? 'High',
     coordinators: (row?.meta?.coordinators ?? []).join(', '),
     steps: (row?.meta?.steps ?? []).join('\n'),

@@ -1,11 +1,12 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HardHat } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
 import { EmployeeOption, HrLoansService } from '@/services/hr-loans.service';
-import { apiError, PPE_CATEGORIES, PpeRecord, SafetyPpeService } from '@/services/safety-workflows.service';
+import { apiError, PpeRecord, SafetyPpeService } from '@/services/safety-workflows.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -338,7 +339,7 @@ function ItemDialog({
 }) {
   const [f, setF] = useState({
     itemName: row?.itemName ?? '',
-    category: row?.category ?? PPE_CATEGORIES[0],
+    category: row?.category ?? listStart('hr_ppe_category'),
     size: row?.size ?? '',
     reorderLevel: String(row?.reorderLevel ?? 5),
     openingStock: '0',

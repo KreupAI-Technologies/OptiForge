@@ -11,7 +11,7 @@ import { currencySign } from '@/lib/currency';
 const SHIPPING_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
   { key: 'carrier', label: 'Carrier' },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: ['standard', 'express', 'same-day', 'freight', 'hand-delivery'].map((v) => ({ value: v, label: v })) },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'sales_shipping_method_type' },
   { key: 'deliveryDays', label: 'Delivery time', placeholder: '3-5 days' },
   { key: 'baseRate', label: 'Base rate', type: 'number', required: true, min: 0 },
   { key: 'perKgRate', label: 'Rate per kg', type: 'number', min: 0 },

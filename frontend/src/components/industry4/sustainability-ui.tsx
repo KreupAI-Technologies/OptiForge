@@ -1,6 +1,7 @@
 'use client';
 
 /** Shared pieces for the sustainability panels (dark theme): stats, bar lists, trend chart and a record form. */
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { Loader2, Plus, X } from 'lucide-react';
@@ -80,6 +81,10 @@ export interface Field {
   label: string;
   type: 'text' | 'number' | 'date' | 'select';
   options?: string[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
+  /** May stay empty, so nothing is chosen for the user. */
+  optional?: boolean;
   required?: boolean;
   initial?: string;
 }
@@ -123,7 +128,11 @@ export function RecordForm({ title, fields, onSubmit }: { title: string; fields:
               {fields.map((f) => (
                 <label key={f.key} className={f.type === 'text' ? 'col-span-2' : ''}>
                   <span className="text-gray-600">{f.label}{f.required ? ' *' : ''}</span>
-                  {f.type === 'select' ? (
+                  {f.list ? (
+                    <ListSelect list={f.list} keepEmpty={f.optional} value={v[f.key]} onChange={(e) => setV((now) => ({ ...now, [f.key]: e.target.value }))} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
+                      {f.optional && <option value="">None</option>}
+                    </ListSelect>
+                  ) : f.type === 'select' ? (
                     <select value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm">
                       {f.options?.map((o) => <option key={o} value={o}>{label(o)}</option>)}
                     </select>

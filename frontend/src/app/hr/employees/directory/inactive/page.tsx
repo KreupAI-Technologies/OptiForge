@@ -337,7 +337,9 @@ export default function InactiveEmployeesPage() {
           <div className="mt-3 pt-3 border-t grid md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <ListSelect list="departments" keepEmpty value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="departments" keepEmpty value={filterDepartment} onChange={(e) => setFilterDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+                <option value="All Departments">All departments</option>
+              </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Separation Type</label>

@@ -69,7 +69,7 @@ const ARTICLE_FIELDS: FieldDef[] = [
     label: 'Category',
     type: 'select',
     required: true,
-    options: ['getting_started', 'how_to', 'troubleshooting', 'api_docs', 'best_practices', 'faq', 'release_notes'],
+    list: 'crm_knowledge_category',
   },
   { key: 'subcategory', label: 'Subcategory' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'published', 'archived'] },

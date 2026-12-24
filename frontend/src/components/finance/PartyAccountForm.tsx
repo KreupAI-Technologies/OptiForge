@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -10,6 +11,8 @@ export interface AccountField {
   label: string;
   type?: 'number' | 'textarea';
   options?: string[];
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   required?: boolean;
 }
 
@@ -114,7 +117,9 @@ export function PartyAccountForm({ title, backTo, fields, load, save }: Props) {
                     {f.label}
                     {f.required && ' *'}
                   </label>
-                  {f.options ? (
+                  {f.list ? (
+                    <ListSelect {...props} list={f.list} keepEmpty />
+                  ) : f.options ? (
                     <select {...props}>
                       {[...new Set([values[f.name], ...f.options])]
                         .filter(Boolean)
@@ -159,7 +164,7 @@ export const ACCOUNT_FIELDS: AccountField[] = [
   { name: 'creditLimit', label: 'Credit Limit', type: 'number' },
   { name: 'paymentTerms', label: 'Payment Terms' },
   { name: 'accountStatus', label: 'Account Status', options: ['active', 'on_hold', 'blocked'] },
-  { name: 'riskRating', label: 'Risk Rating', options: ['low', 'medium', 'high'] },
+  { name: 'riskRating', label: 'Risk Rating', list: 'risk_rating' },
   { name: 'city', label: 'City' },
   { name: 'state', label: 'State' },
   { name: 'pincode', label: 'Pincode' },

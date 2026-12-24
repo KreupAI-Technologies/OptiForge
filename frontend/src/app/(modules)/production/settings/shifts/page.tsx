@@ -12,7 +12,7 @@ import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
 const FORM_FIELDS: RecordField[] = [
   { name: 'code', label: 'Shift Code', required: true },
   { name: 'name', label: 'Shift Name', required: true },
-  { name: 'shiftType', label: 'Shift Type', type: 'select', options: ['day', 'evening', 'night'].map((v) => ({ value: v, label: v })) },
+  { name: 'shiftType', label: 'Shift Type', type: 'select', list: 'production_shift_type' },
   { name: 'startTime', label: 'Start Time', type: 'time' },
   { name: 'endTime', label: 'End Time', type: 'time' },
   { name: 'duration', label: 'Duration (hours)', type: 'number' },

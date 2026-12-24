@@ -8,7 +8,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
 
 const RATE_FIELDS: FieldDef[] = [
-  { name: 'serviceType', label: 'Service', type: 'select', options: ['express', 'standard', 'economy', 'freight'] },
+  { name: 'serviceType', label: 'Service', type: 'select', list: 'logistics_carrier_rate_service' },
   { name: 'baseRate', label: 'Base rate', type: 'number', required: true },
   { name: 'perKgRate', label: 'Rate per kg', type: 'number' },
   { name: 'fuelSurcharge', label: 'Fuel surcharge %', type: 'number' },

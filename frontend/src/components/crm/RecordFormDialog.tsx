@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 
@@ -10,6 +11,8 @@ export interface FieldDef {
   label: string;
   type?: FieldType;
   options?: Array<string | { value: string; label: string }>;
+  /** Dropdown list of the company that holds the choices, in place of `options`. */
+  list?: string;
   required?: boolean;
   /** Spans both columns of the form grid. */
   wide?: boolean;
@@ -154,6 +157,10 @@ export function RecordFormDialog({
               {f.required && <span className="text-red-500"> *</span>}
               {f.type === 'textarea' ? (
                 <textarea id={id} rows={4} className={input} value={values[f.key]} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} />
+              ) : f.list ? (
+                <ListSelect list={f.list} keepEmpty={Boolean(initial?.id)} id={id} className={input} value={values[f.key]} onChange={(e) => set(f.key, e.target.value)}>
+                  {!f.required && <option value="">—</option>}
+                </ListSelect>
               ) : f.type === 'select' ? (
                 <select id={id} className={input} value={values[f.key]} onChange={(e) => set(f.key, e.target.value)}>
                   {!f.required && <option value="">—</option>}

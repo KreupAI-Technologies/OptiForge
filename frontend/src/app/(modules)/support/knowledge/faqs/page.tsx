@@ -364,7 +364,9 @@ export default function FAQs() {
           <ListSelect list="support_faqs_category" keepEmpty
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All categories</option>
+              </ListSelect>
 
           <select
             value={sortBy}

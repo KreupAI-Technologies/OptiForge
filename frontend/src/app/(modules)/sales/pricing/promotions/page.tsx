@@ -17,7 +17,7 @@ import { listStart } from '@/lib/option-lists';
 const PROMO_FIELDS: Field[] = [
   { key: 'name', label: 'Name', required: true },
   { key: 'code', label: 'Promo code' },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: ['festival', 'clearance', 'combo', 'seasonal', 'launch', 'bundle'].map((v) => ({ value: v, label: v })) },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'sales_promotion_type' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['scheduled', 'active', 'paused', 'ended'].map((v) => ({ value: v, label: v })), help: 'Pricing applies active and scheduled promotions within their dates' },
   { key: 'discountType', label: 'Discount type', type: 'select', required: true, options: [{ value: 'percentage', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount' }] },
   { key: 'discountValue', label: 'Discount value', type: 'number', required: true, min: 0 },

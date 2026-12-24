@@ -1,10 +1,11 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HeartPulse } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { Shell } from '@/components/sales/DialogShell';
-import { apiError, CHECKUP_TYPES, EXPOSURE_TYPES, FITNESS, PROGRAM_CATEGORIES, SafetyWellnessService, WellnessRecord } from '@/services/safety-health.service';
+import { apiError, FITNESS, SafetyWellnessService, WellnessRecord } from '@/services/safety-health.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -322,7 +323,7 @@ function TextDialog({ title, label, ...p }: { title: string; label: string } & P
 }
 
 function CheckupDialog(p: P<Parameters<typeof SafetyWellnessService.scheduleCheckup>[0]>) {
-  const [f, setF] = useState({ employeeName: '', employeeId: '', department: '', category: CHECKUP_TYPES[1], scheduledDate: today(), provider: '' });
+  const [f, setF] = useState({ employeeName: '', employeeId: '', department: '', category: listStart('hr_wellness_category'), scheduledDate: today(), provider: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -393,7 +394,7 @@ function CheckupResultDialog({ row, ...p }: { row: WellnessRecord } & P<{ comple
 }
 
 function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgram>[0]>) {
-  const [f, setF] = useState({ title: '', category: PROGRAM_CATEGORIES[0], scheduledDate: today(), endDate: '', provider: '', capacity: '', description: '' });
+  const [f, setF] = useState({ title: '', category: listStart('hr_wellness_category_2'), scheduledDate: today(), endDate: '', provider: '', capacity: '', description: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell
@@ -442,7 +443,7 @@ function ProgramDialog(p: P<Parameters<typeof SafetyWellnessService.createProgra
 }
 
 function ExposureDialog(p: P<Parameters<typeof SafetyWellnessService.recordExposure>[0]>) {
-  const [f, setF] = useState({ exposureType: EXPOSURE_TYPES[0], title: '', department: '', value: '', limit: '', unit: 'dB(A)', measuredOn: today(), provider: '' });
+  const [f, setF] = useState({ exposureType: listStart('exposure_type'), title: '', department: '', value: '', limit: '', unit: 'dB(A)', measuredOn: today(), provider: '' });
   const set = (k: keyof typeof f) => (e: Change) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell

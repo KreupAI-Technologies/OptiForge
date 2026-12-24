@@ -208,7 +208,7 @@ const emptyCustomerData: CustomerFormData = {
   gstNumber: '',
   panNumber: '',
   tanNumber: '',
-  gstRegistrationType: 'regular',
+  gstRegistrationType: '',
   website: '',
   generalEmail: '',
   generalPhone: '',

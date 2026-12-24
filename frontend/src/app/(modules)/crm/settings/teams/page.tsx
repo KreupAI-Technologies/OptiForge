@@ -30,28 +30,13 @@ import { ListSelect } from '@/components/ui/ListSelect';
 
 const TEAM_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Team name', required: true },
-  { key: 'type', label: 'Type', type: 'select', required: true, options: [
-    { value: 'sales', label: 'Sales' },
-    { value: 'account_management', label: 'Account management' },
-    { value: 'customer_success', label: 'Customer success' },
-    { value: 'business_development', label: 'Business development' },
-    { value: 'sales_ops', label: 'Sales ops' },
-  ] },
+  { key: 'type', label: 'Type', type: 'select', required: true, list: 'crm_team_type' },
   { key: 'manager', label: 'Manager' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'inactive'] },
   { key: 'territories', label: 'Territories', type: 'tags', wide: true },
   { key: 'description', label: 'Description', type: 'textarea' },
 ];
 
-const ROLE_OPTIONS = [
-  { value: 'sales_rep', label: 'Sales rep' },
-  { value: 'account_executive', label: 'Account executive' },
-  { value: 'sdr', label: 'SDR' },
-  { value: 'team_lead', label: 'Team lead' },
-  { value: 'sales_manager', label: 'Sales manager' },
-  { value: 'director', label: 'Director' },
-  { value: 'vp_sales', label: 'VP sales' },
-];
 
 const initials = (name: string) =>
   name
@@ -172,7 +157,7 @@ export default function TeamsPage() {
     { key: 'name', label: 'Name', required: true },
     { key: 'email', label: 'Email (matches lead / activity owner)', type: 'email' },
     { key: 'phone', label: 'Phone' },
-    { key: 'role', label: 'Role', type: 'select', required: true, options: ROLE_OPTIONS },
+    { key: 'role', label: 'Role', type: 'select', required: true, list: 'crm_team_role' },
     { key: 'teamId', label: 'Team', type: 'select', options: [] as { value: string; label: string }[] },
     { key: 'status', label: 'Status', type: 'select', required: true, options: [
       { value: 'active', label: 'Active' },

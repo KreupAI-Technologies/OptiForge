@@ -374,7 +374,9 @@ const IPWhitelistPage = () => {
               <ListSelect list="admin_ip_whitelist_category" keepEmpty
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm" />
+                className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All categories</option>
+              </ListSelect>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}

@@ -63,7 +63,7 @@ const toRole = (r: any): ContactRole => ({
 
 const ROLE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Role name', required: true },
-  { key: 'category', label: 'Category', type: 'select', options: ['buying', 'technical', 'financial', 'executive', 'user', 'other'], required: true },
+  { key: 'category', label: 'Category', type: 'select', list: 'crm_contact_role_category', required: true },
   { key: 'description', label: 'Description', type: 'textarea', wide: true },
   { key: 'influenceLevel', label: 'Influence score (0-100)', type: 'number', min: 0 },
   { key: 'status', label: 'Status', type: 'select', options: ['active', 'inactive'], required: true },

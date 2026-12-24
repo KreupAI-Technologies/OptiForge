@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ClipboardList } from 'lucide-react';
@@ -8,10 +9,8 @@ import { Shell } from '@/components/sales/DialogShell';
 import {
   apiError,
   ManagementRecord,
-  POLICY_CATEGORIES,
   PolicyInput,
   SafetyManagementService,
-  TRAINING_CATEGORIES,
 } from '@/services/safety-health.service';
 import { BoardHeader, btn, btnGood, btnPrimary, Field, inputCls, Notices, Pill, SearchBox, StatGrid, TableShell, today, useBoardAction } from './BoardKit';
 import { ListSelect } from '@/components/ui/ListSelect';
@@ -471,7 +470,7 @@ function TextDialog({ title, label, optional, ...p }: { title: string; label: st
 function PolicyDialog({ row, ...p }: { row?: ManagementRecord } & P<PolicyInput>) {
   const [f, setF] = useState({
     title: row?.title ?? '',
-    category: row?.category ?? POLICY_CATEGORIES[0],
+    category: row?.category ?? listStart('hr_management_board_category'),
     owner: row?.owner ?? '',
     description: row?.description ?? '',
     reviewEveryMonths: String(row?.meta?.reviewEveryMonths ?? 12),
@@ -512,7 +511,7 @@ function PolicyDialog({ row, ...p }: { row?: ManagementRecord } & P<PolicyInput>
 }
 
 function TrainingDialog(p: P<Parameters<typeof SafetyManagementService.scheduleTraining>[0]>) {
-  const [f, setF] = useState({ title: '', category: TRAINING_CATEGORIES[0], memberName: '', department: '', trainer: '', scheduledDate: today(), validityMonths: '12', duration: '' });
+  const [f, setF] = useState({ title: '', category: listStart('hr_management_board_category_2'), memberName: '', department: '', trainer: '', scheduledDate: today(), validityMonths: '12', duration: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Shell

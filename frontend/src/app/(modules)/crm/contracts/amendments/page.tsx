@@ -89,7 +89,7 @@ const AMENDMENT_FIELDS: FieldDef[] = [
     label: 'Type',
     type: 'select',
     required: true,
-    options: ['value_change', 'scope_change', 'term_extension', 'term_reduction', 'pricing_adjustment', 'service_modification'],
+    list: 'crm_contract_amendment_type',
   },
   {
     key: 'status',
@@ -98,7 +98,7 @@ const AMENDMENT_FIELDS: FieldDef[] = [
     required: true,
     options: ['draft', 'pending_review', 'pending_approval', 'approved', 'rejected', 'executed'],
   },
-  { key: 'priority', label: 'Priority', type: 'select', required: true, options: ['low', 'medium', 'high', 'critical'] },
+  { key: 'priority', label: 'Priority', type: 'select', required: true, list: 'priority' },
   { key: 'assignedTo', label: 'Assigned to' },
   { key: 'originalValue', label: 'Original value', type: 'number' },
   { key: 'newValue', label: 'New value', type: 'number' },

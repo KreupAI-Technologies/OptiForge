@@ -14,6 +14,7 @@ const files = (readdirSync(SRC, { recursive: true }) as string[]).filter(
 const USES = [
   /<ListSelect(?:\s+keepEmpty)?\s+list="([^"]+)"/g,
   /\b(?:listStart|listStartNumber|useOptionList|useListValues)(?:<[^>]+>)?\('([^']+)'\)/g,
+  /\btype: 'select',(?: required: true,)? list: '([^']+)'/g,
 ];
 
 describe('dropdown lists', () => {

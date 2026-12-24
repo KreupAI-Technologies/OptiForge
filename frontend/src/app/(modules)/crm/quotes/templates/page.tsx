@@ -9,7 +9,7 @@ import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDial
 
 const TEMPLATE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select', required: true, options: ['standard', 'custom', 'recurring', 'project', 'service'] },
+  { key: 'category', label: 'Category', type: 'select', required: true, list: 'crm_quote_template_category' },
   { key: 'validityDays', label: 'Validity (days)', type: 'number', min: 1 },
   { key: 'discount', label: 'Default discount %', type: 'number', min: 0 },
   { key: 'items', label: 'Typical line items', type: 'number', min: 0 },

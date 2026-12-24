@@ -60,7 +60,7 @@ const EMPTY_FORM: PolicyForm = {
 /** The parameters each policy type takes. */
 const PARAMETER_FIELDS: Record<
   PolicyType,
-  { key: string; label: string; kind: 'number' | 'select' | 'boolean'; options?: string[] }[]
+  { key: string; label: string; kind: 'number' | 'select' | 'boolean'; options?: string[]; list?: string }[]
 > = {
   reorder: [
     { key: 'reorderPoint', label: 'Reorder Point', kind: 'number' },
@@ -74,7 +74,7 @@ const PARAMETER_FIELDS: Record<
     { key: 'valuationMethod', label: 'Valuation Method', kind: 'select', options: ['FIFO', 'LIFO', 'Weighted Average', 'Standard Cost'] },
   ],
   'cycle-count': [
-    { key: 'countFrequency', label: 'Count Frequency', kind: 'select', options: ['Daily', 'Weekly', 'Monthly', 'Quarterly'] },
+    { key: 'countFrequency', label: 'Count Frequency', kind: 'select', list: 'inventory_policy_count_frequency' },
     { key: 'abcClass', label: 'ABC Class', kind: 'select', options: ['A', 'B', 'C'] },
   ],
   'shelf-life': [
@@ -480,6 +480,14 @@ export default function InventoryPoliciesPage() {
                     <input
                       type="number"
                       min={0}
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                      value={form.parameters[field.key] ?? ''}
+                      onChange={(e) => setForm({ ...form, parameters: { ...form.parameters, [field.key]: e.target.value } })}
+                    />
+                  ) : field.list ? (
+                    <ListSelect
+                      list={field.list}
+                      keepEmpty={dialog.mode === 'edit'}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       value={form.parameters[field.key] ?? ''}
                       onChange={(e) => setForm({ ...form, parameters: { ...form.parameters, [field.key]: e.target.value } })}

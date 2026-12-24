@@ -256,7 +256,9 @@ export default function PendingWorkOrdersPage() {
           <ListSelect list="priority_basic" keepEmpty
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+                <option value="all">All priorities</option>
+              </ListSelect>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
