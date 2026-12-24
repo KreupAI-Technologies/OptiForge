@@ -2436,3 +2436,42 @@ WHERE i."companyId" = :company AND i."itemCode" = 'SP-BLT-001' ON CONFLICT DO NO
 -- Support SLA settings in the form the screen saves
 UPDATE support_sla_settings SET "slaConfigs" = '[{"id": "1", "priority": "P0", "responseTime": 15, "responseUnit": "minutes", "resolutionTime": 4, "resolutionUnit": "hours", "escalationLevel1": 50, "escalationLevel2": 75, "escalationLevel3": 90, "businessHoursOnly": false, "autoAssign": true, "notifyOnBreach": true}, {"id": "2", "priority": "P1", "responseTime": 1, "responseUnit": "hours", "resolutionTime": 8, "resolutionUnit": "hours", "escalationLevel1": 50, "escalationLevel2": 75, "escalationLevel3": 90, "businessHoursOnly": false, "autoAssign": true, "notifyOnBreach": true}, {"id": "3", "priority": "P2", "responseTime": 4, "responseUnit": "hours", "resolutionTime": 24, "resolutionUnit": "hours", "escalationLevel1": 50, "escalationLevel2": 75, "escalationLevel3": 90, "businessHoursOnly": true, "autoAssign": true, "notifyOnBreach": true}, {"id": "4", "priority": "P3", "responseTime": 8, "responseUnit": "hours", "resolutionTime": 48, "resolutionUnit": "hours", "escalationLevel1": 50, "escalationLevel2": 75, "escalationLevel3": 90, "businessHoursOnly": true, "autoAssign": false, "notifyOnBreach": false}]'::json, "businessHours" = '[{"day": "Monday", "enabled": true, "startTime": "08:00", "endTime": "18:00"}, {"day": "Tuesday", "enabled": true, "startTime": "08:00", "endTime": "18:00"}, {"day": "Wednesday", "enabled": true, "startTime": "08:00", "endTime": "18:00"}, {"day": "Thursday", "enabled": true, "startTime": "08:00", "endTime": "18:00"}, {"day": "Friday", "enabled": true, "startTime": "08:00", "endTime": "18:00"}, {"day": "Saturday", "enabled": true, "startTime": "09:00", "endTime": "14:00"}, {"day": "Sunday", "enabled": false, "startTime": "09:00", "endTime": "14:00"}]'::json, "escalationRules" = '[{"id": "1", "level": 1, "timeThreshold": 50, "unit": "minutes", "escalateTo": "Team Lead", "notifyChannels": ["Email"], "active": true}, {"id": "2", "level": 2, "timeThreshold": 75, "unit": "minutes", "escalateTo": "Manager", "notifyChannels": ["Email", "SMS"], "active": true}, {"id": "3", "level": 3, "timeThreshold": 90, "unit": "minutes", "escalateTo": "Director", "notifyChannels": ["Email", "SMS", "Phone"], "active": true}]'::json
 WHERE "companyId" = :company AND ("slaConfigs"::jsonb -> 0 ->> 'priority') = 'critical';
+
+-- ============================================================================
+-- PROJECT RECORDS BEHIND THE PRJ-DEMO NUMBERS
+-- ============================================================================
+
+-- Issues, costs, resources and orders name these projects; without a record the links opened nothing
+INSERT INTO projects (id, "companyId", name, "clientName", description, status, "startDate", "endDate", project_code, planned_start, planned_end, priority, progress, budget_allocated, budget_spent, total_income, total_expenditure, net_profit, profit_margin, location, project_type, handover_status)
+SELECT md5('prj51' || :company || p."projectCode")::uuid, :company, p."projectName", p.client, p."projectType" || ' for ' || p.client, p.status, p."startDate"::date, p."endDate"::date, p."projectCode", p."startDate"::date, p."endDate"::date,
+  p.priority, p."progressPercentage", p."estimatedBudget", p."actualBudget", round(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100), p."actualBudget", round(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100) - p."actualBudget",
+  round(100 * (1 - p."actualBudget" / nullif(p."estimatedBudget" * 1.2 * p."progressPercentage" / 100, 0)), 2), p.location, p."projectType", 'pending'
+FROM pm_project_plans p WHERE p."companyId" = :company AND p."projectCode" LIKE 'PRJ-DEMO-00%' AND NOT EXISTS (SELECT 1 FROM projects x WHERE x."companyId" = :company AND x.project_code = p."projectCode")
+ON CONFLICT DO NOTHING;
+
+INSERT INTO project_milestones (id, "companyId", project_id, name, description, due_date, completed_date, status, deliverables)
+SELECT md5('pms51' || p.id || s.n)::uuid, :company, p.id, s.name, s.dl, p.planned_start + round((p.planned_end - p.planned_start) * s.f)::int, CASE WHEN p.progress >= s.f * 100 THEN p.planned_start + round((p.planned_end - p.planned_start) * s.f)::int + 2 END,
+  CASE WHEN p.progress >= s.f * 100 THEN 'completed' WHEN p.progress >= s.f * 100 - 25 THEN 'in_progress' ELSE 'pending' END, jsonb_build_array(s.dl)
+FROM projects p JOIN pm_project_plans pl ON pl."projectCode" = p.project_code AND pl."companyId" = :company
+  CROSS JOIN (VALUES (1, 'Design sign-off', 0.12, 'Approved drawings'), (2, 'Procurement complete', 0.35, 'Material receipts'), (3, 'Fabrication complete', 0.6, 'Factory inspection report'), (4, 'Installation complete', 0.85, 'Installation checklist'), (5, 'Handover', 1.0, 'Handover certificate')) s(n, name, f, dl)
+WHERE p."companyId" = :company AND p.id = md5('prj51' || :company || p.project_code)::uuid
+ON CONFLICT DO NOTHING;
+
+INSERT INTO project_tasks (id, "companyId", project_id, name, description, start_date, end_date, planned_duration, progress, status, priority, dependencies, estimated_hours, actual_hours, milestone, target_completion)
+SELECT md5('ptk51' || p.id || s.n)::uuid, :company, p.id, s.name, s.name || ' for ' || p.name, x.a, x.b, (x.b - x.a) || 'd', x.pr, CASE WHEN x.pr >= 100 THEN 'completed' WHEN x.pr > 0 THEN 'in_progress' ELSE 'not_started' END, p.priority, '[]', s.h, round(s.h * x.pr / 100), false, x.b
+FROM projects p CROSS JOIN (VALUES (1, 'Layout and shop drawings', 0, 0.12, 220), (2, 'Order steel and equipment', 0.1, 0.35, 120), (3, 'Cut, bend and weld', 0.3, 0.6, 900), (4, 'Install on site', 0.58, 0.85, 640), (5, 'Test and hand over', 0.85, 1, 160)) s(n, name, f, t, h)
+  CROSS JOIN LATERAL (SELECT p.planned_start + round((p.planned_end - p.planned_start) * s.f)::int a, p.planned_start + round((p.planned_end - p.planned_start) * s.t)::int b, round(greatest(0, least(100, (p.progress - s.f * 100) / (s.t - s.f)))) pr) x
+WHERE p."companyId" = :company AND p.id = md5('prj51' || :company || p.project_code)::uuid
+ON CONFLICT DO NOTHING;
+
+INSERT INTO project_resources (id, "companyId", project_id, user_id, role, allocation_percentage, start_date, end_date, hourly_rate, total_hours_allocated, total_hours_spent)
+SELECT md5('prs51' || p.id || s.c)::uuid, :company, p.id, e.id::text, s.role, s.al, p.planned_start, p.planned_end, s.rate, s.h, round(s.h * p.progress / 100)
+FROM projects p CROSS JOIN (VALUES ('EMP0007', 'Project Manager', 30, 950, 420), ('EMP0010', 'Site Supervisor', 40, 520, 640), ('EMP0012', 'Quality Engineer', 20, 480, 260)) s(c, role, al, rate, h)
+  JOIN hr_employees e ON e."employeeCode" = s.c AND e."companyId" = :company
+WHERE p."companyId" = :company AND p.id = md5('prj51' || :company || p.project_code)::uuid
+ON CONFLICT DO NOTHING;
+
+-- Hazard states of the risk board, and the achievement of the KPI results
+UPDATE hr_safety_hazards SET status = CASE status WHEN 'mitigated' THEN 'controlled' WHEN 'open' THEN 'assessed' ELSE status END WHERE "companyId" = :company AND status IN ('mitigated', 'open') AND code LIKE 'DEMO-HAZ-%';
+UPDATE hr_kpi_assignments SET "achievementPercent" = round(CASE WHEN title IN ('Days Sales Outstanding', 'Employee Attrition Rate', 'Complaint Resolution TAT') THEN 100 * t / "actualValue" ELSE 100 * "actualValue" / t END, 1)
+FROM (SELECT id kid, substring(target from '[0-9.]+')::numeric t FROM hr_kpi_assignments WHERE "companyId" = :company AND target ~ '[0-9]') k WHERE k.kid = id AND "actualValue" > 0 AND "achievementPercent" IS NULL;
