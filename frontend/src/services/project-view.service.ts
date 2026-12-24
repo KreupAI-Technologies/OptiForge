@@ -77,6 +77,12 @@ export interface ProjectMilestoneItem {
 }
 
 export const ProjectViewService = {
+  /** Screens that only know the project number link with it; the API needs the id. */
+  async resolveId(ref: string): Promise<string> {
+    if (/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(ref)) return ref;
+    const rows = toArray<{ id: string; projectCode?: string }>(await getJson('/projects').catch(() => []));
+    return rows.find((p) => p.projectCode === ref)?.id ?? ref;
+  },
   async getProject(id: string): Promise<ProjectDetail | null> {
     const raw = await getJson<any>(`/projects/${id}`);
     return raw && typeof raw === 'object' ? (raw as ProjectDetail) : null;

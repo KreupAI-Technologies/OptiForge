@@ -143,7 +143,7 @@ export default function EstimateWorkflowApprovedPage() {
   }, [])
 
   const handleView = (estimateId: string) => {
-    router.push(`/estimation/pricing/view/${estimateId}`)
+    router.push(`/estimation/costing/view/${estimateId}`)
   }
 
   const handleExportRow = async (estimateId: string) => {

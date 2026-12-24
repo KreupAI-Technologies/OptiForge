@@ -4,7 +4,25 @@ import { Repository } from 'typeorm';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { ChartOfAccountsService } from '../../src/modules/finance/services/chart-of-accounts.service';
 import { ChartOfAccounts } from '../../src/modules/finance/entities/chart-of-accounts.entity';
+import { GeneralLedger } from '../../src/modules/finance/entities/general-ledger.entity';
 import { createMockRepository } from '../utils/test-setup';
+
+/** A ledger repository whose grouped sums are `rows` (filled in later by the test). */
+const ledgerWith = (rows: unknown[]) => {
+  const query: any = { getRawMany: async () => rows, getMany: async () => [] };
+  for (const step of [
+    'select',
+    'addSelect',
+    'where',
+    'andWhere',
+    'groupBy',
+    'orderBy',
+    'addOrderBy',
+    'take',
+  ])
+    query[step] = () => query;
+  return { createQueryBuilder: () => query };
+};
 
 describe('ChartOfAccountsService', () => {
   let service: ChartOfAccountsService;
@@ -27,12 +45,16 @@ describe('ChartOfAccountsService', () => {
       ...over,
     }) as any;
 
+  let moved: { accountId: string; debit: string; credit: string }[];
+
   beforeEach(async () => {
+    moved = [];
     repo = createMockRepository<ChartOfAccounts>();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ChartOfAccountsService,
         { provide: getRepositoryToken(ChartOfAccounts), useValue: repo },
+        { provide: getRepositoryToken(GeneralLedger), useValue: ledgerWith(moved) },
       ],
     }).compile();
     service = module.get(ChartOfAccountsService);
@@ -137,9 +159,22 @@ describe('ChartOfAccountsService', () => {
     });
   });
 
+  it('reads the balance from the posted ledger, on the account side', async () => {
+    moved.push({ accountId: 'acc-1', debit: '250.00', credit: '900.50' });
+    repo.findOne.mockResolvedValue(
+      baseAccount({ normalBalance: 'Credit' as any, openingBalance: 100 }),
+    );
+    expect(await service.findOne('acc-1')).toMatchObject({
+      debitTotal: 250,
+      creditTotal: 900.5,
+      currentBalance: 750.5,
+    });
+  });
+
   describe('remove', () => {
     it('blocks deleting an account that has transactions', async () => {
-      repo.findOne.mockResolvedValue(baseAccount({ debitTotal: 100 }));
+      moved.push({ accountId: 'acc-1', debit: '100.00', credit: '0' });
+      repo.findOne.mockResolvedValue(baseAccount());
       await expect(service.remove('acc-1')).rejects.toThrow(
         'Cannot delete account with transactions',
       );

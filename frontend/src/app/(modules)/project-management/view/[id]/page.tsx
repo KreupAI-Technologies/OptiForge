@@ -108,17 +108,18 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
    setIsLoading(true);
    setLoadError(null);
    try {
+    const projectId = await ProjectViewService.resolveId(params.id);
     const [p, tasks, ms] = await Promise.all([
-     ProjectViewService.getProject(params.id),
-     ProjectViewService.getTasks(params.id).catch(() => []),
-     ProjectViewService.getMilestones(params.id).catch(() => []),
+     ProjectViewService.getProject(projectId),
+     ProjectViewService.getTasks(projectId).catch(() => []),
+     ProjectViewService.getMilestones(projectId).catch(() => []),
     ]);
     if (cancelled) return;
     if (p) {
      const completedTasks = tasks.filter((t) => normalizeStatus(t.status) === 'Completed').length;
      setProject((prev) => ({
       ...prev,
-      id: p.id ?? params.id,
+      id: p.id ?? projectId,
       projectNumber: p.projectCode ?? prev.projectNumber,
       projectName: p.name ?? prev.projectName,
       projectType: p.projectType ?? prev.projectType,
@@ -142,7 +143,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
     if (p) {
      const ref = { name: p.name, projectCode: p.projectCode };
      const [team, dels, issues] = await Promise.all([
-      ProjectViewService.getTeam(params.id).catch(() => [] as ProjectTeamMember[]),
+      ProjectViewService.getTeam(projectId).catch(() => [] as ProjectTeamMember[]),
       ProjectViewService.getDeliverables(ref).catch(() => [] as ProjectDeliverableItem[]),
       ProjectViewService.getIssues(ref).catch(() => [] as { status?: string }[]),
      ]);

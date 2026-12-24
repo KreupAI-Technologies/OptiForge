@@ -114,7 +114,7 @@ export default function ComponentsPage() {
       const matchesCategory = selectedCategory === 'all' || component.category === selectedCategory;
       return matchesSearch && matchesType && matchesCategory;
     });
-  }, [searchTerm, selectedType, selectedCategory]);
+  }, [components, searchTerm, selectedType, selectedCategory]);
 
   const stats = {
     total: components.length,

@@ -31,7 +31,7 @@ anchor company. Some header notes still say a table has no `companyId`: those
 tables gained the column later, and the delete keys the notes describe still
 apply.
 
-Every file except 47 and 48 deletes only its own rows before re-inserting (markers: `DEMO-`-prefixed
+Every file except 47, 48 and 51 deletes only its own rows before re-inserting (markers: `DEMO-`-prefixed
 document numbers, `@demo-seed.b3macbis.com` emails, `createdBy='demo-seed'`, or
 anchor-company scoping) — safe to re-run, never touches non-demo rows.
 
@@ -72,6 +72,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 48 | 66 approvals of the last quarter with their steps, for the workflow overview, SLA and delay screens. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
 | 49 | Relabels the sample records of the other files from USD to INR (amounts unchanged) and keeps the old currency in `app_documents`; `undo_49_rupee_sample_records.sql` reverses it |
 | 50 | One PF UAN record per demo employee, for the UAN management screen. Skips employees that have one |
+| 51 | Records for the screens that opened empty with 01–50 loaded: statuses, periods and tabs no other file covers (workflow rules, HR, sales, CRM, CPQ, estimation, after-sales, support, inventory, logistics, projects, finance, IT). Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day; also corrects a few sample rows stored in a shape the screens no longer read |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

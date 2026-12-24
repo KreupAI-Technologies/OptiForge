@@ -14,6 +14,8 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
+import { GeneralLedger } from '../entities/general-ledger.entity';
+import { withLedgerBalances } from './ledger-balances';
 import { companyCurrency } from '../../../common/tenancy';
 
 /** Fields only the period-control actions may set. */
@@ -49,6 +51,7 @@ export class FinanceOperationsService {
     @InjectRepository(ChartOfAccounts) private readonly coaRepo: Repository<ChartOfAccounts>,
     @InjectRepository(JournalEntry) private readonly journalRepo: Repository<JournalEntry>,
     @InjectRepository(Invoice) private readonly invoiceRepo: Repository<Invoice>,
+    @InjectRepository(GeneralLedger) private readonly ledgerRepo: Repository<GeneralLedger>,
     private readonly periods: FinancialPeriodService,
   ) {}
 
@@ -256,6 +259,7 @@ export class FinanceOperationsService {
   // ---- Consolidation (aggregate balances across chart-of-accounts / entities) ----
   async getConsolidation(): Promise<any> {
     const [accounts, invoices] = await Promise.all([this.coaRepo.find(), this.invoiceRepo.find()]);
+    await withLedgerBalances(this.ledgerRepo, accounts);
     const num = (v: any) => Number(v ?? 0);
     const byType: Record<string, number> = {};
     const byCurrency: Record<string, number> = {};

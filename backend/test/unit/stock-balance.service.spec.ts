@@ -120,6 +120,38 @@ describe('StockBalanceService', () => {
     });
   });
 
+  describe('getReorderAnalysis', () => {
+    it('uses the item master level when the balance has none of its own', async () => {
+      prisma.stockBalance.findMany.mockResolvedValue([
+        InventoryFactory.createStockBalance({
+          itemId: 'own',
+          availableQuantity: 5,
+          reorderLevel: 20,
+        }),
+      ]);
+      prisma.$queryRaw.mockResolvedValue([
+        { itemId: 'own', itemCode: 'A', availableQuantity: '5', reorderLevel: '50' },
+        {
+          itemId: 'low',
+          itemCode: 'B',
+          availableQuantity: '14',
+          reorderLevel: '30',
+          reorderQuantity: '100',
+        },
+        { itemId: 'enough', itemCode: 'C', availableQuantity: '80', reorderLevel: '30' },
+      ]);
+
+      const { itemsBelowReorder, itemCount } = await service.getReorderAnalysis();
+
+      expect(itemCount).toBe(2);
+      expect(itemsBelowReorder.map((r: any) => [r.itemId, r.reorderLevel])).toEqual([
+        ['own', 20],
+        ['low', 30],
+      ]);
+      expect(itemsBelowReorder[1].reorderQuantity).toBe(100);
+    });
+  });
+
   describe('findOne', () => {
     it('should return balance if found', async () => {
       const balance = InventoryFactory.createStockBalance();

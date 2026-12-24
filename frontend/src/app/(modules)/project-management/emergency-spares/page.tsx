@@ -8,17 +8,17 @@ import { projectManagementService } from '@/services/ProjectManagementService';
 interface ProjectOption { id: string; name: string; }
 
 export default function EmergencySparesPage() {
-  const [selectedProject, setSelectedProject] = useState<string>('proj-001');
+  const [selectedProject, setSelectedProject] = useState<string>('');
   const [projects, setProjects] = useState<ProjectOption[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        const raw = await projectManagementService.getPmProjectPlansRaw();
+        const raw = await projectManagementService.getProjects();
         const mapped: ProjectOption[] = (raw || []).map((p: any) => ({
-          id: String(p.id ?? p.projectId ?? p.projectCode ?? ''),
-          name: p.projectName ?? p.name ?? p.projectCode ?? 'Project',
+          id: String(p.id ?? ''),
+          name: p.name ?? p.projectCode ?? 'Project',
         })).filter((p: ProjectOption) => p.id);
         if (!cancelled && mapped.length) {
           setProjects(mapped);

@@ -88,7 +88,7 @@ export default function EditSegmentPage() {
         if (cancelled) return;
         const criteria: CriteriaRule[] = [];
         const legacy: string[] = [];
-        for (const c of data.criteria ?? []) {
+        for (const c of Array.isArray(data.criteria) ? data.criteria : []) {
           if (typeof c === 'string') legacy.push(c);
           else criteria.push({ id: nextRuleId(), field: c.field, operator: c.operator, value: String(c.value ?? '') });
         }

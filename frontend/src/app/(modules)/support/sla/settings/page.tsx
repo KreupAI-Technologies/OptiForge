@@ -157,13 +157,21 @@ export default function SLASettings() {
         const data = await SlaSettingsService.getSlaSettings()
         if (cancelled) return
         if (Array.isArray(data?.slaConfigs) && (data.slaConfigs ?? []).length) {
-          setSlaConfigs(data.slaConfigs as unknown as SLAConfig[])
+          // Rows saved without a field take it from the standard level of that priority.
+          setSlaConfigs((data.slaConfigs as unknown as Partial<SLAConfig>[]).map((c, i) => ({
+            ...(DEFAULT_SLA_CONFIGS.find((d) => d.priority === c.priority) ?? DEFAULT_SLA_CONFIGS[2]),
+            id: String(i + 1),
+            ...c,
+          })))
         }
         if (Array.isArray(data?.businessHours) && (data.businessHours ?? []).length) {
           setBusinessHours(data.businessHours as unknown as BusinessHours[])
         }
         if (Array.isArray(data?.escalationRules) && (data.escalationRules ?? []).length) {
-          setEscalationRules(data.escalationRules as unknown as EscalationRule[])
+          setEscalationRules((data.escalationRules as unknown as Partial<EscalationRule>[]).map((r, i) => {
+            const base = DEFAULT_ESCALATION_RULES[Math.min(i, DEFAULT_ESCALATION_RULES.length - 1)]
+            return { ...base, id: String(i + 1), ...r, notifyChannels: Array.isArray(r.notifyChannels) ? r.notifyChannels : base.notifyChannels }
+          }))
         }
       } catch (err) {
         if (!cancelled) {

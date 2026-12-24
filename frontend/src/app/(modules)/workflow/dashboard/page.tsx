@@ -404,7 +404,7 @@ export default function WorkflowDashboardPage() {
                 <div
                   key={order.id}
                   className="p-3 hover:bg-gray-50 cursor-pointer"
-                  onClick={() => router.push(`/workflow/orders/${order.id}`)}
+                  onClick={() => router.push(`/workflow/orders/${order.orderId}`)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">

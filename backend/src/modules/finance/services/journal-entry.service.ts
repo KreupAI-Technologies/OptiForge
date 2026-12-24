@@ -88,6 +88,9 @@ export class JournalEntryService {
   }): Promise<JournalEntryResponseDto[]> {
     const query = this.journalEntryRepository.createQueryBuilder('journalEntry');
 
+    // Templates are patterns for new entries, listed by getTemplates.
+    query.andWhere('journalEntry.isTemplate IS NOT TRUE');
+
     if (filters?.status) {
       query.andWhere('journalEntry.status = :status', {
         status: filters.status,

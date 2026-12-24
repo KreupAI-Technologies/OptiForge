@@ -39,7 +39,7 @@ export default function SalesForecastPage() {
   const router = useRouter();
   const [selectedPeriod, setSelectedPeriod] = useState('quarter');
   const [viewMode, setViewMode] = useState<'chart' | 'table'>('chart');
-  const [forecastData, setForecastData] = useState<ForecastPeriod[]>([]);
+  const [allMonths, setAllMonths] = useState<ForecastPeriod[]>([]);
   const [teamForecast, setTeamForecast] = useState<TeamMember[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,20 +52,28 @@ export default function SalesForecastPage() {
         const byMonth = Array.isArray(data?.byMonth) ? data.byMonth : [];
         const mapped: ForecastPeriod[] = byMonth.map((m: any) => ({
           month: m?.month ?? '',
-          committed: Number(m?.weighted ?? 0),
-          bestCase: Number(m?.value ?? 0),
+          committed: Number(m?.committed ?? 0),
+          bestCase: Number(m?.bestCase ?? 0),
           pipeline: Number(m?.value ?? 0),
-          closed: 0,
-          target: 0,
+          closed: Number(m?.closed ?? 0),
+          target: Number(m?.target ?? 0),
           opportunities: Number(m?.count ?? 0), currency: m?.currency,
         }));
         setError(null);
-        setForecastData(mapped);
-        setTeamForecast([]);
+        setAllMonths(mapped);
+        setTeamForecast((Array.isArray(data?.byOwner) ? data.byOwner : []).map((o: any) => ({
+          name: o?.name ?? '',
+          committed: Number(o?.committed ?? 0),
+          bestCase: Number(o?.bestCase ?? 0),
+          pipeline: Number(o?.value ?? 0),
+          quota: Number(o?.target ?? 0),
+          opportunities: Number(o?.count ?? 0),
+          winRate: Number(o?.winRate ?? 0),
+        })));
       } catch (e: any) {
         if (!mounted) return;
         setError(e?.message ?? 'Failed to load forecast data');
-        setForecastData([]);
+        setAllMonths([]);
         setTeamForecast([]);
       }
     })();
@@ -74,13 +82,22 @@ export default function SalesForecastPage() {
     };
   }, []);
 
-  // Calculate quarterly totals
+  // This month and the months after it: one, three or twelve, by the chosen period.
+  const today = new Date();
+  const monthsShown = selectedPeriod === 'month' ? 1 : selectedPeriod === 'year' ? 12 : 3;
+  const shownKeys = Array.from({ length: monthsShown }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth() + i, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const forecastData = allMonths.filter((m) => shownKeys.includes(m.month));
+
+  // Totals of the months shown
   const quarterlyStats = {
-    committed: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.committed) || 0), 0),
-    bestCase: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.bestCase) || 0), 0),
-    pipeline: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.pipeline) || 0), 0),
-    closed: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.closed) || 0), 0),
-    target: forecastData.slice(0, 3).reduce((sum, period) => sum + (Number(period.target) || 0), 0),
+    committed: forecastData.reduce((sum, period) => sum + (Number(period.committed) || 0), 0),
+    bestCase: forecastData.reduce((sum, period) => sum + (Number(period.bestCase) || 0), 0),
+    pipeline: forecastData.reduce((sum, period) => sum + (Number(period.pipeline) || 0), 0),
+    closed: forecastData.reduce((sum, period) => sum + (Number(period.closed) || 0), 0),
+    target: forecastData.reduce((sum, period) => sum + (Number(period.target) || 0), 0),
   };
 
   // Calculate team totals

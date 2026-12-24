@@ -27,7 +27,7 @@ const EmergencySpares: React.FC<EmergencySparesProps> = ({ projectId }) => {
     const [busyId, setBusyId] = useState<string | null>(null);
 
     useEffect(() => {
-        loadRequests();
+        if (projectId) loadRequests();
     }, [projectId]);
 
     const loadRequests = async () => {

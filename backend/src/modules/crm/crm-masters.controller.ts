@@ -419,7 +419,7 @@ export class CrmMastersController {
         search,
         status,
         category,
-        isPublic: isPublic === 'true',
+        isPublic: isPublic === undefined ? undefined : isPublic === 'true',
       },
     );
   }

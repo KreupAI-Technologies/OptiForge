@@ -254,10 +254,10 @@ class RouteService {
         if (filters?.dateFrom) params.append('dateFrom', filters.dateFrom);
         if (filters?.dateTo) params.append('dateTo', filters.dateTo);
 
-        const response = await apiClient.get<{ data: Trip[]; total: number }>(
-            `/logistics/trips?${params.toString()}`
-        );
-        return response.data;
+        const response = await apiClient.get<any>(`/logistics/trips?${params.toString()}`);
+        // The API answers with a plain list.
+        const trips: Trip[] = Array.isArray(response.data) ? response.data : response.data?.data ?? [];
+        return { data: trips, total: trips.length };
     }
 
     /**

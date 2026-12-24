@@ -5,6 +5,8 @@ import { Lead, LeadStatus } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InteractionsService } from '../interactions.service';
 import { conversionReport } from '../engines/conversion-report';
+import { forecastReport } from '../engines/forecast-report';
+import { SalesTarget } from '../../sales/entities/sales-target.entity';
 import {
   idsToResolve,
   inPeriod,
@@ -137,7 +139,10 @@ export class CrmAnalyticsService {
 
   /** Opportunity/pipeline forecast aggregated over crm_leads (open pipeline). */
   async getForecast(): Promise<any> {
-    const leads = await this.leadRepo.find();
+    const [leads, targets] = await Promise.all([
+      this.leadRepo.find(),
+      this.dataSource.getRepository(SalesTarget).find(),
+    ]);
 
     const open = leads.filter((l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST);
     const won = leads.filter((l) => l.status === LeadStatus.WON);
@@ -149,7 +154,6 @@ export class CrmAnalyticsService {
     const totalPipeline = open.reduce((s, l) => s + num(l.estimatedValue), 0);
 
     const stageMap = new Map<string, { count: number; value: number; weighted: number }>();
-    const monthMap = new Map<string, { count: number; value: number; weighted: number }>();
 
     for (const l of open) {
       const stage = l.status || 'unknown';
@@ -158,20 +162,11 @@ export class CrmAnalyticsService {
       st.value += num(l.estimatedValue);
       st.weighted += (num(l.estimatedValue) * num(l.probability)) / 100;
       stageMap.set(stage, st);
-
-      let monthKey = 'Unscheduled';
-      if (l.estimatedCloseDate) {
-        const d = new Date(l.estimatedCloseDate);
-        if (!isNaN(d.getTime())) {
-          monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        }
-      }
-      const m = monthMap.get(monthKey) || { count: 0, value: 0, weighted: 0 };
-      m.count += 1;
-      m.value += num(l.estimatedValue);
-      m.weighted += (num(l.estimatedValue) * num(l.probability)) / 100;
-      monthMap.set(monthKey, m);
     }
+
+    const report = forecastReport(leads, targets);
+    // A lead can be assigned by user id or by name; the screen shows names.
+    const names = await this.ownerNames(report.byOwner.map((o) => o.owner));
 
     return {
       totalPipeline,
@@ -185,14 +180,8 @@ export class CrmAnalyticsService {
         value: v.value,
         weighted: Math.round(v.weighted),
       })),
-      byMonth: Array.from(monthMap.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([month, v]) => ({
-          month,
-          count: v.count,
-          value: v.value,
-          weighted: Math.round(v.weighted),
-        })),
+      byMonth: report.byMonth,
+      byOwner: report.byOwner.map((o) => ({ ...o, name: names.get(o.owner) ?? o.owner })),
     };
   }
 

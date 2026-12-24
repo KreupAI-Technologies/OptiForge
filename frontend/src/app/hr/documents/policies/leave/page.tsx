@@ -1,5 +1,6 @@
 'use client';
 
+import { dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { Calendar, Download, Eye, FileText, AlertCircle, Send } from 'lucide-react';
@@ -12,6 +13,8 @@ interface PolicyTopic {
   description: string;
   fileUrl?: string;
   status: string;
+  version?: string;
+  lastUpdated?: string;
 }
 
 export default function LeavePolicyPage() {
@@ -29,6 +32,8 @@ export default function LeavePolicyPage() {
         title: policy.policyName ?? '',
         description: policy.summary ?? policy.content ?? '',
         fileUrl: policy.fileUrl,
+        version: policy.version ? String(policy.version) : undefined,
+        lastUpdated: policy.publishedAt ?? policy.effectiveFrom ?? undefined,
         status: policy.status,
       }));
       setPolicyTopics(mapped);
@@ -89,7 +94,7 @@ export default function LeavePolicyPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Policy Version</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">v3.1</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{primaryPolicy?.version ? `v${primaryPolicy.version}` : 'Not set'}</p>
             </div>
             <Calendar className="h-4 w-4 text-gray-400" />
           </div>
@@ -99,7 +104,7 @@ export default function LeavePolicyPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Last Updated</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">Dec 2024</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{dateText(primaryPolicy?.lastUpdated)}</p>
             </div>
             <FileText className="h-4 w-4 text-gray-400" />
           </div>
@@ -117,7 +122,7 @@ export default function LeavePolicyPage() {
             Download PDF
           </Button>
         </div>
-        <p className="text-sm text-gray-600">Leave Policy v3.1 - Complete guidelines (PDF, 850 KB)</p>
+        <p className="text-sm text-gray-600">{primaryPolicy ? `${primaryPolicy.title}${primaryPolicy.version ? ` v${primaryPolicy.version}` : ''}` : 'No policy has been added yet'}</p>
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3">

@@ -141,6 +141,8 @@ export const DocumentGenerator: React.FC<DocumentGeneratorProps> = ({
         return { icon: List, color: 'text-indigo-600', bg: 'bg-indigo-50', label: 'SOW' };
       case 'custom':
         return { icon: FileText, color: 'text-gray-600', bg: 'bg-gray-50', label: 'Custom' };
+      default:
+        return { icon: FileText, color: 'text-gray-600', bg: 'bg-gray-50', label: String(type ?? '').replace(/_/g, ' ') };
     }
   };
 

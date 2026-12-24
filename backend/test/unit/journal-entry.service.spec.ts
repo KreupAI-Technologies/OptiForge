@@ -168,7 +168,8 @@ describe('JournalEntryService', () => {
         endDate: '2026-01-31',
       });
 
-      expect(qb.andWhere).toHaveBeenCalledTimes(5);
+      expect(qb.andWhere).toHaveBeenCalledTimes(6);
+      expect(qb.andWhere).toHaveBeenCalledWith('journalEntry.isTemplate IS NOT TRUE');
       expect(result).toHaveLength(1);
     });
 
