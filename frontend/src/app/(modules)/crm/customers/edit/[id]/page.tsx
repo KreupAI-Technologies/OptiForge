@@ -941,12 +941,10 @@ export default function EditCustomerPage() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-                      <input
-                        type="text"
+                      <ListSelect list="countries"
                         value={newAddress.country}
                         onChange={(e) => setNewAddress({...newAddress, country: e.target.value})}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        placeholder="India"
                       />
                     </div>
 

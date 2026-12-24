@@ -435,12 +435,10 @@ export default function EditCarrierPage({ params: paramsPromise }: { params: Pro
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Country <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
+                  <ListSelect list="countries" keepEmpty
                     value={formData.country}
                     onChange={(e) => handleInputChange('country', e.target.value)}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    placeholder="India"
                   />
                 </div>
               </div>

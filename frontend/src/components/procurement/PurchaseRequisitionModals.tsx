@@ -746,7 +746,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
   const [specialInstructions, setSpecialInstructions] = useState('')
   const [incoterms, setIncoterms] = useState(() => listStart('incoterms'))
   const [currency, setCurrency] = useState(companyCurrency())
-  const [taxRate, setTaxRate] = useState('10')
+  const [taxRate, setTaxRate] = useState(() => listStart('tax_rate'))
   const [discountPercent, setDiscountPercent] = useState('0')
   const [includeTax, setIncludeTax] = useState(true)
   const [autoGeneratePO, setAutoGeneratePO] = useState(true)
@@ -1002,14 +1002,9 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
               {includeTax && (
                 <div className="flex items-center gap-2">
                   <label className="text-sm font-medium text-gray-700">Tax Rate (%)</label>
-                  <input
-                    type="number"
+                  <ListSelect list="tax_rate"
                     value={taxRate}
                     onChange={(e) => setTaxRate(e.target.value)}
-                    placeholder="10"
-                    min="0"
-                    max="100"
-                    step="0.1"
                     className="h-8 w-20 rounded border border-gray-300 px-2 text-sm"
                   />
                 </div>

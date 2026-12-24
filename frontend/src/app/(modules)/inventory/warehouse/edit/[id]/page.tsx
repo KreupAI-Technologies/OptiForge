@@ -214,7 +214,7 @@ export default function WarehouseEditPage({ params: paramsPromise }: { params: P
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Country</label>
-              <input type="text" value={form.country} onChange={(e) => setField('country', e.target.value)} className={inputCls} />
+              <ListSelect list="countries" keepEmpty value={form.country} onChange={(e) => setField('country', e.target.value)} className={inputCls} />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Contact Person</label>

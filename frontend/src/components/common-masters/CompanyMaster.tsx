@@ -1,5 +1,6 @@
 'use client';
 
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -475,8 +476,7 @@ const CompanyMaster: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-1">Country</label>
-                    <input
-                      type="text"
+                    <ListSelect list="countries" keepEmpty
                       value={formData.address?.country || ''}
                       onChange={(e) => setFormData({
                         ...formData,

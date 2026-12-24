@@ -223,12 +223,10 @@ export function CreatePlannedOrderModal({ isOpen, onClose, onCreate, vendors }: 
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   UOM <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <ListSelect list="units"
                   value={formData.uom}
                   onChange={(e) => setFormData({ ...formData, uom: e.target.value })}
                   className={`w-full px-3 py-2 border ${errors.uom ? 'border-red-500' : 'border-gray-300'} rounded-lg`}
-                  placeholder="e.g., kg, pcs"
                 />
                 {errors.uom && <p className="text-xs text-red-500 mt-1">{errors.uom}</p>}
               </div>

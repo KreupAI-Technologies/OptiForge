@@ -1,5 +1,7 @@
 'use client'
 
+import { listStart } from '@/lib/option-lists';
+import { ListSelect } from '@/components/ui/ListSelect';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react'
 import { Loader2, X } from 'lucide-react';
@@ -46,7 +48,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
   const [vendorId, setVendorId] = useState('')
   const [deliveryAddress, setDeliveryAddress] = useState('')
   const [deliveryDate, setDeliveryDate] = useState('')
-  const [taxRate, setTaxRate] = useState('18')
+  const [taxRate, setTaxRate] = useState(() => listStart('tax_rate'))
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -147,10 +149,7 @@ export default function ConvertRequisitionToPoModal({ requisitionId, prNumber, o
             </label>
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-gray-700">Tax rate %</span>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
+              <ListSelect list="tax_rate"
                 value={taxRate}
                 onChange={(e) => setTaxRate(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"

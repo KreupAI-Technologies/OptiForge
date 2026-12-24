@@ -777,8 +777,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Country</label>
-                  <input
-                    type="text"
+                  <ListSelect list="countries" keepEmpty
                     value={formData.address.country}
                     onChange={(e) => setFormData({...formData, address: {...formData.address, country: e.target.value}})}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"

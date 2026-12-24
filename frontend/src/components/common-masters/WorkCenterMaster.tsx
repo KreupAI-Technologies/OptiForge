@@ -648,12 +648,10 @@ export default function WorkCenterMaster() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Unit of Measure *
                       </label>
-                      <input
-                        type="text"
+                      <ListSelect list="units"
                         value={form.unitOfMeasure}
                         onChange={(e) => setForm({ ...form, unitOfMeasure: e.target.value })}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                        placeholder="e.g., pieces, units, kg"
                       />
                     </div>
                   </div>

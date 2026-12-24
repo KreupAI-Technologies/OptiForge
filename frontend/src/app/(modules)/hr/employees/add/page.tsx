@@ -360,12 +360,10 @@ export default function AddEmployeePage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Country</label>
-                <input
-                  type="text"
+                <ListSelect list="countries"
                   value={formData.country}
                   onChange={(e) => handleInputChange('country', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="India"
                 />
               </div>
             </div>
