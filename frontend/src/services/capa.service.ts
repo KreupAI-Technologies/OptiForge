@@ -282,8 +282,6 @@ export interface CAPAFilters {
   search?: string;
 }
 
-// ==================== MOCK DATA ====================
-
 // ==================== SERVICE CLASS ====================
 
 export class CAPAService {

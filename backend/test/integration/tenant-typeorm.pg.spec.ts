@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import { Column, DataSource, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import {
+  CompanyCurrencySubscriber,
   installTenantQueryFilter,
   TenantContext,
   TenantSubscriber,
@@ -20,6 +21,19 @@ class Probe {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() name: string;
   @Column({ type: 'varchar', nullable: true }) companyId: string | null;
+}
+
+@Entity('tenant_probe_priced')
+class Priced {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column({ type: 'varchar', nullable: true }) companyId: string | null;
+  @Column({ default: 'INR' }) currency: string;
+}
+
+@Entity('core_companies')
+class Company {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column() baseCurrency: string;
 }
 
 @Entity('tenant_probe_parent')
@@ -56,8 +70,8 @@ describePg('tenant isolation on a real PostgreSQL', () => {
     ds = new DataSource({
       type: 'postgres',
       url,
-      entities: [Probe, Unscoped, Parent, Child],
-      subscribers: [TenantSubscriber],
+      entities: [Probe, Unscoped, Parent, Child, Priced, Company],
+      subscribers: [TenantSubscriber, CompanyCurrencySubscriber],
       synchronize: true,
       dropSchema: true,
     });
@@ -93,6 +107,22 @@ describePg('tenant isolation on a real PostgreSQL', () => {
       parents.findOne({ where: { id: theirs.id }, relations: ['children'] }),
     );
     expect(other).toBeNull();
+  });
+
+  it('gives a record without a currency the one set on its company', async () => {
+    const companies = ds.getRepository(Company);
+    const company = await companies.save({ baseCurrency: 'AED' });
+    const priced = ds.getRepository(Priced);
+    const add = (row: Partial<Priced>) => asCompany(company.id, () => priced.save(row));
+    const currencyOf = async (id: string) => (await priced.findOneByOrFail({ id })).currency;
+
+    expect(await currencyOf((await add({})).id)).toBe('AED');
+    expect(await currencyOf((await add({ currency: 'USD' })).id)).toBe('USD');
+
+    await companies.save({ ...company, baseCurrency: 'EUR' });
+    expect(await currencyOf((await add({})).id)).toBe('EUR');
+    // Outside a request the row's own company decides.
+    expect(await currencyOf((await priced.save({ companyId: company.id })).id)).toBe('EUR');
   });
 
   it('registers the subscriber with the DataSource', () => {

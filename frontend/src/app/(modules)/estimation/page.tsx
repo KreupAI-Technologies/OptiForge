@@ -344,7 +344,6 @@ export default function EstimationDashboard() {
               <div>
                 <p className="text-sm text-gray-600">Avg Estimate Value</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgEstimateValue) || 0, sharedCurrency(recentEstimates))}</p>
-                <p className="text-xs text-green-600 mt-1">+12% from last month</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <BarChart3 className="h-4 w-4" />
@@ -357,7 +356,6 @@ export default function EstimationDashboard() {
               <div>
                 <p className="text-sm text-gray-600">Avg Processing Time</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgProcessingTime} days</p>
-                <p className="text-xs text-green-600 mt-1">-0.5 days improvement</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <Clock className="h-4 w-4" />
@@ -370,7 +368,6 @@ export default function EstimationDashboard() {
               <div>
                 <p className="text-sm text-gray-600">This Month</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.estimatesThisMonth}</p>
-                <p className="text-xs text-green-600 mt-1">+18% from last month</p>
               </div>
               <div className="flex-shrink-0 text-gray-400">
                 <TrendingUp className="h-4 w-4" />

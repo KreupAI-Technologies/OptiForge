@@ -321,7 +321,6 @@ export default function EfficiencyAnalytics() {
             <div>
               <p className="text-sm font-medium text-gray-600">Equipment Efficiency</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.equipmentEfficiency}%</p>
-              <p className="text-xs text-gray-600 mt-1">+2.7% from last month</p>
             </div>
             <Target className="h-4 w-4 text-gray-400" />
           </div>
@@ -332,7 +331,6 @@ export default function EfficiencyAnalytics() {
             <div>
               <p className="text-sm font-medium text-gray-600">Labor Efficiency</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.laborEfficiency}%</p>
-              <p className="text-xs text-gray-600 mt-1">+1.6% from last month</p>
             </div>
             <Users className="h-4 w-4 text-gray-400" />
           </div>

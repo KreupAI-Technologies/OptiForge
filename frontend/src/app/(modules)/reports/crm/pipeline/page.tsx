@@ -150,9 +150,6 @@ export default function PipelineAnalysisReport() {
                                     <Target className="h-4 w-4" />
                                 </div>
                             </div>
-                            <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-gray-400 capitalize">
-                                <span>Industry Avg: 28%</span>
-                            </div>
                         </CardContent>
                     </Card>
 

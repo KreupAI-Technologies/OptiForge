@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { dateText, timeText } from '@/lib/date-text';
+import { dateText, percentText, timeText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -462,6 +462,24 @@ export default function ViewWorkOrderPage() {
   };
 
   const oeeMetrics = calculateOEE();
+
+  const reworkQty = rejectionDetails
+    .filter((r) => r.disposition === 'rework')
+    .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+  const inspectionsPassed = qualityRecords.filter((r) => r.result === 'pass').length;
+  const inspectionsFailed = qualityRecords.filter((r) => r.result === 'fail').length;
+  const qcStatus =
+    qualityRecords.length === 0
+      ? { title: 'No inspection recorded', detail: 'Nothing has been inspected on this work order yet.' }
+      : {
+          title:
+            inspectionsFailed > 0
+              ? 'Inspection failed'
+              : inspectionsPassed === qualityRecords.length
+                ? 'Inspections passed'
+                : 'Inspection pending',
+          detail: `${qualityRecords.length} inspection(s): ${inspectionsPassed} passed, ${inspectionsFailed} failed, ${qualityRecords.length - inspectionsPassed - inspectionsFailed} open.`,
+        };
 
   // Running orders: record output here; otherwise go to the in-progress list.
   const handleRecordProgress = async () => {
@@ -1467,8 +1485,8 @@ export default function ViewWorkOrderPage() {
                   <CheckCircle className="h-4 w-4 text-gray-400" />
                   <p className="text-xs font-medium text-gray-600">Passed Units</p>
                 </div>
-                <p className="text-xl font-semibold text-gray-900">47 Pcs</p>
-                <p className="text-xs text-gray-600 mt-1">94% Pass Rate</p>
+                <p className="text-xl font-semibold text-gray-900">{Math.max(0, workOrder.completedQty - workOrder.rejectedQty)} Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">{percentText(workOrder.completedQty - workOrder.rejectedQty, workOrder.completedQty, 0)}% Pass Rate</p>
               </div>
 
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -1476,8 +1494,8 @@ export default function ViewWorkOrderPage() {
                   <XCircle className="h-4 w-4 text-gray-400" />
                   <p className="text-xs font-medium text-gray-600">Rejected Units</p>
                 </div>
-                <p className="text-xl font-semibold text-gray-900">2 Pcs</p>
-                <p className="text-xs text-gray-600 mt-1">4% Rejection Rate</p>
+                <p className="text-xl font-semibold text-gray-900">{workOrder.rejectedQty} Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">{percentText(workOrder.rejectedQty, workOrder.completedQty, 0)}% Rejection Rate</p>
               </div>
 
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -1485,8 +1503,8 @@ export default function ViewWorkOrderPage() {
                   <Wrench className="h-4 w-4 text-gray-400" />
                   <p className="text-xs font-medium text-gray-600">Rework Units</p>
                 </div>
-                <p className="text-xl font-semibold text-gray-900">1 Pcs</p>
-                <p className="text-xs text-gray-600 mt-1">2% Rework Rate</p>
+                <p className="text-xl font-semibold text-gray-900">{reworkQty} Pcs</p>
+                <p className="text-xs text-gray-600 mt-1">{percentText(reworkQty, workOrder.completedQty, 0)}% Rework Rate</p>
               </div>
             </div>
 
@@ -1500,9 +1518,9 @@ export default function ViewWorkOrderPage() {
                 <div className="flex items-center space-x-3">
                   <Clock className="h-4 w-4 text-yellow-600" />
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">Final QC Pending</p>
+                    <p className="text-sm font-semibold text-gray-900">{qcStatus.title}</p>
                     <p className="text-sm text-gray-700 mt-1">
-                      Final quality inspection scheduled for 2025-10-18. In-process inspections completed and passed.
+                      {qcStatus.detail}
                     </p>
                   </div>
                 </div>

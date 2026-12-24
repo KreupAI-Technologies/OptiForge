@@ -1,5 +1,6 @@
 'use client';
 
+import { percentText } from '@/lib/date-text';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -165,7 +166,7 @@ export default function LeadAnalysisReport() {
                             </div>
                             <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-purple-600">
                                 <TrendingUp className="w-4 h-4" />
-                                <span>26.7% qualification rate</span>
+                                <span>{percentText(data.qualifiedCount, data.totalLeads, 1)}% of all leads</span>
                             </div>
                         </CardContent>
                     </Card>

@@ -80,12 +80,6 @@ export default function AndonBoardPage() {
       <AndonBoard
         lines={lines}
         refreshInterval={10000}
-        onAlertAcknowledge={(alertId: string, lineId: string) => {
-          console.log('Alert acknowledged:', alertId, lineId);
-        }}
-        onLineClick={(line: ProductionLine) => {
-          console.log('Line clicked:', line.id);
-        }}
       />
     </div>
   );

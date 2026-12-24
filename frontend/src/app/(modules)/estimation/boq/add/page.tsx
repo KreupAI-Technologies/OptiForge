@@ -16,6 +16,7 @@ import {
   Send,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface BOQItem {
   id: string;
@@ -43,7 +44,6 @@ interface BOQFormData {
 
 const units = ['MT', 'Kg', 'Cum', 'Sqm', 'Sqft', 'Rmt', 'No', 'Set', 'Ltr', 'Box', 'Pcs', 'Hrs', 'Days'];
 const categories = ['Structural', 'Civil Works', 'HVAC', 'Electrical', 'Plumbing', 'Finishes', 'Equipment', 'Labour', 'Other'];
-const currencies = ['INR', 'USD', 'EUR', 'GBP'];
 
 export default function AddBOQPage() {
   const router = useRouter();
@@ -328,9 +328,7 @@ export default function AddBOQPage() {
                   onChange={(e) => updateFormData('currency', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  {currencies.map(curr => (
-                    <option key={curr} value={curr}>{curr}</option>
-                  ))}
+                  <CurrencyOptions />
                 </select>
               </div>
             </div>
@@ -461,7 +459,7 @@ export default function AddBOQPage() {
                       </td>
                       <td className="text-right">
                         <span className="font-semibold text-gray-900">
-                          {formData.currency === 'INR' ? currencySign() : formData.currency} {(item.totalAmount ?? 0).toLocaleString()}
+                          {currencySign(formData.currency)}{(item.totalAmount ?? 0).toLocaleString()}
                         </span>
                       </td>
                       <td>
@@ -494,7 +492,7 @@ export default function AddBOQPage() {
                     </td>
                     <td className="text-right">
                       <span className="text-xl font-semibold text-gray-900">
-                        {formData.currency === 'INR' ? currencySign() : formData.currency} {(formData.estimatedValue ?? 0).toLocaleString()}
+                        {currencySign(formData.currency)}{(formData.estimatedValue ?? 0).toLocaleString()}
                       </span>
                     </td>
                     <td></td>

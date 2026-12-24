@@ -37,7 +37,6 @@ import {
 } from '@/components/project-management/ResourceAllocationModals';
 import { companyCurrency } from '@/lib/currency';
 
-// ... [Copying the interfaces and mock data from the original file] ...
 interface Resource {
   id: string;
   name: string;

@@ -4,15 +4,8 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
-import { Download, TrendingUp, TrendingDown, AlertCircle } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
-
-interface Metric {
-    label: string;
-    value: string;
-    change: number;
-    trend: 'up' | 'down';
-}
 
 interface LeavePattern {
     day: string;
@@ -20,18 +13,9 @@ interface LeavePattern {
 }
 
 export default function LeaveAnalyticsPage() {
-    const [selectedPeriod, setSelectedPeriod] = useState('quarter');
+    const [selectedPeriod, setSelectedPeriod] = useState('year');
 
-    const metrics: Metric[] = [
-        { label: 'Leave Utilization Rate', value: '38%', change: 5, trend: 'up' },
-        { label: 'Avg. Days per Employee', value: '10.2', change: -2, trend: 'down' },
-        { label: 'Pending Approval Rate', value: '12%', change: -3, trend: 'down' },
-        { label: 'Encashment Requests', value: '24', change: 8, trend: 'up' }
-    ];
-
-    const [weekdayPatterns, setWeekdayPatterns] = useState<LeavePattern[]>([]);
-    const [monthlyTrends, setMonthlyTrends] = useState<{ month: string; value: number }[]>([]);
-    const [topLeaveReasons, setTopLeaveReasons] = useState<{ reason: string; percentage: number }[]>([]);
+    const [applications, setApplications] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -41,58 +25,58 @@ export default function LeaveAnalyticsPage() {
             setIsLoading(true); setLoadError(null);
             try {
                 const raw = await LeaveService.getAllLeaveApplicationsRaw();
-                const apps = Array.isArray(raw) ? raw : [];
-
-                // Derive weekday patterns from application start dates
-                const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-                const dayCounts: Record<string, number> = { Monday: 0, Tuesday: 0, Wednesday: 0, Thursday: 0, Friday: 0 };
-                const allDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-                apps.forEach((a: any) => {
-                    const d = a?.startDate ? new Date(a.startDate) : null;
-                    if (d && !isNaN(d.getTime())) {
-                        const name = allDays[d.getDay()];
-                        if (name in dayCounts) dayCounts[name] += 1;
-                    }
-                });
-                const wp: LeavePattern[] = dayNames.map((day) => ({ day, requests: dayCounts[day] ?? 0 }));
-
-                // Derive monthly trends from application start dates
-                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                const monthCounts: Record<string, number> = {};
-                apps.forEach((a: any) => {
-                    const d = a?.startDate ? new Date(a.startDate) : null;
-                    if (d && !isNaN(d.getTime())) {
-                        const m = monthNames[d.getMonth()];
-                        monthCounts[m] = (monthCounts[m] ?? 0) + 1;
-                    }
-                });
-                const mt = monthNames.filter((m) => monthCounts[m] != null).map((month) => ({ month, value: monthCounts[month] }));
-
-                // Derive top leave reasons
-                const reasonCounts: Record<string, number> = {};
-                apps.forEach((a: any) => {
-                    const reason = a?.reason ?? 'Other';
-                    reasonCounts[reason] = (reasonCounts[reason] ?? 0) + 1;
-                });
-                const total = apps.length || 1;
-                const tr = Object.entries(reasonCounts)
-                    .map(([reason, count]) => ({ reason, percentage: percentOf(count, total) }))
-                    .sort((a, b) => b.percentage - a.percentage)
-                    .slice(0, 6);
-
-                if (!cancelled) { setWeekdayPatterns(wp); setMonthlyTrends(mt); setTopLeaveReasons(tr); }
+                if (!cancelled) setApplications(Array.isArray(raw) ? raw : []);
             } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setWeekdayPatterns([]); setMonthlyTrends([]); setTopLeaveReasons([]); }
+                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setApplications([]); }
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
     }, []);
 
-    const insights = [
-        { type: 'warning', title: 'High Friday Leave Requests', description: 'Friday has 2.8x more leave requests than midweek average. Consider reviewing extended weekend policies.' },
-        { type: 'info', title: 'December Spike', description: 'December showed 50% higher leave utilization due to holidays. Plan capacity accordingly.' },
-        { type: 'success', title: 'Improved Approval Time', description: 'Average approval time reduced from 2.3 days to 1.5 days over the last quarter.' }
+    const startOf = (a: any) => new Date(`${String(a?.fromDate ?? '').slice(0, 10)}T00:00:00`);
+    const now = new Date();
+    const inPeriod = (d: Date) => {
+        if (isNaN(d.getTime()) || d.getFullYear() !== now.getFullYear()) return false;
+        if (selectedPeriod === 'month') return d.getMonth() === now.getMonth();
+        if (selectedPeriod === 'quarter') return Math.floor(d.getMonth() / 3) === Math.floor(now.getMonth() / 3);
+        return true;
+    };
+    const dated = applications.filter((a) => !isNaN(startOf(a).getTime()));
+    const apps = selectedPeriod === 'all' ? dated : dated.filter((a) => inPeriod(startOf(a)));
+
+    const days = apps.reduce((sum, a) => sum + (Number(a.totalDays) || 0), 0);
+    const people = new Set(apps.map((a) => a.employeeId)).size;
+    const waiting = apps.filter((a) => ['submitted', 'pending'].includes(String(a.status).toLowerCase())).length;
+    const metrics = [
+        { label: 'Applications', value: String(apps.length) },
+        { label: 'Days requested', value: days.toLocaleString('en-IN') },
+        { label: 'Average days per employee', value: people ? (days / people).toFixed(1) : '-' },
+        { label: 'Waiting for approval', value: apps.length ? `${waiting} (${percentOf(waiting, apps.length)}%)` : '-' },
     ];
+
+    const count = (keys: string[]) => {
+        const map = new Map<string, number>();
+        keys.forEach((k) => map.set(k, (map.get(k) ?? 0) + 1));
+        return map;
+    };
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const byDay = count(apps.map((a) => dayNames[startOf(a).getDay()]));
+    const weekdayPatterns: LeavePattern[] = dayNames
+        .slice(1)
+        .concat('Sunday')
+        .map((day) => ({ day, requests: byDay.get(day) ?? 0 }));
+    const byMonth = count(apps.map((a) => String(a.fromDate).slice(0, 7)));
+    const monthlyTrends = Array.from(byMonth.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-12)
+        .map(([month, value]) => ({
+            month: new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }),
+            value,
+        }));
+    const topLeaveReasons = Array.from(count(apps.map((a) => a.reason || 'Not given')).entries())
+        .map(([reason, n]) => ({ reason, percentage: percentOf(n, apps.length) }))
+        .sort((a, b) => b.percentage - a.percentage)
+        .slice(0, 6);
 
     const maxRequests = weekdayPatterns.length ? Math.max(...weekdayPatterns.map(p => p.requests), 1) : 1;
 
@@ -106,7 +90,7 @@ export default function LeaveAnalyticsPage() {
                         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Leave Analytics
                         </h1>
-                        <p className="text-gray-600 mt-1">Advanced insights and patterns</p>
+                        <p className="text-gray-600 mt-1">Patterns in leave applications, by start date</p>
                     </div>
                     <div className="flex gap-2">
                         <select
@@ -117,6 +101,7 @@ export default function LeaveAnalyticsPage() {
                             <option value="month">This Month</option>
                             <option value="quarter">This Quarter</option>
                             <option value="year">This Year</option>
+                            <option value="all">All</option>
                         </select>
                         <Button
                             variant="outline"
@@ -134,13 +119,7 @@ export default function LeaveAnalyticsPage() {
                     {metrics.map((metric) => (
                         <div key={metric.label} className="bg-white rounded-lg p-3 border border-gray-200">
                             <p className="text-gray-600 text-sm">{metric.label}</p>
-                            <div className="flex items-end justify-between mt-2">
-                                <p className="text-xl font-semibold text-gray-900">{metric.value}</p>
-                                <div className={`flex items-center gap-1 ${metric.trend === 'up' ? 'text-green-700' : 'text-red-700'}`}>
-                                    {metric.trend === 'up' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                                    <span className="text-sm">{Math.abs(metric.change)}%</span>
-                                </div>
-                            </div>
+                            <p className="mt-2 text-xl font-semibold text-gray-900">{metric.value}</p>
                         </div>
                     ))}
                 </div>
@@ -156,7 +135,7 @@ export default function LeaveAnalyticsPage() {
                                     <span className="w-24 text-sm text-gray-600">{pattern.day}</span>
                                     <div className="flex-1 h-8 bg-gray-100 rounded overflow-hidden relative">
                                         <div
-                                            className={`h-full ${pattern.requests > 100 ? 'bg-orange-500' : 'bg-cyan-500'} rounded`}
+                                            className={`h-full bg-primary-600 rounded`}
                                             style={{ width: `${(pattern.requests / maxRequests) * 100}%` }}
                                         ></div>
                                         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-gray-900">
@@ -166,7 +145,6 @@ export default function LeaveAnalyticsPage() {
                                 </div>
                             ))}
                         </div>
-                        <p className="text-xs text-gray-500 mt-3">* Orange indicates above-average request volume</p>
                     </div>
 
                     <div className="bg-white rounded-lg p-3 border border-gray-200">
@@ -216,33 +194,6 @@ export default function LeaveAnalyticsPage() {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg p-3 border border-gray-200">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-gray-600" />
-                        Key Insights
-                    </h3>
-                    <div className="space-y-2">
-                        {insights.map((insight, index) => (
-                            <div
-                                key={index}
-                                className={`p-3 rounded-lg border ${
-                                    insight.type === 'warning' ? 'bg-yellow-50 border-yellow-200' :
-                                    insight.type === 'success' ? 'bg-green-50 border-green-200' :
-                                    'bg-blue-50 border-blue-200'
-                                }`}
-                            >
-                                <p className={`font-medium ${
-                                    insight.type === 'warning' ? 'text-yellow-700' :
-                                    insight.type === 'success' ? 'text-green-700' :
-                                    'text-blue-700'
-                                }`}>
-                                    {insight.title}
-                                </p>
-                                <p className="text-sm text-gray-600 mt-1">{insight.description}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
             </div>
         </div>
     );

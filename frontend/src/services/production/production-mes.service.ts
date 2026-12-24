@@ -231,6 +231,7 @@ export interface Inspection {
 
 export interface OeeRecord {
   id: string;
+  shiftId?: string | null;
   recordDate: string;
   workCenterId: string | null;
   workCenterName: string | null;

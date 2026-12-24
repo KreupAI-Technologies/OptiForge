@@ -31,7 +31,7 @@ export default function Page() {
   const [selectedFuelType, setSelectedFuelType] = useState('all');
 
 
-  const [mockRecords, setMockRecords] = useState<FuelRecord[]>([]);
+  const [loadedRecords, setLoadedRecords] = useState<FuelRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -93,7 +93,7 @@ export default function Page() {
         location: r.location || addForm.location,
         remarks: r.remarks || undefined,
       };
-      setMockRecords((prev) => [created, ...prev]);
+      setLoadedRecords((prev) => [created, ...prev]);
       setShowAdd(false);
       setAddForm({
         vehicleNumber: '',
@@ -148,7 +148,7 @@ export default function Page() {
         const rows = await HrAssetsService.getVehicleFuel();
         if (cancelled) return;
         {
-          setMockRecords(
+          setLoadedRecords(
             rows.map((r) => ({
               id: r.id,
               recordId: r.recordId || '',
@@ -181,18 +181,18 @@ export default function Page() {
     };
   }, []);
 
-  const filteredRecords = mockRecords.filter(r => {
+  const filteredRecords = loadedRecords.filter(r => {
     if (selectedVehicle !== 'all' && r.vehicleNumber !== selectedVehicle) return false;
     if (selectedFuelType !== 'all' && r.fuelType !== selectedFuelType) return false;
     return true;
   });
 
   const stats = useMemo(() => ({
-    totalRecords: mockRecords.length,
-    totalQuantity: mockRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0),
-    totalCost: mockRecords.reduce((sum, r) => sum + (Number(r.totalCost) || 0), 0),
-    avgCostPerLiter: mockRecords.length ? mockRecords.reduce((sum, r) => sum + (Number(r.pricePerLiter) || 0), 0) / (mockRecords.length || 1) : 0
-  }), [mockRecords]);
+    totalRecords: loadedRecords.length,
+    totalQuantity: loadedRecords.reduce((sum, r) => sum + (Number(r.quantity) || 0), 0),
+    totalCost: loadedRecords.reduce((sum, r) => sum + (Number(r.totalCost) || 0), 0),
+    avgCostPerLiter: loadedRecords.length ? loadedRecords.reduce((sum, r) => sum + (Number(r.pricePerLiter) || 0), 0) / (loadedRecords.length || 1) : 0
+  }), [loadedRecords]);
 
   const fuelTypeColors = {
     petrol: 'bg-orange-100 text-orange-700',

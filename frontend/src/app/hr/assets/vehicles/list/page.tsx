@@ -32,7 +32,7 @@ export default function Page() {
   const [selectedType, setSelectedType] = useState('all');
 
 
-  const [mockVehicles, setMockVehicles] = useState<Vehicle[]>([]);
+  const [loadedVehicles, setLoadedVehicles] = useState<Vehicle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -76,7 +76,7 @@ export default function Page() {
         status: 'available',
         location: addForm.location,
       };
-      setMockVehicles((prev) => [newVehicle, ...prev]);
+      setLoadedVehicles((prev) => [newVehicle, ...prev]);
       setShowAdd(false);
       setAddForm({ make: '', model: '', registrationNumber: '', vehicleType: 'sedan', fuelType: 'petrol', purchaseCost: '', location: '' });
     } catch (err) {
@@ -96,7 +96,7 @@ export default function Page() {
         assignedTo: `${assignForm.employeeName} (${assignForm.employeeCode})`,
       });
       const targetId = assignTarget.id;
-      setMockVehicles((prev) =>
+      setLoadedVehicles((prev) =>
         prev.map((v) =>
           v.id === targetId
             ? { ...v, status: 'assigned', assignedTo: `${assignForm.employeeName} (${assignForm.employeeCode})` }
@@ -143,7 +143,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getVehicles();
         if (cancelled) return;
-        setMockVehicles(
+        setLoadedVehicles(
             rows.map((r) => ({
               id: r.id,
               vehicleNumber: r.vehicleNumber || '',
@@ -167,7 +167,7 @@ export default function Page() {
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load vehicles');
-          setMockVehicles([]);
+          setLoadedVehicles([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -178,19 +178,19 @@ export default function Page() {
     };
   }, []);
 
-  const filteredVehicles = mockVehicles.filter(v => {
+  const filteredVehicles = loadedVehicles.filter(v => {
     if (selectedStatus !== 'all' && v.status !== selectedStatus) return false;
     if (selectedType !== 'all' && v.vehicleType !== selectedType) return false;
     return true;
   });
 
   const stats = useMemo(() => ({
-    total: mockVehicles.length,
-    assigned: mockVehicles.filter(v => v.status === 'assigned').length,
-    available: mockVehicles.filter(v => v.status === 'available').length,
-    maintenance: mockVehicles.filter(v => v.status === 'maintenance').length,
-    totalValue: mockVehicles.reduce((sum, v) => sum + (Number(v.purchaseCost) || 0), 0)
-  }), [mockVehicles]);
+    total: loadedVehicles.length,
+    assigned: loadedVehicles.filter(v => v.status === 'assigned').length,
+    available: loadedVehicles.filter(v => v.status === 'available').length,
+    maintenance: loadedVehicles.filter(v => v.status === 'maintenance').length,
+    totalValue: loadedVehicles.reduce((sum, v) => sum + (Number(v.purchaseCost) || 0), 0)
+  }), [loadedVehicles]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',

@@ -1,9 +1,17 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { ProductionLog, OperationType } from '../entities/production-log.entity';
 import { NestingAsset, NestingStatus } from '../entities/nesting-asset.entity';
 import { TrialReport } from '../entities/trial-report.entity';
+
+/** Percentages for one machine; null where the logs cannot tell. */
+export interface MachineOee {
+  availability: number | null;
+  performance: number | null;
+  quality: number | null;
+  oee: number | null;
+}
 
 @Injectable()
 export class ProductionService {
@@ -60,29 +68,35 @@ export class ProductionService {
 
   // --- OEE Calculation Logic ---
 
-  async calculateMachineOEE(machineId: string, startDate: Date, endDate: Date): Promise<any> {
+  async calculateMachineOEE(
+    machineId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<MachineOee> {
     const logs = await this.logRepository.find({
-      where: { machineId },
+      where: { machineId, startTime: Between(startDate, endDate) },
     });
-
-    // Simple mock OEE calculation
-    const totalLogs = logs.length;
-    if (totalLogs === 0) return { availability: 0, performance: 0, quality: 0, oee: 0 };
 
     const totalYield = logs.reduce((sum, log) => sum + log.yieldCount, 0);
     const totalRejects = logs.reduce((sum, log) => sum + log.rejectCount, 0);
 
-    const availability = 0.92; // Mock: 92% uptime
-    const performance = 0.88; // Mock: 88% speed
-    const quality = totalYield / (totalYield + totalRejects) || 1;
+    const pieces = totalYield + totalRejects;
+    const minutes = (rows: ProductionLog[]) =>
+      rows.reduce(
+        (sum, log) =>
+          sum +
+          Math.max(0, (log.endTime ?? new Date()).getTime() - log.startTime.getTime()) / 60000,
+        0,
+      );
+    const logged = minutes(logs);
+    const idle = minutes(logs.filter((log) => log.idleReason));
 
-    const oee = availability * performance * quality;
-
+    // The logs hold no standard speed, so performance and a full OEE cannot be worked out here.
     return {
-      availability: availability * 100,
-      performance: performance * 100,
-      quality: quality * 100,
-      oee: oee * 100,
+      availability: logged > 0 ? ((logged - idle) / logged) * 100 : null,
+      performance: null,
+      quality: pieces > 0 ? (totalYield / pieces) * 100 : null,
+      oee: null,
     };
   }
 

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
-import { BarChart3, TrendingUp, TrendingDown, Banknote, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
+import { BarChart3, TrendingUp, Banknote, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
 import {
  CustomDashboardModal,
  TimePeriodFilterModal,
@@ -532,10 +532,6 @@ export default function ProjectAnalyticsPage() {
       <div className="flex-shrink-0 text-gray-400">
        <BarChart3 className="h-4 w-4" />
       </div>
-      <span className="text-xs text-green-600 font-semibold flex items-center">
-       <TrendingUp className="h-3 w-3 mr-1" />
-       +12%
-      </span>
      </div>
      <p className="text-sm text-gray-600">Total Projects</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.totalProjects}</p>
@@ -549,10 +545,6 @@ export default function ProjectAnalyticsPage() {
       <div className="flex-shrink-0 text-gray-400">
        <Banknote className="h-4 w-4" />
       </div>
-      <span className="text-xs text-green-600 font-semibold flex items-center">
-       <TrendingUp className="h-3 w-3 mr-1" />
-       +18%
-      </span>
      </div>
      <p className="text-sm text-gray-600">Total Revenue</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(metrics.totalRevenue) || 0)}</p>
@@ -566,10 +558,6 @@ export default function ProjectAnalyticsPage() {
       <div className="flex-shrink-0 text-gray-400">
        <Target className="h-4 w-4" />
       </div>
-      <span className="text-xs text-green-600 font-semibold flex items-center">
-       <TrendingUp className="h-3 w-3 mr-1" />
-       +5%
-      </span>
      </div>
      <p className="text-sm text-gray-600">Profit Margin</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.profitMargin}%</p>
@@ -583,10 +571,6 @@ export default function ProjectAnalyticsPage() {
       <div className="flex-shrink-0 text-gray-400">
        <Clock className="h-4 w-4" />
       </div>
-      <span className="text-xs text-red-600 font-semibold flex items-center">
-       <TrendingDown className="h-3 w-3 mr-1" />
-       -3%
-      </span>
      </div>
      <p className="text-sm text-gray-600">Avg Duration</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.avgProjectDuration}</p>
@@ -600,10 +584,6 @@ export default function ProjectAnalyticsPage() {
       <div className="flex-shrink-0 text-gray-400">
        <CheckCircle className="h-4 w-4" />
       </div>
-      <span className="text-xs text-yellow-600 font-semibold flex items-center">
-       <TrendingDown className="h-3 w-3 mr-1" />
-       -5%
-      </span>
      </div>
      <p className="text-sm text-gray-600">On-Time Delivery</p>
      <p className="text-xl font-semibold text-gray-900 mt-1">{metrics.onTimeDelivery}%</p>

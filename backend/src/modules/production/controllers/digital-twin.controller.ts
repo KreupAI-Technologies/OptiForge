@@ -78,11 +78,4 @@ export class DigitalTwinController {
   async getRealTimeState(@Param('id') id: string): Promise<any> {
     return this.digitalTwinService.getRealTimeState(id);
   }
-
-  @Post(':id/simulate')
-  @ApiOperation({ summary: 'Run simulation' })
-  @ApiParam({ name: 'id' })
-  async runSimulation(@Param('id') id: string, @Body() parameters: any): Promise<any> {
-    return this.digitalTwinService.runSimulation(id, parameters);
-  }
 }

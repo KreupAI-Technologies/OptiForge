@@ -12,7 +12,6 @@ import {
   Edit,
   Trash2,
   Calendar,
-  Package,
   TrendingUp,
   Activity,
   CheckCircle,
@@ -34,8 +33,6 @@ interface ProductionPlan {
   totalCapacity: number;
   usedCapacity: number;
   capacityUnit: string;
-  materialsReady: number;
-  materialsRequired: number;
   workOrdersTotal: number;
   workOrdersCompleted: number;
   onSchedulePercentage: number;
@@ -46,8 +43,6 @@ interface ProductionPlan {
   events?: { label: string; at: string; by?: string }[];
   /** Free-form plan fields (product line, shift plan, planner). */
   customFields?: Record<string, any>;
-  /** MRP shortages recorded on the plan. */
-  shortages?: { itemCode?: string; itemName?: string; requiredQuantity?: number; availableQuantity?: number; shortageQuantity?: number; uom?: string }[];
 }
 
 // Maps the backend ProductionPlanStatus (Draft/Submitted/Approved/Released/
@@ -90,9 +85,6 @@ const day = (v: unknown) => (v ? String(v).slice(0, 10) : '');
 
 /** One production plan row (GET /production/production-plan) as this screen shows it. */
 function toPpgPlan(p: any): ProductionPlan {
-  const mrp = p.mrpResults ?? {};
-  const shortages = Array.isArray(mrp.shortages) ? mrp.shortages : [];
-  const required = Number(mrp.componentsRequired ?? 0);
   const woTotal = Number(p.workOrdersGenerated ?? (Array.isArray(p.workOrderIds) ? (p.workOrderIds ?? []).length : 0));
   const completion = Math.round(Number(p.completionPercentage ?? 0));
   const events = [
@@ -113,8 +105,6 @@ function toPpgPlan(p: any): ProductionPlan {
     totalCapacity: Number(p.availableCapacityHours ?? 0),
     usedCapacity: Number(p.requiredCapacityHours ?? 0),
     capacityUnit: 'hours',
-    materialsReady: Math.max(0, required - shortages.length),
-    materialsRequired: required,
     workOrdersTotal: woTotal,
     workOrdersCompleted: Math.round((woTotal * completion) / 100),
     onSchedulePercentage: completion,
@@ -123,7 +113,6 @@ function toPpgPlan(p: any): ProductionPlan {
     customFields: p.customFields ?? {},
     notes: p.notes ?? '',
     events: events.sort((a, b) => String(a.at).localeCompare(String(b.at))),
-    shortages,
   };
 }
 
@@ -188,7 +177,6 @@ export default function PPGPage() {
           ) / plans.length,
         )
       : 0,
-    materialsReady: plans.filter((p) => p.materialsReady === p.materialsRequired).length,
     onSchedule: plans.filter((p) => p.onSchedulePercentage >= 90).length,
   };
 
@@ -299,16 +287,6 @@ export default function PPGPage() {
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Materials Ready</p>
-                <p className="text-xl font-semibold text-gray-900 mt-1">{stats.materialsReady}</p>
-              </div>
-              <Package className="h-4 w-4 text-gray-400" />
-            </div>
-          </div>
-
-          <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div>
                 <p className="text-sm font-medium text-gray-600">On Schedule</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.onSchedule}</p>
               </div>
@@ -369,7 +347,6 @@ export default function PPGPage() {
                 <th>Product Line</th>
                 <th>Schedule</th>
                 <th>Capacity</th>
-                <th>Materials</th>
                 <th>Work Orders</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -423,17 +400,6 @@ export default function PPGPage() {
                           style={{ width: `${plan.totalCapacity > 0 ? Math.min(100, (plan.usedCapacity / plan.totalCapacity) * 100) : 0}%` }}
                         ></div>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className="flex items-center space-x-1">
-                      <Package className="h-4 w-4 text-gray-400" />
-                      <span className="font-semibold text-gray-900">
-                        {plan.materialsReady}/{plan.materialsRequired}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-500 mt-0.5">
-                      {(plan.materialsRequired > 0 ? percentOf(plan.materialsReady, plan.materialsRequired) : 0)}% Ready
                     </div>
                   </td>
                   <td>

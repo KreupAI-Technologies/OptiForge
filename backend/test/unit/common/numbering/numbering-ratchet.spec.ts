@@ -25,9 +25,7 @@ const COUNT_PLUS_ONE = /\b\w*[cC]ount\s*\+\s*1\b(?![\d.])/;
 const CLOCK_CODE = /`[A-Z][A-Z0-9-]*-\$\{Date\.now\(\)/;
 
 /** Reviewed: clock-based identifiers that are not document numbers. */
-const CLOCK_ALLOWED: Record<string, string> = {
-  'modules/production/services/digital-twin.service.ts': 'simulation run id',
-};
+const CLOCK_ALLOWED: Record<string, string> = {};
 
 describe('document numbering ratchet', () => {
   const all = files(SRC);

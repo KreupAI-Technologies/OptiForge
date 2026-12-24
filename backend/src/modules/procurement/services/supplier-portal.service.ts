@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { companyOr } from '../../../common/tenancy';
+import { companyCurrency, companyOr } from '../../../common/tenancy';
 import { Vendor } from '../entities/vendor.entity';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { SupplierPortalMessage } from '../entities/supplier-portal-message.entity';
@@ -289,7 +289,7 @@ export class SupplierPortalService {
       invoiceDate: data.invoiceDate ?? undefined,
       dueDate: data.dueDate ?? undefined,
       amount: data.amount ?? 0,
-      currency: data.currency ?? 'INR',
+      currency: data.currency ?? companyCurrency(),
       status: data.status ?? 'submitted',
       notes: data.notes ?? undefined,
     });
@@ -312,7 +312,7 @@ export class SupplierPortalService {
       reference: data.reference ?? undefined,
       quantity: data.quantity ?? 0,
       unitPrice: data.unitPrice ?? 0,
-      currency: data.currency ?? 'INR',
+      currency: data.currency ?? companyCurrency(),
       leadTimeDays: data.leadTimeDays ?? undefined,
       validUntil: data.validUntil ?? undefined,
       status: data.status ?? 'submitted',
@@ -360,7 +360,7 @@ export class SupplierPortalService {
       category: data.category ?? undefined,
       uom: data.uom ?? undefined,
       unitPrice: data.unitPrice ?? 0,
-      currency: data.currency ?? 'INR',
+      currency: data.currency ?? companyCurrency(),
       leadTimeDays: data.leadTimeDays ?? undefined,
       status: data.status ?? 'active',
       description: data.description ?? undefined,

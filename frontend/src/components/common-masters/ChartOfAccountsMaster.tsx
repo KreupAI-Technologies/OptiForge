@@ -8,6 +8,7 @@ import type { Account } from '@/services/common-masters.service';
 import { FinanceService, AccountStatus, toAccountType } from '@/services/finance.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 /** Sub-types the ledger accepts (chart_of_accounts.accountSubType). */
@@ -18,7 +19,6 @@ const accountSubTypes = {
   revenue: ['Operating Income', 'Non-operating Income'],
   expense: ['Cost of Goods Sold', 'Operating Expense', 'Financial Expense', 'Other Expense']
 };
-const currencies = ['INR', 'USD', 'EUR', 'GBP'];
 const taxCategories = ['Standard Rate', 'Reduced Rate', 'Zero Rate', 'Exempt', 'Non-taxable'];
 
 const TYPE_KEY: Record<string, string> = {
@@ -715,9 +715,7 @@ function AccountModal({ account, accounts, onSave, onClose, activeTab, setActive
                     onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    {currencies.map(currency => (
-                      <option key={currency} value={currency}>{currency}</option>
-                    ))}
+                    <CurrencyOptions />
                   </select>
                 </div>
                 <div>

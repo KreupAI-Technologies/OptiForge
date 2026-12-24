@@ -31,7 +31,7 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
 
-  const [mockStock, setMockStock] = useState<StockItem[]>([]);
+  const [loadedStock, setLoadedStock] = useState<StockItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [detailItem, setDetailItem] = useState<StockItem | null>(null);
@@ -135,7 +135,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetInventory();
         if (cancelled) return;
-        setMockStock(
+        setLoadedStock(
             rows.map((r) => ({
               id: r.id,
               assetCode: r.assetCode || '',
@@ -158,7 +158,7 @@ export default function Page() {
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load stock');
-          setMockStock([]);
+          setLoadedStock([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -169,18 +169,18 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredStock = mockStock.filter(s => {
+  const filteredStock = loadedStock.filter(s => {
     const categoryMatch = selectedCategory === 'all' || s.category === selectedCategory;
     const statusMatch = selectedStatus === 'all' || s.status === selectedStatus;
     return categoryMatch && statusMatch;
   });
 
   const stats = useMemo(() => ({
-    totalValue: mockStock.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
-    totalItems: mockStock.reduce((sum, s) => sum + (Number(s.totalQuantity) || 0), 0),
-    available: mockStock.reduce((sum, s) => sum + (Number(s.available) || 0), 0),
-    lowStock: mockStock.filter(s => s.status === 'low_stock' || s.status === 'reorder').length
-  }), [mockStock]);
+    totalValue: loadedStock.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
+    totalItems: loadedStock.reduce((sum, s) => sum + (Number(s.totalQuantity) || 0), 0),
+    available: loadedStock.reduce((sum, s) => sum + (Number(s.available) || 0), 0),
+    lowStock: loadedStock.filter(s => s.status === 'low_stock' || s.status === 'reorder').length
+  }), [loadedStock]);
 
   const statusColors = {
     in_stock: 'bg-green-100 text-green-700',

@@ -33,7 +33,7 @@ export default function Page() {
   const [selectedBrand, setSelectedBrand] = useState('all');
 
 
-  const [mockLaptops, setMockLaptops] = useState<LaptopAsset[]>([]);
+  const [loadedLaptops, setLoadedLaptops] = useState<LaptopAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -68,7 +68,7 @@ export default function Page() {
         condition: 'good',
         location: addForm.location,
       };
-      setMockLaptops((prev) => [newRow, ...prev]);
+      setLoadedLaptops((prev) => [newRow, ...prev]);
       setShowAdd(false);
       setAddForm({ brand: '', model: '', serialNumber: '', cost: '', location: '' });
     } catch (err) {
@@ -87,7 +87,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetItems('laptop');
         if (cancelled) return;
         {
-          setMockLaptops(
+          setLoadedLaptops(
             rows.map((r) => ({
               id: r.id,
               assetTag: r.assetTag || '',
@@ -121,18 +121,18 @@ export default function Page() {
     };
   }, []);
 
-  const filteredLaptops = mockLaptops.filter(l => {
+  const filteredLaptops = loadedLaptops.filter(l => {
     const statusMatch = selectedStatus === 'all' || l.status === selectedStatus;
     const brandMatch = selectedBrand === 'all' || l.brand === selectedBrand;
     return statusMatch && brandMatch;
   });
 
   const stats = useMemo(() => ({
-    total: mockLaptops.length,
-    allocated: mockLaptops.filter(l => l.status === 'allocated').length,
-    available: mockLaptops.filter(l => l.status === 'available').length,
-    maintenance: mockLaptops.filter(l => l.status === 'maintenance').length
-  }), [mockLaptops]);
+    total: loadedLaptops.length,
+    allocated: loadedLaptops.filter(l => l.status === 'allocated').length,
+    available: loadedLaptops.filter(l => l.status === 'available').length,
+    maintenance: loadedLaptops.filter(l => l.status === 'maintenance').length
+  }), [loadedLaptops]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',
@@ -298,7 +298,7 @@ export default function Page() {
               item={{ id: laptop.id, status: laptop.status, assignedTo: laptop.assignedTo ?? null }}
               label={[laptop.assetTag, ((laptop as any).brand ?? ''), ((laptop as any).model ?? '')].filter(Boolean).join(' ')}
               onChanged={(it) =>
-                setMockLaptops((prev) =>
+                setLoadedLaptops((prev) =>
                   prev.map((x) =>
                     x.id === it.id
                       ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }

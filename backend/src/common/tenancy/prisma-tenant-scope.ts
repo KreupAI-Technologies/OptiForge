@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { companyCurrency } from './company-currency';
 import { TenantContext } from './tenant-context';
 
 /**
@@ -13,7 +14,8 @@ import { TenantContext } from './tenant-context';
  * - updates and deletes, single or bulk, only touch that company's rows; a row
  *   of another company behaves as if it did not exist;
  * - creates are stamped with that company, whatever the service or the client
- *   put there (several services fall back to a placeholder company id).
+ *   put there (several services fall back to a placeholder company id), and an
+ *   empty currency gets the company's base currency.
  *
  * A company condition the service wrote itself is replaced, not combined, so a
  * service that defaults to a placeholder company reads the caller's data
@@ -28,6 +30,8 @@ export interface CompanyField {
   nullable: boolean;
   /** The relation field backed by it (`company`), if the model declares one. */
   relation?: string;
+  /** Currency fields with a fixed default in the schema; filled from the company instead. */
+  currencies: string[];
 }
 
 let companyFields: Map<string, CompanyField> | undefined;
@@ -43,7 +47,12 @@ export function companyFieldOf(model: string): CompanyField | undefined {
         const rel = m.fields.find(
           (x) => x.kind === 'object' && (x.relationFromFields ?? []).includes(f.name),
         );
-        companyFields.set(m.name, { name: f.name, nullable: !f.isRequired, relation: rel?.name });
+        companyFields.set(m.name, {
+          name: f.name,
+          nullable: !f.isRequired,
+          relation: rel?.name,
+          currencies: m.fields.filter((x) => x.default === 'INR').map((x) => x.name),
+        });
       }
     }
   }
@@ -101,6 +110,9 @@ function stamp(data: unknown, field: CompanyField, companyId: string): unknown {
       delete row[field.relation];
     }
     row[field.name] = companyId;
+    for (const name of field.currencies) {
+      row[name] ??= companyCurrency(companyId);
+    }
     return row;
   }
   return data;

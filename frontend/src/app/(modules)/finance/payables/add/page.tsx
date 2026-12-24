@@ -57,20 +57,6 @@ interface PayableFormData {
 }
 
 // Indian Vendors — seed/fallback (kept as unused fallback per wiring contract)
-const indianVendorsSeed = [
-  { id: 'VEN-001', name: 'JSW Steel Limited', category: 'Raw Material', gst: '27AAACJ8564D1ZV', city: 'Mumbai' },
-  { id: 'VEN-002', name: 'Tata Steel Limited', category: 'Raw Material', gst: '20AAACT2727Q1ZV', city: 'Jamshedpur' },
-  { id: 'VEN-003', name: 'Hindalco Industries Ltd', category: 'Raw Material', gst: '27AAACH6454L1ZM', city: 'Mumbai' },
-  { id: 'VEN-004', name: 'ACC Cement', category: 'Raw Material', gst: '27AAACA3551M1ZV', city: 'Mumbai' },
-  { id: 'VEN-005', name: 'Ultratech Cement Ltd', category: 'Raw Material', gst: '08AAACL0266B1ZN', city: 'Ahmedabad' },
-  { id: 'VEN-006', name: 'Asian Paints Ltd', category: 'Raw Material', gst: '27AAACA1198L1Z2', city: 'Mumbai' },
-  { id: 'VEN-007', name: 'Berger Paints India', category: 'Raw Material', gst: '19AAACB7902F1ZD', city: 'Kolkata' },
-  { id: 'VEN-008', name: 'VRL Logistics Ltd', category: 'Services', gst: '29AAACV6393K1ZU', city: 'Bangalore' },
-  { id: 'VEN-009', name: 'Blue Dart Express', category: 'Services', gst: '27AABCB2426J1ZO', city: 'Mumbai' },
-  { id: 'VEN-010', name: 'Mahindra Logistics', category: 'Services', gst: '27AABCM3939F1ZY', city: 'Mumbai' },
-  { id: 'VEN-011', name: 'Reliance Industries Ltd', category: 'Raw Material', gst: '24AAACR5055K1Z4', city: 'Surat' },
-  { id: 'VEN-012', name: 'L&T Construction', category: 'Contractor', gst: '27AAACL0489C1ZB', city: 'Mumbai' },
-];
 
 const billTypes = [
   { value: 'purchase_invoice', label: 'Purchase Invoice' },
@@ -85,16 +71,12 @@ export default function AddPayablePage() {
   const router = useRouter();
 
   // Live vendor picker — initialized from seed so UI renders immediately
-  const [vendors, setVendors] = useState<MDVendor[]>(
-    indianVendorsSeed.map(v => ({ id: v.id, vendorName: v.name, vendorCode: v.id, category: v.category }))
-  );
+  const [vendors, setVendors] = useState<MDVendor[]>([]);
   const [vendorsLoading, setVendorsLoading] = useState(false);
 
   useEffect(() => {
     setVendorsLoading(true);
-    MasterDataService.getVendors().then(live => {
-      if (live.length > 0) setVendors(live);
-    }).finally(() => setVendorsLoading(false));
+    MasterDataService.getVendors().then(setVendors).finally(() => setVendorsLoading(false));
   }, []);
 
   const [formData, setFormData] = useState<PayableFormData>({

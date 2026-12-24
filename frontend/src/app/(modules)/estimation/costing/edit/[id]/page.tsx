@@ -16,6 +16,7 @@ import {
   Percent,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface CostItem {
   id: string;
@@ -52,7 +53,6 @@ interface CostingFormData {
 
 const units = ['MT', 'Kg', 'Cum', 'Sqm', 'Sqft', 'Rmt', 'No', 'Set', 'Ltr', 'Box', 'Pcs', 'Hrs', 'Days'];
 const categories: Array<'materials' | 'labor' | 'overhead' | 'equipment'> = ['materials', 'labor', 'equipment', 'overhead'];
-const currencies = ['INR', 'USD', 'EUR', 'GBP'];
 
 export default function EditCostingPage() {
   const router = useRouter();
@@ -415,9 +415,7 @@ export default function EditCostingPage() {
                   onChange={(e) => updateFormData('currency', e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  {currencies.map(curr => (
-                    <option key={curr} value={curr}>{curr}</option>
-                  ))}
+                  <CurrencyOptions />
                 </select>
               </div>
             </div>

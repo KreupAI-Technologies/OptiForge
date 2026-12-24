@@ -23,10 +23,21 @@ interface EmployeeUAN {
   nomineeAdded: boolean;
   kycCompleted: boolean;
   lastUpdated: string;
+  details?: Record<string, unknown>;
 }
 
 // Modal Components
-function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: () => void }) {
+function EditUANModal({
+  employee,
+  onClose,
+  onSaved,
+}: {
+  employee: EmployeeUAN;
+  onClose: () => void;
+  onSaved: (employee: EmployeeUAN) => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     uan: employee.uan,
     pfAccountNumber: employee.pfAccountNumber,
@@ -35,6 +46,35 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
     bankLinked: employee.bankLinked,
     nomineeAdded: employee.nomineeAdded
   });
+
+  const save = async () => {
+    const uan = formData.uan.trim();
+    if (uan && !/^\d{12}$/.test(uan)) {
+      setSaveError('A UAN has 12 digits.');
+      return;
+    }
+    const { details: _details, ...record } = employee;
+    const next: EmployeeUAN = {
+      ...record,
+      ...formData,
+      uan,
+      uanStatus: uan ? 'active' : 'pending',
+      kycCompleted: formData.aadharLinked && formData.bankLinked && formData.nomineeAdded,
+      lastUpdated: new Date().toISOString().slice(0, 10),
+    };
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const { id: _id, ...fields } = next;
+      await HrPayrollService.updateStatutoryFiling(employee.id, { details: { ..._details, ...fields } });
+      onSaved({ ...next, details: _details });
+      onClose();
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'The UAN details were not saved.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
@@ -83,7 +123,7 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               maxLength={12}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             />
-            <p className="text-xs text-gray-500 mt-1">12-digit Universal Account Number from EPFO</p>
+            <p className="text-xs text-gray-500 mt-1">The 12-digit number EPFO issued on its employer portal</p>
           </div>
 
           <div>
@@ -149,6 +189,8 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
             </div>
           </div>
 
+          {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+
           {/* Actions */}
           <div className="flex gap-3 pt-3 border-t border-gray-200">
             <Button
@@ -159,234 +201,14 @@ function EditUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: (
               Cancel
             </Button>
             <Button
-              onClick={() => {
-                console.log('Saving UAN details:', formData);
-                onClose();
-              }}
+              onClick={save}
+              disabled={saving}
               className="flex-1"
             >
               <Save />
-              Save Changes
+              {saving ? 'Saving…' : 'Save Changes'}
             </Button>
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GenerateUANModal({ employee, onClose }: { employee: EmployeeUAN; onClose: () => void }) {
-  const [step, setStep] = useState<'form' | 'review' | 'success'>('form');
-  const [formData, setFormData] = useState({
-    aadharNumber: '',
-    dateOfBirth: '',
-    fatherName: '',
-    gender: 'male',
-    maritalStatus: 'single',
-    mobileNumber: '',
-    emailId: ''
-  });
-
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50 overflow-y-auto">
-      <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
-          <h3 className="text-sm font-semibold text-gray-900">Generate UAN - {employee.employeeName}</h3>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X />
-          </Button>
-        </div>
-
-        <div className="p-3 space-y-2">
-          {step === 'form' && (
-            <>
-              <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                <h4 className="font-semibold text-blue-900 mb-2">Employee Information</h4>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div>
-                    <p className="text-blue-700">Employee ID</p>
-                    <p className="font-medium text-blue-900">{employee.employeeId}</p>
-                  </div>
-                  <div>
-                    <p className="text-blue-700">PF Account Number</p>
-                    <p className="font-medium text-blue-900">{employee.pfAccountNumber}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Aadhar Number <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.aadharNumber}
-                    onChange={(e) => setFormData({ ...formData, aadharNumber: e.target.value })}
-                    placeholder="XXXX XXXX XXXX"
-                    maxLength={12}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Date of Birth <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.dateOfBirth}
-                    onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Father's/Husband's Name <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.fatherName}
-                    onChange={(e) => setFormData({ ...formData, fatherName: e.target.value })}
-                    placeholder="Full name"
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Gender <span className="text-red-600">*</span>
-                  </label>
-                  <select
-                    value={formData.gender}
-                    onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Marital Status <span className="text-red-600">*</span>
-                  </label>
-                  <select
-                    value={formData.maritalStatus}
-                    onChange={(e) => setFormData({ ...formData, maritalStatus: e.target.value })}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  >
-                    <option value="single">Single</option>
-                    <option value="married">Married</option>
-                    <option value="widowed">Widowed</option>
-                    <option value="divorced">Divorced</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Mobile Number <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.mobileNumber}
-                    onChange={(e) => setFormData({ ...formData, mobileNumber: e.target.value })}
-                    placeholder="10-digit mobile number"
-                    maxLength={10}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  />
-                </div>
-
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email ID <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    value={formData.emailId}
-                    onChange={(e) => setFormData({ ...formData, emailId: e.target.value })}
-                    placeholder="employee@example.com"
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-4 w-4 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-yellow-800">
-                    <p className="font-semibold mb-1">Important</p>
-                    <ul className="space-y-1 list-disc list-inside">
-                      <li>Aadhar number must be verified and accurate</li>
-                      <li>Mobile and email will be used for UAN activation OTP</li>
-                      <li>UAN generation will be submitted to EPFO portal</li>
-                      <li>Employee will receive activation link on mobile/email</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-3 border-t border-gray-200">
-                <Button
-                  variant="outline"
-                  onClick={onClose}
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() => setStep('success')}
-                  className="flex-1"
-                >
-                  <UserPlus />
-                  Generate UAN
-                </Button>
-              </div>
-            </>
-          )}
-
-          {step === 'success' && (
-            <>
-              <div className="text-center py-6">
-                <div className="flex-shrink-0 text-gray-400">
-                  <CheckCircle className="h-4 w-4" />
-                </div>
-                <h4 className="text-sm font-semibold text-gray-900 mb-2">UAN generated</h4>
-                <p className="text-gray-600 mb-2">UAN request has been submitted to EPFO portal</p>
-                <div className="rounded-lg text-left max-w-md px-3 py-2 bg-white border border-gray-200">
-                  <p className="text-sm text-gray-600 mb-2"><strong>Generated UAN:</strong></p>
-                  <p className="text-xl font-mono font-semibold text-gray-900 mb-2">101234567899</p>
-                  <p className="text-xs text-gray-600">UAN activation link sent to employee's mobile and email</p>
-                </div>
-              </div>
-
-              <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                <h4 className="font-semibold text-green-900 mb-2">Next Steps</h4>
-                <ul className="space-y-1 text-sm text-green-800 list-disc list-inside">
-                  <li>Employee will receive OTP on registered mobile number</li>
-                  <li>Employee must activate UAN using OTP on EPFO member portal</li>
-                  <li>After activation, employee should link Aadhar, Bank, and Nominee</li>
-                  <li>Complete KYC enables online PF transfer and withdrawal</li>
-                </ul>
-              </div>
-
-              <div className="flex gap-3 pt-3 border-t border-gray-200">
-                <Button
-                  onClick={onClose}
-                  className="flex-1"
-                >
-                  Close
-                </Button>
-              </div>
-            </>
-          )}
         </div>
       </div>
     </div>
@@ -714,7 +536,6 @@ export default function UANManagementPage() {
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showEditModal, setShowEditModal] = useState(false);
-  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showKYCModal, setShowKYCModal] = useState(false);
   const [showPortalModal, setShowPortalModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -733,7 +554,7 @@ export default function UANManagementPage() {
         if (!cancelled) {
           const mapped = (Array.isArray(raw) ? raw : []).map((r: any) => ({
             id: r.id ?? r.details?.id ?? '',
-            employeeId: r.employeeId ?? r.details?.employeeId ?? '',
+            employeeId: r.employeeCode ?? r.details?.employeeId ?? r.employeeId ?? '',
             employeeName: r.employeeName ?? r.details?.employeeName ?? '',
             designation: r.designation ?? r.details?.designation ?? '',
             department: r.department ?? r.details?.department ?? '',
@@ -747,6 +568,7 @@ export default function UANManagementPage() {
             nomineeAdded: r.details?.nomineeAdded ?? r.nomineeAdded ?? false,
             kycCompleted: r.details?.kycCompleted ?? r.kycCompleted ?? false,
             lastUpdated: r.details?.lastUpdated ?? r.effectiveDate ?? r.period ?? '',
+            details: r.details ?? {},
           } as EmployeeUAN));
           setRows(mapped);
         }
@@ -997,12 +819,12 @@ export default function UANManagementPage() {
                         size="sm"
                         onClick={() => {
                           setSelectedEmployee(employee);
-                          setShowGenerateModal(true);
+                          setShowEditModal(true);
                         }}
                         className="w-full"
                       >
                         <UserPlus />
-                        Generate UAN
+                        Enter UAN
                       </Button>
                     )}
                     {employee.uanStatus === 'active' && !employee.kycCompleted && (
@@ -1067,16 +889,7 @@ export default function UANManagementPage() {
             setShowEditModal(false);
             setSelectedEmployee(null);
           }}
-        />
-      )}
-
-      {showGenerateModal && selectedEmployee && (
-        <GenerateUANModal
-          employee={selectedEmployee}
-          onClose={() => {
-            setShowGenerateModal(false);
-            setSelectedEmployee(null);
-          }}
+          onSaved={(saved) => setRows((all) => all.map((r) => (r.id === saved.id ? saved : r)))}
         />
       )}
 

@@ -8,9 +8,12 @@ import {
   SoftRemoveEvent,
   UpdateEvent,
 } from 'typeorm';
+import { companyCurrency } from './company-currency';
 import { TenantContext } from './tenant-context';
 
 const COMPANY_PROPERTY = 'companyId';
+/** What the currency columns are declared with (see stampCurrency). */
+const DEFAULT_CURRENCY = 'INR';
 
 function hasCompanyColumn(metadata: any): boolean {
   return !!metadata?.findColumnWithPropertyName?.(COMPANY_PROPERTY);
@@ -23,6 +26,8 @@ function hasCompanyColumn(metadata: any): boolean {
  *   lookup by id can't read across companies;
  * - insert: a missing companyId is filled from the request's company; a
  *   different one is refused;
+ * - insert: a money column left empty gets the company's base currency, not
+ *   the column's own default;
  * - update: moving or editing a row of another company is refused.
  *
  * Rows with a null companyId are shared reference data and stay visible.
@@ -53,8 +58,16 @@ export class TenantSubscriber implements EntitySubscriberInterface<any> {
   }
 
   beforeInsert(event: InsertEvent<any>): void {
+    if (!event.entity || !hasCompanyColumn(event.metadata)) {
+      return;
+    }
+    this.stampCompany(event);
+    stampCurrency(event);
+  }
+
+  private stampCompany(event: InsertEvent<any>): void {
     const companyId = TenantContext.companyId();
-    if (!companyId || !event.entity || !hasCompanyColumn(event.metadata)) {
+    if (!companyId) {
       return;
     }
     const owner = event.entity[COMPANY_PROPERTY];
@@ -106,6 +119,19 @@ export class TenantSubscriber implements EntitySubscriberInterface<any> {
     if (owner == null) {
       assertMayChangeShared();
     }
+  }
+}
+
+/**
+ * Currency columns carry a database default that knows nothing about the
+ * company, so an empty one is filled in here from the Company master.
+ */
+function stampCurrency(event: InsertEvent<any>): void {
+  for (const column of event.metadata.columns) {
+    if (column.default !== DEFAULT_CURRENCY || event.entity[column.propertyName] != null) {
+      continue;
+    }
+    event.entity[column.propertyName] = companyCurrency(event.entity[COMPANY_PROPERTY]);
   }
 }
 

@@ -29,7 +29,7 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
 
-  const [mockMonitors, setMockMonitors] = useState<MonitorAsset[]>([]);
+  const [loadedMonitors, setLoadedMonitors] = useState<MonitorAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -62,7 +62,7 @@ export default function Page() {
         status: 'available',
         location: addForm.location,
       };
-      setMockMonitors((prev) => [newRow, ...prev]);
+      setLoadedMonitors((prev) => [newRow, ...prev]);
       setShowAdd(false);
       setAddForm({ brand: '', model: '', serialNumber: '', size: '', cost: '', location: '' });
     } catch (err) {
@@ -81,7 +81,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetItems('monitor');
         if (cancelled) return;
         {
-          setMockMonitors(
+          setLoadedMonitors(
             rows.map((r) => ({
               id: r.id,
               assetTag: r.assetTag || '',
@@ -113,13 +113,13 @@ export default function Page() {
     };
   }, []);
 
-  const filteredMonitors = mockMonitors.filter(m => selectedStatus === 'all' || m.status === selectedStatus);
+  const filteredMonitors = loadedMonitors.filter(m => selectedStatus === 'all' || m.status === selectedStatus);
 
   const stats = useMemo(() => ({
-    total: mockMonitors.length,
-    allocated: mockMonitors.filter(m => m.status === 'allocated').length,
-    available: mockMonitors.filter(m => m.status === 'available').length
-  }), [mockMonitors]);
+    total: loadedMonitors.length,
+    allocated: loadedMonitors.filter(m => m.status === 'allocated').length,
+    available: loadedMonitors.filter(m => m.status === 'available').length
+  }), [loadedMonitors]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',
@@ -238,7 +238,7 @@ export default function Page() {
               item={{ id: monitor.id, status: monitor.status, assignedTo: monitor.assignedTo ?? null }}
               label={[monitor.assetTag, ((monitor as any).brand ?? ''), ((monitor as any).model ?? '')].filter(Boolean).join(' ')}
               onChanged={(it) =>
-                setMockMonitors((prev) =>
+                setLoadedMonitors((prev) =>
                   prev.map((x) =>
                     x.id === it.id
                       ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }

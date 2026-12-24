@@ -17,6 +17,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'
+import { dateText, percentOf } from '@/lib/date-text'
 
 interface TaxReturn {
   id: string
@@ -41,6 +42,37 @@ interface TaxSummary {
   tdsDeducted: number
   tdsDeposited: number
   totalTaxLiability: number
+}
+
+const STATUS_TEXT: Record<TaxReturn['status'], { label: string; tone: string }> = {
+  not_started: { label: 'Not started', tone: 'text-gray-600' },
+  in_progress: { label: 'In progress', tone: 'text-yellow-600' },
+  filed: { label: 'Filed', tone: 'text-green-600' },
+  acknowledged: { label: 'Acknowledged', tone: 'text-green-600' },
+  overdue: { label: 'Overdue', tone: 'text-red-600' },
+}
+
+/** The latest return of each form and the next date something is due. */
+function LatestReturns({ rows }: { rows: TaxReturn[] }) {
+  if (rows.length === 0) return <p className="text-sm text-gray-500">No returns recorded.</p>
+  // rows arrive newest first
+  const latest = Array.from(new Set(rows.map((r) => r.returnType))).map((type) => rows.find((r) => r.returnType === type)!)
+  const open = rows.filter((r) => r.status !== 'filed' && r.status !== 'acknowledged' && r.dueDate !== '-').map((r) => r.dueDate)
+  const nextDue = open.sort()[0]
+  return (
+    <>
+      {latest.map((r) => (
+        <div key={r.id} className="flex justify-between text-sm">
+          <span className="text-gray-600">{r.returnType} ({r.period})</span>
+          <span className={`font-medium ${STATUS_TEXT[r.status].tone}`}>{STATUS_TEXT[r.status].label}</span>
+        </div>
+      ))}
+      <div className="flex justify-between text-sm">
+        <span className="text-gray-600">Next due</span>
+        <span className="font-medium text-orange-600">{nextDue ? dateText(nextDue) : 'Nothing open'}</span>
+      </div>
+    </>
+  )
 }
 
 export default function TaxReportsPage() {
@@ -133,6 +165,9 @@ export default function TaxReportsPage() {
       cancelled = true
     }
   }, [])
+
+  const datedReturns = taxReturns.filter((r) => r.filingDate)
+  const onTimeReturns = datedReturns.filter((r) => r.dueDate === '-' || String(r.filingDate) <= r.dueDate).length
 
   const handleDownloadAll = () => {
     exportToCsv('tax-returns', taxReturns.map((r) => ({
@@ -442,18 +477,7 @@ export default function TaxReportsPage() {
               <FileCheck className="h-4 w-4 text-green-600" />
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">GSTR-1:</span>
-                <span className="font-medium text-green-600">Filed</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">GSTR-3B:</span>
-                <span className="font-medium text-green-600">Filed</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Next Due:</span>
-                <span className="font-medium text-orange-600">11-Nov-2025</span>
-              </div>
+              <LatestReturns rows={taxReturns.filter((r) => r.source === 'gst')} />
             </div>
           </div>
 
@@ -463,18 +487,7 @@ export default function TaxReportsPage() {
               <Shield className="h-4 w-4 text-blue-600" />
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">24Q (Salary):</span>
-                <span className="font-medium text-yellow-600">In Progress</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">26Q (Others):</span>
-                <span className="font-medium text-gray-600">Not Started</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Next Due:</span>
-                <span className="font-medium text-orange-600">31-Oct-2025</span>
-              </div>
+              <LatestReturns rows={taxReturns.filter((r) => r.source === 'tds')} />
             </div>
           </div>
 
@@ -486,11 +499,7 @@ export default function TaxReportsPage() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">On-time Filing:</span>
-                <span className="font-medium text-green-600">100%</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">Late Fees Paid:</span>
-                <span className="font-medium text-green-600">₹0</span>
+                <span className="font-medium text-gray-900">{datedReturns.length ? `${percentOf(onTimeReturns, datedReturns.length)}%` : '-'}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Pending Returns:</span>

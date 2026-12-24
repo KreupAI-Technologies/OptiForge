@@ -104,33 +104,6 @@ const STEPS = [
   { id: 'review', label: 'Review', description: 'Confirm and issue', icon: CheckCircle },
 ];
 
-const initialItems: POItem[] = [
-  {
-    id: '1',
-    itemCode: 'LAM-001',
-    description: 'Laminate - White Gloss (Merino)',
-    hsnCode: '4411',
-    quantity: 25,
-    unit: 'sheets',
-    unitPrice: 1200,
-    discount: 0,
-    taxRate: 18,
-    amount: 30000,
-  },
-  {
-    id: '2',
-    itemCode: 'HNG-001',
-    description: 'Hettich Soft Close Hinge 110°',
-    hsnCode: '8302',
-    quantity: 60,
-    unit: 'pcs',
-    unitPrice: 250,
-    discount: 5,
-    taxRate: 18,
-    amount: 14250,
-  },
-];
-
 const initialFormData: FormData = {
   vendor: '',
   vendorName: '',
@@ -138,11 +111,11 @@ const initialFormData: FormData = {
   vendorAddress: '',
   vendorContact: '',
   poDate: new Date().toISOString().split('T')[0],
-  prReference: 'PR-2025-001',
+  prReference: '',
   projectId: '',
   projectName: '',
   quotationRef: '',
-  items: initialItems,
+  items: [],
   deliveryAddress: '',
   expectedDelivery: '',
   deliveryTerms: 'Delivered',

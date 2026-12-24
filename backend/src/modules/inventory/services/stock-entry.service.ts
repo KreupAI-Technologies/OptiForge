@@ -22,6 +22,7 @@ import {
   movementSummary,
   stockLedger,
 } from './stock-ledger';
+import { companyCurrency } from '../../../common/tenancy';
 
 /** Sources that post their own ledger journal for the stock they bring in. */
 export const LEDGER_POSTED_BY_SOURCE = ['Goods Receipt'];
@@ -75,7 +76,7 @@ export class StockEntryService {
         supplierName: createDto.supplierName,
         customerId: createDto.customerId,
         customerName: createDto.customerName,
-        currency: createDto.currency || 'INR',
+        currency: createDto.currency || companyCurrency(),
         additionalCosts: Number(createDto.additionalCosts) || 0,
         remarks: createDto.remarks,
         createdBy: (createDto as any).createdBy || 'SYSTEM',

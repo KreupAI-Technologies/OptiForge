@@ -8,6 +8,7 @@ import { HrPagesService } from '@/services/hr-pages.service';
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
 import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface PerDiemRate {
   id: string;
@@ -150,14 +151,14 @@ export default function Page() {
     });
   }, [selectedType, selectedStatus, rates]);
 
-  const domesticInr = rates.filter(r => r.locationType === 'domestic' && r.currency === 'INR');
+  const domesticOwn = rates.filter(r => r.locationType === 'domestic' && r.currency === companyCurrency());
   const stats = {
     totalRates: rates.length,
     activeRates: rates.filter(r => r.status === 'active').length,
     domesticRates: rates.filter(r => r.locationType === 'domestic').length,
     internationalRates: rates.filter(r => r.locationType === 'international').length,
-    avgDomesticRate: domesticInr.length
-      ? Math.round(domesticInr.reduce((sum, r) => sum + (Number(r.totalDailyRate) || 0), 0) / (domesticInr.length || 1))
+    avgDomesticRate: domesticOwn.length
+      ? Math.round(domesticOwn.reduce((sum, r) => sum + (Number(r.totalDailyRate) || 0), 0) / (domesticOwn.length || 1))
       : 0,
     currenciesUsed: new Set(rates.map(r => r.currency)).size
   };
@@ -468,7 +469,7 @@ export default function Page() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600">Avg Domestic</p>
-              <p className="text-xl font-semibold text-orange-600">{currencySign(sharedCurrency(domesticInr))}{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
+              <p className="text-xl font-semibold text-orange-600">{currencySign(sharedCurrency(domesticOwn))}{((Number(stats.avgDomesticRate) || 0) / 1000).toFixed(1)}k</p>
             </div>
             <Banknote className="h-5 w-5 text-orange-400" />
           </div>
@@ -619,14 +620,7 @@ export default function Page() {
                         onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
-                        <option value="INR">INR - Indian Rupee</option>
-                        <option value="USD">USD - US Dollar</option>
-                        <option value="EUR">EUR - Euro</option>
-                        <option value="GBP">GBP - British Pound</option>
-                        <option value="SGD">SGD - Singapore Dollar</option>
-                        <option value="AED">AED - UAE Dirham</option>
-                        <option value="JPY">JPY - Japanese Yen</option>
-                        <option value="CNY">CNY - Chinese Yuan</option>
+                        <CurrencyOptions current={formData.currency} />
                       </select>
                     </div>
                   </div>

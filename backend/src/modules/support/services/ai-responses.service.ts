@@ -217,7 +217,7 @@ export class AIResponsesService {
   }
 
   // ============================================================================
-  // AI Response Generation (Mock implementation)
+  // Reply suggestions, from the best matching template or knowledge base article
   // ============================================================================
 
   async generateSuggestion(
@@ -258,7 +258,6 @@ export class AIResponsesService {
       orderBy: { usageCount: 'desc' },
     });
 
-    // Generate a mock AI response
     let suggestedResponse = '';
     let confidence = 0.5;
 

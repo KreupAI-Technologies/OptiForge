@@ -9,20 +9,16 @@ export function HandoverGate({
     status,
     onInitiate,
     reviewHref,
+    checks,
 }: {
     projectName: string;
     status: 'PENDING' | 'APPROVED';
     onInitiate: () => void;
     /** Where the open handover items are reviewed (the project's site survey / verification). */
     reviewHref: string;
+    /** What the project's own records show. */
+    checks: { label: string; passed: boolean }[];
 }) {
-    const checks = [
-        { label: 'Work Award Confirmation', passed: true },
-        { label: 'Detailed BOQ Uploaded', passed: true },
-        { label: 'Client Contact Verified', passed: false },
-        { label: 'Initial Site Survey Scheduled', passed: false },
-    ];
-
     return (
         <div className="bg-white rounded-lg border border-gray-200 p-3 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-3 opacity-5">

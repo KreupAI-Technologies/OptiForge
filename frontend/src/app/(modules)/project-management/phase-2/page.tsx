@@ -38,7 +38,7 @@ const baseWorkflowSteps: WorkflowStep[] = [
     title: 'Drawing Verification',
     description: 'Verify layout drawings against BOQ and 3D',
     icon: FileText,
-    status: 'Completed',
+    status: 'Pending',
     href: '/project-management/documents/verification'
   },
   {
@@ -47,7 +47,7 @@ const baseWorkflowSteps: WorkflowStep[] = [
     title: 'BOQ Cross-Check',
     description: 'Verify BOQ quantities match drawing specifications',
     icon: CheckCircle,
-    status: 'Completed',
+    status: 'Pending',
     href: '/project-management/boq/check'
   },
   {
@@ -56,7 +56,7 @@ const baseWorkflowSteps: WorkflowStep[] = [
     title: 'Log Discrepancies',
     description: 'Record any mismatches for client clarification',
     icon: AlertCircle,
-    status: 'In Progress',
+    status: 'Pending',
     href: '/project-management/discrepancies'
   },
   {

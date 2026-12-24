@@ -110,6 +110,20 @@ const gaugeData = (value: number, color: string) => [
   { name: 'remaining', value: 100 - value, fill: '#f3f4f6' }
 ];
 
+/** Days since the last recordable incident (lost days or medical attention), and the longest run without one. */
+function recordableGaps(
+  incidents: Array<{ incidentDate?: string | null; daysLost?: number | null; medicalAttention?: boolean | null }>,
+): { sinceLast: number | null; longest: number | null } {
+  const DAY = 86400000;
+  const dates = incidents
+    .filter((i) => i.incidentDate && (Number(i.daysLost) > 0 || i.medicalAttention))
+    .map((i) => new Date(String(i.incidentDate)).getTime())
+    .sort((a, b) => a - b);
+  if (dates.length === 0) return { sinceLast: null, longest: null };
+  const gaps = [...dates.slice(1), Date.now()].map((d, i) => Math.floor((d - dates[i]) / DAY));
+  return { sinceLast: gaps[gaps.length - 1], longest: Math.max(...gaps) };
+}
+
 export default function SafetyKPIsPage() {
   const [selectedPeriod, setSelectedPeriod] = useState('ytd');
   const [leadingIndicators, setLeadingIndicators] = useState<LeadingIndicatorRow[]>([]);
@@ -119,6 +133,7 @@ export default function SafetyKPIsPage() {
   >([]);
   const [kpiData, setKpiData] = useState<KpiDataShape>(DEFAULT_KPI_DATA);
   const [departmentScores, setDepartmentScores] = useState<DepartmentScore[]>([]);
+  const [recordable, setRecordable] = useState<{ sinceLast: number | null; longest: number | null }>({ sinceLast: null, longest: null });
   const [hoursWorked, setHoursWorked] = useState<number | null>(null);
   // Computed TRIR/LTIR summary; overrides the static card reference values.
   const [computedTrir, setComputedTrir] = useState<number | null>(null);
@@ -137,10 +152,11 @@ export default function SafetyKPIsPage() {
       setLoadError(null);
       const monthsBack = PERIOD_MONTHS[selectedPeriod] ?? 12;
       try {
-        const [rows, trends, breakdown] = await Promise.all([
+        const [rows, trends, breakdown, incidents] = await Promise.all([
           HrSafetyService.getReports('kpi'),
           HrSafetyService.getTrends(monthsBack),
           HrSafetyService.getReportBreakdowns('kpi', undefined, monthsBack),
+          HrSafetyService.getIncidents(),
         ]);
         const leading: LeadingIndicatorRow[] = [];
         const lagging: LaggingIndicatorRow[] = [];
@@ -178,6 +194,7 @@ export default function SafetyKPIsPage() {
               target: m.target,
             })),
           );
+          setRecordable(recordableGaps(incidents));
           setComputedTrir(trends.summary.trir);
           setComputedLtir(trends.summary.ltir);
           // Merge server-computed card values over the reference defaults so
@@ -541,12 +558,12 @@ export default function SafetyKPIsPage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-gray-600">Days Since Last Recordable Incident</p>
-              <p className="text-xl font-semibold italic">47</p>
+              <p className="text-xl font-semibold">{recordable.sinceLast ?? 'None recorded'}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-xs font-semibold text-gray-600">Best Streak This Year</p>
-            <p className="text-xl font-semibold italic">62 Days</p>
+            <p className="text-xs font-semibold text-gray-600">Longest gap between incidents</p>
+            <p className="text-xl font-semibold">{recordable.longest === null ? '-' : `${recordable.longest} days`}</p>
           </div>
         </div>
         <Target className="absolute -bottom-8 -right-8 w-5 h-5 text-gray-400" />

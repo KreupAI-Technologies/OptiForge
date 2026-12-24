@@ -479,6 +479,8 @@ export interface Project {
     location?: string;
     projectType?: string;
     handoverStatus?: 'pending' | 'approved' | 'rejected' | 'n/a';
+    awardDate?: string;
+    clientContactPerson?: string;
 }
 
 export interface ProjectTask {
@@ -1347,11 +1349,6 @@ function costBreakdown(raw: any) {
 }
 
 class ProjectManagementService {
-    private siteVisits: SiteVisit[] = [
-        { id: '1', projectId: 'proj-001', date: '2025-01-24', time: '10:00 AM', location: 'Taj Hotels', contactName: 'Client Representative', status: 'Confirmed' },
-        { id: '2', projectId: 'proj-001', date: '2025-01-26', time: '02:00 PM', location: 'BigBasket', contactName: 'Site Manager', status: 'Pending' },
-    ];
-
     // --- Projects ---
     async getProjects(): Promise<Project[]> {
         const response = await apiClient.get<Project[]>('/projects');

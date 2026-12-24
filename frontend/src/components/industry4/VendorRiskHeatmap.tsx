@@ -60,7 +60,7 @@ export interface Vendor {
 export interface VendorRiskHeatmapProps {
   onVendorClick?: (vendor: Vendor) => void;
   onAlertClick?: (vendor: Vendor, alert: string) => void;
-  /** Real vendors (e.g. built from supply-chain risks). When given, no mock vendors are shown. */
+  /** Real vendors (e.g. built from supply-chain risks). */
   data: Vendor[];
 }
 

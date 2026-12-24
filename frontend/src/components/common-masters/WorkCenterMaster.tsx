@@ -25,6 +25,7 @@ import { manufacturingMastersService, WorkCenter as BackendWorkCenter } from '..
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { companyCurrency } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface WorkCenter {
   id: string;
@@ -874,11 +875,7 @@ export default function WorkCenterMaster() {
                       </label>
                       <select data-field="costs.currency" defaultValue={draft?.costs.currency || companyCurrency()}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
-                        <option value="GBP">GBP</option>
-                        <option value="INR">INR</option>
-                        <option value="CNY">CNY</option>
+                        <CurrencyOptions />
                       </select>
                     </div>
                   </div>

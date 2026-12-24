@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { companyCurrency } from '@/lib/currency';
 
 // Comprehensive TypeScript Interface matching Enterprise ERP Systems
 interface Address {
@@ -220,7 +222,6 @@ const paymentMethodOptions = [
   'LC (Letter of Credit)',
 ];
 
-const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'CNY', 'INR', 'MXN'];
 
 const incotermsOptions = [
   'EXW (Ex Works)',
@@ -333,7 +334,9 @@ const emptyCustomerData: CustomerFormData = {
     branchName: '',
     upiId: '',
   },
-  preferredCurrency: 'INR',
+  get preferredCurrency() {
+    return companyCurrency();
+  },
   exchangeRateType: '',
   priceListAssignment: '',
   discountGroup: '',
@@ -1550,9 +1553,7 @@ export default function EditCustomerPage() {
                         onChange={(e) => updateFormData('preferredCurrency', e.target.value)}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
-                        {currencies.map(curr => (
-                          <option key={curr} value={curr}>{curr}</option>
-                        ))}
+                        <CurrencyOptions />
                       </select>
                     </div>
 

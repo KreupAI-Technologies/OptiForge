@@ -26,7 +26,7 @@ interface Declaration {
 export default function DeclarationsPage() {
   const [selectedFY, setSelectedFY] = useState('2025-26');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [mockDeclarations, setMockDeclarations] = useState<Declaration[]>([]);
+  const [loadedDeclarations, setLoadedDeclarations] = useState<Declaration[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Declaration | null>(null);
@@ -82,7 +82,7 @@ export default function DeclarationsPage() {
         fileUrl: AttachmentsService.downloadUrl(attachment.id),
         meta: { ...(dec.meta ?? {}), proofStatus: 'submitted', proofUploadedOn: new Date().toISOString().slice(0, 10) },
       });
-      setMockDeclarations(prev => prev.map(d => d.id === dec.id ? { ...d, proofStatus: 'submitted' } : d));
+      setLoadedDeclarations(prev => prev.map(d => d.id === dec.id ? { ...d, proofStatus: 'submitted' } : d));
       setLoadError(null);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to upload the proof');
@@ -100,7 +100,7 @@ export default function DeclarationsPage() {
         title: editForm.declarationType,
         meta: { ...(editing.meta ?? {}), financialYear: editForm.financialYear, amount: Number(editForm.amount) || 0 },
       });
-      setMockDeclarations(prev => prev.map(d => d.id === editing.id ? { ...d, ...editForm } : d));
+      setLoadedDeclarations(prev => prev.map(d => d.id === editing.id ? { ...d, ...editForm } : d));
       setEditing(null);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to update declaration');
@@ -130,10 +130,10 @@ export default function DeclarationsPage() {
           meta, currency: meta.currency,
         };
       });
-      setMockDeclarations(mapped);
+      setLoadedDeclarations(mapped);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load declarations');
-      setMockDeclarations([]);
+      setLoadedDeclarations([]);
     } finally {
       setIsLoading(false);
     }
@@ -144,19 +144,19 @@ export default function DeclarationsPage() {
   }, []);
 
   const filteredDeclarations = useMemo(() => {
-    return mockDeclarations.filter(dec => {
+    return loadedDeclarations.filter(dec => {
       const matchesFY = selectedFY === 'all' || dec.financialYear === selectedFY;
       const matchesStatus = selectedStatus === 'all' || dec.status === selectedStatus;
       return matchesFY && matchesStatus;
     });
-  }, [selectedFY, selectedStatus, mockDeclarations]);
+  }, [selectedFY, selectedStatus, loadedDeclarations]);
 
   const stats = {
-    total: mockDeclarations.filter(d => d.financialYear === selectedFY).length,
-    approved: mockDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'approved').length,
-    submitted: mockDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'submitted').length,
-    draft: mockDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'draft').length,
-    totalAmount: mockDeclarations
+    total: loadedDeclarations.filter(d => d.financialYear === selectedFY).length,
+    approved: loadedDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'approved').length,
+    submitted: loadedDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'submitted').length,
+    draft: loadedDeclarations.filter(d => d.financialYear === selectedFY && d.status === 'draft').length,
+    totalAmount: loadedDeclarations
       .filter(d => d.financialYear === selectedFY && d.status === 'approved')
       .reduce((sum, d) => sum + (d.amount || 0), 0)
   };
@@ -245,8 +245,8 @@ export default function DeclarationsPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Tax Saved</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.totalAmount * 0.3, sharedCurrency(mockDeclarations))}</p>
+              <p className="text-sm font-medium text-gray-600">Declared Amount</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.totalAmount, sharedCurrency(loadedDeclarations))}</p>
             </div>
           </div>
         </div>

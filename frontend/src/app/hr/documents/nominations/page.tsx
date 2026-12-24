@@ -27,7 +27,7 @@ interface Nomination {
 export default function NominationsPage() {
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [mockNominations, setMockNominations] = useState<Nomination[]>([]);
+  const [loadedNominations, setLoadedNominations] = useState<Nomination[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Nomination | null>(null);
@@ -93,7 +93,7 @@ export default function NominationsPage() {
         documentName: editForm.nomineeName,
       } as Partial<ComplianceDocument>;
       await DocumentManagementService.updateComplianceDocument(editing.id, payload);
-      setMockNominations(prev => prev.map(n => n.id === editing.id ? { ...n, ...editForm } : n));
+      setLoadedNominations(prev => prev.map(n => n.id === editing.id ? { ...n, ...editForm } : n));
       setEditing(null);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to update nomination');
@@ -125,10 +125,10 @@ export default function NominationsPage() {
           approvedOn: row.verifiedOn ?? '',
         };
       });
-      setMockNominations(mapped);
+      setLoadedNominations(mapped);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load nominations');
-      setMockNominations([]);
+      setLoadedNominations([]);
     } finally {
       setIsLoading(false);
     }
@@ -139,20 +139,20 @@ export default function NominationsPage() {
   }, []);
 
   const filteredNominations = useMemo(() => {
-    return mockNominations.filter(nom => {
+    return loadedNominations.filter(nom => {
       const matchesType = selectedType === 'all' || nom.nominationType === selectedType;
       const matchesStatus = selectedStatus === 'all' || nom.status === selectedStatus;
       return matchesType && matchesStatus;
     });
-  }, [selectedType, selectedStatus, mockNominations]);
+  }, [selectedType, selectedStatus, loadedNominations]);
 
-  const nominationTypes = ['all', ...Array.from(new Set(mockNominations.map(n => n.nominationType)))];
+  const nominationTypes = ['all', ...Array.from(new Set(loadedNominations.map(n => n.nominationType)))];
 
   const stats = {
-    total: mockNominations.length,
-    approved: mockNominations.filter(n => n.status === 'approved').length,
-    submitted: mockNominations.filter(n => n.status === 'submitted').length,
-    draft: mockNominations.filter(n => n.status === 'draft').length
+    total: loadedNominations.length,
+    approved: loadedNominations.filter(n => n.status === 'approved').length,
+    submitted: loadedNominations.filter(n => n.status === 'submitted').length,
+    draft: loadedNominations.filter(n => n.status === 'draft').length
   };
 
   const statusColors = {

@@ -31,7 +31,7 @@ export default function ELearningLibraryPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
-  const [mockCourses, setMockCourses] = useState<Course[]>([]);
+  const [loadedCourses, setLoadedCourses] = useState<Course[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [enrollingId, setEnrollingId] = useState<string | null>(null);
@@ -65,11 +65,11 @@ export default function ELearningLibraryPage() {
           language: r.language ?? '',
           status: r.status === 'coming_soon' ? 'coming_soon' : 'active',
         }));
-        if (!cancelled) setMockCourses(mapped);
+        if (!cancelled) setLoadedCourses(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load courses');
-          setMockCourses([]);
+          setLoadedCourses([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -95,21 +95,21 @@ export default function ELearningLibraryPage() {
   };
 
   const filteredCourses = useMemo(() => {
-    return mockCourses.filter(course => {
+    return loadedCourses.filter(course => {
       const matchesSearch = (course.title ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
                            (course.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || course.category === selectedCategory;
       const matchesLevel = selectedLevel === 'all' || course.level === selectedLevel;
       return matchesSearch && matchesCategory && matchesLevel;
     });
-  }, [mockCourses, searchTerm, selectedCategory, selectedLevel]);
+  }, [loadedCourses, searchTerm, selectedCategory, selectedLevel]);
 
   const stats = {
-    total: mockCourses.filter(c => c.status === 'active').length,
-    totalEnrolled: mockCourses.reduce((sum, c) => sum + (Number(c.enrolled) || 0), 0),
-    avgRating: (mockCourses.reduce((sum, c) => sum + (Number(c.rating) || 0), 0) / (mockCourses.length || 1)).toFixed(1),
-    withCertification: mockCourses.filter(c => c.certification).length,
-    totalHours: mockCourses.reduce((sum, c) => sum + (Number(c.duration) || 0), 0)
+    total: loadedCourses.filter(c => c.status === 'active').length,
+    totalEnrolled: loadedCourses.reduce((sum, c) => sum + (Number(c.enrolled) || 0), 0),
+    avgRating: (loadedCourses.reduce((sum, c) => sum + (Number(c.rating) || 0), 0) / (loadedCourses.length || 1)).toFixed(1),
+    withCertification: loadedCourses.filter(c => c.certification).length,
+    totalHours: loadedCourses.reduce((sum, c) => sum + (Number(c.duration) || 0), 0)
   };
 
   const getCategoryColor = (category: string) => {

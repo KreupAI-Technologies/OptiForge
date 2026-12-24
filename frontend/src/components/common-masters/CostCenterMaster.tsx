@@ -26,6 +26,7 @@ import {
 import { lookup } from '@/lib/lookup';
 import { pick, useFormDraft, withSaved } from '@/lib/form-draft';
 import { compactMoney, companyCurrency } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface CostCenter {
   id: string;
@@ -701,10 +702,7 @@ export default function CostCenterMaster() {
                       </label>
                       <select data-field="budget.currency" defaultValue={draft?.budget.currency || companyCurrency()}
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-                        <option value="USD">USD</option>
-                        <option value="EUR">EUR</option>
-                        <option value="GBP">GBP</option>
-                        <option value="INR">INR</option>
+                        <CurrencyOptions />
                       </select>
                     </div>
                   </div>

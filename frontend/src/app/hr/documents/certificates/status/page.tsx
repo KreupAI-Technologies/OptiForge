@@ -28,7 +28,7 @@ interface CertificateRequest {
 export default function CertificateStatusPage() {
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [mockRequests, setMockRequests] = useState<CertificateRequest[]>([]);
+  const [loadedRequests, setLoadedRequests] = useState<CertificateRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [detailRequest, setDetailRequest] = useState<CertificateRequest | null>(null);
@@ -55,11 +55,11 @@ export default function CertificateStatusPage() {
           fileUrl: (row as unknown as Record<string, unknown>).fileUrl as string | undefined,
           documentUrl: (row as unknown as Record<string, unknown>).documentUrl as string | undefined,
         }));
-        if (!cancelled) setMockRequests(mapped);
+        if (!cancelled) setLoadedRequests(mapped);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load certificate requests');
-          setMockRequests([]);
+          setLoadedRequests([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -75,7 +75,7 @@ export default function CertificateStatusPage() {
     if (!window.confirm('Cancel this certificate request?')) return;
     try {
       await DocumentManagementService.cancelCertificateRequest(id);
-      setMockRequests(prev => prev.filter(r => r.id !== id));
+      setLoadedRequests(prev => prev.filter(r => r.id !== id));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to cancel request');
     }
@@ -123,19 +123,19 @@ ${deliveredOn ? `<p>Delivered on: ${esc(deliveredOn)}</p>` : ''}
   };
 
   const filteredRequests = useMemo(() => {
-    return mockRequests.filter(req => {
+    return loadedRequests.filter(req => {
       const matchesType = selectedType === 'all' || req.type === selectedType;
       const matchesStatus = selectedStatus === 'all' || req.status === selectedStatus;
       return matchesType && matchesStatus;
     });
-  }, [selectedType, selectedStatus, mockRequests]);
+  }, [selectedType, selectedStatus, loadedRequests]);
 
   const stats = {
-    total: mockRequests.length,
-    pending: mockRequests.filter(r => r.status === 'pending').length,
-    approved: mockRequests.filter(r => r.status === 'approved').length,
-    generated: mockRequests.filter(r => r.status === 'generated').length,
-    delivered: mockRequests.filter(r => r.status === 'delivered').length
+    total: loadedRequests.length,
+    pending: loadedRequests.filter(r => r.status === 'pending').length,
+    approved: loadedRequests.filter(r => r.status === 'approved').length,
+    generated: loadedRequests.filter(r => r.status === 'generated').length,
+    delivered: loadedRequests.filter(r => r.status === 'delivered').length
   };
 
   const statusColors = {

@@ -41,7 +41,7 @@ export default function Page() {
   const [selectedPriority, setSelectedPriority] = useState('all');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
 
-  const [mockRequests, setMockRequests] = useState<AssetRequest[]>([]);
+  const [loadedRequests, setLoadedRequests] = useState<AssetRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -119,7 +119,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetRequests();
         if (cancelled) return;
         {
-          setMockRequests(
+          setLoadedRequests(
             rows.map((r) => ({
               id: r.id,
               requestId: r.requestId || '',
@@ -152,7 +152,7 @@ export default function Page() {
     };
   }, [reloadKey]);
 
-  const filteredRequests = mockRequests.filter(r => {
+  const filteredRequests = loadedRequests.filter(r => {
     const statusMatch = selectedStatus === 'all' || r.status === selectedStatus;
     const priorityMatch = selectedPriority === 'all' || r.priority === selectedPriority;
     const deptMatch = selectedDepartment === 'all' || r.department === selectedDepartment;
@@ -160,11 +160,11 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    total: mockRequests.length,
-    pending: mockRequests.filter(r => r.status === 'pending').length,
-    approved: mockRequests.filter(r => r.status === 'approved').length,
-    fulfilled: mockRequests.filter(r => r.status === 'fulfilled').length
-  }), [mockRequests]);
+    total: loadedRequests.length,
+    pending: loadedRequests.filter(r => r.status === 'pending').length,
+    approved: loadedRequests.filter(r => r.status === 'approved').length,
+    fulfilled: loadedRequests.filter(r => r.status === 'fulfilled').length
+  }), [loadedRequests]);
 
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-700',

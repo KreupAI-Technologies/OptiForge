@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef } from 'react'
 import { X, MessageSquare, AtSign, Eye, Edit3 } from 'lucide-react'
 import DOMPurify from 'dompurify'
+import { userManagementService } from '@/services/user-management.service'
 
 
 export interface Comment {
@@ -20,16 +21,6 @@ interface CommentModalProps {
   mode?: 'add' | 'edit'
 }
 
-// Mock user list for mentions
-const availableUsers = [
-  { id: '1', name: 'John Doe', username: 'johndoe' },
-  { id: '2', name: 'Jane Smith', username: 'janesmith' },
-  { id: '3', name: 'Mike Johnson', username: 'mikejohnson' },
-  { id: '4', name: 'Sarah Williams', username: 'sarahwilliams' },
-  { id: '5', name: 'David Brown', username: 'davidbrown' },
-  { id: '6', name: 'Emily Davis', username: 'emilydavis' }
-]
-
 export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 'add' }: CommentModalProps) {
   const [formData, setFormData] = useState<Comment>({
     content: '',
@@ -40,8 +31,27 @@ export default function CommentModal({ isOpen, onClose, onSave, comment, mode = 
   const [showPreview, setShowPreview] = useState(false)
   const [showMentionDropdown, setShowMentionDropdown] = useState(false)
   const [mentionSearch, setMentionSearch] = useState('')
+  const [availableUsers, setAvailableUsers] = useState<Array<{ id: string; name: string; username: string }>>([])
   const [cursorPosition, setCursorPosition] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    let active = true
+    // Someone who may not list users can still write a comment.
+    userManagementService
+      .getAllUsers({ status: 'Active' } as Parameters<typeof userManagementService.getAllUsers>[0])
+      .then((rows) => {
+        if (!active || !Array.isArray(rows)) return
+        setAvailableUsers(
+          rows.map((u) => ({ id: u.id, name: `${u.firstName ?? ''} ${u.lastName ?? ''}`.trim() || u.email, username: u.email })),
+        )
+      })
+      .catch(() => active && setAvailableUsers([]))
+    return () => {
+      active = false
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (comment && mode === 'edit') {

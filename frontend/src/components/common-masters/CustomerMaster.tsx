@@ -8,6 +8,7 @@ import { commonMastersService, Customer } from '@/services/common-masters.servic
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 /** Names for the pick lists, with the record's current value kept as an option. */
 const withCurrent = (names: string[], current?: string) =>
@@ -801,11 +802,7 @@ function CustomerModal({ customer, categories, saveError, onSave, onClose, activ
                     onChange={(e) => setFormData({ ...formData, pricing: { ...formData.pricing, currency: e.target.value } })}
                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   >
-                    <option value="INR">INR</option>
-                    <option value="USD">USD</option>
-                    <option value="EUR">EUR</option>
-                    <option value="GBP">GBP</option>
-                    <option value="CAD">CAD</option>
+                    <CurrencyOptions current={formData.pricing.currency} />
                   </select>
                 </div>
               </div>

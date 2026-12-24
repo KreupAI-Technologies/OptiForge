@@ -7,6 +7,7 @@ import { Plus, Search, Edit, Trash2, Eye, Phone, Mail, MapPin, Building, Star, B
 import { commonMastersService, Vendor } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 const VendorMaster: React.FC = () => {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
@@ -660,10 +661,7 @@ const VendorMaster: React.FC = () => {
                       onChange={(e) => setFormData({ ...formData, supplierInfo: { ...formData.supplierInfo, currency: e.target.value } })}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
-                      <option value="CAD">CAD</option>
+                      <CurrencyOptions current={formData.supplierInfo.currency} />
                     </select>
                   </div>
                   <div>

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Upload, Download, Edit, FileText } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 // 1. Add Account Modal (Blue) - Create new account
 export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
@@ -118,10 +119,7 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
                 onChange={(e) => setFormData({...formData, currency: e.target.value})}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="INR">INR - Indian Rupee</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option>
+                <CurrencyOptions current={formData.currency} />
               </select>
             </div>
             <div className="col-span-2">
@@ -560,7 +558,7 @@ export function ToggleAccountStatusModal({ isOpen, onClose, onConfirm, account, 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <button
-            onClick={() => { console.log(`${isDeactivating ? 'Deactivate' : 'Activate'} Account:`, account); onConfirm(); }}
+            onClick={onConfirm}
             className={`px-4 py-2 ${isDeactivating ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'} text-gray-900 rounded-lg`}
           >
             {isDeactivating ? 'Deactivate Account' : 'Activate Account'}
@@ -570,8 +568,6 @@ export function ToggleAccountStatusModal({ isOpen, onClose, onConfirm, account, 
     </div>
   );
 }
-
-// Continue with more modals in next response due to length...
 
 // 5. Bulk Import Accounts Modal (Cyan)
 const BULK_IMPORT_TEMPLATE = JSON.stringify(

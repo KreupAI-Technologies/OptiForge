@@ -9,6 +9,7 @@ import {
   FuelType,
 } from '../entities/vehicle.entity';
 import { CompanySeeder } from '../../../common/seeding';
+import { companyCurrency } from '../../../common/tenancy';
 
 export interface VehicleTypeSeedData {
   vehicleCode: string;
@@ -155,7 +156,7 @@ export class VehicleTypeSeederService {
             vehicleTypeData.vehicleType === VehicleType.TRAILER,
           hasSecuritySystem: vehicleTypeData.loadCapacity >= 7000,
           // Financial (reference values)
-          currency: 'INR',
+          currency: companyCurrency(),
           // Maintenance defaults
           currentOdometerReading: 0,
           serviceIntervalKm: this.getServiceInterval(vehicleTypeData.vehicleType),

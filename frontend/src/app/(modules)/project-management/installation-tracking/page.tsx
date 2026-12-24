@@ -80,14 +80,14 @@ export default function InstallationTrackingPage() {
  const [showExportModal, setShowExportModal] = useState(false);
  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
- const [mockActivities, setMockActivities] = useState<InstallationActivity[]>([]);
+ const [loadedActivities, setLoadedActivities] = useState<InstallationActivity[]>([]);
  const [submitting, setSubmitting] = useState(false);
  const [loadError, setLoadError] = useState<string | null>(null);
 
  const loadActivities = () => {
   setLoadError(null);
   projectManagementService.listInstallationActivities()
-   .then((rows) => { if (Array.isArray(rows)) setMockActivities(rows as unknown as InstallationActivity[]); })
+   .then((rows) => { if (Array.isArray(rows)) setLoadedActivities(rows as unknown as InstallationActivity[]); })
    .catch(() => setLoadError('Failed to load installation activities.'));
  };
 
@@ -108,16 +108,16 @@ export default function InstallationTrackingPage() {
  };
 
  const stats = {
-  totalActivities: mockActivities.length,
-  completed: mockActivities.filter(a => a.status === 'Completed').length,
-  inProgress: mockActivities.filter(a => a.status === 'In Progress').length,
-  notStarted: mockActivities.filter(a => a.status === 'Not Started').length,
-  delayed: mockActivities.filter(a => a.status === 'Delayed').length,
-  onHold: mockActivities.filter(a => a.status === 'On Hold').length,
-  avgProgress: (mockActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (mockActivities.length || 1)).toFixed(1),
+  totalActivities: loadedActivities.length,
+  completed: loadedActivities.filter(a => a.status === 'Completed').length,
+  inProgress: loadedActivities.filter(a => a.status === 'In Progress').length,
+  notStarted: loadedActivities.filter(a => a.status === 'Not Started').length,
+  delayed: loadedActivities.filter(a => a.status === 'Delayed').length,
+  onHold: loadedActivities.filter(a => a.status === 'On Hold').length,
+  avgProgress: (loadedActivities.reduce((sum, a) => sum + (Number(a.progress) || 0), 0) / (loadedActivities.length || 1)).toFixed(1),
  };
 
- const filteredActivities = mockActivities.filter((activity) => {
+ const filteredActivities = loadedActivities.filter((activity) => {
   const matchesSearch =
    (activity.activityNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (activity.equipmentItem ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -129,7 +129,7 @@ export default function InstallationTrackingPage() {
  });
 
 
- const uniqueProjects = Array.from(new Set(mockActivities.map(a => a.projectId)));
+ const uniqueProjects = Array.from(new Set(loadedActivities.map(a => a.projectId)));
 
  const getStatusColor = (status: string) => {
   switch (status) {

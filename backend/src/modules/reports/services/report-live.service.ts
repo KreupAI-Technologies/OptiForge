@@ -677,16 +677,13 @@ export class ReportLiveService {
     }));
     const total = inv.reduce((s, i) => s + i.amount, 0);
     const overdue = inv.filter((i) => i.age > 0).reduce((s, i) => s + i.amount, 0);
-    const sales90 = num(
-      (
-        await this.one(
-          `SELECT COALESCE(sum("totalAmount"),0) v FROM sales_invoices
+    const recent = await this.one(
+      `SELECT COALESCE(sum("totalAmount"),0) v, COALESCE(sum("amountDue"),0) due FROM sales_invoices
          WHERE "companyId" = $1 AND "invoiceDate" >= now() - interval '90 days'
            AND lower(status) NOT IN ('void','voided','cancelled','draft')`,
-          c,
-        )
-      ).v,
+      c,
     );
+    const sales90 = num(recent.v);
     const byCustomer = new Map<string, { current: number; overdue: number; days: number }>();
     for (const i of inv) {
       const e = byCustomer.get(i.customer) ?? { current: 0, overdue: 0, days: 0 };
@@ -699,6 +696,7 @@ export class ReportLiveService {
       totalAR: total,
       overdueAmount: overdue,
       dso: sales90 > 0 ? round((total / sales90) * 90, 0) : 0,
+      collectionRate: pct(sales90 - num(recent.due), sales90),
       agingBuckets: this.buckets(inv),
       topDebtors: [...byCustomer.entries()]
         .map(([customer, e]) => ({ customer, ...e, total: e.current + e.overdue }))

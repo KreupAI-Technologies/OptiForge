@@ -36,7 +36,7 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
 
-  const [mockHistory, setMockHistory] = useState<MaintenanceRecord[]>([]);
+  const [loadedHistory, setLoadedHistory] = useState<MaintenanceRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -49,7 +49,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetMaintenance('history');
         if (cancelled) return;
         if (rows.length) {
-          setMockHistory(
+          setLoadedHistory(
             rows.map((r) => {
               let parts: string[] = [];
               try {
@@ -95,7 +95,7 @@ export default function Page() {
     };
   }, []);
 
-  const filteredHistory = mockHistory.filter(h => {
+  const filteredHistory = loadedHistory.filter(h => {
     if (selectedCategory !== 'all' && h.assetCategory !== selectedCategory) return false;
     if (selectedIssueType !== 'all' && h.issueType !== selectedIssueType) return false;
     if (selectedStatus !== 'all' && h.status !== selectedStatus) return false;
@@ -103,12 +103,12 @@ export default function Page() {
   });
 
   const stats = useMemo(() => ({
-    total: mockHistory.length,
-    completed: mockHistory.filter(h => h.status === 'completed').length,
-    partial: mockHistory.filter(h => h.status === 'partial').length,
-    totalCost: mockHistory.reduce((sum, h) => sum + (Number(h.cost) || 0), 0),
-    avgResolutionTime: Math.round(mockHistory.reduce((sum, h) => sum + (Number(h.resolutionTime) || 0), 0) / (mockHistory.length || 1))
-  }), [mockHistory]);
+    total: loadedHistory.length,
+    completed: loadedHistory.filter(h => h.status === 'completed').length,
+    partial: loadedHistory.filter(h => h.status === 'partial').length,
+    totalCost: loadedHistory.reduce((sum, h) => sum + (Number(h.cost) || 0), 0),
+    avgResolutionTime: Math.round(loadedHistory.reduce((sum, h) => sum + (Number(h.resolutionTime) || 0), 0) / (loadedHistory.length || 1))
+  }), [loadedHistory]);
 
   const statusColors = {
     completed: 'bg-green-100 text-green-700',

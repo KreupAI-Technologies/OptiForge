@@ -43,7 +43,7 @@ function mapFTFRecord(r: any): FTFRecord {
 }
 
 export default function FTFAnalyticsPage() {
-  const [mockFTFRecords, setMockFTFRecords] = useState<FTFRecord[]>([]);
+  const [ftfRecords, setFTFRecords] = useState<FTFRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -53,11 +53,11 @@ export default function FTFAnalyticsPage() {
       setLoadError(null);
       try {
         const raw = (await AfterSalesPagesService.ftf()) as any[];
-        if (!cancelled) setMockFTFRecords(Array.isArray(raw) ? raw.map(mapFTFRecord) : []);
+        if (!cancelled) setFTFRecords(Array.isArray(raw) ? raw.map(mapFTFRecord) : []);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load FTF records');
-          setMockFTFRecords([]);
+          setFTFRecords([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -76,11 +76,11 @@ export default function FTFAnalyticsPage() {
   const [selectedRecord, setSelectedRecord] = useState<FTFRecord | null>(null);
   const [selectedRegionData, setSelectedRegionData] = useState<any>(null);
 
-  const regions = useMemo(() => Array.from(new Set(mockFTFRecords.map((r) => r.region).filter(Boolean))).sort(), [mockFTFRecords]);
-  const categories = useMemo(() => Array.from(new Set(mockFTFRecords.map((r) => r.serviceCategory).filter(Boolean))).sort(), [mockFTFRecords]);
+  const regions = useMemo(() => Array.from(new Set(ftfRecords.map((r) => r.region).filter(Boolean))).sort(), [ftfRecords]);
+  const categories = useMemo(() => Array.from(new Set(ftfRecords.map((r) => r.serviceCategory).filter(Boolean))).sort(), [ftfRecords]);
 
   const filteredRecords = useMemo(() => {
-    let filtered = mockFTFRecords.filter(record => {
+    let filtered = ftfRecords.filter(record => {
       const matchesSearch = (record.serviceId ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (record.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (record.equipment ?? '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -97,27 +97,27 @@ export default function FTFAnalyticsPage() {
     }
 
     return filtered;
-  }, [searchTerm, selectedStatus, selectedRegion, selectedCategory, sortBy, mockFTFRecords]);
+  }, [searchTerm, selectedStatus, selectedRegion, selectedCategory, sortBy, ftfRecords]);
 
-  const hasRecords = mockFTFRecords.length > 0;
-  const ftfCount = mockFTFRecords.filter(r => r.ftfStatus).length;
+  const hasRecords = ftfRecords.length > 0;
+  const ftfCount = ftfRecords.filter(r => r.ftfStatus).length;
   const stats = {
-    total: mockFTFRecords.length,
+    total: ftfRecords.length,
     ftf: ftfCount,
-    notFtf: mockFTFRecords.filter(r => !r.ftfStatus).length,
-    ftfRate: hasRecords ? percentText(ftfCount, mockFTFRecords.length, 1) : '0.0',
+    notFtf: ftfRecords.filter(r => !r.ftfStatus).length,
+    ftfRate: hasRecords ? percentText(ftfCount, ftfRecords.length, 1) : '0.0',
     avgResolutionTime: hasRecords
-      ? (mockFTFRecords.reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (mockFTFRecords.length || 1)).toFixed(0)
+      ? (ftfRecords.reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (ftfRecords.length || 1)).toFixed(0)
       : '0',
     bestPerformer: hasRecords
-      ? mockFTFRecords.reduce((best, current) => (current.resolutionTime < best.resolutionTime ? current : best))
+      ? ftfRecords.reduce((best, current) => (current.resolutionTime < best.resolutionTime ? current : best))
       : null,
-    quickestTime: hasRecords ? Math.min(...mockFTFRecords.map(r => r.resolutionTime)) : 0,
-    slowestTime: hasRecords ? Math.max(...mockFTFRecords.map(r => r.resolutionTime)) : 0
+    quickestTime: hasRecords ? Math.min(...ftfRecords.map(r => r.resolutionTime)) : 0,
+    slowestTime: hasRecords ? Math.max(...ftfRecords.map(r => r.resolutionTime)) : 0
   };
 
   const regionStats = regions.map(region => {
-    const regionRecords = mockFTFRecords.filter(r => r.region === region);
+    const regionRecords = ftfRecords.filter(r => r.region === region);
     const ftfCount = regionRecords.filter(r => r.ftfStatus).length;
     return {
       region,
@@ -597,7 +597,7 @@ export default function FTFAnalyticsPage() {
               <div>
                 <h4 className="font-semibold text-gray-900 mb-2">Services in {selectedRegionData.region}</h4>
                 <div className="space-y-2">
-                  {mockFTFRecords.filter(r => r.region === selectedRegionData.region).map((record) => (
+                  {ftfRecords.filter(r => r.region === selectedRegionData.region).map((record) => (
                     <div key={record.id} className={`rounded-lg p-3 border-2 ${record.ftfStatus ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
@@ -623,15 +623,15 @@ export default function FTFAnalyticsPage() {
                 <div className="space-y-2 text-sm">
                   <p className="text-gray-700">
                     <strong>Average Resolution Time:</strong>{' '}
-                    {(mockFTFRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (selectedRegionData.total || 1)).toFixed(0)} minutes
+                    {(ftfRecords.filter(r => r.region === selectedRegionData.region).reduce((sum, r) => sum + (Number(r.resolutionTime) || 0), 0) / (selectedRegionData.total || 1)).toFixed(0)} minutes
                   </p>
                   <p className="text-gray-700">
                     <strong>Top Technician:</strong>{' '}
-                    {mockFTFRecords.filter(r => r.region === selectedRegionData.region)[0]?.technician || 'N/A'}
+                    {ftfRecords.filter(r => r.region === selectedRegionData.region)[0]?.technician || 'N/A'}
                   </p>
                   <p className="text-gray-700">
                     <strong>Most Common Issue:</strong>{' '}
-                    {mockFTFRecords.filter(r => r.region === selectedRegionData.region)[0]?.serviceCategory || 'N/A'}
+                    {ftfRecords.filter(r => r.region === selectedRegionData.region)[0]?.serviceCategory || 'N/A'}
                   </p>
                 </div>
               </div>
@@ -646,7 +646,7 @@ export default function FTFAnalyticsPage() {
                 onClick={() =>
                   exportToCsv(
                     `ftf-${selectedRegionData.region}`,
-                    mockFTFRecords
+                    ftfRecords
                       .filter((r) => r.region === selectedRegionData.region)
                       .map((r) => ({ ...r, partsUsed: (r.partsUsed ?? []).join('; ') })),
                   )

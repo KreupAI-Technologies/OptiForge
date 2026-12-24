@@ -6,7 +6,7 @@ import {
   Optional,
   forwardRef,
 } from '@nestjs/common';
-import { companyOr } from '../../../common/tenancy';
+import { companyCurrency, companyOr } from '../../../common/tenancy';
 import { InvoiceService } from '../../finance/services/invoice.service';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
 import { DataSource } from 'typeorm';
@@ -329,7 +329,7 @@ export class OrderService {
       totalDiscount: 0,
       totalTax: 0,
       totalAmount: 0,
-      currency: createOrderDto.currency || 'INR',
+      currency: createOrderDto.currency || companyCurrency(),
       paymentTerms: createOrderDto.paymentTerms || 'Net 30',
       paymentStatus: PaymentStatus.PENDING,
       deliveryTerms: createOrderDto.deliveryTerms || 'DAP',
@@ -421,7 +421,7 @@ export class OrderService {
       contactEmail: rfp.contactEmail ?? '',
       contactPhone: rfp.contactPhone ?? '',
       poNumber: extra.poNumber,
-      currency: rfp.currency || 'INR',
+      currency: rfp.currency || companyCurrency(),
       paymentTerms: rfp.paymentTerms || 'Net 30',
       requestedDeliveryDate: rfp.expectedCompletionDate || '',
       items: rfp.items.map((it, i) => ({

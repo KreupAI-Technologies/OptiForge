@@ -22,6 +22,7 @@ import {
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface OpportunityFormData {
   // Step 1: Basic Info
@@ -411,10 +412,7 @@ export default function AddOpportunityPage() {
                       onChange={(e) => updateFormData('currency', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
-                      <option value="USD">USD</option>
-                      <option value="EUR">EUR</option>
-                      <option value="GBP">GBP</option>
-                      <option value="INR">INR</option>
+                      <CurrencyOptions current={formData.currency} />
                     </select>
                   </div>
 

@@ -9,7 +9,6 @@ import { apiError } from '@/services/cpq/http'
 import { companyCurrency } from '@/lib/currency';
 
 type Form = {
-  defaultCurrency: string
   defaultQuoteValidityDays: string
   maxDiscountPercentage: string
   requireQuoteApproval: boolean
@@ -25,7 +24,6 @@ const str = (v: unknown) => (v === null || v === undefined ? '' : String(Number(
 
 function toForm(s: CPQSettings): Form {
   return {
-    defaultCurrency: s.defaultCurrency ?? companyCurrency(),
     defaultQuoteValidityDays: str(s.defaultQuoteValidityDays),
     maxDiscountPercentage: str(s.maxDiscountPercentage),
     requireQuoteApproval: !!s.requireQuoteApproval,
@@ -93,7 +91,6 @@ export default function CpqGeneralSettingsPage() {
     setError(null)
     try {
       const s = await cpqSettingsService.updateSettings({
-        defaultCurrency: (form.defaultCurrency ?? '').trim().toUpperCase(),
         defaultQuoteValidityDays: Number(form.defaultQuoteValidityDays),
         maxDiscountPercentage: Number(form.maxDiscountPercentage),
         requireQuoteApproval: form.requireQuoteApproval,
@@ -146,8 +143,8 @@ export default function CpqGeneralSettingsPage() {
           <Section title="New quotes" note="Used when a quote is created without its own value.">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="text-sm text-gray-700">
-                Currency (3-letter code)
-                <input className={input + ' uppercase'} maxLength={3} value={form.defaultCurrency} onChange={(e) => set('defaultCurrency', e.target.value)} />
+                Currency (set on the Company master)
+                <input className={input + ' bg-gray-50'} value={companyCurrency()} readOnly />
               </label>
               <label className="text-sm text-gray-700">
                 Valid for (days)

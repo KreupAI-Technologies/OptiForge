@@ -32,6 +32,7 @@ import {
 } from '../../inventory/outbox/stock-movement-outbox.entity';
 import { StockEntryType } from '../../inventory/entities/stock-entry.entity';
 import { PaginatedResponse, PaginationDto, paginated } from '../../../common/dto/pagination.dto';
+import { companyCurrency } from '../../../common/tenancy';
 
 /** A goods receipt whose inspection rejected goods that are not on a return yet. */
 export interface ReturnableGoodsReceipt {
@@ -236,7 +237,7 @@ export class PurchaseReturnService {
       isApproved: !!i.isApproved,
       isPostedToAccounting: !!i.isPostedToAccounting,
       journalEntryNumber: i.journalEntryNumber ?? null,
-      currency: i.currency ?? 'INR',
+      currency: i.currency ?? companyCurrency(),
       subtotal: Number(i.subtotal ?? 0),
       totalTaxAmount: Number(i.totalTaxAmount ?? 0),
       totalAmount: Number(i.totalAmount ?? 0),
@@ -355,7 +356,7 @@ export class PurchaseReturnService {
           returnReason: dto.returnReason ?? ReturnReason.QUALITY_ISSUE,
           returnReasonDescription: dto.reason,
           items,
-          currency: grn.currency ?? 'INR',
+          currency: grn.currency ?? companyCurrency(),
           subtotal,
           taxAmount,
           totalAmount: round2(subtotal + taxAmount),
@@ -597,7 +598,7 @@ export class PurchaseReturnService {
         vendorId: r.vendorId,
         vendorName: r.vendorName,
         vendorCode: r.vendorCode,
-        currency: r.currency ?? 'INR',
+        currency: r.currency ?? companyCurrency(),
         exchangeRate: against?.exchangeRate ?? 1,
         items: (r.items ?? []).map((l, idx) => ({
           lineNumber: idx + 1,

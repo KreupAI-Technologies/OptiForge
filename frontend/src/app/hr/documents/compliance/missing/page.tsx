@@ -23,7 +23,7 @@ interface MissingDocument {
 export default function MissingDocumentsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedPriority, setSelectedPriority] = useState('all');
-  const [mockMissingDocs, setMockMissingDocs] = useState<MissingDocument[]>([]);
+  const [missingDocs, setMissingDocs] = useState<MissingDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
@@ -57,13 +57,13 @@ export default function MissingDocumentsPage() {
           remarks: undefined,
         };
       });
-      if (!cancelledRef.current) setMockMissingDocs(mapped);
+      if (!cancelledRef.current) setMissingDocs(mapped);
     } catch (err) {
       if (!cancelledRef.current) {
         setLoadError(
           err instanceof Error ? err.message : 'Failed to load missing documents',
         );
-        setMockMissingDocs([]);
+        setMissingDocs([]);
       }
     } finally {
       if (!cancelledRef.current) setIsLoading(false);
@@ -131,18 +131,18 @@ export default function MissingDocumentsPage() {
   };
 
   const filteredDocs = useMemo(() => {
-    return mockMissingDocs.filter(doc => {
+    return missingDocs.filter(doc => {
       const matchesCategory = selectedCategory === 'all' || doc.category === selectedCategory;
       const matchesPriority = selectedPriority === 'all' || doc.priority === selectedPriority;
       return matchesCategory && matchesPriority;
     });
-  }, [mockMissingDocs, selectedCategory, selectedPriority]);
+  }, [missingDocs, selectedCategory, selectedPriority]);
 
   const stats = {
-    total: mockMissingDocs.length,
-    high: mockMissingDocs.filter(d => d.priority === 'high').length,
-    medium: mockMissingDocs.filter(d => d.priority === 'medium').length,
-    low: mockMissingDocs.filter(d => d.priority === 'low').length
+    total: missingDocs.length,
+    high: missingDocs.filter(d => d.priority === 'high').length,
+    medium: missingDocs.filter(d => d.priority === 'medium').length,
+    low: missingDocs.filter(d => d.priority === 'low').length
   };
 
   const priorityColors = {

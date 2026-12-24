@@ -17,6 +17,7 @@ import {
 import { AccountType, ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { EntryStatus, GeneralLedger } from '../entities/general-ledger.entity';
 import { Payment } from '../entities/payment.entity';
+import { companyCurrency } from '../../../common/tenancy';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -143,7 +144,7 @@ export class BankAccountService {
       return manager.save(
         manager.create(BankAccount, {
           ...dto,
-          currency: (dto.currency ?? 'INR').toUpperCase(),
+          currency: (dto.currency ?? companyCurrency()).toUpperCase(),
           openingBalance: dto.openingBalance ?? 0,
           currentBalance: dto.openingBalance ?? 0,
           status: AccountStatus.ACTIVE,

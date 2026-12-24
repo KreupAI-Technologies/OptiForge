@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { escapeHtml as esc } from '@/lib/html';
 import { lookup } from '@/lib/lookup';
+import { companyCurrency } from '@/lib/currency';
 
 interface Payment {
   id: string;
@@ -123,7 +124,9 @@ const emptyPayment: Payment = {
   paymentAmount: 0,
   transactionFee: 0,
   netAmount: 0,
-  currency: 'INR',
+  get currency() {
+    return companyCurrency();
+  },
   paymentMethod: 'bank_transfer',
   status: 'pending',
   referenceNumber: '',

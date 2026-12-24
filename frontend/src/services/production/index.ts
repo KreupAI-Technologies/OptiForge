@@ -1,5 +1,4 @@
 // Production Module Frontend Services
-// Comprehensive production management services with mock data fallback
 
 export * from './production-planning.service';
 export * from './production-mrp.service';

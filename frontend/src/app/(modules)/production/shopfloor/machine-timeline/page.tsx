@@ -137,12 +137,6 @@ export default function MachineTimelinePage() {
           machines={machines}
           events={events}
           date={new Date(selectedDate)}
-          onEventClick={(event: MachineEvent) => {
-            console.log('Event clicked:', event.machineId, event);
-          }}
-          onMachineClick={(machine: Machine) => {
-            console.log('Machine clicked:', machine.id);
-          }}
         />
       </div>
     </div>

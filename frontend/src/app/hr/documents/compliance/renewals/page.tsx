@@ -36,7 +36,7 @@ export default function RenewalRemindersPage() {
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
-  const [mockRenewals, setMockRenewals] = useState<RenewalReminder[]>([]);
+  const [loadedRenewals, setLoadedRenewals] = useState<RenewalReminder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [viewRenewal, setViewRenewal] = useState<RenewalReminder | null>(null);
@@ -76,13 +76,13 @@ export default function RenewalRemindersPage() {
           };
         })
         .filter((r) => r.daysUntilExpiry >= 0);
-      if (!cancelledRef.current) setMockRenewals(mapped);
+      if (!cancelledRef.current) setLoadedRenewals(mapped);
     } catch (err) {
       if (!cancelledRef.current) {
         setLoadError(
           err instanceof Error ? err.message : 'Failed to load renewal reminders',
         );
-        setMockRenewals([]);
+        setLoadedRenewals([]);
       }
     } finally {
       if (!cancelledRef.current) setIsLoading(false);
@@ -139,18 +139,18 @@ export default function RenewalRemindersPage() {
   };
 
   const filteredRenewals = useMemo(() => {
-    return mockRenewals.filter(renewal => {
+    return loadedRenewals.filter(renewal => {
       const matchesCategory = selectedCategory === 'all' || renewal.category === selectedCategory;
       const matchesUrgency = selectedUrgency === 'all' || renewal.urgency === selectedUrgency;
       return matchesCategory && matchesUrgency;
     });
-  }, [mockRenewals, selectedCategory, selectedUrgency]);
+  }, [loadedRenewals, selectedCategory, selectedUrgency]);
 
   const stats = {
-    total: mockRenewals.length,
-    urgent: mockRenewals.filter(r => r.urgency === 'urgent').length,
-    soon: mockRenewals.filter(r => r.urgency === 'soon').length,
-    upcoming: mockRenewals.filter(r => r.urgency === 'upcoming').length
+    total: loadedRenewals.length,
+    urgent: loadedRenewals.filter(r => r.urgency === 'urgent').length,
+    soon: loadedRenewals.filter(r => r.urgency === 'soon').length,
+    upcoming: loadedRenewals.filter(r => r.urgency === 'upcoming').length
   };
 
   const urgencyColors = {

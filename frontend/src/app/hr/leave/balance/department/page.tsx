@@ -258,24 +258,6 @@ export default function DepartmentLeaveBalancePage() {
         <span className="text-gray-400">-</span>
       )
     },
-    {
-      id: 'actions',
-      header: 'Actions',
-      accessor: 'id',
-      sortable: false,
-      align: 'right',
-      render: (_, row) => (
-        <button
-          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-          onClick={(e) => {
-            e.stopPropagation();
-            console.log('View details:', row);
-          }}
-        >
-          View Details →
-        </button>
-      )
-    }
   ];
 
   return (

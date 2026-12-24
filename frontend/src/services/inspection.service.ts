@@ -210,8 +210,6 @@ export interface InspectionFilters {
   search?: string;
 }
 
-// ==================== MOCK DATA ====================
-
 // ==================== SERVICE CLASS ====================
 
 export interface QualityDashboardData {

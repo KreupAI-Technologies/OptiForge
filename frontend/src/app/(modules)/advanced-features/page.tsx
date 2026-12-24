@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { cardLink } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Brain, ScanText, Wifi, ArrowRight, Activity, Cpu, FileText, Loader2, AlertCircle } from 'lucide-react';
+import { Brain, ScanText, Wifi, ArrowRight, Activity, FileText, Loader2, AlertCircle } from 'lucide-react';
 import { dashboardOverviewService, formatCount, type DashboardOverviewMetrics } from '@/services/dashboard-overview.service';
 import { advancedFeaturesService, type AiInsightStats, type OcrStats } from '@/services/advanced-features.service';
 
@@ -132,42 +132,7 @@ export default function AdvancedFeaturesPage() {
             </div>
 
             {/* Quick Stats / Overview Section */}
-            <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-2">
-                <div className="bg-white rounded-lg border border-gray-200 p-3">
-                    <div className="flex items-center gap-3 mb-2">
-                        <Cpu className="w-4 h-4 text-indigo-600" />
-                        <h2 className="text-base font-semibold text-gray-900">System Utilization</h2>
-                    </div>
-                    <div className="space-y-2">
-                        <div>
-                            <div className="flex justify-between text-sm mb-1">
-                                <span className="text-gray-600">AI Processing Units</span>
-                                <span className="font-medium text-gray-900">45%</span>
-                            </div>
-                            <div className="w-full bg-gray-100 rounded-full h-2">
-                                <div className="bg-purple-500 h-2 rounded-full" style={{ width: '45%' }}></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div className="flex justify-between text-sm mb-1">
-                                <span className="text-gray-600">OCR Queue Capacity</span>
-                                <span className="font-medium text-gray-900">12%</span>
-                            </div>
-                            <div className="w-full bg-gray-100 rounded-full h-2">
-                                <div className="bg-blue-500 h-2 rounded-full" style={{ width: '12%' }}></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div className="flex justify-between text-sm mb-1">
-                                <span className="text-gray-600">IoT Bandwidth</span>
-                                <span className="font-medium text-gray-900">78%</span>
-                            </div>
-                            <div className="w-full bg-gray-100 rounded-full h-2">
-                                <div className="bg-green-500 h-2 rounded-full" style={{ width: '78%' }}></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div className="mt-3">
 
                 <div className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="flex items-center gap-3 mb-2">

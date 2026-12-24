@@ -66,10 +66,10 @@ export default function MaterialConsumptionPage() {
  const [showVarianceReportModal, setShowVarianceReportModal] = useState(false);
  const [selectedConsumption, setSelectedConsumption] = useState<MaterialConsumption | null>(null);
 
- const [mockConsumptions, setMockConsumptions] = useState<MaterialConsumption[]>([]);
+ const [consumptions, setConsumptions] = useState<MaterialConsumption[]>([]);
  const loadConsumptions = () => {
    projectManagementService.listMaterialConsumption().then((rows) => {
-     if (Array.isArray(rows)) setMockConsumptions(rows as unknown as MaterialConsumption[]);
+     if (Array.isArray(rows)) setConsumptions(rows as unknown as MaterialConsumption[]);
    });
  };
  useEffect(() => {
@@ -77,15 +77,15 @@ export default function MaterialConsumptionPage() {
  }, []);
 
  const stats = {
-  totalConsumptions: mockConsumptions.length,
-  withinBudget: mockConsumptions.filter(m => m.status === 'Within Budget').length,
-  overused: mockConsumptions.filter(m => m.status === 'Overused').length,
-  critical: mockConsumptions.filter(m => m.status === 'Critical').length,
-  totalCost: mockConsumptions.reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0),
-  avgVariance: (mockConsumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / (mockConsumptions.length || 1)).toFixed(2),
+  totalConsumptions: consumptions.length,
+  withinBudget: consumptions.filter(m => m.status === 'Within Budget').length,
+  overused: consumptions.filter(m => m.status === 'Overused').length,
+  critical: consumptions.filter(m => m.status === 'Critical').length,
+  totalCost: consumptions.reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0),
+  avgVariance: (consumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / (consumptions.length || 1)).toFixed(2),
  };
 
- const filteredConsumptions = mockConsumptions.filter((consumption) => {
+ const filteredConsumptions = consumptions.filter((consumption) => {
   const matchesSearch =
    (consumption.materialName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
    (consumption.materialCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -96,7 +96,7 @@ export default function MaterialConsumptionPage() {
  });
 
 
- const uniqueProjects = Array.from(new Set(mockConsumptions.map(m => m.projectId)));
+ const uniqueProjects = Array.from(new Set(consumptions.map(m => m.projectId)));
 
  // Handler functions
  const [submitting, setSubmitting] = useState(false);

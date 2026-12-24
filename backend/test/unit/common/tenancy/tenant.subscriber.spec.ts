@@ -7,7 +7,10 @@ const B = '22222222-2222-4222-8222-222222222222';
 describe('TenantSubscriber', () => {
   const sub = new TenantSubscriber();
   const scoped = {
-    metadata: { findColumnWithPropertyName: (p: string) => (p === 'companyId' ? {} : undefined) },
+    metadata: {
+      columns: [],
+      findColumnWithPropertyName: (p: string) => (p === 'companyId' ? {} : undefined),
+    },
   } as any;
   const unscopedEntity = { metadata: { findColumnWithPropertyName: () => undefined } } as any;
   const inCompany = <T>(companyId: string | null, fn: () => T) =>

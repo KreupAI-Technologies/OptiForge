@@ -20,6 +20,7 @@ import {
   normalAmount,
   round2,
 } from './financial-statements';
+import { companyCurrency } from '../../../common/tenancy';
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 /** Reversed originals stay in, next to their reversing journals, so the pair nets to zero. */
@@ -486,7 +487,7 @@ export class FinancialStatementsService {
   }
 
   private async currency(): Promise<string> {
-    return process.env.DEFAULT_CURRENCY || 'INR';
+    return companyCurrency();
   }
 
   public async accounts(): Promise<LedgerAccount[]> {

@@ -6,6 +6,7 @@ import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { POStatus } from '../entities/purchase-order.entity';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
 import { spendDashboard } from './spend-dashboard';
+import { companyCurrency } from '../../../common/tenancy';
 
 export type SpendCategory =
   | 'direct_materials'
@@ -15,11 +16,6 @@ export type SpendCategory =
   | 'mro'
   | 'logistics';
 export type TimeGranularity = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
-
-/** Spend is reported in the company's base currency. */
-function baseCurrency(): string {
-  return process.env.DEFAULT_CURRENCY || 'INR';
-}
 
 export interface SpendRecord {
   id: string;
@@ -724,7 +720,7 @@ export class SpendAnalysisService {
       department: r.department ?? '',
       costCenter: r.costCenter ?? '',
       amount: Math.round(originalAmount * rate * 100) / 100,
-      currency: baseCurrency(),
+      currency: companyCurrency(),
       originalAmount,
       originalCurrency: r.currency ?? '',
       quantity: Number(r.quantity) || 0,

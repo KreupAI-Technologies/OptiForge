@@ -1,750 +1,331 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
-import React, { useState, useEffect } from 'react';
-import {
-  TrendingUp,
-  MapPin,
-  Truck,
-  Package,
-  Banknote,
-  Download,
-  Play,
-  RefreshCw,
-  CheckCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Download, Play } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
-import { neutralizeCsvFormulas } from '@/lib/csv';
-import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { exportToCsv } from '@/lib/export';
+import { dateText, percentOf } from '@/lib/date-text';
+import { currencySign } from '@/lib/currency';
 
-interface OptimizationMetric {
+interface RouteRow {
+  id: string;
   name: string;
-  current: number;
-  optimized: number;
-  improvement: number; // percentage
-  unit: string;
-  status: 'excellent' | 'good' | 'needs-improvement';
+  from: string;
+  to: string;
+  distance: number;
+  hours: number;
+  stops: number;
+  cost: number;
+  currency?: string;
+  trips: number;
+  optimizedOn: string | null;
 }
 
-interface RouteOptimization {
-  id: number;
-  routeId: string;
-  routeName: string;
-  origin: string;
-  destination: string;
-  currentDistance: number; // km
-  optimizedDistance: number; // km
-  distanceSaving: number; // km
-  currentTime: number; // hours
-  optimizedTime: number; // hours
-  timeSaving: number; // hours
-  currentCost: number; // ₹
-  optimizedCost: number; // ₹
-  costSaving: number; // ₹
-  savingPercentage: number;
-  recommendation: string;
-  status: 'pending' | 'implemented' | 'rejected'; currency?: string;
+interface VehicleRow {
+  id: string;
+  name: string;
+  type: string;
+  capacity: number;
+  trips: number;
+  averageLoad: number;
+  utilization: number | null;
 }
 
-interface LoadOptimization {
-  id: number;
-  vehicleType: string;
-  currentUtilization: number; // percentage
-  optimizedUtilization: number; // percentage
-  improvement: number; // percentage
-  currentTrips: number;
-  optimizedTrips: number;
-  tripReduction: number;
-  costSaving: number; // ₹
-  recommendation: string;
+interface DriverRow {
+  id: string;
+  name: string;
+  trips: number;
+  onTime: number;
+  finished: number;
+  distance: number;
+  rating: number | null;
 }
 
-interface DriverOptimization {
-  id: number;
-  driverName: string;
-  currentTripsPerMonth: number;
-  optimizedTripsPerMonth: number;
-  currentUtilization: number; // percentage
-  optimizedUtilization: number; // percentage
-  improvement: number; // percentage
-  potentialRevenue: number; // ₹
-  recommendation: string;
-}
+const num = (v: unknown): number => Number(v) || 0;
+const rowsOf = (raw: unknown): any[] => (Array.isArray(raw) ? raw : ((raw as any)?.data ?? []));
 
 export default function OptimizationAnalyticsPage() {
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [isOptimizing, setIsOptimizing] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
-
-  const handleExportReport = () => {
-    setIsExporting(true);
-
-    setTimeout(() => {
-      // Export optimization metrics
-      const metricsHeaders = ['Metric Name', 'Current Value', 'Optimized Value', 'Improvement %', 'Unit', 'Status'];
-      const metricsRows = metrics.map(m => [
-        m.name,
-        m.current.toString(),
-        m.optimized.toString(),
-        Number(m.improvement ?? 0).toFixed(2),
-        m.unit,
-        m.status
-      ]);
-
-      // Export route optimizations
-      const routeHeaders = ['Route Name', 'Origin', 'Destination', 'Current Distance (km)', 'Optimized Distance (km)',
-        'Distance Saving (km)', 'Current Time (h)', 'Optimized Time (h)', 'Time Saving (h)',
-        `Current Cost (${currencySign()})`, `Optimized Cost (${currencySign()})`, `Cost Saving (${currencySign()})`, 'Saving %', 'Recommendation', 'Status'];
-      const routeRows = routeOptimizations.map(r => [
-        r.routeName,
-        r.origin,
-        r.destination,
-        r.currentDistance.toString(),
-        r.optimizedDistance.toString(),
-        r.distanceSaving.toString(),
-        r.currentTime.toString(),
-        r.optimizedTime.toString(),
-        r.timeSaving.toString(),
-        r.currentCost.toString(),
-        r.optimizedCost.toString(),
-        r.costSaving.toString(),
-        r.savingPercentage.toString(),
-        r.recommendation,
-        r.status
-      ]);
-
-      // Export load optimizations
-      const loadHeaders = ['Vehicle Type', 'Current Utilization %', 'Optimized Utilization %', 'Improvement %',
-        'Current Trips', 'Optimized Trips', 'Trip Reduction', `Cost Saving (${currencySign()})`, 'Recommendation'];
-      const loadRows = loadOptimizations.map(l => [
-        l.vehicleType,
-        l.currentUtilization.toString(),
-        l.optimizedUtilization.toString(),
-        l.improvement.toString(),
-        l.currentTrips.toString(),
-        l.optimizedTrips.toString(),
-        l.tripReduction.toString(),
-        l.costSaving.toString(),
-        l.recommendation
-      ]);
-
-      // Export driver optimizations
-      const driverHeaders = ['Driver Name', 'Current Trips/Month', 'Optimized Trips/Month', 'Current Utilization %',
-        'Optimized Utilization %', 'Improvement %', `Potential Revenue (${currencySign()})`, 'Recommendation'];
-      const driverRows = driverOptimizations.map(d => [
-        d.driverName,
-        d.currentTripsPerMonth.toString(),
-        d.optimizedTripsPerMonth.toString(),
-        d.currentUtilization.toString(),
-        d.optimizedUtilization.toString(),
-        d.improvement.toString(),
-        d.potentialRevenue.toString(),
-        d.recommendation
-      ]);
-
-      // Combine all data into a single CSV
-      const csvSections = [
-        'LOGISTICS OPTIMIZATION REPORT',
-        `Generated: ${new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
-        '',
-        'SUMMARY',
-        `Total Potential Savings,${currencySign()}${totalSavings.toLocaleString()}`,
-        `Route Optimization Savings,${currencySign()}${totalRouteSavings.toLocaleString()}`,
-        `Load Optimization Savings,${currencySign()}${totalLoadSavings.toLocaleString()}`,
-        `Driver Optimization Revenue,${currencySign()}${totalDriverRevenue.toLocaleString()}`,
-        '',
-        'OPTIMIZATION METRICS',
-        metricsHeaders.join(','),
-        ...metricsRows.map(row => row.join(',')),
-        '',
-        'ROUTE OPTIMIZATION RECOMMENDATIONS',
-        routeHeaders.join(','),
-        ...routeRows.map(row => row.join(',')),
-        '',
-        'LOAD OPTIMIZATION',
-        loadHeaders.join(','),
-        ...loadRows.map(row => row.join(',')),
-        '',
-        'DRIVER UTILIZATION OPTIMIZATION',
-        driverHeaders.join(','),
-        ...driverRows.map(row => row.join(','))
-      ];
-
-      const csvContent = csvSections.join('\n');
-      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Logistics_Optimization_Report_${new Date().toISOString().split('T')[0]}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      setIsExporting(false);
-      toast({ title: 'Report exported', description: 'The logistics optimization report was downloaded as CSV.', variant: 'success' });
-    }, 500);
-  };
-
-  const [implementingId, setImplementingId] = useState<number | null>(null);
-
-  const handleImplementOptimization = async (route: RouteOptimization) => {
-    if (!route.routeId) {
-      toast({
-        title: 'Cannot implement',
-        description: 'This route has no backend identifier; optimization cannot be applied.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    const confirmed = confirm(
-      `Implement route optimization for "${route.routeName}" (${route.origin} → ${route.destination})?\n\n` +
-      `Projected cost saving: ${currencySign(route.currency)}${(route.costSaving ?? 0).toLocaleString()} (${route.savingPercentage}%).\n\n` +
-      `This calls the route optimization service to recalculate and apply the optimized route.`
-    );
-    if (!confirmed) return;
-
-    setImplementingId(route.id);
-    try {
-      await routeService.optimizeRoute(route.routeId);
-      setRouteOptimizations(prev =>
-        prev.map(r => (r.id === route.id ? { ...r, status: 'implemented' as const } : r)),
-      );
-      toast({
-        title: 'Optimization implemented',
-        description: `${route.routeName} was optimized. Est. monthly saving ${currencySign(route.currency)}${(route.costSaving * 4).toLocaleString()}.`,
-        variant: 'success',
-      });
-    } catch (error) {
-      toast({
-        title: 'Implementation failed',
-        description: error instanceof Error ? error.message : 'Please try again.',
-        variant: 'destructive',
-      });
-    } finally {
-      setImplementingId(null);
-    }
-  };
-
-  const [metrics, setMetrics] = useState<OptimizationMetric[]>([
-    {
-      name: 'Route Efficiency',
-      current: 78.5,
-      optimized: 92.3,
-      improvement: 17.6,
-      unit: '%',
-      status: 'needs-improvement'
-    },
-    {
-      name: 'Load Utilization',
-      current: 72.8,
-      optimized: 88.5,
-      improvement: 21.6,
-      unit: '%',
-      status: 'needs-improvement'
-    },
-    {
-      name: 'Fleet Utilization',
-      current: 85.2,
-      optimized: 93.7,
-      improvement: 10.0,
-      unit: '%',
-      status: 'good'
-    },
-    {
-      name: 'Driver Productivity',
-      current: 81.5,
-      optimized: 89.2,
-      improvement: 9.4,
-      unit: '%',
-      status: 'good'
-    },
-    {
-      name: 'Fuel Efficiency',
-      current: 5.2,
-      optimized: 5.8,
-      improvement: 11.5,
-      unit: 'km/L',
-      status: 'good'
-    },
-    {
-      name: 'Cost per Delivery',
-      current: 14950,
-      optimized: 12560,
-      improvement: 16.0,
-      unit: currencySign(),
-      status: 'needs-improvement'
-    }
-  ]);
-
-  const [routeOptimizations, setRouteOptimizations] = useState<RouteOptimization[]>([]);
+  const [routes, setRoutes] = useState<any[]>([]);
+  const [trips, setTrips] = useState<any[]>([]);
+  const [vehicles, setVehicles] = useState<any[]>([]);
+  const [drivers, setDrivers] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await LogisticsService.getRoutes()) as any[];
-        const list = Array.isArray(raw) ? raw : [];
-        const mapped: RouteOptimization[] = list.map((r, idx) => ({
-          id: idx + 1,
-          routeId: String(r?.id ?? r?.routeId ?? ''),
-          routeName: r?.routeName ?? '',
-          origin: r?.origin ?? '',
-          destination: r?.destination ?? '',
-          currentDistance: Number(r?.currentDistance ?? 0),
-          optimizedDistance: Number(r?.optimizedDistance ?? 0),
-          distanceSaving: Number(r?.distanceSaving ?? 0),
-          currentTime: Number(r?.currentTime ?? 0),
-          optimizedTime: Number(r?.optimizedTime ?? 0),
-          timeSaving: Number(r?.timeSaving ?? 0),
-          currentCost: Number(r?.currentCost ?? 0),
-          optimizedCost: Number(r?.optimizedCost ?? 0),
-          costSaving: Number(r?.costSaving ?? 0),
-          savingPercentage: Number(r?.savingPercentage ?? 0),
-          recommendation: r?.recommendation ?? '',
-          status: (r?.status ?? 'pending') as RouteOptimization['status'], currency: r?.currency,
-        }));
-        if (!cancelled) setRouteOptimizations(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load routes');
-          setRouteOptimizations([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const [r, t, v, d] = await Promise.all([
+        LogisticsService.getRoutes(),
+        LogisticsService.getTrips(),
+        LogisticsService.getVehicles(),
+        LogisticsService.getDrivers(),
+      ]);
+      setRoutes(rowsOf(r));
+      setTrips(rowsOf(t));
+      setVehicles(rowsOf(v));
+      setDrivers(rowsOf(d));
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load the logistics records');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const [loadOptimizations, setLoadOptimizations] = useState<LoadOptimization[]>([
-    {
-      id: 1,
-      vehicleType: '32-Ft Truck',
-      currentUtilization: 68.5,
-      optimizedUtilization: 85.2,
-      improvement: 24.4,
-      currentTrips: 45,
-      optimizedTrips: 38,
-      tripReduction: 7,
-      costSaving: 105000,
-      recommendation: 'Consolidate partial loads and optimize packing sequence'
-    },
-    {
-      id: 2,
-      vehicleType: '40-Ft Truck',
-      currentUtilization: 75.8,
-      optimizedUtilization: 90.5,
-      improvement: 19.4,
-      currentTrips: 32,
-      optimizedTrips: 27,
-      tripReduction: 5,
-      costSaving: 95000,
-      recommendation: 'Better load planning with multi-customer consolidation'
-    },
-    {
-      id: 3,
-      vehicleType: '20-Ft Container',
-      currentUtilization: 82.3,
-      optimizedUtilization: 92.8,
-      improvement: 12.8,
-      currentTrips: 78,
-      optimizedTrips: 72,
-      tripReduction: 6,
-      costSaving: 54000,
-      recommendation: 'Implement dynamic load allocation system'
-    },
-    {
-      id: 4,
-      vehicleType: '24-Ft Truck',
-      currentUtilization: 71.2,
-      optimizedUtilization: 87.6,
-      improvement: 23.0,
-      currentTrips: 56,
-      optimizedTrips: 48,
-      tripReduction: 8,
-      costSaving: 88000,
-      recommendation: 'Combine small deliveries into single trips'
-    }
-  ]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const [driverOptimizations, setDriverOptimizations] = useState<DriverOptimization[]>([
-    {
-      id: 1,
-      driverName: 'Ramesh Sharma',
-      currentTripsPerMonth: 26,
-      optimizedTripsPerMonth: 32,
-      currentUtilization: 86.7,
-      optimizedUtilization: 95.2,
-      improvement: 9.8,
-      potentialRevenue: 360000,
-      recommendation: 'Assign 6 additional trips per month during available hours'
-    },
-    {
-      id: 2,
-      driverName: 'Suresh Kumar',
-      currentTripsPerMonth: 37,
-      optimizedTripsPerMonth: 42,
-      currentUtilization: 73.3,
-      optimizedUtilization: 88.5,
-      improvement: 20.7,
-      potentialRevenue: 135000,
-      recommendation: 'Optimize route assignments to reduce idle time'
-    },
-    {
-      id: 3,
-      driverName: 'Ganesh Patil',
-      currentTripsPerMonth: 30,
-      optimizedTripsPerMonth: 35,
-      currentUtilization: 93.3,
-      optimizedUtilization: 98.8,
-      improvement: 5.9,
-      potentialRevenue: 127500,
-      recommendation: 'Utilize remaining available hours with short-haul trips'
-    },
-    {
-      id: 4,
-      driverName: 'Vijay Singh',
-      currentTripsPerMonth: 22,
-      optimizedTripsPerMonth: 28,
-      currentUtilization: 83.3,
-      optimizedUtilization: 95.7,
-      improvement: 14.9,
-      potentialRevenue: 300000,
-      recommendation: 'Increase night shift utilization with long-haul routes'
-    }
-  ]);
+  const routeRows: RouteRow[] = useMemo(
+    () =>
+      routes.map((r) => ({
+        id: String(r.id),
+        name: r.routeName ?? r.routeCode ?? '',
+        from: r.originCity ?? r.originName ?? '',
+        to: r.destinationCity ?? r.destinationName ?? '',
+        distance: num(r.totalDistance),
+        hours: Math.round((num(r.estimatedDurationMinutes) / 60) * 10) / 10,
+        stops: num(r.numberOfStops),
+        cost: num(r.estimatedTotalCost),
+        currency: r.currency,
+        trips: num(r.totalTripsCompleted),
+        optimizedOn: r.isOptimized ? (r.lastOptimizedAt ?? r.updatedAt ?? null) : null,
+      })),
+    [routes],
+  );
 
-  const getStatusColor = (status: string) => {
-    const colors: { [key: string]: string } = {
-      'excellent': 'text-green-600 bg-green-50 border-green-200',
-      'good': 'text-blue-600 bg-blue-50 border-blue-200',
-      'needs-improvement': 'text-orange-600 bg-orange-50 border-orange-200',
-      'pending': 'text-yellow-600 bg-yellow-50 border-yellow-200',
-      'implemented': 'text-green-600 bg-green-50 border-green-200',
-      'rejected': 'text-red-600 bg-red-50 border-red-200'
-    };
-    return colors[status] || 'text-gray-600 bg-gray-50 border-gray-200';
-  };
+  const vehicleRows: VehicleRow[] = useMemo(
+    () =>
+      vehicles.map((v) => {
+        const loads = trips.filter((t) => t.vehicleId === v.id && num(t.loadWeight) > 0).map((t) => num(t.loadWeight));
+        const averageLoad = loads.length ? Math.round(loads.reduce((a, b) => a + b, 0) / loads.length) : 0;
+        const capacity = num(v.loadCapacity);
+        return {
+          id: String(v.id),
+          name: v.vehicleName ?? v.registrationNumber ?? '',
+          type: v.vehicleType ?? '',
+          capacity,
+          trips: loads.length,
+          averageLoad,
+          utilization: loads.length && capacity > 0 ? percentOf(averageLoad, capacity) : null,
+        };
+      }),
+    [vehicles, trips],
+  );
 
-  const handleOptimize = async () => {
-    setIsOptimizing(true);
+  const driverRows: DriverRow[] = useMemo(
+    () =>
+      drivers.map((d) => {
+        const own = trips.filter((t) => t.driverId === d.id);
+        const finished = own.filter((t) => String(t.status).toLowerCase() === 'completed');
+        return {
+          id: String(d.id),
+          name: d.fullName ?? [d.firstName, d.lastName].filter(Boolean).join(' '),
+          trips: num(d.totalTrips),
+          finished: finished.length,
+          onTime: finished.filter((t) => t.isOnTime).length,
+          distance: num(d.totalDistanceCovered),
+          rating: d.safetyRating == null ? null : num(d.safetyRating),
+        };
+      }),
+    [drivers, trips],
+  );
+
+  const finishedTrips = trips.filter((t) => String(t.status).toLowerCase() === 'completed');
+  const onTimeTrips = finishedTrips.filter((t) => t.isOnTime).length;
+  const usedVehicles = vehicleRows.filter((v) => v.utilization !== null);
+  const averageUtilization = usedVehicles.length
+    ? Math.round(usedVehicles.reduce((sum, v) => sum + (v.utilization ?? 0), 0) / usedVehicles.length)
+    : null;
+  const multiStop = routeRows.filter((r) => r.stops > 1);
+
+  const optimize = async (route?: RouteRow) => {
+    setBusy(route?.id ?? 'all');
     try {
-      const result = await routeService.optimizeAllRoutes();
-      // Mark the routes the backend actually re-sequenced as implemented.
-      const optimizedIds = new Set(
-        (result.routes ?? []).filter((r) => r.reordered).map((r) => r.id),
-      );
-      setRouteOptimizations((prev) =>
-        prev.map((r) =>
-          optimizedIds.has(r.routeId)
-            ? { ...r, status: 'implemented' as const }
-            : r,
-        ),
-      );
+      if (route) {
+        await routeService.optimizeRoute(route.id);
+        toast({ title: 'Route optimised', description: `The stops of ${route.name} were put in the shortest order.` });
+      } else {
+        const result = await routeService.optimizeAllRoutes();
+        toast({
+          title: 'Routes optimised',
+          description: `${result.routesOptimized} of ${result.routesConsidered} active routes were put in a new order (${result.stopsReordered} stops moved).`,
+        });
+      }
+      await load();
+    } catch (err) {
       toast({
-        title: 'Optimization complete',
-        description:
-          `${result.routesOptimized} of ${result.routesConsidered} active route(s) re-sequenced ` +
-          `(${result.stopsReordered} stop(s) reordered).`,
-        variant: 'success',
-      });
-    } catch (error) {
-      toast({
-        title: 'Optimization failed',
-        description: error instanceof Error ? error.message : 'Please try again.',
+        title: 'Not optimised',
+        description: err instanceof Error ? err.message : 'Please try again.',
         variant: 'destructive',
       });
     } finally {
-      setIsOptimizing(false);
+      setBusy(null);
     }
   };
 
-  const totalRouteSavings = routeOptimizations.reduce((sum, r) => sum + (Number(r.costSaving) || 0), 0);
-  const totalLoadSavings = loadOptimizations.reduce((sum, l) => sum + (Number(l.costSaving) || 0), 0);
-  const totalDriverRevenue = driverOptimizations.reduce((sum, d) => sum + (Number(d.potentialRevenue) || 0), 0);
-  const totalSavings = totalRouteSavings + totalLoadSavings + totalDriverRevenue;
+  const tiles = [
+    { label: 'Active routes', value: String(routeRows.length), note: `${multiStop.length} with more than one stop` },
+    {
+      label: 'Routes optimised',
+      value: String(routeRows.filter((r) => r.optimizedOn).length),
+      note: 'Stops in the shortest order',
+    },
+    {
+      label: 'Average load',
+      value: averageUtilization === null ? '-' : `${averageUtilization}%`,
+      note: 'Of vehicle capacity, on recorded trips',
+    },
+    {
+      label: 'Trips on time',
+      value: finishedTrips.length ? `${percentOf(onTimeTrips, finishedTrips.length)}%` : '-',
+      note: `${onTimeTrips} of ${finishedTrips.length} completed trips`,
+    },
+  ];
 
   return (
     <div className="p-3 space-y-2">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-gray-900 flex items-center space-x-2">
-            <span>Logistics Optimization</span>
-          </h1>
-          <p className="text-gray-600 mt-1">Optimization recommendations for cost and efficiency</p>
+          <h1 className="text-xl font-semibold text-gray-900">Logistics Optimization</h1>
+          <p className="text-sm text-gray-600 mt-1">Routes, vehicle loads and driver performance from the recorded trips</p>
         </div>
-        <div className="flex items-center space-x-3">
-          <button 
-            onClick={handleOptimize}
-            disabled={isOptimizing}
-            className={`px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2 ${isOptimizing ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            {isOptimizing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            <span>{isOptimizing ? 'Optimizing...' : 'Run Optimization'}</span>
-          </button>
-          <button
-            onClick={handleExportReport}
-            disabled={isExporting}
-            className={`px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 ${isExporting ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <Download className="w-4 h-4" />
-            <span>{isExporting ? 'Exporting...' : 'Export Report'}</span>
-          </button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={() => exportToCsv('logistics-routes', routeRows as unknown as Record<string, unknown>[])}>
+            <Download />
+            Export
+          </Button>
+          <Button onClick={() => optimize()} disabled={busy !== null || routeRows.length === 0}>
+            <Play />
+            {busy === 'all' ? 'Optimising…' : 'Optimise all routes'}
+          </Button>
         </div>
       </div>
 
-      {isLoading && (
-        <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading routes…
-        </div>
-      )}
-      {loadError && !isLoading && (
+      {isLoading && <p className="text-sm text-gray-500">Loading routes and trips…</p>}
+      {loadError && (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
         </div>
       )}
 
-      {/* Potential Savings Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between mb-2">
-            <Banknote className="h-4 w-4 text-gray-400" />
-            <TrendingUp className="h-4 w-4 text-gray-400" />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        {tiles.map((tile) => (
+          <div key={tile.label} className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+            <p className="text-sm font-medium text-gray-600">{tile.label}</p>
+            <p className="text-xl font-semibold text-gray-900">{tile.value}</p>
+            <p className="text-xs text-gray-500 mt-1">{tile.note}</p>
           </div>
-          <div className="text-xl font-semibold text-gray-900">{compactMoney(totalSavings, sharedCurrency(routeOptimizations))}</div>
-          <div className="text-sm font-medium text-gray-600">Total Potential Savings</div>
-          <div className="text-xs text-gray-600 mt-1">Per month</div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between mb-2">
-            <MapPin className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalRouteSavings, sharedCurrency(routeOptimizations))}</span>
-          </div>
-          <div className="text-sm font-medium text-gray-600">Route Optimization</div>
-          <div className="text-xs text-gray-600 mt-1">{routeOptimizations.length} routes analyzed</div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between mb-2">
-            <Package className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalLoadSavings)}</span>
-          </div>
-          <div className="text-sm font-medium text-gray-600">Load Optimization</div>
-          <div className="text-xs text-gray-600 mt-1">{loadOptimizations.reduce((sum, l) => sum + (Number(l.tripReduction) || 0), 0)} trips saved</div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between mb-2">
-            <Truck className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">{compactMoney(totalDriverRevenue)}</span>
-          </div>
-          <div className="text-sm font-medium text-gray-600">Driver Optimization</div>
-          <div className="text-xs text-gray-600 mt-1">Additional revenue potential</div>
-        </div>
+        ))}
       </div>
 
-      {/* Optimization Metrics */}
-      <div className="bg-white rounded-lg p-3">
-        <h2 className="text-base font-semibold text-gray-900 mb-2">Optimization Metrics</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {metrics.map((metric, index) => (
-            <div key={index} className="border border-gray-200 rounded-lg p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-medium text-gray-900">{metric.name}</h3>
-                <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(metric.status)}`}>
-                  {(metric.status ?? '').replace('-', ' ').toUpperCase()}
-                </span>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Current:</span>
-                  <span className="font-semibold text-gray-900">
-                    {metric.unit === '₹' ? currencySign() : ''}{(metric.current ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Optimized:</span>
-                  <span className="font-semibold text-green-600">
-                    {metric.unit === '₹' ? currencySign() : ''}{(metric.optimized ?? 0).toLocaleString()}{metric.unit === '₹' ? '' : metric.unit}
-                  </span>
-                </div>
-                <div className="pt-2 border-t border-gray-200">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Improvement:</span>
-                    <div className="flex items-center space-x-1">
-                      <TrendingUp className="w-4 h-4 text-green-600" />
-                      <span className="font-semibold text-green-600">{Number(metric.improvement ?? 0).toFixed(1)}%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="bg-white rounded-lg border border-gray-200 p-3">
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Routes</h2>
+        <DataGrid emptyText="No routes yet.">
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>From</th>
+              <th>To</th>
+              <th className="text-right">Distance (km)</th>
+              <th className="text-right">Time (h)</th>
+              <th className="text-right">Stops</th>
+              <th className="text-right">Cost per trip</th>
+              <th className="text-right">Trips done</th>
+              <th>Optimised</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {routeRows.map((r) => (
+              <tr key={r.id}>
+                <td className="font-medium text-gray-900">{r.name}</td>
+                <td>{r.from}</td>
+                <td>{r.to}</td>
+                <td className="text-right">{r.distance.toLocaleString()}</td>
+                <td className="text-right">{r.hours}</td>
+                <td className="text-right">{r.stops}</td>
+                <td className="text-right">
+                  {currencySign(r.currency)}
+                  {r.cost.toLocaleString()}
+                </td>
+                <td className="text-right">{r.trips}</td>
+                <td>{r.optimizedOn ? dateText(r.optimizedOn) : 'Not yet'}</td>
+                <td>
+                  {r.stops > 1 ? (
+                    <Button size="sm" variant="outline" onClick={() => optimize(r)} disabled={busy !== null}>
+                      {busy === r.id ? 'Optimising…' : 'Optimise'}
+                    </Button>
+                  ) : (
+                    <span className="text-xs text-gray-500">Direct route</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataGrid>
       </div>
 
-      {/* Route Optimization */}
-      <div className="bg-white rounded-lg overflow-hidden">
-        <div className="p-3 border-b border-gray-200">
-          <h2 className="text-base font-semibold text-gray-900">Route Optimization Recommendations</h2>
-          <p className="text-sm text-gray-600 mt-1">Optimize routes for distance, time, and cost savings</p>
-        </div>
-        <div className="overflow-x-auto">
-          <DataGrid>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Vehicle loads</h2>
+          <DataGrid emptyText="No vehicles yet.">
             <thead>
               <tr>
-                <th>Route</th>
-                <th>Distance Saving</th>
-                <th>Time Saving</th>
-                <th>Cost Saving</th>
-                <th>Recommendation</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>Vehicle</th>
+                <th>Type</th>
+                <th className="text-right">Capacity (kg)</th>
+                <th className="text-right">Trips</th>
+                <th className="text-right">Average load (kg)</th>
+                <th className="text-right">Used</th>
               </tr>
             </thead>
             <tbody>
-              {routeOptimizations.map((route) => (
-                <tr key={route.id}>
-                  <td>
-                    <div className="font-medium text-gray-900">{route.routeName}</div>
-                    <div className="text-gray-600">{route.origin} → {route.destination}</div>
-                  </td>
-                  <td>
-                    <div className="font-semibold text-green-600">{route.distanceSaving} km</div>
-                    <div className="text-xs text-gray-500">{route.currentDistance} → {route.optimizedDistance} km</div>
-                  </td>
-                  <td>
-                    <div className="font-semibold text-blue-600">{Number(route.timeSaving ?? 0).toFixed(1)}h</div>
-                    <div className="text-xs text-gray-500">{route.currentTime} → {route.optimizedTime}h</div>
-                  </td>
-                  <td>
-                    <div className="font-semibold text-green-600">{currencySign(route.currency)}{(route.costSaving ?? 0).toLocaleString()}</div>
-                    <div className="text-xs text-gray-500">{route.savingPercentage}% saving</div>
-                  </td>
-                  <td>
-                    <div className="text-gray-700 max-w-xs">{route.recommendation}</div>
-                  </td>
-                  <td>
-                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(route.status)}`}>
-                      {(route.status ?? '').toUpperCase()}
-                    </span>
-                  </td>
-                  <td>
-                    {route.status === 'pending' && (
-                      <button
-                        onClick={() => handleImplementOptimization(route)}
-                        disabled={implementingId === route.id}
-                        className="text-purple-600 hover:text-purple-800 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {implementingId === route.id ? 'Implementing...' : 'Implement'}
-                      </button>
-                    )}
-                    {route.status === 'implemented' && (
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                    )}
-                  </td>
+              {vehicleRows.map((v) => (
+                <tr key={v.id}>
+                  <td className="font-medium text-gray-900">{v.name}</td>
+                  <td>{v.type}</td>
+                  <td className="text-right">{v.capacity.toLocaleString()}</td>
+                  <td className="text-right">{v.trips}</td>
+                  <td className="text-right">{v.trips ? v.averageLoad.toLocaleString() : '-'}</td>
+                  <td className="text-right">{v.utilization === null ? '-' : `${v.utilization}%`}</td>
                 </tr>
               ))}
             </tbody>
           </DataGrid>
         </div>
-      </div>
 
-      {/* Load & Driver Optimization */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-        {/* Load Optimization */}
-        <div className="bg-white rounded-lg overflow-hidden">
-          <div className="p-3 border-b border-gray-200">
-            <h2 className="text-base font-semibold text-gray-900">Load Optimization</h2>
-            <p className="text-sm text-gray-600 mt-1">Improve vehicle load utilization</p>
-          </div>
-          <div className="p-3 space-y-2">
-            {loadOptimizations.map((load) => (
-              <div key={load.id} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-medium text-gray-900">{load.vehicleType}</h3>
-                  <span className="text-sm font-semibold text-green-600">
-                    +{Number(load.improvement ?? 0).toFixed(1)}%
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Utilization:</span>
-                    <span className="font-semibold text-gray-900">
-                      {load.currentUtilization}% → {load.optimizedUtilization}%
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Trip Reduction:</span>
-                    <span className="font-semibold text-green-600">{load.tripReduction} trips</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Cost Saving:</span>
-                    <span className="font-semibold text-green-600">{currencySign()}{(load.costSaving ?? 0).toLocaleString()}</span>
-                  </div>
-                  <div className="pt-2 border-t border-gray-200">
-                    <p className="text-xs text-gray-600">{load.recommendation}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Driver Optimization */}
-        <div className="bg-white rounded-lg overflow-hidden">
-          <div className="p-3 border-b border-gray-200">
-            <h2 className="text-base font-semibold text-gray-900">Driver Utilization</h2>
-            <p className="text-sm text-gray-600 mt-1">Maximize driver productivity</p>
-          </div>
-          <div className="p-3 space-y-2">
-            {driverOptimizations.map((driver) => (
-              <div key={driver.id} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-medium text-gray-900">{driver.driverName}</h3>
-                  <span className="text-sm font-semibold text-purple-600">
-                    +{Number(driver.improvement ?? 0).toFixed(1)}%
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Trips/Month:</span>
-                    <span className="font-semibold text-gray-900">
-                      {driver.currentTripsPerMonth} → {driver.optimizedTripsPerMonth}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Utilization:</span>
-                    <span className="font-semibold text-gray-900">
-                      {driver.currentUtilization}% → {driver.optimizedUtilization}%
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Additional Revenue:</span>
-                    <span className="font-semibold text-purple-600">{currencySign()}{(driver.potentialRevenue ?? 0).toLocaleString()}</span>
-                  </div>
-                  <div className="pt-2 border-t border-gray-200">
-                    <p className="text-xs text-gray-600">{driver.recommendation}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <h2 className="text-base font-semibold text-gray-900 mb-2">Drivers</h2>
+          <DataGrid emptyText="No drivers yet.">
+            <thead>
+              <tr>
+                <th>Driver</th>
+                <th className="text-right">Total trips</th>
+                <th className="text-right">Distance (km)</th>
+                <th className="text-right">On time</th>
+                <th className="text-right">Safety rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              {driverRows.map((d) => (
+                <tr key={d.id}>
+                  <td className="font-medium text-gray-900">{d.name}</td>
+                  <td className="text-right">{d.trips}</td>
+                  <td className="text-right">{d.distance.toLocaleString()}</td>
+                  <td className="text-right">{d.finished ? `${d.onTime} of ${d.finished}` : '-'}</td>
+                  <td className="text-right">{d.rating === null ? '-' : d.rating.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataGrid>
         </div>
       </div>
     </div>

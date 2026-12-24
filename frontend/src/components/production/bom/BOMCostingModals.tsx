@@ -1,23 +1,9 @@
 'use client';
 
-import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { percentText } from '@/lib/date-text';
-import React, { useState } from 'react';
-import { X, Calculator, TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
+import React from 'react';
+import { X, Calculator } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
-
-interface ComponentCostChange {
-  id: string;
-  name: string;
-  partNumber: string;
-  quantity: number;
-  oldCost: number;
-  newCost: number;
-  totalOldCost: number;
-  totalNewCost: number;
-  changePercent: number;
-}
 
 interface CostSummary {
   material: number;
@@ -29,437 +15,62 @@ interface CostSummary {
 interface RecalculateCostsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onRecalculate: (options: RecalculateOptions) => void;
+  onRecalculate: () => void;
   currentCosts: CostSummary;
-  componentChanges?: ComponentCostChange[];
 }
 
-export interface RecalculateOptions {
-  updateSupplierPrices: boolean;
-  updateLaborRates: boolean;
-  updateOverheadAllocation: boolean;
-  createNewVersion: boolean;
-}
-
+/** Confirms a cost roll-up of the BOMs and shows the stored costs it starts from. */
 export const RecalculateCostsModal: React.FC<RecalculateCostsModalProps> = ({
   isOpen,
   onClose,
   onRecalculate,
   currentCosts,
-  componentChanges = [],
 }) => {
-  const [updateSupplierPrices, setUpdateSupplierPrices] = useState(true);
-  const [updateLaborRates, setUpdateLaborRates] = useState(false);
-  const [updateOverheadAllocation, setUpdateOverheadAllocation] = useState(false);
-  const [createNewVersion, setCreateNewVersion] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
-
-  // Mock preview data - in real app, this would come from API
-  const previewChanges: ComponentCostChange[] = componentChanges.length > 0 ? componentChanges : [
-    {
-      id: 'COMP-001',
-      name: 'Stainless Steel Sheet',
-      partNumber: 'SS-304-001',
-      quantity: 10,
-      oldCost: 850,
-      newCost: 920,
-      totalOldCost: 8500,
-      totalNewCost: 9200,
-      changePercent: 8.24,
-    },
-    {
-      id: 'COMP-002',
-      name: 'Handle Assembly',
-      partNumber: 'HDL-ALM-002',
-      quantity: 20,
-      oldCost: 120,
-      newCost: 135,
-      totalOldCost: 2400,
-      totalNewCost: 2700,
-      changePercent: 12.5,
-    },
-    {
-      id: 'COMP-003',
-      name: 'Drawer Slide',
-      partNumber: 'DRW-SLD-003',
-      quantity: 30,
-      oldCost: 85,
-      newCost: 82,
-      totalOldCost: 2550,
-      totalNewCost: 2460,
-      changePercent: -3.53,
-    },
-    {
-      id: 'COMP-004',
-      name: 'Hinges Set',
-      partNumber: 'HNG-SET-004',
-      quantity: 15,
-      oldCost: 45,
-      newCost: 48,
-      totalOldCost: 675,
-      totalNewCost: 720,
-      changePercent: 6.67,
-    },
-  ];
-
-  // Calculate preview totals
-  const previewTotalOldCost = previewChanges.reduce((sum, item) => sum + (Number(item.totalOldCost) || 0), 0);
-  const previewTotalNewCost = previewChanges.reduce((sum, item) => sum + (Number(item.totalNewCost) || 0), 0);
-  const previewTotalChange = previewTotalNewCost - previewTotalOldCost;
-  const previewChangePercent = percentText(previewTotalChange, previewTotalOldCost, 2);
-
-  // Calculate new costs based on options
-  const calculateNewCosts = (): CostSummary => {
-    let newMaterial = currentCosts.material;
-    let newLabor = currentCosts.labor;
-    let newOverhead = currentCosts.overhead;
-
-    if (updateSupplierPrices) {
-      newMaterial = previewTotalNewCost;
-    }
-
-    if (updateLaborRates) {
-      newLabor = currentCosts.labor * 1.05; // 5% increase example
-    }
-
-    if (updateOverheadAllocation) {
-      newOverhead = (newMaterial + newLabor) * 0.15; // 15% overhead example
-    }
-
-    return {
-      material: newMaterial,
-      labor: newLabor,
-      overhead: newOverhead,
-      total: newMaterial + newLabor + newOverhead,
-    };
-  };
-
-  const newCosts = calculateNewCosts();
-  const totalCostChange = newCosts.total - currentCosts.total;
-  const totalChangePercent = percentText(totalCostChange, currentCosts.total, 2);
-  const showWarning = parseFloat(totalChangePercent) > 10;
-
-  const handleRecalculate = () => {
-    const options: RecalculateOptions = {
-      updateSupplierPrices,
-      updateLaborRates,
-      updateOverheadAllocation,
-      createNewVersion,
-    };
-    onRecalculate(options);
-    onClose();
-  };
-
-  const formatCurrency = (amount: number) => {
-    return `${currencySign()}${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
-
   if (!isOpen) return null;
+
+  const money = (amount: number) =>
+    `${currencySign()}${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const tiles = [
+    { label: 'Material', value: currentCosts.material },
+    { label: 'Labour', value: currentCosts.labor },
+    { label: 'Overhead', value: currentCosts.overhead },
+    { label: 'Total', value: currentCosts.total },
+  ];
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="sticky top-0 px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <Calculator className="h-4 w-4" />
-            <div>
-              <h2 className="text-base font-semibold">Recalculate BOM Costs</h2>
-              <p className="text-sm opacity-90">Update costs from latest pricing data</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 rounded p-1 transition-colors">
-            <X className="h-4 w-4" />
-          </button>
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="px-3 py-2 flex items-center justify-between border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Recalculate BOM costs</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+            <X />
+          </Button>
         </div>
 
-        <div className="p-3 space-y-2">
-          {/* Current Cost Summary */}
+        <div className="p-3 space-y-3">
+          <p className="text-sm text-gray-600">
+            Adds up the component costs of every BOM again, together with its operation and overhead costs, and saves the
+            new totals.
+          </p>
           <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              Current Cost Summary
-            </h3>
-            <div className="grid grid-cols-4 gap-2">
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <p className="text-xs text-gray-600 font-medium mb-1">Material Cost</p>
-                <p className="text-xl font-semibold text-gray-900">{formatCurrency(currentCosts.material)}</p>
-              </div>
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <p className="text-xs text-gray-600 font-medium mb-1">Labor Cost</p>
-                <p className="text-xl font-semibold text-gray-900">{formatCurrency(currentCosts.labor)}</p>
-              </div>
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <p className="text-xs text-gray-600 font-medium mb-1">Overhead</p>
-                <p className="text-xl font-semibold text-gray-900">{formatCurrency(currentCosts.overhead)}</p>
-              </div>
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <p className="text-xs text-gray-600 font-medium mb-1">Total Cost</p>
-                <p className="text-xl font-semibold text-gray-900">{formatCurrency(currentCosts.total)}</p>
-              </div>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">Costs now</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {tiles.map((tile) => (
+                <div key={tile.label} className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs text-gray-600 font-medium mb-1">{tile.label}</p>
+                  <p className="text-base font-semibold text-gray-900">{money(tile.value)}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Recalculation Options */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Recalculation Options</h3>
-            <div className="space-y-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={updateSupplierPrices}
-                  onChange={(e) => setUpdateSupplierPrices(e.target.checked)}
-                  className="w-5 h-5 text-orange-600 rounded mt-0.5"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-900 group-hover:text-orange-600 transition-colors">
-                    Update from latest supplier prices
-                  </span>
-                  <p className="text-xs text-gray-500 mt-0.5">Fetch current prices from supplier catalog and contracts</p>
-                </div>
-              </label>
-
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={updateLaborRates}
-                  onChange={(e) => setUpdateLaborRates(e.target.checked)}
-                  className="w-5 h-5 text-orange-600 rounded mt-0.5"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-900 group-hover:text-orange-600 transition-colors">
-                    Update labor rates
-                  </span>
-                  <p className="text-xs text-gray-500 mt-0.5">Apply current labor rates from work center definitions</p>
-                </div>
-              </label>
-
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={updateOverheadAllocation}
-                  onChange={(e) => setUpdateOverheadAllocation(e.target.checked)}
-                  className="w-5 h-5 text-orange-600 rounded mt-0.5"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-900 group-hover:text-orange-600 transition-colors">
-                    Update overhead allocation
-                  </span>
-                  <p className="text-xs text-gray-500 mt-0.5">Recalculate overhead based on current allocation rates</p>
-                </div>
-              </label>
-
-              <label className="flex items-start gap-3 cursor-pointer group">
-                <input
-                  type="checkbox"
-                  checked={createNewVersion}
-                  onChange={(e) => setCreateNewVersion(e.target.checked)}
-                  className="w-5 h-5 text-orange-600 rounded mt-0.5"
-                />
-                <div>
-                  <span className="text-sm font-medium text-gray-900 group-hover:text-orange-600 transition-colors">
-                    Create new version after recalculation
-                  </span>
-                  <p className="text-xs text-gray-500 mt-0.5">Save current version and create new one with updated costs</p>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Preview Changes Section */}
-          {updateSupplierPrices && (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
-                  Preview Changes
-                </h3>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowPreview(!showPreview)}
-                >
-                  {showPreview ? 'Hide Details' : 'Show Details'}
-                </Button>
-              </div>
-
-              {/* Components that will be updated */}
-              {showPreview && (
-                <div className="bg-gray-50 rounded-lg border border-gray-200 overflow-hidden mb-2">
-                  <div className="overflow-x-auto">
-                    <DataGrid emptyText={null}>
-                      <thead>
-                        <tr>
-                          <th>Component</th>
-                          <th>Part Number</th>
-                          <th className="text-right">Qty</th>
-                          <th className="text-right">Old Cost</th>
-                          <th className="text-right">New Cost</th>
-                          <th className="text-right">Total Old</th>
-                          <th className="text-right">Total New</th>
-                          <th className="text-right">Change</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {previewChanges.map((item) => (
-                          <tr key={item.id}>
-                            <td className="text-gray-900">{item.name}</td>
-                            <td className="text-gray-600">{item.partNumber}</td>
-                            <td className="text-gray-900 text-right">{item.quantity}</td>
-                            <td className="text-gray-900 text-right">{formatCurrency(item.oldCost)}</td>
-                            <td className="text-gray-900 text-right">{formatCurrency(item.newCost)}</td>
-                            <td className="text-gray-900 text-right">{formatCurrency(item.totalOldCost)}</td>
-                            <td className="text-gray-900 text-right font-medium">{formatCurrency(item.totalNewCost)}</td>
-                            <td className="text-right">
-                              <div className="flex items-center justify-end gap-1">
-                                {item.changePercent > 0 ? (
-                                  <TrendingUp className="h-4 w-4 text-red-600" />
-                                ) : (
-                                  <TrendingDown className="h-4 w-4 text-green-600" />
-                                )}
-                                <span className={`font-semibold ${item.changePercent > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                  {item.changePercent > 0 ? '+' : ''}{Number(item.changePercent ?? 0).toFixed(2)}%
-                                </span>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </DataGrid>
-                  </div>
-                </div>
-              )}
-
-              {/* Total Cost Impact */}
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-700 mb-1">Total Material Cost Impact</p>
-                    <div className="flex items-center gap-2">
-                      <div className="text-sm text-gray-600">
-                        <span className="font-semibold">Old Total:</span> {formatCurrency(previewTotalOldCost)}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-semibold">New Total:</span> {formatCurrency(previewTotalNewCost)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="flex items-center gap-2 justify-end mb-1">
-                      {previewTotalChange > 0 ? (
-                        <TrendingUp className="h-4 w-4 text-gray-400" />
-                      ) : (
-                        <TrendingDown className="h-4 w-4 text-gray-400" />
-                      )}
-                      <span className={`text-xl font-semibold ${previewTotalChange > 0 ? 'text-gray-600' : 'text-gray-600'}`}>
-                        {previewTotalChange > 0 ? '+' : ''}{formatCurrency(previewTotalChange)}
-                      </span>
-                    </div>
-                    <p className={`text-sm font-semibold ${previewTotalChange > 0 ? 'text-gray-600' : 'text-gray-600'}`}>
-                      {previewTotalChange > 0 ? '+' : ''}{previewChangePercent}% change
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* New Total Cost Summary */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              Projected New Costs
-            </h3>
-            <div className="grid grid-cols-4 gap-2">
-              <div className={`p-3 rounded-lg border-2 ${
-                updateSupplierPrices
-                  ? 'bg-blue-50 border-blue-300'
-                  : 'bg-gray-50 border-gray-200'
-              }`}>
-                <p className={`text-xs font-medium mb-1 ${
-                  updateSupplierPrices ? 'text-blue-600' : 'text-gray-500'
-                }`}>Material Cost</p>
-                <p className={`text-xl font-semibold ${
-                  updateSupplierPrices ? 'text-blue-900' : 'text-gray-600'
-                }`}>{formatCurrency(newCosts.material)}</p>
-                {updateSupplierPrices && (
-                  <p className="text-xs text-blue-600 mt-1">
-                    {((newCosts.material - currentCosts.material) / currentCosts.material * 100).toFixed(2)}%
-                  </p>
-                )}
-              </div>
-              <div className={`p-3 rounded-lg border-2 ${
-                updateLaborRates
-                  ? 'bg-green-50 border-green-300'
-                  : 'bg-gray-50 border-gray-200'
-              }`}>
-                <p className={`text-xs font-medium mb-1 ${
-                  updateLaborRates ? 'text-green-600' : 'text-gray-500'
-                }`}>Labor Cost</p>
-                <p className={`text-xl font-semibold ${
-                  updateLaborRates ? 'text-green-900' : 'text-gray-600'
-                }`}>{formatCurrency(newCosts.labor)}</p>
-                {updateLaborRates && (
-                  <p className="text-xs text-green-600 mt-1">
-                    +{((newCosts.labor - currentCosts.labor) / currentCosts.labor * 100).toFixed(2)}%
-                  </p>
-                )}
-              </div>
-              <div className={`p-3 rounded-lg border-2 ${
-                updateOverheadAllocation
-                  ? 'bg-purple-50 border-purple-300'
-                  : 'bg-gray-50 border-gray-200'
-              }`}>
-                <p className={`text-xs font-medium mb-1 ${
-                  updateOverheadAllocation ? 'text-purple-600' : 'text-gray-500'
-                }`}>Overhead</p>
-                <p className={`text-xl font-semibold ${
-                  updateOverheadAllocation ? 'text-purple-900' : 'text-gray-600'
-                }`}>{formatCurrency(newCosts.overhead)}</p>
-                {updateOverheadAllocation && (
-                  <p className="text-xs text-purple-600 mt-1">
-                    {((newCosts.overhead - currentCosts.overhead) / currentCosts.overhead * 100).toFixed(2)}%
-                  </p>
-                )}
-              </div>
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <p className="text-xs text-gray-600 font-medium mb-1">New Total Cost</p>
-                <p className="text-xl font-semibold text-gray-900">{formatCurrency(newCosts.total)}</p>
-                <p className={`text-xs font-semibold mt-1 ${
-                  parseFloat(totalChangePercent) > 0 ? 'text-gray-600' : 'text-gray-600'
-                }`}>
-                  {parseFloat(totalChangePercent) > 0 ? '+' : ''}{totalChangePercent}% from current
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Warning Message */}
-          {showWarning && (
-            <div className="bg-red-50 border-2 border-red-300 rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="h-4 w-4 text-red-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-semibold text-red-900 mb-1">Significant Cost Increase Detected</h4>
-                <p className="text-sm text-red-800">
-                  The recalculated costs represent an increase of more than 10% ({totalChangePercent}%).
-                  This may impact product pricing, margins, and profitability. Please review the changes carefully
-                  before proceeding with the recalculation.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Footer Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-200">
-            <Button
-              variant="outline"
-              onClick={onClose}
-            >
+            <Button variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button
-              onClick={handleRecalculate}
-              disabled={!updateSupplierPrices && !updateLaborRates && !updateOverheadAllocation}
-            >
+            <Button onClick={onRecalculate}>
               <Calculator />
-              Recalculate Costs
+              Recalculate costs
             </Button>
           </div>
         </div>

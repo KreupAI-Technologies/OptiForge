@@ -31,7 +31,7 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
 
-  const [mockDesktops, setMockDesktops] = useState<DesktopAsset[]>([]);
+  const [loadedDesktops, setLoadedDesktops] = useState<DesktopAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -66,7 +66,7 @@ export default function Page() {
         condition: 'good',
         location: addForm.location,
       };
-      setMockDesktops((prev) => [newRow, ...prev]);
+      setLoadedDesktops((prev) => [newRow, ...prev]);
       setShowAdd(false);
       setAddForm({ brand: '', model: '', serialNumber: '', cost: '', location: '' });
     } catch (err) {
@@ -85,7 +85,7 @@ export default function Page() {
         const rows = await HrAssetsService.getAssetItems('desktop');
         if (cancelled) return;
         {
-          setMockDesktops(
+          setLoadedDesktops(
             rows.map((r) => ({
               id: r.id,
               assetTag: r.assetTag || '',
@@ -119,14 +119,14 @@ export default function Page() {
     };
   }, []);
 
-  const filteredDesktops = mockDesktops.filter(d => selectedStatus === 'all' || d.status === selectedStatus);
+  const filteredDesktops = loadedDesktops.filter(d => selectedStatus === 'all' || d.status === selectedStatus);
 
   const stats = useMemo(() => ({
-    total: mockDesktops.length,
-    allocated: mockDesktops.filter(d => d.status === 'allocated').length,
-    available: mockDesktops.filter(d => d.status === 'available').length,
-    maintenance: mockDesktops.filter(d => d.status === 'maintenance').length
-  }), [mockDesktops]);
+    total: loadedDesktops.length,
+    allocated: loadedDesktops.filter(d => d.status === 'allocated').length,
+    available: loadedDesktops.filter(d => d.status === 'available').length,
+    maintenance: loadedDesktops.filter(d => d.status === 'maintenance').length
+  }), [loadedDesktops]);
 
   const statusColors = {
     available: 'bg-green-100 text-green-700',
@@ -249,7 +249,7 @@ export default function Page() {
               item={{ id: desktop.id, status: desktop.status, assignedTo: desktop.assignedTo ?? null }}
               label={[desktop.assetTag, ((desktop as any).brand ?? ''), ((desktop as any).model ?? '')].filter(Boolean).join(' ')}
               onChanged={(it) =>
-                setMockDesktops((prev) =>
+                setLoadedDesktops((prev) =>
                   prev.map((x) =>
                     x.id === it.id
                       ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }

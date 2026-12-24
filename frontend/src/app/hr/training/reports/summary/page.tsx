@@ -28,7 +28,7 @@ interface TopTraining {
 
 export default function TrainingSummaryPage() {
   const [selectedPeriod, setSelectedPeriod] = useState('2024-q3');
-  const [mockDepartmentData, setMockDepartmentData] = useState<DepartmentTraining[]>([]);
+  const [departmentData, setDepartmentData] = useState<DepartmentTraining[]>([]);
   const [topTrainings, setTopTrainings] = useState<TopTraining[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -97,13 +97,13 @@ export default function TrainingSummaryPage() {
           .slice(0, 5);
 
         if (!cancelled) {
-          setMockDepartmentData(deptRows);
+          setDepartmentData(deptRows);
           setTopTrainings(top);
         }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load training summary');
-          setMockDepartmentData([]);
+          setDepartmentData([]);
           setTopTrainings([]);
         }
       } finally {
@@ -117,16 +117,16 @@ export default function TrainingSummaryPage() {
   }, []);
 
   const overallStats = {
-    totalEmployees: mockDepartmentData.reduce((sum, d) => sum + (Number(d.employees) || 0), 0),
-    totalProgramsCompleted: mockDepartmentData.reduce((sum, d) => sum + (Number(d.programsCompleted) || 0), 0),
-    totalProgramsInProgress: mockDepartmentData.reduce((sum, d) => sum + (Number(d.programsInProgress) || 0), 0),
-    totalHours: mockDepartmentData.reduce((sum, d) => sum + (Number(d.totalHours) || 0), 0),
-    totalCertifications: mockDepartmentData.reduce((sum, d) => sum + (Number(d.certifications) || 0), 0),
-    avgCompletion: mockDepartmentData.length > 0
-      ? Math.round(mockDepartmentData.reduce((sum, d) => sum + (Number(d.avgCompletion) || 0), 0) / (mockDepartmentData.length || 1))
+    totalEmployees: departmentData.reduce((sum, d) => sum + (Number(d.employees) || 0), 0),
+    totalProgramsCompleted: departmentData.reduce((sum, d) => sum + (Number(d.programsCompleted) || 0), 0),
+    totalProgramsInProgress: departmentData.reduce((sum, d) => sum + (Number(d.programsInProgress) || 0), 0),
+    totalHours: departmentData.reduce((sum, d) => sum + (Number(d.totalHours) || 0), 0),
+    totalCertifications: departmentData.reduce((sum, d) => sum + (Number(d.certifications) || 0), 0),
+    avgCompletion: departmentData.length > 0
+      ? Math.round(departmentData.reduce((sum, d) => sum + (Number(d.avgCompletion) || 0), 0) / (departmentData.length || 1))
       : 0,
-    totalBudgetSpent: mockDepartmentData.reduce((sum, d) => sum + (Number(d.budgetSpent) || 0), 0),
-    totalBudget: mockDepartmentData.reduce((sum, d) => sum + (Number(d.budgetTotal) || 0), 0)
+    totalBudgetSpent: departmentData.reduce((sum, d) => sum + (Number(d.budgetSpent) || 0), 0),
+    totalBudget: departmentData.reduce((sum, d) => sum + (Number(d.budgetTotal) || 0), 0)
   };
 
   const avgHoursPerEmployee = overallStats.totalEmployees > 0
@@ -309,7 +309,7 @@ export default function TrainingSummaryPage() {
         <div className="px-3 py-2 border-b border-gray-200 bg-gray-50">
           <h3 className="text-sm font-semibold text-gray-900">Department-wise Training Summary</h3>
         </div>
-        <DataTable data={mockDepartmentData} columns={columns} />
+        <DataTable data={departmentData} columns={columns} />
       </div>
 
       {/* Top Programs */}

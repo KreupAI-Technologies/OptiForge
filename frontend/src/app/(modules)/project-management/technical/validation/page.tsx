@@ -88,6 +88,7 @@ export default function BOMValidationPage() {
     setChecks(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const checksDone = Object.values(checks).filter(Boolean).length;
   const allChecked = Object.values(checks).every(Boolean);
 
   const handleSubmit = async () => {
@@ -352,10 +353,11 @@ export default function BOMValidationPage() {
               </div>
               <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
                 <div
-                  className={`h-full ${isSubmitted ? 'w-full bg-green-500' : 'bg-yellow-500 w-[75%]'}`}
+                  className={`h-full ${isSubmitted ? 'bg-green-500' : 'bg-yellow-500'}`}
+                  style={{ width: `${(checksDone / Object.keys(checks).length) * 100}%` }}
                 />
               </div>
-              <p className="text-xs text-gray-400 font-medium">92% OF TECHNICAL CHECKS COMPLETE</p>
+              <p className="text-xs text-gray-400 font-medium">{checksDone} of {Object.keys(checks).length} technical checks complete</p>
             </div>
           </div>
         </div>

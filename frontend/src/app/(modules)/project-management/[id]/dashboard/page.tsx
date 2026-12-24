@@ -66,6 +66,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
   const [budgets, setBudgets] = useState<ProjectBudget[]>([])
   const [metrics, setMetrics] = useState<ProjectMetrics | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [handoverChecks, setHandoverChecks] = useState<{ label: string; passed: boolean }[]>([])
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [criticalTasks, setCriticalTasks] = useState<CriticalTask[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -78,18 +79,29 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
     setIsLoading(true)
     try {
       // Fetch all data in parallel using ProjectManagementService
-      const [projectData, tasksData, resourcesData, budgetsData, milestonesData] = await Promise.all([
+      const [projectData, tasksData, resourcesData, budgetsData, milestonesData, boqItems, siteSurveys] = await Promise.all([
         projectManagementService.getProject(params.id),
         projectManagementService.getTasks(params.id),
         projectManagementService.getResources(params.id),
         projectManagementService.getBudgets(params.id),
         projectManagementService.getMilestones(params.id),
+        projectManagementService.getBOQItems(params.id).catch(() => []),
+        projectManagementService.listPmSiteSurveys().catch(() => []),
       ])
 
       setProject(projectData)
       setTasks(tasksData)
       setResources(resourcesData)
       setBudgets(budgetsData)
+      setHandoverChecks([
+        { label: 'Work award date recorded', passed: !!projectData.awardDate },
+        { label: 'Bill of quantities entered', passed: boqItems.length > 0 },
+        { label: 'Client contact recorded', passed: !!projectData.clientContactPerson },
+        {
+          label: 'Site survey scheduled',
+          passed: siteSurveys.some((s) => [params.id, projectData.projectCode].includes(s.projectId)),
+        },
+      ])
 
       // Initialize global ProjectContext
       loadProject({
@@ -326,6 +338,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             <HandoverGate
               projectName={project?.name || 'New Project'}
               status={(project?.handoverStatus as string) === 'approved' ? 'APPROVED' : 'PENDING'}
+              checks={handoverChecks}
               reviewHref={`/project-management/${params.id}/verification/site-survey`}
               onInitiate={async () => {
                 await projectManagementService.updateHandoverStatus(params.id, 'approved');

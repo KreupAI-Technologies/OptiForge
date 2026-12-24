@@ -28,6 +28,7 @@ import {
   Download,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 // ============================================================================
 // SUBMIT REQUISITION MODAL
@@ -973,11 +974,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
                   onChange={(e) => setCurrency(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  <option value="USD">USD - US Dollar</option>
-                  <option value="EUR">EUR - Euro</option>
-                  <option value="GBP">GBP - British Pound</option>
-                  <option value="JPY">JPY - Japanese Yen</option>
-                  <option value="CNY">CNY - Chinese Yuan</option>
+                  <CurrencyOptions current={currency} />
                 </select>
               </div>
 

@@ -16,6 +16,7 @@ import {
   Download,
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -970,7 +971,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
   const active = allocations.filter((a) => a.status === 'active');
   const total = active.reduce((sum, a) => sum + Number(a.allocation || 0), 0);
   const colors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500'];
-  const mockWorkload = {
+  const workload = {
     currentWeek: { planned: Math.round(total * 0.4), actual: 0, overtime: Math.max(0, Math.round((total - 100) * 0.4)) },
     nextWeek: { planned: Math.round(total * 0.4), actual: 0, overtime: 0 },
     projects: active.map((a, i) => ({
@@ -1021,12 +1022,12 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                 <Clock className="h-4 w-4 text-gray-400" />
                 <h3 className="font-semibold text-gray-900">Current Week</h3>
               </div>
-              <p className="text-xl font-semibold text-gray-900">{mockWorkload.currentWeek.planned}h</p>
+              <p className="text-xl font-semibold text-gray-900">{workload.currentWeek.planned}h</p>
               <p className="text-sm text-gray-600 mt-1">Planned Hours</p>
               <div className="mt-2 text-sm">
-                <span className="text-gray-600">✓ {mockWorkload.currentWeek.actual}h completed</span>
-                {mockWorkload.currentWeek.overtime > 0 && (
-                  <span className="text-gray-600 ml-2">+{mockWorkload.currentWeek.overtime}h overtime</span>
+                <span className="text-gray-600">✓ {workload.currentWeek.actual}h completed</span>
+                {workload.currentWeek.overtime > 0 && (
+                  <span className="text-gray-600 ml-2">+{workload.currentWeek.overtime}h overtime</span>
                 )}
               </div>
             </div>
@@ -1059,7 +1060,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
               Project Distribution
             </h3>
             <div className="space-y-2">
-              {(mockWorkload.projects ?? []).map((project, index) => (
+              {(workload.projects ?? []).map((project, index) => (
                 <div key={index} className="border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">{project.name}</h4>
@@ -1079,7 +1080,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
           {/* Active Tasks */}
           <div>
             <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              Active Tasks ({(mockWorkload.tasks ?? []).length})
+              Active Tasks ({(workload.tasks ?? []).length})
             </h3>
             <div className="overflow-x-auto">
               <DataGrid emptyText={null}>
@@ -1094,7 +1095,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations =
                   </tr>
                 </thead>
                 <tbody>
-                  {(mockWorkload.tasks ?? []).map(task => (
+                  {(workload.tasks ?? []).map(task => (
                     <tr key={task.id}>
                       <td className="font-medium text-gray-900">{task.task}</td>
                       <td className="text-gray-600">{task.project}</td>
@@ -1676,10 +1677,7 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
                 onChange={(e) => setRates({ ...rates, currency: e.target.value })}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="INR">INR - Indian Rupee</option>
-                <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option>
+                <CurrencyOptions current={rates.currency} />
               </select>
             </div>
             <div>
@@ -1920,27 +1918,6 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit,
             </div>
           </div>
 
-          {/* Leave Balance */}
-          <div className="bg-white rounded-lg p-3 border border-gray-200">
-            <h3 className="font-semibold text-gray-900 mb-2">Leave Balance</h3>
-            <div className="grid grid-cols-3 gap-2 text-sm">
-              <div>
-                <p className="text-gray-600">Annual Leave</p>
-                <p className="text-base font-semibold text-blue-900">12 days</p>
-                <p className="text-xs text-gray-500">Remaining</p>
-              </div>
-              <div>
-                <p className="text-gray-600">Sick Leave</p>
-                <p className="text-base font-semibold text-green-900">8 days</p>
-                <p className="text-xs text-gray-500">Remaining</p>
-              </div>
-              <div>
-                <p className="text-gray-600">Training Days</p>
-                <p className="text-base font-semibold text-purple-900">5 days</p>
-                <p className="text-xs text-gray-500">Remaining</p>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Footer */}

@@ -2,10 +2,10 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
-import { SelfServiceBI, DrillThroughAnalysis, GovernedDataModels, MLForecasting, ExportScheduling, RoleBasedInsights, KPIAlerts } from '@/components/reports'
+import { SelfServiceBI, ExportScheduling } from '@/components/reports'
 import { reportsManagementService, ReportsOverview } from '@/services/reports-management.service'
 
-type TabId = 'self-service' | 'drill-through' | 'data-models' | 'ml-forecasting' | 'export' | 'role-based' | 'kpi-alerts';
+type TabId = 'self-service' | 'export';
 
 export default function ReportsAdvancedFeaturesPage() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function ReportsAdvancedFeaturesPage() {
   // Deep link to a tab, e.g. /reports/advanced-features?tab=export
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get('tab') as TabId | null;
-    const valid: TabId[] = ['self-service', 'drill-through', 'data-models', 'ml-forecasting', 'export', 'role-based', 'kpi-alerts'];
+    const valid: TabId[] = ['self-service', 'export'];
     if (tab && valid.includes(tab)) setActiveTab(tab);
   }, []);
 
@@ -34,23 +34,13 @@ export default function ReportsAdvancedFeaturesPage() {
   }, []);
   const tabs = [
     { id: 'self-service' as TabId, label: 'Self-Service BI' },
-    { id: 'drill-through' as TabId, label: 'Drill-Through' },
-    { id: 'data-models' as TabId, label: 'Data Models' },
-    { id: 'ml-forecasting' as TabId, label: 'ML Forecasting' },
     { id: 'export' as TabId, label: 'Export Scheduling' },
-    { id: 'role-based' as TabId, label: 'Role-Based' },
-    { id: 'kpi-alerts' as TabId, label: 'KPI Alerts' }
   ];
 
   const renderContent = () => {
     switch (activeTab) {
       case 'self-service': return <SelfServiceBI />;
-      case 'drill-through': return <DrillThroughAnalysis />;
-      case 'data-models': return <GovernedDataModels />;
-      case 'ml-forecasting': return <MLForecasting />;
       case 'export': return <ExportScheduling />;
-      case 'role-based': return <RoleBasedInsights />;
-      case 'kpi-alerts': return <KPIAlerts />;
       default: return <SelfServiceBI />;
     }
   };

@@ -267,6 +267,11 @@ export default function ProductionAnalyticsPage() {
     });
   }, [oeeRecords]);
 
+  const bestShift = shiftPerformance.reduce<ShiftPerformance | null>(
+    (best, s) => (!best || s.efficiency > best.efficiency ? s : best),
+    null,
+  );
+
   // Operator Productivity — primary table, wired to production/productivity-metrics
   const [operatorProductivity, setOperatorProductivity] = useState<OperatorProductivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -943,22 +948,22 @@ export default function ProductionAnalyticsPage() {
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div className="p-3 bg-green-50 rounded-lg">
             <div className="text-sm text-green-700 mb-1">Best Performing Shift</div>
-            <div className="text-base font-semibold text-green-900">Morning (6AM-2PM)</div>
-            <div className="text-sm text-green-600">97.0% Efficiency</div>
+            <div className="text-base font-semibold text-green-900">{bestShift?.shift ?? 'No shift records yet'}</div>
+            <div className="text-sm text-green-600">{bestShift ? `${bestShift.efficiency}% Efficiency` : ''}</div>
           </div>
           <div className="p-3 bg-blue-50 rounded-lg">
             <div className="text-sm text-blue-700 mb-1">Total Production (All Shifts)</div>
             <div className="text-base font-semibold text-blue-900">
               {shiftPerformance.reduce((sum, s) => sum + (Number(s.production) || 0), 0).toLocaleString()} units
             </div>
-            <div className="text-sm text-blue-600">vs Target: 15,000 units</div>
+            <div className="text-sm text-blue-600">of {shiftPerformance.reduce((sum, s) => sum + (Number(s.target) || 0), 0).toLocaleString()} produced, rejects included</div>
           </div>
           <div className="p-3 bg-red-50 rounded-lg">
             <div className="text-sm text-red-700 mb-1">Total Downtime (All Shifts)</div>
             <div className="text-base font-semibold text-red-900">
               {shiftPerformance.reduce((sum, s) => sum + (Number(s.downtime) || 0), 0).toFixed(1)} hours
             </div>
-            <div className="text-sm text-red-600">Across 24 hour operation</div>
+            <div className="text-sm text-red-600">From the recorded OEE entries</div>
           </div>
         </div>
       </div>

@@ -16,6 +16,7 @@ interface ARAgingData {
     totalAR: number;
     overdueAmount: number;
     dso: number;
+    collectionRate: number;
     agingBuckets: { bucket: string; amount: number; count: number }[];
     topDebtors: { customer: string; current: number; overdue: number; total: number; days: number }[];
 }
@@ -24,6 +25,7 @@ const DEFAULT_DATA: ARAgingData = {
     totalAR: 0,
     overdueAmount: 0,
     dso: 0,
+    collectionRate: 0,
     agingBuckets: [],
     topDebtors: [],
 };
@@ -47,6 +49,7 @@ export default function ARAgingReport() {
                         totalAR: Number(payload.totalAR ?? DEFAULT_DATA.totalAR),
                         overdueAmount: Number(payload.overdueAmount ?? DEFAULT_DATA.overdueAmount),
                         dso: Number(payload.dso ?? DEFAULT_DATA.dso),
+                        collectionRate: Number(payload.collectionRate ?? DEFAULT_DATA.collectionRate),
                         agingBuckets: Array.isArray(payload.agingBuckets) ? payload.agingBuckets : DEFAULT_DATA.agingBuckets,
                         topDebtors: Array.isArray(payload.topDebtors) ? payload.topDebtors : DEFAULT_DATA.topDebtors,
                     });
@@ -77,7 +80,7 @@ export default function ARAgingReport() {
                 <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><Banknote className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-gray-900">{compactMoney(Number(data.totalAR) || 0)}</div></CardContent></Card>
                 <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Overdue</CardTitle><AlertTriangle className="h-4 w-4 text-red-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-red-600">{compactMoney(Number(data.overdueAmount) || 0)}</div><p className="text-xs text-gray-500 mt-1">{percentText(data.overdueAmount, data.totalAR, 0)}% of total</p></CardContent></Card>
                 <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">DSO</CardTitle><Users className="h-4 w-4 text-orange-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-orange-600">{data.dso}</div><p className="text-xs text-gray-500 mt-1">Days Sales Outstanding</p></CardContent></Card>
-                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><Banknote className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-green-600">78.6%</div></CardContent></Card>
+                <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Collection Rate</CardTitle><Banknote className="h-4 w-4 text-green-600" /></CardHeader><CardContent><div className="text-xl font-semibold text-green-600">{data.collectionRate}%</div><p className="text-xs text-gray-500 mt-1">Of the last 90 days' invoices</p></CardContent></Card>
             </div>
 
             <Card className="mb-3">

@@ -11,14 +11,10 @@ import SalesLinesEditor from '@/components/sales/document/SalesLinesEditor';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
 import { DocLine, documentTotals, lineErrors, newLine, parseLinesCsv } from '@/components/sales/document/lines';
 import { printSalesDocument } from '@/components/sales/document/print';
+import { companyCurrency, currencySign } from '@/lib/currency';
+import { currencyChoices } from '@/components/ui/CurrencyOptions';
 
-const CURRENCIES = [
-  { code: 'INR', symbol: '₹' },
-  { code: 'USD', symbol: '$' },
-  { code: 'EUR', symbol: '€' },
-  { code: 'GBP', symbol: '£' },
-  { code: 'AED', symbol: 'AED ' },
-];
+const asCurrency = (code: string) => ({ code, symbol: currencySign(code) });
 
 const today = () => new Date().toISOString().slice(0, 10);
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
@@ -37,7 +33,7 @@ export default function CreateQuotationPage() {
   const [contactPerson, setContactPerson] = useState('');
   const [quotationDate, setQuotationDate] = useState(today());
   const [validUntil, setValidUntil] = useState(inDays(30));
-  const [currency, setCurrency] = useState(CURRENCIES[0]);
+  const [currency, setCurrency] = useState(() => asCurrency(companyCurrency()));
   const [exchangeRate, setExchangeRate] = useState(1);
   const [paymentTerms, setPaymentTerms] = useState('');
   const [deliveryTerms, setDeliveryTerms] = useState('');
@@ -218,19 +214,19 @@ export default function CreateQuotationPage() {
                     className={input}
                     value={currency.code}
                     onChange={(e) => {
-                      const c = CURRENCIES.find((x) => x.code === e.target.value)!;
+                      const c = asCurrency(e.target.value);
                       setCurrency(c);
-                      if (c.code === 'INR') setExchangeRate(1);
+                      if (c.code === companyCurrency()) setExchangeRate(1);
                     }}
                   >
-                    {CURRENCIES.map((c) => (
-                      <option key={c.code}>{c.code}</option>
+                    {currencyChoices(currency.code).map((code) => (
+                      <option key={code}>{code}</option>
                     ))}
                   </select>
                 </label>
-                <label title="Rupees per unit of the quotation currency">
+                <label title={`${companyCurrency()} per unit of the quotation currency`}>
                   <span className="text-xs text-gray-600">Rate</span>
-                  <input type="number" min={0} step="any" className={input} value={exchangeRate} disabled={currency.code === 'INR'} onChange={(e) => setExchangeRate(Number(e.target.value))} />
+                  <input type="number" min={0} step="any" className={input} value={exchangeRate} disabled={currency.code === companyCurrency()} onChange={(e) => setExchangeRate(Number(e.target.value))} />
                 </label>
               </div>
               <label className="col-span-2">

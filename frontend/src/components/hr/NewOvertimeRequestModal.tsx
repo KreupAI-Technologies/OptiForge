@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { X, Calendar, AlertCircle, CheckCircle, Calculator } from 'lucide-react';
-import { currencySign } from '@/lib/currency';
 
 interface NewOvertimeRequestModalProps {
   isOpen: boolean;
@@ -32,7 +31,6 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
   const [calculatedHours, setCalculatedHours] = useState({
     regularHours: 0,
     overtimeHours: 0,
-    estimatedAmount: 0
   });
 
   const calculateOvertimeHours = () => {
@@ -54,13 +52,9 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
       const otHours = Math.max(0, otMinutes / 60);
       const regularHours = 8; // Standard shift hours
 
-      // Assuming ₹250 per OT hour (can be dynamic based on employee grade)
-      const estimatedAmount = Math.round(otHours * 250);
-
       setCalculatedHours({
         regularHours,
         overtimeHours: parseFloat(otHours.toFixed(2)),
-        estimatedAmount
       });
     }
   };
@@ -75,7 +69,6 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
       ...formData,
       regularHours: calculatedHours.regularHours,
       overtimeHours: calculatedHours.overtimeHours,
-      calculatedAmount: calculatedHours.estimatedAmount,
       requestDate: new Date().toISOString().split('T')[0]
     });
     // Reset form
@@ -95,7 +88,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
       workDescription: '',
       managerApproval: true
     });
-    setCalculatedHours({ regularHours: 0, overtimeHours: 0, estimatedAmount: 0 });
+    setCalculatedHours({ regularHours: 0, overtimeHours: 0 });
   };
 
   if (!isOpen) return null;
@@ -312,9 +305,9 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
             <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
               <div className="flex items-center gap-2 mb-2">
                 <Calculator className="h-4 w-4 text-gray-400" />
-                <h4 className="font-semibold text-gray-900">Calculated Hours & Amount</h4>
+                <h4 className="font-semibold text-gray-900">Calculated Hours</h4>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <div>
                   <p className="text-sm text-gray-600 mb-1">Regular Hours</p>
                   <p className="text-xl font-semibold text-gray-900">{calculatedHours.regularHours}</p>
@@ -323,12 +316,7 @@ export function NewOvertimeRequestModal({ isOpen, onClose, onSubmit }: NewOverti
                   <p className="text-sm text-gray-600 mb-1">Overtime Hours</p>
                   <p className="text-xl font-semibold text-gray-900">{calculatedHours.overtimeHours}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600 mb-1">Estimated Amount</p>
-                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(calculatedHours.estimatedAmount ?? 0).toLocaleString('en-IN')}</p>
-                </div>
               </div>
-              <p className="text-xs text-gray-500 mt-2">*Based on standard OT rate of ₹250/hour</p>
             </div>
           )}
 

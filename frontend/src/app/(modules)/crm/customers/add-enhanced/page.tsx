@@ -16,6 +16,7 @@ import {
   useSmartDefaults,
 } from '@/components/ui';
 import { companyCurrency } from '@/lib/currency';
+import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 
 // Step Components using useMultiStepForm hook
 function CompanyInfoStep() {
@@ -271,10 +272,7 @@ function BillingStep() {
             onChange={(e) => setFormData(prev => ({ ...prev, currency: e.target.value }))}
             className="h-8 w-full dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
           >
-            <option value="USD">USD - US Dollar</option>
-            <option value="EUR">EUR - Euro</option>
-            <option value="GBP">GBP - British Pound</option>
-            <option value="INR">INR - Indian Rupee</option>
+            <CurrencyOptions />
           </select>
         </div>
 
@@ -379,7 +377,6 @@ export default function AddCustomerEnhancedPage() {
   useUnsavedChangesWarning(hasChanges);
 
   const smartDefaults = useSmartDefaults([
-    { field: 'currency', source: 'localStorage', key: 'lastCurrency', fallback: 'USD' },
     { field: 'paymentTerms', source: 'localStorage', key: 'lastPaymentTerms', fallback: 'net30' },
     { field: 'country', source: 'localStorage', key: 'lastCountry', fallback: 'US' },
   ], {});
@@ -454,6 +451,7 @@ export default function AddCustomerEnhancedPage() {
               try {
                 await crmService.customers.create({
                   ...data,
+                  currency: data.currency || companyCurrency(),
                   name: data.companyName ?? data.name,
                   companyId: 'default-company-id',
                 });
@@ -462,7 +460,6 @@ export default function AddCustomerEnhancedPage() {
                 return;
               }
               clearDraft();
-              localStorage.setItem('lastCurrency', String(data.currency || companyCurrency()));
               localStorage.setItem('lastPaymentTerms', String(data.paymentTerms || 'net30'));
               localStorage.setItem('lastCountry', String(data.country || 'US'));
               router.push('/crm/customers');

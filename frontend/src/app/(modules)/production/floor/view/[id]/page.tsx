@@ -262,9 +262,7 @@ export default function ProductionFloorViewPage() {
     activityTimeline: [],
   });
 
-  // Load real floor-activity data from the API and merge it over the mock
-  // fallback (which keeps the JSX from crashing when the backend returns
-  // partial rows). Raw ORM fields are mapped defensively.
+  // Fields the record does not have keep their empty starting value.
   useEffect(() => {
     let cancelled = false;
 
@@ -281,10 +279,7 @@ export default function ProductionFloorViewPage() {
         if (!raw) {
           const list = await ProductionOrphanService.getFloorActivities();
           if (Array.isArray(list)) {
-            raw =
-              list.find((a: any) => String(a?.id) === String(floorId)) ||
-              list[0] ||
-              null;
+            raw = list.find((a: any) => String(a?.id) === String(floorId)) ?? null;
           }
         }
 
@@ -338,7 +333,6 @@ export default function ProductionFloorViewPage() {
           });
         }
       } catch (err) {
-        // Keep the mock fallback rendering if the API is unavailable.
         console.error('Failed to load floor activity', err);
       } finally {
         if (!cancelled) {

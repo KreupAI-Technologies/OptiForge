@@ -6,7 +6,7 @@ import { dateTimeText, percentOf, timeText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, Filter, Activity, Clock, CheckCircle, AlertTriangle, Package, Users } from 'lucide-react';
-import { StationDetailModal, WorkOrderDetailModal, StationDetail, WorkOrderDetail } from '@/components/shopfloor/ShopFloorDetailModals';
+import { StationDetailModal, StationDetail } from '@/components/shopfloor/ShopFloorDetailModals';
 import { productionMesService, ShopFloorEntry } from '@/services/production/production-mes.service';
 import { isToday } from '@/lib/local-day';
 
@@ -56,9 +56,7 @@ export default function ShopFloorTrackingPage() {
 
   // Modal states
   const [isStationDetailOpen, setIsStationDetailOpen] = useState(false);
-  const [isWorkOrderDetailOpen, setIsWorkOrderDetailOpen] = useState(false);
   const [selectedStation, setSelectedStation] = useState<StationDetail | null>(null);
-  const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrderDetail | null>(null);
 
   // Work stations from shop-floor bookings, active work orders from production/work-order
   const [workStations, setWorkStations] = useState<WorkStation[]>([]);
@@ -224,80 +222,7 @@ export default function ShopFloorTrackingPage() {
     setIsStationDetailOpen(true);
   };
 
-  const handleViewWorkOrder = (workOrder: ActiveWorkOrder) => {
-    // Convert work order data to WorkOrderDetail format
-    const workOrderDetail: WorkOrderDetail = {
-      id: workOrder.id,
-      workOrderNumber: workOrder.workOrderNumber,
-      productCode: workOrder.productCode,
-      productName: workOrder.productName,
-      quantity: workOrder.totalQuantity,
-      completedQuantity: workOrder.completedQuantity,
-      status: 'in-progress',
-      priority: workOrder.status === 'delayed' ? 'urgent' : workOrder.status === 'at-risk' ? 'high' : 'medium',
-      startDate: workOrder.startTime,
-      dueDate: workOrder.expectedCompletion,
-      completionDate: undefined,
-      totalEstimatedTime: '40 hours',
-      actualTimeSpent: '28 hours',
-      notes: `Work order for ${workOrder.productName}`,
-      currentOperation: 'Production',
-      currentStation: workOrder.currentStation,
-      currentOperator: workOrder.assignedOperators[0] || undefined,
-      currentOperationStatus: 'in-progress',
-      operations: [
-        {
-          sequence: 1,
-          operationId: 'OP-001',
-          operationName: 'Material Preparation',
-          status: 'completed',
-          station: workOrder.currentStation,
-          operator: workOrder.assignedOperators[0],
-          completedQty: workOrder.totalQuantity,
-          totalQty: workOrder.totalQuantity,
-          startTime: workOrder.startTime,
-          endTime: workOrder.startTime,
-          duration: '8 hours'
-        },
-        {
-          sequence: 2,
-          operationId: 'OP-002',
-          operationName: 'Manufacturing',
-          status: 'in-progress',
-          station: workOrder.currentStation,
-          operator: workOrder.assignedOperators[0],
-          completedQty: workOrder.completedQuantity,
-          totalQty: workOrder.totalQuantity,
-          startTime: workOrder.startTime,
-          duration: '20 hours'
-        },
-        {
-          sequence: 3,
-          operationId: 'OP-003',
-          operationName: 'Quality Control',
-          status: 'pending',
-          completedQty: 0,
-          totalQty: workOrder.totalQuantity
-        }
-      ],
-      materials: [
-        {
-          materialCode: 'MAT-001',
-          materialName: 'Primary Material',
-          requiredQty: workOrder.totalQuantity * 2,
-          availableQty: workOrder.totalQuantity * 2,
-          unit: 'kg',
-          status: 'available',
-          location: 'Warehouse A'
-        }
-      ],
-      inspectionStatus: 'in-progress',
-      defectsFound: 0,
-      qualityRate: 98
-    };
-    setSelectedWorkOrder(workOrderDetail);
-    setIsWorkOrderDetailOpen(true);
-  };
+  const handleViewWorkOrder = (workOrder: ActiveWorkOrder) => router.push(`/production/work-orders/view/${workOrder.id}`);
 
   return (
     <div className="p-3">
@@ -578,11 +503,6 @@ export default function ShopFloorTrackingPage() {
         station={selectedStation}
       />
 
-      <WorkOrderDetailModal
-        isOpen={isWorkOrderDetailOpen}
-        onClose={() => setIsWorkOrderDetailOpen(false)}
-        workOrder={selectedWorkOrder}
-      />
     </div>
   );
 }

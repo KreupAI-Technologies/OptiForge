@@ -310,21 +310,21 @@ export default function AssessmentPage() {
               <AlertCircle className="w-4 h-4 text-purple-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-purple-900">Upskill Intermediate Level</p>
-                <p className="text-xs text-purple-700 mt-1">35% of workforce is at intermediate level. Schedule advanced workshops.</p>
+                <p className="text-xs text-purple-700 mt-1">{skillDistribution[1].value} of {total} assessments are at intermediate level.</p>
               </div>
             </div>
             <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 flex items-start gap-3">
               <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-blue-900">Mentorship Program</p>
-                <p className="text-xs text-blue-700 mt-1">Pair Experts (20%) with Beginners (15%) to accelerate learning.</p>
+                <p className="text-xs text-blue-700 mt-1">{skillDistribution[3].value} expert and {skillDistribution[0].value} beginner assessments could be paired.</p>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* New Assessment Modal (Mock) */}
+      {/* New Assessment Modal */}
       {showNewAssessmentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40">
           <div className="bg-white rounded-lg w-full max-w-lg p-3 m-4">

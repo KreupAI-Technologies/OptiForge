@@ -14,6 +14,7 @@ interface HandbookSection {
   lastUpdated: string;
   fileUrl?: string;
   status: string;
+  version?: string;
 }
 
 export default function EmployeeHandbookPage() {
@@ -33,6 +34,7 @@ export default function EmployeeHandbookPage() {
         lastUpdated: policy.publishedAt ?? policy.effectiveFrom ?? '',
         fileUrl: policy.fileUrl,
         status: policy.status,
+        version: policy.version ? String(policy.version) : undefined,
       }));
       setHandbookSections(mapped);
     } catch (err) {
@@ -66,6 +68,7 @@ export default function EmployeeHandbookPage() {
   };
 
   const primaryPolicy = handbookSections[0];
+  const latestUpdate = handbookSections.map((s) => s.lastUpdated).filter(Boolean).sort().pop();
 
   return (
     <div className="p-3">
@@ -92,7 +95,7 @@ export default function EmployeeHandbookPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Current Version</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">v5.2</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{primaryPolicy?.version ? `v${primaryPolicy.version}` : '-'}</p>
             </div>
             <Book className="h-4 w-4 text-gray-400" />
           </div>
@@ -101,8 +104,8 @@ export default function EmployeeHandbookPage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Pages</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">100</p>
+              <p className="text-sm font-medium text-gray-600">Sections</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{handbookSections.length}</p>
             </div>
             <FileText className="h-4 w-4 text-gray-400" />
           </div>
@@ -112,7 +115,7 @@ export default function EmployeeHandbookPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Last Updated</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">Jan 2025</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{latestUpdate ? dateText(latestUpdate) : '-'}</p>
             </div>
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>

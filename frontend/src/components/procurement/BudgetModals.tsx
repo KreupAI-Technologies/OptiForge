@@ -6,7 +6,6 @@ import { useState } from 'react'
 import {
   X,
   Banknote,
-  TrendingUp,
   TrendingDown,
   AlertCircle,
   Target,
@@ -580,227 +579,73 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
 
 // ==================== BUDGET FORECAST MODAL ====================
 
-export function BudgetForecastModal({ isOpen, onClose, budget, onSubmit }: BudgetModalProps) {
-  const [forecastPeriod, setForecastPeriod] = useState('quarter')
-  const [forecastMethod, setForecastMethod] = useState('historical')
-  const [growthRate, setGrowthRate] = useState('')
-  const [seasonalAdjustment, setSeasonalAdjustment] = useState(false)
+export function BudgetForecastModal({ isOpen, onClose, budget }: BudgetModalProps) {
+  const [furtherSpend, setFurtherSpend] = useState('')
   const [includeCommitments, setIncludeCommitments] = useState(true)
 
   if (!isOpen) return null
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onSubmit?.({
-      forecastPeriod,
-      forecastMethod,
-      growthRate: parseFloat(growthRate),
-      seasonalAdjustment,
-      includeCommitments
-    })
-  }
-
-  // Mock forecast data
-  const forecastData = {
-    currentSpendRate: 125000,
-    projectedTotal: 1500000,
-    budgetRemaining: 250000,
-    projectedOverrun: 0,
-    confidence: 85
-  }
+  const amount = (v: number) => `${currencySign()}${v.toLocaleString()}`
+  const total = Number(budget?.budgetAmount) || 0
+  const spent = Number(budget?.spentAmount) || 0
+  const committed = Number(budget?.committedAmount) || 0
+  const projected = spent + (includeCommitments ? committed : 0) + (Number(furtherSpend) || 0)
+  const left = total - projected
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-base font-semibold">Budget Forecast</h2>
-              <p className="text-gray-600 text-sm">{budget?.category} - Predictive Analysis</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-xl max-h-[90vh] overflow-y-auto">
+        <div className="px-3 py-2 flex items-center justify-between border-b border-gray-200">
+          <h2 className="text-base font-semibold text-gray-900">Budget forecast: {budget?.category}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X />
           </Button>
         </div>
-
-        <form onSubmit={handleSubmit} className="p-3 space-y-3">
-          {/* Current Status */}
-          <div className="bg-white rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-semibold text-cyan-900 mb-2">Current Budget Status</h3>
-            <div className="grid grid-cols-4 gap-2">
-              <div>
-                <span className="text-xs text-gray-600">Total Budget</span>
-                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.budgetAmount?.toLocaleString()}</p>
+        <div className="p-3 space-y-3">
+          <dl className="grid grid-cols-3 gap-2 text-sm">
+            {[
+              ['Budget', total],
+              ['Spent to date', spent],
+              ['Committed', committed],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-lg border border-gray-200 px-3 py-2">
+                <dt className="text-gray-600">{label}</dt>
+                <dd className="text-base font-semibold text-gray-900">{amount(Number(value))}</dd>
               </div>
-              <div>
-                <span className="text-xs text-gray-600">Spent to Date</span>
-                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.spentAmount?.toLocaleString()}</p>
-              </div>
-              <div>
-                <span className="text-xs text-gray-600">Committed</span>
-                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.committedAmount?.toLocaleString()}</p>
-              </div>
-              <div>
-                <span className="text-xs text-gray-600">Remaining</span>
-                <p className="text-base font-semibold text-gray-900">{currencySign()}{budget?.availableAmount?.toLocaleString()}</p>
-              </div>
-            </div>
+            ))}
+          </dl>
+          <label className="block text-sm font-medium text-gray-700">
+            Further spend you expect in this period
+            <input
+              type="number"
+              min={0}
+              value={furtherSpend}
+              onChange={(e) => setFurtherSpend(e.target.value)}
+              className="mt-1 h-8 w-full rounded border border-gray-300 px-2 text-sm"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-gray-900">
+            <input
+              type="checkbox"
+              checked={includeCommitments}
+              onChange={(e) => setIncludeCommitments(e.target.checked)}
+              className="w-4 h-4 rounded"
+            />
+            Count committed purchase orders as spent
+          </label>
+          <div className="rounded-lg border border-gray-200 px-3 py-2 text-sm">
+            <p className="text-gray-600">Projected total</p>
+            <p className="text-xl font-semibold text-gray-900">
+              {amount(projected)} ({percentText(projected, total, 0)}% of budget)
+            </p>
+            <p className={left >= 0 ? 'text-green-700' : 'text-red-700'}>
+              {left >= 0 ? `${amount(left)} under budget` : `${amount(-left)} over budget`}
+            </p>
           </div>
-
-          {/* Forecast Parameters */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Forecast Period
-            </label>
-            <select
-              value={forecastPeriod}
-              onChange={(e) => setForecastPeriod(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="month">Next Month</option>
-              <option value="quarter">Next Quarter</option>
-              <option value="half-year">Next 6 Months</option>
-              <option value="year">Year End</option>
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Forecasting Method
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              {['historical', 'linear', 'custom'].map((method) => (
-                <label
-                  key={method}
-                  className={`flex flex-col items-center p-3 border-2 rounded-lg cursor-pointer ${
-                    forecastMethod === method
-                      ? 'border-cyan-600 bg-cyan-50'
-                      : 'border-gray-200 hover:border-cyan-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    value={method}
-                    checked={forecastMethod === method}
-                    onChange={(e) => setForecastMethod(e.target.value)}
-                    className="sr-only"
-                  />
-                  <BarChart3 className="w-4 h-4 mb-2 text-cyan-600" />
-                  <span className="text-sm font-medium text-gray-900 capitalize">{method}</span>
-                  <span className="text-xs text-gray-500 text-center mt-1">
-                    {method === 'historical' && 'Based on past trends'}
-                    {method === 'linear' && 'Current run rate'}
-                    {method === 'custom' && 'Manual adjustment'}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {forecastMethod === 'custom' && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Expected Growth Rate (%)
-              </label>
-              <input
-                type="number"
-                value={growthRate}
-                onChange={(e) => setGrowthRate(e.target.value)}
-                step="0.1"
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                placeholder="e.g., 5.5 for 5.5% growth"
-              />
-            </div>
-          )}
-
-          {/* Advanced Options */}
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={seasonalAdjustment}
-                onChange={(e) => setSeasonalAdjustment(e.target.checked)}
-                className="w-4 h-4 text-cyan-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Apply seasonal adjustments</span>
-                <p className="text-xs text-gray-500">Account for seasonal spending patterns</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeCommitments}
-                onChange={(e) => setIncludeCommitments(e.target.checked)}
-                className="w-4 h-4 text-cyan-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Include committed amounts</span>
-                <p className="text-xs text-gray-500">Add pending purchase orders and commitments</p>
-              </div>
-            </label>
-          </div>
-
-          {/* Forecast Results Preview */}
-          <div className="bg-white rounded-lg p-3 border-2 border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              Forecast Preview
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <span className="text-xs text-gray-600">Projected Total Spend</span>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(forecastData.projectedTotal ?? 0).toLocaleString()}</p>
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 bg-gray-100 rounded-full h-2">
-                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${(forecastData.projectedTotal / (budget?.budgetAmount || 1)) * 100}%` }}></div>
-                  </div>
-                  <span className="text-xs font-medium text-gray-600">
-                    {percentText(forecastData.projectedTotal, budget?.budgetAmount || 1, 0)}%
-                  </span>
-                </div>
-              </div>
-
-              <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                <span className="text-xs text-gray-600">Budget Remaining</span>
-                <p className="text-xl font-semibold text-gray-900">{currencySign()}{(forecastData.budgetRemaining ?? 0).toLocaleString()}</p>
-                <p className="text-xs text-gray-600 mt-2">
-                  Confidence: {forecastData.confidence}%
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 p-3 bg-cyan-50 border border-cyan-200 rounded-lg">
-              <p className="text-sm text-cyan-900">
-                <strong>Analysis:</strong> Based on current spending trends, you're projected to finish {
-                  forecastData.projectedTotal <= (budget?.budgetAmount || 0)
-                    ? `under budget by ${currencySign()}${((budget?.budgetAmount || 0) - forecastData.projectedTotal).toLocaleString()}`
-                    : `over budget by ${currencySign()}${(forecastData.projectedTotal - (budget?.budgetAmount || 0)).toLocaleString()}`
-                }
-              </p>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-            >
-              <TrendingUp />
-              Generate Forecast Report
-            </Button>
-          </div>
-        </form>
+        </div>
+        <div className="flex justify-end border-t border-gray-200 px-3 py-2">
+          <Button variant="outline" onClick={onClose}>Close</Button>
+        </div>
       </div>
     </div>
   )

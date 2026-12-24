@@ -29,7 +29,7 @@ interface StatutoryDocument {
 export default function StatutoryDocumentsPage() {
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [mockDocuments, setMockDocuments] = useState<StatutoryDocument[]>([]);
+  const [loadedDocuments, setLoadedDocuments] = useState<StatutoryDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showUploadForm, setShowUploadForm] = useState(false);
@@ -68,10 +68,10 @@ export default function StatutoryDocumentsPage() {
           remarks: row.remarks ?? '',
         };
       });
-      setMockDocuments(mapped);
+      setLoadedDocuments(mapped);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load statutory documents');
-      setMockDocuments([]);
+      setLoadedDocuments([]);
     } finally {
       setIsLoading(false);
     }
@@ -112,27 +112,27 @@ export default function StatutoryDocumentsPage() {
     if (!window.confirm('Delete this document?')) return;
     try {
       await DocumentManagementService.deleteEmployeeDocument(id);
-      setMockDocuments(prev => prev.filter(d => d.id !== id));
+      setLoadedDocuments(prev => prev.filter(d => d.id !== id));
     } catch (e) {
       setLoadError(e instanceof Error ? e.message : 'Failed to delete document');
     }
   };
 
   const filteredDocuments = useMemo(() => {
-    return mockDocuments.filter(doc => {
+    return loadedDocuments.filter(doc => {
       const matchesType = selectedType === 'all' || doc.documentType === selectedType;
       const matchesStatus = selectedStatus === 'all' || doc.status === selectedStatus;
       return matchesType && matchesStatus;
     });
-  }, [selectedType, selectedStatus, mockDocuments]);
+  }, [selectedType, selectedStatus, loadedDocuments]);
 
-  const documentTypes = ['all', ...Array.from(new Set(mockDocuments.map(d => d.documentType)))];
+  const documentTypes = ['all', ...Array.from(new Set(loadedDocuments.map(d => d.documentType)))];
 
   const stats = {
-    total: mockDocuments.length,
-    verified: mockDocuments.filter(d => d.status === 'verified').length,
-    pending: mockDocuments.filter(d => d.status === 'pending').length,
-    rejected: mockDocuments.filter(d => d.status === 'rejected').length
+    total: loadedDocuments.length,
+    verified: loadedDocuments.filter(d => d.status === 'verified').length,
+    pending: loadedDocuments.filter(d => d.status === 'pending').length,
+    rejected: loadedDocuments.filter(d => d.status === 'rejected').length
   };
 
   const statusColors = {

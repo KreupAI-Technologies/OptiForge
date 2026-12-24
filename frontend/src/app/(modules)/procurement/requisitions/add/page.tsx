@@ -32,7 +32,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { useItemOptions } from '@/lib/use-item-options'
-import { currencySign } from '@/lib/currency';
+import { companyCurrency, currencySign } from '@/lib/currency';
 
 interface RequisitionItem {
   id: string
@@ -108,7 +108,9 @@ const initialForm: RequisitionForm = {
   budgetCode: '',
   budgetAvailable: 0,
   estimatedTotal: 0,
-  currencyCode: 'INR',
+  get currencyCode() {
+    return companyCurrency();
+  },
   approver: '',
   justification: '',
   attachments: [],

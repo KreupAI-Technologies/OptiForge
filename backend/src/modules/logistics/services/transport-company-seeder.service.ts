@@ -8,6 +8,7 @@ import {
   ServiceType,
 } from '../entities/transport-company.entity';
 import { CompanySeeder } from '../../../common/seeding';
+import { companyCurrency } from '../../../common/tenancy';
 
 interface TransportCompanySeedData {
   companyCode: string;
@@ -119,7 +120,7 @@ export class TransportCompanySeederService {
           providesInsurance: companyData.companyType !== TransportCompanyType.OWN_FLEET,
           hasWarehouse: companyData.companyType === TransportCompanyType.FREIGHT_FORWARDER,
           // Default rates (to be updated)
-          currency: 'INR',
+          currency: companyCurrency(),
           paymentTerms:
             companyData.companyType === TransportCompanyType.OWN_FLEET ? 'N/A' : 'Net 30',
           creditDays: companyData.companyType === TransportCompanyType.OWN_FLEET ? 0 : 30,

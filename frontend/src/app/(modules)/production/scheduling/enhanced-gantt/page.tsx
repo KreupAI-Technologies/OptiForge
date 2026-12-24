@@ -86,12 +86,6 @@ export default function EnhancedGanttPage() {
           tasks={tasks as any}
           groups={groups}
           className="h-full"
-          onTaskUpdate={(task) => {
-            console.log('Task updated:', task);
-          }}
-          onDependencyCreate={(fromId, toId) => {
-            console.log('Dependency added:', fromId, '->', toId);
-          }}
         />
       </div>
     </div>
