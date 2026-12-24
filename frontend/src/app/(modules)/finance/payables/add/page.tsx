@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -95,7 +96,7 @@ export default function AddPayablePage() {
         description: '',
         hsnSac: '',
         quantity: 1,
-        unit: 'PC',
+        unit: listStart('units'),
         unitPrice: 0,
         discount: 0,
         taxableAmount: 0,
@@ -148,7 +149,7 @@ export default function AddPayablePage() {
       description: item.description || '',
       hsnSac: item.hsnSac || '',
       quantity,
-      unit: item.unit || 'PC',
+      unit: item.unit || listStart('units'),
       unitPrice,
       discount,
       taxableAmount,
@@ -212,7 +213,7 @@ export default function AddPayablePage() {
       description: '',
       hsnSac: '',
       quantity: 1,
-      unit: 'PC',
+      unit: listStart('units'),
       unitPrice: 0,
       discount: 0,
       taxableAmount: 0,

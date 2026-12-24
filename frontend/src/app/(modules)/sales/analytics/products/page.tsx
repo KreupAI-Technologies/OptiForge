@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface ProductAnalytics {
   code: string
@@ -31,7 +30,7 @@ interface ProductAnalytics {
 
 export default function ProductsAnalyticsPage() {
   const router = useRouter()
-  const [selectedCategory, setSelectedCategory] = useState(() => listStart('sales_products_category'))
+  const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState('revenue')
   const [products, setProducts] = useState<ProductAnalytics[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -210,7 +209,9 @@ export default function ProductsAnalyticsPage() {
             <ListSelect list="sales_products_category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All categories</option>
+          </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>

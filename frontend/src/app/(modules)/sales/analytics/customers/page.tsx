@@ -8,7 +8,6 @@ import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface CustomerAnalytics {
   id: string
@@ -35,8 +34,8 @@ interface CustomerAnalytics {
 
 export default function CustomersAnalyticsPage() {
   const router = useRouter()
-  const [selectedType, setSelectedType] = useState(() => listStart('sales_customers_type'))
-  const [selectedRegion, setSelectedRegion] = useState(() => listStart('region'))
+  const [selectedType, setSelectedType] = useState('all')
+  const [selectedRegion, setSelectedRegion] = useState('all')
   const [sortBy, setSortBy] = useState('revenue')
 
   const [customers, setCustomers] = useState<CustomerAnalytics[]>([])
@@ -242,14 +241,18 @@ export default function CustomersAnalyticsPage() {
             <ListSelect list="sales_customers_type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All types</option>
+          </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Region</label>
             <ListSelect list="region"
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All regions</option>
+          </ListSelect>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>

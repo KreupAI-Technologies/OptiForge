@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useEffect, useState } from 'react'
@@ -50,7 +51,7 @@ export default function CreateDraftPage() {
   const [projectName, setProjectName] = useState('')
   const [customerName, setCustomerName] = useState('')
   const [contactPerson, setContactPerson] = useState('')
-  const [category, setCategory] = useState('Modular Kitchen')
+  const [category, setCategory] = useState('')
   const [notes, setNotes] = useState('')
   const [items, setItems] = useState<EstimateItem[]>([])
   const [saving, setSaving] = useState(false)
@@ -86,9 +87,9 @@ export default function CreateDraftPage() {
       id: Date.now().toString(),
       itemCode: '',
       description: '',
-      category: 'Base Cabinets',
+      category: '',
       quantity: 1,
-      unit: 'Unit',
+      unit: listStart('units'),
       rate: 0,
       amount: 0
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { useEffect, useState } from 'react';
 import { HrPagesService } from '@/services/hr-pages.service';
 
@@ -78,7 +79,7 @@ export function emptyEmployeeForm(): EmployeeFormValues {
     city: '',
     state: '',
     pincode: '',
-    country: 'India',
+    country: listStart('countries'),
     department: '',
     position: '',
     employmentType: 'Full Time',

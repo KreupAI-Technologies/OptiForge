@@ -8,7 +8,6 @@ import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { AddDesignationModal } from '@/components/hr/AddDesignationModal';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface Designation {
   id: string;
@@ -41,7 +40,7 @@ const LEVEL_TO_API: Record<string, string> = {
 
 export default function DesignationsPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -275,7 +274,9 @@ export default function DesignationsPage() {
         {showFilters && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3 pt-3 border-t">
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              <ListSelect list="departments" value={selectedDepartment} onChange={(e) => setSelectedDepartment(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
             </div>
             <div><label className="block text-sm font-medium text-gray-700 mb-2">Level</label>
               <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">

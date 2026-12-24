@@ -110,7 +110,7 @@ export default function POCreationPage() {
 
   const handleAddItem = () => {
     const key = `new-${Date.now()}`;
-    setItems((prev) => [...prev, { id: key, itemId: key, itemCode: '', description: '', qty: 1, unit: 'NOS', rate: 0, amount: 0 }]);
+    setItems((prev) => [...prev, { id: key, itemId: key, itemCode: '', description: '', qty: 1, unit: listStart('units'), rate: 0, amount: 0 }]);
   };
 
   const handleDownloadDraft = () => {
@@ -320,7 +320,7 @@ export default function POCreationPage() {
                       <TableRow key={item.id}>
                         <TableCell className="font-semibold text-gray-900"><Input value={item.description} placeholder="Description" onChange={(e) => updateItem(item.id, { description: e.target.value })} /></TableCell>
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-20" value={item.qty} onChange={(e) => updateItem(item.id, { qty: Number(e.target.value) })} /></TableCell>
-                        <TableCell className="font-medium"><Input className="w-20" value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value })} /></TableCell>
+                        <TableCell className="font-medium"><ListSelect list="units" className="h-8 w-24 rounded border border-gray-300 px-2 text-sm" value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value })} /></TableCell>
                         <TableCell className="font-medium"><Input type="number" min={0} className="w-24" value={item.rate} onChange={(e) => updateItem(item.id, { rate: Number(e.target.value) })} /></TableCell>
                         <TableCell className="text-right font-semibold pr-6">{currencySign()} {(item.amount ?? 0).toLocaleString()}</TableCell>
                       </TableRow>

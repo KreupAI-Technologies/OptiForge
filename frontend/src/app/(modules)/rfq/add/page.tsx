@@ -1,5 +1,6 @@
 'use client';
 
+import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -87,21 +88,22 @@ interface PRPickerOption {
   itemCount: number;
 }
 
-const termsTemplate = `1. All prices should be quoted in INR including GST (18% or as applicable)
+const termsTemplate = `1. All prices should be quoted in INR including GST as applicable
 2. Payment terms will be as specified in the commercial terms section
-3. Delivery must be made to our factory premises at ManufacturingOS, Bhiwandi, Maharashtra
+3. Delivery must be made to our factory premises at the delivery address given on the purchase order
 4. Quality inspection will be conducted before acceptance
 5. Vendor must provide warranty as per industry standards (minimum 6 months)
 6. Late delivery penalties: 1% of order value per week delay (maximum 5%)
 7. Materials must be original and come with manufacturer certifications
 8. Rejection clause: Defective items will be rejected and replacement must be provided within 48 hours
-9. ManufacturingOS reserves the right to reject any or all quotes without assigning reasons
+9. The buyer reserves the right to reject any or all quotes without assigning reasons
 10. Award decision is final and binding
 11. Force majeure clause applies as per standard business practices
-12. Any disputes will be subject to Mumbai jurisdiction`;
+12. Any disputes will be subject to the courts at the buyer's registered office`;
 
 export default function AddRFQPage() {
   const router = useRouter();
+  const letterhead = useCompanyLetterhead();
   const today = new Date().toISOString().split('T')[0];
   const defaultClosing = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
@@ -117,8 +119,8 @@ export default function AddRFQPage() {
     selectedVendors: [],
     commercialTerms: {
       paymentTerms: listStart('payment_terms'),
-      deliveryTerms: 'Door Delivery',
-      incoterms: 'EXW (Ex Works)',
+      deliveryTerms: listStart('delivery_terms'),
+      incoterms: listStart('incoterms'),
       inspectionRequirements: 'Quality inspection required before acceptance',
     },
     evaluationCriteria: {
@@ -219,7 +221,7 @@ export default function AddRFQPage() {
         description: newItem.description || '',
         specifications: newItem.specifications || '',
         quantity: newItem.quantity || 0,
-        unit: newItem.unit || 'Nos',
+        unit: newItem.unit || listStart('units'),
         targetPrice: newItem.targetPrice || 0,
       };
       updateFormData('items', [...formData.items, item]);
@@ -265,7 +267,7 @@ export default function AddRFQPage() {
         description: it.itemName || it.description || '',
         specifications: it.description || '',
         quantity: it.quantity || 0,
-        unit: it.unit || 'Nos',
+        unit: it.unit || listStart('units'),
         targetPrice: it.estimatedUnitPrice || 0,
       }));
       updateFormData('items', items);
@@ -995,7 +997,7 @@ export default function AddRFQPage() {
                   <li>Number of Items: {(formData.items ?? []).length}</li>
                 </ul>
                 <p>Please review the attached specifications and submit your quote before the closing date.</p>
-                <p>Best regards,<br />ManufacturingOS Procurement Team</p>
+                <p>Best regards,<br />{letterhead ? `${letterhead.name}, Procurement` : 'Procurement'}</p>
               </div>
             </div>
           )}

@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, X, Save, AlertTriangle } from 'lucide-react';
@@ -52,7 +53,7 @@ export default function EditBOQTemplate() {
               itemCode: it?.itemCode ?? it?.itemNo ?? '',
               description: it?.description ?? '',
               category: it?.category ?? '',
-              unit: it?.unit ?? 'nos',
+              unit: it?.unit ?? listStart('units'),
               quantity: Number(it?.quantity ?? 0),
               rate: Number(it?.rate ?? it?.unitRate ?? 0),
               amount: Number(it?.amount ?? it?.totalAmount ?? 0),
@@ -78,7 +79,7 @@ export default function EditBOQTemplate() {
       itemCode: '',
       description: '',
       category: '',
-      unit: 'nos',
+      unit: listStart('units'),
       quantity: 0,
       rate: 0,
       amount: 0,

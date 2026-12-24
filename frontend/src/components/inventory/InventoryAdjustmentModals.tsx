@@ -1,5 +1,6 @@
 "use client"
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react'
@@ -290,7 +291,7 @@ export const CreateAdjustmentModal: React.FC<CreateAdjustmentModalProps> = ({
                 <ItemPicker
                   value={
                     currentItem.itemId
-                      ? { id: currentItem.itemId, code: currentItem.itemCode, name: currentItem.itemName, uom: currentItem.uom ?? 'PCS' }
+                      ? { id: currentItem.itemId, code: currentItem.itemCode, name: currentItem.itemName, uom: currentItem.uom ?? listStart('units') }
                       : null
                   }
                   onPick={(item) =>

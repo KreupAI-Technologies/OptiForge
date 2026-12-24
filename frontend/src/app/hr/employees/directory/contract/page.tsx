@@ -12,7 +12,6 @@ import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface ContractEmployee {
   id: string;
@@ -42,8 +41,8 @@ interface ContractEmployee {
 
 export default function ContractEmployeesPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
-  const [selectedContractType, setSelectedContractType] = useState(() => listStart('hr_contract_type'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedContractType, setSelectedContractType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
   const [contractEmployees, setContractEmployees] = useState<ContractEmployee[]>([]);
@@ -416,14 +415,18 @@ export default function ContractEmployeesPage() {
               <ListSelect list="departments"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Contract Type</label>
               <ListSelect list="hr_contract_type"
                 value={selectedContractType}
                 onChange={(e) => setSelectedContractType(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All contract types</option>
+          </ListSelect>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>

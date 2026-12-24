@@ -20,7 +20,7 @@ interface TeamLeave {
 }
 
 export default function TeamLeaveCalendarPage() {
-    const [currentMonth, setCurrentMonth] = useState(new Date(2025, 1, 1));
+    const [currentMonth, setCurrentMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
     const [departmentFilter, setDepartmentFilter] = useState('all');
 
     const [teamLeaves, setTeamLeaves] = useState<TeamLeave[]>([]);

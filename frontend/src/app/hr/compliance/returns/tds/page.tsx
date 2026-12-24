@@ -33,7 +33,7 @@ interface TDSReturn {
 }
 
 export default function Page() {
-  const [selectedQuarter, setSelectedQuarter] = useState('Q3');
+  const [selectedQuarter, setSelectedQuarter] = useState('all');
   const [selectedYear, setSelectedYear] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [items, setItems] = useState<TDSReturn[]>([]);

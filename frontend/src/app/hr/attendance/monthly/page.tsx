@@ -1,5 +1,6 @@
 'use client';
 
+import { recentMonths } from '@/lib/periods';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo, useEffect } from 'react';
 import { Users, CheckCircle, XCircle, Clock, Search, Filter, Download, TrendingUp, TrendingDown } from 'lucide-react';
@@ -7,7 +8,6 @@ import DataTable, { Column } from '@/components/DataTable';
 import { HrAttendanceService } from '@/services/hr-payroll.service';
 import { exportToCsv } from '@/lib/export';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface MonthlyAttendance {
   id: string;
@@ -33,8 +33,8 @@ interface MonthlyAttendance {
 
 export default function MonthlyAttendancePage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
-  const [selectedMonth, setSelectedMonth] = useState('2024-11');
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
+  const [selectedMonth, setSelectedMonth] = useState(() => recentMonths(1)[0].value);
   const [showFilters, setShowFilters] = useState(false);
 
   const [rows, setRows] = useState<MonthlyAttendance[]>([]);
@@ -336,7 +336,9 @@ export default function MonthlyAttendancePage() {
               <ListSelect list="departments"
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
             </div>
           </div>
         )}

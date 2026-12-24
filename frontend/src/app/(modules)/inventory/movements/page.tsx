@@ -1,5 +1,6 @@
 'use client'
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react'
@@ -349,7 +350,7 @@ const InventoryMovementsPage = () => {
             itemCode: l.itemCode,
             itemName: l.itemName,
             quantity: Number(l.returnQuantity) || 0,
-            uom: l.uom || 'PCS',
+            uom: l.uom || listStart('units'),
           })),
         })
       }

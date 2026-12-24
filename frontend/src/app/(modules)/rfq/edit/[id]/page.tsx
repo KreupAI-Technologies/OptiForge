@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -106,7 +107,7 @@ export default function EditRFQPage() {
     description: '',
     specifications: '',
     quantity: 0,
-    unit: 'Nos',
+    unit: listStart('units'),
     targetPrice: 0,
   });
 
@@ -199,7 +200,7 @@ export default function EditRFQPage() {
         description: newItem.description || '',
         specifications: newItem.specifications || '',
         quantity: newItem.quantity || 0,
-        unit: newItem.unit || 'Nos',
+        unit: newItem.unit || listStart('units'),
         targetPrice: newItem.targetPrice || 0,
       };
       updateFormData('items', [...formData.items, item]);
@@ -208,7 +209,7 @@ export default function EditRFQPage() {
         description: '',
         specifications: '',
         quantity: 0,
-        unit: 'Nos',
+        unit: listStart('units'),
         targetPrice: 0,
       });
     }

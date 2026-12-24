@@ -15,7 +15,6 @@ import {
   ArrowLeft,
   Edit2,
   Trash2,
-  User,
   Mail,
   Phone,
   MapPin,
@@ -864,85 +863,6 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                 </h3>
 
                 <EmployeeDocuments employeeId={params.id} />
-
-                {/* Skill Matrix */}
-                <div className="p-3 bg-white rounded-lg border border-gray-200">
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <Target className="w-4 h-4 text-indigo-600" />
-                    Skill Matrix & Competency Levels
-                  </h4>
-                  <div className="space-y-2">
-                    {[
-                      { skill: 'Production Planning', level: 90, category: 'Technical' },
-                      { skill: 'Quality Control', level: 85, category: 'Technical' },
-                      { skill: 'Lean Manufacturing', level: 80, category: 'Process' },
-                      { skill: 'Team Management', level: 88, category: 'Leadership' },
-                      { skill: 'Problem Solving', level: 82, category: 'Soft Skills' },
-                      { skill: 'Communication', level: 75, category: 'Soft Skills' },
-                    ].map((item) => (
-                      <div key={item.skill}>
-                        <div className="flex justify-between items-center mb-2">
-                          <div>
-                            <span className="font-semibold text-gray-900">{item.skill}</span>
-                            <span className="ml-2 px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">{item.category}</span>
-                          </div>
-                          <span className="font-semibold text-indigo-600">{item.level}%</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              item.level >= 85 ? 'bg-green-600' :
-                              item.level >= 75 ? 'bg-primary-600' :
-                              'bg-amber-600'
-                            }`}
-                            style={{ width: `${item.level}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Career Progression Timeline */}
-                <div className="p-3 bg-white rounded-lg border border-gray-200">
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-purple-600" />
-                    Career Progression Timeline
-                  </h4>
-                  <div className="space-y-2">
-                    {[
-                      { date: '2020-03', role: 'Production Supervisor', type: 'joined' },
-                      { date: '2020-09', role: 'Production Supervisor', type: 'confirmed' },
-                      { date: '2021-10', role: 'Senior Production Supervisor', type: 'promoted' },
-                      { date: '2023-04', role: 'Production Manager', type: 'promoted' },
-                    ].map((item, idx) => (
-                      <div key={idx} className="flex gap-2">
-                        <div className="flex flex-col items-center">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            item.type === 'promoted' ? 'bg-purple-100' :
-                            item.type === 'confirmed' ? 'bg-green-100' : 'bg-blue-100'
-                          }`}>
-                            {item.type === 'promoted' ? (
-                              <TrendingUp className="w-4 h-4 text-purple-600" />
-                            ) : item.type === 'confirmed' ? (
-                              <CheckCircle2 className="w-4 h-4 text-green-600" />
-                            ) : (
-                              <User className="w-4 h-4 text-blue-600" />
-                            )}
-                          </div>
-                          {idx < 3 && <div className="w-0.5 h-12 bg-purple-200 my-1" />}
-                        </div>
-                        <div className="flex-1 pb-3">
-                          <div className="text-sm text-gray-600 mb-1">
-                            {dateText(item.date, 'en-IN', { month: 'short', year: 'numeric' })}
-                          </div>
-                          <div className="font-semibold text-gray-900">{item.role}</div>
-                          <div className="text-sm text-purple-600 capitalize">{item.type}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             )}
 

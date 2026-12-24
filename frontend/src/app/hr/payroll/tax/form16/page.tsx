@@ -1,5 +1,7 @@
 'use client';
 
+import { recentFiscalYears } from '@/lib/periods';
+import { useCompanyLetterhead } from '@/hooks/useCompanyLetterhead';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
@@ -8,7 +10,6 @@ import { File, Search, Download, CheckCircle, Clock, AlertCircle, FileText, User
 import { HrPayrollService } from '@/services/hr-payroll.service';
 import { lookup } from '@/lib/lookup';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
 interface Form16Record {
   id: string;
@@ -33,9 +34,9 @@ interface Form16Record {
 
 export default function Form16Page() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [selectedFinancialYear, setSelectedFinancialYear] = useState('2024-25');
+  const [chosenYear, setChosenYear] = useState('');
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [showBulkDownloadModal, setShowBulkDownloadModal] = useState(false);
@@ -61,7 +62,7 @@ export default function Form16Page() {
         employeeName: r.employeeName ?? r.employee?.fullName ?? r.details?.employeeName ?? '—',
         designation: r.designation ?? r.details?.designation ?? '',
         department: r.department ?? r.details?.department ?? '',
-        financialYear: r.financialYear ?? r.details?.financialYear ?? '',
+        financialYear: String(r.financialYear ?? r.details?.financialYear ?? '').replace(/^FY\s*/, ''),
         pan: r.pan ?? r.details?.pan ?? '',
         tanNumber: r.tanNumber ?? r.details?.tanNumber ?? '',
         totalIncome: Number(r.totalIncome ?? r.details?.totalIncome ?? 0),
@@ -135,6 +136,11 @@ export default function Form16Page() {
     }
   };
 
+  // The years of the certificates and the latest years; it opens on the newest year that has any.
+  const recordYears = Array.from(new Set(form16Records.map((r) => r.financialYear).filter(Boolean))).sort().reverse();
+  const financialYears = Array.from(new Set([...recordYears, ...recentFiscalYears(3)])).sort().reverse();
+  const selectedFinancialYear = chosenYear || recordYears[0] || financialYears[0];
+
   const filteredRecords = useMemo(() => {
     return form16Records.filter(record => {
       const matchesSearch =
@@ -148,7 +154,6 @@ export default function Form16Page() {
     });
   }, [form16Records, searchTerm, selectedDepartment, selectedStatus, selectedFinancialYear]);
   const statuses = ['all', 'draft', 'generated', 'issued', 'downloaded'];
-  const financialYears = ['2024-25', '2023-24', '2022-23'];
 
   const formatCurrency = (amount: number) => {
     return `₹${amount.toLocaleString('en-IN')}`;
@@ -302,7 +307,7 @@ export default function Form16Page() {
           </div>
           <select
             value={selectedFinancialYear}
-            onChange={(e) => setSelectedFinancialYear(e.target.value)}
+            onChange={(e) => setChosenYear(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             {financialYears.map(fy => (
@@ -314,7 +319,9 @@ export default function Form16Page() {
           <ListSelect list="departments"
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm" />
+            className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
@@ -587,6 +594,7 @@ interface Form16DetailsModalProps {
 }
 
 function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsModalProps) {
+  const employer = useCompanyLetterhead();
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
       <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
@@ -600,8 +608,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
         <div className="p-3">
           {/* Header Section */}
           <div className="text-center mb-2 pb-3 border-b-2 border-gray-200">
-            <h1 className="text-xl font-semibold text-gray-900">ManufacturingOS</h1>
-            <p className="text-sm text-gray-600">Solution to manufacturers System</p>
+            <h1 className="text-xl font-semibold text-gray-900">{employer?.name ?? ''}</h1>
             <p className="text-xs text-gray-500 mt-1">TDS Certificate - Form 16</p>
             <p className="text-xs text-gray-500">Financial Year: {record.financialYear}</p>
           </div>
@@ -647,7 +654,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
                 <div className="space-y-2 text-sm">
                   <div>
                     <p className="text-xs text-green-700">Name</p>
-                    <p className="font-medium text-green-900">ManufacturingOS Private Limited</p>
+                    <p className="font-medium text-green-900">{employer?.name ?? 'Not set'}</p>
                   </div>
                   <div>
                     <p className="text-xs text-green-700">TAN Number</p>
@@ -655,7 +662,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
                   </div>
                   <div>
                     <p className="text-xs text-green-700">Address</p>
-                    <p className="font-medium text-green-900">Bangalore, Karnataka - 560001</p>
+                    <p className="font-medium text-green-900">{employer?.address?.filter(Boolean).join(', ') || 'Not set'}</p>
                   </div>
                 </div>
               </div>
@@ -787,7 +794,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
           {/* Verification */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <p className="text-xs text-yellow-800 text-center">
-              <strong>Verification:</strong> I, on behalf of ManufacturingOS Private Limited, hereby certify that the information given above is true and correct and is based on the books of account, documents, TDS statements, and other available records.
+              <strong>Verification:</strong> I, on behalf of {employer?.name ?? 'the employer'}, hereby certify that the information given above is true and correct and is based on the books of account, documents, TDS statements, and other available records.
             </p>
             <p className="text-xs text-yellow-700 text-center mt-2">
               This certificate is digitally signed and does not require a physical signature.

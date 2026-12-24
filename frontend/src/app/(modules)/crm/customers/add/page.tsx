@@ -308,7 +308,7 @@ export default function AddCustomerPage() {
     city: '',
     state: '',
     pinCode: '',
-    country: 'India',
+    country: listStart('countries'),
     isDefaultBilling: false,
     isDefaultShipping: false,
   });
@@ -352,7 +352,7 @@ export default function AddCustomerPage() {
         city: newAddress.city || '',
         state: newAddress.state || '',
         pinCode: newAddress.pinCode || '',
-        country: newAddress.country || 'India',
+        country: newAddress.country || listStart('countries'),
         isDefaultBilling: newAddress.isDefaultBilling || false,
         isDefaultShipping: newAddress.isDefaultShipping || false,
       };
@@ -364,7 +364,7 @@ export default function AddCustomerPage() {
         city: '',
         state: '',
         pinCode: '',
-        country: 'India',
+        country: listStart('countries'),
         isDefaultBilling: false,
         isDefaultShipping: false,
       });

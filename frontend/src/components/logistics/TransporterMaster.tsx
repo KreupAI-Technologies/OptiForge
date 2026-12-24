@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -357,7 +358,7 @@ export default function TransporterMaster() {
           <RecordFormDialog
             title={selectedTransporter ? 'Edit Transporter' : 'Add New Transporter'}
             fields={TRANSPORTER_FIELDS}
-            initial={selectedTransporter ? { ...raw[selectedTransporter.id], serviceType: selectedTransporter.type } : { country: 'India', serviceType: 'Road' }}
+            initial={selectedTransporter ? { ...raw[selectedTransporter.id], serviceType: selectedTransporter.type } : { country: listStart('countries'), serviceType: 'Road' }}
             submitLabel="Save Transporter"
             onSubmit={async (values: FormValues) => {
               const { serviceType, ...rest } = values;

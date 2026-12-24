@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -350,7 +351,7 @@ export default function PriceListsPage() {
         <RecordDialog
           title={dialog.row ? `Edit ${dialog.row.productName}` : 'New product price'}
           fields={ITEM_FIELDS(Boolean(dialog.row))}
-          initial={dialog.row ?? { unit: 'Nos', effectiveFrom: new Date().toISOString().slice(0, 10) }}
+          initial={dialog.row ?? { unit: listStart('units'), effectiveFrom: new Date().toISOString().slice(0, 10) }}
           onClose={() => setDialog(null)}
           onSave={async (values) => {
             if (dialog.row) await salesConfigService.updatePriceListItem(dialog.row.id, values);

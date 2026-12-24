@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,7 +15,7 @@ export default function AddCarrierPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const [formData, setFormData] = useState<CarrierForm>(EMPTY_CARRIER_FORM);
+  const [formData, setFormData] = useState<CarrierForm>(() => ({ ...EMPTY_CARRIER_FORM, country: listStart('countries') }));
 
   const allServiceTypes = [
     'Express',

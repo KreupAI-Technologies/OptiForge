@@ -171,7 +171,7 @@ const initialFormData: FormData = {
   },
   projectManager: '',
   priority: listStart('projects_priority'),
-  department: 'Project Management',
+  department: '',
   teamMembers: [{ id: '1', role: 'Project Manager', name: '', allocation: 100 }],
   deliverables: [{ id: '1', name: '', type: 'Equipment', plannedDate: '', details: '' }],
   scope: '',

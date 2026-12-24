@@ -8,7 +8,6 @@ import { Users, Search, Plus, UserX, CheckCircle, Eye, Lock } from 'lucide-react
 import { UserManagementService } from '@/services/user-management.service';
 import { RecordFormDialog } from '@/components/logistics/RecordDialogs';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 const RESET_FIELDS = [
@@ -31,7 +30,7 @@ interface User {
 export default function ActiveUsersPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDepartment, setSelectedDepartment] = useState(() => listStart('departments'));
+  const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [selectedRole, setSelectedRole] = useState('all');
   const [activeUsers, setActiveUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -142,7 +141,9 @@ export default function ActiveUsersPage() {
             <ListSelect list="departments"
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="h-8 rounded border border-gray-300 px-2 text-sm" />
+              className="h-8 rounded border border-gray-300 px-2 text-sm">
+            <option value="all">All departments</option>
+          </ListSelect>
 
             {/* Role Filter */}
             <select

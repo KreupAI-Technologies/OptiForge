@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -204,7 +205,7 @@ export default function AdjustmentsPage() {
   const saveAdjustment = async (adjustmentType: string, data: any, reason: string) => {
     const typed: any[] = data.items ?? [];
     const items = await Promise.all(
-      typed.map(async (l) => (l.itemId ? { id: l.itemId, code: l.itemCode, name: l.itemName, uom: l.uom || 'PCS' } : findItemByCode(l.itemCode ?? ''))),
+      typed.map(async (l) => (l.itemId ? { id: l.itemId, code: l.itemCode, name: l.itemName, uom: l.uom || listStart('units') } : findItemByCode(l.itemCode ?? ''))),
     );
     const unknown = typed.filter((_, i) => !items[i]).map((l) => l.itemCode || '(no code)');
     if (unknown.length) throw new Error(`Not in the item master: ${unknown.join(', ')}. Check the item codes.`);

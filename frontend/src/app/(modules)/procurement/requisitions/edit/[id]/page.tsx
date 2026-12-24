@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -77,7 +78,7 @@ export default function EditRequisitionPage() {
     description: '',
     specifications: '',
     quantity: 0,
-    unit: 'Nos',
+    unit: listStart('units'),
     estimatedUnitPrice: 0,
     estimatedTotal: 0,
     preferredVendor: '',
@@ -109,7 +110,7 @@ export default function EditRequisitionPage() {
             description: it.itemName,
             specifications: it.description ?? '',
             quantity: it.quantity,
-            unit: it.unit || 'Nos',
+            unit: it.unit || listStart('units'),
             estimatedUnitPrice: it.estimatedUnitPrice,
             estimatedTotal: it.estimatedTotalPrice,
             preferredVendor: '',
@@ -152,7 +153,7 @@ export default function EditRequisitionPage() {
         description: newItem.description || '',
         specifications: newItem.specifications || '',
         quantity: newItem.quantity || 0,
-        unit: newItem.unit || 'Nos',
+        unit: newItem.unit || listStart('units'),
         estimatedUnitPrice: newItem.estimatedUnitPrice || 0,
         estimatedTotal: (newItem.quantity || 0) * (newItem.estimatedUnitPrice || 0),
         preferredVendor: newItem.preferredVendor || '',
@@ -164,7 +165,7 @@ export default function EditRequisitionPage() {
         description: '',
         specifications: '',
         quantity: 0,
-        unit: 'Nos',
+        unit: listStart('units'),
         estimatedUnitPrice: 0,
         estimatedTotal: 0,
         preferredVendor: '',

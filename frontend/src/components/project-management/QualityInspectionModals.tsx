@@ -544,7 +544,7 @@ interface UploadPhotosModalProps {
 
 export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: UploadPhotosModalProps) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [photoCategory, setPhotoCategory] = useState('General');
+  const [photoCategory, setPhotoCategory] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = () => fileInput.current?.click();

@@ -52,7 +52,7 @@ export default function SparePartsPage() {
     quantityInStock: 0,
     minimumStock: 0,
     reorderPoint: 0,
-    unit: 'pcs',
+    unit: listStart('units'),
     unitCost: 0,
     location: '',
     supplier: '',
@@ -122,7 +122,7 @@ export default function SparePartsPage() {
       quantityInStock: part.quantityInStock ?? 0,
       minimumStock: part.minimumStock ?? 0,
       reorderPoint: part.reorderPoint ?? 0,
-      unit: part.unit ?? 'pcs',
+      unit: part.unit ?? listStart('units'),
       unitCost: part.unitCost ?? 0,
       location: part.location ?? '',
       supplier: part.supplier ?? '',
@@ -577,7 +577,7 @@ export default function SparePartsPage() {
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700">Unit</label>
-                <input type="text" value={form.unit}
+                <ListSelect list="units" value={form.unit}
                   onChange={(e) => setForm({ ...form, unit: e.target.value })}
                   className="h-8 w-full mt-1 rounded border border-gray-300 px-2 text-sm" />
               </div>

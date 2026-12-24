@@ -101,7 +101,7 @@ const emptyWorkCenter = (wc: Partial<BackendWorkCenter>): WorkCenter => ({
   location: wc.location || '',
   capacity: {
     dailyCapacity: wc.dailyCapacity || 0,
-    unitOfMeasure: wc.uom?.code || 'pcs',
+    unitOfMeasure: wc.uom?.code || listStart('units'),
     shiftCapacity: (wc.dailyCapacity || 0) / 2,
     efficiency: wc.efficiency || 0,
     utilization: 0
@@ -184,12 +184,12 @@ export default function WorkCenterMaster() {
   const [form, setForm] = useState<{
     code: string; name: string; type: string; status: string;
     department: string; location: string; dailyCapacity: number; unitOfMeasure: string; efficiency: number;
-  }>({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
+  }>({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: listStart('units'), efficiency: 0 });
 
   const openCreateModal = () => {
     setSelectedWorkCenter(null);
     setDraft(emptyWorkCenter({}));
-    setForm({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: 'pcs', efficiency: 0 });
+    setForm({ code: '', name: '', type: listStart('masters_work_center_type'), status: 'Active', department: '', location: '', dailyCapacity: 0, unitOfMeasure: listStart('units'), efficiency: 0 });
     setIsModalOpen(true);
     setCurrentTab('basic');
   };

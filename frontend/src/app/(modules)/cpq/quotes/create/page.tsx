@@ -11,7 +11,7 @@ import { errorText } from '@/services/cpq/http'
 import { money, inputCls } from '@/components/cpq/CpqUi'
 import { companyCurrency } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
+import { listStart, listStartNumber } from '@/lib/option-lists';
 
 interface Line {
   key: string
@@ -64,10 +64,10 @@ function QuoteEditor() {
     name: '',
     currency: companyCurrency(),
     validityDays: 30,
-    taxPercentage: 18,
+    taxPercentage: listStartNumber('tax_rate'),
     shippingAmount: 0,
     paymentTerms: listStart('payment_terms'),
-    deliveryTerms: 'Ex-Works',
+    deliveryTerms: listStart('cpq_delivery_terms'),
     termsAndConditions: '',
     notes: '',
   })
@@ -155,7 +155,7 @@ function QuoteEditor() {
     const gross = lines.reduce((s, l) => s + l.listPrice * l.quantity, 0)
     const discount = lines.reduce((s, l) => s + (l.listPrice * l.quantity * l.discountPercentage) / 100, 0)
     const net = gross - discount
-    const tax = (net * form.taxPercentage) / 100
+    const tax = (net * (form.taxPercentage || 0)) / 100
     const cost = lines.reduce((s, l) => s + l.costPrice * l.quantity, 0)
     return { gross, discount, net, tax, total: net + tax + Number(form.shippingAmount || 0), margin: net > 0 && cost > 0 ? ((net - cost) / net) * 100 : null }
   }, [lines, form.taxPercentage, form.shippingAmount])
@@ -380,7 +380,7 @@ function QuoteEditor() {
               </label>
               <label className="text-xs text-gray-600">
                 Tax %
-                <input type="number" min={0} value={form.taxPercentage} onChange={(e) => set('taxPercentage', Number(e.target.value))} className={inputCls} />
+                <ListSelect list="tax_rate" value={form.taxPercentage} onChange={(e) => set('taxPercentage', Number(e.target.value))} className={inputCls} />
               </label>
               <label className="text-xs text-gray-600">
                 Shipping

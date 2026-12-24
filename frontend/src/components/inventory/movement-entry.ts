@@ -1,3 +1,5 @@
+import { listStart } from '@/lib/option-lists';
+
 /**
  * The single-item "record movement" form as a POST /inventory/stock-entries
  * body. An adjustment states the new balance; it becomes a receipt or an issue
@@ -48,7 +50,7 @@ export function movementEntry(m: MovementInput): MovementEntry {
     itemId: m.itemId,
     itemCode: m.itemCode,
     itemName: m.itemName,
-    uom: m.uom || 'Nos',
+    uom: m.uom || listStart('units'),
     batchNumber: m.batchNumber.trim() || undefined,
     rate: direction === 'in' && m.unitCost > 0 ? m.unitCost : undefined,
   };

@@ -1,3 +1,4 @@
+import { setOptionLists } from '@/lib/option-lists';
 import { estimateFreight, shipmentBody, shipmentToForm } from './shipment-form';
 
 const form = {
@@ -13,6 +14,10 @@ const form = {
 
 describe('shipmentBody', () => {
   it('maps the form onto the shipments API', () => {
+    setOptionLists([{
+      key: 'units', name: 'Units', module: 'Shared', locked: false, source: null, defaultValue: 'Nos',
+      values: [{ value: 'Kg', label: 'Kg', isActive: true }, { value: 'Nos', label: 'Nos', isActive: true }],
+    }]);
     const b = shipmentBody(form, [
       { itemId: 'i1', itemCode: 'OVN', itemName: 'Oven', quantity: 2, weight: 40, volume: 0.5, packageType: 'Crates', remarks: '' },
       { itemCode: '', itemName: '', quantity: 0, weight: 0, volume: 0, packageType: 'Boxes', remarks: '' },

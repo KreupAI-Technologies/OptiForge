@@ -1,5 +1,6 @@
 'use client';
 
+import { recentMonths } from '@/lib/periods';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -28,7 +29,7 @@ interface DepartmentSummary {
 }
 
 export default function OvertimeReportsPage() {
-    const [selectedMonth, setSelectedMonth] = useState('2025-01');
+    const [selectedMonth, setSelectedMonth] = useState(() => recentMonths(1)[0].value);
     const [departmentFilter, setDepartmentFilter] = useState('all');
     const [reportType, setReportType] = useState('employee');
 

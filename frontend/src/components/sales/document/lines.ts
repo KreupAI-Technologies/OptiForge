@@ -1,3 +1,5 @@
+import { listStart, listStartNumber } from '@/lib/option-lists';
+
 /** One line of a quotation or sales order being entered. */
 export interface DocLine {
   key: string;
@@ -21,13 +23,13 @@ export interface DocLine {
 }
 
 let seq = 0;
-export const newLine = (taxRate = 18): DocLine => ({
+export const newLine = (taxRate = listStartNumber('tax_rate')): DocLine => ({
   key: `l${Date.now()}-${++seq}`,
   productCode: '',
   productName: '',
   description: '',
   quantity: 1,
-  unit: 'Nos',
+  unit: listStart('units'),
   unitPrice: 0,
   discountPercent: 0,
   taxRate,
@@ -130,7 +132,7 @@ export function parseLinesCsv(text: string, defaultTax: number): DocLine[] {
       productName: c.name >= 0 ? r[c.name] ?? '' : '',
       description: c.desc >= 0 ? r[c.desc] ?? '' : '',
       quantity: num(c.qty, 1),
-      unit: (c.unit >= 0 && r[c.unit]) || 'Nos',
+      unit: (c.unit >= 0 && r[c.unit]) || listStart('units'),
       unitPrice: price,
       discountPercent: disc,
       // A price in the file is the agreed price: pricing leaves it alone.

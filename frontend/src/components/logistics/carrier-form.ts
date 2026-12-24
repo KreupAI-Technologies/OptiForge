@@ -1,3 +1,4 @@
+
 /**
  * The carrier (transport company) add/edit form and its mapping to and from
  * /logistics/transport-companies. Everything the form shows is saved.
@@ -40,7 +41,7 @@ export const EMPTY_CARRIER_FORM: CarrierForm = {
   city: '',
   state: '',
   pincode: '',
-  country: 'India',
+  country: '',
   serviceTypes: [],
   coverageArea: '',
   transportModes: [],
@@ -147,7 +148,7 @@ export function carrierToForm(c: Record<string, any>): CarrierForm {
     city: c.city ?? '',
     state: c.state ?? '',
     pincode: c.postalCode ?? '',
-    country: c.country ?? 'India',
+    country: c.country ?? '',
     serviceTypes: [],
     transportModes: Array.from(new Set(services.map((s) => MODE_LABEL[s]).filter(Boolean))),
     coverageArea: areas[0] ?? '',

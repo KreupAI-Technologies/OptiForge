@@ -166,7 +166,7 @@ export default function VendorAddPage() {
         city: '',
         state: '',
         pinCode: '',
-        country: 'India',
+        country: listStart('countries'),
       },
     ],
     bankName: '',
@@ -286,7 +286,7 @@ export default function VendorAddPage() {
       city: '',
       state: '',
       pinCode: '',
-      country: 'India',
+      country: listStart('countries'),
     };
     setFormData((prev) => ({
       ...prev,

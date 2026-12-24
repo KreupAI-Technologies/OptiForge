@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -344,7 +345,7 @@ export default function EditCustomerPage() {
     city: '',
     state: '',
     pinCode: '',
-    country: 'India',
+    country: listStart('countries'),
     isDefaultBilling: false,
     isDefaultShipping: false,
   });
@@ -386,7 +387,7 @@ export default function EditCustomerPage() {
         city: newAddress.city || '',
         state: newAddress.state || '',
         pinCode: newAddress.pinCode || '',
-        country: newAddress.country || 'India',
+        country: newAddress.country || listStart('countries'),
         isDefaultBilling: newAddress.isDefaultBilling || false,
         isDefaultShipping: newAddress.isDefaultShipping || false,
       };
@@ -398,7 +399,7 @@ export default function EditCustomerPage() {
         city: '',
         state: '',
         pinCode: '',
-        country: 'India',
+        country: listStart('countries'),
         isDefaultBilling: false,
         isDefaultShipping: false,
       });

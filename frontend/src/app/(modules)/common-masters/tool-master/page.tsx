@@ -46,7 +46,7 @@ export default function ToolMasterPage() {
         currentStock: 10,
         minimumStock: 2,
         reorderLevel: 5,
-        unitOfMeasure: 'pcs',
+        unitOfMeasure: listStart('units'),
         purchaseDate: new Date().toISOString(),
         unitCost: 0,
         lifeExpectancy: 1000,

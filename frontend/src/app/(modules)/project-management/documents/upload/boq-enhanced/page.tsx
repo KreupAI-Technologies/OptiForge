@@ -1,5 +1,6 @@
 'use client';
 
+import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -193,7 +194,7 @@ export default function UploadBOQEnhancedPage() {
           id: `row-${i + 1}`,
           item: line.itemCode || String(items.length + 1),
           description: line.description,
-          unit: line.unit || 'PCS',
+          unit: line.unit || listStart('units'),
           quantity: line.quantity,
           rate: line.rate,
           amount: Number.isFinite(line.quantity * line.rate) ? line.quantity * line.rate : 0,
@@ -309,7 +310,7 @@ export default function UploadBOQEnhancedPage() {
           description: (i.description ?? '').trim(),
           quantity: i.quantity,
           rate: i.rate,
-          unit: i.unit || 'PCS',
+          unit: i.unit || listStart('units'),
           itemCode: i.itemCode,
         })));
       }

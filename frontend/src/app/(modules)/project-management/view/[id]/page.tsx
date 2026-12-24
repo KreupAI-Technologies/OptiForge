@@ -88,7 +88,7 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
   projectManagerEmail: '',
   projectManagerPhone: '',
   priority: '—',
-  department: 'Project Management',
+  department: '',
   completedTasks: 0,
   totalTasks: 0,
   completedDeliverables: 0,
