@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { segmentLabel } from '@/lib/page-label';
+import { hasPage } from '@/lib/sections-without-page';
 
 interface BreadcrumbItem {
   label: string;
@@ -41,6 +42,8 @@ export default function Breadcrumbs({ customItems }: BreadcrumbsProps) {
             <span aria-current="page" className="truncate font-medium text-gray-900">
               {item.label}
             </span>
+          ) : !hasPage(item.href) ? (
+            <span className="truncate">{item.label}</span>
           ) : (
             <Link href={item.href} className="truncate hover:text-primary-700">
               {item.label}
