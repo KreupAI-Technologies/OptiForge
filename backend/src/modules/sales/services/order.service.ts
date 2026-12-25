@@ -311,6 +311,11 @@ export class OrderService {
   }
 
   async create(createOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {
+    // A system admin who has not picked a company would otherwise save the
+    // order under the demo company's id, which no other site has.
+    if (TenantContext.current() && !TenantContext.companyId()) {
+      throw new BadRequestException('Choose a company before creating an order');
+    }
     const orderNumber = await this.generateOrderNumber();
 
     const order: SalesOrder = {

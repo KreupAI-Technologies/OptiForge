@@ -7,7 +7,8 @@ database, separated by `companyId` (see [tenancy](../../CLAUDE.md)).
 
 Related guides:
 [auth cookies and domain layout](./auth-and-domains.md) ·
-[backup, restore and disaster recovery](./backup-and-restore.md)
+[backup, restore and disaster recovery](./backup-and-restore.md) ·
+[production site on Render](./render-production.md)
 
 ## What you need
 
@@ -140,6 +141,9 @@ sign-in for administrators, two sites (cookies need the frontend proxy, see
 [auth-and-domains](./auth-and-domains.md)). To open it without a login, set
 `DEMO_MODE=true` on the backend and build the frontend image with
 `NEXT_PUBLIC_DEMO_MODE=true`.
+
+A real site on Render uses a different blueprint, `render.production.yaml`: see
+[render-production](./render-production.md).
 
 ## New customer company
 

@@ -10,7 +10,7 @@ import {
   SkillGapPriority,
   SkillGapCategory,
 } from '../entities/skill-gap.entity';
-import { CompanySeeder } from '../../../common/seeding';
+import { CompanySeeder, demoDataEnabled } from '../../../common/seeding';
 
 @CompanySeeder('reference', 10)
 @Injectable()
@@ -28,8 +28,18 @@ export class SkillSeederService {
     private readonly skillGapRepository: Repository<SkillGap>,
   ) {}
 
+  /**
+   * Every company gets the proficiency scale. The categories, skills and skill
+   * gaps below describe a software vendor's own team, so they are sample data:
+   * a real manufacturer's skill register starts empty.
+   */
   async seedCompany(): Promise<void> {
-    await this.seedAll();
+    await this.seedProficiencyLevels();
+    if (demoDataEnabled()) {
+      await this.seedCategories();
+      await this.seedSkills();
+      await this.seedSkillGaps();
+    }
   }
 
   async seedAll(): Promise<void> {

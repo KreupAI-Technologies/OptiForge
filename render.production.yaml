@@ -1,0 +1,131 @@
+# Render Blueprint "OptiForge production". Separate from render.yaml, which is
+# the demo at optiforge.kreup.ai and must stay as it is: nothing here shares a
+# service, database, secret or image tag with it.
+#
+# NOT applied automatically. To create the site: Render > New > Blueprint,
+# this repository, Blueprint path "render.production.yaml". That starts billing.
+# Read docs/deployment/render-production.md first: the order matters, and the
+# region can't be changed afterwards.
+#
+# Differences from the demo:
+#   - DEPLOYMENT_ENV=production: the backend refuses to start on missing or weak
+#     secrets, without Redis, or with DEMO_MODE on.
+#   - administrators must use an authenticator app; nobody approves their own
+#     records; no sample data.
+#   - the backend is a private service: only the frontend can reach it.
+#   - Redis for background jobs, and 2 GB instances.
+#   - deploys are started by hand (autoDeployTrigger: "off"), so a merge to main
+#     reaches the demo first.
+
+databases:
+  - name: optiforge-prod-db
+    databaseName: optiforge
+    region: singapore
+    plan: 1c-2g
+    postgresMajorVersion: "16"
+    diskSizeGB: 10
+    # Private network only.
+    ipAllowList: []
+
+services:
+  # Background jobs. noeviction: a full Redis must refuse new jobs, not drop
+  # queued ones.
+  - type: keyvalue
+    name: optiforge-prod-redis
+    region: singapore
+    plan: 256mb
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: pserv
+    name: optiforge-prod-api
+    runtime: node
+    region: singapore
+    plan: 1c-2g
+    branch: main
+    autoDeployTrigger: "off"
+    rootDir: backend
+    buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    # Migrations run once, before the new version takes traffic.
+    preDeployCommand: npm run migration:run:dist
+    startCommand: node dist/main
+    # Uploaded files, until object storage (S3_*) is set. A service with a disk
+    # runs as one instance and is briefly down during a deploy.
+    disk:
+      name: uploads
+      mountPath: /opt/render/project/src/backend/uploads
+      sizeGB: 10
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOYMENT_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=1536"
+      - key: PORT
+        value: "10000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: optiforge-prod-db
+          property: connectionString
+      # The private-network address has a self-signed certificate, which can't
+      # be verified. The database accepts private connections only.
+      - key: DB_SSL
+        value: "false"
+      - key: DB_SYNCHRONIZE
+        value: "false"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: optiforge-prod-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Copy this one to a password manager: without it a restored database
+      # can't read anyone's authenticator setup.
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: MFA_REQUIRED_FOR_ADMINS
+        value: "true"
+      - key: ALLOW_SELF_APPROVAL
+        value: "false"
+      - key: DEMO_MODE
+        value: "false"
+      - key: SEED_DEMO_DATA
+        value: "false"
+      # The address users open, for example https://erp.example.com.
+      - key: FRONTEND_URL
+        sync: false
+      # Hops trusted for X-Forwarded-For. Confirm after the first deploy (see
+      # the guide): a wrong value makes everyone share one sign-in limit.
+      - key: TRUST_PROXY
+        value: "1"
+      # First boot only: the first administrator. Delete the password after.
+      - key: INITIAL_ADMIN_USERNAME
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+
+  - type: web
+    name: optiforge-prod-web
+    runtime: image
+    region: singapore
+    plan: 1c-2g
+    # Built by .github/workflows/frontend-image-production.yml, which bakes in
+    # the backend's private address.
+    image:
+      url: ghcr.io/kreupai-technologies/optiforge-frontend:production
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=1536
