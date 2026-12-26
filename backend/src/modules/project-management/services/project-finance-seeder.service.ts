@@ -69,6 +69,8 @@ export class ProjectFinanceSeederService {
       // 1. Seed Invoices (Revenue)
       const invCount = await this.invoiceRepository.count({ where: { projectId: project.id } });
       if (invCount === 0) {
+        // Approved and waiting to be posted: posting it is what puts it in the books.
+        const amount = Math.floor((project.budgetAllocated || 100000) * 0.6);
         const invoice = this.invoiceRepository.create({
           invoiceNumber: `INV-${project.projectCode}-01`,
           invoiceType: InvoiceType.SALES_INVOICE,
@@ -77,10 +79,24 @@ export class ProjectFinanceSeederService {
           partyId: project.clientName || 'Walk-in Client',
           partyName: project.clientName || 'Walk-in Client',
           partyType: 'Customer',
-          totalAmount: Math.floor(Math.random() * (project.budgetAllocated || 100000) * 1.2),
+          subtotal: amount,
+          totalAmount: amount,
+          balanceAmount: amount,
           projectId: project.id,
-          status: InvoiceStatus.PAID,
-          isPosted: true,
+          status: InvoiceStatus.APPROVED,
+          isPosted: false,
+          lines: [
+            {
+              lineNumber: 1,
+              productName: 'Project milestone',
+              description: 'Project milestone payment',
+              quantity: 1,
+              unit: 'Nos',
+              unitPrice: amount,
+              amount,
+              totalAmount: amount,
+            },
+          ],
         });
         await this.invoiceRepository.save(invoice);
       }

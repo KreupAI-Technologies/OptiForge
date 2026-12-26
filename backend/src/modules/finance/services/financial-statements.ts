@@ -15,7 +15,17 @@ export interface LedgerAccount {
   name: string;
   type: AccountType;
   subType: AccountSubType | null;
+  /** Heading the account is under, where it was read. */
+  groupName?: string;
 }
+
+/** Cash or bank by its own name or its heading's: "HDFC 1234" under Bank Accounts is a bank. */
+export const isCashOrBank = (
+  a: Pick<LedgerAccount, 'type' | 'subType' | 'name' | 'groupName'>,
+): boolean =>
+  a.type === AccountType.ASSET &&
+  a.subType === AccountSubType.CURRENT_ASSET &&
+  [a.name, a.groupName ?? ''].some((n) => /\b(cash|bank)\b/i.test(n));
 
 /** Net debit (debit - credit) per account id. */
 export type NetByAccount = Map<string, number>;

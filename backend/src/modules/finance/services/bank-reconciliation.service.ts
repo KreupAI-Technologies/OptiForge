@@ -28,6 +28,7 @@ import { AccountType, ChartOfAccounts } from '../entities/chart-of-accounts.enti
 import { EntryStatus, GeneralLedger, TransactionType } from '../entities/general-ledger.entity';
 import { Payment, PaymentStatus } from '../entities/payment.entity';
 import { LedgerPostingService } from '../posting/ledger-posting.service';
+import { ledgerBalanceOf } from './ledger-balances';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 const day = (d: Date | string | null | undefined) =>
@@ -266,15 +267,7 @@ export class BankReconciliationService {
     glAccountId: string,
     upTo: string,
   ): Promise<number> {
-    const raw = await manager
-      .getRepository(GeneralLedger)
-      .createQueryBuilder('gl')
-      .select('COALESCE(SUM(gl.debitAmount - gl.creditAmount), 0)', 'balance')
-      .where('gl.accountId = :glAccountId', { glAccountId })
-      .andWhere('gl.status = :posted', { posted: EntryStatus.POSTED })
-      .andWhere('gl.postingDate <= :upTo', { upTo })
-      .getRawOne();
-    return round2(Number(raw?.balance ?? 0));
+    return ledgerBalanceOf(manager, glAccountId, upTo);
   }
 
   private async getRec(

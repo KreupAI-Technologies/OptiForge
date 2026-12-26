@@ -15,11 +15,9 @@ import {
   ReconciliationStatus,
 } from '../entities/bank-reconciliation.entity';
 import { AccountType, ChartOfAccounts } from '../entities/chart-of-accounts.entity';
-import { EntryStatus, GeneralLedger } from '../entities/general-ledger.entity';
 import { Payment } from '../entities/payment.entity';
 import { companyCurrency } from '../../../common/tenancy';
-
-const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+import { ledgerBalanceOf } from './ledger-balances';
 
 export interface BankAccountView extends BankAccount {
   /** Balance of the linked ledger account (posted lines only), or null when unlinked. */
@@ -69,17 +67,7 @@ export class BankAccountService {
 
   /** Posted balance of a ledger account up to a date (inclusive). */
   async ledgerBalance(glAccountId: string, upTo?: string): Promise<number> {
-    const qb = this.dataSource
-      .getRepository(GeneralLedger)
-      .createQueryBuilder('gl')
-      .select('COALESCE(SUM(gl.debitAmount - gl.creditAmount), 0)', 'balance')
-      .where('gl.accountId = :glAccountId', { glAccountId })
-      .andWhere('gl.status = :posted', { posted: EntryStatus.POSTED });
-    if (upTo) {
-      qb.andWhere('gl.postingDate <= :upTo', { upTo });
-    }
-    const raw = await qb.getRawOne();
-    return round2(Number(raw?.balance ?? 0));
+    return ledgerBalanceOf(this.dataSource.manager, glAccountId, upTo);
   }
 
   private async view(row: BankAccount): Promise<BankAccountView> {

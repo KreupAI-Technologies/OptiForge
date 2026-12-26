@@ -21,7 +21,9 @@ import {
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Payment } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
+import { inCompanyCurrency } from '../posting/company-currency-lines';
 import { PostingKey } from '../posting/posting-keys';
+import { INVOICE_VOUCHER } from '../books/voucher-types';
 import { CreateInvoiceDto, UpdateInvoiceDto, InvoiceResponseDto } from '../dto';
 import { PaymentReminderService } from './payment-reminder.service';
 import { CreditControlService } from './credit-control.service';
@@ -498,6 +500,7 @@ export class InvoiceService {
         date: new Date(invoice.invoiceDate),
         description: `${invoice.invoiceType} ${invoice.invoiceNumber} - ${invoice.partyName}`,
         transactionType: TransactionType.INVOICE,
+        voucherType: INVOICE_VOUCHER[invoice.invoiceType],
         lines: await this.postingLines(manager, invoice),
         postedBy: actor,
       });
@@ -537,6 +540,16 @@ export class InvoiceService {
 
   /** Ledger lines for an invoice; amounts reconcile to its stored totals. */
   async postingLines(manager: EntityManager, invoice: Invoice): Promise<PostingLine[]> {
+    const rate = Number(invoice.exchangeRate) || 1;
+    return inCompanyCurrency(await this.documentLines(manager, invoice, rate), rate);
+  }
+
+  /** The same lines in the invoice's own currency. */
+  private async documentLines(
+    manager: EntityManager,
+    invoice: Invoice,
+    rate: number,
+  ): Promise<PostingLine[]> {
     const party = {
       partyId: invoice.partyId,
       partyName: invoice.partyName,
@@ -586,7 +599,9 @@ export class InvoiceService {
           ...this.outputTax(invoice).map((t) => ({ ...t, debit: t.amount })),
         ];
       case InvoiceType.PURCHASE_INVOICE: {
-        const received = await this.receivedValue(manager, invoice);
+        // Receipts are valued in the company's currency.
+        const value = await this.receivedValue(manager, invoice);
+        const received = value === null ? null : value / rate;
         const out: PostingLine[] = [
           { key: PostingKey.ACCOUNTS_PAYABLE, credit: total, ...party, project },
           { key: PostingKey.GST_INPUT, debit: tax, description: 'GST input credit' },
@@ -842,6 +857,7 @@ export class InvoiceService {
         date: new Date(),
         description: `${noteType} ${note.invoiceNumber} voiding ${invoice.invoiceNumber} - ${invoice.partyName}`,
         transactionType: TransactionType.INVOICE,
+        voucherType: INVOICE_VOUCHER[note.invoiceType],
         lines: await this.postingLines(manager, note),
         postedBy: actor,
       });

@@ -95,6 +95,8 @@
   "/external/project/[projectId]/approval",
   "/finance/accounting/edit",
   "/finance/accounting/view",
+  "/finance/books",
+  "/finance/books/ledger",
   "/finance/costing/edit",
   "/finance/costing/view",
   "/finance/invoices/edit",

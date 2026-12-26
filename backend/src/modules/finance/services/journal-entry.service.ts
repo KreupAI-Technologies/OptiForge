@@ -12,7 +12,8 @@ import {
 import { EntryStatus, GeneralLedger, TransactionType } from '../entities/general-ledger.entity';
 import { CreateJournalEntryDto, UpdateJournalEntryDto, JournalEntryResponseDto } from '../dto';
 
-import { assertPostingPeriodOpen } from './financial-period.service';
+import { assertPostingPeriodOpen, periodForDate } from './financial-period.service';
+import { voucherTypeOf } from '../books/voucher-types';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 
@@ -20,6 +21,15 @@ import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-dut
 function sessionActor(fallback?: string): string {
   return TenantContext.current()?.username ?? fallback ?? 'system';
 }
+/** Optional and memorandum vouchers stay outside the books until someone makes them regular. */
+function assertInBooks(entry: Pick<JournalEntry, 'voucherNature'>): void {
+  if (entry.voucherNature === 'Optional' || entry.voucherNature === 'Memorandum') {
+    throw new BadRequestException(
+      `This voucher is ${entry.voucherNature.toLowerCase()}; make it regular first`,
+    );
+  }
+}
+
 @Injectable()
 export class JournalEntryService {
   constructor(
@@ -254,6 +264,7 @@ export class JournalEntryService {
     if (journalEntry.status !== JournalStatus.DRAFT) {
       throw new BadRequestException('Can only submit draft journal entries');
     }
+    assertInBooks(journalEntry);
 
     if (!journalEntry.isBalanced) {
       throw new BadRequestException('Cannot submit unbalanced journal entry');
@@ -279,6 +290,7 @@ export class JournalEntryService {
     if (journalEntry.status !== JournalStatus.PENDING_APPROVAL) {
       throw new BadRequestException('Can only approve journal entries pending approval');
     }
+    assertInBooks(journalEntry);
 
     // Whoever raised or submitted the journal may not approve it.
     assertNotOwnRecord(journalEntry as unknown as Record<string, unknown>);
@@ -321,6 +333,14 @@ export class JournalEntryService {
       // Re-check under a row lock so two concurrent posts can't both write
       // GL lines.
       const journalEntry = await this.lockStatus(manager, id, JournalStatus.APPROVED, 'post');
+      assertInBooks(journalEntry);
+      const due = new Date(journalEntry.postingDate).toISOString().slice(0, 10);
+      if (
+        journalEntry.voucherNature === 'Post-dated' &&
+        due > new Date().toISOString().slice(0, 10)
+      ) {
+        throw new BadRequestException(`This voucher is post-dated; it enters the books on ${due}`);
+      }
       await this.postWithin(manager, journalEntry, sessionActor(postedBy));
     });
     // Read after commit: the repository uses its own connection and
@@ -428,7 +448,9 @@ export class JournalEntryService {
       const reversalJournal = manager.create(JournalEntry, {
         journalNumber: await this.generateJournalNumber(manager),
         journalType: JournalType.REVERSING,
-        periodId: journalEntry.periodId,
+        // The period of the reversal, which can be later than the original's.
+        periodId: (await periodForDate(manager, reverseData.reversalDate)).id,
+        voucherType: journalEntry.voucherType,
         journalDate: new Date(reverseData.reversalDate),
         postingDate: new Date(reverseData.reversalDate),
         description: `Reversal of ${journalEntry.journalNumber}. ${reverseData.reason || ''}`,
@@ -492,19 +514,21 @@ export class JournalEntryService {
       throw new BadRequestException('Journal entry is not recurring');
     }
 
-    // Generate new journal entry based on template
+    // Generate new journal entry based on template, in today's period
+    const today = new Date().toISOString().split('T')[0];
     const newEntry = {
       journalType: template.journalType,
-      periodId: template.periodId,
-      journalDate: new Date().toISOString().split('T')[0],
-      postingDate: new Date().toISOString().split('T')[0],
+      periodId: (await periodForDate(this.dataSource.manager, today)).id,
+      journalDate: today,
+      postingDate: today,
       description: `${template.description} (Auto-generated)`,
       lines: template.lines.map((line) => ({
         lineNumber: line.lineNumber,
         accountId: line.accountId,
         description: line.description,
-        debitAmount: line.debitAmount,
-        creditAmount: line.creditAmount,
+        // Decimals are read back as text; create() adds them up.
+        debitAmount: Number(line.debitAmount),
+        creditAmount: Number(line.creditAmount),
         costCenter: line.costCenter,
         department: line.department,
         project: line.project,
@@ -564,6 +588,10 @@ export class JournalEntryService {
       description: journalEntry.description,
       referenceNumber: journalEntry.referenceNumber,
       status: journalEntry.status,
+      voucherType: voucherTypeOf(journalEntry),
+      voucherNature: journalEntry.voucherNature,
+      chequeNumber: journalEntry.chequeNumber,
+      chequeDate: journalEntry.chequeDate,
       totalDebit: journalEntry.totalDebit,
       totalCredit: journalEntry.totalCredit,
       isBalanced: journalEntry.isBalanced,

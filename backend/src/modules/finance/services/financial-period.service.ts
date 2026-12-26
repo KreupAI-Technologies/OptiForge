@@ -348,3 +348,23 @@ export async function assertPostingPeriodOpen(
     );
   }
 }
+
+/** The accounting period `date` falls in: the month when the calendar has months, else the shortest period. */
+export async function periodForDate(
+  manager: EntityManager,
+  date: Date | string,
+): Promise<FinancialPeriod> {
+  const d = day(date);
+  const periods = await manager.find(FinancialPeriod, {
+    where: { startDate: LessThanOrEqual(d as any), endDate: MoreThanOrEqual(d as any) },
+  });
+  const period =
+    periods.find((p) => p.periodType === PeriodType.MONTH) ??
+    periods.sort((a, b) => +new Date(a.endDate) - +new Date(b.endDate))[0];
+  if (!period) {
+    throw new BadRequestException(
+      `No accounting period covers ${d}; set up the financial year first`,
+    );
+  }
+  return period;
+}

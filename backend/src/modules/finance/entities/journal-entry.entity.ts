@@ -86,6 +86,20 @@ export class JournalEntry {
   })
   status: JournalStatus;
 
+  /** Contra, Payment, Receipt, Journal, Sales...; read through voucherTypeOf() (older rows have none). */
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  voucherType: string | null;
+
+  /** Only a Regular voucher counts in the books; see VoucherNature. */
+  @Column({ type: 'varchar', length: 20, default: 'Regular' })
+  voucherNature: string;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  chequeNumber: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  chequeDate: Date | null;
+
   // Totals (for validation)
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalDebit: number;

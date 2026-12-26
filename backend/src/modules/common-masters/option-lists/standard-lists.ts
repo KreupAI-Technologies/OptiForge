@@ -8369,4 +8369,17 @@ export const STANDARD_LISTS: StandardList[] = [
       ['vp_sales', 'VP sales'],
     ],
   },
+  {
+    key: 'finance_voucher_nature',
+    name: 'Voucher kind',
+    module: 'Finance',
+    locked: true,
+    defaultValue: 'Regular',
+    values: [
+      ['Regular', 'Regular'],
+      ['Optional', 'Optional, outside the books'],
+      ['Memorandum', 'Memorandum, outside the books'],
+      ['Post-dated', 'Post-dated, enters the books on its date'],
+    ],
+  },
 ];

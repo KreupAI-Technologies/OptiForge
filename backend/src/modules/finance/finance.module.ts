@@ -160,12 +160,22 @@ import { CashForecastService } from './services/cash-forecast.service';
 import { FinancialAnalysisService } from './services/financial-analysis.service';
 import { FinancialStatementsService } from './services/financial-statements.service';
 
+import { BooksController } from './books/books.controller';
+import { BooksService } from './books/books.service';
+import { TallyCheckService } from './books/tally-check.service';
+import { VoucherController } from './books/voucher.controller';
+import { VoucherService } from './books/voucher.service';
+import { TallyController } from './tally/tally.controller';
+import { TallyLedgerLink } from './tally/tally-ledger-link.entity';
+import { TallyService } from './tally/tally.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       // Core Accounting
       ChartOfAccounts,
       PostingAccount,
+      TallyLedgerLink,
       LedgerOutboxEntry,
       GeneralLedger,
       Company,
@@ -263,6 +273,9 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     NotificationsModule,
   ],
   controllers: [
+    BooksController,
+    VoucherController,
+    TallyController,
     BankAccountController,
     BankReconciliationController,
     CreditControlController,
@@ -303,6 +316,10 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     CashForecastController,
   ],
   providers: [
+    BooksService,
+    TallyCheckService,
+    VoucherService,
+    TallyService,
     ChartOfAccountsService,
     ChartOfAccountsSeederService,
     JournalEntryService,

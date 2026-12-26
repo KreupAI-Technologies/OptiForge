@@ -115,6 +115,14 @@ export class Payment {
   })
   status: PaymentStatus;
 
+  /** Dated in the future; posts by itself on its date once approved. */
+  @Column({ default: false })
+  isPostDated: boolean;
+
+  /** The cash or bank ledger account it went through, when it is not a bank account's own. */
+  @Column({ type: 'varchar', nullable: true })
+  ledgerAccountId: string | null;
+
   // Invoice allocation
   @Column({ type: 'json', nullable: true })
   invoiceAllocations: {

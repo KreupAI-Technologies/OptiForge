@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
-import { EntityManager, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import { EntityManager } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
-import { FinancialPeriod, PeriodStatus, PeriodType } from '../entities/financial-period.entity';
+import { FinancialPeriod, PeriodStatus } from '../entities/financial-period.entity';
 import { TransactionType } from '../entities/general-ledger.entity';
 import {
   JournalEntry,
@@ -9,9 +9,11 @@ import {
   JournalStatus,
   JournalType,
 } from '../entities/journal-entry.entity';
+import { periodForDate } from '../services/financial-period.service';
 import { JournalEntryService } from '../services/journal-entry.service';
 import { PostingAccountsService } from './posting-accounts.service';
 import { PostingKey } from './posting-keys';
+import { VoucherType, voucherTypeOf } from '../books/voucher-types';
 
 export interface PostingLine {
   /** Either a posting key (resolved per company) or an account id. */
@@ -35,6 +37,8 @@ export interface PostingDocument {
   date: Date;
   description: string;
   transactionType: TransactionType;
+  /** Kind of voucher in the day book; worked out from sourceType when left out. */
+  voucherType?: VoucherType;
   lines: PostingLine[];
   postedBy?: string;
 }
@@ -100,6 +104,7 @@ export class LedgerPostingService {
         referenceNumber: doc.reference,
         sourceType: doc.sourceType,
         sourceId: doc.sourceId,
+        voucherType: doc.voucherType ?? voucherTypeOf({ sourceType: doc.sourceType }),
         status: JournalStatus.APPROVED,
         totalDebit,
         totalCredit,
@@ -140,18 +145,7 @@ export class LedgerPostingService {
 
   /** The open accounting period containing `date` (a month, if the calendar has months). */
   private async openPeriod(manager: EntityManager, date: Date): Promise<FinancialPeriod> {
-    const day = date.toISOString().slice(0, 10);
-    const periods = await manager.find(FinancialPeriod, {
-      where: { startDate: LessThanOrEqual(day as any), endDate: MoreThanOrEqual(day as any) },
-    });
-    const period =
-      periods.find((p) => p.periodType === PeriodType.MONTH) ??
-      periods.sort((a, b) => +new Date(a.endDate) - +new Date(b.endDate))[0];
-    if (!period) {
-      throw new BadRequestException(
-        `No accounting period covers ${day}; set up the financial year first`,
-      );
-    }
+    const period = await periodForDate(manager, date);
     if (period.status !== PeriodStatus.OPEN) {
       throw new BadRequestException(
         `Accounting period ${period.periodName} is ${period.status.toLowerCase()}`,
