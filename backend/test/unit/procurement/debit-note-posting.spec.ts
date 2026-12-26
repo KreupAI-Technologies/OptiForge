@@ -4,6 +4,7 @@ import {
   PurchaseInvoice,
   PurchaseInvoiceStatus,
 } from '../../../src/modules/procurement/entities/purchase-invoice.entity';
+import { supplierInvoicePostingLines } from '../../../src/modules/procurement/services/supplier-invoice-posting';
 import { PostingKey } from '../../../src/modules/finance/posting/posting-keys';
 
 /** GAP-23: a debit note for a purchase return posts and reduces the payable. */
@@ -55,8 +56,8 @@ describe('PurchaseInvoiceService: purchase return debit note', () => {
   };
 
   it('posts Dr Accounts Payable / Cr Purchase Returns, Cr GST input', async () => {
-    const { service, manager } = setup(note(), null);
-    const lines = await service.postingLines(manager as any, note());
+    const { manager } = setup(note(), null);
+    const lines = await supplierInvoicePostingLines(manager as any, note());
     const by = (k: PostingKey) => lines.find((l) => l.key === k)!;
     expect(by(PostingKey.ACCOUNTS_PAYABLE)).toMatchObject({ debit: 590 });
     expect(by(PostingKey.PURCHASE_RETURNS)).toMatchObject({ credit: 500 });

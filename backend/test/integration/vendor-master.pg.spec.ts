@@ -87,7 +87,7 @@ describePg('One vendor master for procurement and finance', () => {
 
     core = new CoreVendorService(ds.getRepository(Vendor));
     procurement = new ProcurementVendorService(ds.getRepository(Vendor));
-    payments = new PaymentService(ds.getRepository(Payment), ds, {} as any);
+    payments = new PaymentService(ds.getRepository(Payment), ds, {} as any, {} as any);
   });
 
   afterAll(async () => {

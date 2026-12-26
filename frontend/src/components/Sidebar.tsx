@@ -490,6 +490,20 @@ export const menuItems: MenuItem[] = [
         ],
       },
       {
+        id: 'finance-books',
+        name: 'Books & Vouchers',
+        href: '#',
+        description: 'Vouchers, day book, ledgers and tally check',
+        subItems: [
+          { id: 'voucher-entry', name: 'Voucher Entry', href: '/finance/vouchers', description: 'Contra, payment, receipt, journal' },
+          { id: 'day-book', name: 'Day Book', href: '/finance/books/day-book', description: 'Every voucher by date' },
+          { id: 'cash-bank-book', name: 'Cash and Bank Book', href: '/finance/books/cash-bank', description: 'Cash and bank movement' },
+          { id: 'group-summary', name: 'Group Summary', href: '/finance/books/group-summary', description: 'Groups down to vouchers' },
+          { id: 'bills-outstanding', name: 'Bills Outstanding', href: '/finance/books/outstandings', description: 'Receivable and payable bills' },
+          { id: 'tally-check', name: 'Tally Check', href: '/finance/books/tally-check', description: 'Do the books tally' },
+        ],
+      },
+      {
         id: 'accounting',
         name: 'Accounting',
         href: '#',

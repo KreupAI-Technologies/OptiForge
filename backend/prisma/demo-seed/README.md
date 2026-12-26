@@ -73,6 +73,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 49 | Relabels the sample records of the other files from USD to INR (amounts unchanged) and keeps the old currency in `app_documents`; `undo_49_rupee_sample_records.sql` reverses it |
 | 50 | One PF UAN record per demo employee, for the UAN management screen. Skips employees that have one |
 | 51 | Records for the screens that opened empty with 01–50 loaded: statuses, periods and tabs no other file covers (workflow rules, HR, sales, CRM, CPQ, estimation, after-sales, support, inventory, logistics, projects, finance, IT). Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day; also corrects a few sample rows stored in a shape the screens no longer read |
+| 52 | Makes the finance books tally: enters in the ledger the posted journals, invoices, payments and supplier bills that had no entry, links the bank accounts to their ledgers and sets opening balances. Skips documents that have a voucher, and opening balances once any is set |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

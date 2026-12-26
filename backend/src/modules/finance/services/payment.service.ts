@@ -13,8 +13,9 @@ import {
   PurchaseInvoice,
   PurchaseInvoiceStatus,
 } from '../../procurement/entities/purchase-invoice.entity';
-import { Payment, PaymentStatus, PaymentType } from '../entities/payment.entity';
+import { Payment, PaymentMethod, PaymentStatus, PaymentType } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
+import { PostingAccountsService } from '../posting/posting-accounts.service';
 import { PostingKey } from '../posting/posting-keys';
 import { CreatePaymentDto, UpdatePaymentDto, PaymentResponseDto } from '../dto';
 import { companyCurrency } from '../../../common/tenancy';
@@ -34,6 +35,7 @@ export class PaymentService {
     private readonly paymentRepository: Repository<Payment>,
     private readonly dataSource: DataSource,
     private readonly ledger: LedgerPostingService,
+    private readonly accounts: PostingAccountsService,
     @Optional() private readonly events?: EventEmitter2,
   ) {}
 
@@ -334,6 +336,13 @@ export class PaymentService {
           `Only an approved payment can be posted (this one is ${payment.status})`,
         );
       }
+      // Kept on the payment, so undoing it later uses the same ledger account.
+      if (!payment.bankAccountId && !payment.ledgerAccountId) {
+        payment.ledgerAccountId = await this.accounts.resolve(
+          manager,
+          payment.paymentMethod === PaymentMethod.CASH ? PostingKey.CASH : PostingKey.BANK,
+        );
+      }
       const journal = await this.ledger.post(manager, {
         sourceType: 'Payment',
         sourceId: payment.id,
@@ -344,6 +353,7 @@ export class PaymentService {
           payment.paymentType === PaymentType.RECEIPT
             ? TransactionType.RECEIPT
             : TransactionType.PAYMENT,
+        voucherType: payment.paymentType === PaymentType.RECEIPT ? 'Receipt' : 'Payment',
         lines: await this.postingLines(manager, payment),
         postedBy: actor,
       });
@@ -354,6 +364,7 @@ export class PaymentService {
         {
           isPosted: true,
           journalEntryId: journal.id,
+          ledgerAccountId: payment.ledgerAccountId,
           postedAt: new Date(),
           postedBy: actor,
           status: PaymentStatus.PROCESSED,
@@ -645,6 +656,7 @@ export class PaymentService {
   /** Bank against receivables (receipt) or payables (payment), with TDS on its own account. */
   /** The payment's bank side: its bank account's ledger account, else the default bank. */
   private async bankLine(manager: EntityManager, payment: Payment): Promise<PostingLine> {
+    if (payment.ledgerAccountId) return { accountId: payment.ledgerAccountId };
     const bankAccount = payment.bankAccountId
       ? await manager.findOne(BankAccount, { where: { id: payment.bankAccountId } })
       : null;

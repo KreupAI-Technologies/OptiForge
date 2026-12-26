@@ -12,7 +12,8 @@ import {
 import { EntryStatus, GeneralLedger, TransactionType } from '../entities/general-ledger.entity';
 import { CreateJournalEntryDto, UpdateJournalEntryDto, JournalEntryResponseDto } from '../dto';
 
-import { assertPostingPeriodOpen } from './financial-period.service';
+import { assertPostingPeriodOpen, periodForDate } from './financial-period.service';
+import { voucherTypeOf } from '../books/voucher-types';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 
@@ -428,7 +429,9 @@ export class JournalEntryService {
       const reversalJournal = manager.create(JournalEntry, {
         journalNumber: await this.generateJournalNumber(manager),
         journalType: JournalType.REVERSING,
-        periodId: journalEntry.periodId,
+        // The period of the reversal, which can be later than the original's.
+        periodId: (await periodForDate(manager, reverseData.reversalDate)).id,
+        voucherType: journalEntry.voucherType,
         journalDate: new Date(reverseData.reversalDate),
         postingDate: new Date(reverseData.reversalDate),
         description: `Reversal of ${journalEntry.journalNumber}. ${reverseData.reason || ''}`,
@@ -492,19 +495,21 @@ export class JournalEntryService {
       throw new BadRequestException('Journal entry is not recurring');
     }
 
-    // Generate new journal entry based on template
+    // Generate new journal entry based on template, in today's period
+    const today = new Date().toISOString().split('T')[0];
     const newEntry = {
       journalType: template.journalType,
-      periodId: template.periodId,
-      journalDate: new Date().toISOString().split('T')[0],
-      postingDate: new Date().toISOString().split('T')[0],
+      periodId: (await periodForDate(this.dataSource.manager, today)).id,
+      journalDate: today,
+      postingDate: today,
       description: `${template.description} (Auto-generated)`,
       lines: template.lines.map((line) => ({
         lineNumber: line.lineNumber,
         accountId: line.accountId,
         description: line.description,
-        debitAmount: line.debitAmount,
-        creditAmount: line.creditAmount,
+        // Decimals are read back as text; create() adds them up.
+        debitAmount: Number(line.debitAmount),
+        creditAmount: Number(line.creditAmount),
         costCenter: line.costCenter,
         department: line.department,
         project: line.project,
@@ -564,6 +569,10 @@ export class JournalEntryService {
       description: journalEntry.description,
       referenceNumber: journalEntry.referenceNumber,
       status: journalEntry.status,
+      voucherType: voucherTypeOf(journalEntry),
+      voucherNature: journalEntry.voucherNature,
+      chequeNumber: journalEntry.chequeNumber,
+      chequeDate: journalEntry.chequeDate,
       totalDebit: journalEntry.totalDebit,
       totalCredit: journalEntry.totalCredit,
       isBalanced: journalEntry.isBalanced,

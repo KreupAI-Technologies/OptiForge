@@ -9,6 +9,8 @@ import { ChartOfAccounts } from '../../src/modules/finance/entities/chart-of-acc
 import {
   FinancialPeriod,
   FinancialYear,
+  PeriodStatus,
+  PeriodType,
 } from '../../src/modules/finance/entities/financial-period.entity';
 import { GeneralLedger } from '../../src/modules/finance/entities/general-ledger.entity';
 import {
@@ -179,6 +181,18 @@ describePg('Journal numbering and posting on a real PostgreSQL', () => {
   });
 
   it('reverses a posted journal and posts the reversal in the same transaction', async () => {
+    await TenantContext.run({ companyId: COMPANY, isSystemAdmin: false }, () =>
+      ds.getRepository(FinancialPeriod).save({
+        financialYearId: draft().periodId,
+        periodCode: 'P01',
+        periodName: `January ${year}`,
+        periodType: PeriodType.MONTH,
+        periodNumber: 1,
+        startDate: `${year}-01-01` as any,
+        endDate: `${year}-01-31` as any,
+        status: PeriodStatus.OPEN,
+      }),
+    );
     const entry = await service.create(draft() as any);
     await ds.getRepository(JournalEntry).update(entry.id, { status: JournalStatus.APPROVED });
     await service.post(entry.id, 'u1');

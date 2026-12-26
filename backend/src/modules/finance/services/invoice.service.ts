@@ -22,6 +22,7 @@ import { JournalEntry } from '../entities/journal-entry.entity';
 import { Payment } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
 import { PostingKey } from '../posting/posting-keys';
+import { INVOICE_VOUCHER } from '../books/voucher-types';
 import { CreateInvoiceDto, UpdateInvoiceDto, InvoiceResponseDto } from '../dto';
 import { PaymentReminderService } from './payment-reminder.service';
 import { CreditControlService } from './credit-control.service';
@@ -498,6 +499,7 @@ export class InvoiceService {
         date: new Date(invoice.invoiceDate),
         description: `${invoice.invoiceType} ${invoice.invoiceNumber} - ${invoice.partyName}`,
         transactionType: TransactionType.INVOICE,
+        voucherType: INVOICE_VOUCHER[invoice.invoiceType],
         lines: await this.postingLines(manager, invoice),
         postedBy: actor,
       });
@@ -842,6 +844,7 @@ export class InvoiceService {
         date: new Date(),
         description: `${noteType} ${note.invoiceNumber} voiding ${invoice.invoiceNumber} - ${invoice.partyName}`,
         transactionType: TransactionType.INVOICE,
+        voucherType: INVOICE_VOUCHER[note.invoiceType],
         lines: await this.postingLines(manager, note),
         postedBy: actor,
       });

@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, Not } from 'typeorm';
 import { Company } from '../../core/entities/company.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { AccountType, ChartOfAccounts } from '../entities/chart-of-accounts.entity';
@@ -20,6 +20,7 @@ import {
   normalAmount,
   round2,
 } from './financial-statements';
+import { openingNet } from './ledger-balances';
 import { companyCurrency } from '../../../common/tenancy';
 
 const DAY = /^\d{4}-\d{2}-\d{2}/;
@@ -533,7 +534,7 @@ export class FinancialStatementsService {
   }
 
   /** Bank and cash ledger accounts: the BANK posting account, every bank account's GL account, and current assets named cash or bank. */
-  private async cashAccountIds(accounts: LedgerAccount[]): Promise<Set<string>> {
+  public async cashAccountIds(accounts: LedgerAccount[]): Promise<Set<string>> {
     const ids = await this.postingAccountIds([PostingKey.BANK]);
     const banks = await this.dataSource
       .getRepository(BankAccount)
@@ -571,7 +572,17 @@ export class FinancialStatementsService {
       else qb.andWhere('g.costCenter = :costCenter', { costCenter: range.costCenter });
     }
     const rows = await qb.groupBy('g.accountId').getRawMany<{ accountId: string; net: string }>();
-    return new Map(rows.map((r) => [r.accountId, Number(r.net)]));
+    const net: NetByAccount = new Map(rows.map((r) => [r.accountId, Number(r.net)]));
+    if (!range.from && !range.costCenter) {
+      // A balance starts from the account's opening balance; opening balances
+      // that don't agree show as the difference in the trial balance.
+      const opened = await this.dataSource.getRepository(ChartOfAccounts).find({
+        where: { openingBalance: Not(0) },
+        select: ['id', 'normalBalance', 'openingBalance'],
+      });
+      for (const a of opened) net.set(a.id, (net.get(a.id) ?? 0) + openingNet(a));
+    }
+    return net;
   }
 
   private async movement(

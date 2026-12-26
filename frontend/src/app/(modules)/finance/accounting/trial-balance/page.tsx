@@ -216,7 +216,7 @@ export default function TrialBalancePage() {
     const children = trialBalance.filter((a) => a.parentCode === account.accountCode);
 
     return (
-      <div key={account.accountCode}>
+      <React.Fragment key={account.accountCode}>
         <tr className={`hover:bg-gray-50 ${account.level === 0 ? 'bg-gray-50 font-semibold' : ''}`}>
           <td style={{ paddingLeft: `${indentLevel + 1.5}rem` }}>
             <div className="flex items-center space-x-2">
@@ -300,7 +300,7 @@ export default function TrialBalancePage() {
         </tr>
 
         {isExpanded && children.map((child) => renderAccount(child))}
-      </div>
+      </React.Fragment>
     );
   };
 

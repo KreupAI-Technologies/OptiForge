@@ -17,6 +17,8 @@ import { createMockRepository } from '../utils/test-setup';
  * approved → posted lifecycle, immutable posted entries, reversal flips
  * debit and credit) are money-critical.
  */
+import { FinancialPeriod } from '../../src/modules/finance/entities/financial-period.entity';
+
 describe('JournalEntryService', () => {
   let service: JournalEntryService;
   let jeRepo: jest.Mocked<Repository<JournalEntry>>;
@@ -30,7 +32,7 @@ describe('JournalEntryService', () => {
     query: jest.Mock;
     connection: { getMetadata: () => any };
   };
-  let dataSource: { transaction: jest.Mock; getRepository: jest.Mock };
+  let dataSource: { manager: unknown; transaction: jest.Mock; getRepository: jest.Mock };
 
   const line = (n: number, accountId: string, debit: number, credit: number) =>
     ({
@@ -74,7 +76,9 @@ describe('JournalEntryService', () => {
         e === JournalEntryLine
           ? (((await jeRepo.findOne({ where: { id: opts?.where?.journalEntryId } } as any)) as any)
               ?.lines ?? [])
-          : [],
+          : e === FinancialPeriod
+            ? [{ id: 'p-now', periodType: 'Month', status: 'Open', endDate: '2099-12-31' }]
+            : [],
       ),
       // Locked numbering (nextSequentialNumber): advisory lock, then MAX(tail).
       query: jest.fn(async () => [{ max: null }]),
@@ -88,6 +92,7 @@ describe('JournalEntryService', () => {
       },
     };
     dataSource = {
+      manager,
       transaction: jest.fn(async (cb: any) => cb(manager)),
       getRepository: jest.fn(() => ({
         find: jest.fn(async () => [{ id: 'acc-cash', accountCode: '1100', accountName: 'Cash' }]),
@@ -346,6 +351,11 @@ describe('JournalEntryService', () => {
         expect.objectContaining({ accountId: 'rent-expense', debitAmount: 0, creditAmount: 100 }),
         expect.objectContaining({ accountId: 'cash', debitAmount: 100, creditAmount: 0 }),
       ]);
+      // Filed in the period of the reversal date, not the original's.
+      expect(manager.create).toHaveBeenCalledWith(
+        JournalEntry,
+        expect.objectContaining({ periodId: 'p-now' }),
+      );
       expect(original.isReversed).toBe(true);
       expect(original.reversedBy).toBe('controller');
       expect(original.reversalJournalId).toBeDefined();

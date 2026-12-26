@@ -26,7 +26,8 @@
  *   FIXED_ASSET) (+ GAIN_ON_ASSET_DISPOSAL)
  * - Customer receipt:   Dr BANK (+ TDS_RECEIVABLE)  Cr ACCOUNTS_RECEIVABLE
  * - Supplier payment:   Dr ACCOUNTS_PAYABLE     Cr BANK (+ TDS_PAYABLE)
- *   (BANK is the bank account's own ledger account when it has one)
+ *   (BANK is the bank account's own ledger account when it has one; money
+ *   paid or received in cash goes through CASH)
  */
 export enum PostingKey {
   INVENTORY = 'INVENTORY',
@@ -46,6 +47,7 @@ export enum PostingKey {
   COGS = 'COGS',
   INVENTORY_ADJUSTMENT = 'INVENTORY_ADJUSTMENT',
   BANK = 'BANK',
+  CASH = 'CASH',
   TDS_RECEIVABLE = 'TDS_RECEIVABLE',
   TDS_PAYABLE = 'TDS_PAYABLE',
   WORK_IN_PROGRESS = 'WORK_IN_PROGRESS',
@@ -77,6 +79,7 @@ export const DEFAULT_POSTING_ACCOUNT_CODES: Record<PostingKey, string> = {
   [PostingKey.COGS]: '5012',
   [PostingKey.INVENTORY_ADJUSTMENT]: '5050',
   [PostingKey.BANK]: '1021',
+  [PostingKey.CASH]: '1011',
   [PostingKey.TDS_RECEIVABLE]: '1350',
   [PostingKey.TDS_PAYABLE]: '2120',
   [PostingKey.WORK_IN_PROGRESS]: '1220',

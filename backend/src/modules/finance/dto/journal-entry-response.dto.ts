@@ -61,6 +61,18 @@ export class JournalEntryLineResponseDto {
 }
 
 export class JournalEntryResponseDto {
+  @ApiPropertyOptional({ description: 'Contra, Payment, Receipt, Journal, Sales, Purchase...' })
+  voucherType?: string;
+
+  @ApiPropertyOptional({ description: 'Regular, Optional, Memorandum or Post-dated' })
+  voucherNature?: string;
+
+  @ApiPropertyOptional()
+  chequeNumber?: string | null;
+
+  @ApiPropertyOptional()
+  chequeDate?: Date | null;
+
   @ApiProperty()
   id: string;
 

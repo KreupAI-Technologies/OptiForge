@@ -5,6 +5,7 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
 import { Payment, PaymentStatus } from '../../src/modules/finance/entities/payment.entity';
 import { createMockRepository } from '../utils/test-setup';
+import { PostingAccountsService } from '../../src/modules/finance/posting/posting-accounts.service';
 import { LedgerPostingService } from '../../src/modules/finance/posting/ledger-posting.service';
 
 // Numbers come from the locked per-company series (covered by the pg specs).
@@ -38,6 +39,7 @@ describe('PaymentService', () => {
           },
         },
         { provide: LedgerPostingService, useValue: { post: jest.fn() } },
+        { provide: PostingAccountsService, useValue: { resolve: jest.fn() } },
       ],
     }).compile();
     service = module.get(PaymentService);

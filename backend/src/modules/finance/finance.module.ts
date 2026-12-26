@@ -160,6 +160,12 @@ import { CashForecastService } from './services/cash-forecast.service';
 import { FinancialAnalysisService } from './services/financial-analysis.service';
 import { FinancialStatementsService } from './services/financial-statements.service';
 
+import { BooksController } from './books/books.controller';
+import { BooksService } from './books/books.service';
+import { TallyCheckService } from './books/tally-check.service';
+import { VoucherController } from './books/voucher.controller';
+import { VoucherService } from './books/voucher.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -263,6 +269,8 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     NotificationsModule,
   ],
   controllers: [
+    BooksController,
+    VoucherController,
     BankAccountController,
     BankReconciliationController,
     CreditControlController,
@@ -303,6 +311,9 @@ import { FinancialStatementsService } from './services/financial-statements.serv
     CashForecastController,
   ],
   providers: [
+    BooksService,
+    TallyCheckService,
+    VoucherService,
     ChartOfAccountsService,
     ChartOfAccountsSeederService,
     JournalEntryService,

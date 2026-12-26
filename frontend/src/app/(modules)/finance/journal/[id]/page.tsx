@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Printer, FileText, AlertCircle } from 'lucide-react';
 import { printCurrentView } from '@/lib/export';
-import { currencySign } from '@/lib/currency';
+import { dateText, dateTimeText } from '@/lib/date-text';
+import { bookAmount } from '@/components/finance/books/book-amounts';
 
 export default function JournalEntryDetailPage() {
     const params = useParams();
@@ -46,14 +47,14 @@ export default function JournalEntryDetailPage() {
     const r: any = record ?? {};
     const journal = {
         id: r.id ?? journalId,
-        number: r.number ?? r.entryNumber ?? journalId,
-        date: r.date ?? r.entryDate ?? '',
+        number: r.journalNumber ?? r.number ?? r.entryNumber ?? journalId,
+        date: dateText(r.postingDate ?? r.journalDate ?? r.date),
         reference: r.reference ?? r.referenceNumber ?? '',
         description: r.description ?? '',
-        type: r.type ?? r.entryType ?? 'General Journal',
+        type: r.voucherType ?? r.journalType ?? r.type ?? '',
         status: r.status ?? 'Draft',
         postedBy: r.postedBy ?? '',
-        postedDate: r.postedDate ?? '',
+        postedDate: r.postedAt ? dateTimeText(r.postedAt) : '',
         lines: Array.isArray(r.lines)
             ? (r.lines ?? []).map((l: any) => ({
                   account: l.account ?? l.accountName ?? '',
@@ -96,11 +97,11 @@ export default function JournalEntryDetailPage() {
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-xl font-semibold">Journal Entry {journal.number}</h1>
-                        <Badge className="bg-green-600">{journal.status}</Badge>
+                        <h1 className="text-xl font-semibold">Voucher {journal.number}</h1>
+                        <Badge variant="outline">{journal.status}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
-                        Date: {journal.date} | Ref: {journal.reference}
+                        Date: {journal.date}{journal.reference && ` | Ref: ${journal.reference}`}{r.chequeNumber && ` | Cheque: ${r.chequeNumber}`}
                     </p>
                 </div>
 
@@ -142,17 +143,17 @@ export default function JournalEntryDetailPage() {
                                             <td className="font-medium">{line.account}</td>
                                             <td className="text-gray-600">{line.description}</td>
                                             <td className="text-right">
-                                                {line.debit > 0 ? `${currencySign()}${(line.debit ?? 0).toLocaleString()}` : '-'}
+                                                {line.debit > 0 ? bookAmount(line.debit) : '-'}
                                             </td>
                                             <td className="text-right">
-                                                {line.credit > 0 ? `${currencySign()}${(line.credit ?? 0).toLocaleString()}` : '-'}
+                                                {line.credit > 0 ? bookAmount(line.credit) : '-'}
                                             </td>
                                         </tr>
                                     ))}
                                     <tr className="bg-gray-50 font-semibold">
                                         <td colSpan={2}>Total</td>
-                                        <td className="text-right">{currencySign()}{(journal.total ?? 0).toLocaleString()}</td>
-                                        <td className="text-right">{currencySign()}{(journal.total ?? 0).toLocaleString()}</td>
+                                        <td className="text-right">{bookAmount(journal.total)}</td>
+                                        <td className="text-right">{bookAmount(journal.total)}</td>
                                     </tr>
                                 </tbody>
                             </DataGrid>

@@ -165,7 +165,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       ds,
       ledger,
     );
-    payments = new PaymentService(ds.getRepository(Payment), ds, ledger);
+    payments = new PaymentService(ds.getRepository(Payment), ds, ledger, accounts);
     receipts = new GoodsReceiptService(
       ds.getRepository(GoodsReceipt),
       ds.getRepository(GoodsReceiptItem),
