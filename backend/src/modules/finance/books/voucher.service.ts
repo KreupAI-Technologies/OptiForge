@@ -410,6 +410,9 @@ export class VoucherService {
           ? PaymentMethod.CHEQUE
           : PaymentMethod.BANK_TRANSFER,
       amount,
+      // Bills are listed and settled at their worth in the company's currency.
+      currency: companyCurrency(),
+      exchangeRate: 1,
       bankAccountId: bank?.id,
       bankName: bank?.bankName,
       chequeNumber: dto.chequeNumber || undefined,

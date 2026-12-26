@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { EntityManager, In } from 'typeorm';
 import { JournalEntry } from '../../finance/entities/journal-entry.entity';
+import { inCompanyCurrency } from '../../finance/posting/company-currency-lines';
 import type { PostingLine } from '../../finance/posting/ledger-posting.service';
 import { PostingKey } from '../../finance/posting/posting-keys';
 import { InvoiceType, PurchaseInvoice } from '../entities/purchase-invoice.entity';
@@ -60,7 +61,7 @@ export async function supplierInvoicePostingLines(
           },
         ]
       : [{ key: PostingKey.PURCHASE_EXPENSE, debit: taxable, description: 'Purchases' }];
-  const lines: PostingLine[] = [
+  const own: PostingLine[] = [
     ...goods,
     { key: PostingKey.GST_INPUT, debit: tax, description: 'GST input credit' },
     {
@@ -71,12 +72,8 @@ export async function supplierInvoicePostingLines(
     { key: PostingKey.TDS_RECEIVABLE, debit: tcs, description: 'TCS paid' },
     { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS deducted' },
     { key: PostingKey.ACCOUNTS_PAYABLE, credit: total - tds, ...party },
-  ].map((l) => ({
-    ...l,
-    // Ledger is in the company's currency.
-    debit: l.debit !== undefined ? l.debit * rate : undefined,
-    credit: l.credit !== undefined ? l.credit * rate : undefined,
-  }));
+  ];
+  const lines = inCompanyCurrency(own, rate);
   if (
     invoice.invoiceType === InvoiceType.DEBIT_NOTE ||
     invoice.invoiceType === InvoiceType.CREDIT_NOTE

@@ -502,6 +502,7 @@ export class TallyCheckService {
       const receipt = p.paymentType === PaymentType.RECEIPT;
       await attempt(`${p.paymentType} ${p.paymentNumber}`, () =>
         this.dataSource.transaction(async (manager) => {
+          await this.payments.fixLedgerAccount(manager, p);
           const journal = await this.ledger.post(manager, {
             sourceType: 'Payment',
             sourceId: p.id,
@@ -513,7 +514,11 @@ export class TallyCheckService {
             lines: await this.payments.postingLines(manager, p),
             postedBy: actor,
           });
-          await manager.update(Payment, { id: p.id }, { journalEntryId: journal.id });
+          await manager.update(
+            Payment,
+            { id: p.id },
+            { journalEntryId: journal.id, ledgerAccountId: p.ledgerAccountId },
+          );
         }),
       );
     }

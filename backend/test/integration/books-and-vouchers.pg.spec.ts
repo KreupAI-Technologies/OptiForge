@@ -65,6 +65,8 @@ describePg('Books and vouchers on a real PostgreSQL', () => {
   let books: BooksService;
   let tally: TallyCheckService;
   let invoices: InvoiceService;
+  let journals: JournalEntryService;
+  let payments: PaymentService;
   let account: Record<'cash' | 'bank' | 'rent' | 'capital', ChartOfAccounts>;
   let customer: Customer;
 
@@ -130,7 +132,7 @@ describePg('Books and vouchers on a real PostgreSQL', () => {
         END LOOP;
       END $$;`);
     const accounts = new PostingAccountsService(ds.getRepository(PostingAccount));
-    const journals = new JournalEntryService(
+    journals = new JournalEntryService(
       ds.getRepository(JournalEntry),
       ds.getRepository(JournalEntryLine),
       ds.getRepository(GeneralLedger),
@@ -143,7 +145,7 @@ describePg('Books and vouchers on a real PostgreSQL', () => {
       ds,
       ledger,
     );
-    const payments = new PaymentService(ds.getRepository(Payment), ds, ledger, accounts);
+    payments = new PaymentService(ds.getRepository(Payment), ds, ledger, accounts);
     const statements = new FinancialStatementsService(ds);
     books = new BooksService(ds, statements);
     tally = new TallyCheckService(ds, statements, books, ledger, journals, invoices, payments);
@@ -308,6 +310,89 @@ describePg('Books and vouchers on a real PostgreSQL', () => {
       expect(first).toMatchObject({ posted: 1, failed: [] });
       expect(first.check.checks.filter((c) => !c.ok).map((c) => c.key)).toEqual([]);
       expect(await tally.postMissing()).toMatchObject({ posted: 0, failed: [] });
+    });
+  });
+
+  it('settles a foreign bill at its own rate', async () => {
+    const bill = await clerk(async () => {
+      const b = await sale(100, false);
+      await ds.getRepository(Invoice).update({ id: b.id }, { currency: 'USD', exchangeRate: 80 });
+      await invoices.postToGL(b.id);
+      return b;
+    });
+    const pay = async (amount: number) => {
+      const saved = await clerk(() =>
+        vouchers.create(
+          entry({
+            voucherType: 'Receipt',
+            lines: [
+              {
+                partyType: 'Customer',
+                partyId: customer.id,
+                debit: 0,
+                credit: amount,
+                bills: [
+                  { invoiceId: bill.id, invoiceNumber: 'S-100', invoiceAmount: 8000, amount },
+                ],
+              },
+              { accountId: account.cash.id, debit: amount, credit: 0 },
+            ],
+          }),
+        ),
+      );
+      await boss(() => vouchers.approve(saved.id));
+      return clerk(() => ds.getRepository(Invoice).findOneByOrFail({ id: bill.id }));
+    };
+    const part = await pay(2000);
+    expect([Number(part.paidAmount), Number(part.balanceAmount)]).toEqual([25, 75]);
+    expect(await pay(6000)).toMatchObject({ status: InvoiceStatus.PAID });
+    expect(await clerk(() => check('receivables'))).toMatchObject({ ok: true });
+  });
+
+  it('keeps waiting vouchers out of the books on the older screens too', async () => {
+    const memo = await clerk(() => vouchers.create(entry({ nature: 'Memorandum' })));
+    await expect(clerk(() => journals.submit(memo.id))).rejects.toThrow(/make it regular/);
+    const later = await clerk(() =>
+      vouchers.create(entry({ nature: 'Post-dated', date: shift(20) })),
+    );
+    await boss(() => vouchers.approve(later.id));
+    await expect(boss(() => journals.post(later.id, ''))).rejects.toThrow(/post-dated/);
+    const cheque = await clerk(() =>
+      vouchers.create(
+        entry({
+          voucherType: 'Receipt',
+          nature: 'Post-dated',
+          date: shift(20),
+          lines: [
+            { partyType: 'Customer', partyId: customer.id, debit: 0, credit: 50 },
+            { accountId: account.cash.id, debit: 50, credit: 0 },
+          ],
+        }),
+      ),
+    );
+    await boss(() => vouchers.approve(cheque.id));
+    await expect(boss(() => payments.postToGL(cheque.id))).rejects.toThrow(/post-dated/);
+  });
+
+  it('enters a missing cash payment in the cash ledger', async () => {
+    await clerk(async () => {
+      const before = (await balance(account.cash.id))!;
+      const paid = await ds.getRepository(Payment).save({
+        paymentNumber: 'OLD-1',
+        paymentType: 'Receipt',
+        paymentDate: today,
+        partyId: customer.id,
+        partyName: customer.customerName,
+        partyType: 'Customer',
+        paymentMethod: 'Cash',
+        amount: 70,
+        status: 'Processed',
+        isPosted: true,
+      } as any);
+      expect(await tally.postMissing()).toMatchObject({ posted: 1, failed: [] });
+      expect(await balance(account.cash.id)).toBe(before + 70);
+      const after = await ds.getRepository(Payment).findOneByOrFail({ id: (paid as any).id });
+      expect(after.ledgerAccountId).toBe(account.cash.id);
     });
   });
 

@@ -21,6 +21,15 @@ import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-dut
 function sessionActor(fallback?: string): string {
   return TenantContext.current()?.username ?? fallback ?? 'system';
 }
+/** Optional and memorandum vouchers stay outside the books until someone makes them regular. */
+function assertInBooks(entry: Pick<JournalEntry, 'voucherNature'>): void {
+  if (entry.voucherNature === 'Optional' || entry.voucherNature === 'Memorandum') {
+    throw new BadRequestException(
+      `This voucher is ${entry.voucherNature.toLowerCase()}; make it regular first`,
+    );
+  }
+}
+
 @Injectable()
 export class JournalEntryService {
   constructor(
@@ -255,6 +264,7 @@ export class JournalEntryService {
     if (journalEntry.status !== JournalStatus.DRAFT) {
       throw new BadRequestException('Can only submit draft journal entries');
     }
+    assertInBooks(journalEntry);
 
     if (!journalEntry.isBalanced) {
       throw new BadRequestException('Cannot submit unbalanced journal entry');
@@ -280,6 +290,7 @@ export class JournalEntryService {
     if (journalEntry.status !== JournalStatus.PENDING_APPROVAL) {
       throw new BadRequestException('Can only approve journal entries pending approval');
     }
+    assertInBooks(journalEntry);
 
     // Whoever raised or submitted the journal may not approve it.
     assertNotOwnRecord(journalEntry as unknown as Record<string, unknown>);
@@ -322,6 +333,14 @@ export class JournalEntryService {
       // Re-check under a row lock so two concurrent posts can't both write
       // GL lines.
       const journalEntry = await this.lockStatus(manager, id, JournalStatus.APPROVED, 'post');
+      assertInBooks(journalEntry);
+      const due = new Date(journalEntry.postingDate).toISOString().slice(0, 10);
+      if (
+        journalEntry.voucherNature === 'Post-dated' &&
+        due > new Date().toISOString().slice(0, 10)
+      ) {
+        throw new BadRequestException(`This voucher is post-dated; it enters the books on ${due}`);
+      }
       await this.postWithin(manager, journalEntry, sessionActor(postedBy));
     });
     // Read after commit: the repository uses its own connection and

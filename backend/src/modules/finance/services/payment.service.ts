@@ -28,6 +28,30 @@ const SETTLES: Record<PaymentType, InvoiceType[]> = {
   [PaymentType.PAYMENT]: [InvoiceType.PURCHASE_INVOICE],
 };
 
+/**
+ * A bill's paid amount once an allocation is added (sign 1) or taken back (-1).
+ * Allocations are in the payment's currency and bills keep their own: a payment
+ * in another currency is worth its base amount at the bill's rate. A conversion
+ * that lands within a cent of nothing or all of it means nothing or all of it.
+ */
+export function paidAfter(
+  payment: Pick<Payment, 'currency' | 'exchangeRate'>,
+  bill: { currency?: string; exchangeRate?: number; paidAmount?: number },
+  allocated: number,
+  sign: 1 | -1,
+  total: number,
+): number {
+  const before = Number(bill.paidAmount || 0);
+  if (!payment.currency || !bill.currency || payment.currency === bill.currency) {
+    return round2(before + sign * allocated);
+  }
+  const billRate = Number(bill.exchangeRate) || 1;
+  const paid = round2(before + (sign * allocated * (Number(payment.exchangeRate) || 1)) / billRate);
+  const near = (end: number) => Math.abs(paid - end) * billRate <= 0.01;
+  if (near(total)) return total;
+  return near(0) ? 0 : paid;
+}
+
 @Injectable()
 export class PaymentService {
   constructor(
@@ -336,13 +360,11 @@ export class PaymentService {
           `Only an approved payment can be posted (this one is ${payment.status})`,
         );
       }
-      // Kept on the payment, so undoing it later uses the same ledger account.
-      if (!payment.bankAccountId && !payment.ledgerAccountId) {
-        payment.ledgerAccountId = await this.accounts.resolve(
-          manager,
-          payment.paymentMethod === PaymentMethod.CASH ? PostingKey.CASH : PostingKey.BANK,
-        );
+      const due = new Date(payment.paymentDate).toISOString().slice(0, 10);
+      if (payment.isPostDated && due > new Date().toISOString().slice(0, 10)) {
+        throw new BadRequestException(`This payment is post-dated; it enters the books on ${due}`);
       }
+      await this.fixLedgerAccount(manager, payment);
       const journal = await this.ledger.post(manager, {
         sourceType: 'Payment',
         sourceId: payment.id,
@@ -463,7 +485,7 @@ export class PaymentService {
         throw new BadRequestException(`Invoice ${invoice.invoiceNumber} is ${invoice.status}`);
       }
       const total = round2(Number(invoice.totalAmount));
-      const paid = round2(Number(invoice.paidAmount || 0) + sign * a.allocatedAmount);
+      const paid = paidAfter(payment, invoice, a.allocatedAmount, sign, total);
       if (paid > total) {
         throw new BadRequestException(
           `Allocation of ${a.allocatedAmount} exceeds the balance of ${invoice.invoiceNumber} (${round2(total - Number(invoice.paidAmount || 0))})`,
@@ -601,7 +623,7 @@ export class PaymentService {
     const owed = round2(
       Number(bill.totalAmount) - Number(bill.tdsAmount || 0) - Number(bill.debitNoteAmount || 0),
     );
-    const paid = round2(Number(bill.paidAmount || 0) + sign * a.allocatedAmount);
+    const paid = paidAfter(payment, bill, a.allocatedAmount, sign, owed);
     if (paid > owed) {
       throw new BadRequestException(
         `Allocation of ${a.allocatedAmount} exceeds the balance of ${label} (${round2(owed - Number(bill.paidAmount || 0))})`,
@@ -654,6 +676,18 @@ export class PaymentService {
   }
 
   /** Bank against receivables (receipt) or payables (payment), with TDS on its own account. */
+  /**
+   * Settles which cash or bank ledger a payment without a bank account goes
+   * through. Kept on the payment, so undoing it later uses the same one.
+   */
+  async fixLedgerAccount(manager: EntityManager, payment: Payment): Promise<void> {
+    if (payment.bankAccountId || payment.ledgerAccountId) return;
+    payment.ledgerAccountId = await this.accounts.resolve(
+      manager,
+      payment.paymentMethod === PaymentMethod.CASH ? PostingKey.CASH : PostingKey.BANK,
+    );
+  }
+
   /** The payment's bank side: its bank account's ledger account, else the default bank. */
   private async bankLine(manager: EntityManager, payment: Payment): Promise<PostingLine> {
     if (payment.ledgerAccountId) return { accountId: payment.ledgerAccountId };
