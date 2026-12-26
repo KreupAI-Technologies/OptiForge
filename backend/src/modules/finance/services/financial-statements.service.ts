@@ -17,6 +17,7 @@ import {
   buildProfitLoss,
   buildTrialBalance,
   computeRatios,
+  isCashOrBank,
   normalAmount,
   round2,
 } from './financial-statements';
@@ -493,14 +494,23 @@ export class FinancialStatementsService {
 
   public async accounts(): Promise<LedgerAccount[]> {
     const rows = await this.dataSource.getRepository(ChartOfAccounts).find({
-      select: ['id', 'accountCode', 'accountName', 'accountType', 'accountSubType'],
+      select: [
+        'id',
+        'accountCode',
+        'accountName',
+        'accountType',
+        'accountSubType',
+        'parentAccountId',
+      ],
     });
+    const names = new Map(rows.map((r) => [r.id, r.accountName]));
     return rows.map((r) => ({
       id: r.id,
       code: r.accountCode,
       name: r.accountName,
       type: r.accountType,
       subType: r.accountSubType ?? null,
+      groupName: names.get(r.parentAccountId),
     }));
   }
 
@@ -541,12 +551,7 @@ export class FinancialStatementsService {
       .find({ select: ['id', 'glAccountId'] });
     for (const b of banks) if (b.glAccountId) ids.add(b.glAccountId);
     for (const a of accounts) {
-      if (
-        a.type === AccountType.ASSET &&
-        a.subType === 'Current Asset' &&
-        /\b(cash|bank)\b/i.test(a.name)
-      )
-        ids.add(a.id);
+      if (isCashOrBank(a)) ids.add(a.id);
     }
     const known = new Set(accounts.map((a) => a.id));
     return new Set([...ids].filter((id) => known.has(id)));

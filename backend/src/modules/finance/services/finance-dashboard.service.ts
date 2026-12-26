@@ -10,6 +10,7 @@ import { LedgerOutboxEntry, LedgerOutboxStatus } from '../posting/ledger-outbox.
 import { PostingAccount } from '../posting/posting-account.entity';
 import { DEFAULT_POSTING_ACCOUNT_CODES, PostingKey } from '../posting/posting-keys';
 import { InvoiceService } from './invoice.service';
+import { LedgerAccount, isCashOrBank } from './financial-statements';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -19,14 +20,6 @@ const over90 = (r: { buckets: { key: string; amount: number }[] }) =>
   r.buckets.find((b) => b.key === 'over90')?.amount ?? 0;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const COUNTED = [EntryStatus.POSTED, EntryStatus.REVERSED];
-
-interface AccountRow {
-  id: string;
-  code: string;
-  name: string;
-  type: AccountType;
-  subType: AccountSubType | null;
-}
 
 export interface AgingSlice {
   period: string;
@@ -221,16 +214,25 @@ export class FinanceDashboardService {
     }));
   }
 
-  private async accounts(): Promise<AccountRow[]> {
+  private async accounts(): Promise<LedgerAccount[]> {
     const rows = await this.dataSource.getRepository(ChartOfAccounts).find({
-      select: ['id', 'accountCode', 'accountName', 'accountType', 'accountSubType'],
+      select: [
+        'id',
+        'accountCode',
+        'accountName',
+        'accountType',
+        'accountSubType',
+        'parentAccountId',
+      ],
     });
+    const names = new Map(rows.map((r) => [r.id, r.accountName]));
     return rows.map((r) => ({
       id: r.id,
       code: r.accountCode,
       name: r.accountName,
       type: r.accountType,
       subType: r.accountSubType ?? null,
+      groupName: names.get(r.parentAccountId),
     }));
   }
 
@@ -246,7 +248,7 @@ export class FinanceDashboardService {
   }
 
   /** Bank and cash ledger accounts: the BANK posting account, every bank account's GL account, and current assets named cash or bank. */
-  private async cashAccountIds(accounts: AccountRow[]): Promise<Set<string>> {
+  private async cashAccountIds(accounts: LedgerAccount[]): Promise<Set<string>> {
     const ids = new Set<string>();
     const bank = await this.postingAccountId(PostingKey.BANK);
     if (bank) ids.add(bank);
@@ -255,13 +257,7 @@ export class FinanceDashboardService {
       .find({ select: ['id', 'glAccountId'] });
     for (const b of banks) if (b.glAccountId) ids.add(b.glAccountId);
     for (const a of accounts) {
-      if (
-        a.type === AccountType.ASSET &&
-        a.subType === AccountSubType.CURRENT_ASSET &&
-        /\b(cash|bank)\b/i.test(a.name)
-      ) {
-        ids.add(a.id);
-      }
+      if (isCashOrBank(a)) ids.add(a.id);
     }
     const known = new Set(accounts.map((a) => a.id));
     return new Set([...ids].filter((id) => known.has(id)));
@@ -332,7 +328,7 @@ export class FinanceDashboardService {
     from: string,
     to: string,
     cashIds: Set<string>,
-    byId: Map<string, AccountRow>,
+    byId: Map<string, LedgerAccount>,
   ) {
     if (!cashIds.size) return [];
     const ids = [...cashIds];

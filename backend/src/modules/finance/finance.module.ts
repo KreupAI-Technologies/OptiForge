@@ -165,6 +165,9 @@ import { BooksService } from './books/books.service';
 import { TallyCheckService } from './books/tally-check.service';
 import { VoucherController } from './books/voucher.controller';
 import { VoucherService } from './books/voucher.service';
+import { TallyController } from './tally/tally.controller';
+import { TallyLedgerLink } from './tally/tally-ledger-link.entity';
+import { TallyService } from './tally/tally.service';
 
 @Module({
   imports: [
@@ -172,6 +175,7 @@ import { VoucherService } from './books/voucher.service';
       // Core Accounting
       ChartOfAccounts,
       PostingAccount,
+      TallyLedgerLink,
       LedgerOutboxEntry,
       GeneralLedger,
       Company,
@@ -271,6 +275,7 @@ import { VoucherService } from './books/voucher.service';
   controllers: [
     BooksController,
     VoucherController,
+    TallyController,
     BankAccountController,
     BankReconciliationController,
     CreditControlController,
@@ -314,6 +319,7 @@ import { VoucherService } from './books/voucher.service';
     BooksService,
     TallyCheckService,
     VoucherService,
+    TallyService,
     ChartOfAccountsService,
     ChartOfAccountsSeederService,
     JournalEntryService,

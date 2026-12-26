@@ -319,7 +319,7 @@ export class VoucherService {
    * Customers or suppliers by id. Customers live in CRM and in the core master,
    * and invoices may name either; whoever has a balance is offered as well.
    */
-  private async parties(side: PartySide): Promise<Map<string, Party>> {
+  async parties(side: PartySide): Promise<Map<string, Party>> {
     const out = new Map<string, Party>();
     if (side === 'Vendor') {
       for (const v of await this.dataSource.getRepository(Vendor).find()) {

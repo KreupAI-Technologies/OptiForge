@@ -501,6 +501,7 @@ export const menuItems: MenuItem[] = [
           { id: 'group-summary', name: 'Group Summary', href: '/finance/books/group-summary', description: 'Groups down to vouchers' },
           { id: 'bills-outstanding', name: 'Bills Outstanding', href: '/finance/books/outstandings', description: 'Receivable and payable bills' },
           { id: 'tally-check', name: 'Tally Check', href: '/finance/books/tally-check', description: 'Do the books tally' },
+          { id: 'tally-exchange', name: 'Tally Import and Export', href: '/finance/tally', description: 'Move books to and from Tally' },
         ],
       },
       {
