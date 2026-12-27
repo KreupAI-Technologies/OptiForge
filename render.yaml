@@ -8,27 +8,26 @@
 # Both services are on the Starter instance plan (always on, 512 MB). Render
 # added the -l6zd suffix to the service names, so their hosts carry it.
 #
-# The frontend is NOT built on Render: its build needs 8-9 GB, more than
-# Render's Starter build pipeline (8 GB, whatever the instance plan). GitHub
-# Actions builds it on a 16 GB runner (.github/workflows/frontend-image.yml),
-# pushes it to GHCR, and Render runs that image.
+# Neither app is built on Render. GitHub Actions builds the images
+# (.github/workflows/backend-image.yml and frontend-image.yml), pushes them to
+# GHCR, and Render runs them. The frontend build needs 8-9 GB, more than
+# Render's Starter build pipeline has, and builds on Render use up the
+# workspace's build minutes; when those ran out, no backend could be deployed.
 #
-# Builds run with NODE_ENV=production set, which makes a plain `npm ci` skip
-# devDependencies (Nest CLI, TypeScript), so the backend build passes
-# --include=dev.
+# Render does not deploy a new image by itself. After a merge, wait for the
+# image run to finish, then trigger a deploy of the service: backend first, as
+# migrations run when it starts, then the frontend.
 
 services:
   # OptiForge backend (NestJS) — the only backend the demo needs.
   - type: web
     name: optiforge-backend
-    runtime: node
+    runtime: image
     plan: starter
-    rootDir: backend
-    # NODE_OPTIONS below caps the heap at 460 MB for the 512 MB runtime; the
-    # build needs more, so it gets its own limit.
-    buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=4096 npm run build
-    # DB_CATCH_UP=check|apply|seed runs a one-off database catch-up first (backend/scripts/render-start.sh).
-    startCommand: bash scripts/render-start.sh
+    image:
+      url: ghcr.io/kreupai-technologies/optiforge-backend:latest
+    # DB_CATCH_UP=seed loads sample data files first (backend/scripts/render-start.sh).
+    dockerCommand: bash scripts/render-start.sh
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
