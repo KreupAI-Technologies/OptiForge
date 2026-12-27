@@ -31,6 +31,12 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 # Copy built assets from builder
 COPY --from=builder /app/dist ./dist
 
+# Render starts this image with scripts/render-start.sh, which can also load
+# sample data files (DB_CATCH_UP=seed).
+RUN apk add --no-cache bash
+COPY scripts ./scripts
+COPY prisma/demo-seed ./prisma/demo-seed
+
 # Local file storage (used when S3_* is not set): writable by the app user.
 # Mount a persistent volume here (docker-compose does).
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
