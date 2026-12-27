@@ -15,6 +15,8 @@ export interface EstimateTemplate {
   defaultCurrency?: string;
   sections?: unknown[];
   defaultMarkups?: { costType: string; markupPercentage: number; name: string }[];
+  defaultOverheads?: unknown[];
+  defaultPaymentTerms?: unknown;
   defaultContingencyPercentage?: number;
   defaultValidityDays?: number;
   usageCount?: number;
@@ -61,6 +63,14 @@ export class EstimationTemplateService {
       return (res as { data: EstimateTemplate }).data;
     }
     return (res as EstimateTemplate) ?? null;
+  }
+
+  async createTemplate(payload: Partial<EstimateTemplate>): Promise<void> {
+    await apiClient.post(this.baseUrl, payload);
+  }
+
+  async updateTemplate(id: string, payload: Partial<EstimateTemplate>): Promise<void> {
+    await apiClient.patch(`${this.baseUrl}/${id}`, payload);
   }
 
   /** BOQ templates, each with its lines as one `items` list. */

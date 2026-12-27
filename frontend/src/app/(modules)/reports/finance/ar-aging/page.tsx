@@ -126,7 +126,7 @@ export default function ARAgingReport() {
                             {(data.topDebtors ?? []).map((debtor, idx) => (
                                 <ClickableTableRow
                                     key={idx}
-                                    onClick={() => router.push(`/crm/customers/${idx + 1}`)}
+                                    onClick={() => router.push(`/reports/finance/ar-aging/bucket?customer=${encodeURIComponent(debtor.customer)}`)}
                                 >
                                     <td className="font-medium">{debtor.customer}</td>
                                     <td className="text-right text-green-600">{currencySign()}{(debtor.current ?? 0).toLocaleString()}</td>

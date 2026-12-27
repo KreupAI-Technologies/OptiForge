@@ -385,7 +385,7 @@ export default function SegmentDetailPage() {
                   </td>
                   <td>
                     <button
-                      onClick={() => router.push(`/crm/customers/${customer.id}`)}
+                      onClick={() => router.push(`/crm/customers/view/${customer.id}`)}
                       className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
                     >
                       <Eye className="h-4 w-4" />

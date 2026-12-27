@@ -138,32 +138,28 @@ export function useNotifications() {
 // Sound Effects
 // ============================================================================
 
-const NOTIFICATION_SOUNDS = {
-  default: '/sounds/notification.mp3',
-  alert: '/sounds/alert.mp3',
-  critical: '/sounds/critical.mp3',
-  mention: '/sounds/mention.mp3',
-};
-
+/** A short tone; lower and longer for what matters more. */
 function playNotificationSound(priority: NotificationPriority, category: NotificationCategory) {
   if (typeof window === 'undefined') return;
 
-  let soundUrl = NOTIFICATION_SOUNDS.default;
+  let tone = { frequency: 660, seconds: 0.15 };
+  if (priority === 'critical') tone = { frequency: 330, seconds: 0.4 };
+  else if (category === 'alert') tone = { frequency: 440, seconds: 0.25 };
+  else if (category === 'mention') tone = { frequency: 880, seconds: 0.15 };
 
-  if (priority === 'critical') {
-    soundUrl = NOTIFICATION_SOUNDS.critical;
-  } else if (category === 'alert') {
-    soundUrl = NOTIFICATION_SOUNDS.alert;
-  } else if (category === 'mention') {
-    soundUrl = NOTIFICATION_SOUNDS.mention;
+  try {
+    const audio = new AudioContext();
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    volume.gain.value = 0.1;
+    oscillator.frequency.value = tone.frequency;
+    oscillator.connect(volume).connect(audio.destination);
+    oscillator.onended = () => void audio.close();
+    oscillator.start();
+    oscillator.stop(audio.currentTime + tone.seconds);
+  } catch {
+    // The browser does not allow sound
   }
-
-  // Create audio element and play
-  const audio = new Audio(soundUrl);
-  audio.volume = 0.5;
-  audio.play().catch(() => {
-    // Silently fail if audio can't play (e.g., user hasn't interacted yet)
-  });
 }
 
 // ============================================================================
@@ -296,7 +292,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
 
     new Notification(notification.title, {
       body: notification.message,
-      icon: '/icon-192.png',
+      icon: '/icons/icon-192x192.png',
       tag: notification.id,
       requireInteraction: notification.priority === 'critical',
     });

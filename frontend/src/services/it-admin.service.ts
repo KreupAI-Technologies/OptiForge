@@ -177,6 +177,7 @@ export interface UpdateItUserDto {
   roleId?: string;
   status?: string;
   twoFactorEnabled?: boolean;
+  mustChangePassword?: boolean;
 }
 
 export interface PasswordPolicyDto {

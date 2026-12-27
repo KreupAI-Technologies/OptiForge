@@ -662,7 +662,9 @@ export class ReportLiveService {
   private async openReceivables(c: string): Promise<Row[]> {
     return this.rows(
       `SELECT "invoiceNumber", "customerName", "invoiceDate", "dueDate", "amountDue", status,
-              GREATEST(0, CURRENT_DATE - "dueDate"::date) age
+              GREATEST(0, CURRENT_DATE - "dueDate"::date) age,
+              (SELECT i.id FROM invoices i WHERE i."companyId"::text = $1
+                 AND i."invoiceNumber" = sales_invoices."invoiceNumber" LIMIT 1) invoice_id
        FROM sales_invoices WHERE "companyId" = $1 AND COALESCE("amountDue",0) > 0
          AND lower(status) NOT IN ('void','voided','cancelled','draft','paid')`,
       c,
@@ -709,6 +711,8 @@ export class ReportLiveService {
     return {
       rows: (await this.openReceivables(c)).map((r) => ({
         id: r.invoiceNumber,
+        // The invoice screen opens by id; null when the invoice is not in finance.
+        invoiceId: r.invoice_id ?? null,
         customer: r.customerName,
         invoiceDate: day(r.invoiceDate),
         dueDate: day(r.dueDate),
@@ -722,7 +726,7 @@ export class ReportLiveService {
 
   private async openPayables(c: string): Promise<Row[]> {
     return this.rows(
-      `SELECT "internalInvoiceNumber", "vendorId", "vendorName", "invoiceDate", "dueDate", "balanceAmount",
+      `SELECT id, "internalInvoiceNumber", "vendorId", "vendorName", "invoiceDate", "dueDate", "balanceAmount",
               GREATEST(0, CURRENT_DATE - "dueDate"::date) age
        FROM purchase_invoices WHERE "companyId" = $1 AND COALESCE("balanceAmount",0) > 0
          AND lower(status::text) NOT IN ('cancelled','rejected','draft','paid')`,
@@ -759,6 +763,7 @@ export class ReportLiveService {
     return {
       rows: (await this.openPayables(c)).map((r) => ({
         id: r.internalInvoiceNumber,
+        billId: r.id,
         vendor: r.vendorName,
         date: day(r.invoiceDate),
         dueDate: day(r.dueDate),
@@ -1212,7 +1217,7 @@ export class ReportLiveService {
 
   private async inspectionRows(c: string): Promise<Payload> {
     const rows = await this.rows(
-      `SELECT "inspectionNumber", "itemName", "inspectionType"::text type,
+      `SELECT id "inspectionId", "inspectionNumber", "itemName", "inspectionType"::text type,
               COALESCE("inspectedByName","assignedToName") inspector,
               COALESCE("completedAt"::date, "scheduledDate") d, result::text result, "totalDefects"
        FROM inspections WHERE "companyId" = $1 ORDER BY d DESC NULLS LAST LIMIT 500`,
@@ -1221,6 +1226,7 @@ export class ReportLiveService {
     return {
       rows: rows.map((r) => ({
         id: r.inspectionNumber,
+        inspectionId: r.inspectionId,
         item: r.itemName,
         type: r.type,
         inspector: r.inspector,

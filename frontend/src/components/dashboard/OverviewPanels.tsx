@@ -44,7 +44,7 @@ export function ProductionPanel({ data, loading }: { data: ProductionPanelData |
       {!loading && (data?.workCenters.length ?? 0) === 0 && (
         <p className="px-3 py-2 text-sm text-gray-500">
           No work centers yet.{' '}
-          <Link href="/production/work-centers" className="text-primary-700 hover:underline">
+          <Link href="/production/settings/work-centers" className="text-primary-700 hover:underline">
             Add one
           </Link>
         </p>

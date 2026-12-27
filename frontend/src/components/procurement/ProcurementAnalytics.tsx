@@ -117,6 +117,8 @@ function Kpi(props: { icon: React.ReactNode; label: string; value: React.ReactNo
   );
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 const ProcurementAnalytics: React.FC = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('overview');
@@ -311,14 +313,17 @@ const ProcurementAnalytics: React.FC = () => {
                         )}
                       </td>
                       <td>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => router.push(`/procurement/vendors/view/${s.vendorId}`)}
-                        >
-                          <Eye />
-                          View
-                        </Button>
+                        {/* Orders of a one-time supplier carry a code that is not in the vendor master */}
+                        {UUID.test(s.vendorId) && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => router.push(`/procurement/vendors/view/${s.vendorId}`)}
+                          >
+                            <Eye />
+                            View
+                          </Button>
+                        )}
                       </td>
                     </tr>
                   );

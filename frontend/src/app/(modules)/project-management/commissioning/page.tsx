@@ -50,6 +50,32 @@ interface ChecklistItem {
  status: 'Complete' | 'Incomplete' | 'NA';
 }
 
+/**
+ * Test parameters are stored as rows or as { name: { target, measured } }, and
+ * checklist items as rows or plain names; the screen works with rows.
+ */
+function toCommissioningActivity(r: any) {
+ const tests = r?.testParameters;
+ const text = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+ return {
+  ...r,
+  testParameters: Array.isArray(tests)
+   ? tests
+   : Object.entries(tests && typeof tests === 'object' ? tests : {}).map(([name, v]) => {
+     const t = (v && typeof v === 'object' ? v : { target: v }) as Record<string, unknown>;
+     return {
+      parameter: name.replace(/_/g, ' '),
+      specification: text(t.limit ?? t.target ?? t.expected ?? t.min),
+      actualValue: text(t.measured),
+      result: 'NA',
+     };
+    }),
+  checklistItems: (Array.isArray(r?.checklistItems) ? r.checklistItems : []).map((c: any) =>
+   typeof c === 'string' ? { item: c, status: 'Incomplete' } : c,
+  ),
+ };
+}
+
 export default function CommissioningPage() {
  const nameOf = useNames();
  const [searchQuery, setSearchQuery] = useState('');
@@ -76,7 +102,7 @@ export default function CommissioningPage() {
  const [submitting, setSubmitting] = useState(false);
  const loadActivities = async () => {
    const rows = await projectManagementService.listCommissioningActivities();
-   if (Array.isArray(rows)) setLoadedActivities(rows as unknown as CommissioningActivity[]);
+   if (Array.isArray(rows)) setLoadedActivities(rows.map(toCommissioningActivity) as unknown as CommissioningActivity[]);
  };
  useEffect(() => { loadActivities(); }, []);
 

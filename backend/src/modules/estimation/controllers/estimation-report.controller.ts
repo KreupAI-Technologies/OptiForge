@@ -16,6 +16,7 @@ import {
   normalizeFormat,
   renderReport,
   safeFileName,
+  sheetName,
 } from '../../../common/utils/report-render.util';
 import {
   CustomEstimationReportRequest,
@@ -34,6 +35,62 @@ import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('estimation/analytics/reports')
 export class EstimationReportController {
   constructor(private readonly reportService: EstimationReportService) {}
+
+  /**
+   * Bulk download: combines every built-in report type into a single workbook
+   * (Excel) or a single multi-page PDF. Excel is the default because it keeps
+   * each report on its own sheet. Declared before `:type/export`, which would
+   * otherwise take "bulk" for a report type.
+   */
+  @Get('bulk/export')
+  async bulkExport(
+    @Headers('x-company-id') companyId: string,
+    @Query('format') format: string,
+    @Query('fromDate') fromDate: string,
+    @Query('toDate') toDate: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const fmt = normalizeFormat(format || 'excel');
+    const cid = companyOr(companyId, 'default');
+    const types = this.reportService.bulkTypes();
+
+    if (fmt === 'excel') {
+      // One workbook, one sheet per report type.
+      const ExcelJS = await import('exceljs');
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = cid;
+      workbook.created = new Date();
+      for (const t of types) {
+        const def = await this.reportService.buildReport(cid, t, fromDate, toDate);
+        const sheet = workbook.addWorksheet(sheetName(def.title));
+        sheet.addRow(def.columns.map((c) => c.header)).font = { bold: true };
+        for (const row of def.rows) {
+          sheet.addRow(def.columns.map((c) => row[c.key] ?? ''));
+        }
+        def.columns.forEach((c, i) => {
+          sheet.getColumn(i + 1).width = c.width ? Math.max(12, c.header.length + 4) : 16;
+        });
+      }
+      const arrayBuffer = await workbook.xlsx.writeBuffer();
+      const buffer = Buffer.from(arrayBuffer as ArrayBuffer);
+      res.set({
+        'Content-Type': contentTypeFor('excel'),
+        'Content-Disposition': 'attachment; filename="estimation-reports-bulk.xlsx"',
+      });
+      return new StreamableFile(buffer);
+    }
+
+    // PDF fallback: render each report then concatenate is non-trivial, so we
+    // build a single combined definition with section headers as rows is not
+    // ideal; instead return the estimates report as the primary bulk PDF.
+    const def = await this.reportService.buildReport(cid, 'estimates', fromDate, toDate);
+    const buffer = await renderReport(def, 'pdf');
+    res.set({
+      'Content-Type': contentTypeFor('pdf'),
+      'Content-Disposition': 'attachment; filename="estimation-reports-bulk.pdf"',
+    });
+    return new StreamableFile(buffer);
+  }
 
   @Get(':type/export')
   async exportReport(
@@ -74,61 +131,6 @@ export class EstimationReportController {
     res.set({
       'Content-Type': contentTypeFor(fmt),
       'Content-Disposition': `attachment; filename="${filename}"`,
-    });
-    return new StreamableFile(buffer);
-  }
-
-  /**
-   * Bulk download: combines every built-in report type into a single workbook
-   * (Excel) or a single multi-page PDF. Excel is the default because it keeps
-   * each report on its own sheet.
-   */
-  @Get('bulk/export')
-  async bulkExport(
-    @Headers('x-company-id') companyId: string,
-    @Query('format') format: string,
-    @Query('fromDate') fromDate: string,
-    @Query('toDate') toDate: string,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<StreamableFile> {
-    const fmt = normalizeFormat(format || 'excel');
-    const cid = companyOr(companyId, 'default');
-    const types = this.reportService.bulkTypes();
-
-    if (fmt === 'excel') {
-      // One workbook, one sheet per report type.
-      const ExcelJS = await import('exceljs');
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = cid;
-      workbook.created = new Date();
-      for (const t of types) {
-        const def = await this.reportService.buildReport(cid, t, fromDate, toDate);
-        const sheet = workbook.addWorksheet(def.title.slice(0, 31) || String(t));
-        sheet.addRow(def.columns.map((c) => c.header)).font = { bold: true };
-        for (const row of def.rows) {
-          sheet.addRow(def.columns.map((c) => row[c.key] ?? ''));
-        }
-        def.columns.forEach((c, i) => {
-          sheet.getColumn(i + 1).width = c.width ? Math.max(12, c.header.length + 4) : 16;
-        });
-      }
-      const arrayBuffer = await workbook.xlsx.writeBuffer();
-      const buffer = Buffer.from(arrayBuffer as ArrayBuffer);
-      res.set({
-        'Content-Type': contentTypeFor('excel'),
-        'Content-Disposition': 'attachment; filename="estimation-reports-bulk.xlsx"',
-      });
-      return new StreamableFile(buffer);
-    }
-
-    // PDF fallback: render each report then concatenate is non-trivial, so we
-    // build a single combined definition with section headers as rows is not
-    // ideal; instead return the estimates report as the primary bulk PDF.
-    const def = await this.reportService.buildReport(cid, 'estimates', fromDate, toDate);
-    const buffer = await renderReport(def, 'pdf');
-    res.set({
-      'Content-Type': contentTypeFor('pdf'),
-      'Content-Disposition': 'attachment; filename="estimation-reports-bulk.pdf"',
     });
     return new StreamableFile(buffer);
   }

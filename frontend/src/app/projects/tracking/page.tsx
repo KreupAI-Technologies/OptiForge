@@ -261,7 +261,7 @@ export default function ProgressTrackingPage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <button onClick={() => router.push(`/project-management/${encodeURIComponent(p.id)}`)} className="text-teal-700 hover:text-teal-900 flex items-center gap-1"><Layers className="h-4 w-4" /> View</button>
+                    <button onClick={() => router.push(`/project-management/view/${encodeURIComponent(p.id)}`)} className="text-teal-700 hover:text-teal-900 flex items-center gap-1"><Layers className="h-4 w-4" /> View</button>
                   </td>
                 </tr>
               ))}

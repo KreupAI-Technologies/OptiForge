@@ -320,7 +320,7 @@ const PasswordPolicyPage = () => {
     setPolicyBanner(null);
     try {
       await ItAdminService.unlockUser(userId);
-      setPolicyBanner({ type: 'success', text: `User ${userId} unlocked.` });
+      setPolicyBanner({ type: 'success', text: 'User unlocked.' });
       await loadStatuses();
     } catch (e) {
       setPolicyBanner({ type: 'error', text: e instanceof Error ? e.message : 'Failed to unlock user.' });
@@ -330,8 +330,8 @@ const PasswordPolicyPage = () => {
   const handleForcePasswordChange = async (userId: string) => {
     setPolicyBanner(null);
     try {
-      await ItAdminService.updateUser(userId, { status: 'pending' });
-      setPolicyBanner({ type: 'success', text: `Force password change flagged for ${userId}.` });
+      await ItAdminService.updateUser(userId, { mustChangePassword: true });
+      setPolicyBanner({ type: 'success', text: 'The user has to choose a new password at the next sign-in.' });
     } catch (e) {
       setPolicyBanner({ type: 'error', text: e instanceof Error ? e.message : 'Failed to update user.' });
     }

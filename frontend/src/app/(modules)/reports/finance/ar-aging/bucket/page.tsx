@@ -15,6 +15,9 @@ import { compactMoney } from '@/lib/currency';
 
 interface InvoiceRow {
     id: string;
+    /** Id of the invoice record; empty when finance has none. */
+    invoiceId: string;
+    bucket: string;
     customer: string;
     invoiceDate: string;
     dueDate: string;
@@ -26,7 +29,8 @@ interface InvoiceRow {
 function ARAgingBucketDetailContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const bucket = searchParams.get('bucket') || '0-30';
+    const bucket = searchParams.get('bucket') || '';
+    const customer = searchParams.get('customer') || '';
 
     const [invoicesData, setInvoicesData] = useState<InvoiceRow[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -41,6 +45,8 @@ function ARAgingBucketDetailContent() {
                 const rows = await fetchReportRows<Partial<InvoiceRow>>('finance.ar-aging.bucket');
                 const mapped: InvoiceRow[] = (Array.isArray(rows) ? rows : []).map((r) => ({
                     id: String(r.id ?? ''),
+                    invoiceId: String(r.invoiceId ?? ''),
+                    bucket: String(r.bucket ?? ''),
                     customer: String(r.customer ?? ''),
                     invoiceDate: String(r.invoiceDate ?? ''),
                     dueDate: String(r.dueDate ?? ''),
@@ -48,7 +54,11 @@ function ARAgingBucketDetailContent() {
                     age: Number(r.age ?? 0),
                     status: String(r.status ?? ''),
                 }));
-                if (!cancelled) setInvoicesData(mapped);
+                if (!cancelled) {
+                    setInvoicesData(
+                        mapped.filter((r) => (!bucket || r.bucket === bucket) && (!customer || r.customer === customer)),
+                    );
+                }
             } catch (err) {
                 if (!cancelled) {
                     setLoadError(err instanceof Error ? err.message : 'Failed to load invoices');
@@ -60,7 +70,7 @@ function ARAgingBucketDetailContent() {
         };
         load();
         return () => { cancelled = true; };
-    }, []);
+    }, [bucket, customer]);
 
     const handleInvoiceClick = (invoiceId: string) => {
         router.push(`/sales/invoices/${invoiceId}`);
@@ -68,8 +78,8 @@ function ARAgingBucketDetailContent() {
 
     return (
         <ReportDetailPage
-            title={`AR Aging: ${bucket} Days`}
-            description="Invoices in this aging bucket"
+            title={`AR Aging: ${customer || bucket || 'All open invoices'}`}
+            description={customer ? 'Open invoices of this customer' : 'Open invoices in this aging bucket'}
             onBack={() => router.back()}
             onExport={() => exportToCsv('ar-aging-bucket', invoicesData as unknown as Record<string, unknown>[])}
         >
@@ -126,12 +136,12 @@ function ARAgingBucketDetailContent() {
                                 <tr><td colSpan={6} className="text-center text-red-600">{loadError}</td></tr>
                             )}
                             {!isLoading && !loadError && invoicesData.length === 0 && (
-                                <tr><td colSpan={6} className="text-center text-gray-500">No invoices in this bucket.</td></tr>
+                                <tr><td colSpan={6} className="text-center text-gray-500">No open invoices here.</td></tr>
                             )}
                             {!isLoading && !loadError && invoicesData.map((item) => (
                                 <ClickableTableRow
                                     key={item.id}
-                                    onClick={() => handleInvoiceClick(item.id)}
+                                    onClick={item.invoiceId ? () => handleInvoiceClick(item.invoiceId) : undefined}
                                 >
                                     <td className="font-medium text-blue-600">{item.id}</td>
                                     <td>{item.customer}</td>

@@ -237,7 +237,8 @@ export function AccessibleModal({
   className = '',
 }: AccessibleModalProps) {
   const titleId = `modal-title-${React.useId()}`;
-  const descriptionId = description ? `modal-desc-${React.useId()}` : undefined;
+  const descriptionBase = React.useId();
+  const descriptionId = description ? `modal-desc-${descriptionBase}` : undefined;
 
   const sizeClasses = {
     sm: 'max-w-sm',

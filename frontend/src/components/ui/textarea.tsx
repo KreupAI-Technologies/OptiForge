@@ -68,6 +68,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
       <textarea
         ref={ref}
         disabled={disabled}
+        required={required}
         maxLength={maxLength}
         value={value}
         className={`w-full px-4 py-2 text-sm rounded-lg outline-none ${resizeClasses[resize]}

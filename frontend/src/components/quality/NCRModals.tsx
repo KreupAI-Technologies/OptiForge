@@ -141,6 +141,10 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     setErrors({});
   };
 
+  const items = useItemOptions();
+  const users = useEmployeeOptions().map((e) => e.name);
+  const me = currentActorName();
+
   if (!isOpen) return null;
 
   const detectionStages = [
@@ -155,9 +159,6 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     'Packaging'
   ];
 
-  const items = useItemOptions();
-  const users = useEmployeeOptions().map((e) => e.name);
-  const me = currentActorName();
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
@@ -833,6 +834,10 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
     onClose();
   };
 
+  const items = useItemOptions();
+  const users = useEmployeeOptions().map((e) => e.name);
+  const me = currentActorName();
+
   if (!isOpen || !ncr) return null;
 
   const detectionStages = [
@@ -848,9 +853,6 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
   ];
 
   const statusOptions = ['Open', 'In Progress', 'Pending Approval', 'Closed', 'Rejected'];
-  const items = useItemOptions();
-  const users = useEmployeeOptions().map((e) => e.name);
-  const me = currentActorName();
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {

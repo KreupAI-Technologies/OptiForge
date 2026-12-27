@@ -12,6 +12,8 @@ import { currencySign } from '@/lib/currency';
 
 interface BillRow {
     id: string;
+    billId: string;
+    bucket: string;
     vendor: string;
     date: string;
     dueDate: string;
@@ -37,13 +39,15 @@ function AgingBucketContent() {
                 const rows = await fetchReportRows<Partial<BillRow>>('finance.ap-aging.bucket');
                 const mapped: BillRow[] = (Array.isArray(rows) ? rows : []).map((r) => ({
                     id: String(r.id ?? ''),
+                    billId: String(r.billId ?? ''),
+                    bucket: String(r.bucket ?? ''),
                     vendor: String(r.vendor ?? ''),
                     date: String(r.date ?? ''),
                     dueDate: String(r.dueDate ?? ''),
                     amount: Number(r.amount ?? 0),
                     status: String(r.status ?? ''),
                 }));
-                if (!cancelled) setBills(mapped);
+                if (!cancelled) setBills(bucket === 'All' ? mapped : mapped.filter((r) => r.bucket === bucket));
             } catch (err) {
                 if (!cancelled) {
                     setLoadError(err instanceof Error ? err.message : 'Failed to load bills');
@@ -55,7 +59,7 @@ function AgingBucketContent() {
         };
         load();
         return () => { cancelled = true; };
-    }, []);
+    }, [bucket]);
 
     return (
         <ReportDetailPage
@@ -93,7 +97,7 @@ function AgingBucketContent() {
                             {!isLoading && !loadError && bills.map((bill) => (
                                 <ClickableTableRow
                                     key={bill.id}
-                                    onClick={() => router.push(`/procurement/bills/${bill.id}`)}
+                                    onClick={() => router.push(`/procurement/bills/${bill.billId}`)}
                                 >
                                     <td className="font-medium text-blue-600">{bill.id}</td>
                                     <td className="text-gray-900">{bill.vendor}</td>

@@ -66,6 +66,7 @@ import {
   AwardBidModal,
   ExportRFQModal,
   RFQData,
+  StoredRFQ,
   BidResponse as ModalBidResponse
 } from '@/components/procurement/RFQModals'
 import { neutralizeCsvFormulas } from '@/lib/csv';
@@ -388,6 +389,52 @@ export default function RFQRFPManagement() {
     loadTemplates()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  /** The list row holds counts; the details need the record itself. */
+  const viewData = useMemo<StoredRFQ | null>(() => {
+    const r = rawRfqs.find((x: any) => x.id === selectedRFQ?.id) as any
+    if (!selectedRFQ || !r) return null
+    const w = r.evaluationCriteria
+    const weights = w && typeof w === 'object' && !Array.isArray(w) ? w : null
+    return {
+      id: selectedRFQ.id,
+      rfqNumber: selectedRFQ.number,
+      title: selectedRFQ.title,
+      description: r.description ?? '',
+      type: selectedRFQ.type,
+      category: selectedRFQ.category,
+      priority: selectedRFQ.priority,
+      estimatedValue: Number(selectedRFQ.estimatedValue) || Number(r.estimatedTotal) || 0,
+      currency: selectedRFQ.currency || companyCurrency(),
+      publishDate: selectedRFQ.publishDate,
+      responseDeadline: selectedRFQ.responseDeadline || String(r.submissionDeadline ?? '').slice(0, 10),
+      evaluationPeriod: '',
+      awardTargetDate: '',
+      items: (Array.isArray(r.items) ? r.items : []).map((i: any) => ({
+        ...i,
+        itemCode: i.itemCode ?? '',
+        itemName: i.itemName ?? i.description ?? '',
+        quantity: Number(i.quantity) || 0,
+        uom: i.uom ?? i.unit ?? '',
+        specifications: i.specifications ?? '',
+        deliveryDate: String(i.deliveryDate ?? i.requiredDate ?? '').slice(0, 10),
+      })),
+      invitedSuppliers: ((r.invitedVendors ?? r.vendors ?? []) as any[]).map((v) => v.vendorName ?? v.vendorCode ?? '').filter(Boolean),
+      openToAll: false,
+      evaluationCriteria: weights
+        ? {
+            priceWeight: Number(weights.priceWeight ?? weights.price) || 0,
+            qualityWeight: Number(weights.qualityWeight ?? weights.quality) || 0,
+            deliveryWeight: Number(weights.deliveryWeight ?? weights.deliveryTime ?? weights.delivery) || 0,
+            technicalWeight: Number(weights.technicalWeight ?? weights.technical) || 0,
+            serviceWeight: Number(weights.serviceWeight ?? weights.service) || 0,
+          }
+        : undefined,
+      status: selectedRFQ.status,
+      owner: selectedRFQ.owner,
+      createdDate: selectedRFQ.publishDate,
+    }
+  }, [rawRfqs, selectedRFQ])
 
   const kpi = useMemo(() => rfqKpis(rawRfqs), [rawRfqs])
   const trend = useMemo(() => rfqTrend(rawRfqs), [rawRfqs])
@@ -1197,7 +1244,7 @@ export default function RFQRFPManagement() {
       <ViewRFQDetailsModal
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
-        rfq={selectedRFQ as RFQData | null}
+        rfq={viewData}
       />
 
       <SendRFQToSuppliersModal

@@ -682,7 +682,7 @@ export default function TeamLeaveBalancePage() {
                   onClick={() => {
                     setSelectedMember(null);
                     // Navigate to employee profile or detailed leave view
-                    router.push(`/hr/employees/${selectedMember.employeeId}`);
+                    router.push(`/hr/employees/view/${selectedMember.employeeId}`);
                   }}
                   className="flex-1"
                 >

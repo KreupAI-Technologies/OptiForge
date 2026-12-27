@@ -49,7 +49,8 @@ export default function ReportBuilderPage() {
         : [],
     columns: Array.isArray(t?.columns) ? t.columns : [],
     filters: Array.isArray(t?.filters) ? t.filters : [],
-    groupBy: Array.isArray(t?.groupBy) ? t.groupBy : [],
+    // Stored as one text, comma separated
+    groupBy: String(t?.groupBy ?? '').split(',').map((g) => g.trim()).filter(Boolean),
     createdBy: t?.createdBy ?? '—',
     createdDate: t?.createdDate ?? t?.createdAt ?? '',
     lastModified: t?.lastModified ?? t?.updatedAt ?? t?.createdAt ?? '',
@@ -86,7 +87,6 @@ export default function ReportBuilderPage() {
         reportType: 'table',
         columns: [],
         filters: [],
-        groupBy: [],
       })
       await loadReports()
     } catch (e: any) {
@@ -113,7 +113,7 @@ export default function ReportBuilderPage() {
         dataSources: report.dataSources,
         columns: report.columns,
         filters: report.filters,
-        groupBy: report.groupBy,
+        groupBy: report.groupBy.join(', ') || undefined,
         status: 'draft',
       })
       await loadReports()

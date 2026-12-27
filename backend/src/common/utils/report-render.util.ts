@@ -109,13 +109,20 @@ function cellToString(value: unknown): string {
   return String(value);
 }
 
+/** Excel sheet names hold at most 31 characters and none of * ? : \ or slashes and square brackets. */
+export const sheetName = (title: string) =>
+  title
+    .replace(/\s*[*?:\\/[\]]\s*/g, '-')
+    .slice(0, 31)
+    .trim() || 'Report';
+
 /** Build an .xlsx workbook as a Buffer. */
 export async function renderExcel(def: ReportDefinition): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = def.companyLabel || 'ManufacturingOS';
   workbook.created = def.generatedAt || new Date();
 
-  const sheet = workbook.addWorksheet(def.title.slice(0, 31) || 'Report');
+  const sheet = workbook.addWorksheet(sheetName(def.title));
 
   // Title rows
   const titleRow = sheet.addRow([def.title]);

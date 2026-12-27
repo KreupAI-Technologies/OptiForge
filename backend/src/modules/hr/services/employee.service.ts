@@ -48,6 +48,8 @@ export function employeeStatistics(
   };
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class EmployeeService {
   constructor(
@@ -115,9 +117,10 @@ export class EmployeeService {
     return employees.map((e) => this.mapToResponseDto(e));
   }
 
+  /** By id, or by employee code: many HR and finance records keep only the code. */
   async findOne(id: string): Promise<EmployeeResponseDto> {
     const employee = await this.employeeRepository.findOne({
-      where: { id },
+      where: UUID.test(id) ? { id } : { employeeCode: id },
       relations: ['department', 'designation'],
     });
 

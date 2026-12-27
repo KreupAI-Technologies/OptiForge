@@ -13,6 +13,8 @@ describe('Input Component', () => {
     it('shows asterisk when required', () => {
         render(<Input label="Required Field" required />);
         expect(screen.getByText('*')).toBeInTheDocument();
+        // so that the browser stops a form with this field empty
+        expect(screen.getByRole('textbox')).toBeRequired();
     });
 
     it('displays error message and applies error classes', () => {

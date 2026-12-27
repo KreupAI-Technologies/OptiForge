@@ -142,7 +142,10 @@ export class ProjectResourcesService {
       })),
       skills: skills.map((s) => ({
         resourceId: s.resourceId,
-        skills: Array.isArray(s.skills) ? (s.skills as string[]) : [],
+        // Stored as names, or as { skill, level } rows.
+        skills: (Array.isArray(s.skills) ? (s.skills as unknown[]) : [])
+          .map((x) => (typeof x === 'string' ? x : String((x as { skill?: string })?.skill ?? '')))
+          .filter(Boolean),
       })),
       from,
       to,

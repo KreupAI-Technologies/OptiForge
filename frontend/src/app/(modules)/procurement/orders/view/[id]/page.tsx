@@ -1,5 +1,6 @@
 'use client';
 
+import { requisitionIdByNumber, rfqIdByNumber } from '@/lib/record-by-number';
 import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
@@ -210,6 +211,18 @@ export default function ViewPurchaseOrderPage() {
     }
   };
 
+  /** The order keeps the number of the requisition and RFQ; their pages open by id. */
+  const openLinked = async (number: string, idOf: (n: string) => Promise<string | null>, page: string) => {
+    setActionError(null);
+    try {
+      const id = await idOf(number);
+      if (id) router.push(`${page}/${id}`);
+      else setActionError(`${number} was not found. It may have been removed.`);
+    } catch (err) {
+      setActionError(apiErrorMessage(err, `Could not open ${number}`));
+    }
+  };
+
   const deliverySchedule: DeliverySchedule[] = [];
   const qualitySpecs: QualitySpec[] = [];
   const activityLog: ActivityLog[] = [];
@@ -244,8 +257,8 @@ export default function ViewPurchaseOrderPage() {
             deliveryContactPhone: raw.deliveryContactPhone ?? prev.deliveryContactPhone,
             poDate: raw.orderDate ?? raw.poDate ?? prev.poDate,
             expectedDelivery: raw.deliveryDate ?? prev.expectedDelivery,
-            requisitionRef: raw.prReference ?? prev.requisitionRef,
-            rfqRef: raw.rfqReference ?? prev.rfqRef,
+            requisitionRef: raw.prNumber ?? raw.prReference ?? prev.requisitionRef,
+            rfqRef: raw.rfqNumber ?? raw.rfqReference ?? prev.rfqRef,
             paymentTerms: raw.paymentTerms ?? prev.paymentTerms,
             subtotal: raw.subtotal != null ? Number(raw.subtotal) : prev.subtotal,
             discount: raw.discountAmount != null ? Number(raw.discountAmount) : prev.discount,
@@ -638,7 +651,8 @@ export default function ViewPurchaseOrderPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <button
-                  onClick={() => router.push(`/procurement/requisitions/view/${po.requisitionRef}`)}
+                  onClick={() => openLinked(po.requisitionRef, requisitionIdByNumber, '/procurement/requisitions/view')}
+                  disabled={!po.requisitionRef}
                   className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-left"
                 >
                   <div className="flex items-center space-x-3">
@@ -647,13 +661,14 @@ export default function ViewPurchaseOrderPage() {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-500">Requisition</p>
-                      <p className="text-sm font-semibold text-gray-900">{po.requisitionRef}</p>
+                      <p className="text-sm font-semibold text-gray-900">{po.requisitionRef || 'None'}</p>
                     </div>
                   </div>
                 </button>
 
                 <button
-                  onClick={() => router.push(`/procurement/rfq/view/${po.rfqRef}`)}
+                  onClick={() => openLinked(po.rfqRef, rfqIdByNumber, '/rfq/view')}
+                  disabled={!po.rfqRef}
                   className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 text-left"
                 >
                   <div className="flex items-center space-x-3">
@@ -662,7 +677,7 @@ export default function ViewPurchaseOrderPage() {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-500">RFQ Reference</p>
-                      <p className="text-sm font-semibold text-gray-900">{po.rfqRef}</p>
+                      <p className="text-sm font-semibold text-gray-900">{po.rfqRef || 'None'}</p>
                     </div>
                   </div>
                 </button>
@@ -677,7 +692,7 @@ export default function ViewPurchaseOrderPage() {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-500">GRN Records</p>
-                      <p className="text-sm font-semibold text-gray-900">2 GRNs</p>
+                      <p className="text-sm font-semibold text-gray-900">View receipts</p>
                     </div>
                   </div>
                 </button>
