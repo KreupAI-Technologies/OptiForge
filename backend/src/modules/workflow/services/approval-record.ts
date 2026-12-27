@@ -14,7 +14,8 @@ import { Project } from '../../project/entities/project.entity';
 import { Inspection } from '../../quality/entities/inspection.entity';
 import { NCR } from '../../quality/entities/ncr.entity';
 import { Quotation } from '../../sales/entities/quotation.entity';
-import { USER_ID } from './approval-access';
+import { hasPermission, PermissionModule } from '../../../common/access';
+import { ApprovalCaller, USER_ID } from './approval-access';
 
 export interface RecordFact {
   label: string;
@@ -47,6 +48,8 @@ type Row = Record<string, any>;
 
 interface RecordSource {
   kind: string;
+  /** Whose _VIEW permission the record's own screen and API ask for. */
+  module: PermissionModule;
   /** Column people know the record by. */
   number: string;
   url: (id: string, r: Row) => string;
@@ -77,6 +80,7 @@ const fullName = (p?: Row | null) => [p?.firstName, p?.lastName].filter(Boolean)
 
 const PURCHASE_REQUISITION: RecordSource = {
   kind: 'Purchase requisition',
+  module: 'PROCUREMENT',
   number: 'prNumber',
   url: (id) => `/procurement/requisitions/view/${id}`,
   find: table(PurchaseRequisition),
@@ -92,6 +96,7 @@ const PURCHASE_REQUISITION: RecordSource = {
 };
 const PURCHASE_ORDER: RecordSource = {
   kind: 'Purchase order',
+  module: 'PROCUREMENT',
   number: 'poNumber',
   url: (id) => `/procurement/purchase-orders/view/${id}`,
   find: table(PurchaseOrder),
@@ -108,6 +113,7 @@ const PURCHASE_ORDER: RecordSource = {
 };
 const VENDOR_BILL: RecordSource = {
   kind: 'Vendor bill',
+  module: 'PROCUREMENT',
   number: 'internalInvoiceNumber',
   url: (id) => `/procurement/bills/${id}`,
   find: table(PurchaseInvoice),
@@ -123,6 +129,7 @@ const VENDOR_BILL: RecordSource = {
 };
 const INVOICE: RecordSource = {
   kind: 'Invoice',
+  module: 'FINANCE',
   number: 'invoiceNumber',
   url: (id) => `/finance/invoices/view/${id}`,
   find: table(Invoice),
@@ -138,6 +145,7 @@ const INVOICE: RecordSource = {
 };
 const QUOTATION: RecordSource = {
   kind: 'Quotation',
+  module: 'SALES',
   number: 'quotationNumber',
   url: (id) => `/sales/quotations/${id}`,
   find: table(Quotation),
@@ -153,6 +161,7 @@ const QUOTATION: RecordSource = {
 };
 const SALES_ORDER: RecordSource = {
   kind: 'Sales order',
+  module: 'SALES',
   number: 'orderNumber',
   url: (id) => `/sales/orders/${id}`,
   find: async ({ prisma }, where) =>
@@ -168,6 +177,7 @@ const SALES_ORDER: RecordSource = {
 };
 const LEAVE: RecordSource = {
   kind: 'Leave application',
+  module: 'HR',
   number: 'applicationNumber',
   url: (id) => `/hr/leave/view/${id}`,
   find: table(LeaveApplication),
@@ -188,6 +198,7 @@ const EXPENSE_LISTS: Record<string, string> = {
 };
 const EXPENSE: RecordSource = {
   kind: 'Expense claim',
+  module: 'HR',
   number: 'claimNumber',
   url: (_id, r) => EXPENSE_LISTS[r.kind] ?? '/hr/expenses/expense-management/my-expenses',
   find: table(ExpenseClaim),
@@ -201,6 +212,7 @@ const EXPENSE: RecordSource = {
 };
 const ACCOUNTS_EXPENSE: RecordSource = {
   kind: 'Expense claim',
+  module: 'FINANCE',
   number: 'claimNumber',
   url: (id) => `/finance/expense-claims/${id}`,
   find: table(AccountsExpenseClaim),
@@ -214,6 +226,7 @@ const ACCOUNTS_EXPENSE: RecordSource = {
 };
 const PROJECT: RecordSource = {
   kind: 'Project',
+  module: 'PROJECT',
   number: 'projectCode',
   url: (id) => `/project-management/view/${id}`,
   find: table(Project),
@@ -228,6 +241,7 @@ const PROJECT: RecordSource = {
 };
 const ESTIMATE_BOQ: RecordSource = {
   kind: 'Bill of quantities',
+  module: 'SALES',
   number: 'boqNumber',
   url: (id) => `/estimation/boq/view/${id}`,
   find: table(BOQ),
@@ -241,6 +255,7 @@ const ESTIMATE_BOQ: RecordSource = {
 };
 const INSPECTION: RecordSource = {
   kind: 'Quality inspection',
+  module: 'QUALITY',
   number: 'inspectionNumber',
   url: (id) => `/quality/inspections/${id}`,
   find: table(Inspection),
@@ -255,6 +270,7 @@ const INSPECTION: RecordSource = {
 };
 const NON_CONFORMANCE: RecordSource = {
   kind: 'Non-conformance',
+  module: 'QUALITY',
   number: 'ncrNumber',
   url: (id) => `/quality/ncr/${id}`,
   find: table(NCR),
@@ -268,6 +284,7 @@ const NON_CONFORMANCE: RecordSource = {
 };
 const WORK_ORDER: RecordSource = {
   kind: 'Work order',
+  module: 'PRODUCTION',
   number: 'workOrderNumber',
   url: (id) => `/production/work-orders/view/${id}`,
   find: table(WorkOrder),
@@ -281,6 +298,7 @@ const WORK_ORDER: RecordSource = {
 };
 const STOCK_ADJUSTMENT: RecordSource = {
   kind: 'Stock adjustment',
+  module: 'INVENTORY',
   number: 'adjustmentNumber',
   url: (id) => `/inventory/adjustments/view/${id}`,
   find: table(StockAdjustment),
@@ -379,22 +397,30 @@ function toRecord(source: RecordSource, row: Row): ApprovalRecord {
   };
 }
 
-/** The record an approval refers to (by id or by number), or null when there is none. */
+/**
+ * The record an approval refers to (by id or by number), or null when there is none.
+ * Anyone may raise an approval about any number, so being part of one does not
+ * open the record: the reader needs the permission its own screen asks for.
+ * `hidden` says that the reader may not see this kind of record, whether or not it exists.
+ */
 export async function approvalRecord(
   from: RecordSources,
+  caller: ApprovalCaller,
   approvalType: string,
   reference?: string | null,
-): Promise<ApprovalRecord | null> {
+): Promise<{ record: ApprovalRecord | null; hidden: boolean }> {
   const ref = String(reference ?? '').trim();
-  if (!ref) {
-    return null;
-  }
-  for (const source of SOURCES[approvalTypeKey(approvalType)] ?? []) {
+  const sources = ref ? (SOURCES[approvalTypeKey(approvalType)] ?? []) : [];
+  const allowed = sources.filter((s) => canView(caller, s.module));
+  for (const source of allowed) {
     const where = [{ [source.number]: ref }, ...(USER_ID.test(ref) ? [{ id: ref }] : [])];
     const row = await source.find(from, where, source.relations);
     if (row) {
-      return toRecord(source, row);
+      return { record: toRecord(source, row), hidden: false };
     }
   }
-  return null;
+  return { record: null, hidden: allowed.length < sources.length };
 }
+
+export const canView = (caller: ApprovalCaller, module: PermissionModule): boolean =>
+  !!caller.isSystemAdmin || hasPermission(caller.permissions, `${module}_VIEW`);

@@ -84,6 +84,10 @@ export interface InboxDetail extends InboxItem {
   canComment: boolean;
   steps: InboxStep[];
   record: InboxRecord | null;
+  /** The reader's role does not open this kind of record. */
+  recordHidden: boolean;
+  /** Page the request was raised from; company queue only. */
+  link: string | null;
   project: { name: string; code: string | null; url: string } | null;
   thread: { id: string; author: string; body: string; at: string }[];
   files: { id: string; name: string; size: number | null; mimeType: string | null; url: string }[];

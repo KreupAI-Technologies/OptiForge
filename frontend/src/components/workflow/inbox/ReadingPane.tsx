@@ -21,7 +21,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { dateText, dateTimeText } from '@/lib/date-text';
 import { readable } from '@/lib/readable';
-import { openUrl } from '@/lib/safe-url';
+import { openUrl, safeUrl } from '@/lib/safe-url';
 import { cn } from '@/lib/utils';
 import { approvalService } from '@/services/ApprovalService';
 import { AttachmentsService } from '@/services/attachments.service';
@@ -173,6 +173,7 @@ export default function ReadingPane({ item, onAction, onFlag, onChanged }: Props
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const due = dueText(item);
+  const link = safeUrl(item.link);
   const closed = item.status !== 'pending';
 
   const run = async (what: 'reply' | 'file', work: () => Promise<unknown>) => {
@@ -288,9 +289,19 @@ export default function ReadingPane({ item, onAction, onFlag, onChanged }: Props
       ) : (
         item.reference && (
           <p className="text-sm text-gray-600">
-            Reference {item.reference}. No record with this number is stored, so decide from the details and files here.
+            Reference {item.reference}.{' '}
+            {item.recordHidden
+              ? 'Your role does not open this kind of record. Ask the requester for details in a comment.'
+              : item.link
+                ? ''
+                : 'No record with this number is stored, so decide from the details and files here.'}
           </p>
         )
+      )}
+      {link && (
+        <Link href={link} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <ExternalLink /> Open its page
+        </Link>
       )}
       {item.project && (
         <p className="text-sm text-gray-700">

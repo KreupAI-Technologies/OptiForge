@@ -313,7 +313,13 @@ describePg('Workflow task inbox on approval_steps', () => {
         } as any),
       );
       const a = await ask('PR-I-5');
-      const seen = await as(A, 'ann', () => inbox.detail(user('ann'), 'PR-I-5'));
+      // Taking part in an approval does not open a record the role may not see.
+      const blind = await as(A, 'ann', () => inbox.detail(user('ann'), 'PR-I-5'));
+      expect(blind).toMatchObject({ key: a.id, record: null, recordHidden: true, amount: null });
+
+      const buyer = { ...user('ann'), permissions: ['PROCUREMENT_VIEW'] };
+      const seen = await as(A, 'ann', () => inbox.detail(buyer, 'PR-I-5'));
+      expect(seen.recordHidden).toBe(false);
       expect(seen).toMatchObject({ key: a.id, canDecide: true, canDelegate: true, amount: 1200 });
       expect(seen.record).toMatchObject({ kind: 'Purchase requisition', number: 'PR-I-5' });
       expect(seen.record!.url).toMatch(/^\/procurement\/requisitions\/view\/[0-9a-f-]{36}$/);
@@ -337,6 +343,7 @@ describePg('Workflow task inbox on approval_steps', () => {
         new PendingApprovalItemService(ds.getRepository(PendingApprovalItem)).create(A, {
           title: 'Queue item',
           referenceNo: 'Q-1',
+          moduleUrl: '/sales/orders',
         }),
       );
       const key = `queue-${queued.id}`;
@@ -352,7 +359,10 @@ describePg('Workflow task inbox on approval_steps', () => {
       expect((await as(B, 'boss', () => inbox.list(boss, { folder: 'queue' }))).items).toEqual([]);
       const done = await as(A, 'boss', () => inbox.act(boss, { keys: [key], action: 'approve' }));
       expect(done).toEqual({ done: [key], failed: [] });
-      expect((await as(A, 'boss', () => inbox.detail(boss, key))).status).toBe('approved');
+      expect(await as(A, 'boss', () => inbox.detail(boss, key))).toMatchObject({
+        status: 'approved',
+        link: '/sales/orders',
+      });
     });
   });
 });

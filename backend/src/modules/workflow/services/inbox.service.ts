@@ -31,7 +31,7 @@ import {
   isApprovalAdmin,
   isParticipant,
 } from './approval-access';
-import { ApprovalRecord, approvalRecord, approvalTypeLabel } from './approval-record';
+import { ApprovalRecord, approvalRecord, approvalTypeLabel, canView } from './approval-record';
 import { ApprovalService } from './approval.service';
 import { PendingApprovalItemService } from './pending-approval-item.service';
 import { peopleNames } from './people-names';
@@ -110,6 +110,10 @@ export interface InboxDetail extends InboxItem {
   canComment: boolean;
   steps: InboxStep[];
   record: ApprovalRecord | null;
+  /** The reader's role does not open this kind of record. */
+  recordHidden: boolean;
+  /** Page the request was raised from; company queue only. */
+  link: string | null;
   project: { name: string; code: string | null; url: string } | null;
   thread: Array<{ id: string; author: string; body: string; at: string }>;
   files: Array<{
@@ -305,11 +309,11 @@ export class InboxService {
     const names = await peopleNames(this.dataSource, people(approval));
     const item = this.approvalItem(approval, caller, marks, names);
     const nameOf = (id?: string | null) => (id ? (names.get(id) ?? this.plainName(id)) : '');
-    const [thread, files, record, project] = await Promise.all([
+    const [thread, files, { record, hidden }, project] = await Promise.all([
       this.comments.find({ where: { approvalId: approval.id }, order: { createdAt: 'ASC' } }),
       this.approvalService.getAttachments(approval.id, caller),
-      this.recordOf(approval.approvalType, approval.referenceId),
-      USER_ID.test(approval.projectId ?? '')
+      this.recordOf(caller, approval.approvalType, approval.referenceId),
+      USER_ID.test(approval.projectId ?? '') && canView(caller, 'PROJECT')
         ? this.dataSource.getRepository(Project).findOne({ where: { id: approval.projectId } })
         : null,
     ]);
@@ -337,6 +341,8 @@ export class InboxService {
           delegationReason: s.metadata?.delegationReason ?? null,
         })),
       record,
+      recordHidden: hidden,
+      link: null,
       project: project
         ? {
             name: project.name,
@@ -644,16 +650,17 @@ export class InboxService {
   }
 
   /** The preview still opens when the record behind it can't be read. */
-  private async recordOf(type: string, reference: string): Promise<ApprovalRecord | null> {
+  private async recordOf(caller: ApprovalCaller, type: string, reference: string) {
     try {
       return await approvalRecord(
         { dataSource: this.dataSource, prisma: this.prisma },
+        caller,
         type,
         reference,
       );
     } catch (e) {
       this.logger.error(`Record ${type} ${reference} could not be read: ${messageOf(e)}`);
-      return null;
+      return { record: null, hidden: false };
     }
   }
 
@@ -813,6 +820,8 @@ export class InboxService {
       canComment: false,
       steps,
       record: null,
+      recordHidden: false,
+      link: q.moduleUrl || null,
       project: null,
       thread: [],
       files: [],

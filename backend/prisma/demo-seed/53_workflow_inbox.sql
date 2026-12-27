@@ -83,3 +83,11 @@ SELECT md5('cmt53' || i.id::text)::uuid, :company, i.id::text, i.colleague, i.co
        '{"seed":"DEMO-INBOX"}', i.at + interval '40 minutes'
 FROM inbox53_item i WHERE i.k % 2 = 0
 ON CONFLICT DO NOTHING;
+
+-- Sample queue items loaded before seed 33 was corrected point to pages that do not exist.
+UPDATE workflow_pending_approvals q SET "moduleUrl" = f.page
+FROM (VALUES ('/quality/gates', '/quality/inspections'),
+             ('/projects/documents', '/project-management/documents'),
+             ('/hr/expenses', '/hr/expenses/expense-management/pending-approvals'),
+             ('/sales/boq', '/estimation/boq')) AS f(old, page)
+WHERE q."companyId" = :company AND q."moduleUrl" = f.old;
