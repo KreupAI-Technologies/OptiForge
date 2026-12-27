@@ -77,6 +77,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           type={inputType}
           disabled={disabled}
+          required={required}
           className={`w-full rounded ${sizeClasses[size]}
             ${variantClasses[variant]}
             ${leftIcon ? 'pl-10' : ''}
