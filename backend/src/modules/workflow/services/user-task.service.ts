@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
-import { ApprovalCaller, canSeeApproval } from './approval-access';
+import { ApprovalCaller, approverKeys, canSeeApproval, isApproverOf } from './approval-access';
 import { ApprovalService } from './approval.service';
 import { approvalPriority } from './inbox.service';
 import { trackStep } from './sla.service';
@@ -77,12 +77,15 @@ export class UserTaskService {
       module?: string;
       taskType?: string;
     },
+    caller?: ApprovalCaller,
   ): Promise<UserTask[]> {
+    // Steps that wait for a permission are known only for the signed-in user.
+    const self = caller?.id === userId ? caller : { id: userId };
     const matches = await this.approvalRepository
       .createQueryBuilder('approval')
       .innerJoin('approval.steps', 'steps')
       .select('approval.id', 'id')
-      .where('steps.approverId = :userId', { userId })
+      .where('steps.approverId IN (:...keys)', { keys: approverKeys(self) })
       .andWhere('steps.status = :status', { status: 'pending' })
       // A later step of a sequential approval is not the approver's turn yet.
       .andWhere('steps.stepNumber = approval.currentStep')
@@ -91,12 +94,17 @@ export class UserTaskService {
       .distinct(true)
       .getRawMany<{ id: string }>();
     // Load every step: the SLA clock of a later step starts at the earlier step's decision.
-    const approvals = matches.length
+    const found = matches.length
       ? await this.approvalRepository.find({
           where: { id: In(matches.map((m) => m.id)) },
           relations: ['steps'],
         })
       : [];
+    const approvals = found.filter((a) =>
+      a.steps.some(
+        (s) => s.stepNumber === a.currentStep && s.status === 'pending' && isApproverOf(s, a, self),
+      ),
+    );
 
     let filtered: UserTask[] = approvals.map((approval) =>
       this.convertToUserTask(approval, userId),
@@ -159,6 +167,7 @@ export class UserTaskService {
     userId: string,
     action: string,
     comment?: string,
+    caller?: ApprovalCaller,
   ): Promise<UserTask> {
     let decision: 'approve' | 'reject';
     if (action === 'approve') {
@@ -177,6 +186,7 @@ export class UserTaskService {
       userId,
       decision,
       action === 'send-back' ? `Sent back: ${comment}` : comment,
+      caller,
     );
     this.logger.log(`User ${userId} performed action ${action} on task ${taskId}`);
 
@@ -185,14 +195,17 @@ export class UserTaskService {
     return task;
   }
 
-  async getTaskCounts(userId: string): Promise<{
+  async getTaskCounts(
+    userId: string,
+    caller?: ApprovalCaller,
+  ): Promise<{
     total: number;
     pending: number;
     inProgress: number;
     overdue: number;
     critical: number;
   }> {
-    const tasks = await this.getUserInbox(userId);
+    const tasks = await this.getUserInbox(userId, undefined, caller);
     const now = new Date();
 
     return {
@@ -215,7 +228,7 @@ export class UserTaskService {
       taskType: 'approval',
       title: `${approval.approvalType} Approval Required`,
       description: approval.description || `Please review and approve ${approval.approvalType}`,
-      module: this.getModuleFromType(approval.approvalType),
+      module: approval.metadata?.module ?? this.getModuleFromType(approval.approvalType),
       moduleUrl: `/workflow/approvals/${approval.id}`,
       referenceId: approval.referenceId,
       referenceNumber: approval.referenceId,

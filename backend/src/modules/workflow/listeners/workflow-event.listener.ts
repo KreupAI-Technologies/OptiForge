@@ -11,7 +11,14 @@ import {
   WorkOrderEventPayload,
 } from '../events/event-types';
 import { NotificationService } from '../services/notification.service';
+import { approvalTypeLabel } from '../services/approval-record';
 import { peopleNames } from '../services/people-names';
+
+/** `purchase-order` inside a sentence: "purchase order", but "IT change" and "RFP" stay as they are. */
+function typeInText(type: string): string {
+  const label = approvalTypeLabel(type);
+  return /^[A-Z]{2}/.test(label) ? label : label[0].toLowerCase() + label.slice(1);
+}
 
 @Injectable()
 export class WorkflowEventListener {
@@ -79,7 +86,7 @@ export class WorkflowEventListener {
       await this.notificationService.notifyApprovalAssigned(
         userId,
         payload.approvalId,
-        payload.entityType,
+        typeInText(payload.entityType),
         payload.entityId,
       );
     }
@@ -93,7 +100,7 @@ export class WorkflowEventListener {
       await this.notificationService.notifyApprovalAssigned(
         userId,
         payload.approvalId,
-        payload.entityType,
+        typeInText(payload.entityType),
         payload.entityId,
       );
     }
@@ -110,7 +117,7 @@ export class WorkflowEventListener {
       payload.requesterId,
       payload.approvalId,
       await this.nameOf(payload.userId),
-      payload.entityType,
+      typeInText(payload.entityType),
     );
   }
 
@@ -125,7 +132,7 @@ export class WorkflowEventListener {
       payload.requesterId,
       payload.approvalId,
       await this.nameOf(payload.userId),
-      payload.entityType,
+      typeInText(payload.entityType),
       payload.comments || 'No reason provided',
     );
   }

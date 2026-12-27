@@ -1,6 +1,7 @@
 import { DataSource, In } from 'typeorm';
 import { Employee } from '../../hr/entities/employee.entity';
 import { User } from '../../it-admin/entities/user.entity';
+import { holdersName, permissionOf } from './approval-access';
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -17,7 +18,11 @@ export async function peopleNames(
   const wanted = [...new Set(references.filter(Boolean))];
   if (!dataSource || !wanted.length) return names;
   const ids = wanted.filter((r) => UUID.test(r));
-  const codes = wanted.filter((r) => !UUID.test(r));
+  const codes = wanted.filter((r) => !UUID.test(r) && !permissionOf(r));
+  for (const r of wanted) {
+    const holders = holdersName(r);
+    if (holders) names.set(r, holders);
+  }
   const fullName = (p: { firstName?: string; lastName?: string }) =>
     [p.firstName, p.lastName].filter(Boolean).join(' ');
   if (codes.length) {

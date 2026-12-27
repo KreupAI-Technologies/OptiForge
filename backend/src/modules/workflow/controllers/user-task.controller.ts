@@ -17,12 +17,11 @@ export class UserTaskController {
   ) {
     // A user reads their own inbox; someone else's needs ADMIN_VIEW.
     const userId = resolveSelfServiceUserId(req.user, requestedUserId, 'ADMIN_VIEW');
-    const tasks = await this.taskService.getUserInbox(userId, {
-      status,
-      priority,
-      module,
-      taskType,
-    });
+    const tasks = await this.taskService.getUserInbox(
+      userId,
+      { status, priority, module, taskType },
+      req.user,
+    );
 
     return {
       success: true,
@@ -33,7 +32,7 @@ export class UserTaskController {
   @Get('counts/:userId')
   async getTaskCounts(@Req() req: any, @Param('userId') requestedUserId: string) {
     const userId = resolveSelfServiceUserId(req.user, requestedUserId, 'ADMIN_VIEW');
-    const counts = await this.taskService.getTaskCounts(userId);
+    const counts = await this.taskService.getTaskCounts(userId, req.user);
     return {
       success: true,
       data: counts,
@@ -72,6 +71,7 @@ export class UserTaskController {
       userId,
       body.action,
       body.comment,
+      req.user,
     );
 
     return {

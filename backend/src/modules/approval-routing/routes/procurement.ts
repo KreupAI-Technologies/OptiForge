@@ -1,0 +1,173 @@
+import {
+  EvaluationStatus,
+  VendorEvaluation,
+} from '../../procurement/entities/vendor-evaluation.entity';
+import { ContractService } from '../../procurement/services/contract.service';
+import { PurchaseInvoiceService } from '../../procurement/services/purchase-invoice.service';
+import { PurchaseOrderService } from '../../procurement/services/purchase-order.service';
+import { PurchaseRequisitionService } from '../../procurement/services/purchase-requisition.service';
+import { PurchaseReturnService } from '../../procurement/services/purchase-return.service';
+import { SupplierOnboardingService } from '../../procurement/services/supplier-onboarding.service';
+import { VendorEvaluationService } from '../../procurement/services/vendor-evaluation.service';
+import { VendorService } from '../../procurement/services/vendor.service';
+import { ApprovalRoute, list, period } from '../approval-route';
+
+/** While more information is asked for, the requester has the next move. */
+const ANSWERED = 'r."infoRequested" IS NOT TRUE';
+
+export const PROCUREMENT_ROUTES: ApprovalRoute[] = [
+  {
+    type: 'purchase-requisition',
+    aliases: ['requisition'],
+    endpoint: 'POST procurement/purchase-requisitions/:id/approve',
+    table: 'purchase_requisitions',
+    waiting: ['submitted'],
+    where: ANSWERED,
+    number: 'r."prNumber"',
+    subject: list('r.purpose', 'r.department'),
+    amount: 'r."totalAmount"',
+    priority: 'r.priority',
+    requester: 'COALESCE(r."requesterId", r."createdBy")',
+    requesterName: 'r."requesterName"',
+    url: (id) => `/procurement/requisitions/view/${id}`,
+    approve: (d) => d.get(PurchaseRequisitionService).approve(d.id, { notes: d.comment }),
+    reject: (d) => d.get(PurchaseRequisitionService).reject(d.id, { reason: d.comment ?? '' }),
+  },
+  {
+    type: 'purchase-order',
+    endpoint: 'POST procurement/purchase-orders/:id/approve',
+    table: 'purchase_orders',
+    waiting: ['submitted'],
+    where: ANSWERED,
+    number: 'r."poNumber"',
+    subject: list('r."vendorName"', 'r.department'),
+    amount: 'r."totalAmount"',
+    currency: 'r.currency',
+    requester: 'COALESCE(r."createdBy", r."buyerId")',
+    requesterName: 'r."buyerName"',
+    url: (id) => `/procurement/purchase-orders/view/${id}`,
+    approve: (d) => d.get(PurchaseOrderService).approve(d.id, { notes: d.comment }),
+    reject: (d) => d.get(PurchaseOrderService).reject(d.id, d.comment ?? ''),
+  },
+  {
+    type: 'vendor-bill',
+    endpoint: 'POST procurement/purchase-invoices/:id/approve',
+    table: 'purchase_invoices',
+    waiting: ['submitted', 'under verification', 'matched', 'mismatch'],
+    number: 'r."internalInvoiceNumber"',
+    subject: list('r."vendorName"', `'vendor invoice ' || r."vendorInvoiceNumber"`),
+    amount: 'r."totalAmount"',
+    currency: 'r.currency',
+    requester: 'r."createdBy"',
+    url: (id) => `/procurement/bills/${id}`,
+    facts: [
+      ['Vendor', 'r."vendorName"'],
+      ['Purchase order', 'r."purchaseOrderNumber"'],
+      ['Match with order and receipts', 'r."matchingStatus"'],
+      ['Due', 'r."dueDate"::date', 'date'],
+    ],
+    approve: (d) => d.get(PurchaseInvoiceService).approve(d.id, { notes: d.comment }),
+    reject: (d) => d.get(PurchaseInvoiceService).reject(d.id, d.comment ?? ''),
+  },
+  {
+    type: 'purchase-return',
+    endpoint: 'POST procurement/purchase-returns/:id/approve',
+    table: 'purchase_returns',
+    waiting: ['submitted'],
+    number: 'r."returnNumber"',
+    subject: list('r."vendorName"', 'r."returnReason"'),
+    amount: 'r."totalAmount"',
+    currency: 'r.currency',
+    requester: 'r."createdBy"',
+    url: (id) => `/procurement/returns/${id}`,
+    facts: [
+      ['Vendor', 'r."vendorName"'],
+      ['Goods receipt', 'r."goodsReceiptNumber"'],
+      ['Purchase order', 'r."purchaseOrderNumber"'],
+      ['Reason', 'COALESCE(r."returnReasonDescription", r."returnReason"::text)'],
+    ],
+    approve: (d) => d.get(PurchaseReturnService).approve(d.id, d.comment),
+    reject: (d) => d.get(PurchaseReturnService).reject(d.id, d.comment ?? ''),
+  },
+  {
+    type: 'vendor-contract',
+    endpoint: 'POST procurement/contracts/:id/approve',
+    table: 'vendor_contracts',
+    waiting: ['pending_approval'],
+    number: 'r."contractNumber"',
+    subject: list('r.title', 'r."vendorName"'),
+    amount: 'r."totalValue"',
+    currency: 'r.currency',
+    requester: 'r."createdBy"',
+    url: () => '/procurement/contracts',
+    facts: [
+      ['Vendor', 'r."vendorName"'],
+      ['Type', 'r."contractType"'],
+      ['Term', period('r."startDate"', 'r."endDate"')],
+      ['Payment terms', 'r."paymentTerms"'],
+    ],
+    approve: (d) => d.get(ContractService).approve(d.id, d.comment),
+    reject: (d) => d.get(ContractService).reject(d.id, d.comment ?? ''),
+  },
+  {
+    type: 'supplier-onboarding',
+    endpoint: 'POST procurement/supplier-onboarding/:id/approve',
+    table: 'procurement_supplier_onboarding',
+    waiting: ['approval'],
+    number: 'r."applicationNumber"',
+    subject: list('r."companyName"', 'r.category'),
+    priority: 'r.priority',
+    requester: 'r."createdBy"',
+    url: () => '/procurement/supplier-onboarding',
+    facts: [
+      ['Company', 'r."companyName"'],
+      ['Contact', 'r."contactName"'],
+      ['Risk score', 'r."riskScore"'],
+      ['Notes', 'r.notes'],
+    ],
+    approve: (d) => d.get(SupplierOnboardingService).approve(d.companyId, d.id, d.comment),
+    reject: (d) => d.get(SupplierOnboardingService).reject(d.companyId, d.id, d.comment ?? ''),
+  },
+  {
+    type: 'vendor-evaluation',
+    endpoint: 'POST procurement/vendor-evaluations/:id/approve',
+    table: 'vendor_evaluations',
+    waiting: ['completed'],
+    number: 'r."evaluationNumber"',
+    subject: list('r."vendorName"', 'r."evaluationPeriod"'),
+    requester: 'COALESCE(r."evaluatorId", r."createdBy")',
+    requesterName: 'r."evaluatorName"',
+    url: () => '/procurement/vendor-performance',
+    facts: [
+      ['Vendor', 'r."vendorName"'],
+      ['Score', 'r."overallScore"'],
+      ['Grade', 'r."performanceGrade"'],
+      ['Recommendations', 'r.recommendations'],
+    ],
+    approve: (d) => d.get(VendorEvaluationService).approve(d.id, {}),
+    reject: (d) =>
+      d.move(VendorEvaluation, [EvaluationStatus.COMPLETED], {
+        status: EvaluationStatus.REJECTED,
+        approvalNotes: d.comment,
+      }),
+  },
+  {
+    type: 'vendor',
+    endpoint: 'POST procurement/vendors/:id/approve',
+    table: 'vendors',
+    status: `CASE WHEN r."isApproved" THEN 'approved' ELSE r.status::text END`,
+    waiting: ['active', 'prospective', 'onboarded'],
+    number: 'r."vendorCode"',
+    subject: list('r."vendorName"', 'r.category'),
+    requester: 'r."createdBy"',
+    url: (id) => `/procurement/vendors/view/${id}`,
+    facts: [
+      ['Vendor', 'r."vendorName"'],
+      ['Type', 'r."vendorType"'],
+      ['Tax number', 'r."gstNumber"'],
+      ['Contact', 'r."contactPerson"'],
+      ['Payment terms', 'r."paymentTerms"'],
+    ],
+    approve: (d) => d.get(VendorService).approve(d.companyId, d.id),
+  },
+];

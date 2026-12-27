@@ -29,6 +29,8 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 
 /** Reviewed: what each file's raw SQL does about company isolation. */
 const REVIEWED_RAW_SQL: Record<string, string> = {
+  'modules/approval-routing/approval-routing.service.ts':
+    'reads the columns named in routes/ (constants of the code); every read of records filters on the companyId it is given ($1), except the lookup of whose records the given ids are',
   'common/tenancy/company-currency.ts':
     'reads id and baseCurrency of every company into a lookup; callers only get their own',
   'modules/it-admin/services/compliance-controls.service.ts':
