@@ -204,9 +204,10 @@ export default function KitchenLayoutMaster() {
         name: `${layout.name} (Copy)`,
         companyId,
         layoutType: layout.layoutType,
-        description: layout.name,
-        image: layout.imageUrl
-      });
+        style: layout.style,
+        dimensions: layout.dimensions,
+        estimatedCost: layout.estimatedCost,
+      } as any);
       await fetchLayouts();
     } catch (e) {
       console.error(e);

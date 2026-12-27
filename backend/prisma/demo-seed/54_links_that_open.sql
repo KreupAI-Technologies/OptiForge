@@ -28,7 +28,7 @@ WHERE r."companyId" = :company AND r.href = m.old;
 -- A report that someone has saved again in the builder has a dataSource and is left as it is.
 UPDATE crm_saved_reports r
 SET definition = m.definition, "reportType" = m.type, module = m.source, category = m.category,
-    description = m.description, "updatedAt" = now()
+    description = m.description, "lastError" = NULL, "updatedAt" = now()
 FROM (VALUES
   ('Pipeline by Stage%', 'opportunities', 'bar_chart', 'sales', 'Value and number of opportunities at each stage.',
    '{"dataSource":"opportunities","metrics":["sum:amount","count"],"dimensions":["stage"],"filters":[],"dateRange":"all_time"}'),

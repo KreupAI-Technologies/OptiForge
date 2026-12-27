@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
-import { Zap, Play, Pause, CheckCircle, Settings, GitBranch, Clock, TrendingUp } from 'lucide-react'
+import { Zap, Play, Pause, CheckCircle, GitBranch, Clock, TrendingUp } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 
 interface Workflow {
@@ -256,8 +256,8 @@ export default function AutomatedWorkflowsPage() {
                   onClick={() => handleUpdate(workflow.id, { isActive: workflow.status !== 'active' })}
                   className="flex-1"
                 >
-                  <Settings />
-                  Configure
+                  {workflow.status === 'active' ? <Pause /> : <Play />}
+                  {workflow.status === 'active' ? 'Pause' : 'Activate'}
                 </Button>
                 <Button
                   onClick={() => handleDelete(workflow.id)}

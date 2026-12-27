@@ -83,6 +83,12 @@ export class SupportController {
     });
   }
 
+  @Get('agents/performance')
+  @ApiOperation({ summary: 'Get team performance statistics' })
+  getTeamPerformance(@Query('companyId') companyId: string) {
+    return this.supportService.getTeamPerformance(scope(companyId));
+  }
+
   @Get('agents/:id')
   @ApiOperation({ summary: 'Get agent details' })
   @ApiParam({ name: 'id', description: 'Agent UUID' })
@@ -101,12 +107,6 @@ export class SupportController {
   @ApiParam({ name: 'id', description: 'Agent UUID' })
   updateAgentStatus(@Param('id') id: string, @Body() body: { companyId: string; status: string }) {
     return this.supportService.updateAgentStatus(id, scope(body.companyId), body.status);
-  }
-
-  @Get('agents/performance')
-  @ApiOperation({ summary: 'Get team performance statistics' })
-  getTeamPerformance(@Query('companyId') companyId: string) {
-    return this.supportService.getTeamPerformance(scope(companyId));
   }
 
   // ─── SLA Management ───────────────────────────────────────────────────────

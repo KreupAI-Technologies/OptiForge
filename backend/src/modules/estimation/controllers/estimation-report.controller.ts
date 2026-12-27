@@ -35,53 +35,11 @@ import { companyOr } from '../../../common/tenancy/tenant-context';
 export class EstimationReportController {
   constructor(private readonly reportService: EstimationReportService) {}
 
-  @Get(':type/export')
-  async exportReport(
-    @Headers('x-company-id') companyId: string,
-    @Param('type') type: string,
-    @Query('format') format: string,
-    @Query('fromDate') fromDate: string,
-    @Query('toDate') toDate: string,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<StreamableFile> {
-    const fmt = normalizeFormat(format);
-    const def = await this.reportService.buildReport(
-      companyOr(companyId, 'default'),
-      type as EstimationReportType,
-      fromDate,
-      toDate,
-    );
-    const buffer = await renderReport(def, fmt);
-    const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
-    res.set({
-      'Content-Type': contentTypeFor(fmt),
-      'Content-Disposition': `attachment; filename="${filename}"`,
-    });
-    return new StreamableFile(buffer);
-  }
-
-  @Post('custom/generate')
-  async generateCustom(
-    @Headers('x-company-id') companyId: string,
-    @Query('format') format: string,
-    @Body() body: CustomEstimationReportRequest & { format?: string },
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<StreamableFile> {
-    const fmt = normalizeFormat(format || body.format);
-    const def = await this.reportService.buildCustomReport(companyOr(companyId, 'default'), body);
-    const buffer = await renderReport(def, fmt);
-    const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
-    res.set({
-      'Content-Type': contentTypeFor(fmt),
-      'Content-Disposition': `attachment; filename="${filename}"`,
-    });
-    return new StreamableFile(buffer);
-  }
-
   /**
    * Bulk download: combines every built-in report type into a single workbook
    * (Excel) or a single multi-page PDF. Excel is the default because it keeps
-   * each report on its own sheet.
+   * each report on its own sheet. Declared before `:type/export`, which would
+   * otherwise take "bulk" for a report type.
    */
   @Get('bulk/export')
   async bulkExport(
@@ -129,6 +87,49 @@ export class EstimationReportController {
     res.set({
       'Content-Type': contentTypeFor('pdf'),
       'Content-Disposition': 'attachment; filename="estimation-reports-bulk.pdf"',
+    });
+    return new StreamableFile(buffer);
+  }
+
+  @Get(':type/export')
+  async exportReport(
+    @Headers('x-company-id') companyId: string,
+    @Param('type') type: string,
+    @Query('format') format: string,
+    @Query('fromDate') fromDate: string,
+    @Query('toDate') toDate: string,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const fmt = normalizeFormat(format);
+    const def = await this.reportService.buildReport(
+      companyOr(companyId, 'default'),
+      type as EstimationReportType,
+      fromDate,
+      toDate,
+    );
+    const buffer = await renderReport(def, fmt);
+    const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
+    res.set({
+      'Content-Type': contentTypeFor(fmt),
+      'Content-Disposition': `attachment; filename="${filename}"`,
+    });
+    return new StreamableFile(buffer);
+  }
+
+  @Post('custom/generate')
+  async generateCustom(
+    @Headers('x-company-id') companyId: string,
+    @Query('format') format: string,
+    @Body() body: CustomEstimationReportRequest & { format?: string },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const fmt = normalizeFormat(format || body.format);
+    const def = await this.reportService.buildCustomReport(companyOr(companyId, 'default'), body);
+    const buffer = await renderReport(def, fmt);
+    const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
+    res.set({
+      'Content-Type': contentTypeFor(fmt),
+      'Content-Disposition': `attachment; filename="${filename}"`,
     });
     return new StreamableFile(buffer);
   }
