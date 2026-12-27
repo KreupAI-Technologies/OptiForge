@@ -10,6 +10,8 @@ import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 
 interface JournalEntry {
   id: string;
+  /** The journal this line belongs to: its pages open by this id. */
+  journalId: string;
   entryNumber: string;
   entryDate: string;
   accountCode: string;
@@ -93,6 +95,7 @@ export default function AccountingPage() {
             : [{ accountCode: '', accountName: '', debit: e.totalDebit, credit: e.totalCredit }];
           lines.forEach((line, idx) => {
             flattened.push({
+              journalId: String(e.id ?? ''),
               id: `${e.id ?? e.entryNumber ?? 'JE'}-${line.id ?? idx}`,
               entryNumber: e.journalNumber ?? e.entryNumber ?? '',
               entryDate,
@@ -350,7 +353,7 @@ export default function AccountingPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => router.push(`/finance/accounting/view/${entry.id}`)}
+                          onClick={() => router.push(`/finance/accounting/view/${entry.journalId}`)}
                         >
                           <Eye />
                           <span>View</span>
@@ -359,7 +362,7 @@ export default function AccountingPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => router.push(`/finance/accounting/edit/${entry.id}`)}
+                            onClick={() => router.push(`/finance/accounting/edit/${entry.journalId}`)}
                           >
                             <Edit />
                             <span>Edit</span>

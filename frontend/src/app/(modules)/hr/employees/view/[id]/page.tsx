@@ -126,6 +126,12 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
       setIsLoading(true);
       setLoadError(null);
       try {
+        // Some lists know an employee by code only: move to the address with the id.
+        if (!/^[0-9a-f-]{36}$/i.test(params.id)) {
+          const found: any = await EmployeeService.getEmployeeById(params.id);
+          if (!cancelled) router.replace(`/hr/employees/view/${found.id}`);
+          return;
+        }
         const [empRaw, attRaw, leaveRaw] = await Promise.all([
           EmployeeService.getEmployeeById(params.id),
           AttendanceService.getAttendance({ employeeId: params.id }),

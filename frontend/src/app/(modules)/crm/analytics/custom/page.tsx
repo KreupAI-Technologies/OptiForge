@@ -520,9 +520,9 @@ export default function CustomReportsPage() {
               <dd className="col-span-2">{(details.definition?.dimensions ?? []).join(', ') || 'Totals only'}</dd>
               <dt className="text-gray-500">Filters</dt>
               <dd className="col-span-2">
-                {(details.definition?.filters ?? []).length === 0
+                {!Array.isArray(details.definition?.filters) || details.definition.filters.length === 0
                   ? 'None'
-                  : details.definition!.filters.map((f, i) => (
+                  : details.definition.filters.map((f, i) => (
                       <div key={i}>
                         {f.field} {(f.operator ?? '').replace(/_/g, ' ')} {f.value}
                       </div>

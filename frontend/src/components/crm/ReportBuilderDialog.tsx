@@ -92,11 +92,12 @@ export function ReportBuilderDialog({ report, createdBy, onClose, onSaved }: Rep
   const [category, setCategory] = useState(report?.category ?? 'custom');
   const [reportType, setReportType] = useState(report?.reportType ?? 'table');
   const [dataSource, setDataSource] = useState<ReportDataSource>(
-    (def?.dataSource ?? (report?.module as ReportDataSource) ?? 'leads') as ReportDataSource,
+    // A report can carry a module name ("sales") that is not a data source.
+    [def?.dataSource, report?.module].find((v): v is ReportDataSource => !!v && v in REPORT_FIELDS) ?? 'leads',
   );
   const [metrics, setMetrics] = useState<MetricRow[]>(toMetricRows(def?.metrics));
   const [dimensions, setDimensions] = useState((def?.dimensions ?? []).join(', '));
-  const [filters, setFilters] = useState(def?.filters ?? []);
+  const [filters, setFilters] = useState(Array.isArray(def?.filters) ? def.filters : []);
   const [dateRange, setDateRange] = useState<ReportDateRange>(def?.dateRange ?? 'last_30_days');
   const [dateField, setDateField] = useState(def?.dateField ?? 'createdAt');
   const [dateFrom, setDateFrom] = useState(def?.dateFrom ?? '');

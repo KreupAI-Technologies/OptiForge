@@ -2,13 +2,16 @@
 
 import { DataGrid } from '@/components/data-grid';
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { WarehouseOptions } from '@/components/ui/MasterOptions';
-import { inventoryService, AdjustmentReason } from '@/services/InventoryService';
+import { inventoryService } from '@/services/InventoryService';
 import { TrendingUp, TrendingDown, Package, Warehouse, Calendar, FileText, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
 import { currencySign, sharedCurrency } from '@/lib/currency';
 
 interface QuantityAdjustment {
   id: number;
+  /** The stock adjustment this line belongs to. */
+  adjustmentId: string;
   adjustmentNumber: string;
   date: string;
   warehouse: string;
@@ -32,64 +35,6 @@ export default function QuantityAdjustmentsPage() {
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [reasons, setReasons] = useState<AdjustmentReason[]>([]);
-  const [submittingId, setSubmittingId] = useState<number | null>(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const list = await inventoryService.getAdjustmentReasons({ status: 'Active' });
-        setReasons(Array.isArray(list) ? list : []);
-      } catch (e) {
-        console.error('Failed to load adjustment reasons', e);
-        setReasons([]);
-      }
-    })();
-  }, []);
-
-  // Resolve a fetched reason code by (case-insensitive) name; fall back to the raw name.
-  const resolveReasonCode = (name: string): string => {
-    if (!reasons || reasons.length === 0) return name;
-    const match = reasons.find(
-      (r) => r.name?.toLowerCase() === name?.toLowerCase() || r.code?.toLowerCase() === name?.toLowerCase()
-    );
-    return match?.code ?? name;
-  };
-
-  // Create a real stock adjustment for a single quantity-adjustment row.
-  const handleCreateAdjustment = async (adj: QuantityAdjustment) => {
-    if (submittingId !== null) return;
-    setSubmittingId(adj.id);
-    try {
-      const payload = {
-        adjustmentType: 'Physical Inventory' as const,
-        adjustmentDate: adj.date || new Date().toISOString().split('T')[0],
-        warehouseId: adj.warehouse,
-        reason: resolveReasonCode(adj.reason),
-        remarks: adj.batchNumber ? `Batch: ${adj.batchNumber}` : '',
-        lines: [
-          {
-            lineNumber: 1,
-            itemId: adj.itemCode,
-            itemCode: adj.itemCode,
-            itemName: adj.itemName,
-            systemQuantity: adj.currentQty,
-            physicalQuantity: adj.adjustedQty,
-            uom: '',
-            adjustmentReason: resolveReasonCode(adj.reason),
-            remarks: adj.batchNumber ? `Batch: ${adj.batchNumber}` : '',
-          },
-        ],
-      };
-      await inventoryService.createStockAdjustment(payload);
-      await loadAdjustments();
-    } catch (e) {
-      console.error('Failed to create stock adjustment', e);
-      alert('Failed to create stock adjustment. Please try again.');
-    } finally {
-      setSubmittingId(null);
-    }
-  };
 
   const [adjustments, setAdjustments] = useState<QuantityAdjustment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -112,6 +57,7 @@ export default function QuantityAdjustmentsPage() {
       for (const a of raw) {
         const lines: any[] = Array.isArray(a.lines) ? a.lines : Array.isArray(a.items) ? a.items : [];
         const header = {
+          adjustmentId: String(a.id),
           adjustmentNumber: a.adjustmentNumber ?? '',
           date: toDate(a.adjustmentDate),
           warehouse: a.warehouseName ?? a.warehouseId ?? '-',
@@ -128,6 +74,7 @@ export default function QuantityAdjustmentsPage() {
           const valueImpact = Number(l.costImpact ?? l.adjustmentValue ?? adjustment * unitValue);
           rows.push({
             id: ++seq,
+            adjustmentId: header.adjustmentId,
             adjustmentNumber: header.adjustmentNumber,
             date: header.date,
             warehouse: header.warehouse,
@@ -382,14 +329,13 @@ export default function QuantityAdjustmentsPage() {
                     </span>
                   </td>
                   <td>
-                    <button
-                      onClick={() => handleCreateAdjustment(adj)}
-                      disabled={submittingId === adj.id}
-                      className="text-blue-600 hover:text-blue-800 flex items-center space-x-1 disabled:opacity-50"
+                    <Link
+                      href={`/inventory/adjustments/view/${adj.adjustmentId}`}
+                      className="text-blue-600 hover:text-blue-800 flex items-center space-x-1"
                     >
                       <Eye className="w-4 h-4" />
                       <span>View</span>
-                    </button>
+                    </Link>
                   </td>
                 </tr>
               ))}

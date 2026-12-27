@@ -4,7 +4,8 @@ import { dateText } from '@/lib/date-text';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { estimationTemplateService } from '@/services/estimation-template.service'
+import { estimationTemplateService, type EstimateTemplate as EstimateTemplateRecord } from '@/services/estimation-template.service'
+import EstimateTemplateDialog, { type TemplateDialogMode } from '@/components/estimation/EstimateTemplateDialog'
 import {
   FileText,
   Edit2,
@@ -42,6 +43,9 @@ export default function EstimationSettingsTemplatesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [activeOnly, setActiveOnly] = useState(false)
+  const [records, setRecords] = useState<EstimateTemplateRecord[]>([])
+  const [dialog, setDialog] = useState<{ mode: TemplateDialogMode; id?: string } | null>(null)
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -79,7 +83,10 @@ export default function EstimationSettingsTemplatesPage() {
             status: t.isActive === false ? 'archived' : 'active',
           }
         })
-        if (!cancelled) setTemplates(mapped)
+        if (!cancelled) {
+          setTemplates(mapped)
+          setRecords(raw)
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load templates')
@@ -93,7 +100,7 @@ export default function EstimationSettingsTemplatesPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reload])
 
   const handleExport = () => {
     const headers = ['Code', 'Name', 'Category', 'Sections', 'Line Items', 'Default Markup', 'Usage Count', 'Status']
@@ -184,7 +191,7 @@ export default function EstimationSettingsTemplatesPage() {
             Export
           </Button>
           <Button
-            onClick={() => router.push('/estimation/boq/templates/create')}
+            onClick={() => setDialog({ mode: 'new' })}
           >
             <Plus />
             New Template
@@ -308,7 +315,7 @@ export default function EstimationSettingsTemplatesPage() {
               {/* Actions */}
               <div className="flex items-center gap-2">
                 <Button
-                  onClick={() => router.push(`/estimation/boq/templates/view/${template.id}`)}
+                  onClick={() => setDialog({ mode: 'view', id: template.id })}
                   className="flex-1"
                 >
                   <Eye />
@@ -316,14 +323,14 @@ export default function EstimationSettingsTemplatesPage() {
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => router.push(`/estimation/boq/templates/edit/${template.id}`)}
+                  onClick={() => setDialog({ mode: 'edit', id: template.id })}
                 >
                   <Edit2 />
                   <span className="text-gray-700">Edit</span>
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => router.push('/estimation/boq/templates/create')}
+                  onClick={() => setDialog({ mode: 'copy', id: template.id })}
                 >
                   <Copy />
                   <span className="text-gray-700">Copy</span>
@@ -340,6 +347,17 @@ export default function EstimationSettingsTemplatesPage() {
           </div>
         ))}
       </div>
+      {dialog && (
+        <EstimateTemplateDialog
+          mode={dialog.mode}
+          template={records.find((r) => r.id === dialog.id)}
+          onClose={() => setDialog(null)}
+          onSaved={() => {
+            setDialog(null)
+            setReload((n) => n + 1)
+          }}
+        />
+      )}
     </div>
   )
 }

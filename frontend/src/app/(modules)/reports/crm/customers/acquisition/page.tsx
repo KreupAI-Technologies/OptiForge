@@ -32,7 +32,7 @@ export default function CustomerAcquisitionPage() {
         listTitle="Customers"
         columns={COLUMNS}
         filters={{ status: 'groups' }}
-        href={(r) => `/crm/customers/view/${r.id}`}
+        href={(r) => (r.crmId ? `/crm/customers/view/${r.crmId}` : null)}
         emptyText="Nothing to show for this selection."
       />
     </Suspense>

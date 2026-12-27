@@ -88,7 +88,7 @@ export default function CampaignTemplatesPage() {
   };
 
   // "Use" starts a draft email campaign from the template and opens it for editing.
-  const useTemplate = async (t: EmailTemplate) => {
+  const startFromTemplate = async (t: EmailTemplate) => {
     setBusyId(t.id);
     setError(null);
     try {
@@ -317,7 +317,7 @@ export default function CampaignTemplatesPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <Button onClick={() => useTemplate(template)} disabled={busyId === template.id} className="flex-1">
+                <Button onClick={() => startFromTemplate(template)} disabled={busyId === template.id} className="flex-1">
                   <Send />
                   Use
                 </Button>

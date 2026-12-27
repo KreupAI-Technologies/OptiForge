@@ -78,7 +78,7 @@ function toAlert(a: BackendAlert): ComplianceAlert {
     createdAt: a.triggerDate,
     dueDate: a.dueDate,
     acknowledged: false,
-    href: a.alertType === 'return' ? `/hr/compliance/returns/${a.referenceType && a.referenceType !== 'return' ? a.referenceType : 'pf'}` : ALERT_HREF[a.alertType] ?? '/hr/hr-compliance',
+    href: a.alertType === 'return' ? `/hr/compliance/returns/${['pf', 'esi', 'tds', 'pt', 'lwf'].includes(a.referenceType ?? '') ? a.referenceType : 'pf'}` : ALERT_HREF[a.alertType] ?? '/hr/hr-compliance',
   };
 }
 

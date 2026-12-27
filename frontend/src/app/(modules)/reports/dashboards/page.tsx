@@ -124,6 +124,7 @@ export default function DashboardsPage() {
   const [selectedDashboard, setSelectedDashboard] = useState<Dashboard | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [newDashboard, setNewDashboard] = useState({ name: '', description: '', category: '' });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -203,6 +204,7 @@ export default function DashboardsPage() {
   };
 
   const handleCreateDashboard = () => {
+    setNewDashboard({ name: '', description: '', category: '' });
     setIsCreating(true);
   };
 
@@ -596,9 +598,10 @@ export default function DashboardsPage() {
   });
 
   const renderCreateDashboardModal = () => {
-    const [name, setName] = useState('');
-    const [description, setDescription] = useState('');
-    const [category, setCategory] = useState('');
+    const { name, description, category } = newDashboard;
+    const setName = (v: string) => setNewDashboard((d) => ({ ...d, name: v }));
+    const setDescription = (v: string) => setNewDashboard((d) => ({ ...d, description: v }));
+    const setCategory = (v: string) => setNewDashboard((d) => ({ ...d, category: v }));
 
     return (
       <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">

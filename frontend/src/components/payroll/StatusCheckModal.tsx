@@ -39,8 +39,6 @@ export default function StatusCheckModal({
   const [acknowledgeNumber, setAcknowledgeNumber] = useState<string>('');
   const [message, setMessage] = useState<string>('');
 
-  if (!isOpen) return null;
-
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
@@ -62,6 +60,8 @@ export default function StatusCheckModal({
       handleRefresh();
     }
   }, [isOpen]);
+
+  if (!isOpen) return null;
 
   const statusConfig = {
     draft: {

@@ -34,7 +34,7 @@
     "react/jsx-no-undef": "warn",
     "react/no-array-index-key": "warn",
     "react/no-unescaped-entities": "warn",
-    "react-hooks/rules-of-hooks": "warn",
+    "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn",
     "no-console": ["warn", { "allow": ["warn", "error"] }],
     "prefer-const": "warn",

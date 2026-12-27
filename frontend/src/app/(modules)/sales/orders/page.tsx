@@ -331,19 +331,21 @@ export default function SalesOrdersPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => router.push(`/sales/orders/view/${order.id}`)}
+                        onClick={() => router.push(`/sales/orders/${order.id}`)}
                       >
                         <Eye />
                         <span>View</span>
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => router.push(`/sales/orders/edit/${order.id}`)}
-                      >
-                        <Edit />
-                        <span>Edit</span>
-                      </Button>
+                      {order.status === 'draft' && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => router.push(`/sales/orders/edit/${order.id}`)}
+                        >
+                          <Edit />
+                          <span>Edit</span>
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>

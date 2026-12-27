@@ -80,7 +80,16 @@ export class OrderController {
     @Param('id') id: string,
     @Body() updateOrderDto: Partial<SalesOrder>,
   ): Promise<SalesOrder> {
-    return this.orderService.update(id, updateOrderDto);
+    // Status and who confirmed or approved it change through the steps only.
+    const {
+      status: _s,
+      confirmedAt: _ca,
+      confirmedBy: _cb,
+      approvedAt: _aa,
+      approvedBy: _ab,
+      ...body
+    } = updateOrderDto ?? {};
+    return this.orderService.editDraft(id, body);
   }
 
   /** Fulfilment: start-production, ready, ship, deliver, complete, cancel. */

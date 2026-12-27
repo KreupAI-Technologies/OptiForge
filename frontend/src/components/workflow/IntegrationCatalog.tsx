@@ -20,7 +20,6 @@ export interface Integration {
   features: string[];
   actions: string[];
   triggers: string[];
-  documentation?: string;
 }
 
 export default function IntegrationCatalog() {
@@ -39,7 +38,6 @@ export default function IntegrationCatalog() {
       features: ['Template support', 'Attachments', 'HTML emails', 'Batch sending'],
       actions: ['send_email', 'send_email_with_attachment', 'send_bulk_email'],
       triggers: ['email_received', 'email_bounced'],
-      documentation: '/docs/integrations/email'
     },
     {
       id: 'INT-002',
@@ -52,7 +50,6 @@ export default function IntegrationCatalog() {
       features: ['Channel messages', 'Direct messages', 'File uploads', 'Rich formatting'],
       actions: ['send_message', 'send_dm', 'upload_file', 'create_channel'],
       triggers: ['message_received', 'mention_received', 'channel_created'],
-      documentation: '/docs/integrations/slack'
     },
     {
       id: 'INT-003',
@@ -65,7 +62,6 @@ export default function IntegrationCatalog() {
       features: ['Query execution', 'Transactions', 'Connection pooling', 'Prepared statements'],
       actions: ['execute_query', 'insert_record', 'update_record', 'delete_record', 'bulk_insert'],
       triggers: ['record_inserted', 'record_updated', 'record_deleted'],
-      documentation: '/docs/integrations/postgresql'
     },
     {
       id: 'INT-004',
@@ -78,7 +74,6 @@ export default function IntegrationCatalog() {
       features: ['GET/POST/PUT/DELETE', 'Headers support', 'Authentication', 'JSON/XML parsing'],
       actions: ['http_get', 'http_post', 'http_put', 'http_delete', 'http_patch'],
       triggers: ['webhook_received', 'api_response'],
-      documentation: '/docs/integrations/rest-api'
     },
     {
       id: 'INT-005',
@@ -91,7 +86,6 @@ export default function IntegrationCatalog() {
       features: ['File upload', 'File download', 'Bucket management', 'Presigned URLs'],
       actions: ['upload_file', 'download_file', 'delete_file', 'list_files', 'create_presigned_url'],
       triggers: ['file_uploaded', 'file_deleted'],
-      documentation: '/docs/integrations/aws-s3'
     },
     {
       id: 'INT-006',
@@ -104,7 +98,6 @@ export default function IntegrationCatalog() {
       features: ['JavaScript execution', 'Python execution', 'Variable passing', 'Error handling'],
       actions: ['execute_javascript', 'execute_python', 'evaluate_expression'],
       triggers: ['script_completed', 'script_failed'],
-      documentation: '/docs/integrations/custom-script'
     },
     {
       id: 'INT-007',
@@ -117,7 +110,6 @@ export default function IntegrationCatalog() {
       features: ['User authentication', 'Token validation', 'Role management', 'SSO support'],
       actions: ['authenticate_user', 'validate_token', 'get_user_profile', 'assign_role'],
       triggers: ['user_logged_in', 'user_registered', 'password_reset'],
-      documentation: '/docs/integrations/auth0'
     },
     {
       id: 'INT-008',
@@ -130,7 +122,6 @@ export default function IntegrationCatalog() {
       features: ['Event tracking', 'Custom dimensions', 'E-commerce tracking', 'User tracking'],
       actions: ['track_event', 'track_pageview', 'track_transaction', 'set_user_property'],
       triggers: ['goal_completed', 'conversion_tracked'],
-      documentation: '/docs/integrations/google-analytics'
     },
     {
       id: 'INT-009',
@@ -143,7 +134,6 @@ export default function IntegrationCatalog() {
       features: ['Channel messages', 'Adaptive cards', 'Mentions', 'File sharing'],
       actions: ['send_message', 'send_card', 'create_meeting'],
       triggers: ['message_received', 'meeting_created'],
-      documentation: '/docs/integrations/microsoft-teams'
     },
     {
       id: 'INT-010',
@@ -156,7 +146,6 @@ export default function IntegrationCatalog() {
       features: ['Document operations', 'Aggregations', 'Indexing', 'Transactions'],
       actions: ['insert_document', 'find_documents', 'update_document', 'delete_document', 'aggregate'],
       triggers: ['document_inserted', 'document_updated'],
-      documentation: '/docs/integrations/mongodb'
     },
     {
       id: 'INT-011',
@@ -169,7 +158,6 @@ export default function IntegrationCatalog() {
       features: ['SMS sending', 'MMS support', 'Delivery tracking', 'Two-way messaging'],
       actions: ['send_sms', 'send_mms', 'check_delivery_status'],
       triggers: ['sms_received', 'delivery_confirmed'],
-      documentation: '/docs/integrations/twilio'
     },
     {
       id: 'INT-012',
@@ -182,7 +170,6 @@ export default function IntegrationCatalog() {
       features: ['Payment processing', 'Subscriptions', 'Invoicing', 'Refunds'],
       actions: ['create_payment', 'create_subscription', 'issue_refund', 'send_invoice'],
       triggers: ['payment_received', 'subscription_created', 'payment_failed'],
-      documentation: '/docs/integrations/stripe'
     }
   ];
 

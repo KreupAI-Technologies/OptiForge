@@ -155,8 +155,8 @@ export function energyView(rows: EnergyRecord[], today: string) {
 export function waterView(rows: WaterRecord[], today: string) {
   const last30 = recent(rows, today, 30);
   const prev30 = recent(rows, today, 60, 30);
-  const use = (xs: WaterRecord[]) => xs.reduce((s, r) => s + n(r.consumptionAmount), 0);
-  const total = use(last30);
+  const used = (xs: WaterRecord[]) => xs.reduce((s, r) => s + n(r.consumptionAmount), 0);
+  const total = used(last30);
   const recycled = last30.reduce((s, r) => s + n(r.recycledAmount), 0);
   const cost = last30.reduce((s, r) => s + n(r.cost), 0);
   const leaks = rows
@@ -166,7 +166,7 @@ export function waterView(rows: WaterRecord[], today: string) {
     records: rows.length,
     unit: mainUnit(rows, (r) => r.consumptionUnit, 'm3'),
     use30: r1(total),
-    useChange: change(total, use(prev30)),
+    useChange: change(total, used(prev30)),
     recycledShare: pct(recycled, total),
     discharge30: r1(last30.reduce((s, r) => s + n(r.dischargeAmount), 0)),
     cost30: r2(cost),
@@ -178,7 +178,7 @@ export function waterView(rows: WaterRecord[], today: string) {
     zones: groupSum(last30, (r) => r.zoneName || 'Unzoned', (r) => n(r.consumptionAmount)).map((z) => ({ ...z, share: pct(z.value, total) ?? 0, leak: leaks.some((l) => l.zone === z.name) })),
     trend: months(today).map((m) => {
       const xs = rows.filter((r) => ymd(r.recordDate).startsWith(m.key));
-      return { month: m.label, use: r1(use(xs)), recycled: r1(xs.reduce((s, r) => s + n(r.recycledAmount), 0)) };
+      return { month: m.label, use: r1(used(xs)), recycled: r1(xs.reduce((s, r) => s + n(r.recycledAmount), 0)) };
     }),
   };
 }

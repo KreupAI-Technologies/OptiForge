@@ -82,7 +82,7 @@ export default function VendorComparisonPage() {
         <VendorComparisonMatrix
           {...(vendors.length > 0 ? { vendors } : {})}
           onVendorSelect={(vendorId) => router.push(`/procurement/vendors/${vendorId}`)}
-          onRequestQuote={(vendorId) => router.push(`/procurement/rfq/create?vendorId=${vendorId}`)}
+          onRequestQuote={(vendorId) => router.push(`/rfq/add?vendorId=${vendorId}`)}
           onViewDetails={(vendorId) => router.push(`/procurement/vendors/${vendorId}`)}
         />
       </div>

@@ -238,7 +238,7 @@ export default function DeliveryAnalyticsPage() {
         </div>
         {!isLoading && (data?.lanes.length ?? 0) === 0 ? (
           <p className="p-3 text-sm text-gray-500">
-            No shipments dispatched in this period. <Link href="/logistics/shipments" className="text-blue-600 hover:underline">Open shipments</Link>
+            No shipments dispatched in this period. <Link href="/logistics/shipping" className="text-blue-600 hover:underline">Open shipments</Link>
           </p>
         ) : (
           <div className="overflow-x-auto">

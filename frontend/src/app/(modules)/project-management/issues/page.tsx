@@ -5,6 +5,7 @@ import { dateText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { projectIssuesService, IssueRecord, IssueActivity, IssueLink } from '@/services/project-issues.service';
+import { MasterDataService } from '@/services/master-data.service';
 import { exportToCsv } from '@/lib/export';
 import {
   Search,
@@ -100,6 +101,14 @@ export default function IssuesRisksPage() {
   } finally {
    setLoading(false);
   }
+ }, []);
+
+ // Issues keep the project's number; its page opens by id.
+ const [projectIds, setProjectIds] = useState<Record<string, string>>({});
+ useEffect(() => {
+  MasterDataService.getProjects()
+   .then((rows) => setProjectIds(Object.fromEntries((rows as any[]).map((p) => [p.projectCode ?? p.code, p.id]))))
+   .catch(() => setProjectIds({}));
  }, []);
 
  useEffect(() => {
@@ -547,9 +556,13 @@ export default function IssuesRisksPage() {
             </div>
             <div>
              <p className="text-xs text-gray-500">Project</p>
-             <Link href={`/project-management/view/${item.projectNumber}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
-              {item.projectNumber}
-             </Link>
+             {projectIds[item.projectNumber] ? (
+              <Link href={`/project-management/view/${projectIds[item.projectNumber]}`} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+               {item.projectNumber}
+              </Link>
+             ) : (
+              <p className="text-sm font-medium text-gray-900">{item.projectNumber}</p>
+             )}
              <p className="text-xs text-gray-500">{item.projectName}</p>
             </div>
             <div>

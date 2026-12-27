@@ -12,6 +12,7 @@ import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invo
 import { DataSource } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { assertStatusFor } from '../../../common/approvals/edit-status';
 import { v4 as uuidv4 } from 'uuid';
 import {
   SalesOrder,
@@ -503,6 +504,13 @@ export class OrderService {
       throw new NotFoundException(`Order with ID ${id} not found`);
     }
     return this.mapOrder(row);
+  }
+
+  /** A person's edit: only drafts, since confirming and approving fix the content. */
+  async editDraft(id: string, changes: Partial<SalesOrder>): Promise<SalesOrder> {
+    const order = await this.findOne(id);
+    assertStatusFor(order.status, [OrderStatus.DRAFT], 'edit', 'sales order');
+    return this.update(id, { ...changes, orderNumber: order.orderNumber });
   }
 
   async update(id: string, updateOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {

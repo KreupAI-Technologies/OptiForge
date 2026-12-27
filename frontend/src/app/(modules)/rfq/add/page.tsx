@@ -173,6 +173,13 @@ export default function AddRFQPage() {
           selected: false,
         }))
       );
+      // Opened from the vendor comparison with ?vendorId=…: that vendor starts invited.
+      const asked = new URLSearchParams(window.location.search).get('vendorId');
+      if (asked && liveVendors.some((v: MDVendor) => v.id === asked)) {
+        setFormData((prev) =>
+          prev.selectedVendors.includes(asked) ? prev : { ...prev, selectedVendors: [...prev.selectedVendors, asked] },
+        );
+      }
     }).finally(() => setIsLoadingVendors(false));
   }, []);
 

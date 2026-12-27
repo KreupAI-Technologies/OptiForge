@@ -157,7 +157,7 @@ export default function ProjectPerformanceReport() {
                             {(data.projects ?? []).map((proj) => (
                                 <ClickableTableRow
                                     key={proj.id}
-                                    onClick={() => router.push(`/project-management/${proj.id}`)}
+                                    onClick={() => router.push(`/project-management/view/${proj.id}`)}
                                 >
                                     <td className="font-medium text-blue-600">{proj.name}</td>
                                     <td className="text-right">

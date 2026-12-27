@@ -11,6 +11,7 @@ import { fetchReportRows } from '@/services/reports-management.service';
 
 interface InspectionRow {
     id: string;
+    inspectionId: string;
     item: string;
     type: string;
     inspector: string;
@@ -36,6 +37,7 @@ function InspectionByTypeContent() {
                 const rows = await fetchReportRows<Partial<InspectionRow>>('quality.inspections.type');
                 const mapped: InspectionRow[] = (Array.isArray(rows) ? rows : []).map((r) => ({
                     id: String(r.id ?? ''),
+                    inspectionId: String(r.inspectionId ?? ''),
                     item: String(r.item ?? ''),
                     type: String(r.type ?? ''),
                     inspector: String(r.inspector ?? ''),
@@ -94,8 +96,8 @@ function InspectionByTypeContent() {
                             {!isLoading && !loadError && filteredData.map((record) => (
                                 <ClickableTableRow
                                     key={record.id}
-                                    id={record.id}
-                                    basePath="/quality/inspections/view"
+                                    id={record.inspectionId}
+                                    basePath="/quality/inspections"
                                 >
                                     <td className="font-medium text-gray-900">{record.id}</td>
                                     <td>{record.item}</td>

@@ -366,7 +366,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: any) {
             <div className="rounded px-3 py-2 bg-white border border-gray-200"><p className="text-xs text-gray-600">Progress</p><p className="text-xl font-semibold text-gray-900">{activity.progress}%</p></div>
             <div className="rounded px-3 py-2 bg-white border border-gray-200"><p className="text-xs text-gray-600">Duration</p><p className="text-xl font-semibold text-gray-900">{activity.duration}h</p></div>
           </div>
-          <div><h3 className="font-semibold mb-2">Test Parameters</h3>{activity.testParameters?.map((p: any, i: number) => <div key={i} className="border-b py-2"><p className="text-sm font-medium">{p.parameter}: {p.actualValue}</p><p className="text-xs text-gray-600">Result: <span className={p.result === 'Pass' ? 'text-green-600' : 'text-red-600'}>{p.result}</span></p></div>)}</div>
+          <div><h3 className="font-semibold mb-2">Test Parameters</h3>{activity.testParameters?.map((p: any, i: number) => <div key={i} className="border-b py-2"><p className="text-sm font-medium">{p.parameter}: {p.actualValue || 'not measured'}</p><p className="text-xs text-gray-600">Result: <span className={p.result === 'Pass' ? 'text-green-600' : p.result === 'Fail' ? 'text-red-600' : ''}>{p.result}</span></p></div>)}</div>
           {activity.observations && <div className="bg-gray-50 p-3 rounded"><h3 className="font-semibold mb-2">Observations</h3><p className="text-sm text-gray-700">{activity.observations}</p></div>}
           {activity.certificateIssued && <div className="bg-emerald-50 p-3 rounded border border-emerald-200"><p className="text-sm font-semibold text-emerald-900">✓ Certificate Issued: {activity.certificateNumber}</p></div>}
         </div>

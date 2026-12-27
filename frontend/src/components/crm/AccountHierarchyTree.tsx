@@ -190,7 +190,8 @@ const TreeNode: React.FC<TreeNodeProps> = ({
                   </div>
 
                   {/* Actions */}
-                  {showActions && (
+                  {/* "All Accounts" only groups the top accounts: it has no record to open. */}
+                  {showActions && node.id !== 'root' && (
                     <div className="flex items-center gap-1 flex-shrink-0">
                       {onView && (
                         <Button

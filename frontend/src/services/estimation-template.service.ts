@@ -63,6 +63,14 @@ export class EstimationTemplateService {
     return (res as EstimateTemplate) ?? null;
   }
 
+  async createTemplate(payload: Partial<EstimateTemplate>): Promise<void> {
+    await apiClient.post(this.baseUrl, payload);
+  }
+
+  async updateTemplate(id: string, payload: Partial<EstimateTemplate>): Promise<void> {
+    await apiClient.patch(`${this.baseUrl}/${id}`, payload);
+  }
+
   /** BOQ templates, each with its lines as one `items` list. */
   async findAllBoqTemplates(): Promise<ReturnType<typeof fromBoqTemplate<any>>[]> {
     const res = (await apiClient.get<any>(`${this.baseUrl}/boq/all`)) as any;

@@ -56,6 +56,9 @@ export interface RFQData {
   termsAndConditions?: string
 }
 
+/** An RFQ as stored: the weights are absent when none were set. */
+export type StoredRFQ = Omit<RFQData, 'evaluationCriteria'> & Partial<Pick<RFQData, 'evaluationCriteria'>>
+
 export interface BidResponse {
   id: string
   rfqId: string
@@ -716,7 +719,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 interface ViewRFQDetailsModalProps {
   isOpen: boolean
   onClose: () => void
-  rfq: RFQData | null
+  rfq: StoredRFQ | null
   onEdit?: () => void
   onSend?: () => void
   onCancel?: () => void
@@ -833,28 +836,32 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <h4 className="font-semibold text-gray-700 mb-2">Evaluation Criteria</h4>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Price / Commercial:</span>
-                  <span className="font-semibold">{rfq.evaluationCriteria.priceWeight}%</span>
+              {!rfq.evaluationCriteria ? (
+                <p className="text-sm text-gray-600">No weights were set.</p>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>Price / Commercial:</span>
+                    <span className="font-semibold">{rfq.evaluationCriteria.priceWeight}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Quality Standards:</span>
+                    <span className="font-semibold">{rfq.evaluationCriteria.qualityWeight}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Delivery Time:</span>
+                    <span className="font-semibold">{rfq.evaluationCriteria.deliveryWeight}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Technical Capability:</span>
+                    <span className="font-semibold">{rfq.evaluationCriteria.technicalWeight}%</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span>Service & Support:</span>
+                    <span className="font-semibold">{rfq.evaluationCriteria.serviceWeight}%</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>Quality Standards:</span>
-                  <span className="font-semibold">{rfq.evaluationCriteria.qualityWeight}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Delivery Time:</span>
-                  <span className="font-semibold">{rfq.evaluationCriteria.deliveryWeight}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Technical Capability:</span>
-                  <span className="font-semibold">{rfq.evaluationCriteria.technicalWeight}%</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Service & Support:</span>
-                  <span className="font-semibold">{rfq.evaluationCriteria.serviceWeight}%</span>
-                </div>
-              </div>
+              )}
             </div>
 
             <div>

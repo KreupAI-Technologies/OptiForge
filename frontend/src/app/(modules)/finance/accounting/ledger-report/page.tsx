@@ -33,6 +33,8 @@ interface LedgerTransaction {
   id: string;
   date: string;
   entryNumber: string;
+  /** The journal this line was posted from; none for other vouchers. */
+  journalId: string | null;
   description: string;
   referenceNumber: string;
   transactionType: 'Manual' | 'System' | 'Adjustment' | 'Closing' | 'Opening' | 'Reversal';
@@ -179,6 +181,7 @@ export default function LedgerReportPage() {
             id: String(r.id ?? r.entryId ?? `L-${i}`),
             date: String(r.date ?? r.entryDate ?? r.transactionDate ?? ''),
             entryNumber: String(r.entryNumber ?? r.voucherNumber ?? r.reference ?? ''),
+            journalId: r.journalEntryId ?? null,
             description: String(r.description ?? r.narration ?? ''),
             referenceNumber: String(r.referenceNumber ?? r.reference ?? r.voucherNumber ?? ''),
             transactionType: mapTransactionType(r.transactionType ?? r.type),
@@ -613,14 +616,17 @@ export default function LedgerReportPage() {
                     </span>
                   </td>
                   <td className="text-center">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => router.push(`/finance/accounting/view/${transaction.entryNumber}`)}
-                      className="h-7 w-7"
-                    >
-                      <Eye />
-                    </Button>
+                    {transaction.journalId && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => router.push(`/finance/accounting/view/${transaction.journalId}`)}
+                        title="View journal entry"
+                        className="h-7 w-7"
+                      >
+                        <Eye />
+                      </Button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -68,8 +68,16 @@ export default function QualityPlansPage() {
       const mapped = (Array.isArray(raw) ? raw : []).map((d: any, i: number) => ({
         ...d,
         id: String(d?.id ?? d?.planNumber ?? i),
-        inspectionPoints: Array.isArray(d?.inspectionPoints) ? d.inspectionPoints : [],
-        acceptanceCriteria: Array.isArray(d?.acceptanceCriteria) ? d.acceptanceCriteria : [],
+        // Points and criteria also exist in a shorter form ({ point, stage, method }, { characteristic, spec }).
+        inspectionPoints: (Array.isArray(d?.inspectionPoints) ? d.inspectionPoints : []).map((p: any, n: number) => ({
+          ...p,
+          id: String(p?.id ?? n + 1),
+          parameter: p?.parameter ?? p?.point ?? '',
+          measuringTool: p?.measuringTool ?? p?.method ?? '',
+        })),
+        acceptanceCriteria: (Array.isArray(d?.acceptanceCriteria) ? d.acceptanceCriteria : []).map((c: any) =>
+          typeof c === 'string' ? c : [c?.characteristic, c?.spec].filter(Boolean).join(': '),
+        ),
       })) as unknown as QualityPlan[];
       setQualityPlans(mapped);
     } catch (err: any) {

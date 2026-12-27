@@ -168,11 +168,11 @@ export default function AccountHierarchyPage() {
   };
 
   const handleEditAccount = (id: string) => {
-    router.push(`/crm/customers/${id}/edit`);
+    router.push(`/crm/customers/edit/${id}`);
   };
 
   const handleViewAccount = (id: string) => {
-    router.push(`/crm/customers/${id}`);
+    router.push(`/crm/customers/view/${id}`);
   };
 
   const handleLinkAccount = (id: string) => {

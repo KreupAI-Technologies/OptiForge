@@ -7,6 +7,8 @@ import { CollaborativeTimeline } from '@/components/crm';
 import type { TimelineActivity } from '@/components/crm';
 import { CommentModal, type Comment } from '@/components/modals';
 import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import ViewDialog from '@/components/sales/ViewDialog';
 import { crmService } from '@/services/crm.service';
 import { currentActorId, currentActorName } from '@/lib/current-actor';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
@@ -52,6 +54,9 @@ export default function ActivityTimelinePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [showCommentModal, setShowCommentModal] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; subject: string; description: string } | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
 
   const load = async () => {
     setIsLoading(true);
@@ -140,8 +145,26 @@ export default function ActivityTimelinePage() {
   };
 
   const handleEditActivity = (activityId: string) => {
-    // No inline edit form on this page; route to the activity record editor.
-    router.push(`/crm/activities/${activityId}/edit`);
+    const a = timelineActivities.find((x) => x.id === activityId);
+    if (a) setEditing({ id: a.id, subject: a.title, description: a.description ?? '' });
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editing || !editing.subject.trim()) return;
+    setSavingEdit(true);
+    setEditError(null);
+    try {
+      await crmService.activityRecords.update(editing.id, {
+        subject: editing.subject.trim(),
+        description: editing.description,
+      });
+      setEditing(null);
+      await load();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Could not save the activity');
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   const handleDeleteActivity = (activityId: string) => {
@@ -214,6 +237,40 @@ export default function ActivityTimelinePage() {
           />
         </div>
       </div>
+
+      {editing && (
+        <ViewDialog
+          title="Edit activity"
+          onClose={() => {
+            setEditing(null);
+            setEditError(null);
+          }}
+          actions={
+            <Button type="button" onClick={handleSaveEdit} disabled={savingEdit || !editing.subject.trim()}>
+              {savingEdit ? 'Saving…' : 'Save'}
+            </Button>
+          }
+        >
+          {editError && <p className="mb-2 text-red-600">{editError}</p>}
+          <label className="block">
+            <span className="text-xs text-gray-600">Subject</span>
+            <input
+              className="w-full rounded border border-gray-300 px-2 py-1.5"
+              value={editing.subject}
+              onChange={(e) => setEditing({ ...editing, subject: e.target.value })}
+            />
+          </label>
+          <label className="mt-2 block">
+            <span className="text-xs text-gray-600">Description</span>
+            <textarea
+              rows={5}
+              className="w-full rounded border border-gray-300 px-2 py-1.5"
+              value={editing.description}
+              onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+            />
+          </label>
+        </ViewDialog>
+      )}
 
       <CommentModal
         isOpen={showCommentModal}

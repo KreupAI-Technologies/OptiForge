@@ -686,7 +686,10 @@ async function customerRows(q: CompanyQuery): Promise<Payload> {
   const rows = await q(
     `SELECT id, "customerCode", "customerName", "customerType"::text type, industry, territory,
        COALESCE("salesPerson", '') sales_person, "createdAt", "totalSales", "lastSaleDate", status::text status,
-       ("createdAt" >= now() - interval '90 days') is_new
+       ("createdAt" >= now() - interval '90 days') is_new,
+       (SELECT k.id FROM crm_customers k WHERE k."companyId"::text = $1
+          AND (k.id::text = customers.id::text OR lower(k."customerName") = lower(customers."customerName"))
+        LIMIT 1) crm_id
      FROM customers WHERE "companyId" = $1 ORDER BY "createdAt" DESC LIMIT 2000`,
   );
   return {
@@ -694,6 +697,8 @@ async function customerRows(q: CompanyQuery): Promise<Payload> {
       const lost = ['inactive', 'blocked', 'closed'].includes(String(r.status).toLowerCase());
       return {
         id: r.id,
+        // The CRM record of the same customer; null when CRM has none.
+        crmId: r.crm_id ?? null,
         code: r.customerCode,
         name: r.customerName,
         type: r.type || '',

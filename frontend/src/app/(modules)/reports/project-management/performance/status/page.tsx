@@ -27,7 +27,7 @@ export default function ProjectStatusPage() {
         listTitle="Projects"
         columns={COLUMNS}
         filters={{ status: 'groups' }}
-        href={(r) => `/project-management/${r.id}`}
+        href={(r) => `/project-management/view/${r.id}`}
         emptyText="Nothing to show for this selection."
       />
     </Suspense>
