@@ -103,8 +103,8 @@ export class ApprovalRoutingService implements OnModuleInit, ApprovalRecords {
     const ctx = TenantContext.current();
     for (const [table, changed] of changes) {
       for (const route of this.byTable.get(table) ?? []) {
-        const ids = changed === 'all' ? undefined : [...changed];
         try {
+          const ids = changed === 'all' ? undefined : await this.recordIds(route, [...changed]);
           const companies = ctx?.companyId
             ? [ctx.companyId]
             : ids
@@ -133,10 +133,15 @@ export class ApprovalRoutingService implements OnModuleInit, ApprovalRecords {
     );
     let opened = 0;
     for (const { id } of companies) {
+      const tell = await this.tellsApprovers(id);
       for (const route of APPROVAL_ROUTES) {
         try {
           opened += await runAsCompany(id, 'approval-routing', async () => {
-            return (await this.sync(route, id)).length;
+            const requests = await this.sync(route, id);
+            if (tell) {
+              await this.notify(route, requests);
+            }
+            return requests.length;
           });
         } catch (e) {
           this.logger.error(`Sweep of ${route.type} failed: ${(e as Error).message}`);
@@ -316,6 +321,35 @@ export class ApprovalRoutingService implements OnModuleInit, ApprovalRecords {
       await tx.getRepository(ApprovalStep).save(approval.steps);
       await repo.save(approval);
     }
+  }
+
+  /** Writes are noted by primary key; a few kinds of records are known by another column. */
+  private async recordIds(route: ApprovalRoute, ids: string[]): Promise<string[]> {
+    if (!route.id) {
+      return ids;
+    }
+    const rows: Array<{ id: string }> = await this.dataSource.query(
+      `SELECT ${recordId(route)}::text AS id FROM "${route.table}" r
+       WHERE r.id::text = ANY($1) OR ${recordId(route)}::text = ANY($1)`,
+      [ids],
+    );
+    return rows.map((r) => r.id);
+  }
+
+  /**
+   * Whether requests were kept for this company before. In the first hour the
+   * sweep opens those of everything that was already waiting, and telling
+   * people about each of them would bury them in messages.
+   */
+  private async tellsApprovers(companyId: string): Promise<boolean> {
+    const [row] = await this.dataSource.query(
+      `SELECT EXISTS (
+         SELECT 1 FROM workflow_approvals
+         WHERE "companyId" = $1 AND "recordType" IS NOT NULL
+           AND "createdAt" < NOW() - INTERVAL '1 hour') AS tells`,
+      [companyId],
+    );
+    return row.tells;
   }
 
   /** Whose records these are; a deleted one is known only by its request. */

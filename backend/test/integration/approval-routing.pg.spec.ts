@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { takeRecordChanges } from '../../src/common/approvals/approval-watch';
+import { noteRecordChange, takeRecordChanges } from '../../src/common/approvals/approval-watch';
 import { ApprovalWatchSubscriber } from '../../src/common/approvals/approval-watch.subscriber';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
@@ -246,5 +246,47 @@ describePg('Approval routing', () => {
     await routing.sweep();
     const rows = await ds.getRepository(WorkflowApproval).find({ where: { companyId: B } });
     expect(rows).toMatchObject([{ companyId: B, description: 'Asha', status: 'pending' }]);
+  });
+
+  it('tells approvers about swept records, except the backlog of the first hour', async () => {
+    const add = (name: string) =>
+      ds.query(
+        `INSERT INTO hr_shift_swaps ("companyId", "requesterName", status) VALUES ($1, $2, 'Pending')`,
+        [B, name],
+      );
+    events.length = 0;
+    await add('Backlog');
+    await routing.sweep();
+    expect(events).toEqual([]);
+    await ds.query(
+      `UPDATE workflow_approvals SET "createdAt" = NOW() - INTERVAL '2 hours' WHERE "companyId" = $1`,
+      [B],
+    );
+    await add('From a job');
+    await routing.sweep();
+    await routing.sweep();
+    expect(events).toMatchObject([{ payload: { entityType: 'shift-swap' } }]);
+  });
+
+  it('finds a record noted by its primary key when the module knows it by another one', async () => {
+    await ds.query(
+      `INSERT INTO hr_resignation_requests (id, "resignationNumber", "employeeId", "employeeName",
+         "employeeCode", "resignationDate", "requestedLastDay", "resignationReason", status,
+         "companyId", "updatedAt")
+       VALUES ('resignation-1', 'RES-1', 'e1', 'Meera', 'E1', NOW(), NOW(), 'Moving', 'approved',
+         $1, NOW())`,
+      [A],
+    );
+    await ds.query(
+      `INSERT INTO hr_full_final_settlements (id, "settlementNumber", "resignationId", "employeeId",
+         "employeeName", "employeeCode", "lastWorkingDay", status, "companyId", "updatedAt")
+       VALUES ('settlement-1', 'FNF-1', 'resignation-1', 'e1', 'Meera', 'E1', NOW(),
+         'pending_approval', $1, NOW())`,
+      [A],
+    );
+    await as(requester, async () => noteRecordChange('hr_full_final_settlements', 'settlement-1'));
+    expect(await requestOf('resignation-1')).toMatchObject([
+      { recordType: 'final-settlement', status: 'pending' },
+    ]);
   });
 });
