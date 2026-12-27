@@ -13,7 +13,7 @@ import { salesConfigService, ShippingMethodDto } from '@/services/sales-config.s
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
 import SalesLinesEditor from '@/components/sales/document/SalesLinesEditor';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
-import { DocLine, documentTotals, lineErrors, newLine, parseLinesCsv } from '@/components/sales/document/lines';
+import { DocLine, documentTotals, keptDetails, lineErrors, newLine, parseLinesCsv, SavedLine } from '@/components/sales/document/lines';
 import { printSalesDocument } from '@/components/sales/document/print';
 import ViewDialog from '@/components/sales/ViewDialog';
 import { companyCurrency, currencySign } from '@/lib/currency';
@@ -121,9 +121,7 @@ export interface DraftOrder {
   specialInstructions?: string;
   customerNotes?: string;
   currency?: string;
-  items?: Array<{
-    itemId?: string;
-    itemCode?: string;
+  items?: Array<SavedLine & {
     itemName?: string;
     description?: string;
     quantity: number | string;
@@ -151,7 +149,6 @@ const toLines = (order: DraftOrder): DocLine[] => {
     const isAmount = !!it.discountType && it.discountType !== 'percentage';
     return {
       ...newLine(Number(it.taxRate) || 0),
-      productId: it.itemId || undefined,
       productCode: it.itemCode ?? '',
       productName: it.itemName ?? '',
       description: it.description ?? '',
@@ -160,6 +157,7 @@ const toLines = (order: DraftOrder): DocLine[] => {
       unitPrice: Number(it.unitPrice) || 0,
       discountPercent: isAmount ? (gross > 0 ? (discount / gross) * 100 : 0) : discount,
       manual: true,
+      saved: it,
     };
   });
   return lines.length ? lines : [newLine()];
@@ -269,7 +267,8 @@ export default function SalesOrderForm({ order }: { order?: DraftOrder }) {
         customerNotes: order ? terms : terms || undefined,
         items: filled.map((l) => ({
           id: '', // new line: the order assigns its own id
-          itemId: l.productId ?? '',
+          ...keptDetails(l),
+          itemId: keptDetails(l).itemId ?? l.productId ?? '',
           itemCode: (l.productCode ?? '').trim(),
           itemName: (l.productName ?? '').trim(),
           description: l.description,

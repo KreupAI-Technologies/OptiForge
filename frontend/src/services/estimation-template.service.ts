@@ -15,6 +15,8 @@ export interface EstimateTemplate {
   defaultCurrency?: string;
   sections?: unknown[];
   defaultMarkups?: { costType: string; markupPercentage: number; name: string }[];
+  defaultOverheads?: unknown[];
+  defaultPaymentTerms?: unknown;
   defaultContingencyPercentage?: number;
   defaultValidityDays?: number;
   usageCount?: number;

@@ -20,6 +20,25 @@ export interface DocLine {
   manual: boolean;
   /** What pricing did, or why it could not price the line. */
   priceNote?: string;
+  /** What a saved line holds beyond the columns shown, kept when it is saved again. */
+  saved?: SavedLine;
+}
+
+export interface SavedLine {
+  itemId?: string;
+  itemCode?: string;
+  bomId?: string;
+  specifications?: string;
+  deliveryDate?: string;
+  notes?: string;
+}
+
+/** The saved details that still hold: another product has its own item, BOM and specifications. */
+export function keptDetails({ saved, productCode }: DocLine): SavedLine {
+  if (!saved) return {};
+  const { itemId, itemCode, bomId, specifications, deliveryDate, notes } = saved;
+  const same = (itemCode ?? '').trim() === (productCode ?? '').trim();
+  return { deliveryDate, notes, ...(same ? { itemId, bomId, specifications } : {}) };
 }
 
 let seq = 0;

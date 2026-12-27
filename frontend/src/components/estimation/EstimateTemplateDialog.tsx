@@ -63,6 +63,8 @@ export default function EstimateTemplateDialog({
           defaultCurrency: template?.defaultCurrency,
           sections: template?.sections ?? [],
           defaultMarkups: template?.defaultMarkups,
+          defaultOverheads: template?.defaultOverheads,
+          defaultPaymentTerms: template?.defaultPaymentTerms,
           ...values,
           isDefault: false,
         });
