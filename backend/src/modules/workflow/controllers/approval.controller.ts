@@ -110,6 +110,7 @@ export class ApprovalController {
     @Param('id') id: string,
     @Body('userId') userId: string,
     @Body('action') action: 'approve' | 'reject',
+    @Req() req: any,
     @Body('comments') comments?: string,
   ) {
     // A signed-in user acts as themselves, whatever the body says.
@@ -118,6 +119,7 @@ export class ApprovalController {
       TenantContext.current()?.userId ?? userId,
       action,
       comments,
+      req?.user,
     );
   }
 

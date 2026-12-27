@@ -343,6 +343,13 @@ const TYPE_LABELS: Record<string, string> = {
   boq: 'Bill of quantities',
   qc: 'Quality check',
   'client-drawing': 'Client drawing',
+  'accounts-expense-claim': 'Expense claim (accounts)',
+  bom: 'Bill of materials',
+  capa: 'Corrective and preventive action',
+  'cpq-quote': 'Configured quote',
+  'it-change': 'IT change',
+  'project-boq': 'Project bill of quantities',
+  rfp: 'RFP response',
 };
 
 export function approvalTypeLabel(type?: string | null): string {

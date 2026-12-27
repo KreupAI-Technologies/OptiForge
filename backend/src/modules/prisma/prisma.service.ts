@@ -1,13 +1,28 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import {
   assertNotOwnRecord,
   isApprovalTransition,
   selfApprovalAllowed,
 } from '../../common/approvals/segregation-of-duties';
+import { noteRecordChange } from '../../common/approvals/approval-watch';
 import { scopeArgs } from '../../common/tenancy/prisma-tenant-scope';
 import { prismaDatabaseUrl } from '../../database/prisma-url';
 import { TenantContext } from '../../common/tenancy/tenant-context';
+
+const PRISMA_WRITES = new Set([
+  'create',
+  'createMany',
+  'createManyAndReturn',
+  'update',
+  'updateMany',
+  'upsert',
+  'delete',
+  'deleteMany',
+]);
+
+const TABLES = new Map(Prisma.dmmf.datamodel.models.map((m) => [m.name, m.dbName ?? m.name]));
+const tableOf = (model: string): string => TABLES.get(model) ?? model;
 
 function accessor(model: string): string {
   return model.charAt(0).toLowerCase() + model.slice(1);
@@ -69,10 +84,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
             const scoped = scopeArgs(model, operation, args);
-            if (operation === 'update') {
-              return sod({ model, args: scoped, query });
+            const result =
+              operation === 'update'
+                ? await sod({ model, args: scoped, query })
+                : await query(scoped);
+            if (PRISMA_WRITES.has(operation)) {
+              const id = (result as any)?.id ?? (scoped as any)?.where?.id;
+              noteRecordChange(tableOf(model), typeof id === 'string' ? id : undefined);
             }
-            return query(scoped);
+            return result;
           },
         },
       },

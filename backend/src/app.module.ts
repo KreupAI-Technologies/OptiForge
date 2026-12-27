@@ -24,6 +24,8 @@ import {
   TenantInterceptor,
   TenantSubscriber,
 } from './common/tenancy';
+import { ApprovalWatchSubscriber } from './common/approvals/approval-watch.subscriber';
+import { ApprovalRoutingModule } from './modules/approval-routing/approval-routing.module';
 import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
 import { ActorStampSubscriber } from './common/audit/actor-stamp.subscriber';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
@@ -112,6 +114,7 @@ import { JobsModule } from './common/jobs/jobs.module';
               AuditSubscriber,
               SegregationOfDutiesSubscriber,
               ActorStampSubscriber,
+              ApprovalWatchSubscriber,
             ],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
@@ -135,6 +138,7 @@ import { JobsModule } from './common/jobs/jobs.module';
             AuditSubscriber,
             SegregationOfDutiesSubscriber,
             ActorStampSubscriber,
+            ApprovalWatchSubscriber,
           ],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),
@@ -184,6 +188,7 @@ import { JobsModule } from './common/jobs/jobs.module';
     CollaborationModule,
     PortalModule,
     IotModule,
+    ApprovalRoutingModule,
   ],
   providers: [
     CompanyCurrencyLoader,

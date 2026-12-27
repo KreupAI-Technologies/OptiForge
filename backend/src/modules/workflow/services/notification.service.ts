@@ -373,7 +373,7 @@ export class NotificationService {
     return this.notifyUser({
       userId,
       title: 'New Approval Request',
-      message: `You have a new ${workflowName} approval request for ${entityId}`,
+      message: `The ${workflowName} ${entityId} waits for your approval`,
       priority: 'high',
       data: { approvalId, workflowName, entityId },
       actionUrl: `/workflow/approvals/${approvalId}`,
@@ -389,7 +389,7 @@ export class NotificationService {
     return this.notifyUser({
       userId,
       title: 'Approval Granted',
-      message: `${approverName} approved your ${workflowName} request`,
+      message: `${approverName} approved your ${workflowName}`,
       priority: 'normal',
       data: { approvalId, approverName, workflowName },
       actionUrl: `/workflow/approvals/${approvalId}`,
@@ -406,7 +406,7 @@ export class NotificationService {
     return this.notifyUser({
       userId,
       title: 'Approval Rejected',
-      message: `${approverName} rejected your ${workflowName} request: ${reason}`,
+      message: `${approverName} rejected your ${workflowName}: ${reason}`,
       priority: 'high',
       data: { approvalId, approverName, workflowName, reason },
       actionUrl: `/workflow/approvals/${approvalId}`,

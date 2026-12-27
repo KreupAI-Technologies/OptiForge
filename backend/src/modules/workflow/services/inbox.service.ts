@@ -26,9 +26,11 @@ import { WorkflowDocument } from '../entities/workflow-document.entity';
 import {
   ApprovalCaller,
   USER_ID,
+  approverKeys,
   callerIds,
   canSeeApproval,
   isApprovalAdmin,
+  isApproverOf,
   isParticipant,
 } from './approval-access';
 import { ApprovalRecord, approvalRecord, approvalTypeLabel, canView } from './approval-record';
@@ -312,7 +314,7 @@ export class InboxService {
     const [thread, files, { record, hidden }, project] = await Promise.all([
       this.comments.find({ where: { approvalId: approval.id }, order: { createdAt: 'ASC' } }),
       this.approvalService.getAttachments(approval.id, caller),
-      this.recordOf(caller, approval.approvalType, approval.referenceId),
+      this.recordOf(caller, approval),
       USER_ID.test(approval.projectId ?? '') && canView(caller, 'PROJECT')
         ? this.dataSource.getRepository(Project).findOne({ where: { id: approval.projectId } })
         : null,
@@ -388,6 +390,7 @@ export class InboxService {
             userId,
             body.action === 'approve' ? 'approve' : 'reject',
             body.action === 'send-back' ? `Sent back: ${comment}` : comment,
+            caller,
           );
         }
         result.done.push(key);
@@ -476,13 +479,14 @@ export class InboxService {
       .createQueryBuilder('approval')
       .innerJoin('approval.steps', 'step')
       .select('approval.id', 'id')
-      .where('step.approverId IN (:...ids)', { ids: callerIds(caller) })
+      .where('step.approverId IN (:...ids)', { ids: approverKeys(caller) })
       .andWhere("step.status = 'pending'")
       .andWhere('step.stepNumber = approval.currentStep')
       .andWhere('approval.status IN (:...open)', { open: OPEN })
       .distinct(true)
       .getRawMany<{ id: string }>();
-    return this.byIds(rows);
+    // Someone who raised a request does not decide on it, even with the permission.
+    return (await this.byIds(rows)).filter((a) => this.canDecide(a, caller));
   }
 
   private folderQuery(folder: 'sent' | 'done' | 'all', caller: ApprovalCaller) {
@@ -552,9 +556,19 @@ export class InboxService {
     return rows.map((a) => this.approvalItem(a, caller, marks, names));
   }
 
-  /** A login name reads as a name; a database id does not. */
+  /** A login name reads as a name; a database id and the actor of a job do not. */
   private plainName(id: string): string {
-    return USER_ID.test(id) ? '' : id;
+    return USER_ID.test(id) || id === 'system' ? '' : id;
+  }
+
+  private canDecide(a: WorkflowApproval, caller: ApprovalCaller): boolean {
+    return (
+      OPEN.includes(a.status) &&
+      (a.steps ?? []).some(
+        (s) =>
+          s.stepNumber === a.currentStep && s.status === 'pending' && isApproverOf(s, a, caller),
+      )
+    );
   }
 
   private approvalItem(
@@ -563,15 +577,9 @@ export class InboxService {
     marks: Map<string, InboxMark>,
     names: ReadonlyMap<string, string>,
   ): InboxItem {
-    const ids = callerIds(caller);
     const open = OPEN.includes(a.status);
     const steps = a.steps ?? [];
-    const canDecide =
-      open &&
-      steps.some(
-        (s) =>
-          s.stepNumber === a.currentStep && s.status === 'pending' && ids.includes(s.approverId),
-      );
+    const canDecide = this.canDecide(a, caller);
     const sla = open ? trackStep(a, a.currentStep) : null;
     const meta = a.metadata ?? {};
     const mark = marks.get(a.id);
@@ -650,16 +658,20 @@ export class InboxService {
   }
 
   /** The preview still opens when the record behind it can't be read. */
-  private async recordOf(caller: ApprovalCaller, type: string, reference: string) {
+  private async recordOf(caller: ApprovalCaller, approval: WorkflowApproval) {
     try {
-      return await approvalRecord(
+      const known = await approvalRecord(
         { dataSource: this.dataSource, prisma: this.prisma },
         caller,
-        type,
-        reference,
+        approval.approvalType,
+        approval.recordId ?? approval.referenceId,
       );
+      if (known.record) {
+        return known;
+      }
+      return (await this.approvalService.describeRecord(approval, caller)) ?? known;
     } catch (e) {
-      this.logger.error(`Record ${type} ${reference} could not be read: ${messageOf(e)}`);
+      this.logger.error(`Record of approval ${approval.id} could not be read: ${messageOf(e)}`);
       return { record: null, hidden: false };
     }
   }

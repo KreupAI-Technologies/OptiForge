@@ -6,6 +6,7 @@ import { NotificationService } from './notification.service';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { ApprovalStep } from '../entities/approval-step.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { permissionOf } from './approval-access';
 import { findUsersInRoles } from './role-members';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
@@ -308,7 +309,8 @@ export class SLAService {
       (r): r is string => !!r,
     );
     const holders = await this.usersInRoles(roles, approval.companyId ?? null);
-    const approvers = pending.map((s) => s.approverId);
+    // A step that waits for a permission names nobody to tell; the rule's roles are.
+    const approvers = pending.map((s) => s.approverId).filter((id) => !permissionOf(id));
     const recipients = new Set(
       (holders.length ? [...holders, ...approvers] : [...approvers, approval.createdBy]).filter(
         Boolean,

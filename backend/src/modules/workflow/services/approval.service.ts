@@ -21,13 +21,17 @@ import {
   callerIds,
   canSeeApproval,
   isApprovalAdmin,
+  isApproverOf,
   isParticipant,
+  permissionOf,
 } from './approval-access';
+import { ApprovalRecords, NextLevel } from './approval-records';
 import { EventBusService } from './event-bus.service';
 
 @Injectable()
 export class ApprovalService {
   private readonly logger = new Logger(ApprovalService.name);
+  private records?: ApprovalRecords;
 
   constructor(
     @InjectRepository(WorkflowApproval)
@@ -42,6 +46,16 @@ export class ApprovalService {
     private readonly dataSource: DataSource,
     private readonly attachments: AttachmentsService,
   ) {}
+
+  /** Called once at startup by the module that knows the business records. */
+  connectRecords(records: ApprovalRecords): void {
+    this.records = records;
+  }
+
+  /** The record of an approval whose type the inbox has no richer view for. */
+  async describeRecord(approval: WorkflowApproval, caller: ApprovalCaller) {
+    return this.records?.describe(approval, caller) ?? null;
+  }
 
   /**
    * Create a new approval workflow
@@ -96,13 +110,16 @@ export class ApprovalService {
   }
 
   /**
-   * Process an approval action
+   * Process an approval action. The outcome is carried out on the business
+   * record first: when the record refuses it, the approval stays open and the
+   * approver sees why.
    */
   async processAction(
     approvalId: string,
     userId: string,
     action: 'approve' | 'reject',
     comments?: string,
+    caller?: ApprovalCaller,
   ): Promise<WorkflowApproval> {
     const approval = await this.getApproval(approvalId);
     if (!['pending', 'in_review'].includes(approval.status)) {
@@ -117,19 +134,49 @@ export class ApprovalService {
     // Steps name the approver by user id (or, in older data, username).
     const ctx = TenantContext.current();
     const who = ctx ? [ctx.userId, ctx.username] : [userId];
-    const step = currentSteps.find((s) => who.includes(s.approverId));
+    const step =
+      currentSteps.find((s) => who.includes(s.approverId)) ??
+      currentSteps.find((s) => caller && isApproverOf(s, approval, caller));
 
+    if (!step && caller && callerIds(caller).includes(approval.createdBy)) {
+      throw new ForbiddenException('You cannot approve or reject your own request');
+    }
     if (!step) {
       throw new NotFoundException(
         `No pending approval found for user ${userId} in step ${approval.currentStep}`,
       );
     }
 
+    const last =
+      action === 'reject' ||
+      !approval.steps.some(
+        (s) => s.id !== step.id && (s.stepNumber > approval.currentStep || s.status === 'pending'),
+      );
+    let next: NextLevel | null = null;
+    if (last && this.records) {
+      const outcome = action === 'approve' ? 'approved' : 'rejected';
+      next = await this.records.apply(approval, outcome, caller, comments);
+    }
+
     // Update step
+    if (permissionOf(step.approverId)) {
+      step.metadata = { ...(step.metadata ?? {}), routedTo: step.approverId };
+      step.approverId = userId;
+    }
     step.status = action === 'approve' ? 'approved' : 'rejected';
     step.decidedAt = new Date();
     step.comments = comments ?? '';
     await this.stepRepository.save(step);
+
+    if (next) {
+      const level = this.stepRepository.create({
+        approvalId: approval.id,
+        approverId: next.approverId,
+        stepNumber: approval.currentStep + 1,
+        status: 'pending',
+      });
+      approval.steps.push(await this.stepRepository.save(level));
+    }
 
     // Check if we need to move to next step or complete workflow
     if (action === 'reject') {
@@ -171,9 +218,9 @@ export class ApprovalService {
               entityType: approval.approvalType,
               entityId: approval.referenceId,
               entityNumber: approval.referenceId,
-              requiredApprovers: nextSteps
-                .filter((s) => s.status === 'pending')
-                .map((s) => s.approverId),
+              requiredApprovers:
+                next?.notify ??
+                nextSteps.filter((s) => s.status === 'pending').map((s) => s.approverId),
               currentLevel: nextStepNumber,
               maxLevel: new Set(approval.steps.map((s) => s.stepNumber)).size,
               userId,
@@ -243,6 +290,7 @@ export class ApprovalService {
     const admin = isApprovalAdmin(caller, 'ADMIN_EDIT');
     const step =
       pendingSteps.find((s) => mine.includes(s.approverId)) ??
+      pendingSteps.find((s) => isApproverOf(s, approval, caller)) ??
       (admin
         ? (pendingSteps.find((s) => s.approverId === fromUserId) ?? pendingSteps[0])
         : undefined);
@@ -262,6 +310,9 @@ export class ApprovalService {
     if (!exists) {
       throw new NotFoundException('User not found');
     }
+
+    // Whoever gets it must be allowed to decide on the record itself.
+    await this.records?.assertMayDecide(approval, target);
 
     const previousApproverId = step.approverId;
     step.approverId = target;
@@ -356,7 +407,7 @@ export class ApprovalService {
           (st) =>
             st.stepNumber === a.currentStep &&
             st.status === 'pending' &&
-            ids.includes(st.approverId),
+            (ids.includes(st.approverId) || (!!visibleTo && isApproverOf(st, a, visibleTo))),
         ),
     );
   }

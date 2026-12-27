@@ -11,6 +11,7 @@ import { ApprovalStep } from './approval-step.entity';
 @Entity('workflow_approvals')
 @Index(['projectId', 'status'])
 @Index(['approvalType'])
+@Index('IDX_workflow_approvals_record', ['companyId', 'recordType', 'recordId'])
 export class WorkflowApproval {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
   @Index()
@@ -29,6 +30,16 @@ export class WorkflowApproval {
 
   @Column({ type: 'varchar', nullable: true })
   referenceId: string; // ID of document/qc report/etc.
+
+  /**
+   * The business record the decision is applied to (see modules/approval-routing);
+   * null for an approval that is about nothing but itself.
+   */
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  recordType?: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  recordId?: string | null;
 
   @Column({ default: 'sequential' })
   workflowType: 'sequential' | 'parallel' | 'conditional';

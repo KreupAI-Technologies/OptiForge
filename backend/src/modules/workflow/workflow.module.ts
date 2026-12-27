@@ -250,6 +250,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     WorkflowBuilderGraphService,
   ],
   exports: [
+    ApprovalService,
     EventBusService,
     NotificationService,
     OrderTrackingService,
