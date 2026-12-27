@@ -32,9 +32,13 @@ export function ServiceWorkerRegistration() {
           console.error('[App] Service Worker registration failed:', error);
         });
 
-      // Handle controller change (when new SW takes over)
+      // Reload when a new version takes over. On a first visit the worker takes
+      // over too, but there is no old version to replace: a reload would only
+      // throw away what the user has started.
+      let hadWorker = Boolean(navigator.serviceWorker.controller);
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        window.location.reload();
+        if (hadWorker) window.location.reload();
+        hadWorker = true;
       });
     }
   }, []);

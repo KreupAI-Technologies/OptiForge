@@ -24,6 +24,7 @@ import {
   WorkflowApproval,
   ApprovalStep,
   ApprovalComment,
+  InboxMark,
   QualityGate,
   QualityGateItem,
   Defect,
@@ -60,6 +61,7 @@ import { WorkflowTemplateService } from './services/workflow-template.service';
 import { SLAService } from './services/sla.service';
 import { WorkflowAnalyticsService } from './services/workflow-analytics.service';
 import { UserTaskService } from './services/user-task.service';
+import { InboxService } from './services/inbox.service';
 
 // Controllers
 import { OrderTrackingController } from './controllers/order-tracking.controller';
@@ -76,6 +78,7 @@ import { AnalyticsController } from './controllers/analytics.controller';
 import { WorkflowTemplateController } from './controllers/workflow-template.controller';
 import { WorkflowAnalyticsController } from './controllers/workflow-analytics.controller';
 import { UserTaskController } from './controllers/user-task.controller';
+import { InboxController } from './controllers/inbox.controller';
 import { AutomationRuleController } from './controllers/automation-rule.controller';
 import { PendingApprovalItemController } from './controllers/pending-approval-item.controller';
 import { WorkflowConfigTemplateController } from './controllers/workflow-config-template.controller';
@@ -134,6 +137,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
       WorkflowApproval,
       ApprovalStep,
       ApprovalComment,
+      InboxMark,
       QualityGate,
       QualityGateItem,
       Defect,
@@ -201,6 +205,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     WorkflowTemplateController,
     WorkflowAnalyticsController,
     UserTaskController,
+    InboxController,
     AutomationRuleController,
     PendingApprovalItemController,
     WorkflowConfigTemplateController,
@@ -237,6 +242,7 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     WorkflowEventListener,
     WorkflowGateway,
     UserTaskService,
+    InboxService,
     AutomationRuleService,
     AutomationRunnerService,
     PendingApprovalItemService,

@@ -7,15 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
-import { WorkflowApproval } from '../entities/workflow-approval.entity';
-import { ApprovalStep } from '../entities/approval-step.entity';
-import { ApprovalComment } from '../entities/approval-comment.entity';
-import { WorkflowDocument } from '../entities/workflow-document.entity';
-import { EventBusService } from './event-bus.service';
-import { AttachmentsService } from '../../attachments/services/attachments.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { WorkflowEventType, ApprovalEventPayload } from '../events/event-types';
+import { AttachmentsService } from '../../attachments/services/attachments.service';
 import { User } from '../../it-admin/entities/user.entity';
+import { ApprovalComment } from '../entities/approval-comment.entity';
+import { ApprovalStep } from '../entities/approval-step.entity';
+import { WorkflowApproval } from '../entities/workflow-approval.entity';
+import { WorkflowDocument } from '../entities/workflow-document.entity';
+import { WorkflowEventType, ApprovalEventPayload } from '../events/event-types';
 import {
   ApprovalCaller,
   USER_ID,
@@ -24,6 +23,7 @@ import {
   isApprovalAdmin,
   isParticipant,
 } from './approval-access';
+import { EventBusService } from './event-bus.service';
 
 @Injectable()
 export class ApprovalService {
@@ -105,6 +105,9 @@ export class ApprovalService {
     comments?: string,
   ): Promise<WorkflowApproval> {
     const approval = await this.getApproval(approvalId);
+    if (!['pending', 'in_review'].includes(approval.status)) {
+      throw new BadRequestException(`This approval is already ${approval.status}`);
+    }
 
     // Find relevant step
     const currentSteps = approval.steps.filter(
@@ -146,6 +149,7 @@ export class ApprovalService {
         decision: 'rejected',
         comments,
         userId,
+        requesterId: approval.createdBy,
       });
     } else {
       // Check if all steps in current sequence are approved
@@ -156,12 +160,26 @@ export class ApprovalService {
       if (allCurrentApproved) {
         // Check if there are more steps
         const nextStepNumber = approval.currentStep + 1;
-        const nextSteps = await this.stepRepository.count({
-          where: { approvalId: approval.id, stepNumber: nextStepNumber },
-        });
+        const nextSteps = approval.steps.filter((s) => s.stepNumber === nextStepNumber);
 
-        if (nextSteps > 0) {
+        if (nextSteps.length > 0) {
           approval.currentStep = nextStepNumber;
+          await this.eventBusService.emit<ApprovalEventPayload>(
+            WorkflowEventType.APPROVAL_LEVEL_APPROVED,
+            {
+              approvalId: approval.id,
+              entityType: approval.approvalType,
+              entityId: approval.referenceId,
+              entityNumber: approval.referenceId,
+              requiredApprovers: nextSteps
+                .filter((s) => s.status === 'pending')
+                .map((s) => s.approverId),
+              currentLevel: nextStepNumber,
+              maxLevel: new Set(approval.steps.map((s) => s.stepNumber)).size,
+              userId,
+              requesterId: approval.createdBy,
+            },
+          );
         } else {
           approval.status = 'approved';
           approval.completedAt = new Date();
@@ -180,6 +198,7 @@ export class ApprovalService {
               decision: 'approved',
               comments,
               userId,
+              requesterId: approval.createdBy,
             },
           );
         }
@@ -206,7 +225,9 @@ export class ApprovalService {
     if (!target) {
       throw new BadRequestException('toUserId is required');
     }
-    if (!USER_ID.test(target)) throw new BadRequestException('toUserId must be a user id');
+    if (!USER_ID.test(target)) {
+      throw new BadRequestException('toUserId must be a user id');
+    }
     const approval = await this.getApprovalFor(approvalId, caller);
 
     const pendingSteps = approval.steps.filter(
@@ -228,8 +249,9 @@ export class ApprovalService {
     if (!step) {
       throw new ForbiddenException('Only the assigned approver can delegate this step');
     }
-    if (mine.includes(target))
+    if (mine.includes(target)) {
       throw new BadRequestException('You cannot delegate a step to yourself');
+    }
     if (approval.createdBy && target === approval.createdBy) {
       throw new BadRequestException('The requester cannot approve their own request');
     }
@@ -237,7 +259,9 @@ export class ApprovalService {
       throw new BadRequestException('That user already approves at this level');
     }
     const exists = await this.dataSource.getRepository(User).count({ where: { id: target } });
-    if (!exists) throw new NotFoundException('User not found');
+    if (!exists) {
+      throw new NotFoundException('User not found');
+    }
 
     const previousApproverId = step.approverId;
     step.approverId = target;
@@ -250,6 +274,19 @@ export class ApprovalService {
     };
     await this.stepRepository.save(step);
 
+    await this.eventBusService.emit<ApprovalEventPayload>(WorkflowEventType.APPROVAL_ROUTED, {
+      approvalId: approval.id,
+      entityType: approval.approvalType,
+      entityId: approval.referenceId,
+      entityNumber: approval.referenceId,
+      requiredApprovers: [target],
+      currentLevel: approval.currentStep,
+      maxLevel: new Set(approval.steps.map((s) => s.stepNumber)).size,
+      reason,
+      userId: caller.id ?? previousApproverId,
+      requesterId: approval.createdBy,
+    });
+
     this.logger.log(
       `Approval ${approvalId} step ${step.stepNumber} delegated from ${previousApproverId} to ${target}`,
     );
@@ -260,7 +297,9 @@ export class ApprovalService {
   /** An approval the caller may see (participant or administrator); others get 404. */
   async getApprovalFor(id: string, caller: ApprovalCaller | undefined): Promise<WorkflowApproval> {
     const approval = await this.getApproval(id);
-    if (!canSeeApproval(approval, caller)) throw new NotFoundException(`Approval ${id} not found`);
+    if (!canSeeApproval(approval, caller)) {
+      throw new NotFoundException(`Approval ${id} not found`);
+    }
     return approval;
   }
 
@@ -286,11 +325,17 @@ export class ApprovalService {
     visibleTo?: ApprovalCaller,
   ): Promise<WorkflowApproval[]> {
     const where: Record<string, unknown> = {};
-    if (filters.status) where.status = filters.status;
-    if (filters.approvalType) where.approvalType = filters.approvalType;
+    if (filters.status) {
+      where.status = filters.status;
+    }
+    if (filters.approvalType) {
+      where.approvalType = filters.approvalType;
+    }
     const ids = userIds.filter(Boolean);
     if (filters.scope === 'mine') {
-      if (!ids.length) return [];
+      if (!ids.length) {
+        return [];
+      }
       where.createdBy = In(ids);
     }
     const rows = await this.approvalRepository.find({
@@ -405,8 +450,11 @@ export class ApprovalService {
    */
   async getComments(approvalId: string, caller?: ApprovalCaller): Promise<ApprovalComment[]> {
     // Validate the approval exists (and is visible) so callers get a 404 for bad ids.
-    if (caller) await this.getApprovalFor(approvalId, caller);
-    else await this.getApproval(approvalId);
+    if (caller) {
+      await this.getApprovalFor(approvalId, caller);
+    } else {
+      await this.getApproval(approvalId);
+    }
     return this.commentRepository.find({
       where: { approvalId },
       order: { createdAt: 'ASC' },

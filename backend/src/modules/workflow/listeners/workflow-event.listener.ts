@@ -1,16 +1,17 @@
+import { InjectQueue } from '@nestjs/bull';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { NotificationService } from '../services/notification.service';
+import { DataSource, Repository } from 'typeorm';
+import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
 import {
   WorkflowEventType,
   ApprovalEventPayload,
   WorkOrderEventPayload,
 } from '../events/event-types';
-import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
+import { NotificationService } from '../services/notification.service';
+import { peopleNames } from '../services/people-names';
 
 @Injectable()
 export class WorkflowEventListener {
@@ -22,6 +23,7 @@ export class WorkflowEventListener {
     private historyRepository: Repository<WorkflowHistory>,
     @InjectQueue('workflow')
     private workflowQueue: Queue,
+    private readonly dataSource: DataSource,
   ) {}
 
   @OnEvent('workflow.event')
@@ -83,15 +85,31 @@ export class WorkflowEventListener {
     }
   }
 
+  /** The approval reached the next approver, or was handed on to someone else. */
+  @OnEvent(WorkflowEventType.APPROVAL_LEVEL_APPROVED)
+  @OnEvent(WorkflowEventType.APPROVAL_ROUTED)
+  async handleApprovalReachedApprover(payload: ApprovalEventPayload) {
+    for (const userId of payload.requiredApprovers) {
+      await this.notificationService.notifyApprovalAssigned(
+        userId,
+        payload.approvalId,
+        payload.entityType,
+        payload.entityId,
+      );
+    }
+  }
+
   @OnEvent(WorkflowEventType.APPROVAL_GRANTED)
   async handleApprovalGranted(payload: ApprovalEventPayload) {
     this.logger.log(`Approval granted for ${payload.entityType} ${payload.entityId}`);
 
-    // Notify requester
+    if (!payload.requesterId) {
+      return;
+    }
     await this.notificationService.notifyApprovalApproved(
-      payload.userId, // This is the approver, we need requesterId in payload usually
+      payload.requesterId,
       payload.approvalId,
-      'Approver', // Should be dynamic
+      await this.nameOf(payload.userId),
       payload.entityType,
     );
   }
@@ -100,15 +118,20 @@ export class WorkflowEventListener {
   async handleApprovalRejected(payload: ApprovalEventPayload) {
     this.logger.log(`Approval rejected for ${payload.entityType} ${payload.entityId}`);
 
-    // Notify requester
+    if (!payload.requesterId) {
+      return;
+    }
     await this.notificationService.notifyApprovalRejected(
-      payload.userId,
+      payload.requesterId,
       payload.approvalId,
-      'Approver',
+      await this.nameOf(payload.userId),
       payload.entityType,
       payload.comments || 'No reason provided',
     );
   }
 
-  // Add more handlers as needed
+  private async nameOf(userId: string): Promise<string> {
+    const names = await peopleNames(this.dataSource, [userId]);
+    return names.get(userId) ?? 'The approver';
+  }
 }
