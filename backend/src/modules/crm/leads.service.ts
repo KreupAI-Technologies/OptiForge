@@ -6,6 +6,7 @@ import {
   statusAfterConversion,
 } from './services/lead-conversion';
 import { stampWonAt } from './engines/conversion-report';
+import { leadSourceReport } from './engines/lead-source-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
 import { Lead } from './entities/lead.entity';
@@ -222,28 +223,9 @@ export class LeadsService {
     return await this.leadRepository.save(lead);
   }
 
-  async getLeadSourceAnalytics(): Promise<any[]> {
-    const analytics = await this.leadRepository
-      .createQueryBuilder('lead')
-      .select('lead.leadSource', 'name')
-      .addSelect('COUNT(lead.id)', 'totalLeads')
-      .addSelect("COUNT(CASE WHEN lead.status = 'qualified' THEN 1 END)", 'qualifiedLeads')
-      .addSelect("COUNT(CASE WHEN lead.status = 'won' THEN 1 END)", 'wonLeads')
-      .addSelect('SUM(lead.estimatedValue)', 'totalValue')
-      .groupBy('lead.leadSource')
-      .getRawMany();
-
-    return analytics.map((item) => ({
-      ...item,
-      totalLeads: parseInt(item.totalLeads, 10),
-      qualifiedLeads: parseInt(item.qualifiedLeads, 10),
-      wonLeads: parseInt(item.wonLeads, 10),
-      conversionRate:
-        item.totalLeads > 0
-          ? (parseInt(item.wonLeads, 10) / parseInt(item.totalLeads, 10)) * 100
-          : 0,
-      totalValue: parseFloat(item.totalValue || '0'),
-    }));
+  /** Leads per source, with this month against last month. */
+  async getLeadSourceAnalytics() {
+    return leadSourceReport(await this.leadRepository.find());
   }
 
   async getLeadConversionStats(): Promise<any> {

@@ -18,6 +18,7 @@ export default function ViewContractPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [contract, setContract] = useState<any>({
     id: contractId,
     contractNumber: '',
@@ -39,13 +40,9 @@ export default function ViewContractPage() {
     renewalNoticeDays: 0,
     paymentTerms: '',
     assignedTo: '',
-    assignedEmail: '',
     tags: [],
-    lastInvoiceDate: '',
-    nextInvoiceDate: '',
-    totalInvoiced: 0,
-    outstandingAmount: 0,
     createdDate: '',
+    renewalDate: '',
     notes: '',
     termsAndConditions: '',
     deliverables: [],
@@ -79,19 +76,15 @@ export default function ViewContractPage() {
           renewalNoticeDays: Number(c.renewalNoticeDays ?? 0),
           paymentTerms: c.paymentTerms ?? '',
           assignedTo: c.assignedTo ?? '',
-          assignedEmail: c.assignedEmail ?? '',
           tags: Array.isArray(c.tags) ? c.tags : [],
-          lastInvoiceDate: c.lastInvoiceDate ?? '',
-          nextInvoiceDate: c.nextInvoiceDate ?? '',
-          totalInvoiced: Number(c.totalInvoiced ?? 0),
-          outstandingAmount: Number(c.outstandingAmount ?? 0),
           createdDate: c.createdDate ?? '',
+          renewalDate: c.renewalDate ?? '',
           notes: c.notes ?? '',
           termsAndConditions: typeof c.termsAndConditions === 'string' ? c.termsAndConditions : (c.terms ?? ''),
           deliverables: Array.isArray(c.deliverables) ? c.deliverables : [], currency: c.currency,
         });
       } catch (err) {
-        console.error('Failed to load contract', err);
+        if (active) setLoadError(err instanceof Error ? err.message : 'The contract could not be loaded.');
       } finally {
         if (active) setLoading(false);
       }
@@ -150,14 +143,18 @@ export default function ViewContractPage() {
   const confirmDelete = async () => {
     try {
       await crmService.contracts.delete(contractId);
+      router.push('/crm/contracts');
     } catch (err) {
-      console.error('Failed to delete contract', err);
+      setShowDeleteDialog(false);
+      setLoadError(err instanceof Error ? err.message : 'The contract could not be deleted.');
     }
-    router.push('/crm/contracts');
   };
 
   return (
     <div className="p-3">
+      {loadError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       <div className="w-full">
         {/* Header */}
         <div className="mb-2">
@@ -221,7 +218,7 @@ export default function ViewContractPage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-2">
             {/* Key Metrics */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg p-3 border border-gray-200 bg-white">
                 <Banknote className="w-5 h-5 mb-2" />
                 <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.value) || 0)}</div>
@@ -234,21 +231,7 @@ export default function ViewContractPage() {
                 <div className="text-gray-600 text-sm capitalize">{contract.billingCycle}</div>
               </div>
 
-              <div className="rounded-lg p-3 border border-gray-200 bg-white">
-                <CheckCircle className="w-5 h-5 mb-2" />
-                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.totalInvoiced) || 0)}</div>
-                <div className="text-gray-600 text-sm">Invoiced</div>
-              </div>
 
-              <div className={`rounded-lg p-3 text-white ${
-                contract.outstandingAmount > 0 ? 'bg-red-600' : 'bg-gray-600'
-              }`}>
-                <AlertCircle className="w-5 h-5 opacity-80 mb-2" />
-                <div className="text-xl font-semibold mb-1">{compactMoney(Number(contract.outstandingAmount) || 0)}</div>
-                <div className={`text-sm ${contract.outstandingAmount > 0 ? 'text-red-100' : 'text-gray-100'}`}>
-                  Outstanding
-                </div>
-              </div>
             </div>
 
             {/* Contract Progress */}
@@ -353,9 +336,9 @@ export default function ViewContractPage() {
                 </div>
 
                 <div>
-                  <div className="text-sm text-gray-600 mb-1">Next Invoice</div>
+                  <div className="text-sm text-gray-600 mb-1">Renewal Date</div>
                   <div className="text-gray-900">
-                    {contract.nextInvoiceDate ? dateText(contract.nextInvoiceDate) : 'N/A'}
+                    {contract.renewalDate ? dateText(contract.renewalDate) : 'Not set'}
                   </div>
                 </div>
               </div>
@@ -416,12 +399,6 @@ export default function ViewContractPage() {
                 <div className="flex items-center gap-2 text-gray-900">
                   <User className="w-4 h-4" />
                   <span className="font-medium">{contract.assignedTo}</span>
-                </div>
-                <div className="flex items-center gap-2 text-blue-600">
-                  <Mail className="w-4 h-4" />
-                  <a href={`mailto:${contract.assignedEmail}`} className="text-sm hover:underline">
-                    {contract.assignedEmail}
-                  </a>
                 </div>
               </div>
             </div>

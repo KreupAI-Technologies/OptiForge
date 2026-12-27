@@ -26,6 +26,7 @@ import {
   Activity,
   Clock,
 } from 'lucide-react';
+import { readable } from '@/lib/readable';
 import { compactMoney } from '@/lib/currency';
 
 interface Territory {
@@ -62,12 +63,11 @@ interface Territory {
   };
   growth: {
     accountsChange: number;
-    revenueChange: number;
+    revenueChange: number | null;
   };
   metrics: {
     totalLeads: number;
     convertedLeads: number;
-    customerSatisfaction: number;
   };
   createdAt: string;
   lastModified: string;
@@ -98,7 +98,7 @@ export default function ViewTerritoryPage() {
       winRate: 0,
     },
     growth: { accountsChange: 0, revenueChange: 0 },
-    metrics: { totalLeads: 0, convertedLeads: 0, customerSatisfaction: 0 },
+    metrics: { totalLeads: 0, convertedLeads: 0 },
     createdAt: '',
     lastModified: '',
   };
@@ -116,7 +116,7 @@ export default function ViewTerritoryPage() {
       try {
         const t = (await crmService.territories.getById(territoryId)) as any;
         if (cancelled || !t) return;
-        const assignedName: string = t.assignedTo?.name ?? t.assignedToName ?? t.ownerName ?? '';
+        const assignedName: string = t.assignedUserName ?? readable(t.assignedUserId);
         const avatar = assignedName
           ? assignedName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
           : '';
@@ -125,9 +125,9 @@ export default function ViewTerritoryPage() {
           name: t.name ?? '',
           code: t.code ?? '',
           type: (t.type ?? 'geographic') as Territory['type'],
-          status: (t.status ?? 'active') as Territory['status'],
-          region: t.region ?? '',
-          description: t.description ?? '',
+          status: (t.isActive === false ? 'inactive' : 'active') as Territory['status'],
+          region: t.country ?? '',
+          description: [t.city, t.state, t.country].filter(Boolean).join(', '),
           assignedTo: {
             name: assignedName,
             avatar: t.assignedTo?.avatar ?? avatar,
@@ -136,9 +136,9 @@ export default function ViewTerritoryPage() {
             phone: t.assignedTo?.phone ?? t.assignedToPhone ?? '',
           },
           coverage: {
-            countries: t.coverage?.countries ?? t.countries ?? undefined,
-            states: t.coverage?.states ?? t.states ?? undefined,
-            cities: t.coverage?.cities ?? t.cities ?? undefined,
+            countries: t.country ? [t.country] : undefined,
+            states: t.state ? [t.state] : undefined,
+            cities: t.city ? [t.city] : undefined,
             industries: t.coverage?.industries ?? t.industries ?? undefined,
             accountSizes: t.coverage?.accountSizes ?? t.accountSizes ?? undefined,
           },
@@ -153,12 +153,11 @@ export default function ViewTerritoryPage() {
           },
           growth: {
             accountsChange: Number(t.growth?.accountsChange ?? t.accountsChange ?? 0),
-            revenueChange: Number(t.growth?.revenueChange ?? t.revenueChange ?? 0),
+            revenueChange: t.growth?.revenueChange ?? null,
           },
           metrics: {
             totalLeads: Number(t.metrics?.totalLeads ?? t.totalLeads ?? 0),
             convertedLeads: Number(t.metrics?.convertedLeads ?? t.convertedLeads ?? 0),
-            customerSatisfaction: Number(t.metrics?.customerSatisfaction ?? t.customerSatisfaction ?? 0),
           },
           createdAt: t.createdAt ?? t.createdDate ?? '',
           lastModified: t.updatedAt ?? t.lastModified ?? '', currency: t.currency,
@@ -300,10 +299,9 @@ export default function ViewTerritoryPage() {
                 <p className="text-xl font-semibold mt-1">
                   {compactMoney(Number(territory.performance.revenue) || 0, territory.currency)}
                 </p>
-                <div className="flex items-center gap-1 mt-2">
-                  <TrendingUp className="w-4 h-4" />
-                  <span className="text-sm font-medium">+{territory.growth.revenueChange}% growth</span>
-                </div>
+                {territory.growth.revenueChange !== null && (
+                  <p className="text-gray-600 text-sm mt-2">{territory.growth.revenueChange}% on last quarter</p>
+                )}
               </div>
               <Banknote className="w-5 h-5 text-gray-400" />
             </div>
@@ -388,11 +386,6 @@ export default function ViewTerritoryPage() {
                   <p className="text-xs text-gray-600 mt-1">
                     {territory.metrics.convertedLeads} converted
                   </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500 mb-1">CSAT Score</p>
-                  <p className="text-xl font-semibold text-gray-900">{territory.metrics.customerSatisfaction}</p>
-                  <p className="text-xs text-gray-600 mt-1">Out of 5.0</p>
                 </div>
               </div>
             </div>

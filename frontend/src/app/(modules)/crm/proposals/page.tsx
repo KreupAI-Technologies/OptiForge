@@ -62,6 +62,7 @@ export default function ProposalsPage() {
   const router = useRouter();
   const { addToast } = useToast();
   const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -73,8 +74,8 @@ export default function ProposalsPage() {
         setProposals(
           rows.map(toProposal),
         );
-      } catch {
-        if (active) setProposals([]);
+      } catch (err) {
+        if (active) setLoadError(err instanceof Error ? err.message : 'The proposals could not be loaded.');
       }
     })();
     return () => {
@@ -208,6 +209,9 @@ export default function ProposalsPage() {
 
   return (
     <div className="p-3">
+      {loadError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       <div className="mb-3">
         <div className="flex justify-end mb-2">
           <Button

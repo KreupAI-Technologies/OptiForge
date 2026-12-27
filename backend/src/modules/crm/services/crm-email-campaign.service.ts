@@ -3,11 +3,17 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CrmEmailCampaign } from '../entities/crm-email-campaign.entity';
 import { CrmCampaign } from '../entities/crm-campaign.entity';
+import { campaignFigures } from '../engines/campaign-figures';
+import { inPeriod, periodStart } from '../engines/crm-analytics-period';
 
 const num = (v: any): number => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
+
+/** Share in percent, one decimal. */
+const rate = (part: number, whole: number): number =>
+  whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
 
 @Injectable()
 export class CrmEmailCampaignService {
@@ -45,40 +51,48 @@ export class CrmEmailCampaignService {
   }
 
   /**
-   * Campaign performance analytics aggregated over crm_campaigns and
-   * crm_email_campaigns. No new table.
+   * Campaign performance over crm_campaigns and crm_email_campaigns. With a
+   * number of days, only campaigns that ran in that window are counted.
    */
-  async getPerformance(companyId?: string): Promise<any> {
+  async getPerformance(companyId?: string, days = 0) {
     const where = companyId ? { companyId } : {};
-    const [campaigns, emails] = await Promise.all([
-      this.campaignRepo.find({ where }),
-      this.repo.find({ where }),
+    const [allCampaigns, allEmails] = await Promise.all([
+      this.campaignRepo.find({ where, order: { startDate: 'DESC' } }),
+      this.repo.find({ where, order: { createdAt: 'DESC' } }),
     ]);
+    const since = periodStart(days);
+    const now = new Date();
+    const campaigns = allCampaigns.filter(
+      (c) =>
+        !since ||
+        ((!c.startDate || new Date(c.startDate) <= now) &&
+          (!c.endDate || new Date(c.endDate) >= since)),
+    );
+    const emails = allEmails.filter((e) => inPeriod(e.createdAt, since));
 
-    // Per-campaign rows from crm_campaigns (metrics json)
     const campaignRows = campaigns.map((c) => {
-      const m = (c.metrics || {}) as Record<string, any>;
-      const revenue = num(m.revenue);
+      const f = campaignFigures(c.metrics);
       const spent = num(c.spent);
-      const conversions = num(m.conversions);
-      const clicked = num(m.clicked);
-      const delivered = num(m.delivered) || num(m.reach);
       return {
         id: c.id,
         name: c.name,
         type: c.type,
         status: c.status,
+        startDate: c.startDate,
+        endDate: c.endDate,
         budget: num(c.budget),
         spent,
-        revenue,
-        roi: spent > 0 ? Math.round(((revenue - spent) / spent) * 100) : 0,
-        conversions,
-        conversionRate: delivered > 0 ? Math.round((conversions / delivered) * 1000) / 10 : 0,
-        clickRate: delivered > 0 ? Math.round((clicked / delivered) * 1000) / 10 : 0,
+        ...f,
+        conversions: f.converted,
+        roi: spent > 0 && f.revenue > 0 ? Math.round(((f.revenue - spent) / spent) * 100) : null,
+        openRate: rate(f.opened, f.delivered),
+        clickRate: rate(f.clicked, f.delivered),
+        conversionRate: rate(f.converted, f.leads || f.delivered),
+        costPerLead: f.leads && spent ? Math.round(spent / f.leads) : null,
+        costPerAcquisition: f.converted && spent ? Math.round(spent / f.converted) : null,
       };
     });
 
-    // Per-email-campaign rows
     const emailRows = emails.map((e) => {
       const delivered = num(e.delivered);
       return {
@@ -90,26 +104,29 @@ export class CrmEmailCampaignService {
         delivered,
         opened: num(e.opened),
         clicked: num(e.clicked),
-        openRate: delivered > 0 ? Math.round((num(e.opened) / delivered) * 1000) / 10 : 0,
-        clickRate: delivered > 0 ? Math.round((num(e.clicked) / delivered) * 1000) / 10 : 0,
+        openRate: rate(num(e.opened), delivered),
+        clickRate: rate(num(e.clicked), delivered),
       };
     });
 
-    const totalBudget = campaignRows.reduce((s, r) => s + r.budget, 0);
-    const totalSpent = campaignRows.reduce((s, r) => s + r.spent, 0);
-    const totalRevenue = campaignRows.reduce((s, r) => s + r.revenue, 0);
-    const totalConversions = campaignRows.reduce((s, r) => s + r.conversions, 0);
-
+    const sum = (key: 'budget' | 'spent' | 'revenue' | 'conversions' | 'leads') =>
+      campaignRows.reduce((s, r) => s + r[key], 0);
+    const totalSpent = sum('spent');
+    const totalRevenue = sum('revenue');
     return {
+      periodDays: days,
       summary: {
         totalCampaigns: campaigns.length,
         totalEmailCampaigns: emails.length,
-        totalBudget,
+        totalBudget: sum('budget'),
         totalSpent,
         totalRevenue,
-        totalConversions,
+        totalLeads: sum('leads'),
+        totalConversions: sum('conversions'),
         overallRoi:
-          totalSpent > 0 ? Math.round(((totalRevenue - totalSpent) / totalSpent) * 100) : 0,
+          totalSpent > 0 && totalRevenue > 0
+            ? Math.round(((totalRevenue - totalSpent) / totalSpent) * 100)
+            : null,
       },
       campaigns: campaignRows,
       emailCampaigns: emailRows,

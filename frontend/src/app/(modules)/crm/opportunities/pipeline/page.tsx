@@ -13,266 +13,133 @@ import {
   Calendar,
   Eye,
   Edit,
-  Filter,
   Search,
+  List,
+  LayoutGrid,
   RefreshCw,
   Building2,
   Clock,
   Award,
-  AlertCircle,
   CheckCircle,
   BarChart3,
 } from 'lucide-react';
-import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
 import { crmService } from '@/services/crm.service';
-import { compactMoney } from '@/lib/currency';
+import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { useToast } from '@/components/ui';
+import CrmDataState from '@/components/crm/CrmDataState';
+import { CloseDealDialog } from '@/components/crm/CloseDealDialog';
+import {
+  OPPORTUNITY_STAGES,
+  countBy,
+  isClosedStage,
+  opportunityRow,
+  stageName,
+  type OpportunityRow,
+} from '@/lib/crm/opportunity-stages';
 
-interface Opportunity {
-  id: string;
-  name: string;
-  accountName: string;
-  contactName: string;
-  email: string;
-  phone: string;
-  stage: string;
-  value: number;
-  probability: number;
-  expectedCloseDate: string;
-  owner: string;
-  createdDate: string;
-  lastActivity: string;
-  nextStep: string;
-  source: string;
-  products: string[];
-  priority: 'high' | 'medium' | 'low';
-  daysInStage: number;
-}
-
-interface Stage {
-  id: string;
-  name: string;
-  color: string;
-  bgColor: string;
-  probability: number;
-  opportunities: Opportunity[];
-}
-
-const stages: Stage[] = [
-  {
-    id: 'qualification',
-    name: 'Qualification',
-    color: 'text-blue-700',
-    bgColor: 'bg-blue-50',
-    probability: 20,
-    opportunities: [],
-  },
-  {
-    id: 'needs-analysis',
-    name: 'Needs Analysis',
-    color: 'text-purple-700',
-    bgColor: 'bg-purple-50',
-    probability: 40,
-    opportunities: [],
-  },
-  {
-    id: 'proposal',
-    name: 'Proposal/Quote',
-    color: 'text-indigo-700',
-    bgColor: 'bg-indigo-50',
-    probability: 60,
-    opportunities: [],
-  },
-  {
-    id: 'negotiation',
-    name: 'Negotiation',
-    color: 'text-orange-700',
-    bgColor: 'bg-orange-50',
-    probability: 75,
-    opportunities: [],
-  },
-  {
-    id: 'closed-won',
-    name: 'Closed Won',
-    color: 'text-green-700',
-    bgColor: 'bg-green-50',
-    probability: 100,
-    opportunities: [],
-  },
-  {
-    id: 'closed-lost',
-    name: 'Closed Lost',
-    color: 'text-red-700',
-    bgColor: 'bg-red-50',
-    probability: 0,
-    opportunities: [],
-  },
-];
+const STAGE_LOOK: Record<string, { color: string; bgColor: string }> = {
+  prospecting: { color: 'text-gray-700', bgColor: 'bg-gray-100' },
+  qualification: { color: 'text-blue-700', bgColor: 'bg-blue-50' },
+  proposal: { color: 'text-indigo-700', bgColor: 'bg-indigo-50' },
+  negotiation: { color: 'text-orange-700', bgColor: 'bg-orange-50' },
+  closed_won: { color: 'text-green-700', bgColor: 'bg-green-50' },
+  closed_lost: { color: 'text-red-700', bgColor: 'bg-red-50' },
+};
 
 export default function OpportunitiesPipelinePage() {
   const router = useRouter();
-  const [pipelineData, setPipelineData] = useState<Stage[]>(stages);
+  const { addToast } = useToast();
+  const [allOpportunities, setAllOpportunities] = useState<OpportunityRow[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
-  const [showFilters, setShowFilters] = useState(false);
-  const [allOpportunities, setAllOpportunities] = useState<Opportunity[]>([]);
-
-  // Map a crm_leads status to this page's stage ids.
-  const stageIdFromLeadStatus = (s: string): string => {
-    switch (s) {
-      case 'qualified':
-        return 'qualification';
-      case 'new':
-      case 'contacted':
-        return 'needs-analysis';
-      case 'proposal':
-        return 'proposal';
-      case 'negotiation':
-        return 'negotiation';
-      case 'won':
-        return 'closed-won';
-      case 'lost':
-        return 'closed-lost';
-      default:
-        return 'needs-analysis';
-    }
-  };
-
+  const [ownerFilter, setOwnerFilter] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('');
+  const [closing, setClosing] = useState<{ deal: OpportunityRow; stage: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(true);
 
-  // Initialize pipeline with opportunities from the API (again on Refresh).
   useEffect(() => {
     let active = true;
     (async () => {
       setRefreshing(true);
-      let opps: Opportunity[] = [];
+      setError(null);
       try {
         const [pipeline, won, lost] = await Promise.all([
           crmService.opportunityViews.getPipeline(),
           crmService.opportunityViews.getWon(),
           crmService.opportunityViews.getLost(),
         ]);
-        const flat: any[] = [];
-        (Array.isArray(pipeline?.stages) ? pipeline.stages : []).forEach((st: any) => {
-          (Array.isArray(st?.opportunities) ? st.opportunities : []).forEach((o: any) => flat.push(o));
-        });
-        (Array.isArray(won?.opportunities) ? won.opportunities : []).forEach((o: any) => flat.push(o));
-        (Array.isArray(lost?.opportunities) ? lost.opportunities : []).forEach((o: any) => flat.push(o));
-        if (flat.length) {
-          opps = flat.map((o: any) => ({
-            id: String(o?.id ?? ''),
-            name: o?.name ?? '',
-            accountName: o?.account ?? '',
-            contactName: o?.contact ?? '',
-            email: '',
-            phone: '',
-            stage: stageIdFromLeadStatus(String(o?.stage ?? '')),
-            value: Number(o?.value ?? 0),
-            probability: Number(o?.probability ?? 0),
-            expectedCloseDate: o?.expectedCloseDate ?? '',
-            owner: o?.owner ?? '',
-            createdDate: '',
-            lastActivity: o?.lastContactDate ?? '',
-            nextStep: '',
-            source: o?.source ?? '',
-            products: [],
-            priority: 'medium',
-            daysInStage: 0, currency: o?.currency,
-          }));
-        }
-      } catch {
-        opps = [];
+        if (!active) return;
+        const open = (pipeline?.stages ?? []).flatMap((s: any) => s.opportunities ?? []);
+        setAllOpportunities(
+          [...open, ...(won?.opportunities ?? []), ...(lost?.opportunities ?? [])].map(opportunityRow),
+        );
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : 'Could not load the pipeline');
+      } finally {
+        if (active) setRefreshing(false);
       }
-      if (!active) return;
-      setRefreshing(false);
-      setAllOpportunities(opps);
-      setPipelineData(
-        stages.map((stage) => ({
-          ...stage,
-          opportunities: opps.filter((opp) => opp.stage === stage.id),
-        })),
-      );
     })();
     return () => {
       active = false;
     };
   }, [reloadKey]);
 
-  // Calculate pipeline statistics
-  const openOpps = allOpportunities.filter((o) => !o.stage.includes('closed'));
+  const owners = countBy(allOpportunities.map((o) => o.owner)).map(([name]) => name);
+  const sources = countBy(allOpportunities.map((o) => o.source)).map(([name]) => name);
+  const query = searchQuery.trim().toLowerCase();
+  const shown = allOpportunities.filter(
+    (o) =>
+      (!query || [o.name, o.accountName, o.contactName].some((text) => text.toLowerCase().includes(query))) &&
+      (!ownerFilter || o.owner === ownerFilter) &&
+      (!sourceFilter || o.source === sourceFilter),
+  );
+
+  // The figures follow the search and the filters.
+  const total = (rows: OpportunityRow[]) => rows.reduce((sum, o) => sum + o.value, 0);
+  const openOpps = shown.filter((o) => !isClosedStage(o.stage));
+  const won = shown.filter((o) => o.stage === 'closed_won');
   const stats = {
     totalOpportunities: openOpps.length,
-    totalValue: openOpps.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
-    weightedValue: openOpps.reduce((sum, o) => sum + o.value * (o.probability / 100), 0),
-    avgDealSize: openOpps.length
-      ? openOpps.reduce((sum, o) => sum + (Number(o.value) || 0), 0) / (openOpps.length || 1)
-      : 0,
-    wonDeals: allOpportunities.filter((o) => o.stage === 'closed-won').length,
-    wonValue: allOpportunities
-      .filter((o) => o.stage === 'closed-won')
-      .reduce((sum, o) => sum + (Number(o.value) || 0), 0),
+    totalValue: total(openOpps),
+    weightedValue: openOpps.reduce((sum, o) => sum + (o.value * o.probability) / 100, 0),
+    avgDealSize: total(openOpps) / (openOpps.length || 1),
+    wonDeals: won.length,
+    wonValue: total(won),
   };
 
-  // Handle drag and drop
-  const handleDragEnd = (result: any) => {
-    if (!result.destination) return;
-
-    const { source, destination, draggableId } = result;
-
-    if (source.droppableId === destination.droppableId) {
-      // Same column reordering
-      const stage = pipelineData.find((s) => s.id === source.droppableId);
-      if (!stage) return;
-
-      const newOpportunities = Array.from(stage.opportunities);
-      const [removed] = newOpportunities.splice(source.index, 1);
-      newOpportunities.splice(destination.index, 0, removed);
-
-      const newStages = pipelineData.map((s) =>
-        s.id === source.droppableId ? { ...s, opportunities: newOpportunities } : s
-      );
-
-      setPipelineData(newStages);
-    } else {
-      // Moving between columns
-      const sourceStage = pipelineData.find((s) => s.id === source.droppableId);
-      const destStage = pipelineData.find((s) => s.id === destination.droppableId);
-
-      if (!sourceStage || !destStage) return;
-
-      const sourceOpportunities = Array.from(sourceStage.opportunities);
-      const destOpportunities = Array.from(destStage.opportunities);
-
-      const [movedOpportunity] = sourceOpportunities.splice(source.index, 1);
-      movedOpportunity.stage = destination.droppableId;
-      movedOpportunity.probability = destStage.probability;
-      destOpportunities.splice(destination.index, 0, movedOpportunity);
-
-      const newStages = pipelineData.map((s) => {
-        if (s.id === source.droppableId) {
-          return { ...s, opportunities: sourceOpportunities };
-        }
-        if (s.id === destination.droppableId) {
-          return { ...s, opportunities: destOpportunities };
-        }
-        return s;
-      });
-
-      setPipelineData(newStages);
+  /** Stores the new stage; the card moves back when the server refuses. */
+  const moveDeal = async (deal: OpportunityRow, stage: string, result: Record<string, string | undefined> = {}) => {
+    const place = (row: OpportunityRow) =>
+      setAllOpportunities((rows) => rows.map((o) => (o.id === deal.id ? row : o)));
+    const probability = OPPORTUNITY_STAGES.find((s) => s.id === stage)?.probability ?? deal.probability;
+    place({ ...deal, stage, probability, daysInStage: 0 });
+    try {
+      await crmService.opportunities.update(deal.id, { stage, ...result } as any);
+      addToast({ title: 'Stage updated', message: `${deal.name} is now at ${stageName(stage)}.`, variant: 'success' });
+    } catch (e) {
+      place(deal);
+      throw e;
     }
   };
 
-  const getPriorityIcon = (priority: string) => {
-    switch (priority) {
-      case 'high':
-        return <AlertCircle className="h-4 w-4 text-red-600" />;
-      case 'medium':
-        return <AlertCircle className="h-4 w-4 text-yellow-600" />;
-      case 'low':
-        return <AlertCircle className="h-4 w-4 text-blue-600" />;
-      default:
-        return null;
+  const handleDragEnd = (result: DropResult) => {
+    const stage = result.destination?.droppableId;
+    const deal = allOpportunities.find((o) => o.id === result.draggableId);
+    if (!stage || !deal || deal.stage === stage) return;
+    if (isClosedStage(stage)) {
+      setClosing({ deal, stage });
+      return;
     }
+    moveDeal(deal, stage).catch((e) =>
+      addToast({
+        title: 'Stage not saved',
+        message: e instanceof Error ? e.message : 'The deal stays where it was.',
+        variant: 'error',
+      }),
+    );
   };
 
   return (
@@ -293,7 +160,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Pipeline Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.totalValue) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.totalValue, sharedCurrency(openOpps))}</p>
             </div>
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
@@ -303,7 +170,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Weighted Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.weightedValue) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.weightedValue, sharedCurrency(openOpps))}</p>
             </div>
             <TrendingUp className="h-4 w-4 text-gray-400" />
           </div>
@@ -313,7 +180,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.avgDealSize) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.avgDealSize, sharedCurrency(openOpps))}</p>
             </div>
             <BarChart3 className="h-4 w-4 text-gray-400" />
           </div>
@@ -333,7 +200,7 @@ export default function OpportunitiesPipelinePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Won Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(Number(stats.wonValue) || 0)}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{compactMoney(stats.wonValue, sharedCurrency(won))}</p>
             </div>
             <CheckCircle className="h-4 w-4 text-gray-400" />
           </div>
@@ -355,12 +222,35 @@ export default function OpportunitiesPipelinePage() {
               />
             </div>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => setShowFilters(!showFilters)}
+          <select
+            aria-label="Owner"
+            value={ownerFilter}
+            onChange={(e) => setOwnerFilter(e.target.value)}
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
-            <Filter />
-            <span>Filters</span>
+            <option value="">All owners</option>
+            {owners.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Source"
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="h-8 rounded border border-gray-300 px-2 text-sm"
+          >
+            <option value="">All sources</option>
+            {sources.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <Button variant="outline" onClick={() => setViewMode(viewMode === 'kanban' ? 'list' : 'kanban')}>
+            {viewMode === 'kanban' ? <List /> : <LayoutGrid />}
+            <span>{viewMode === 'kanban' ? 'List' : 'Board'}</span>
           </Button>
           <Button
             variant="outline"
@@ -374,13 +264,15 @@ export default function OpportunitiesPipelinePage() {
         </div>
       </div>
 
+      <CrmDataState loading={refreshing && allOpportunities.length === 0} error={error} className="mb-3" />
+
       {/* Kanban Pipeline View */}
       {viewMode === 'kanban' && (
         <DragDropContext onDragEnd={handleDragEnd}>
           <div className="flex space-x-3 overflow-x-auto pb-3">
-            {pipelineData.map((stage) => {
-              const stageValue = (stage.opportunities ?? []).reduce((sum, opp) => sum + (Number(opp.value) || 0), 0);
-              const stageCount = (stage.opportunities ?? []).length;
+            {OPPORTUNITY_STAGES.map((stage) => {
+              const deals = shown.filter((o) => o.stage === stage.id);
+              const look = STAGE_LOOK[stage.id];
 
               return (
                 <Droppable key={stage.id} droppableId={stage.id}>
@@ -388,21 +280,21 @@ export default function OpportunitiesPipelinePage() {
                     <div
                       ref={provided.innerRef}
                       {...provided.droppableProps}
-                      className={`flex-shrink-0 w-80 ${stage.bgColor} rounded-lg p-3 ${
+                      className={`flex-shrink-0 w-80 ${look.bgColor} rounded-lg p-3 ${
                         snapshot.isDraggingOver ? 'ring-2 ring-blue-500' : ''
                       }`}
                     >
                       {/* Stage Header */}
                       <div className="mb-2">
                         <div className="flex items-center justify-between mb-2">
-                          <h3 className={`font-semibold text-sm ${stage.color}`}>{stage.name}</h3>
-                          <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${stage.color} bg-white`}>
-                            {stageCount}
+                          <h3 className={`font-semibold text-sm ${look.color}`}>{stage.name}</h3>
+                          <span className={`px-1.5 py-0.5 rounded text-xs font-semibold ${look.color} bg-white`}>
+                            {deals.length}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-gray-600">
-                            {compactMoney(stageValue)}
+                            {compactMoney(total(deals), sharedCurrency(deals))}
                           </span>
                           <span className="text-gray-500">{stage.probability}% prob</span>
                         </div>
@@ -410,7 +302,7 @@ export default function OpportunitiesPipelinePage() {
 
                       {/* Opportunity Cards */}
                       <div className="space-y-2 min-h-[200px]">
-                        {(stage.opportunities ?? []).map((opportunity, index) => (
+                        {deals.map((opportunity, index) => (
                           <Draggable key={opportunity.id} draggableId={opportunity.id} index={index}>
                             {(provided: any, snapshot: any) => (
                               <div
@@ -425,9 +317,8 @@ export default function OpportunitiesPipelinePage() {
                                 {/* Priority & Value */}
                                 <div className="flex items-center justify-between mb-2">
                                   <div className="flex items-center space-x-2">
-                                    {getPriorityIcon(opportunity.priority)}
                                     <span className="text-base font-semibold text-gray-900">
-                                      {compactMoney(Number(opportunity.value) || 0)}
+                                      {compactMoney(opportunity.value, opportunity.currency)}
                                     </span>
                                   </div>
                                   <span className="text-xs font-semibold px-2 py-1 bg-blue-100 text-blue-700 rounded">
@@ -461,6 +352,10 @@ export default function OpportunitiesPipelinePage() {
                                     <span>{opportunity.daysInStage}d in stage</span>
                                   </div>
                                 </div>
+
+                                {opportunity.nextStep && (
+                                  <p className="mb-2 truncate text-xs text-gray-600">Next: {opportunity.nextStep}</p>
+                                )}
 
                                 {/* Owner */}
                                 <div className="flex items-center justify-between pt-2 border-t border-gray-200">
@@ -520,21 +415,20 @@ export default function OpportunitiesPipelinePage() {
               </tr>
             </thead>
             <tbody>
-              {allOpportunities.map((opp) => (
+              {shown.map((opp) => (
                 <tr key={opp.id}>
                   <td>
                     <div className="flex items-center space-x-2">
-                      {getPriorityIcon(opp.priority)}
                       <span className="font-medium text-gray-900">{opp.name}</span>
                     </div>
                   </td>
                   <td className="text-gray-600">{opp.accountName}</td>
                   <td>
                     <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-blue-100 text-blue-700">
-                      {stages.find((s) => s.id === opp.stage)?.name}
+                      {stageName(opp.stage)}
                     </span>
                   </td>
-                  <td className="font-semibold text-gray-900">{compactMoney(Number(opp.value) || 0)}</td>
+                  <td className="font-semibold text-gray-900">{compactMoney(opp.value, opp.currency)}</td>
                   <td>
                     <div className="flex items-center space-x-2">
                       <div className="flex-1 bg-gray-200 rounded-full h-2 w-16">
@@ -575,6 +469,18 @@ export default function OpportunitiesPipelinePage() {
             </tbody>
           </DataGrid>
         </div>
+      )}
+
+      {closing && (
+        <CloseDealDialog
+          dealName={closing.deal.name}
+          won={closing.stage === 'closed_won'}
+          onCancel={() => setClosing(null)}
+          onConfirm={async (result) => {
+            await moveDeal(closing.deal, closing.stage, result);
+            setClosing(null);
+          }}
+        />
       )}
     </div>
   );

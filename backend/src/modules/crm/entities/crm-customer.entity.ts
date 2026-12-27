@@ -89,6 +89,10 @@ export class CrmCustomer {
   @Column({ type: 'varchar', nullable: true })
   parentCustomerId: string;
 
+  /** The customer form's remaining fields: tax numbers, addresses, bank, shipping. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

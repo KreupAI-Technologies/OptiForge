@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { PrismaService } from '../../prisma/prisma.service';
+import { stageKey, stageUsage } from '../engines/opportunity-view';
 import { PipelineStageConfig } from '../entities/pipeline-stage-config.entity';
 
 @Injectable()
@@ -8,13 +10,31 @@ export class PipelineStageConfigService {
   constructor(
     @InjectRepository(PipelineStageConfig)
     private readonly repo: Repository<PipelineStageConfig>,
+    private readonly prisma: PrismaService,
   ) {}
 
-  async findAll(companyId?: string, pipelineType?: string): Promise<PipelineStageConfig[]> {
+  /** The stages, each with the opportunities now in it. */
+  async findAll(companyId?: string, pipelineType?: string) {
     const where: Record<string, any> = {};
     if (companyId) where.companyId = companyId;
     if (pipelineType) where.pipelineType = pipelineType;
-    return this.repo.find({ where, order: { orderIndex: 'ASC', createdAt: 'ASC' } });
+    const [stages, opportunities] = await Promise.all([
+      this.repo.find({ where, order: { orderIndex: 'ASC', createdAt: 'ASC' } }),
+      this.prisma.crmOpportunity.findMany({
+        where: { isActive: true },
+        select: { stage: true, amount: true, stageChangedAt: true, createdAt: true },
+      }),
+    ]);
+    return stages.map((s) => {
+      const key = stageKey(s);
+      return {
+        ...s,
+        stageKey: key,
+        usage: stageUsage(
+          s.pipelineType === 'sales' ? opportunities.filter((o) => o.stage === key) : [],
+        ),
+      };
+    });
   }
 
   async findOne(id: string): Promise<PipelineStageConfig> {

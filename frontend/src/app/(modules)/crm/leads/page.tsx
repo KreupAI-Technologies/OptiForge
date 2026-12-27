@@ -2,6 +2,8 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
+import { useSavedFilters } from '@/lib/crm/use-saved-filters';
+import { useRecordActivity, openTel } from '@/components/crm/use-record-activity';
 import { useState, useEffect } from 'react';
 import { stageState } from '@/lib/stage-progress';
 import { useRouter } from 'next/navigation';
@@ -122,7 +124,6 @@ const statusColors = {
   lost: 'bg-red-100 text-red-700',
 };
 
-const SAVED_FILTERS_KEY = 'crm.leads.savedFilters';
 const LEAD_STATUSES: Lead['status'][] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
 
 export default function LeadsPage() {
@@ -161,16 +162,7 @@ export default function LeadsPage() {
   const [valueMaxFilter, setValueMaxFilter] = useState<string>('');
   const [dateFromFilter, setDateFromFilter] = useState<string>('');
   const [dateToFilter, setDateToFilter] = useState<string>('');
-  // Saved filters are a personal view setting, kept in this browser.
-  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_FILTERS_KEY);
-      if (raw) setSavedFilters(JSON.parse(raw));
-    } catch {
-      /* ignore unreadable storage */
-    }
-  }, []);
+  const { filters: savedFilters, add: addSavedFilter } = useSavedFilters<SavedFilter>('leads');
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
   const [filterName, setFilterName] = useState('');
 
@@ -467,7 +459,7 @@ export default function LeadsPage() {
   };
 
   // Save Filter
-  const handleSaveFilter = () => {
+  const handleSaveFilter = async () => {
     if (!filterName.trim()) return;
 
     const newFilter: SavedFilter = {
@@ -484,12 +476,15 @@ export default function LeadsPage() {
       }
     };
 
-    const next = [...savedFilters, newFilter];
-    setSavedFilters(next);
     try {
-      window.localStorage.setItem(SAVED_FILTERS_KEY, JSON.stringify(next));
-    } catch {
-      /* storage full or blocked: the filter lasts for this visit */
+      await addSavedFilter(newFilter);
+    } catch (err) {
+      addToast({
+        title: 'Filter not saved',
+        message: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+      return;
     }
     setShowSaveFilterDialog(false);
     setFilterName('');
@@ -529,13 +524,21 @@ export default function LeadsPage() {
   };
 
   // Quick Actions
+  const [callFor, setCallFor] = useState<Lead | null>(null);
+  const callActivity = useRecordActivity(
+    callFor
+      ? { relatedType: 'lead', relatedId: callFor.id, relatedTo: callFor.company || callFor.name, contactName: callFor.name }
+      : null,
+    () => addToast({ title: 'Call logged', message: `Saved on ${callFor?.name ?? 'the lead'}`, variant: 'success' }),
+  );
   const handleQuickCall = (lead: Lead, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Initiating Call',
-      message: `Calling ${lead.name} at ${lead.phone}`,
-      variant: 'info'
-    });
+    if (!openTel(lead.phone)) {
+      addToast({ title: 'No phone number', message: `${lead.name} has no phone number`, variant: 'error' });
+      return;
+    }
+    setCallFor(lead);
+    callActivity.open('call', { direction: 'outbound' });
   };
 
   const handleQuickEmail = (lead: Lead, e: React.MouseEvent) => {
@@ -1797,6 +1800,7 @@ export default function LeadsPage() {
         />
       )}
 
+      {callActivity.dialog}
     </div>
   );
 }

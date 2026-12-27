@@ -6,6 +6,8 @@ import { validatePrismaBody } from '../../src/common/validation/prisma-body.pipe
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { CrmCampaign } from '../../src/modules/crm/entities/crm-campaign.entity';
 import { CrmMastersService } from '../../src/modules/crm/crm-masters.service';
+import { CrmOpportunitiesService } from '../../src/modules/crm/services/crm-opportunities.service';
+import { Lead } from '../../src/modules/crm/entities/lead.entity';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 
 /**
@@ -114,5 +116,63 @@ describePg('CRM opportunity create/update payload', () => {
     await expect(
       rep(async () => svc.findInteraction('00000000-0000-4000-8000-00000000dead')),
     ).rejects.toThrow('not found');
+  });
+
+  it('opens every deal of the Pipeline, Won and Lost lists by its own id', async () => {
+    const views = new CrmOpportunitiesService(prisma, ds.getRepository(Lead));
+    const [open, won] = await rep(async () => [
+      await svc.createOpportunity({ name: 'Open', amount: 10, companyId: A }),
+      await svc.createOpportunity({ name: 'Won', stage: 'closed_won', amount: 20, companyId: A }),
+    ]);
+    await rep(async () => {
+      const pipeline = (await views.getPipeline()).stages.flatMap((s) => s.opportunities);
+      const wonRows = (await views.getWon()).opportunities;
+      expect(pipeline.map((o) => o.id)).toContain(open.id);
+      expect(wonRows.map((o) => o.id)).toContain(won.id);
+      for (const row of [...pipeline, ...wonRows]) {
+        expect((await svc.findOpportunityById(row.id)).id).toBe(row.id);
+      }
+    });
+  });
+
+  it('answers not found, never an empty reply, for an opportunity that does not exist', async () => {
+    await expect(
+      rep(async () => svc.findOpportunityById('00000000-0000-4000-8000-00000000dead')),
+    ).rejects.toThrow('not found');
+  });
+
+  it('closes the lead an opportunity came from, and counts the deal once', async () => {
+    const leads = ds.getRepository(Lead);
+    const lead = await rep(() =>
+      leads.save(
+        leads.create({
+          firstName: 'Asha',
+          lastName: 'Rao',
+          company: 'Grand Stay',
+          leadSource: 'Website',
+          email: 'a@example.com',
+        }),
+      ),
+    );
+    const deal = await rep(() =>
+      svc.createOpportunity({
+        name: 'From lead',
+        stage: 'proposal',
+        amount: 500,
+        customFields: { leadId: lead.id },
+        companyId: A,
+      }),
+    );
+    await rep(async () => {
+      lead.customFields = { ...lead.customFields, convertedOpportunityId: deal.id };
+      await leads.save(lead);
+      const saved = await svc.updateOpportunity(deal.id, { stage: 'closed_won' });
+      expect(saved.probability).toBe(100);
+      expect(saved.actualCloseDate).toBeInstanceOf(Date);
+      expect(await leads.findOneByOrFail({ id: lead.id })).toMatchObject({ status: 'won' });
+      const ids = (await new CrmOpportunitiesService(prisma, leads).deals()).map((d) => d.id);
+      expect(ids).toContain(deal.id);
+      expect(ids).not.toContain(lead.id);
+    });
   });
 });

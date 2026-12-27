@@ -44,6 +44,9 @@ export default function ContractTemplatesPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [templateToDelete, setTemplateToDelete] = useState<ContractTemplate | null>(null);
 
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let mounted = true;
     (async () => {
@@ -84,7 +87,18 @@ export default function ContractTemplatesPage() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [reloadKey]);
+
+  /** Stores a change, then reads the list again; a refusal is shown above the list. */
+  const run = async (change: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await change();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = (template.name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -145,16 +159,21 @@ export default function ContractTemplatesPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (templateToDelete) {
-      setTemplates(templates.filter(t => t.id !== templateToDelete.id));
-      setShowDeleteDialog(false);
-      setTemplateToDelete(null);
-    }
+  const confirmDelete = async () => {
+    if (!templateToDelete) return;
+    const { id } = templateToDelete;
+    setShowDeleteDialog(false);
+    setTemplateToDelete(null);
+    await run(() => crmService.contractTemplates.delete(id));
   };
 
   return (
     <div className="p-3">
+      {actionError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
       <div className="mb-3">
         <div className="flex justify-end mb-2">

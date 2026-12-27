@@ -2,6 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
+import { useSavedFilters } from '@/lib/crm/use-saved-filters';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Star, TrendingUp, Download, Upload, Filter, Save, List, X, Linkedin, Calendar, MapPin, Briefcase, Clock } from 'lucide-react';
@@ -81,7 +82,7 @@ export default function ContactsPage() {
   const [showBulkDeleteDialog, setShowBulkDeleteDialog] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
-  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
+  const { filters: savedFilters, add: addSavedFilter } = useSavedFilters<SavedFilter>('contacts');
   const [filterName, setFilterName] = useState('');
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [showAddToListDialog, setShowAddToListDialog] = useState(false);
@@ -353,7 +354,7 @@ export default function ContactsPage() {
     setNewRoleData({ role: listStart('crm_contacts_role'), department: listStart('department') });
   };
 
-  const handleSaveFilter = () => {
+  const handleSaveFilter = async () => {
     if (!filterName.trim()) {
       addToast({
         title: 'Error',
@@ -377,7 +378,16 @@ export default function ContactsPage() {
       }
     };
 
-    setSavedFilters([...savedFilters, newFilter]);
+    try {
+      await addSavedFilter(newFilter);
+    } catch (err) {
+      addToast({
+        title: 'Filter not saved',
+        message: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+      return;
+    }
     setShowSaveFilterDialog(false);
     setFilterName('');
     addToast({

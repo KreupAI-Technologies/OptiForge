@@ -143,6 +143,13 @@ export class LeadScoringService {
           leadId: s.lead.id,
           leadName: `${s.lead.firstName ?? ''} ${s.lead.lastName ?? ''}`.trim(),
           leadCompany: s.lead.company ?? '',
+          email: s.lead.email ?? '',
+          phone: s.lead.phone ?? s.lead.mobile ?? '',
+          source: s.lead.leadSource ?? '',
+          assignedTo: s.lead.assignedTo ?? '',
+          status: s.lead.status,
+          estimatedValue: Number(s.lead.estimatedValue) || 0,
+          lastContactDate: s.lead.lastContactDate ?? null,
           score: {
             currentScore: s.score,
             previousScore: Number(s.lead.leadScore ?? s.score),

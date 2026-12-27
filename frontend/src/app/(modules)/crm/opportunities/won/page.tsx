@@ -20,65 +20,36 @@ import {
   CheckCircle,
   Clock,
   Target,
-  Sparkles,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
-
-interface WonOpportunity {
-  id: string;
-  name: string;
-  accountName: string;
-  contactName: string;
-  value: number;
-  closeDate: string;
-  daysToClose: number;
-  owner: string;
-  products: string[];
-  source: string;
-  initialValue: number;
-  finalValue: number;
-  discountPercent: number;
-  createdDate: string;
-  winReason: string;
-  competitorName: string;
-  testimonial?: string; currency?: string;
-}
+import CrmDataState from '@/components/crm/CrmDataState';
+import {
+  averageDays,
+  countBy,
+  inClosePeriod,
+  opportunityRow,
+  type ClosePeriod,
+  type OpportunityRow,
+} from '@/lib/crm/opportunity-stages';
 
 export default function WonOpportunitiesPage() {
   const router = useRouter();
   const { addToast } = useToast();
-  const [opportunities, setOpportunities] = useState<WonOpportunity[]>([]);
+  const [opportunities, setOpportunities] = useState<OpportunityRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         const data = await crmService.opportunityViews.getWon();
-        if (!active) return;
-        const rows = Array.isArray(data?.opportunities) ? data.opportunities : [];
-        setOpportunities(
-          rows.map((o: any) => ({
-            id: String(o?.id ?? ''),
-            name: o?.name ?? '',
-            accountName: o?.account ?? '',
-            contactName: o?.contact ?? '',
-            value: Number(o?.value ?? 0),
-            closeDate: o?.expectedCloseDate ?? '',
-            daysToClose: 0,
-            owner: o?.owner ?? '',
-            products: [],
-            source: o?.source ?? '',
-            initialValue: Number(o?.value ?? 0),
-            finalValue: Number(o?.value ?? 0),
-            discountPercent: 0,
-            createdDate: '',
-            winReason: '',
-            competitorName: '', currency: o?.currency,
-          })),
-        );
-      } catch {
-        if (active) setOpportunities([]);
+        if (active) setOpportunities((data?.opportunities ?? []).map(opportunityRow));
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : 'Could not load the won opportunities');
+      } finally {
+        if (active) setLoading(false);
       }
     })();
     return () => {
@@ -86,38 +57,26 @@ export default function WonOpportunitiesPage() {
     };
   }, []);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPeriod, setSelectedPeriod] = useState('all');
+  const [selectedPeriod, setSelectedPeriod] = useState<ClosePeriod>('all');
   const [sortBy, setSortBy] = useState('closeDate');
 
+  // The figures follow the period picked; the list also follows the search.
+  const closed = opportunities.filter((opp) => inClosePeriod(opp.closeDate, selectedPeriod));
+
   // Calculate statistics
+  const totalRevenue = closed.reduce((sum, opp) => sum + opp.value, 0);
   const stats = {
-    totalWon: opportunities.length,
-    totalRevenue: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0) / (opportunities.length || 1),
-    avgDaysToClose: Math.round(
-      opportunities.reduce((sum, opp) => sum + (Number(opp.daysToClose) || 0), 0) / (opportunities.length || 1)
-    ),
-    totalDiscount: opportunities.reduce(
-      (sum, opp) => sum + (opp.initialValue - opp.finalValue),
-      0
-    ),
-    avgDiscountPercent: (
-      opportunities.reduce((sum, opp) => sum + (Number(opp.discountPercent) || 0), 0) / (opportunities.length || 1)
-    ).toFixed(1),
+    totalWon: closed.length,
+    totalRevenue,
+    avgDealSize: totalRevenue / (closed.length || 1),
+    avgDaysToClose: averageDays(closed.map((opp) => opp.daysToClose)),
   };
 
-  // Win reasons breakdown
-  const winReasonCounts = opportunities.reduce((acc, opp) => {
-    acc[opp.winReason] = (acc[opp.winReason] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  const topWinReasons = Object.entries(winReasonCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
+  const topWinReasons = countBy(closed.map((opp) => opp.winReason)).slice(0, 5);
 
   // Top performers
-  const performerStats = opportunities.reduce((acc, opp) => {
+  const performerStats = closed.reduce((acc, opp) => {
+    if (!opp.owner) return acc;
     if (!acc[opp.owner]) {
       acc[opp.owner] = { count: 0, value: 0 };
     }
@@ -131,7 +90,7 @@ export default function WonOpportunitiesPage() {
     .sort((a, b) => b.value - a.value)
     .slice(0, 3);
 
-  const filteredOpportunities = opportunities
+  const filteredOpportunities = closed
     .filter((opp) => {
       const matchesSearch =
         (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -145,22 +104,22 @@ export default function WonOpportunitiesPage() {
         case 'closeDate':
           return new Date(b.closeDate).getTime() - new Date(a.closeDate).getTime();
         case 'daysToClose':
-          return a.daysToClose - b.daysToClose;
+          return (a.daysToClose ?? Infinity) - (b.daysToClose ?? Infinity);
         default:
           return 0;
       }
     });
 
   // Handler for Case Study button
-  const handleGenerateCaseStudy = (opp: WonOpportunity) => {
-    downloadCaseStudyPdf(opp);
+  const handleGenerateCaseStudy = (opp: OpportunityRow) => {
+    downloadCaseStudyPdf({ ...opp, competitorName: opp.competitor });
     addToast({ title: 'Case Study Draft', message: `Downloaded a draft for "${opp.name}" from the deal record.`, variant: 'success' });
   };
 
   return (
     <div className="p-3">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -176,7 +135,7 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Revenue</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                {compactMoney(Number(stats.totalRevenue) || 0, sharedCurrency(opportunities))}
+                {compactMoney(Number(stats.totalRevenue) || 0, sharedCurrency(closed))}
               </p>
             </div>
             <Banknote className="h-4 w-4 text-gray-400" />
@@ -188,7 +147,7 @@ export default function WonOpportunitiesPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Deal Size</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                {compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(opportunities))}
+                {compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(closed))}
               </p>
             </div>
             <Target className="h-4 w-4 text-gray-400" />
@@ -199,19 +158,9 @@ export default function WonOpportunitiesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Days to Close</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysToClose}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysToClose ?? '—'}</p>
             </div>
             <Clock className="h-4 w-4 text-gray-400" />
-          </div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Avg Discount</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDiscountPercent}%</p>
-            </div>
-            <Award className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -272,13 +221,13 @@ export default function WonOpportunitiesPage() {
                     <div
                       className="bg-green-500 h-2 rounded-full"
                       style={{
-                        width: `${(count / (opportunities.length || 1)) * 100}%`,
+                        width: `${(count / (closed.length || 1)) * 100}%`,
                       }}
                     ></div>
                   </div>
                 </div>
                 <span className="ml-4 text-sm font-semibold text-gray-700">
-                  {count} ({percentText(count, opportunities.length, 0)}%)
+                  {count} ({percentText(count, closed.length, 0)}%)
                 </span>
               </div>
             ))}
@@ -312,7 +261,7 @@ export default function WonOpportunitiesPage() {
           </select>
           <select
             value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
+            onChange={(e) => setSelectedPeriod(e.target.value as ClosePeriod)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Time</option>
@@ -349,7 +298,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Users className="h-4 w-4 mr-2" />
-                    <span>{opp.contactName}</span>
+                    <span>{opp.contactName || '—'}</span>
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Calendar className="h-4 w-4 mr-2" />
@@ -357,7 +306,7 @@ export default function WonOpportunitiesPage() {
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Clock className="h-4 w-4 mr-2" />
-                    <span>{opp.daysToClose} days to close</span>
+                    <span>{opp.daysToClose === null ? 'Days to close not known' : `${opp.daysToClose} days to close`}</span>
                   </div>
                 </div>
 
@@ -375,26 +324,17 @@ export default function WonOpportunitiesPage() {
                 <div className="flex items-center space-x-3 text-sm">
                   <div>
                     <span className="text-gray-500">Owner: </span>
-                    <span className="font-semibold text-gray-900">{opp.owner}</span>
+                    <span className="font-semibold text-gray-900">{opp.owner || '—'}</span>
                   </div>
                   <div>
                     <span className="text-gray-500">Source: </span>
-                    <span className="font-semibold text-gray-900">{opp.source}</span>
+                    <span className="font-semibold text-gray-900">{opp.source || '—'}</span>
                   </div>
                   <div>
                     <span className="text-gray-500">Beat: </span>
-                    <span className="font-semibold text-gray-900">{opp.competitorName}</span>
+                    <span className="font-semibold text-gray-900">{opp.competitor || 'Not recorded'}</span>
                   </div>
                 </div>
-
-                {opp.testimonial && (
-                  <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded">
-                    <div className="flex items-start">
-                      <Sparkles className="h-4 w-4 text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                      <p className="text-sm italic text-gray-700">"{opp.testimonial}"</p>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Right Side - Value Info */}
@@ -404,16 +344,6 @@ export default function WonOpportunitiesPage() {
                   <p className="text-xl font-semibold text-gray-900 mb-2">
                     {compactMoney(Number(opp.value) || 0, opp.currency)}
                   </p>
-                  {opp.discountPercent > 0 && (
-                    <div className="text-sm">
-                      <p className="text-gray-500 line-through">
-                        {compactMoney(Number(opp.initialValue) || 0, opp.currency)}
-                      </p>
-                      <p className="text-gray-600 font-semibold">
-                        {Number(opp.discountPercent ?? 0).toFixed(1)}% discount
-                      </p>
-                    </div>
-                  )}
                 </div>
                 <div className="mt-3 space-y-2">
                   <Button
@@ -440,16 +370,17 @@ export default function WonOpportunitiesPage() {
               <div className="flex items-center space-x-2">
                 <Award className="h-4 w-4 text-green-600" />
                 <span className="text-sm font-medium text-gray-500">Win Reason:</span>
-                <span className="text-sm font-semibold text-gray-900">{opp.winReason}</span>
+                <span className="text-sm font-semibold text-gray-900">{opp.winReason || 'Not recorded'}</span>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      {filteredOpportunities.length === 0 && (
+      <CrmDataState loading={loading} error={error} />
+      {!loading && !error && filteredOpportunities.length === 0 && (
         <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
-          <Trophy className="h-5 w-5 text-gray-400 mb-3" />
+          <Trophy className="mx-auto h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No won opportunities found matching your criteria</p>
         </div>
       )}

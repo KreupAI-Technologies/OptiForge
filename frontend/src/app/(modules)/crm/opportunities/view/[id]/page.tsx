@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRecordActivity } from '@/components/crm/use-record-activity';
+import { CloseDealDialog } from '@/components/crm/CloseDealDialog';
 import { Shell } from '@/components/sales/DialogShell';
 import { lookup } from '@/lib/lookup';
 import { currencySign, sharedCurrency } from '@/lib/currency';
@@ -183,7 +184,9 @@ export default function ViewOpportunityPage() {
             requirements: [
               ['Next Step', raw.nextStep],
               ['Product Interest', (raw.productInterest ?? []).join(', ')],
-              ['Competitors', raw.competitors],
+              ['Win Reason', raw.winReason],
+              ['Loss Reason', raw.lossReason],
+              ['Competitors', raw.competitor || raw.competitors],
               ['Customer Requirements', raw.customerRequirements],
               ['Pain Points', raw.painPoints],
               ['Decision Criteria', raw.decisionCriteria],
@@ -253,6 +256,7 @@ export default function ViewOpportunityPage() {
   );
 
   const [stageDraft, setStageDraft] = useState<Opportunity['stage'] | null>(null);
+  const [closing, setClosing] = useState<'closed_won' | 'closed_lost' | null>(null);
   const [stageBusy, setStageBusy] = useState(false);
   const [stageError, setStageError] = useState<string | null>(null);
   const handleUpdateStage = () => {
@@ -261,12 +265,17 @@ export default function ViewOpportunityPage() {
   };
   const saveStage = async () => {
     if (!opportunity || !stageDraft) return;
+    if (stageDraft === 'closed_won' || stageDraft === 'closed_lost') {
+      setClosing(stageDraft);
+      setStageDraft(null);
+      return;
+    }
     setStageBusy(true);
     setStageError(null);
     try {
       await crmService.opportunities.update(opportunity.id, { stage: stageDraft } as any);
-      setOpportunity({ ...opportunity, stage: stageDraft });
       setStageDraft(null);
+      setReloadKey((k) => k + 1);
       addToast({ title: 'Stage updated', message: stageLabels[stageDraft], variant: 'success' });
     } catch (e) {
       setStageError(e instanceof Error ? e.message : 'Could not update the stage');
@@ -310,7 +319,7 @@ export default function ViewOpportunityPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.refresh()}
+              onClick={() => setReloadKey((k) => k + 1)}
               className="text-red-700"
             >
               Retry
@@ -768,6 +777,19 @@ export default function ViewOpportunityPage() {
             ))}
           </select>
         </Shell>
+      )}
+      {closing && (
+        <CloseDealDialog
+          dealName={opportunity.name}
+          won={closing === 'closed_won'}
+          onCancel={() => setClosing(null)}
+          onConfirm={async (result) => {
+            await crmService.opportunities.update(opportunity.id, { stage: closing, ...result } as any);
+            addToast({ title: 'Stage updated', message: stageLabels[closing], variant: 'success' });
+            setClosing(null);
+            setReloadKey((k) => k + 1);
+          }}
+        />
       )}
     </div>
   );

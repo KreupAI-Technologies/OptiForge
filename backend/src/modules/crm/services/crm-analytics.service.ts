@@ -3,7 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
 import { Lead, LeadStatus } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
-import { InteractionsService } from '../interactions.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { interactionAnalysis } from '../engines/interaction-analysis';
+import { CrmOpportunitiesService } from './crm-opportunities.service';
 import { conversionReport } from '../engines/conversion-report';
 import { forecastReport } from '../engines/forecast-report';
 import { SalesTarget } from '../../sales/entities/sales-target.entity';
@@ -27,7 +29,8 @@ export class CrmAnalyticsService {
     private readonly leadRepo: Repository<Lead>,
     @InjectRepository(CrmCustomer)
     private readonly customerRepo: Repository<CrmCustomer>,
-    private readonly interactionsService: InteractionsService,
+    private readonly opportunities: CrmOpportunitiesService,
+    private readonly prisma: PrismaService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -137,10 +140,10 @@ export class CrmAnalyticsService {
     };
   }
 
-  /** Opportunity/pipeline forecast aggregated over crm_leads (open pipeline). */
+  /** Forecast over the opportunities and the leads that are not one yet. */
   async getForecast(): Promise<any> {
     const [leads, targets] = await Promise.all([
-      this.leadRepo.find(),
+      this.opportunities.deals(),
       this.dataSource.getRepository(SalesTarget).find(),
     ]);
 
@@ -185,49 +188,20 @@ export class CrmAnalyticsService {
     };
   }
 
-  /** Interaction analysis aggregated over the stored interactions. */
-  async getInteractionAnalysis(days = 0): Promise<any> {
-    const since = periodStart(days);
-    const interactions = (await this.interactionsService.findAll()).filter((i) =>
-      inPeriod(i.dateTime, since),
-    );
-    const total = interactions.length;
-
-    const typeMap = new Map<string, number>();
-    const outcomeMap = new Map<string, number>();
-    const performerMap = new Map<string, number>();
-    let followUps = 0;
-
-    for (const i of interactions) {
-      const type = i.type || 'other';
-      typeMap.set(type, (typeMap.get(type) || 0) + 1);
-
-      const outcome = i.outcome || 'unspecified';
-      outcomeMap.set(outcome, (outcomeMap.get(outcome) || 0) + 1);
-
-      const performer = i.performedBy || 'Unassigned';
-      performerMap.set(performer, (performerMap.get(performer) || 0) + 1);
-
-      if (i.followUpRequired) followUps += 1;
-    }
-
-    return {
-      periodDays: days,
-      totalInteractions: total,
-      followUpsRequiredCount: followUps,
-      byType: Array.from(typeMap.entries()).map(([type, count]) => ({
-        type,
-        count,
-      })),
-      byOutcome: Array.from(outcomeMap.entries()).map(([outcome, count]) => ({
-        outcome,
-        count,
-      })),
-      byPerformer: Array.from(performerMap.entries()).map(([performer, count]) => ({
-        performer,
-        count,
-      })),
-    };
+  /** Interaction analysis over crm_interactions, where the screens store them. */
+  async getInteractionAnalysis(days = 0): Promise<ReturnType<typeof interactionAnalysis>> {
+    const rows = await this.prisma.crmInteraction.findMany({
+      where: { isActive: true },
+      select: {
+        type: true,
+        outcome: true,
+        performedByName: true,
+        dateTime: true,
+        duration: true,
+        followUpRequired: true,
+      },
+    });
+    return interactionAnalysis(rows, days);
   }
 
   /** Customer analytics aggregated over crm_customers. */
@@ -309,7 +283,10 @@ export class CrmAnalyticsService {
 
   /** Revenue analytics aggregated over crm_customers (won revenue) + crm_leads (pipeline). */
   async getRevenueAnalytics(): Promise<any> {
-    const [customers, leads] = await Promise.all([this.customerRepo.find(), this.leadRepo.find()]);
+    const [customers, leads] = await Promise.all([
+      this.customerRepo.find(),
+      this.opportunities.deals(),
+    ]);
 
     const realizedRevenue = customers.reduce((s, c) => s + num(c.lifetimeValue), 0);
     const wonLeads = leads.filter((l) => l.status === LeadStatus.WON);
@@ -330,7 +307,7 @@ export class CrmAnalyticsService {
       segMap.set(seg, (segMap.get(seg) || 0) + num(c.lifetimeValue));
     }
 
-    // Won revenue by close month (from leads).
+    // Won revenue by close month (from deals).
     const monthMap = new Map<string, number>();
     for (const l of wonLeads) {
       let key = 'Unscheduled';
@@ -358,10 +335,10 @@ export class CrmAnalyticsService {
     };
   }
 
-  /** Sales-team performance aggregated over crm_leads by owner/assignee. */
+  /** Sales-team performance over opportunities and leads by owner/assignee. */
   async getTeamAnalytics(days = 0): Promise<any> {
     const since = periodStart(days);
-    const leads = (await this.leadRepo.find()).filter((l) => inPeriod(l.createdAt, since));
+    const leads = (await this.opportunities.deals()).filter((l) => inPeriod(l.createdAt, since));
 
     const memberMap = new Map<
       string,
@@ -465,8 +442,8 @@ export class CrmAnalyticsService {
   /** Pipeline forecast (alias/extension of getForecast for the advanced-features view). */
   async getPipelineForecast(): Promise<any> {
     const base = await this.getForecast();
-    const leads = await this.leadRepo.find();
-    const open = leads.filter((l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST);
+    const deals = await this.opportunities.deals();
+    const open = deals.filter((l) => l.status !== LeadStatus.WON && l.status !== LeadStatus.LOST);
 
     // Confidence bands based on probability.
     const bands = { high: 0, medium: 0, low: 0 };

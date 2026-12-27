@@ -8,6 +8,7 @@ function mockFetchOnce(body: unknown, ok = true, status = 200) {
     status,
     statusText: ok ? 'OK' : 'Error',
     json: async () => body,
+    text: async () => (body === undefined ? '' : JSON.stringify(body)),
   });
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
@@ -81,5 +82,10 @@ describe('crmService', () => {
     await expect(crmService.contacts.getById('missing')).rejects.toThrow(
       'API Error',
     );
+  });
+
+  it('says the record was not found, not a JSON error, when the server replies without a body', async () => {
+    mockFetchOnce(undefined);
+    await expect(crmService.contacts.getById('gone')).rejects.toThrow('Contact not found');
   });
 });

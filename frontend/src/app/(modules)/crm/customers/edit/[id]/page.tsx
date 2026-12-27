@@ -4,6 +4,7 @@ import { listStart } from '@/lib/option-lists';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { customerForm, customerPayload } from '@/lib/crm/customer-record';
 import { crmService } from '@/services/crm.service';
 import {
   ArrowLeft,
@@ -322,14 +323,16 @@ export default function EditCustomerPage() {
       try {
         const raw: any = await crmService.customers.getById(customerId);
         if (active && raw) {
-          setFormData((prev) => ({
-            ...prev,
-            ...raw,
-            customerName: raw.customerName ?? raw.name ?? prev.customerName,
-          }));
+          setFormData((prev) => customerForm(prev, raw));
+          setLoaded(true);
         }
       } catch (err) {
-        // keep empty defaults on failure
+        if (active)
+          addToast({
+            title: 'Customer not loaded',
+            message: err instanceof Error ? err.message : 'Please try again.',
+            variant: 'error',
+          });
       }
     })();
     return () => {
@@ -337,6 +340,7 @@ export default function EditCustomerPage() {
     };
   }, [customerId]);
 
+  const [loaded, setLoaded] = useState(false);
   const [newTag, setNewTag] = useState('');
   const [newAddress, setNewAddress] = useState<Partial<Address>>({
     addressType: 'billing',
@@ -485,12 +489,10 @@ export default function EditCustomerPage() {
   };
 
   const handleSubmit = async () => {
+    // Saving a form that never loaded would empty the customer.
+    if (!loaded) return;
     try {
-      const payload: any = {
-        ...formData,
-        name: formData.customerName,
-        creditLimit: Number(formData.creditLimit) || 0,
-      };
+      const payload = customerPayload(formData);
       await crmService.customers.update(customerId, payload);
       addToast({
         title: 'Customer Updated',

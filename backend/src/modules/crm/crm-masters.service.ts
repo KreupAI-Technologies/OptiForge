@@ -3,6 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmCampaign } from './entities/crm-campaign.entity';
+import { Lead, LeadStatus } from './entities/lead.entity';
+import { stampWonAt } from './engines/conversion-report';
+import { campaignFigures } from './engines/campaign-figures';
+import { leadStatusForStage, stageFields } from './engines/opportunity-view';
 import { nextDocumentNumberPrisma } from '../../common/numbering';
 import { CreateCampaignDto, UpdateCampaignDto } from './dto/campaign.dto';
 
@@ -16,8 +20,9 @@ export function campaignView(c: CrmCampaign) {
     ...c,
     assignedToName: c.owner ?? null,
     objective: (c.goals?.objective as string | undefined) ?? null,
-    totalLeads: Number(c.metrics?.totalLeads ?? 0),
+    totalLeads: campaignFigures(c.metrics).leads,
     actualCost: Number(c.spent ?? 0),
+    figures: campaignFigures(c.metrics),
   };
 }
 
@@ -45,7 +50,11 @@ export class CrmMastersService {
   // ===========================
 
   private async findByIdOrThrow<T>(model: any, id: string, modelName: string): Promise<T> {
-    const record = await model.findUnique({ where: { id } });
+    return this.found<T>(await model.findUnique({ where: { id } }), id, modelName);
+  }
+
+  /** The record, or a 404. A bare null would reach the browser as an empty 200 answer. */
+  private found<T>(record: T | null, id: string, modelName: string): T {
     if (!record) {
       throw new NotFoundException(`${modelName} with id ${id} not found`);
     }
@@ -181,7 +190,7 @@ export class CrmMastersService {
   }
 
   async findOpportunityById(id: string) {
-    return this.prisma.crmOpportunity.findUnique({
+    const record = await this.prisma.crmOpportunity.findUnique({
       where: { id },
       include: {
         contact: true,
@@ -190,6 +199,7 @@ export class CrmMastersService {
         contracts: { orderBy: { createdAt: 'desc' } },
       },
     });
+    return this.found(record, id, 'Opportunity');
   }
 
   async createOpportunity(data: any) {
@@ -206,14 +216,38 @@ export class CrmMastersService {
     return this.prisma.crmOpportunity.create({
       data: {
         ...data,
+        ...stageFields(null, data),
         opportunityNumber,
       },
     });
   }
 
   async updateOpportunity(id: string, data: any) {
-    await this.findByIdOrThrow(this.prisma.crmOpportunity, id, 'Opportunity');
-    return this.prisma.crmOpportunity.update({ where: { id }, data });
+    const before = await this.findByIdOrThrow<{ stage: string }>(
+      this.prisma.crmOpportunity,
+      id,
+      'Opportunity',
+    );
+    const saved = await this.prisma.crmOpportunity.update({
+      where: { id },
+      data: { ...data, ...stageFields(before, data) },
+    });
+    if (saved.stage !== before.stage) await this.followOnLead(saved);
+    return saved;
+  }
+
+  /** The lead an opportunity came from takes the status its stage stands for. */
+  private async followOnLead(opportunity: { stage: string; customFields: unknown }) {
+    const leadId = (opportunity.customFields as { leadId?: string } | null)?.leadId;
+    const status = leadStatusForStage(opportunity.stage);
+    if (!leadId || !status) return;
+    const leads = this.campaignRepo.manager.getRepository(Lead);
+    const lead = await leads.findOne({ where: { id: leadId } });
+    if (!lead || lead.status === status) return;
+    const previous = lead.status;
+    lead.status = status as LeadStatus;
+    stampWonAt(lead, previous);
+    await leads.save(lead);
   }
 
   async deleteOpportunity(id: string) {
@@ -469,13 +503,14 @@ export class CrmMastersService {
   }
 
   async findQuoteById(id: string) {
-    return this.prisma.crmQuote.findUnique({
+    const record = await this.prisma.crmQuote.findUnique({
       where: { id },
       include: {
         opportunity: true,
         contracts: true,
       },
     });
+    return this.found(record, id, 'Quote');
   }
 
   async createQuote(data: any) {
@@ -596,13 +631,14 @@ export class CrmMastersService {
   }
 
   async findContractById(id: string) {
-    return this.prisma.crmContract.findUnique({
+    const record = await this.prisma.crmContract.findUnique({
       where: { id },
       include: {
         opportunity: true,
         quote: true,
       },
     });
+    return this.found(record, id, 'Contract');
   }
 
   async createContract(data: any) {
@@ -688,12 +724,13 @@ export class CrmMastersService {
   }
 
   async findTicketById(id: string) {
-    return this.prisma.crmSupportTicket.findUnique({
+    const record = await this.prisma.crmSupportTicket.findUnique({
       where: { id },
       include: {
         sla: true,
       },
     });
+    return this.found(record, id, 'Support ticket');
   }
 
   async createTicket(data: any) {
@@ -934,6 +971,7 @@ export class CrmMastersService {
 
     return this.prisma.crmKnowledgeArticle.create({
       data: {
+        ...(data.status === 'published' ? { publishedDate: new Date() } : {}),
         ...data,
         articleNumber,
       },
@@ -1071,13 +1109,14 @@ export class CrmMastersService {
   }
 
   async findSalesTerritoryById(id: string) {
-    return this.prisma.crmSalesTerritory.findUnique({
+    const record = await this.prisma.crmSalesTerritory.findUnique({
       where: { id },
       include: {
         parentTerritory: true,
         childTerritories: true,
       },
     });
+    return this.found(record, id, 'Sales territory');
   }
 
   async createSalesTerritory(data: any) {

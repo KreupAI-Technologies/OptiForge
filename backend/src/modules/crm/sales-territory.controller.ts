@@ -24,7 +24,7 @@ export class SalesTerritoryController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.territoryService.findOne(id);
+    return this.territoryService.findOneWithResults(id);
   }
 
   @Post()

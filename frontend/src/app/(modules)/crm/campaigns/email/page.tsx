@@ -32,6 +32,9 @@ export default function EmailCampaignsPage() {
 
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
 
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -58,18 +61,29 @@ export default function EmailCampaignsPage() {
             from: c?.from ?? '',
           })),
         );
-      } catch {
-        if (active) setCampaigns([]);
+      } catch (err) {
+        if (active) setActionError(err instanceof Error ? err.message : 'Could not load the email campaigns');
       }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'draft' | 'scheduled' | 'sending' | 'sent' | 'paused'>('all');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [campaignToDelete, setCampaignToDelete] = useState<EmailCampaign | null>(null);
+
+  /** Stores a change, then reads the list again; a refusal is shown above the list. */
+  const run = async (change: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await change();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   const handleViewCampaign = (campaign: EmailCampaign) => {
     router.push(`/crm/campaigns/email/view/${campaign.id}`);
@@ -79,29 +93,16 @@ export default function EmailCampaignsPage() {
     router.push(`/crm/campaigns/email/edit/${campaign.id}`);
   };
 
-  const handleCopyCampaign = (campaign: EmailCampaign) => {
-    const newCampaign = {
-      ...campaign,
-      id: Date.now().toString(),
-      name: `${campaign.name} (Copy)`,
-      status: 'draft' as const,
-      sent: 0,
-      delivered: 0,
-      opened: 0,
-      clicked: 0,
-      bounced: 0,
-      unsubscribed: 0,
-      sentDate: undefined,
-      scheduledDate: undefined,
-    };
-    setCampaigns([...campaigns, newCampaign]);
-  };
+  // The copy starts as a draft without results.
+  const handleCopyCampaign = ({ name, subject, audience, template, from }: EmailCampaign) =>
+    run(() =>
+      crmService.emailCampaigns.create({ name: `${name} (Copy)`, subject, audience, template, from, status: 'draft' }),
+    );
 
-  const handlePlayCampaign = (campaign: EmailCampaign) => {
-    setCampaigns(campaigns.map(c =>
-      c.id === campaign.id ? { ...c, status: 'sending' } : c
-    ));
-  };
+  const handleResumeCampaign = (campaign: EmailCampaign) =>
+    run(() =>
+      crmService.emailCampaigns.update(campaign.id, { status: campaign.scheduledDate ? 'scheduled' : 'draft' }),
+    );
 
   const handleDeleteClick = (campaign: EmailCampaign) => {
     setCampaignToDelete(campaign);
@@ -158,6 +159,11 @@ export default function EmailCampaignsPage() {
 
   return (
     <div className="p-3">
+      {actionError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       <div className="mb-3">
         {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
@@ -308,10 +314,10 @@ export default function EmailCampaignsPage() {
                   {campaign.status === 'paused' && (
                     <Button
                       variant="outline"
-                      onClick={() => handlePlayCampaign(campaign)}
+                      onClick={() => handleResumeCampaign(campaign)}
                     >
                       <Play />
-                      <span className="text-green-600">Play</span>
+                      <span className="text-green-600">Resume</span>
                     </Button>
                   )}
                   <Button

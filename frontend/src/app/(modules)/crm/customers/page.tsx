@@ -2,6 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
+import { useSavedFilters } from '@/lib/crm/use-saved-filters';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, User, Calendar, TrendingUp, Banknote, Download, Filter, ArrowUpDown, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, Users, Zap } from 'lucide-react';
@@ -104,6 +105,7 @@ export default function CustomersPage() {
   const { addToast } = useToast();
 
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [visitFor, setVisitFor] = useState<Customer | null>(null);
   const visitActivity = useRecordActivity(
@@ -151,8 +153,8 @@ export default function CustomersPage() {
             billingBlock: Boolean(c?.billingBlock),
           })),
         );
-      } catch {
-        if (active) setCustomers([]);
+      } catch (err) {
+        if (active) setLoadError(err instanceof Error ? err.message : 'The customers could not be loaded.');
       }
     })();
     return () => {
@@ -199,7 +201,7 @@ export default function CustomersPage() {
   const [showImportDialog, setShowImportDialog] = useState(false);
 
   // Save/Load Filters State
-  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
+  const { filters: savedFilters, add: addSavedFilter } = useSavedFilters<SavedFilter>('customers');
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
   const [filterName, setFilterName] = useState('');
 
@@ -482,7 +484,7 @@ export default function CustomersPage() {
   };
 
   // Save Filter
-  const handleSaveFilter = () => {
+  const handleSaveFilter = async () => {
     if (!filterName.trim()) return;
 
     const newFilter: SavedFilter = {
@@ -500,7 +502,16 @@ export default function CustomersPage() {
       }
     };
 
-    setSavedFilters([...savedFilters, newFilter]);
+    try {
+      await addSavedFilter(newFilter);
+    } catch (err) {
+      addToast({
+        title: 'Filter not saved',
+        message: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+      return;
+    }
     setShowSaveFilterDialog(false);
     setFilterName('');
     addToast({
@@ -577,7 +588,10 @@ export default function CustomersPage() {
 
   return (
     <div className="p-3">
-      {/* Stats with Add Button */}
+      {/* Stats      {loadError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
+ with Add Button */}
       <div className="mb-2 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
           <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

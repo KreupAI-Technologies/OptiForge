@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import { analyseLoss } from '@/components/crm/loss-analysis';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
-import { leadService } from '@/services/lead.service';
 import {
   XCircle,
   TrendingDown,
@@ -20,87 +19,52 @@ import {
   Banknote,
   Clock,
   Target,
-  AlertCircle,
   FileText,
-  MessageSquare,
   Info,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { compactMoney, sharedCurrency } from '@/lib/currency';
-
-interface LostOpportunity {
-  id: string;
-  name: string;
-  accountName: string;
-  contactName: string;
-  value: number;
-  lostDate: string;
-  daysInPipeline: number;
-  owner: string;
-  products: string[];
-  source: string;
-  stage: string;
-  lostReason: string;
-  lostToCompetitor: string;
-  competitorPrice?: number;
-  ourPrice: number;
-  feedback?: string;
-  createdDate: string;
-  followUpDate?: string;
-  canReopen: boolean; currency?: string;
-}
+import CrmDataState from '@/components/crm/CrmDataState';
+import {
+  averageDays,
+  countBy,
+  opportunityRow,
+  type OpportunityRow,
+} from '@/lib/crm/opportunity-stages';
 
 export default function LostOpportunitiesPage() {
   const router = useRouter();
   const { addToast } = useToast();
-  const [opportunities, setOpportunities] = useState<LostOpportunity[]>([]);
+  const [opportunities, setOpportunities] = useState<OpportunityRow[]>([]);
   const [reopeningId, setReopeningId] = useState<string | null>(null);
-  const [analysing, setAnalysing] = useState<LostOpportunity | null>(null);
+  const [analysing, setAnalysing] = useState<OpportunityRow | null>(null);
 
-  // Lost opportunities are leads with status "lost"; reopening puts the lead back to qualified.
-  const handleReopen = async (opp: LostOpportunity) => {
-    if (!window.confirm(`Reopen "${opp.name}"? It goes back into the pipeline as qualified.`)) return;
+  const handleReopen = async (opp: OpportunityRow) => {
+    if (!window.confirm(`Reopen "${opp.name}"? It goes back into the pipeline at Qualification.`)) return;
     setReopeningId(opp.id);
     try {
-      await leadService.updateLead(opp.id, { status: 'qualified' });
+      await crmService.opportunities.update(opp.id, { stage: 'qualification', lossReason: null } as any);
       setOpportunities((prev) => prev.filter((o) => o.id !== opp.id));
-      addToast({ title: 'Opportunity reopened', message: `${opp.name} is back in the pipeline as qualified.`, variant: 'success' });
+      addToast({ title: 'Opportunity reopened', message: `${opp.name} is back in the pipeline at Qualification.`, variant: 'success' });
     } catch (e) {
       addToast({ title: 'Could not reopen', message: e instanceof Error ? e.message : 'Update failed', variant: 'error' });
     } finally {
       setReopeningId(null);
     }
   };
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       try {
         const data = await crmService.opportunityViews.getLost();
-        if (!active) return;
-        const rows = Array.isArray(data?.opportunities) ? data.opportunities : [];
-        setOpportunities(
-          rows.map((o: any) => ({
-            id: String(o?.id ?? ''),
-            name: o?.name ?? '',
-            accountName: o?.account ?? '',
-            contactName: o?.contact ?? '',
-            value: Number(o?.value ?? 0),
-            lostDate: o?.expectedCloseDate ?? '',
-            daysInPipeline: 0,
-            owner: o?.owner ?? '',
-            products: [],
-            source: o?.source ?? '',
-            stage: o?.stage ?? '',
-            lostReason: '',
-            lostToCompetitor: '',
-            ourPrice: Number(o?.value ?? 0),
-            createdDate: '',
-            canReopen: true, currency: o?.currency,
-          })),
-        );
-      } catch {
-        if (active) setOpportunities([]);
+        if (active) setOpportunities((data?.opportunities ?? []).map(opportunityRow));
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : 'Could not load the lost opportunities');
+      } finally {
+        if (active) setLoading(false);
       }
     })();
     return () => {
@@ -112,38 +76,16 @@ export default function LostOpportunitiesPage() {
   const [sortBy, setSortBy] = useState('lostDate');
 
   // Calculate statistics
+  const totalValue = opportunities.reduce((sum, opp) => sum + opp.value, 0);
   const stats = {
     totalLost: opportunities.length,
-    totalValue: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0),
-    avgDealSize: opportunities.reduce((sum, opp) => sum + (Number(opp.value) || 0), 0) / (opportunities.length || 1),
-    avgDaysInPipeline: Math.round(
-      opportunities.reduce((sum, opp) => sum + (Number(opp.daysInPipeline) || 0), 0) / (opportunities.length || 1)
-    ),
-    canReopenCount: opportunities.filter((opp) => opp.canReopen).length,
-    priceLosses: opportunities.filter((opp) => opp.lostReason === 'Price too high').length,
+    totalValue,
+    avgDealSize: totalValue / (opportunities.length || 1),
+    avgDaysInPipeline: averageDays(opportunities.map((opp) => opp.daysToClose)),
   };
 
-  // Loss reasons breakdown
-  const lossReasonCounts = opportunities.reduce((acc, opp) => {
-    acc[opp.lostReason] = (acc[opp.lostReason] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  const topLossReasons = Object.entries(lossReasonCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  // Competitor analysis
-  const competitorWins = opportunities.reduce((acc, opp) => {
-    if (opp.lostToCompetitor && opp.lostToCompetitor !== 'N/A - Project on hold') {
-      acc[opp.lostToCompetitor] = (acc[opp.lostToCompetitor] || 0) + 1;
-    }
-    return acc;
-  }, {} as Record<string, number>);
-
-  const topCompetitors = Object.entries(competitorWins)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
+  const topLossReasons = countBy(opportunities.map((opp) => opp.lossReason)).slice(0, 5);
+  const topCompetitors = countBy(opportunities.map((opp) => opp.competitor)).slice(0, 5);
 
   const filteredOpportunities = opportunities
     .filter((opp) => {
@@ -151,7 +93,7 @@ export default function LostOpportunitiesPage() {
         (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (opp.accountName ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       const matchesReason =
-        lostReasonFilter === 'all' || opp.lostReason === lostReasonFilter;
+        lostReasonFilter === 'all' || opp.lossReason === lostReasonFilter;
       return matchesSearch && matchesReason;
     })
     .sort((a, b) => {
@@ -159,9 +101,9 @@ export default function LostOpportunitiesPage() {
         case 'value':
           return b.value - a.value;
         case 'lostDate':
-          return new Date(b.lostDate).getTime() - new Date(a.lostDate).getTime();
+          return new Date(b.closeDate).getTime() - new Date(a.closeDate).getTime();
         case 'daysInPipeline':
-          return b.daysInPipeline - a.daysInPipeline;
+          return (b.daysToClose ?? 0) - (a.daysToClose ?? 0);
         default:
           return 0;
       }
@@ -185,14 +127,14 @@ export default function LostOpportunitiesPage() {
   };
 
   // Handler for Analysis button
-  const handleAnalyzeLoss = (opp: LostOpportunity) => {
+  const handleAnalyzeLoss = (opp: OpportunityRow) => {
     setAnalysing(opp);
   };
 
   return (
     <div className="p-3">
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -231,19 +173,9 @@ export default function LostOpportunitiesPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Days</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysInPipeline}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.avgDaysInPipeline ?? '—'}</p>
             </div>
             <Clock className="h-4 w-4 text-gray-400" />
-          </div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Can Reopen</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">{stats.canReopenCount}</p>
-            </div>
-            <RotateCcw className="h-4 w-4 text-gray-400" />
           </div>
         </div>
       </div>
@@ -326,7 +258,7 @@ export default function LostOpportunitiesPage() {
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Reasons</option>
-            {Object.keys(lossReasonCounts).map((reason) => (
+            {countBy(opportunities.map((opp) => opp.lossReason)).map(([reason]) => (
               <option key={reason} value={reason}>
                 {reason}
               </option>
@@ -360,12 +292,6 @@ export default function LostOpportunitiesPage() {
                   <span className="px-1.5 py-0.5 bg-red-100 text-red-700 text-xs font-semibold rounded">
                     LOST
                   </span>
-                  {opp.canReopen && (
-                    <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded flex items-center">
-                      <RotateCcw className="h-3 w-3 mr-1" />
-                      Can Reopen
-                    </span>
-                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mb-2">
@@ -379,11 +305,11 @@ export default function LostOpportunitiesPage() {
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Calendar className="h-4 w-4 mr-2" />
-                    <span>Lost: {dateText(opp.lostDate)}</span>
+                    <span>Lost: {dateText(opp.closeDate)}</span>
                   </div>
                   <div className="flex items-center text-gray-600">
                     <Clock className="h-4 w-4 mr-2" />
-                    <span>{opp.daysInPipeline} days in pipeline</span>
+                    <span>{opp.daysToClose === null ? 'Days in pipeline not known' : `${opp.daysToClose} days in pipeline`}</span>
                   </div>
                 </div>
 
@@ -391,10 +317,10 @@ export default function LostOpportunitiesPage() {
                 <div className="mb-2">
                   <span
                     className={`px-1.5 py-0.5 text-xs font-semibold rounded border ${getLostReasonColor(
-                      opp.lostReason
+                      opp.lossReason
                     )}`}
                   >
-                    {opp.lostReason}
+                    {opp.lossReason || 'Reason not recorded'}
                   </span>
                 </div>
 
@@ -411,68 +337,14 @@ export default function LostOpportunitiesPage() {
 
                 <div className="grid grid-cols-2 gap-2 text-sm mb-2">
                   <div>
-                    <span className="text-gray-500">Stage: </span>
-                    <span className="font-semibold text-gray-900">{opp.stage}</span>
-                  </div>
-                  <div>
                     <span className="text-gray-500">Owner: </span>
                     <span className="font-semibold text-gray-900">{opp.owner}</span>
                   </div>
                   <div>
                     <span className="text-gray-500">Lost to: </span>
-                    <span className="font-semibold text-red-700">{opp.lostToCompetitor}</span>
+                    <span className="font-semibold text-red-700">{opp.competitor || 'Not recorded'}</span>
                   </div>
-                  {opp.followUpDate && (
-                    <div>
-                      <span className="text-gray-500">Follow-up: </span>
-                      <span className="font-semibold text-green-700">
-                        {dateText(opp.followUpDate)}
-                      </span>
-                    </div>
-                  )}
                 </div>
-
-                {/* Price Comparison */}
-                {opp.competitorPrice && (
-                  <div className="mb-2 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-gray-600">Our Price</p>
-                        <p className="text-base font-semibold text-gray-900">
-                          {compactMoney(Number(opp.ourPrice) || 0, opp.currency)}
-                        </p>
-                      </div>
-                      <AlertCircle className="h-4 w-4 text-amber-600" />
-                      <div>
-                        <p className="text-sm text-gray-600">Competitor Price</p>
-                        <p className="text-base font-semibold text-red-700">
-                          {compactMoney(Number(opp.competitorPrice) || 0, opp.currency)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-600">Difference</p>
-                        <p className="text-base font-semibold text-amber-700">
-                          {compactMoney(opp.ourPrice - opp.competitorPrice, opp.currency)} (
-                          {percentText(opp.ourPrice - opp.competitorPrice, opp.ourPrice, 1)}
-                          %)
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Feedback */}
-                {opp.feedback && (
-                  <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded">
-                    <div className="flex items-start">
-                      <MessageSquare className="h-4 w-4 text-blue-600 mr-2 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-sm font-medium text-blue-900 mb-1">Customer Feedback</p>
-                        <p className="text-sm text-gray-700">"{opp.feedback}"</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
               {/* Right Side - Value Info */}
@@ -491,8 +363,7 @@ export default function LostOpportunitiesPage() {
                     <Eye />
                     <span>View Details</span>
                   </Button>
-                  {opp.canReopen && (
-                    <Button
+                                      <Button
                       type="button"
                       onClick={() => handleReopen(opp)}
                       disabled={reopeningId === opp.id}
@@ -501,7 +372,6 @@ export default function LostOpportunitiesPage() {
                       <RotateCcw />
                       <span>Reopen</span>
                     </Button>
-                  )}
                   <Button
                     variant="outline"
                     onClick={() => handleAnalyzeLoss(opp)}
@@ -517,9 +387,10 @@ export default function LostOpportunitiesPage() {
         ))}
       </div>
 
-      {filteredOpportunities.length === 0 && (
+      <CrmDataState loading={loading} error={error} />
+      {!loading && !error && filteredOpportunities.length === 0 && (
         <div className="text-center py-6 bg-white rounded-lg border border-gray-200">
-          <Info className="h-5 w-5 text-gray-400 mb-3" />
+          <Info className="mx-auto h-5 w-5 text-gray-400 mb-3" />
           <p className="text-gray-600">No lost opportunities found matching your criteria</p>
         </div>
       )}
@@ -537,32 +408,26 @@ export default function LostOpportunitiesPage() {
                 <button onClick={() => setAnalysing(null)} className="text-gray-500 hover:text-gray-800" aria-label="Close">✕</button>
               </div>
               <dl className="grid grid-cols-2 gap-2 text-sm">
-                <div><dt className="text-gray-500">Reason</dt><dd className="font-medium">{analysing.lostReason || '—'}</dd></div>
-                <div><dt className="text-gray-500">Lost to</dt><dd className="font-medium">{analysing.lostToCompetitor || '—'}</dd></div>
-                <div>
-                  <dt className="text-gray-500">Price gap vs competitor</dt>
-                  <dd className="font-medium">{a.priceGap === null ? 'competitor price not recorded' : `${fmt(a.priceGap)} (${a.priceGapPercent}%)`}</dd>
-                </div>
+                <div><dt className="text-gray-500">Reason</dt><dd className="font-medium">{analysing.lossReason || '—'}</dd></div>
+                <div><dt className="text-gray-500">Lost to</dt><dd className="font-medium">{analysing.competitor || '—'}</dd></div>
                 <div>
                   <dt className="text-gray-500">Days in pipeline</dt>
                   <dd className="font-medium">
-                    {analysing.daysInPipeline}
+                    {analysing.daysToClose ?? '—'}
                     {a.avgDaysInPipeline !== null && ` (other losses avg ${a.avgDaysInPipeline})`}
                   </dd>
                 </div>
               </dl>
               <div className="mt-3 space-y-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
                 <p>
-                  <strong>{a.sameReason.count}</strong> lost deals ({a.sameReason.share}%) give the reason &quot;{analysing.lostReason || '—'}&quot;, worth {fmt(a.sameReason.value)} in total.
+                  <strong>{a.sameReason.count}</strong> lost deals ({a.sameReason.share}%) give the reason &quot;{analysing.lossReason || '—'}&quot;, worth {fmt(a.sameReason.value)} in total.
                 </p>
                 {a.sameCompetitor && (
                   <p>
-                    <strong>{a.sameCompetitor.count}</strong> lost to {analysing.lostToCompetitor}, worth {fmt(a.sameCompetitor.value)}
-                    {a.sameCompetitor.avgPriceGapPercent !== null && `; on average we were ${a.sameCompetitor.avgPriceGapPercent}% above their price`}.
+                    <strong>{a.sameCompetitor.count}</strong> lost to {analysing.competitor}, worth {fmt(a.sameCompetitor.value)}.
                   </p>
                 )}
                 <p><strong>{a.sameSource}</strong> lost deals came from the same source ({analysing.source || '—'}).</p>
-                {analysing.feedback && <p className="italic">Customer feedback: {analysing.feedback}</p>}
               </div>
               <div className="mt-3 flex justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={() => router.push(`/crm/opportunities/view/${analysing.id}`)}>Open deal</Button>

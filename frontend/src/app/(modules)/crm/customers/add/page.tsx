@@ -22,6 +22,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { customerPayload } from '@/lib/crm/customer-record';
 import { crmService } from '@/services/crm.service';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 import { companyCurrency } from '@/lib/currency';
@@ -455,11 +456,7 @@ export default function AddCustomerPage() {
 
   const handleSubmit = async () => {
     try {
-      const payload: any = {
-        ...formData,
-        name: formData.customerName,
-        creditLimit: Number(formData.creditLimit) || 0,
-      };
+      const payload = customerPayload(formData);
       await crmService.customers.create(payload);
       addToast({
         title: 'Customer Created',

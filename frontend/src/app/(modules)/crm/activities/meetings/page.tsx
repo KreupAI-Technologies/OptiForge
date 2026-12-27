@@ -25,7 +25,6 @@ interface Meeting {
   relatedType: 'lead' | 'opportunity' | 'customer' | 'internal';
   outcome?: string;
   nextSteps?: string[];
-  recordingUrl?: string;
   notes?: string;
 }
 
@@ -86,7 +85,6 @@ export default function MeetingsPage() {
           relatedType: (r.relatedType ?? 'internal') as Meeting['relatedType'],
           outcome: r.outcome ?? undefined,
           nextSteps: Array.isArray(r.tags) ? r.tags : [],
-          recordingUrl: undefined,
           notes: r.description ?? '',
         })));
       } catch (e: any) {
@@ -412,12 +410,6 @@ export default function MeetingsPage() {
                           ))}
                         </ul>
                       </div>
-                    )}
-                    {meeting.recordingUrl && (
-                      <a href={meeting.recordingUrl} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mt-2">
-                        <Video className="w-4 h-4" />
-                        View Recording
-                      </a>
                     )}
                   </div>
                 )}

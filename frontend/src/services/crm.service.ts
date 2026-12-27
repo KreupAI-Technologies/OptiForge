@@ -3,6 +3,7 @@
  * Comprehensive service for all CRM module API operations
  */
 
+import { CUSTOMER } from '@/lib/crm/customer-record';
 import { fromRecord, toRecord, toRecordUpdate, type RecordShape } from '@/lib/record-shape';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -42,7 +43,9 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     return undefined as T;
   }
 
-  return response.json();
+  // A 200 without a body means "nothing found"; parsing it would only say "Unexpected end of JSON input".
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 function buildQueryParams(params: Record<string, any>): string {
@@ -113,6 +116,8 @@ const OPPORTUNITY: RecordShape = {
   bag: 'customFields',
   extras: [
     'contactName',
+    'contactEmail',
+    'contactPhone',
     'type',
     'nextStep',
     'productInterest',
@@ -130,10 +135,21 @@ const INTERACTION: RecordShape = {
   extras: ['customer', 'relatedOpportunity', 'relatedOrder'],
 };
 
+const KNOWLEDGE: RecordShape = {
+  names: { excerpt: 'summary', author: 'authorName' },
+  bag: 'details',
+  extras: ['type', 'difficultyLevel', 'estimatedReadTime', 'isPinned'],
+};
+const readArticle = (row: CrmKnowledgeArticle) => fromRecord(KNOWLEDGE, row);
+
 /** Reads and writes one kind of record at `path`, in the screens' field names. */
-function recordApi<T>(path: string, shape: RecordShape) {
-  const load = (id: string) => request<any>(`${path}/${id}`);
-  const read = (row: any) => fromRecord<T>(shape, row);
+function recordApi<T>(path: string, shape: RecordShape, name: string, fill: (row: any) => any = (row) => row) {
+  const load = async (id: string) => {
+    const row = await request<any>(`${path}/${id}`);
+    if (!row) throw new Error(`${name} not found`);
+    return row;
+  };
+  const read = (row: any) => fill(fromRecord<any>(shape, row)) as T;
   return {
     list: async (filters?: Record<string, any>): Promise<T[]> => {
       const rows = await request<any>(`${path}${buildQueryParams(filters ?? {})}`);
@@ -152,11 +168,24 @@ function recordApi<T>(path: string, shape: RecordShape) {
   };
 }
 
-const contactRecords = recordApi<CrmContact>('/crm/contacts', CONTACT);
-const contractRecords = recordApi<CrmContract>('/crm/contracts', CONTRACT);
-const ticketRecords = recordApi<CrmSupportTicket>('/crm/tickets', TICKET);
-const opportunityRecords = recordApi<CrmOpportunity>('/crm/opportunities', OPPORTUNITY);
-const interactionRecords = recordApi<any>('/crm/interactions-v2', INTERACTION);
+/** An opportunity linked to a contact record shows that person; others show the name typed on the form. */
+const withContact = (row: any) => {
+  const person = row?.contact;
+  if (!person || typeof person !== 'object') return row;
+  return {
+    ...row,
+    contactName: row.contactName || [person.firstName, person.lastName].filter(Boolean).join(' '),
+    contactEmail: row.contactEmail || person.email,
+    contactPhone: row.contactPhone || person.phone || person.mobile,
+  };
+};
+
+const customerRecords = recordApi<any>('/crm/customers', CUSTOMER, 'Customer');
+const contactRecords = recordApi<CrmContact>('/crm/contacts', CONTACT, 'Contact');
+const contractRecords = recordApi<CrmContract>('/crm/contracts', CONTRACT, 'Contract');
+const ticketRecords = recordApi<CrmSupportTicket>('/crm/tickets', TICKET, 'Ticket');
+const opportunityRecords = recordApi<CrmOpportunity>('/crm/opportunities', OPPORTUNITY, 'Opportunity', withContact);
+const interactionRecords = recordApi<any>('/crm/interactions-v2', INTERACTION, 'Interaction');
 
 // ============================================================================
 // Interfaces
@@ -506,6 +535,7 @@ export interface CrmKnowledgeArticle {
   relatedArticles: string[];
   relatedTickets: string[];
   attachments?: any[];
+  details?: Record<string, unknown> | null;
   companyId: string;
   isActive: boolean;
   createdAt: string;
@@ -668,20 +698,24 @@ export const crmService = {
   // ===========================
   knowledgeArticles: {
     getAll: (filters?: { search?: string; status?: string; category?: string; isPublic?: boolean }) =>
-      request<CrmKnowledgeArticle[]>(`/crm/knowledge-articles${buildQueryParams(filters || {})}`),
+      request<CrmKnowledgeArticle[]>(`/crm/knowledge-articles${buildQueryParams(filters || {})}`).then((rows) =>
+        rows.map(readArticle),
+      ),
 
-    getById: (id: string) => request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}`),
+    getById: (id: string) => request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}`).then(readArticle),
 
-    create: (data: Partial<CrmKnowledgeArticle>) =>
-      request<CrmKnowledgeArticle>('/crm/knowledge-articles', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Record<string, unknown>) =>
+      request<CrmKnowledgeArticle>('/crm/knowledge-articles', { method: 'POST', body: JSON.stringify(toRecord(KNOWLEDGE, data)) }).then(readArticle),
 
-    update: (id: string, data: Partial<CrmKnowledgeArticle>) =>
-      request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Record<string, unknown>) =>
+      request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}`, { method: 'PUT', body: JSON.stringify(toRecord(KNOWLEDGE, data)) }).then(readArticle),
 
-    publish: (id: string) => request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}/publish`, { method: 'POST' }),
+    publish: (id: string) => request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}/publish`, { method: 'POST' }).then(readArticle),
 
     markHelpful: (id: string, helpful: boolean) =>
-      request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}/helpful`, { method: 'POST', body: JSON.stringify({ helpful }) }),
+      request<CrmKnowledgeArticle>(`/crm/knowledge-articles/${id}/helpful`, { method: 'POST', body: JSON.stringify({ helpful }) }).then(
+        readArticle,
+      ),
   },
 
   // ===========================
@@ -783,22 +817,6 @@ export const crmService = {
 
     update: (id: string, data: any) =>
       request<any>(`/crm/territories/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-  },
-
-  // ===========================
-  // PIPELINE STAGES
-  // ===========================
-  pipelineStages: {
-    getAll: (stageType?: string) =>
-      request<any[]>(`/crm/pipeline-stages${buildQueryParams({ stageType })}`),
-
-    create: (data: any) =>
-      request<any>('/crm/pipeline-stages', { method: 'POST', body: JSON.stringify(data) }),
-
-    update: (id: string, data: any) =>
-      request<any>(`/crm/pipeline-stages/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-
-    delete: (id: string) => request<void>(`/crm/pipeline-stages/${id}`, { method: 'DELETE' }),
   },
 
   // ===========================
@@ -1064,6 +1082,9 @@ export const crmService = {
     // Marks the activity completed (status + completedAt).
     complete: (id: string) => request<CrmActivityRecord>(`/crm/activity-records/${id}/complete`, { method: 'POST' }),
 
+    // User IDs that liked each activity, by activity id.
+    getAllLikes: () => request<Record<string, string[]>>('/crm/activity-records/likes'),
+
     // User IDs that liked an activity.
     getLikes: (id: string) => request<string[]>(`/crm/activity-records/${id}/likes`),
 
@@ -1132,26 +1153,24 @@ export const crmService = {
   crmAnalytics: {
     getLeadScoring: () => request<any>('/crm/analytics/lead-scoring'),
     getForecast: () => request<any>('/crm/analytics/forecast'),
-    getInteractionAnalysis: () => request<any>('/crm/analytics/interaction-analysis'),
+    getInteractionAnalysis: (period?: string) =>
+      request<any>(`/crm/analytics/interaction-analysis${buildQueryParams({ period })}`),
   },
 
   // ===========================
   // CUSTOMERS (second-pass)
   // ===========================
   customers: {
-    getAll: (companyId?: string) =>
-      request<any[]>(`/crm/customers${buildQueryParams({ companyId })}`),
+    getAll: (companyId?: string) => customerRecords.list({ companyId }),
 
     getHierarchy: (companyId?: string) =>
       request<any[]>(`/crm/customers/hierarchy${buildQueryParams({ companyId })}`),
 
-    getById: (id: string) => request<any>(`/crm/customers/${id}`),
+    getById: (id: string) => customerRecords.getById(id),
 
-    create: (data: any) =>
-      request<any>('/crm/customers', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: any) => customerRecords.create(data),
 
-    update: (id: string, data: any) =>
-      request<any>(`/crm/customers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: any) => customerRecords.update(id, data),
 
     delete: (id: string) => request<void>(`/crm/customers/${id}`, { method: 'DELETE' }),
 
@@ -1247,8 +1266,8 @@ export const crmService = {
     getAll: (companyId?: string) =>
       request<any[]>(`/crm/email-campaigns${buildQueryParams({ companyId })}`),
 
-    getPerformance: (companyId?: string) =>
-      request<any>(`/crm/email-campaigns/performance${buildQueryParams({ companyId })}`),
+    getPerformance: (period?: string) =>
+      request<any>(`/crm/email-campaigns/performance${buildQueryParams({ period })}`),
 
     getById: (id: string) => request<any>(`/crm/email-campaigns/${id}`),
 
@@ -1298,7 +1317,7 @@ export const crmService = {
   },
 
   // ===========================
-  // OPPORTUNITY VIEWS (second-pass — derived from crm_leads, no new table)
+  // OPPORTUNITY VIEWS (crm_opportunities by stage, see lib/crm/opportunity-stages)
   // ===========================
   opportunityViews: {
     getPipeline: () => request<any>('/crm/opportunities-views/pipeline'),

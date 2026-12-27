@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, AlertCircle, Clock } from 'lucide-react';
-import { crmService } from '@/services/crm.service';
+import { crmService, asArray } from '@/services/crm.service';
 
 interface StageFormData {
   name: string;
@@ -84,16 +84,18 @@ export default function AddStagePage() {
     setSubmitError(null);
     setIsSubmitting(true);
     try {
-      const payload: any = {
-        companyId: 'default-company-id',
+      const stages = asArray<any>(await crmService.pipelineStageConfigs.getAll());
+      const lastOrder = Math.max(0, ...stages.map((s) => Number(s.orderIndex) || 0));
+      const payload = {
         name: formData.name,
         description: formData.description,
         probability: formData.probability,
         color: formData.color,
         rottenDays: formData.rottenDays,
-        isActive: formData.isActive,
+        active: formData.isActive,
+        orderIndex: lastOrder + 1,
       };
-      await crmService.pipelineStages.create(payload);
+      await crmService.pipelineStageConfigs.create(payload);
       router.push('/crm/settings/stages');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to create stage. Please try again.');

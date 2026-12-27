@@ -55,7 +55,6 @@ interface TeamMember {
   role: 'sales_rep' | 'sales_manager' | 'team_lead' | 'director' | 'vp_sales' | 'account_executive' | 'sdr';
   team: string;
   teamId: string;
-  department: string;
   status: 'active' | 'inactive' | 'on_leave';
   location: string;
   timezone: string;
@@ -222,7 +221,6 @@ export default function TeamsPage() {
             role: (m.role ?? 'sales_rep') as TeamMember['role'],
             team: teamName.get(m.teamId) ?? '',
             teamId: m.teamId ?? '',
-            department: 'Sales',
             status: (m.status ?? 'active') as TeamMember['status'],
             location: m.location ?? '',
             timezone: m.timezone ?? '',

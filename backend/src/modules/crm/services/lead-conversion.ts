@@ -23,6 +23,8 @@ export function leadToOpportunity(lead: Lead) {
       leadId: lead.id,
       contactName: person || null,
       contactEmail: lead.email ?? null,
+      contactPhone: lead.phone ?? lead.mobile ?? null,
+      productInterest: lead.productInterest ?? [],
     },
     companyId: lead.companyId,
   };

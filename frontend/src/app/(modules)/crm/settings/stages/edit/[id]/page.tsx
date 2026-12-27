@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, AlertCircle, Clock } from 'lucide-react';
-import { crmService, asArray } from '@/services/crm.service';
+import { crmService } from '@/services/crm.service';
 
 interface StageFormData {
   name: string;
@@ -54,9 +54,7 @@ export default function EditStagePage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        // pipelineStages has no getById; fetch all and find by id.
-        const rows = asArray<any>(await crmService.pipelineStages.getAll());
-        const s = rows.find((r) => String(r?.id) === String(stageId));
+        const s: any = await crmService.pipelineStageConfigs.getById(stageId);
         if (!cancelled && s) {
           setFormData({
             name: s.name ?? '',
@@ -64,7 +62,7 @@ export default function EditStagePage() {
             probability: Number(s.probability ?? 0),
             color: s.color ?? 'blue',
             rottenDays: Number(s.rottenDays ?? 0),
-            isActive: s.isActive ?? true,
+            isActive: s.active ?? true,
           });
         }
       } catch (err) {
@@ -120,15 +118,15 @@ export default function EditStagePage() {
     setSubmitError(null);
     setIsSubmitting(true);
     try {
-      const payload: any = {
+      const payload = {
         name: formData.name,
         description: formData.description,
         probability: formData.probability,
         color: formData.color,
         rottenDays: formData.rottenDays,
-        isActive: formData.isActive,
+        active: formData.isActive,
       };
-      await crmService.pipelineStages.update(stageId, payload);
+      await crmService.pipelineStageConfigs.update(stageId, payload);
       router.push('/crm/settings/stages');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to update stage. Please try again.');

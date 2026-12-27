@@ -53,7 +53,7 @@ export default function CreateSLAPolicyPage() {
         ticketCategories: formData.category === 'all' ? [] : [formData.category],
         // Form captures first response in minutes; backend expects hours.
         // Stored in whole hours: 90 minutes becomes 2 h.
-        responseTimeHours: Math.max(1, Math.ceil(Number(formData.firstResponseTime) / 60)),
+        responseTimeHours: Number(formData.firstResponseTime),
         resolutionTimeHours: Number(formData.resolutionTime),
         businessHoursOnly: formData.businessHoursOnly,
         isActive: formData.isActive,
@@ -83,14 +83,7 @@ export default function CreateSLAPolicyPage() {
     setAppliesTo(newAppliesTo);
   };
 
-  const formatTime = (minutes: string) => {
-    if (!minutes) return '-';
-    const num = parseInt(minutes);
-    if (num < 60) return `${num}m`;
-    const hours = Math.floor(num / 60);
-    const mins = num % 60;
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-  };
+  const formatTime = (hours: string) => (hours ? `${hours}h` : '-');
 
   return (
     <div className="p-3">
@@ -189,7 +182,7 @@ export default function CreateSLAPolicyPage() {
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        First Response Time (minutes) *
+                        First Response Time (hours) *
                       </label>
                       <input
                         type="number"
@@ -199,7 +192,7 @@ export default function CreateSLAPolicyPage() {
                         className={`w-full px-3 py-2 border rounded-lg ${
                           errors.firstResponseTime ? 'border-red-500' : 'border-gray-300'
                         }`}
-                        placeholder="15"
+                        placeholder="1"
                       />
                       {errors.firstResponseTime && <p className="text-red-600 text-sm mt-1">{errors.firstResponseTime}</p>}
                       <p className="text-xs text-gray-500 mt-1">Time to first customer response</p>
@@ -214,7 +207,6 @@ export default function CreateSLAPolicyPage() {
                         value={formData.resolutionTime}
                         onChange={(e) => setFormData({ ...formData, resolutionTime: e.target.value })}
                         min="1"
-                        step="0.5"
                         className={`w-full px-3 py-2 border rounded-lg ${
                           errors.resolutionTime ? 'border-red-500' : 'border-gray-300'
                         }`}

@@ -16,13 +16,15 @@ import {
   Mail,
   ChevronDown,
   ChevronUp,
-  AlertTriangle,
-  CheckCircle,
   GripVertical,
   Target,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
-import { ListSelect } from '@/components/ui/ListSelect';
+import { dateText } from '@/lib/date-text';
+import { useToast } from '@/components/ui';
+import CrmDataState from './CrmDataState';
+import { CloseDealDialog } from './CloseDealDialog';
+import { OPPORTUNITY_STAGES, isClosedStage } from '@/lib/crm/opportunity-stages';
 
 // Types
 interface Opportunity {
@@ -34,15 +36,12 @@ interface Opportunity {
   currency: string;
   stage: string;
   probability: number;
-  expectedCloseDate: Date;
+  expectedCloseDate: Date | null;
   owner: { id: string; name: string; avatar?: string };
   contacts: { name: string; role: string; email: string; phone?: string }[];
   daysInStage: number;
-  lastActivity: Date;
-  activityCount: number;
   tags: string[];
-  priority: 'high' | 'medium' | 'low';
-  health: 'healthy' | 'at-risk' | 'stale';
+  nextStep?: string;
   source: string;
   notes?: string;
 }
@@ -65,34 +64,19 @@ interface PipelineKanbanProps {
   showWonLost?: boolean;
 }
 
-// Default stages
-const defaultStages: Stage[] = [
-  { id: 'lead', name: 'Lead', color: 'var(--chart-5)', probability: 10, order: 1 },
-  { id: 'qualified', name: 'Qualified', color: 'var(--chart-1)', probability: 25, order: 2 },
-  { id: 'proposal', name: 'Proposal', color: 'var(--chart-3)', probability: 50, order: 3 },
-  { id: 'negotiation', name: 'Negotiation', color: 'var(--chart-2)', probability: 75, order: 4 },
-  { id: 'closing', name: 'Closing', color: 'var(--chart-4)', probability: 90, order: 5 },
-];
-
-// Map a stage id from the API record onto one of the default stage ids.
-const normalizeStage = (raw: string): string => {
-  const s = (raw || '').toLowerCase();
-  if (['lead', 'prospecting', 'new'].includes(s)) return 'lead';
-  if (['qualified', 'qualification', 'contacted'].includes(s)) return 'qualified';
-  if (['proposal', 'needs-analysis', 'needs_analysis'].includes(s)) return 'proposal';
-  if (['negotiation'].includes(s)) return 'negotiation';
-  if (['closing', 'closed', 'closed_won', 'closed-won', 'won'].includes(s)) return 'closing';
-  return s || 'lead';
+const STAGE_COLORS: Record<string, string> = {
+  prospecting: 'var(--chart-5)',
+  qualification: 'var(--chart-1)',
+  proposal: 'var(--chart-3)',
+  negotiation: 'var(--chart-2)',
+  closed_won: 'var(--chart-4)',
+  closed_lost: 'var(--chart-6)',
 };
 
-// Board column -> stage stored on the opportunity.
-const API_STAGE: Record<string, string> = {
-  lead: 'prospecting',
-  qualified: 'qualification',
-  proposal: 'proposal',
-  negotiation: 'negotiation',
-  closing: 'closed_won',
-};
+const defaultStages: Stage[] = OPPORTUNITY_STAGES.map((s, i) => ({ ...s, color: STAGE_COLORS[s.id], order: i + 1 }));
+
+const daysSince = (value?: string | null): number =>
+  value ? Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 86400000)) : 0;
 
 // Map an API opportunity record onto the local Opportunity shape.
 const mapApiOpportunity = (o: any): Opportunity => ({
@@ -101,9 +85,9 @@ const mapApiOpportunity = (o: any): Opportunity => ({
   company: o?.customerName ?? o?.account ?? o?.company ?? '',
   value: Number(o?.amount ?? o?.value ?? 0),
   currency: o?.currency ?? companyCurrency(),
-  stage: normalizeStage(String(o?.stage ?? '')),
+  stage: String(o?.stage ?? 'prospecting'),
   probability: Number(o?.probability ?? 0),
-  expectedCloseDate: o?.expectedCloseDate ? new Date(o.expectedCloseDate) : new Date(),
+  expectedCloseDate: o?.expectedCloseDate ? new Date(o.expectedCloseDate) : null,
   owner: { id: String(o?.ownerId ?? o?.owner ?? ''), name: o?.ownerName ?? o?.owner ?? 'Unassigned' },
   contacts: o?.contact
     ? [
@@ -117,12 +101,9 @@ const mapApiOpportunity = (o: any): Opportunity => ({
     : o?.contactName
       ? [{ name: o.contactName, role: o?.contactRole ?? '', email: o?.contactEmail ?? '', phone: o?.contactPhone ?? '' }]
       : [],
-  daysInStage: Number(o?.daysInStage ?? 0),
-  lastActivity: o?.lastActivity ? new Date(o.lastActivity) : new Date(),
-  activityCount: Number(o?.activityCount ?? 0),
+  daysInStage: daysSince(o?.stageChangedAt ?? o?.createdAt),
+  nextStep: o?.nextStep ?? '',
   tags: Array.isArray(o?.tags) ? o.tags : [],
-  priority: (o?.priority ?? 'medium') as Opportunity['priority'],
-  health: (o?.health ?? 'healthy') as Opportunity['health'],
   source: o?.source ?? o?.leadSource ?? '',
 });
 
@@ -134,19 +115,6 @@ const formatCurrency = (value: number, currency: string = companyCurrency()) => 
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(value);
-};
-
-// Format relative time
-const formatRelativeTime = (date: Date) => {
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return `${diffDays}d ago`;
 };
 
 /**
@@ -165,7 +133,8 @@ export function PipelineKanban({
   const [opportunities, setOpportunities] = useState<Opportunity[]>(
     propOpportunities || []
   );
-  const stages = propStages || defaultStages;
+  const [error, setError] = useState<string | null>(null);
+  const stages = (propStages || defaultStages).filter((s) => showWonLost || !isClosedStage(s.id));
 
   // Load opportunities from the API when the parent does not supply them.
   useEffect(() => {
@@ -179,8 +148,8 @@ export function PipelineKanban({
         const res = await crmService.opportunities.getAll();
         if (!active) return;
         setOpportunities(asArray(res).map(mapApiOpportunity));
-      } catch {
-        if (active) setOpportunities([]);
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : 'Could not load the opportunities');
       }
     })();
     return () => {
@@ -188,11 +157,12 @@ export function PipelineKanban({
     };
   }, [propOpportunities]);
 
+  const { addToast } = useToast();
+  const [closing, setClosing] = useState<{ opp: Opportunity; stageId: string } | null>(null);
   const [draggedOpp, setDraggedOpp] = useState<Opportunity | null>(null);
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterOwner, setFilterOwner] = useState<string>('all');
-  const [filterPriority, setFilterPriority] = useState<string>('all');
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [showQuickAdd, setShowQuickAdd] = useState<string | null>(null);
 
@@ -203,10 +173,9 @@ export function PipelineKanban({
         (opp.name ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
         (opp.company ?? '').toLowerCase().includes(searchQuery.toLowerCase());
       const matchesOwner = filterOwner === 'all' || opp.owner.id === filterOwner;
-      const matchesPriority = filterPriority === 'all' || opp.priority === filterPriority;
-      return matchesSearch && matchesOwner && matchesPriority;
+      return matchesSearch && matchesOwner;
     });
-  }, [opportunities, searchQuery, filterOwner, filterPriority]);
+  }, [opportunities, searchQuery, filterOwner]);
 
   // Get opportunities by stage
   const getStageOpportunities = useCallback(
@@ -227,15 +196,13 @@ export function PipelineKanban({
     [getStageOpportunities]
   );
 
-  // Pipeline totals
+  // Pipeline totals: open deals only
   const pipelineTotals = useMemo(() => {
+    const open = filteredOpportunities.filter((o) => !isClosedStage(o.stage));
     return {
-      totalValue: filteredOpportunities.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
-      weightedValue: filteredOpportunities.reduce(
-        (sum, o) => sum + o.value * (o.probability / 100),
-        0
-      ),
-      count: filteredOpportunities.length,
+      totalValue: open.reduce((sum, o) => sum + (Number(o.value) || 0), 0),
+      weightedValue: open.reduce((sum, o) => sum + o.value * (o.probability / 100), 0),
+      count: open.length,
     };
   }, [filteredOpportunities]);
 
@@ -272,60 +239,35 @@ export function PipelineKanban({
     setDragOverStage(null);
   };
 
+  /** Stores the new stage; the card moves back when the server refuses. */
+  const move = async (opp: Opportunity, stageId: string, result: Record<string, string | undefined> = {}) => {
+    const place = (row: Opportunity) => setOpportunities((prev) => prev.map((o) => (o.id === opp.id ? row : o)));
+    const probability = stages.find((s) => s.id === stageId)?.probability ?? opp.probability;
+    place({ ...opp, stage: stageId, probability, daysInStage: 0 });
+    try {
+      await crmService.opportunities.update(opp.id, { stage: stageId, ...result } as any);
+    } catch (e) {
+      place(opp);
+      throw e;
+    }
+    onOpportunityMove?.(opp.id, opp.stage, stageId);
+  };
+
   const handleDrop = (e: React.DragEvent, stageId: string) => {
     e.preventDefault();
-    if (draggedOpp && draggedOpp.stage !== stageId) {
-      const stage = stages.find(s => s.id === stageId);
-      setOpportunities(prev =>
-        prev.map(opp =>
-          opp.id === draggedOpp.id
-            ? {
-                ...opp,
-                stage: stageId,
-                probability: stage?.probability || opp.probability,
-                daysInStage: 0,
-              }
-            : opp
-        )
-      );
-      // Persist the stage change; UI already updated optimistically above.
-      crmService.opportunities
-        .update(draggedOpp.id, { stage: API_STAGE[stageId] ?? stageId })
-        .catch(() => {
-          // On failure, revert the card to its original stage.
-          setOpportunities(prev =>
-            prev.map(opp =>
-              opp.id === draggedOpp.id ? { ...opp, stage: draggedOpp.stage } : opp
-            )
-          );
-        });
-      onOpportunityMove?.(draggedOpp.id, draggedOpp.stage, stageId);
-    }
     setDragOverStage(null);
-  };
-
-  // Get health indicator
-  const getHealthIndicator = (health: string) => {
-    switch (health) {
-      case 'healthy':
-        return <CheckCircle className="w-3.5 h-3.5 text-green-500" />;
-      case 'at-risk':
-        return <AlertTriangle className="w-3.5 h-3.5 text-orange-500" />;
-      case 'stale':
-        return <Clock className="w-3.5 h-3.5 text-red-500" />;
-      default:
-        return null;
+    if (!draggedOpp || draggedOpp.stage === stageId) return;
+    if (isClosedStage(stageId)) {
+      setClosing({ opp: draggedOpp, stageId });
+      return;
     }
-  };
-
-  // Get priority badge
-  const getPriorityBadge = (priority: string) => {
-    const styles = {
-      high: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-      medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-      low: 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
-    };
-    return styles[priority as keyof typeof styles] || styles.low;
+    move(draggedOpp, stageId).catch((err) =>
+      addToast({
+        title: 'Stage not saved',
+        message: err instanceof Error ? err.message : 'The deal stays where it was.',
+        variant: 'error',
+      }),
+    );
   };
 
   return (
@@ -371,15 +313,6 @@ export function PipelineKanban({
               ))}
             </select>
 
-            {/* Priority Filter */}
-            <ListSelect list="priority" keepEmpty
-              value={filterPriority}
-              onChange={e => setFilterPriority(e.target.value)}
-              className="h-8 dark:bg-gray-700 rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="all">All Priorities</option>
-            </ListSelect>
-
             {/* Add Button */}
             <Link href="/crm/opportunities/add" className={buttonVariants()}>
               <Plus />
@@ -388,6 +321,8 @@ export function PipelineKanban({
           </div>
         </div>
       </div>
+
+      <CrmDataState error={error} className="m-3 mb-0" />
 
       {/* Kanban Board */}
       <div className="flex-1 overflow-x-auto p-3">
@@ -457,7 +392,6 @@ export function PipelineKanban({
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex items-center gap-2">
                               <GripVertical className="w-4 h-4 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
-                              {getHealthIndicator(opp.health)}
                             </div>
                             <Button
                               variant="ghost"
@@ -488,8 +422,8 @@ export function PipelineKanban({
                             <span className="text-base font-semibold text-gray-900 dark:text-white">
                               {formatCurrency(opp.value, opp.currency)}
                             </span>
-                            <span className={`px-2 py-0.5 text-xs font-medium rounded ${getPriorityBadge(opp.priority)}`}>
-                              {opp.priority}
+                            <span className="px-2 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-600">
+                              {opp.probability}%
                             </span>
                           </div>
                         </div>
@@ -499,7 +433,7 @@ export function PipelineKanban({
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <div className="flex items-center gap-1">
                               <Calendar className="w-3.5 h-3.5" />
-                              <span>{opp.expectedCloseDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                              <span>{dateText(opp.expectedCloseDate)}</span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Clock className="w-3.5 h-3.5" />
@@ -524,7 +458,8 @@ export function PipelineKanban({
                               <div className="flex items-center gap-2 text-sm">
                                 <span className="text-gray-500">Contact:</span>
                                 <span className="text-gray-700 dark:text-gray-300">
-                                  {opp.contacts[0].name} ({opp.contacts[0].role})
+                                  {opp.contacts[0].name}
+                                  {opp.contacts[0].role && ` (${opp.contacts[0].role})`}
                                 </span>
                               </div>
                             )}
@@ -541,11 +476,7 @@ export function PipelineKanban({
                               ))}
                             </div>
 
-                            {/* Last Activity */}
-                            <div className="flex items-center justify-between text-xs text-gray-500">
-                              <span>Last activity: {formatRelativeTime(opp.lastActivity)}</span>
-                              <span>{opp.activityCount} activities</span>
-                            </div>
+                            {opp.nextStep && <p className="text-xs text-gray-500">Next: {opp.nextStep}</p>}
 
                             {/* Quick Actions */}
                             <div className="flex gap-2 pt-2">
@@ -616,6 +547,17 @@ export function PipelineKanban({
           })}
         </div>
       </div>
+      {closing && (
+        <CloseDealDialog
+          dealName={closing.opp.name}
+          won={closing.stageId === 'closed_won'}
+          onCancel={() => setClosing(null)}
+          onConfirm={async (result) => {
+            await move(closing.opp, closing.stageId, result);
+            setClosing(null);
+          }}
+        />
+      )}
     </div>
   );
 }

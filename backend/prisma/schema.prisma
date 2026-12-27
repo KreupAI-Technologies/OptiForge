@@ -1783,6 +1783,7 @@ model CrmOpportunity {
   currency          String    @default("INR")
   expectedCloseDate DateTime?
   actualCloseDate   DateTime?
+  stageChangedAt    DateTime?
 
   // Source & Campaign
   leadSource String?
@@ -2155,6 +2156,7 @@ model CrmKnowledgeArticle {
 
   // Metadata
   attachments Json?
+  details     Json? // type, difficultyLevel, estimatedReadTime, isPinned
 
   companyId String
 

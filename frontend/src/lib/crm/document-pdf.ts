@@ -124,7 +124,7 @@ export interface CaseStudyInput {
   contactName?: string;
   value: number;
   closeDate: string;
-  daysToClose: number;
+  daysToClose: number | null;
   owner?: string;
   products: string[];
   source?: string;
@@ -149,7 +149,7 @@ export function downloadCaseStudyPdf(o: CaseStudyInput) {
       ['Contact', o.contactName || '—'],
       ['Deal value', money(o.value)],
       ['Closed', date(o.closeDate)],
-      ['Sales cycle', `${o.daysToClose} days`],
+      ['Sales cycle', o.daysToClose === null ? '—' : `${o.daysToClose} days`],
       ['Products', o.products.length ? o.products.join(', ') : '—'],
       ['Lead source', o.source || '—'],
       ['Discount given', o.discountPercent ? `${o.discountPercent}%` : '—'],

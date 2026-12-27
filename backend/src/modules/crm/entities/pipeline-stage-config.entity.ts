@@ -41,6 +41,10 @@ export class PipelineStageConfig {
   @Column({ type: 'boolean', default: true })
   active: boolean;
 
+  /** Days after which a deal in this stage counts as stale; 0 or empty for never. */
+  @Column({ type: 'int', nullable: true })
+  rottenDays: number | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

@@ -41,6 +41,12 @@ export class ActivityRecordController {
     });
   }
 
+  // Before ':id', which would take "likes" for an id.
+  @Get('likes')
+  getAllLikes() {
+    return this.service.likersByActivity();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
