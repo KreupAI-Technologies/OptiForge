@@ -34,6 +34,9 @@ export default function CampaignAutomationPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -71,12 +74,23 @@ export default function CampaignAutomationPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'paused' | 'draft'>('all');
   const [filterType, setFilterType] = useState<'all' | 'form_submit' | 'list_join' | 'tag_added' | 'date_based' | 'behavior' | 'manual'>('all');
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [automationToDelete, setAutomationToDelete] = useState<Automation | null>(null);
+
+  /** Stores a change, then reads the list again; a refusal is shown above the list. */
+  const run = async (change: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await change();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   // Handler functions for automation actions
   const handleCreateAutomation = () => {
@@ -91,43 +105,36 @@ export default function CampaignAutomationPage() {
     router.push(`/crm/campaigns/automation/edit/${automation.id}`);
   };
 
-  const handleCopyAutomation = (automation: Automation) => {
-    const newAutomation = {
-      ...automation,
-      id: Date.now().toString(),
-      name: `${automation.name} (Copy)`,
-      status: 'draft' as const,
-      activeContacts: 0,
-      completedContacts: 0,
-      conversionRate: 0,
-      lastTriggered: undefined,
-    };
-    setAutomations([...automations, newAutomation]);
-  };
+  // The copy starts as a draft without results.
+  const handleCopyAutomation = ({ name, description, trigger, triggerType, steps, owner }: Automation) =>
+    run(() =>
+      crmService.campaignAutomations.create({
+        name: `${name} (Copy)`,
+        description,
+        trigger,
+        triggerType,
+        steps,
+        owner,
+        status: 'draft',
+      }),
+    );
 
-  const handlePauseAutomation = (automation: Automation) => {
-    setAutomations(automations.map(a =>
-      a.id === automation.id ? { ...a, status: 'paused' } : a
-    ));
-  };
-
-  const handlePlayAutomation = (automation: Automation) => {
-    setAutomations(automations.map(a =>
-      a.id === automation.id ? { ...a, status: 'active' } : a
-    ));
-  };
+  const setStatus = (automation: Automation, status: Automation['status']) =>
+    run(() => crmService.campaignAutomations.update(automation.id, { status }));
+  const handlePauseAutomation = (automation: Automation) => setStatus(automation, 'paused');
+  const handlePlayAutomation = (automation: Automation) => setStatus(automation, 'active');
 
   const handleDeleteClick = (automation: Automation) => {
     setAutomationToDelete(automation);
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (automationToDelete) {
-      setAutomations(automations.filter(a => a.id !== automationToDelete.id));
-      setShowDeleteDialog(false);
-      setAutomationToDelete(null);
-    }
+  const confirmDelete = async () => {
+    if (!automationToDelete) return;
+    const { id } = automationToDelete;
+    setShowDeleteDialog(false);
+    setAutomationToDelete(null);
+    await run(() => crmService.campaignAutomations.delete(id));
   };
 
   const filteredAutomations = automations.filter(automation => {
@@ -171,6 +178,11 @@ export default function CampaignAutomationPage() {
 
   return (
     <div className="p-3">
+      {actionError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       {isLoading && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />

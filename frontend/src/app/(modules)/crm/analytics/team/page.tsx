@@ -29,7 +29,6 @@ interface TeamMember {
   id: string;
   name: string;
   avatar: string;
-  role: string;
   dealsWon: number;
   revenue: number;
   pipelineValue: number;
@@ -93,7 +92,6 @@ export default function TeamAnalyticsPage() {
       id: String(idx),
       name: m.member ?? 'Unknown',
       avatar: initialsOf(m.member ?? ''),
-      role: 'Sales Representative',
       dealsWon: won,
       revenue: wonValue,
       pipelineValue: m.pipelineValue ?? 0,
@@ -262,7 +260,7 @@ export default function TeamAnalyticsPage() {
                     <h3 className="text-sm font-semibold text-gray-900">{member.name}</h3>
                     {index < 3 && <Award className="w-4 h-4 text-yellow-500" />}
                   </div>
-                  <div className="text-sm text-gray-600">{member.role}</div>
+                  <div className="text-sm text-gray-600">{member.totalLeads} deals and leads</div>
                 </div>
               </div>
               <div className="text-right">

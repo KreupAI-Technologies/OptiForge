@@ -83,7 +83,7 @@ export default function InteractionsPage() {
           subject: i.subject ?? '',
           performedBy: i.performedBy ?? '',
           dateTime: i.dateTime ?? i.createdAt ?? '',
-          duration: i.duration ?? '',
+          duration: i.duration ? `${i.duration} min` : '',
           outcome: (i.outcome ?? 'neutral') as Interaction['outcome'],
         }));
         if (!cancelled) setInteractions(mapped);

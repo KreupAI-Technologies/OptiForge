@@ -1,10 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, percentOf } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, GripVertical, Edit, Trash2, CheckCircle, Clock, Target, TrendingUp, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react';
+import { Plus, GripVertical, Edit, Trash2, CheckCircle, Clock, Target, TrendingUp, ChevronUp, ChevronDown } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
@@ -17,12 +17,12 @@ interface DealStage {
   probability: number;
   color: string;
   isActive: boolean;
-  rottenDays: number;
+  isWon: boolean;
+  isLost: boolean;
   dealsCount: number;
   totalValue: number;
   avgDealSize: number;
   avgDaysInStage: number;
-  conversionRate: number;
   createdDate: string; currency?: string;
 }
 
@@ -33,6 +33,9 @@ export default function DealStagesPage() {
   const [error, setError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [stageToDelete, setStageToDelete] = useState<DealStage | null>(null);
+
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -51,13 +54,13 @@ export default function DealStagesPage() {
             order: Number(s.orderIndex ?? s.order ?? 0),
             probability: Number(s.probability ?? 0),
             color: s.color ?? 'blue',
-            isActive: s.active ?? s.isActive ?? true,
-            rottenDays: Number(s.rottenDays ?? 0),
-            dealsCount: Number(s.dealsCount ?? 0),
-            totalValue: Number(s.totalValue ?? 0),
-            avgDealSize: Number(s.avgDealSize ?? 0),
-            avgDaysInStage: Number(s.avgDaysInStage ?? 0),
-            conversionRate: Number(s.conversionRate ?? 0),
+            isActive: s.active ?? true,
+            isWon: Boolean(s.isWon),
+            isLost: Boolean(s.isLost),
+            dealsCount: Number(s.usage?.dealsCount ?? 0),
+            totalValue: Number(s.usage?.totalValue ?? 0),
+            avgDealSize: Number(s.usage?.avgDealSize ?? 0),
+            avgDaysInStage: Number(s.usage?.avgDaysInStage ?? 0),
             createdDate: s.createdAt ?? s.createdDate ?? '', currency: s.currency,
           })),
         );
@@ -72,7 +75,18 @@ export default function DealStagesPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [reloadKey]);
+
+  /** Stores a change, then reads the list again; a refusal is shown above the list. */
+  const run = async (change: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await change();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   const handleAddStage = () => {
     router.push('/crm/settings/stages/add');
@@ -87,12 +101,12 @@ export default function DealStagesPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (stageToDelete) {
-      setStages(stages.filter(s => s.id !== stageToDelete.id));
-      setShowDeleteDialog(false);
-      setStageToDelete(null);
-    }
+  const confirmDelete = async () => {
+    if (!stageToDelete) return;
+    const { id } = stageToDelete;
+    setShowDeleteDialog(false);
+    setStageToDelete(null);
+    await run(() => crmService.pipelineStageConfigs.delete(id));
   };
 
   const getColorClasses = (color: string) => {
@@ -116,30 +130,37 @@ export default function DealStagesPage() {
       return;
     }
 
-    const newStages = [...stages];
+    const reordered = [...stages];
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
-    [newStages[index], newStages[targetIndex]] = [newStages[targetIndex], newStages[index]];
-
-    // Update order values
-    newStages.forEach((stage, idx) => {
-      stage.order = idx + 1;
-    });
-
-    setStages(newStages);
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+    // Renumber 1..n and store the rows whose position changed.
+    return run(() =>
+      Promise.all(
+        reordered
+          .map((stage, i) => ({ stage, order: i + 1 }))
+          .filter(({ stage, order }) => stage.order !== order)
+          .map(({ stage, order }) => crmService.pipelineStageConfigs.update(stage.id, { orderIndex: order })),
+      ),
+    );
   };
 
+  const dealsIn = (rows: DealStage[]) => rows.reduce((sum, s) => sum + s.dealsCount, 0);
+  const wonDeals = dealsIn(stages.filter((s) => s.isWon));
+  const lostDeals = dealsIn(stages.filter((s) => s.isLost));
   const stats = {
     totalStages: stages.filter(s => s.isActive).length,
     totalDeals: stages.reduce((sum, s) => sum + (Number(s.dealsCount) || 0), 0),
-    totalValue: stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
-    avgConversion: Math.round(
-      stages.filter(s => s.probability > 0 && s.probability < 100).reduce((sum, s) => sum + (Number(s.conversionRate) || 0), 0) /
-      (stages.filter(s => s.probability > 0 && s.probability < 100).length || 1)
-    ),
+    totalValue: stages.filter(s => !s.isWon && !s.isLost).reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0),
+    winRate: percentOf(wonDeals, wonDeals + lostDeals),
   };
 
   return (
     <div className="p-3">
+      {actionError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       {error && (
         <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -177,8 +198,8 @@ export default function DealStagesPage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <TrendingUp className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">{stats.avgConversion}%</div>
-            <div className="text-gray-600">Avg Conversion</div>
+            <div className="text-xl font-semibold mb-1">{stats.winRate}%</div>
+            <div className="text-gray-600">Win Rate</div>
           </div>
         </div>
 
@@ -280,7 +301,7 @@ export default function DealStagesPage() {
                   </div>
 
                   {/* Stage Metrics */}
-                  <div className="grid grid-cols-6 gap-2 mb-2">
+                  <div className="grid grid-cols-5 gap-2 mb-2">
                     <div className={` ${colorClasses.gradient} rounded-lg p-3 text-white`}>
                       <div className="flex items-center gap-1 opacity-80 mb-1">
                         <Target className="w-3 h-3" />
@@ -324,27 +345,10 @@ export default function DealStagesPage() {
                       </div>
                       <div className="text-xl font-semibold text-gray-900">{stage.avgDaysInStage}</div>
                     </div>
-
-                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                      <div className="flex items-center gap-1 text-gray-600 mb-1">
-                        <Target className="h-4 w-4 text-gray-400" />
-                        <span className="text-xs font-medium">Conversion</span>
-                      </div>
-                      <div className="text-xl font-semibold text-gray-900">{Number(stage.conversionRate ?? 0).toFixed(1)}%</div>
-                    </div>
                   </div>
 
                   {/* Stage Settings */}
-                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-gray-100">
-                    <div>
-                      <div className="text-xs text-gray-600 mb-1 flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />
-                        Rotten After
-                      </div>
-                      <div className="text-sm font-semibold text-gray-900">
-                        {stage.rottenDays > 0 ? `${stage.rottenDays} days` : 'N/A'}
-                      </div>
-                    </div>
+                  <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
                     <div>
                       <div className="text-xs text-gray-600 mb-1">Created Date</div>
                       <div className="text-sm font-semibold text-gray-900">
@@ -359,21 +363,6 @@ export default function DealStagesPage() {
                     </div>
                   </div>
 
-                  {/* Conversion Rate Bar */}
-                  {stage.probability > 0 && stage.probability < 100 && (
-                    <div className="mt-3 pt-3 border-t border-gray-100">
-                      <div className="flex justify-between text-xs text-gray-600 mb-2">
-                        <span>Stage Conversion Rate</span>
-                        <span className="font-medium">{Number(stage.conversionRate ?? 0).toFixed(1)}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div
-                          className={` ${colorClasses.gradient} h-2 rounded-full`}
-                          style={{ width: `${stage.conversionRate}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>

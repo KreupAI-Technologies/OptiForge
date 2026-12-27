@@ -2,6 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
+import { useSavedFilters } from '@/lib/crm/use-saved-filters';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, Target, User, Building2, Phone, Mail, FileText, Video, X, Download, Upload, Filter, Save, UserPlus, FileSpreadsheet, ArrowUpDown, Check, Trophy, ThumbsDown } from 'lucide-react';
@@ -91,7 +92,7 @@ export default function OpportunitiesPage() {
   const [probabilityMaxFilter, setProbabilityMaxFilter] = useState<string>('');
   const [closeDateFromFilter, setCloseDateFromFilter] = useState<string>('');
   const [closeDateToFilter, setCloseDateToFilter] = useState<string>('');
-  const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
+  const { filters: savedFilters, add: addSavedFilter } = useSavedFilters<SavedFilter>('opportunities');
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
   const [filterName, setFilterName] = useState('');
 
@@ -519,7 +520,7 @@ export default function OpportunitiesPage() {
   };
 
   // Save Filter
-  const handleSaveFilter = () => {
+  const handleSaveFilter = async () => {
     if (!filterName.trim()) return;
 
     const newFilter: SavedFilter = {
@@ -537,7 +538,16 @@ export default function OpportunitiesPage() {
       }
     };
 
-    setSavedFilters([...savedFilters, newFilter]);
+    try {
+      await addSavedFilter(newFilter);
+    } catch (err) {
+      addToast({
+        title: 'Filter not saved',
+        message: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+      return;
+    }
     setShowSaveFilterDialog(false);
     setFilterName('');
     addToast({

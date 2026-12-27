@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Trash2, Mail, Users, Target, Calendar, Banknote, BarChart3, Play, Pause, CheckCircle, ExternalLink, Clock, Activity } from 'lucide-react';
+import { codeText } from '@/lib/readable';
 import Link from 'next/link';
 import { ConfirmDialog } from '@/components/ui';
 import { toast } from '@/hooks/use-toast';
@@ -13,8 +14,8 @@ import { currencySign } from '@/lib/currency';
 interface Campaign {
   id: string;
   name: string;
-  type: 'email' | 'social' | 'webinar' | 'content' | 'event';
-  status: 'draft' | 'scheduled' | 'active' | 'paused' | 'completed';
+  type: string;
+  status: string;
   startDate: string;
   endDate?: string;
   budget: number;
@@ -24,6 +25,7 @@ interface Campaign {
   delivered: number;
   opened: number;
   clicked: number;
+  leads: number;
   converted: number;
   revenue: number;
   owner: string;
@@ -51,33 +53,36 @@ export default function CampaignViewPage() {
       try {
         const data = await crmService.campaigns.getById(campaignId);
         if (!cancelled) {
-          const allowedTypes = ['email', 'social', 'webinar', 'content', 'event'];
-          const rawType = String((data as any)?.type ?? '').toLowerCase();
-          const mappedType = (allowedTypes.includes(rawType) ? rawType : 'email') as Campaign['type'];
-
-          const allowedStatuses = ['draft', 'scheduled', 'active', 'paused', 'completed'];
-          const rawStatus = String((data as any)?.status ?? '').toLowerCase();
-          const mappedStatus = (allowedStatuses.includes(rawStatus) ? rawStatus : 'draft') as Campaign['status'];
+          const figures = (data as any)?.figures ?? {};
+          const goals = (data as any)?.goals;
 
           const mapped: Campaign = {
             id: String((data as any)?.id ?? campaignId),
             name: (data as any)?.name ?? '',
-            type: mappedType,
-            status: mappedStatus,
+            type: String((data as any)?.type ?? ''),
+            status: String((data as any)?.status ?? 'draft'),
             startDate: (data as any)?.startDate ?? '',
             endDate: (data as any)?.endDate ?? undefined,
             budget: Number((data as any)?.budget ?? 0),
             spent: Number((data as any)?.actualCost ?? 0),
-            audience: Number((data as any)?.totalLeads ?? 0),
-            sent: Number((data as any)?.totalLeads ?? 0),
-            delivered: Number((data as any)?.totalLeads ?? 0),
-            opened: 0,
-            clicked: 0,
-            converted: Number((data as any)?.convertedLeads ?? 0),
-            revenue: Number((data as any)?.actualRevenue ?? 0),
+            audience: Number(figures.sent ?? 0),
+            sent: Number(figures.sent ?? 0),
+            delivered: Number(figures.delivered ?? 0),
+            opened: Number(figures.opened ?? 0),
+            clicked: Number(figures.clicked ?? 0),
+            leads: Number(figures.leads ?? 0),
+            converted: Number(figures.converted ?? 0),
+            revenue: Number(figures.revenue ?? 0),
             owner: (data as any)?.assignedToName ?? '',
             description: (data as any)?.description ?? undefined,
-            goals: (data as any)?.objective ? [String((data as any).objective)] : [],
+            goals: [
+              ...((data as any)?.objective ? [String((data as any).objective)] : []),
+              ...(goals && typeof goals === 'object'
+                ? Object.entries(goals)
+                    .filter(([, value]) => value !== null && typeof value !== 'object')
+                    .map(([key, value]) => (Array.isArray(goals) ? String(value) : `${codeText(key)}: ${value}`))
+                : []),
+            ],
             channels: Array.isArray((data as any)?.tags) ? (data as any).tags.map((t: any) => String(t)) : [],
           };
           setCampaign(mapped);
@@ -218,18 +223,22 @@ export default function CampaignViewPage() {
     setCampaign((prev) => (prev ? { ...prev, status: nextStatus } : prev));
     try {
       await crmService.campaigns.update(campaignId, { status: nextStatus } as any);
-    } catch {
-      // Revert on failure
+    } catch (err) {
       setCampaign((prev) => (prev ? { ...prev, status: campaign.status } : prev));
+      toast({
+        title: 'Campaign not changed',
+        description: err instanceof Error ? err.message : 'Please try again.',
+        variant: 'destructive',
+      });
     }
   };
 
   const roi = calculateROI(campaign.revenue, campaign.spent);
   const deliveryRate = calculateRate(campaign.delivered, campaign.sent);
   const openRate = calculateRate(campaign.opened, campaign.delivered);
-  const clickRate = calculateRate(campaign.clicked, campaign.opened);
-  const conversionRate = calculateRate(campaign.converted, campaign.clicked);
-  const budgetUsed = (campaign.spent / campaign.budget) * 100;
+  const clickRate = calculateRate(campaign.clicked, campaign.delivered);
+  const conversionRate = calculateRate(campaign.converted, campaign.leads || campaign.delivered);
+  const budgetUsed = calculateRate(campaign.spent, campaign.budget);
 
   return (
     <div className="p-3">
@@ -251,11 +260,11 @@ export default function CampaignViewPage() {
                 {campaign.status === 'active' && <CheckCircle className="w-4 h-4" />}
                 {campaign.status === 'paused' && <Pause className="w-4 h-4" />}
                 {campaign.status === 'scheduled' && <Clock className="w-4 h-4" />}
-                {(campaign.status ?? '').charAt(0).toUpperCase() + (campaign.status ?? '').slice(1)}
+                {codeText(campaign.status)}
               </span>
               <span className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs ${getTypeColor(campaign.type)}`}>
                 {getTypeIcon(campaign.type)}
-                {(campaign.type ?? '').charAt(0).toUpperCase() + (campaign.type ?? '').slice(1)}
+                {codeText(campaign.type)}
               </span>
             </div>
             <p className="text-gray-600">{campaign.description}</p>
@@ -310,7 +319,7 @@ export default function CampaignViewPage() {
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{currencySign()}{(campaign.revenue ?? 0).toLocaleString()}</p>
-          <p className="text-sm text-gray-600 mt-1">ROI: {roi.toFixed(1)}%</p>
+          <p className="text-sm text-gray-600 mt-1">{campaign.spent && campaign.revenue ? `ROI: ${roi.toFixed(1)}%` : 'ROI not known yet'}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -324,7 +333,7 @@ export default function CampaignViewPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-gray-600">Audience Reached</p>
+            <p className="text-sm font-medium text-gray-600">People Contacted</p>
             <Users className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{(campaign.audience ?? 0).toLocaleString()}</p>
@@ -352,7 +361,7 @@ export default function CampaignViewPage() {
               {/* Sent */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">Sent</span>
+                  <span className="text-sm font-medium text-gray-700">Contacted</span>
                   <span className="text-sm font-semibold text-gray-900">{(campaign.sent ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -399,6 +408,12 @@ export default function CampaignViewPage() {
                 </div>
               </div>
 
+              {/* Leads */}
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-gray-700">Leads</span>
+                <span className="text-sm font-semibold text-gray-900">{campaign.leads.toLocaleString()}</span>
+              </div>
+
               {/* Converted */}
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -408,7 +423,7 @@ export default function CampaignViewPage() {
                   </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-600 h-2 rounded-full" style={{ width: `${conversionRate}%` }}></div>
+                  <div className="bg-green-600 h-2 rounded-full" style={{ width: `${Math.min(100, conversionRate)}%` }}></div>
                 </div>
               </div>
             </div>
@@ -429,10 +444,10 @@ export default function CampaignViewPage() {
             </div>
           )}
 
-          {/* Marketing Channels */}
+          {/* Tags */}
           {campaign.channels && (campaign.channels ?? []).length > 0 && (
             <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-base font-semibold text-gray-900 mb-2">Marketing Channels</h2>
+              <h2 className="text-base font-semibold text-gray-900 mb-2">Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {(campaign.channels ?? []).map((channel, index) => (
                   <span
@@ -460,14 +475,14 @@ export default function CampaignViewPage() {
                 <p className="text-sm text-gray-500 mb-1">Campaign Type</p>
                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm ${getTypeColor(campaign.type)}`}>
                   {getTypeIcon(campaign.type)}
-                  {(campaign.type ?? '').charAt(0).toUpperCase() + (campaign.type ?? '').slice(1)}
+                  {codeText(campaign.type)}
                 </span>
               </div>
 
               <div>
                 <p className="text-sm text-gray-500 mb-1">Status</p>
                 <span className={`inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded text-xs border ${getStatusColor(campaign.status)}`}>
-                  {(campaign.status ?? '').charAt(0).toUpperCase() + (campaign.status ?? '').slice(1)}
+                  {codeText(campaign.status)}
                 </span>
               </div>
 

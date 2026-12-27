@@ -36,16 +36,28 @@ interface LeadSource {
   avgScore: number;
   totalValue: number;
   avgDealSize: number;
+  /** Leads that came in this month and last month. */
+  thisMonth: number;
   lastMonth: number;
-  trend: 'up' | 'down' | 'stable';
-  trendPercentage: number;
   color: string; currency?: string;
+}
+
+/** Leads of this month, with an arrow against last month. */
+function LeadTrend({ thisMonth, lastMonth }: { thisMonth: number; lastMonth: number }) {
+  return (
+    <span className="flex items-center gap-1 text-gray-900" title={`Last month: ${lastMonth}`}>
+      {thisMonth > lastMonth && <ArrowUpRight className="h-4 w-4 text-green-600" />}
+      {thisMonth < lastMonth && <ArrowDownRight className="h-4 w-4 text-red-600" />}
+      {thisMonth} <span className="text-gray-500">({lastMonth} last month)</span>
+    </span>
+  );
 }
 
 export default function LeadSourcesPage() {
   const router = useRouter();
   const [sources, setSources] = useState<LeadSource[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -58,8 +70,8 @@ export default function LeadSourcesPage() {
         let analytics: any[] = [];
         try {
           analytics = await leadService.getSourceAnalytics();
-        } catch (e) {
-          analytics = [];
+        } catch {
+          setError('The figures per source could not be loaded.');
         }
         const statsByName: Record<string, any> = {};
         analytics.forEach((a: any) => {
@@ -79,18 +91,17 @@ export default function LeadSourcesPage() {
             totalLeads,
             qualifiedLeads,
             conversionRate: stat.conversionRate != null ? parseFloat(stat.conversionRate) : 0,
-            avgScore: Number(item.avgScore ?? 0),
+            avgScore: Number(stat.avgScore ?? 0),
             totalValue,
             avgDealSize: qualifiedLeads > 0 ? totalValue / qualifiedLeads : 0,
-            lastMonth: 0,
-            trend: 'stable',
-            trendPercentage: 0,
+            thisMonth: Number(stat.thisMonth ?? 0),
+            lastMonth: Number(stat.lastMonth ?? 0),
             color: item.color ?? 'bg-blue-500', currency: item.currency,
           };
         });
         setSources(mapped);
       } catch (error) {
-        console.error('Failed to fetch lead sources:', error);
+        setError(error instanceof Error ? error.message : 'The lead sources could not be loaded.');
         setSources([]);
       } finally {
         setLoading(false);
@@ -138,20 +149,17 @@ export default function LeadSourcesPage() {
       ? ((kids.reduce((sum, k) => sum + k.avgScore * k.totalLeads, parent.avgScore * parent.totalLeads)) / totalLeads)
       : 0;
     const avgDealSize = totalLeads ? Math.round(totalValue / Math.max(1, qualifiedLeads)) : parent.avgDealSize;
-    const trendValue = kids.reduce((sum, k) => sum + k.trendPercentage, parent.trendPercentage);
-    const trendPercentage = kids.length ? trendValue / kids.length : parent.trendPercentage;
-    const trend: 'up' | 'down' | 'stable' = trendPercentage > 0 ? 'up' : trendPercentage < 0 ? 'down' : 'stable';
+    const thisMonth = kids.reduce((sum, k) => sum + k.thisMonth, parent.thisMonth);
     return {
       ...parent,
       totalLeads,
       qualifiedLeads,
       totalValue,
+      thisMonth,
       lastMonth,
       conversionRate: Number(weightedConv.toFixed(1)),
       avgScore: Math.round(weightedScore),
       avgDealSize,
-      trendPercentage,
-      trend,
     };
   }
 
@@ -235,9 +243,8 @@ export default function LeadSourcesPage() {
         avgScore: 0,
         totalValue: 0,
         avgDealSize: 0,
+        thisMonth: 0,
         lastMonth: 0,
-        trend: 'stable',
-        trendPercentage: 0,
         color: created?.color ?? newColor, currency: created?.currency,
       };
       setSources((prev) => [...prev, newSource]);
@@ -259,6 +266,9 @@ export default function LeadSourcesPage() {
 
   return (
     <div className="p-3">
+      {error && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -365,7 +375,7 @@ export default function LeadSourcesPage() {
               <th>Conversion</th>
               <th>Avg Score</th>
               <th>Total Value</th>
-              <th>Trend</th>
+              <th>New this month</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -463,23 +473,7 @@ export default function LeadSourcesPage() {
                     </td>
                     <td>
                       <div className="flex items-center space-x-1">
-                        {agg.trend === 'up' ? (
-                          <>
-                            <ArrowUpRight className="h-4 w-4 text-green-600" />
-                            <span className="font-semibold text-green-600">
-                              {Number(agg.trendPercentage ?? 0).toFixed(1)}%
-                            </span>
-                          </>
-                        ) : agg.trend === 'down' ? (
-                          <>
-                            <ArrowDownRight className="h-4 w-4 text-red-600" />
-                            <span className="font-semibold text-red-600">
-                              {Math.abs(agg.trendPercentage).toFixed(1)}%
-                            </span>
-                          </>
-                        ) : (
-                          <span className="text-gray-500">0.0%</span>
-                        )}
+                        <LeadTrend thisMonth={agg.thisMonth} lastMonth={agg.lastMonth} />
                       </div>
                     </td>
                     <td>
@@ -560,23 +554,7 @@ export default function LeadSourcesPage() {
                       </td>
                       <td>
                         <div className="flex items-center space-x-1">
-                          {child.trend === 'up' ? (
-                            <>
-                              <ArrowUpRight className="h-4 w-4 text-green-600" />
-                              <span className="font-semibold text-green-600">
-                                {Number(child.trendPercentage ?? 0).toFixed(1)}%
-                              </span>
-                            </>
-                          ) : child.trend === 'down' ? (
-                            <>
-                              <ArrowDownRight className="h-4 w-4 text-red-600" />
-                              <span className="font-semibold text-red-600">
-                                {Math.abs(child.trendPercentage).toFixed(1)}%
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-gray-500">0.0%</span>
-                          )}
+                          <LeadTrend thisMonth={child.thisMonth} lastMonth={child.lastMonth} />
                         </div>
                       </td>
                       <td>

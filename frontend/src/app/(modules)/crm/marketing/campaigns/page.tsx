@@ -132,13 +132,14 @@ function mapCampaign(c: any): Campaign {
 export default function MarketingCampaignsPage() {
   const { addToast } = useToast();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadCampaigns = useCallback(async () => {
     try {
       const data = await crmService.marketingCampaigns.getAll();
       setCampaigns(asArray(data).map(mapCampaign));
-    } catch {
-      setCampaigns([]);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'The campaigns could not be loaded.');
     }
   }, []);
 
@@ -149,8 +150,8 @@ export default function MarketingCampaignsPage() {
         const data = await crmService.marketingCampaigns.getAll();
         if (!active) return;
         setCampaigns(asArray(data).map(mapCampaign));
-      } catch {
-        if (active) setCampaigns([]);
+      } catch (err) {
+        if (active) setLoadError(err instanceof Error ? err.message : 'The campaigns could not be loaded.');
       }
     })();
     return () => {
@@ -328,6 +329,9 @@ export default function MarketingCampaignsPage() {
 
   return (
     <div className="p-3 space-y-2">
+      {loadError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

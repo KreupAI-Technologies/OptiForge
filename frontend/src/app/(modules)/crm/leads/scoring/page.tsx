@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { crmService } from '@/services/crm.service';
+import { crmService, asArray } from '@/services/crm.service';
 import {
   Star,
   Users,
@@ -13,15 +13,14 @@ import {
   ChevronRight,
   Eye,
   Edit,
-  ArrowUpRight,
-  ArrowDownRight,
-  Minus,
   Search,
   Building2,
   Mail,
   Phone,
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { dateText } from '@/lib/date-text';
+import { codeText, readable } from '@/lib/readable';
 
 interface ScoredLead {
   id: string;
@@ -30,20 +29,13 @@ interface ScoredLead {
   email: string;
   phone: string;
   score: number;
-  previousScore: number;
   rating: 'hot' | 'warm' | 'cold';
   status: string;
   value: number;
   source: string;
   assignedTo: string;
   lastContact: string;
-  factors: {
-    companySize: number;
-    revenue: number;
-    engagement: number;
-    interest: number;
-    sourceQuality: number;
-  };
+  factors: Record<string, number>;
 }
 
 export default function LeadScoringPage() {
@@ -58,30 +50,22 @@ export default function LeadScoringPage() {
     let mounted = true;
     (async () => {
       try {
-        const data = await crmService.crmAnalytics.getLeadScoring();
+        const data = await crmService.leadScoring.getScoredLeads(200);
         if (!mounted) return;
-        const topLeads = Array.isArray(data?.topLeads) ? data.topLeads : [];
-        const mapped: ScoredLead[] = topLeads.map((l: any) => ({
-          id: String(l?.id ?? ''),
-          name: l?.name ?? '',
-          company: l?.company ?? '',
-          email: '',
-          phone: '',
-          score: Number(l?.score ?? 0),
-          previousScore: 0,
-          rating: (l?.rating ?? 'cold') as any,
-          status: l?.status ?? '',
-          value: Number(l?.estimatedValue ?? 0),
-          source: '',
-          assignedTo: '',
-          lastContact: '',
-          factors: {
-            companySize: 0,
-            revenue: 0,
-            engagement: 0,
-            interest: 0,
-            sourceQuality: 0,
-          }, currency: l?.currency,
+        const mapped: ScoredLead[] = asArray(data?.leads).map((l: any) => ({
+          id: String(l.leadId),
+          name: l.leadName ?? '',
+          company: l.leadCompany ?? '',
+          email: l.email ?? '',
+          phone: l.phone ?? '',
+          score: Number(l.score?.currentScore ?? 0),
+          rating: l.score?.rating ?? 'cold',
+          status: l.status ?? '',
+          value: Number(l.estimatedValue ?? 0),
+          source: l.source ?? '',
+          assignedTo: l.assignedTo ?? '',
+          lastContact: l.lastContactDate ?? '',
+          factors: l.score?.factors ?? {},
         }));
         setError(null);
         setLeads(mapped);
@@ -130,12 +114,6 @@ export default function LeadScoringPage() {
     if (score >= 75) return 'bg-green-500';
     if (score >= 50) return 'bg-yellow-500';
     return 'bg-red-500';
-  };
-
-  const getScoreTrend = (current: number, previous: number) => {
-    if (current > previous) return <ArrowUpRight className="h-4 w-4 text-green-600" />;
-    if (current < previous) return <ArrowDownRight className="h-4 w-4 text-red-600" />;
-    return <Minus className="h-4 w-4 text-gray-400" />;
   };
 
   const ratingColors = {
@@ -260,12 +238,6 @@ export default function LeadScoringPage() {
                   >
                     <span className="text-xl font-semibold">{lead.score}</span>
                   </div>
-                  <div className="flex items-center mt-1">
-                    {getScoreTrend(lead.score, lead.previousScore)}
-                    <span className="text-xs text-gray-500 ml-1">
-                      {Math.abs(lead.score - lead.previousScore)}
-                    </span>
-                  </div>
                 </div>
 
                 {/* Lead Details */}
@@ -278,7 +250,7 @@ export default function LeadScoringPage() {
                       {(lead.rating ?? '').toUpperCase()}
                     </span>
                     <span className="px-1.5 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">
-                      {lead.status}
+                      {codeText(lead.status)}
                     </span>
                   </div>
 
@@ -299,6 +271,13 @@ export default function LeadScoringPage() {
                       <Phone className="h-4 w-4 mr-2" />
                       {lead.phone}
                     </div>
+                    {lead.source && <div className="text-gray-600">Source: {lead.source}</div>}
+                    {readable(lead.assignedTo) && (
+                      <div className="text-gray-600">Assigned to: {readable(lead.assignedTo)}</div>
+                    )}
+                    <div className="text-gray-600">
+                      Last contact: {lead.lastContact ? dateText(lead.lastContact) : 'None yet'}
+                    </div>
                   </div>
 
                   {/* Score Factors */}
@@ -309,12 +288,8 @@ export default function LeadScoringPage() {
                         <div
                           key={key}
                           className="px-2 py-1 bg-gray-50 rounded text-xs"
-                          title={key
-                            .replace(/([A-Z])/g, ' $1')
-                            .trim()
-                            .replace(/^./, (str) => str.toUpperCase())}
                         >
-                          <span className="font-semibold">{value}</span>
+                          {codeText(key)} <span className="font-semibold">{value}</span>
                         </div>
                       ))}
                     </div>

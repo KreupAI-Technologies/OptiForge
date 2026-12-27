@@ -1,3 +1,4 @@
+import { periodDays } from './engines/crm-analytics-period';
 import {
   Controller,
   Get,
@@ -24,8 +25,8 @@ export class CrmEmailCampaignController {
   }
 
   @Get('performance')
-  getPerformance(@Query('companyId') companyId?: string) {
-    return this.service.getPerformance(companyId);
+  getPerformance(@Query('companyId') companyId?: string, @Query('period') period?: string) {
+    return this.service.getPerformance(companyId, periodDays(period));
   }
 
   @Get(':id')

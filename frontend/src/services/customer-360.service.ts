@@ -42,6 +42,8 @@ export interface Customer360 {
     creditStatus: string | null;
     paymentTerms: string | null;
     parentCustomerId: string | null;
+    /** The customer form's remaining fields. */
+    details: Record<string, any> | null;
     blocks: { sales: boolean; delivery: boolean; billing: boolean };
     createdAt: string | null;
   };

@@ -24,8 +24,6 @@ interface KnowledgeArticle {
   views: number;
   helpful: number;
   notHelpful: number;
-  averageRating: number;
-  totalRatings: number;
   isPinned: boolean;
   isPublished: boolean;
   tags: string[];
@@ -49,8 +47,6 @@ const toArticle = (a: any): KnowledgeArticle => ({
   views: Number(a.viewCount ?? a.views ?? 0),
   helpful: Number(a.helpfulCount ?? a.helpful ?? 0),
   notHelpful: Number(a.notHelpfulCount ?? a.notHelpful ?? 0),
-  averageRating: Number(a.averageRating ?? 0),
-  totalRatings: Number(a.totalRatings ?? 0),
   isPinned: Boolean(a.isPinned),
   isPublished: a.status ? a.status === 'published' : Boolean(a.isPublished),
   tags: Array.isArray(a.tags) ? a.tags : [],
@@ -73,6 +69,11 @@ const ARTICLE_FIELDS: FieldDef[] = [
   },
   { key: 'subcategory', label: 'Subcategory' },
   { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'published', 'archived'] },
+  { key: 'author', label: 'Author' },
+  { key: 'type', label: 'Content type', type: 'select', list: 'crm_knowledge_type' },
+  { key: 'difficultyLevel', label: 'Difficulty', type: 'select', list: 'difficulty_level' },
+  { key: 'estimatedReadTime', label: 'Read time (minutes)', type: 'number' },
+  { key: 'isPinned', label: 'Pinned', type: 'checkbox' },
   { key: 'tags', label: 'Tags (comma separated)', type: 'tags' },
   { key: 'isPublic', label: 'Visible in the customer portal', type: 'checkbox' },
 ];
@@ -185,7 +186,6 @@ export default function KnowledgeBasePage() {
   const stats = {
     totalArticles: articles.filter(a => a.isPublished).length,
     totalViews: articles.reduce((sum, a) => sum + (Number(a.views) || 0), 0),
-    avgRating: (articles.reduce((sum, a) => sum + (Number(a.averageRating) || 0), 0) / (articles.length || 1)).toFixed(1),
     helpfulRate: percentOf(
       articles.reduce((sum, a) => sum + (Number(a.helpful) || 0), 0),
       articles.reduce((sum, a) => sum + a.helpful + a.notHelpful, 0),
@@ -254,7 +254,7 @@ export default function KnowledgeBasePage() {
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <BookOpen className="w-8 h-8 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalArticles}</div>
@@ -263,14 +263,8 @@ export default function KnowledgeBasePage() {
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <TrendingUp className="w-8 h-8 mb-2" />
-            <div className="text-xl font-semibold mb-1">{((Number(stats.totalViews) || 0) / 1000).toFixed(1)}K</div>
+            <div className="text-xl font-semibold mb-1">{stats.totalViews.toLocaleString()}</div>
             <div className="text-gray-600">Total Views</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <Star className="w-8 h-8 mb-2" />
-            <div className="text-xl font-semibold mb-1">{stats.avgRating}/5</div>
-            <div className="text-gray-600">Avg Rating</div>
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
@@ -349,18 +343,14 @@ export default function KnowledgeBasePage() {
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="bg-blue-50 rounded p-2">
                     <div className="text-xs text-blue-600 mb-1">Views</div>
-                    <div className="text-base font-semibold text-blue-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
-                  </div>
-                  <div className="bg-yellow-50 rounded p-2">
-                    <div className="text-xs text-yellow-600 mb-1">Rating</div>
-                    <div className="text-base font-semibold text-yellow-900">{article.averageRating}/5</div>
+                    <div className="text-base font-semibold text-blue-900">{article.views.toLocaleString()}</div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 mb-2 text-xs text-gray-600">
                   <div className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    {article.estimatedReadTime} min
+                    {article.estimatedReadTime ? `${article.estimatedReadTime} min` : 'Not set'}
                   </div>
                   <span className={`px-2 py-0.5 rounded ${getDifficultyColor(article.difficultyLevel)}`}>
                     {article.difficultyLevel}
@@ -416,22 +406,13 @@ export default function KnowledgeBasePage() {
 
                   <p className="text-sm text-gray-600 mb-2">{article.excerpt}</p>
 
-                  <div className="grid grid-cols-6 gap-2 mb-2">
+                  <div className="grid grid-cols-5 gap-2 mb-2">
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <div className="flex items-center gap-1 text-gray-600 mb-1">
                         <Eye className="w-3 h-3" />
                         <span className="text-xs font-medium">Views</span>
                       </div>
-                      <div className="text-xl font-semibold text-gray-900">{((Number(article.views) || 0) / 1000).toFixed(1)}K</div>
-                    </div>
-
-                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                      <div className="flex items-center gap-1 text-gray-600 mb-1">
-                        <Star className="w-3 h-3" />
-                        <span className="text-xs font-medium">Rating</span>
-                      </div>
-                      <div className="text-xl font-semibold text-gray-900">{article.averageRating}/5</div>
-                      <div className="text-xs text-gray-600">({article.totalRatings})</div>
+                      <div className="text-xl font-semibold text-gray-900">{article.views.toLocaleString()}</div>
                     </div>
 
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -450,7 +431,7 @@ export default function KnowledgeBasePage() {
                         <Clock className="w-3 h-3" />
                         <span className="text-xs font-medium">Read Time</span>
                       </div>
-                      <div className="text-xl font-semibold text-gray-900">{article.estimatedReadTime}</div>
+                      <div className="text-xl font-semibold text-gray-900">{article.estimatedReadTime || 'Not set'}</div>
                       <div className="text-xs text-gray-600">minutes</div>
                     </div>
 
@@ -605,7 +586,7 @@ export default function KnowledgeBasePage() {
           wide
           onClose={() => setEditing(null)}
           onSave={async (values) => {
-            const saved = await crmService.knowledgeArticles.update(editing.id, { ...values, tags: values.tags ?? [] });
+            const saved = await crmService.knowledgeArticles.update(editing.id, { ...values, details: editing.details, tags: values.tags ?? [] });
             replaceArticle(saved);
             setEditing(null);
           }}

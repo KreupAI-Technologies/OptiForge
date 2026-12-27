@@ -49,8 +49,6 @@ export default function EditContractPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [stats, setStats] = useState({
-    totalInvoiced: 0,
-    outstandingAmount: 0,
     createdDate: '',
   });
 
@@ -88,8 +86,6 @@ export default function EditContractPage() {
         setTags(Array.isArray(c.tags) && (c.tags ?? []).length ? c.tags : ['']);
         setDeliverables(Array.isArray(c.deliverables) && (c.deliverables ?? []).length ? c.deliverables : ['']);
         setStats({
-          totalInvoiced: Number(c.totalInvoiced ?? 0),
-          outstandingAmount: Number(c.outstandingAmount ?? 0),
           createdDate: toDateInput(c.createdDate) || c.createdDate || '',
         });
       } catch (err) {
@@ -654,33 +650,9 @@ export default function EditContractPage() {
               <div className="bg-white rounded-lg border border-gray-200 p-3">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">Current Status</h3>
                 <div className="space-y-2">
-                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                    <div className="flex items-center gap-2 text-gray-600 mb-1">
-                      <Banknote className="h-4 w-4 text-gray-400" />
-                      <span className="text-sm font-medium">Total Invoiced</span>
-                    </div>
-                    <div className="text-xl font-semibold text-gray-900">
-                      {compactMoney(Number(stats.totalInvoiced) || 0)}
-                    </div>
-                  </div>
 
-                  <div className={`rounded-lg p-3 ${
-                    stats.outstandingAmount > 0 ? 'bg-red-50' : 'bg-gray-50'
-                  }`}>
-                    <div className={`flex items-center gap-2 mb-1 ${
-                      stats.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-700'
-                    }`}>
-                      <CheckCircle className="w-4 h-4" />
-                      <span className="text-sm font-medium">Outstanding</span>
-                    </div>
-                    <div className={`text-xl font-semibold ${
-                      stats.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
-                    }`}>
-                      {compactMoney(Number(stats.outstandingAmount) || 0)}
-                    </div>
-                  </div>
 
-                  <div className="pt-3 border-t border-gray-200">
+                  <div>
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
                       {dateText(stats.createdDate)}

@@ -29,10 +29,7 @@ interface Contract {
   assignedTo: string;
   tags: string[];
   attachments: number;
-  lastInvoiceDate?: string;
-  nextInvoiceDate?: string;
-  totalInvoiced: number;
-  outstandingAmount: number;
+  renewalDate?: string;
   createdDate: string; currency?: string;
 }
 export default function ContractsPage() {
@@ -70,10 +67,7 @@ export default function ContractsPage() {
           assignedTo: c.ownerName ?? c.assignedTo ?? '',
           tags: Array.isArray(c.tags) ? c.tags : [],
           attachments: Array.isArray(c.attachments) ? (c.attachments ?? []).length : Number(c.attachments ?? 0),
-          lastInvoiceDate: c.lastInvoiceDate ?? undefined,
-          nextInvoiceDate: c.nextInvoiceDate ?? c.renewalDate ?? undefined,
-          totalInvoiced: Number(c.totalInvoiced ?? 0),
-          outstandingAmount: Number(c.outstandingAmount ?? 0),
+          renewalDate: c.renewalDate ?? undefined,
           createdDate: c.createdAt ?? c.createdDate ?? '', currency: c.currency,
         }));
         if (!cancelled) setContracts(mapped);
@@ -111,7 +105,6 @@ export default function ContractsPage() {
     totalValue: contracts.filter(c => c.status === 'active').reduce((sum, c) => sum + (Number(c.value) || 0), 0),
     recurringRevenue: contracts.filter(c => c.status === 'active' && c.recurringValue).reduce((sum, c) => sum + (c.recurringValue || 0), 0),
     pendingRenewal: contracts.filter(c => c.status === 'pending_renewal').length,
-    outstanding: contracts.reduce((sum, c) => sum + (Number(c.outstandingAmount) || 0), 0),
   };
 
   const getStatusColor = (status: string) => {
@@ -189,7 +182,7 @@ export default function ContractsPage() {
         </div>
 
         {/* Statistics */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <FileText className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{stats.totalContracts}</div>
@@ -211,7 +204,7 @@ export default function ContractsPage() {
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <TrendingUp className="w-5 h-5 mb-2" />
             <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.recurringRevenue) || 0, sharedCurrency(contracts))}</div>
-            <div className="text-gray-600 text-sm">MRR/ARR</div>
+            <div className="text-gray-600 text-sm">Recurring Value</div>
           </div>
 
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
@@ -220,11 +213,6 @@ export default function ContractsPage() {
             <div className="text-gray-600 text-sm">Pending Renewal</div>
           </div>
 
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <AlertCircle className="w-5 h-5 mb-2" />
-            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.outstanding) || 0, sharedCurrency(contracts))}</div>
-            <div className="text-gray-600 text-sm">Outstanding</div>
-          </div>
         </div>
 
         {/* Filters */}
@@ -337,7 +325,7 @@ export default function ContractsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-6 gap-2 mb-2">
+              <div className="grid grid-cols-4 gap-2 mb-2">
                 {/* Contract Value */}
                 <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <div className="flex items-center gap-1 text-gray-600 mb-1">
@@ -368,54 +356,16 @@ export default function ContractsPage() {
                   </div>
                 </div>
 
-                {/* Invoiced */}
-                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                  <div className="flex items-center gap-1 text-gray-600 mb-1">
-                    <Banknote className="h-4 w-4 text-gray-400" />
-                    <span className="text-xs font-medium">Invoiced</span>
-                  </div>
-                  <div className="text-xl font-semibold text-gray-900">
-                    {compactMoney(Number(contract.totalInvoiced) || 0, contract.currency)}
-                  </div>
-                  <div className="text-xs text-gray-600">
-                    {percentText(contract.totalInvoiced, contract.value, 0)}% of total
-                  </div>
-                </div>
-
-                {/* Outstanding */}
-                <div className={`rounded-lg p-3 ${
-                  contract.outstandingAmount > 0
-                    ? 'bg-red-50'
-                    : 'bg-gray-50'
-                }`}>
-                  <div className={`flex items-center gap-1 mb-1 ${
-                    contract.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-700'
-                  }`}>
-                    <AlertCircle className="w-4 h-4" />
-                    <span className="text-xs font-medium">Outstanding</span>
-                  </div>
-                  <div className={`text-xl font-semibold ${
-                    contract.outstandingAmount > 0 ? 'text-red-900' : 'text-gray-900'
-                  }`}>
-                    {compactMoney(Number(contract.outstandingAmount) || 0, contract.currency)}
-                  </div>
-                  <div className={`text-xs ${
-                    contract.outstandingAmount > 0 ? 'text-red-700' : 'text-gray-600'
-                  }`}>
-                    {contract.outstandingAmount > 0 ? contract.paymentTerms : 'All paid'}
-                  </div>
-                </div>
-
-                {/* Next Invoice */}
+                {/* Renewal */}
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-1 text-orange-700 mb-1">
                     <Calendar className="w-4 h-4" />
-                    <span className="text-xs font-medium">Next Invoice</span>
+                    <span className="text-xs font-medium">Renewal</span>
                   </div>
                   <div className="text-sm font-semibold text-orange-900">
-                    {contract.nextInvoiceDate
-                      ? dateText(contract.nextInvoiceDate, 'en-GB', { month: 'short', day: 'numeric' })
-                      : 'N/A'}
+                    {contract.renewalDate
+                      ? dateText(contract.renewalDate, 'en-GB', { month: 'short', day: 'numeric' })
+                      : 'Not set'}
                   </div>
                   <div className="text-xs text-orange-700 capitalize">
                     {contract.billingCycle || 'One-time'}

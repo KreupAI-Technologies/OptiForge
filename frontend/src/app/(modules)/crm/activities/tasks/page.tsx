@@ -22,10 +22,7 @@ interface Task {
   createdDate: string;
   completedDate?: string;
   tags: string[];
-  estimatedHours?: number;
   actualHours?: number;
-  subtasks?: number;
-  subtasksCompleted?: number;
 }
 
 export default function TasksPage() {
@@ -93,10 +90,7 @@ export default function TasksPage() {
           createdDate: r.createdAt ?? '',
           completedDate: r.completedAt ?? undefined,
           tags: Array.isArray(r.tags) ? r.tags : [],
-          estimatedHours: 0,
           actualHours: r.durationMinutes ? r.durationMinutes / 60 : 0,
-          subtasks: 0,
-          subtasksCompleted: 0,
         })));
       } catch (e: any) {
         if (!mounted) return;
@@ -373,22 +367,6 @@ export default function TasksPage() {
                   ))}
                 </div>
 
-                {/* Subtasks Progress */}
-                {task.subtasks && (
-                  <div className="mb-2">
-                    <div className="flex items-center justify-between mb-1 text-sm">
-                      <span className="text-gray-600">Subtasks</span>
-                      <span className="font-medium">{task.subtasksCompleted}/{task.subtasks}</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-blue-600 h-2 rounded-full"
-                        style={{ width: `${((task.subtasksCompleted || 0) / task.subtasks) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Task Details */}
                 <div className="grid grid-cols-4 gap-2 text-sm">
                   <div>
@@ -413,7 +391,7 @@ export default function TasksPage() {
                       Time Tracked
                     </div>
                     <div className="font-medium text-gray-900">
-                      {task.actualHours || 0}h / {task.estimatedHours || 0}h
+                      {task.actualHours ? `${Number(task.actualHours.toFixed(1))}h` : 'None'}
                     </div>
                   </div>
                   <div>

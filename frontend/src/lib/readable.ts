@@ -13,3 +13,12 @@ export function readable(value: unknown, missing = ''): string {
   if (!TIMESTAMP.test(text)) return text;
   return /T00:00(:00(\.0+)?)?Z?$/.test(text) ? dateText(text) : dateTimeText(text);
 }
+
+/** A code such as `closed_won` or `leadsTarget` as words: "Closed won", "Leads target". */
+export function codeText(code: string | null | undefined): string {
+  const words = readable(code)
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .trim();
+  return words ? words[0].toUpperCase() + words.slice(1).toLowerCase() : '';
+}

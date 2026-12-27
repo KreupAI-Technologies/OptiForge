@@ -97,6 +97,14 @@ export class ActivityRecordService {
     await this.repo.remove(row);
   }
 
+  /** User ids that liked each activity, so a list needs one request, not one per row. */
+  async likersByActivity(): Promise<Record<string, string[]>> {
+    const byActivity: Record<string, string[]> = {};
+    for (const like of await this.likeRepo.find())
+      (byActivity[like.activityId] ??= []).push(like.userId);
+    return byActivity;
+  }
+
   /** User IDs that have liked a given activity. */
   async getLikers(id: string): Promise<string[]> {
     const likes = await this.likeRepo.find({ where: { activityId: id } });

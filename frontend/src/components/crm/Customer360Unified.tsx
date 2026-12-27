@@ -110,6 +110,23 @@ function Table({ head, rows, empty }: { head: string[]; rows: React.ReactNode[][
 
 const linkCls = 'text-blue-600 hover:underline';
 
+/** Company data from the customer form, shown when filled in. */
+const COMPANY_DETAILS: Array<[key: string, title: string]> = [
+  ['legalName', 'Legal name'],
+  ['tradeName', 'Trade name'],
+  ['gstNumber', 'GST'],
+  ['panNumber', 'PAN'],
+  ['tanNumber', 'TAN'],
+  ['udyamNumber', 'Udyam'],
+  ['companySize', 'Company size'],
+  ['annualRevenue', 'Annual revenue'],
+  ['website', 'Website'],
+  ['salesRepresentative', 'Sales representative'],
+  ['incoterms', 'Incoterms'],
+  ['paymentMethod', 'Payment method'],
+  ['specialInstructions', 'Instructions'],
+];
+
 /**
  * Customer360Unified: the unified customer view. Loads everything for one
  * customer from GET /crm/customers/:id/360 (CRM, sales, finance, after-sales,
@@ -294,6 +311,11 @@ export function Customer360Unified({ customerId }: { customerId: string }) {
           </div>
           <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm space-y-1">
             <h3 className="text-sm font-semibold text-gray-900 mb-1">Account</h3>
+            {COMPANY_DETAILS.filter(([key]) => c.details?.[key]).map(([key, title]) => (
+              <p key={key}>
+                <span className="text-gray-500">{title}:</span> {String(c.details?.[key])}
+              </p>
+            ))}
             <p>
               <span className="text-gray-500">Status:</span> {label(c.status)} / {label(c.accountStatus)}
             </p>

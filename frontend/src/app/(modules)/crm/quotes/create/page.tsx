@@ -22,7 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
-import { currencySign } from '@/lib/currency';
+import { currencySign, companyCurrency } from '@/lib/currency';
 
 interface QuoteItem {
   id: string;
@@ -60,7 +60,6 @@ export default function CreateQuotePage() {
 
 function CreateQuoteForm() {
   const router = useRouter();
-  const [quoteNumber] = useState(`Q-${Date.now().toString().slice(-6)}`);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [showCustomerSearch, setShowCustomerSearch] = useState(false);
   const [customerSearchTerm, setCustomerSearchTerm] = useState('');
@@ -72,7 +71,9 @@ function CreateQuoteForm() {
   const [quoteName, setQuoteName] = useState('');
   const [validityDays, setValidityDays] = useState(30);
   const [notes, setNotes] = useState('');
-  const [termsAndConditions, setTermsAndConditions] = useState('Payment due within 30 days of acceptance. All prices are in USD.');
+  const [termsAndConditions, setTermsAndConditions] = useState(
+    () => `Payment due within 30 days of acceptance. All prices are in ${companyCurrency()}.`,
+  );
 
   const [globalDiscount, setGlobalDiscount] = useState(0);
   const [globalDiscountType, setGlobalDiscountType] = useState<'percentage' | 'fixed'>('percentage');
@@ -225,7 +226,6 @@ function CreateQuoteForm() {
     try {
       const payload: any = {
         companyId: 'default-company-id',
-        quoteNumber,
         title: quoteName,
         status,
         customerId: selectedCustomer?.id ?? undefined,
@@ -233,7 +233,7 @@ function CreateQuoteForm() {
         contactName: selectedCustomer?.name ?? '',
         validUntil: validUntil.toISOString().slice(0, 10),
         notes,
-        termsAndConditions,
+        termsConditions: termsAndConditions,
         subtotal,
         discountAmount: itemDiscounts + globalDiscountAmount,
         taxAmount: totalTax,
@@ -243,9 +243,11 @@ function CreateQuoteForm() {
           description: it.description,
           quantity: it.quantity,
           unitPrice: it.unitPrice,
-          discount: it.discount,
+          // As an amount: that is how the quote's own page reads and edits it.
+          discount: (it.quantity * it.unitPrice * it.discount) / 100,
           tax: it.tax,
-          total: it.total,
+          // Before tax, which the quote shows on a line of its own.
+          total: it.quantity * it.unitPrice * (1 - it.discount / 100),
         })),
       };
       await crmService.quotes.create(payload);
@@ -679,7 +681,7 @@ function CreateQuoteForm() {
               <div>
                 <h2 className="text-base font-semibold text-gray-900">{quoteName || 'Untitled quote'}</h2>
                 <p className="text-sm text-gray-500">
-                  {quoteNumber} · valid until {validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  The number is given on saving · valid until {validUntil.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                 </p>
               </div>
               <Button variant="ghost" size="icon" type="button" onClick={() => setShowPreview(false)} aria-label="Close preview">

@@ -20,6 +20,7 @@ describe('attachment access', () => {
     expect(attachmentRule('installation_activity')?.modules).toContain('LOGISTICS');
     expect(attachmentRule('hr-employee-passport')?.modules).toEqual(['HR_CONFIDENTIAL']);
     expect(attachmentRule('crm_activity')?.modules).toEqual(['SALES']);
+    expect(attachmentRule('crm-opportunity')?.modules).toEqual(['SALES']);
     expect(attachmentRule('support_ticket')?.modules).toEqual(['SERVICE']);
     expect(attachmentRule('something-new')).toBeNull();
   });

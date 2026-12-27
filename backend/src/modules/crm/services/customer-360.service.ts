@@ -328,7 +328,7 @@ export class Customer360Service {
         contactPerson: customer.contactPerson,
         email: customer.email,
         phone: customer.phone,
-        website: profile?.website ?? null,
+        website: profile?.website ?? customer.details?.website ?? null,
         location: customer.location,
         region: customer.region,
         address: profile?.address ?? null,
@@ -337,6 +337,7 @@ export class Customer360Service {
         creditStatus: customer.creditStatus,
         paymentTerms: customer.paymentTerms,
         parentCustomerId: customer.parentCustomerId,
+        details: customer.details ?? null,
         blocks: {
           sales: !!customer.salesBlock,
           delivery: !!customer.deliveryBlock,

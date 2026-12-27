@@ -20,15 +20,14 @@ import {
   BarChart3,
   CheckCircle,
   AlertCircle,
-  ArrowUpRight,
   Eye,
   Settings,
   Copy,
   UserPlus,
 } from 'lucide-react';
 import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
-import { useEmployeeOptions } from '@/lib/use-employee-options';
-import { compactMoney, currencySign } from '@/lib/currency';
+import { readable } from '@/lib/readable';
+import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 
 interface Territory {
@@ -62,12 +61,11 @@ interface Territory {
   };
   growth: {
     accountsChange: number;
-    revenueChange: number;
+    revenueChange: number | null;
   };
   metrics: {
     totalLeads: number;
     convertedLeads: number;
-    customerSatisfaction: number;
   };
   createdAt: string;
   lastModified: string; currency?: string;
@@ -82,6 +80,7 @@ export default function TerritoriesPage() {
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -108,22 +107,14 @@ export default function TerritoriesPage() {
             region: t?.country ?? '—',
             description: [t?.city, t?.state, t?.country].filter(Boolean).join(', '),
             assignedTo: {
-              name: t?.assignedUserId ?? 'Unassigned',
-              avatar: (t?.assignedUserId ?? 'NA').toString().slice(0, 2).toUpperCase(),
+              name: t?.assignedUserName ?? readable(t?.assignedUserId, 'Not in the employee list') ?? '',
+              avatar: '',
               role: t?.assignedTeamId ? 'Team' : 'Owner',
             },
             coverage: { countries, states, cities },
-            performance: {
-              accounts: 0,
-              activeOpportunities: 0,
-              revenue: 0,
-              quota: 0,
-              quotaAttainment: 0,
-              avgDealSize: 0,
-              winRate: 0,
-            },
-            growth: { accountsChange: 0, revenueChange: 0 },
-            metrics: { totalLeads: 0, convertedLeads: 0, customerSatisfaction: 0 },
+            performance: t.performance,
+            growth: t.growth,
+            metrics: t.metrics,
             createdAt: t?.createdAt ? String(t.createdAt).slice(0, 10) : '',
             lastModified: t?.updatedAt ? String(t.updatedAt).slice(0, 10) : '', currency: t?.currency,
           };
@@ -171,9 +162,7 @@ export default function TerritoriesPage() {
     },
     {
       label: 'Total Revenue',
-      value: currencySign() + (territories.reduce((sum, t) => sum + (Number(t.performance.revenue) || 0), 0) / 1000000).toFixed(1) + 'M',
-      change: '+' + (territories.reduce((sum, t) => sum + (t.performance.revenue * t.growth.revenueChange / 100), 0) / 1000000).toFixed(1) + 'M',
-      trend: 'up' as const,
+      value: compactMoney(territories.reduce((sum, t) => sum + (Number(t.performance.revenue) || 0), 0)),
       icon: Banknote,
       color: 'bg-green-600'
     },
@@ -227,33 +216,26 @@ export default function TerritoriesPage() {
     router.push(`/crm/settings/territories/assign/${territory.id}`);
   };
 
-  const handleCopyTerritory = (territory: Territory) => {
-    const newTerritory: Territory = {
-      ...territory,
-      id: `TER-${Date.now().toString().slice(-3)}`,
-      name: `${territory.name} (Copy)`,
-      code: `${territory.code}-COPY`,
-      status: 'pending',
-      performance: {
-        ...territory.performance,
-        accounts: 0,
-        activeOpportunities: 0,
-        revenue: 0,
-        quotaAttainment: 0,
-      },
-      growth: {
-        accountsChange: 0,
-        revenueChange: 0,
-      },
-      metrics: {
-        totalLeads: 0,
-        convertedLeads: 0,
-        customerSatisfaction: 0,
-      },
-      createdAt: new Date().toISOString().split('T')[0],
-      lastModified: new Date().toISOString().split('T')[0],
-    };
-    setTerritories([...territories, newTerritory]);
+  // The copy covers the same places and stays inactive until someone checks it.
+  const handleCopyTerritory = async (territory: Territory) => {
+    setActionError(null);
+    try {
+      const { name, country, state, city, assignedUserId, assignedTeamId, priority } =
+        (await crmService.territories.getById(territory.id)) as any;
+      await crmService.territories.create({
+        name: `${name} (Copy)`,
+        country,
+        state,
+        city,
+        assignedUserId,
+        assignedTeamId,
+        priority,
+        isActive: false,
+      });
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The territory was not copied');
+    }
   };
 
   const handleSettingsTerritory = (territory: Territory) => {
@@ -264,8 +246,6 @@ export default function TerritoriesPage() {
   const [draft, setDraft] = useState(emptyDraft);
   const [createError, setCreateError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const employees = useEmployeeOptions();
-  const employeeName = (id?: string | null) => (id ? employees.find((e) => e.id === id)?.name ?? id : 'Unassigned');
 
   const handleCreateTerritory = async () => {
     if (!draft.name.trim()) {
@@ -295,6 +275,11 @@ export default function TerritoriesPage() {
 
   return (
     <div className="p-3 space-y-2">
+      {actionError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       {isLoading && (
         <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
@@ -427,10 +412,10 @@ export default function TerritoriesPage() {
                       {/* Assigned To */}
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-primary-100 text-primary-800">
-                          {employeeName(territory.assignedTo.name).slice(0, 2).toUpperCase()}
+                          {(territory.assignedTo.name || '—').slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-gray-900">{employeeName(territory.assignedTo.name === 'Unassigned' ? null : territory.assignedTo.name)}</p>
+                          <p className="text-sm font-semibold text-gray-900">{territory.assignedTo.name || 'Unassigned'}</p>
                           <p className="text-xs text-gray-600">{territory.assignedTo.role}</p>
                         </div>
                       </div>
@@ -485,14 +470,11 @@ export default function TerritoriesPage() {
 
               {/* Performance Metrics */}
               <div className="p-3 bg-gray-50/50">
-                <div className="grid grid-cols-6 gap-2 mb-2">
+                <div className="grid grid-cols-5 gap-2 mb-2">
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Accounts</p>
                     <p className="text-xl font-semibold text-gray-900">{territory.performance.accounts}</p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <ArrowUpRight className="w-3 h-3 text-green-600" />
-                      <span className="text-xs text-green-600 font-medium">+{territory.growth.accountsChange}</span>
-                    </div>
+                    <p className="text-xs text-gray-600 mt-1">+{territory.growth.accountsChange} this quarter</p>
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Active Deals</p>
@@ -504,10 +486,9 @@ export default function TerritoriesPage() {
                     <p className="text-xl font-semibold text-gray-900">
                       {compactMoney(Number(territory.performance.revenue) || 0, territory.currency)}
                     </p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <ArrowUpRight className="w-3 h-3 text-green-600" />
-                      <span className="text-xs text-green-600 font-medium">+{territory.growth.revenueChange}%</span>
-                    </div>
+                    {territory.growth.revenueChange !== null && (
+                      <p className="text-xs text-gray-600 mt-1">{territory.growth.revenueChange}% on last quarter</p>
+                    )}
                   </div>
                   <div>
                     <p className="text-xs text-gray-500 mb-1">Avg Deal Size</p>
@@ -525,11 +506,6 @@ export default function TerritoriesPage() {
                         <span className="text-xs text-green-600 font-medium">Excellent</span>
                       </div>
                     )}
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500 mb-1">CSAT Score</p>
-                    <p className="text-xl font-semibold text-gray-900">{territory.metrics.customerSatisfaction}</p>
-                    <p className="text-xs text-gray-600 mt-1">Out of 5.0</p>
                   </div>
                 </div>
 

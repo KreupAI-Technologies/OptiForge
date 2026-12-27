@@ -22,14 +22,7 @@ interface Email {
   relatedTo: string;
   relatedType: 'lead' | 'opportunity' | 'customer' | 'internal';
   priority: 'high' | 'medium' | 'low';
-  hasAttachments: boolean;
-  attachmentCount?: number;
-  openCount?: number;
-  clickCount?: number;
-  firstOpenedAt?: string;
-  lastOpenedAt?: string;
   tags: string[];
-  campaign?: string;
 }
 
 export default function EmailsPage() {
@@ -84,14 +77,7 @@ export default function EmailsPage() {
           relatedTo: r.relatedTo ?? '',
           relatedType: (r.relatedType ?? 'internal') as Email['relatedType'],
           priority: (r.priority ?? 'medium') as Email['priority'],
-          hasAttachments: false,
-          attachmentCount: 0,
-          openCount: 0,
-          clickCount: 0,
-          firstOpenedAt: undefined,
-          lastOpenedAt: undefined,
           tags: Array.isArray(r.tags) ? r.tags : [],
-          campaign: undefined,
         })));
       } catch (e: any) {
         if (!mounted) return;
@@ -108,7 +94,6 @@ export default function EmailsPage() {
   const [filterType, setFilterType] = useState<'all' | 'sent' | 'received' | 'draft'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'draft'>('all');
   const [filterPriority, setFilterPriority] = useState<'all' | 'high' | 'medium' | 'low'>('all');
-  const [sortBy, setSortBy] = useState<'date' | 'opens' | 'clicks'>('date');
 
   const filteredEmails = emails
     .filter(email => {
@@ -120,18 +105,7 @@ export default function EmailsPage() {
       const matchesPriority = filterPriority === 'all' || email.priority === filterPriority;
       return matchesSearch && matchesType && matchesStatus && matchesPriority;
     })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'date':
-          return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
-        case 'opens':
-          return (b.openCount || 0) - (a.openCount || 0);
-        case 'clicks':
-          return (b.clickCount || 0) - (a.clickCount || 0);
-        default:
-          return 0;
-      }
-    });
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
   const stats = {
     total: emails.length,
@@ -139,8 +113,6 @@ export default function EmailsPage() {
     received: emails.filter(e => e.type === 'received').length,
     draft: emails.filter(e => e.type === 'draft').length,
     opened: emails.filter(e => e.status === 'opened' || e.status === 'clicked').length,
-    totalOpens: emails.reduce((sum, e) => sum + (e.openCount || 0), 0),
-    totalClicks: emails.reduce((sum, e) => sum + (e.clickCount || 0), 0),
   };
 
   const getStatusColor = (status: string) => {
@@ -211,7 +183,7 @@ export default function EmailsPage() {
       )}
       <div className="mb-3">
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-2 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
           <div className="rounded-lg p-3 border border-gray-200 bg-white">
             <div className="flex items-center justify-between mb-2">
               <Mail className="w-5 h-5" />
@@ -252,21 +224,7 @@ export default function EmailsPage() {
             <div className="text-gray-600">Opened</div>
           </div>
 
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{stats.totalOpens}</div>
-            <div className="text-gray-600">Total Opens</div>
-          </div>
 
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{stats.totalClicks}</div>
-            <div className="text-gray-600">Total Clicks</div>
-          </div>
         </div>
 
         {/* Filters and Search */}
@@ -318,16 +276,6 @@ export default function EmailsPage() {
               >
                 <option value="all">All Priority</option>
               </ListSelect>
-
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="date">Sort by Date</option>
-                <option value="opens">Sort by Opens</option>
-                <option value="clicks">Sort by Clicks</option>
-              </select>
             </div>
           </div>
         </div>
@@ -348,12 +296,6 @@ export default function EmailsPage() {
                   <span className={`text-xs font-medium ${getPriorityColor(email.priority)}`}>
                     {(email.priority ?? '').toUpperCase()} Priority
                   </span>
-                  {email.hasAttachments && (
-                    <span className="flex items-center gap-1 px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                      <Paperclip className="w-3 h-3" />
-                      {email.attachmentCount} attachment{email.attachmentCount !== 1 ? 's' : ''}
-                    </span>
-                  )}
                 </div>
 
                 <p className="text-gray-600 text-sm mb-2 line-clamp-2">{email.body}</p>
@@ -398,36 +340,6 @@ export default function EmailsPage() {
                   </div>
                 </div>
 
-                {/* Engagement Metrics */}
-                {(email.openCount || email.clickCount) && (
-                  <div className="flex items-center gap-3 mb-2 pt-3 border-t border-gray-100">
-                    {email.openCount !== undefined && (
-                      <div className="flex items-center gap-2">
-                        <Eye className="w-4 h-4 text-purple-600" />
-                        <span className="text-sm text-gray-600">
-                          <span className="font-semibold text-purple-600">{email.openCount}</span> opens
-                        </span>
-                      </div>
-                    )}
-                    {email.clickCount !== undefined && (
-                      <div className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-teal-600" />
-                        <span className="text-sm text-gray-600">
-                          <span className="font-semibold text-teal-600">{email.clickCount}</span> clicks
-                        </span>
-                      </div>
-                    )}
-                    {email.firstOpenedAt && (
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-gray-600" />
-                        <span className="text-sm text-gray-600">
-                          First opened: {dateTimeText(email.firstOpenedAt)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-2">
                   {(email.tags ?? []).map((tag, index) => (
@@ -435,11 +347,6 @@ export default function EmailsPage() {
                       #{tag}
                     </span>
                   ))}
-                  {email.campaign && (
-                    <span className="px-2 py-1 bg-purple-50 text-purple-700 rounded text-xs">
-                      Campaign: {email.campaign}
-                    </span>
-                  )}
                 </div>
 
                 {/* CC Recipients */}

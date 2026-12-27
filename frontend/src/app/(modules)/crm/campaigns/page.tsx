@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { Mail, Users, TrendingUp, Target, Search, Calendar, BarChart3, Play, Pause, Eye, Edit, Copy, Trash2, ArrowRight, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
@@ -15,12 +15,12 @@ interface Campaign {
   id: string;
   name: string;
   type: 'email' | 'social' | 'webinar' | 'content' | 'event';
-  status: 'draft' | 'scheduled' | 'active' | 'paused' | 'completed';
+  status: 'draft' | 'scheduled' | 'active' | 'paused' | 'completed' | 'cancelled';
   startDate: string;
   endDate?: string;
   budget: number;
   spent: number;
-  audience: number;
+  leads: number;
   sent: number;
   delivered: number;
   opened: number;
@@ -35,6 +35,9 @@ export default function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,16 +57,16 @@ export default function CampaignsPage() {
           endDate: c.endDate ?? undefined,
           budget: Number(c.budget ?? 0),
           spent: Number(c.actualCost ?? c.spent ?? 0),
-          audience: Number(c.totalLeads ?? c.audience ?? 0),
-          sent: Number(c.sent ?? 0),
-          delivered: Number(c.delivered ?? 0),
-          opened: Number(c.opened ?? 0),
-          clicked: Number(c.clicked ?? 0),
-          converted: Number(c.convertedLeads ?? c.converted ?? 0),
-          revenue: Number(c.actualRevenue ?? c.revenue ?? 0),
+          leads: Number(c.figures?.leads ?? 0),
+          sent: Number(c.figures?.sent ?? 0),
+          delivered: Number(c.figures?.delivered ?? 0),
+          opened: Number(c.figures?.opened ?? 0),
+          clicked: Number(c.figures?.clicked ?? 0),
+          converted: Number(c.figures?.converted ?? 0),
+          revenue: Number(c.figures?.revenue ?? 0),
           owner: c.assignedToName ?? c.owner ?? '', currency: c.currency,
         }));
-        if (!cancelled) setCampaigns(mapped);
+        if (!cancelled) setCampaigns(mapped.filter((c) => c.status !== 'cancelled'));
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load campaigns');
@@ -77,12 +80,23 @@ export default function CampaignsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'draft' | 'scheduled' | 'active' | 'paused' | 'completed'>('all');
   const [filterType, setFilterType] = useState<'all' | 'email' | 'social' | 'webinar' | 'content' | 'event'>('all');
   const [campaignToDelete, setCampaignToDelete] = useState<Campaign | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  /** Stores a change, then reads the list again; a refusal is shown above the list. */
+  const run = async (change: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await change();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'The change was not saved');
+    }
+  };
 
   const filteredCampaigns = campaigns.filter(campaign => {
     const matchesSearch = (campaign.name ?? '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -135,7 +149,7 @@ export default function CampaignsPage() {
   };
 
   const calculateROI = (revenue: number, spent: number) => {
-    if (spent === 0) return 0;
+    if (!spent || !revenue) return null;
     return ((revenue - spent) / spent) * 100;
   };
 
@@ -147,33 +161,31 @@ export default function CampaignsPage() {
     router.push(`/crm/campaigns/edit/${campaign.id}`);
   };
 
-  const handlePauseCampaign = (campaign: Campaign) => {
-    setCampaigns(campaigns.map(c =>
-      c.id === campaign.id ? { ...c, status: 'paused' } : c
-    ));
-  };
-
-  const handleResumeCampaign = (campaign: Campaign) => {
-    setCampaigns(campaigns.map(c =>
-      c.id === campaign.id ? { ...c, status: 'active' } : c
-    ));
-  };
+  const setStatus = (campaign: Campaign, status: Campaign['status']) =>
+    run(() => crmService.campaigns.update(campaign.id, { status } as any));
+  const handlePauseCampaign = (campaign: Campaign) => setStatus(campaign, 'paused');
+  const handleResumeCampaign = (campaign: Campaign) => setStatus(campaign, 'active');
 
   const handleDeleteCampaign = (campaign: Campaign) => {
     setCampaignToDelete(campaign);
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (campaignToDelete) {
-      setCampaigns(campaigns.filter(c => c.id !== campaignToDelete.id));
-      setShowDeleteDialog(false);
-      setCampaignToDelete(null);
-    }
+  const confirmDelete = async () => {
+    if (!campaignToDelete) return;
+    const { id } = campaignToDelete;
+    setShowDeleteDialog(false);
+    setCampaignToDelete(null);
+    await run(() => crmService.campaigns.delete(id));
   };
 
   return (
     <div className="p-3">
+      {actionError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {actionError}
+        </div>
+      )}
       {isLoading && (
         <div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
@@ -336,9 +348,8 @@ export default function CampaignsPage() {
       <div className="space-y-2">
         {filteredCampaigns.map((campaign) => {
           const roi = calculateROI(campaign.revenue, campaign.spent);
-          const openRate = campaign.sent > 0 ? (campaign.opened / campaign.sent) * 100 : 0;
-          const clickRate = campaign.sent > 0 ? (campaign.clicked / campaign.sent) * 100 : 0;
-          const conversionRate = campaign.sent > 0 ? (campaign.converted / campaign.sent) * 100 : 0;
+          const openRate = percentText(campaign.opened, campaign.delivered, 1);
+          const clickRate = percentText(campaign.clicked, campaign.delivered, 1);
 
           return (
             <div key={campaign.id} className="bg-white rounded-lg border border-gray-200 p-3">
@@ -366,18 +377,18 @@ export default function CampaignsPage() {
                   {/* Metrics Grid */}
                   <div className="grid grid-cols-6 gap-2 mb-2">
                     <div className="bg-blue-50 rounded-lg p-3">
-                      <div className="text-xs text-blue-600 mb-1">Audience</div>
-                      <div className="text-base font-semibold text-blue-900">{(campaign.audience ?? 0).toLocaleString()}</div>
+                      <div className="text-xs text-blue-600 mb-1">Leads</div>
+                      <div className="text-base font-semibold text-blue-900">{(campaign.leads ?? 0).toLocaleString()}</div>
                     </div>
 
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-xs text-green-600 mb-1">Open Rate</div>
-                      <div className="text-base font-semibold text-green-900">{openRate.toFixed(1)}%</div>
+                      <div className="text-base font-semibold text-green-900">{openRate}%</div>
                     </div>
 
                     <div className="bg-purple-50 rounded-lg p-3">
                       <div className="text-xs text-purple-600 mb-1">Click Rate</div>
-                      <div className="text-base font-semibold text-purple-900">{clickRate.toFixed(1)}%</div>
+                      <div className="text-base font-semibold text-purple-900">{clickRate}%</div>
                     </div>
 
                     <div className="bg-orange-50 rounded-lg p-3">
@@ -392,8 +403,8 @@ export default function CampaignsPage() {
 
                     <div className="bg-pink-50 rounded-lg p-3">
                       <div className="text-xs text-pink-600 mb-1">ROI</div>
-                      <div className={`text-base font-semibold ${roi >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-                        {roi.toFixed(0)}%
+                      <div className={`text-base font-semibold ${(roi ?? 0) >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                        {roi === null ? '—' : `${roi.toFixed(0)}%`}
                       </div>
                     </div>
                   </div>

@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, X, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { MasterDataService, MDCustomer, MDEmployee, mdLabel } from '@/services/master-data.service';
+import { quoteExtras, quoteTotals, type QuoteExtras } from '@/lib/crm/quote-totals';
 import { crmService } from '@/services/crm.service';
 import { currencySign } from '@/lib/currency';
 
@@ -36,6 +37,7 @@ interface QuoteItem {
   quantity: number;
   unitPrice: number;
   discount: number;
+  tax?: number;
 }
 
 export default function QuoteEditPage() {
@@ -98,9 +100,11 @@ export default function QuoteEditPage() {
     validUntil: '',
     owner: '',
     probability: 50,
+    terms: '',
   });
 
   const [items, setItems] = useState<QuoteItem[]>([]);
+  const [extras, setExtras] = useState<QuoteExtras>({ otherDiscount: 0, taxRate: 0 });
 
   // Fetch the real quote record and prefill form + items.
   useEffect(() => {
@@ -127,19 +131,21 @@ export default function QuoteEditPage() {
           validUntil: (record.validUntil ?? prev.validUntil ?? '').toString().slice(0, 10),
           owner: record.preparedByName ?? record.owner ?? prev.owner,
           probability: Number(record.probability ?? prev.probability),
+          terms: record.termsConditions ?? '',
         }));
         const rawItems = Array.isArray(record.items) ? record.items : [];
         if (rawItems.length > 0) {
-          setItems(
-            rawItems.map((it: any, i: number) => ({
-              id: it.id ?? String(i),
+          const lines: QuoteItem[] = rawItems.map((it: any, i: number) => ({
+            id: it.id ?? String(i),
               product: it.product ?? it.productName ?? it.name ?? '',
               description: it.description ?? '',
               quantity: Number(it.quantity ?? 1),
               unitPrice: Number(it.unitPrice ?? it.price ?? 0),
               discount: Number(it.discount ?? it.discountAmount ?? 0),
-            })),
-          );
+              tax: it.tax == null ? undefined : Number(it.tax),
+            }));
+          setItems(lines);
+          setExtras(quoteExtras(record, lines));
         }
       })
       .catch((err: any) => {
@@ -196,12 +202,7 @@ export default function QuoteEditPage() {
     return (item.quantity * item.unitPrice) - item.discount;
   };
 
-  const calculateTotals = () => {
-    const subtotal = items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
-    const totalDiscount = items.reduce((sum, item) => sum + (Number(item.discount) || 0), 0);
-    const total = subtotal - totalDiscount;
-    return { subtotal, totalDiscount, total };
-  };
+  const calculateTotals = () => quoteTotals(items, extras);
 
   const totals = calculateTotals();
 
@@ -267,6 +268,8 @@ export default function QuoteEditPage() {
         probability: formData.probability,
         subtotal: t.subtotal,
         discountAmount: t.totalDiscount,
+        taxAmount: t.tax,
+        termsConditions: formData.terms,
         totalAmount: t.total,
         items: items.map((it) => ({
           product: it.product,
@@ -275,6 +278,8 @@ export default function QuoteEditPage() {
           quantity: it.quantity,
           unitPrice: it.unitPrice,
           discount: it.discount,
+          tax: it.tax,
+          total: calculateItemTotal(it),
         })),
       };
       await crmService.quotes.update(quoteId, payload);
@@ -605,7 +610,7 @@ export default function QuoteEditPage() {
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                      <div className={`grid grid-cols-1 gap-3 ${extras.taxRate === null ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
                         {/* Quantity */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -660,6 +665,20 @@ export default function QuoteEditPage() {
                           />
                         </div>
 
+                        {extras.taxRate === null && (
+                          <label className="block text-sm font-medium text-gray-700">
+                            Tax (%)
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.tax ?? 0}
+                              onChange={(e) => updateItem(item.id, 'tax', parseFloat(e.target.value) || 0)}
+                              className="mt-1 h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                            />
+                          </label>
+                        )}
+
                         {/* Total */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -687,6 +706,12 @@ export default function QuoteEditPage() {
                       <span>Total Discount:</span>
                       <span className="font-semibold">-{currencySign(docCurrency)}{(totals.totalDiscount ?? 0).toLocaleString()}</span>
                     </div>
+                    {totals.tax > 0 && (
+                      <div className="flex items-center justify-between text-gray-700">
+                        <span>Tax:</span>
+                        <span className="font-semibold">{currencySign(docCurrency)}{totals.tax.toLocaleString()}</span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between text-xl font-semibold text-gray-900 pt-2 border-t border-gray-300">
                       <span>Total:</span>
                       <span>{currencySign(docCurrency)}{(totals.total ?? 0).toLocaleString()}</span>
@@ -694,6 +719,18 @@ export default function QuoteEditPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="bg-white rounded-lg border border-gray-200 p-3">
+              <label className="block text-base font-semibold text-gray-900">
+                Terms and Conditions
+                <textarea
+                  rows={3}
+                  value={formData.terms}
+                  onChange={(e) => setFormData({ ...formData, terms: e.target.value })}
+                  className="mt-2 w-full rounded border border-gray-300 px-2 py-1 text-sm font-normal"
+                />
+              </label>
             </div>
           </div>
 

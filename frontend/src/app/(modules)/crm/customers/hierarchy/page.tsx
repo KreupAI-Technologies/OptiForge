@@ -238,6 +238,7 @@ function HierarchyNode({ node, level }: HierarchyNodeProps) {
 export default function CustomerHierarchyPage() {
   const router = useRouter();
   const [hierarchies, setHierarchies] = useState<CustomerNode[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -264,8 +265,8 @@ export default function CustomerHierarchyPage() {
         if (!active) return;
         const rows = Array.isArray(data) ? data : [];
         setHierarchies(rows.map(mapNode));
-      } catch {
-        if (active) setHierarchies([]);
+      } catch (err) {
+        if (active) setLoadError(err instanceof Error ? err.message : 'The customers could not be loaded.');
       }
     })();
     return () => {
@@ -321,6 +322,9 @@ export default function CustomerHierarchyPage() {
 
   return (
     <div className="p-3">
+      {loadError && (
+        <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       <div className="mb-2">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">

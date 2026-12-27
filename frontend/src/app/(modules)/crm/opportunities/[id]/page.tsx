@@ -64,6 +64,7 @@ export default function OpportunityDetailPage() {
   const [opportunity, setOpportunity] = useState<OpportunityDetail>(emptyOpportunity)
   const [timeline, setTimeline] = useState<TimelineActivity[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -89,8 +90,25 @@ export default function OpportunityDetailPage() {
             contactEmail: raw.contactEmail ?? '',
             contactPhone: raw.contactPhone ?? '',
             nextStep: raw.nextStep ?? '',
-            competitorInfo: raw.competitorInfo ?? raw.competitors ?? '', currency: raw.currency,
+            competitorInfo: raw.competitor ?? raw.competitors ?? '', currency: raw.currency,
           })
+        }
+
+        if (!cancelled) {
+          setSalesConnections({
+            opportunityId,
+            opportunityName: raw.name ?? '',
+            quotes: asArray(raw.quotes).map((q: any) => ({
+              id: q.id,
+              name: q.title ?? q.quoteNumber ?? '',
+              amount: Number(q.totalAmount ?? 0),
+              status: q.status ?? 'draft',
+              validUntil: q.validUntil ?? '',
+              url: `/crm/quotes/view/${q.id}`,
+            })),
+            orders: [],
+          })
+          setLoadError(null)
         }
 
         const activitiesRaw = await crmService.opportunities
@@ -106,8 +124,8 @@ export default function OpportunityDetailPage() {
             })),
           )
         }
-      } catch {
-        // keep empty state on error
+      } catch (err) {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'The opportunity could not be loaded.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -118,8 +136,7 @@ export default function OpportunityDetailPage() {
     }
   }, [opportunityId, reloadKey])
 
-  // CRM to Sales connections (relationship data not yet served by API)
-  const [salesConnections] = useState<CRMToSalesConnection>({
+  const [salesConnections, setSalesConnections] = useState<CRMToSalesConnection>({
     opportunityId,
     opportunityName: '',
     quotes: [],
@@ -170,6 +187,9 @@ export default function OpportunityDetailPage() {
 
   return (
     <div className="min-h-screen">
+      {loadError && (
+        <div className="m-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="p-3">

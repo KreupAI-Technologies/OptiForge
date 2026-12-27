@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
@@ -17,7 +18,6 @@ import {
   X,
   Calendar,
   Percent,
-  Paperclip,
   Users,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
@@ -47,14 +47,6 @@ interface OpportunityFormData {
   description: string;
   internalNotes: string;
   tags: string[];
-}
-
-interface Attachment {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  uploadedAt: string;
 }
 
 const kitchenProducts = [
@@ -105,7 +97,6 @@ export default function EditOpportunityPage() {
     tags: [],
   });
 
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [newTag, setNewTag] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -202,26 +193,6 @@ export default function EditOpportunityPage() {
 
   const removeTag = (tag: string) => {
     updateFormData('tags', (formData.tags ?? []).filter(t => t !== tag));
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      Array.from(files).forEach(file => {
-        const newAttachment: Attachment = {
-          id: Math.random().toString(36).substr(2, 9),
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          uploadedAt: new Date().toISOString(),
-        };
-        setAttachments(prev => [...prev, newAttachment]);
-      });
-    }
-  };
-
-  const removeAttachment = (id: string) => {
-    setAttachments(prev => prev.filter(a => a.id !== id));
   };
 
   const handleSubmit = async () => {
@@ -834,51 +805,7 @@ export default function EditOpportunityPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Attachments</label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center hover:border-blue-500 transition-colors">
-                    <input
-                      type="file"
-                      multiple
-                      onChange={handleFileUpload}
-                      className="hidden"
-                      id="file-upload"
-                    />
-                    <label htmlFor="file-upload" className="cursor-pointer">
-                      <Paperclip className="h-5 w-5 text-gray-400 mb-3" />
-                      <p className="text-sm text-gray-600">
-                        Click to upload or drag and drop files
-                      </p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        PDF, DOC, DOCX, XLS, XLSX, images (Max 10MB each)
-                      </p>
-                    </label>
-                  </div>
-
-                  {attachments.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      {attachments.map(attachment => (
-                        <div
-                          key={attachment.id}
-                          className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
-                        >
-                          <div className="flex items-center space-x-3">
-                            <Paperclip className="h-4 w-4 text-gray-400" />
-                            <div>
-                              <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
-                              <p className="text-xs text-gray-500">
-                                {(attachment.size / 1024).toFixed(2)} KB
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => removeAttachment(attachment.id)}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <RecordAttachments entityType="crm-opportunity" entityId={opportunityId} hint="Files are stored as soon as you choose them" />
                 </div>
 
                 <div className="flex justify-start pt-3">

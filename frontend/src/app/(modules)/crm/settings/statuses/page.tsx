@@ -24,6 +24,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
+import { dateText } from '@/lib/date-text';
 import { ConfirmDialog } from '@/components/ui';
 
 interface CustomStatus {
@@ -34,24 +35,15 @@ interface CustomStatus {
   icon: string;
   type: 'open' | 'in_progress' | 'won' | 'lost' | 'on_hold' | 'custom';
   isActive: boolean;
-  isDefault: boolean;
   order: number;
   description: string;
   usageCount: number;
-  conversion?: {
-    rate: number;
-    avgDays: number;
-  };
-  canDelete: boolean;
-  allowedTransitions: string[];
   createdAt: string;
-  createdBy: string;
 }
 
 export default function CustomStatusesPage() {
   const router = useRouter();
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [editingStatus, setEditingStatus] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [statusToDelete, setStatusToDelete] = useState<CustomStatus | null>(null);
@@ -82,14 +74,10 @@ export default function CustomStatusesPage() {
             icon: r.isWon ? 'check-circle' : r.isLost ? 'x-circle' : 'circle',
             type: r.isWon ? 'won' : r.isLost ? 'lost' : 'open',
             isActive: r.active ?? true,
-            isDefault: false,
             order: Number(r.orderIndex ?? 0),
             description: r.description ?? '',
-            usageCount: 0,
-            canDelete: true,
-            allowedTransitions: [],
+            usageCount: Number(r.usage?.dealsCount ?? 0),
             createdAt: String(r.createdAt ?? '').slice(0, 10),
-            createdBy: '',
           }))
           .sort((x, y) => (x.category ?? '').localeCompare(y.category ?? '') || x.order - y.order),
       );
@@ -135,29 +123,25 @@ export default function CustomStatusesPage() {
       label: 'Total Statuses',
       value: statuses.length,
       subtitle: `${statuses.filter(s => s.isActive).length} active`,
-      icon: Circle,
-      color: 'bg-primary-600'
+      icon: Circle
     },
     {
       label: 'Lead Statuses',
       value: getCategoryStats('lead').total,
       subtitle: `${getCategoryStats('lead').usage} uses`,
-      icon: Users,
-      color: 'bg-primary-600'
+      icon: Users
     },
     {
       label: 'Opportunity Statuses',
       value: getCategoryStats('opportunity').total,
       subtitle: `${getCategoryStats('opportunity').usage} uses`,
-      icon: TrendingUp,
-      color: 'bg-green-600'
+      icon: TrendingUp
     },
     {
       label: 'Customer Statuses',
       value: getCategoryStats('customer').total,
       subtitle: `${getCategoryStats('customer').usage} uses`,
-      icon: CheckCircle,
-      color: 'bg-orange-600'
+      icon: CheckCircle
     }
   ];
 
@@ -278,14 +262,14 @@ export default function CustomStatusesPage() {
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className={` ${stat.color} rounded-lg p-3 text-white`}>
+            <div key={index} className="rounded-lg border border-gray-200 bg-white px-3 py-2">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-white/80 text-sm">{stat.label}</p>
+                  <p className="text-sm text-gray-600">{stat.label}</p>
                   <p className="text-xl font-semibold mt-1">{stat.value}</p>
-                  <p className="text-white/70 text-xs mt-1">{stat.subtitle}</p>
+                  <p className="text-xs text-gray-500 mt-1">{stat.subtitle}</p>
                 </div>
-                <Icon className="w-5 h-5 text-white/30" />
+                <Icon className="w-4 h-4 text-gray-400" />
               </div>
             </div>
           );
@@ -331,14 +315,11 @@ export default function CustomStatusesPage() {
       <div className="space-y-2">
         {filteredStatuses.map((status, index) => {
           const StatusIcon = getStatusIcon(status.icon);
-          const isEditing = editingStatus === status.id;
 
           return (
             <div
               key={status.id}
-              className={`bg-white rounded-lg border-2 ${
-                status.isDefault ? 'border-blue-300 bg-blue-50/30' : 'border-gray-200'
-              } p-3 ${!status.isActive ? 'opacity-60' : ''}`}
+              className={`bg-white rounded-lg border border-gray-200 p-3 ${!status.isActive ? 'opacity-60' : ''}`}
             >
               <div className="flex items-center gap-2">
                 {/* Order Controls */}
@@ -378,11 +359,6 @@ export default function CustomStatusesPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-1">
                     <h3 className="text-sm font-semibold text-gray-900">{status.name}</h3>
-                    {status.isDefault && (
-                      <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded">
-                        Default
-                      </span>
-                    )}
                     <span className={`px-2 py-0.5 text-xs font-medium rounded ${getTypeColor(status.type)}`}>
                       {(status.type ?? '').replace('_', ' ').toUpperCase()}
                     </span>
@@ -393,37 +369,18 @@ export default function CustomStatusesPage() {
                   <p className="text-sm text-gray-600 mb-2">{status.description}</p>
 
                   {/* Metrics Grid */}
-                  <div className="grid grid-cols-6 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <div>
                       <p className="text-xs text-gray-500">Usage</p>
                       <p className="text-sm font-semibold text-gray-900">{status.usageCount}</p>
                     </div>
-                    {status.conversion && (
-                      <>
-                        <div>
-                          <p className="text-xs text-gray-500">Conversion</p>
-                          <div className="flex items-center gap-1">
-                            <p className="text-sm font-semibold text-gray-900">{status.conversion.rate}%</p>
-                            {status.conversion.rate >= 70 && <TrendingUp className="w-3 h-3 text-green-600" />}
-                          </div>
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-500">Avg Days</p>
-                          <p className="text-sm font-semibold text-gray-900">{status.conversion.avgDays}</p>
-                        </div>
-                      </>
-                    )}
                     <div>
                       <p className="text-xs text-gray-500">Order</p>
                       <p className="text-sm font-semibold text-gray-900">#{status.order}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500">Transitions</p>
-                      <p className="text-sm font-semibold text-gray-900">{(status.allowedTransitions ?? []).length}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Created By</p>
-                      <p className="text-sm font-semibold text-gray-900">{status.createdBy}</p>
+                      <p className="text-xs text-gray-500">Created</p>
+                      <p className="text-sm font-semibold text-gray-900">{dateText(status.createdAt)}</p>
                     </div>
                   </div>
                 </div>
@@ -469,37 +426,12 @@ export default function CustomStatusesPage() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDeleteClick(status)}
-                    disabled={!status.canDelete}
-                    title={status.canDelete ? 'Delete Status' : 'Cannot delete system status'}
+                    title="Delete Status"
                   >
                     <Trash2 />
                   </Button>
                 </div>
               </div>
-
-              {/* Conversion Progress Bar */}
-              {status.conversion && (
-                <div className="mt-3 pt-3 border-t border-gray-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-gray-600">Conversion Rate</span>
-                    <span className="text-xs font-semibold text-gray-900">{status.conversion.rate}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full ${
-                        status.conversion.rate >= 70
-                          ? 'bg-green-500'
-                          : status.conversion.rate >= 50
-                          ? 'bg-blue-500'
-                          : status.conversion.rate >= 30
-                          ? 'bg-yellow-500'
-                          : 'bg-red-500'
-                      }`}
-                      style={{ width: `${status.conversion.rate}%` }}
-                    />
-                  </div>
-                </div>
-              )}
             </div>
           );
         })}

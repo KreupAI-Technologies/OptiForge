@@ -9,7 +9,7 @@ import { CommentModal, type Comment } from '@/components/modals';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ViewDialog from '@/components/sales/ViewDialog';
-import { crmService } from '@/services/crm.service';
+import { crmService, asArray } from '@/services/crm.service';
 import { currentActorId, currentActorName } from '@/lib/current-actor';
 import { useEmployeeOptions } from '@/lib/use-employee-options';
 
@@ -62,21 +62,11 @@ export default function ActivityTimelinePage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const raw = (await crmService.activityRecords.getAll()) as any[];
-      const list = Array.isArray(raw) ? raw : [];
-      // Fetch the set of likers for each activity so the like state renders
-      // accurately on load. Failures per-activity degrade to an empty set.
-      const likesPerActivity = await Promise.all(
-        list.map(async (a) => {
-          try {
-            const likers = await crmService.activityRecords.getLikes(String(a?.id ?? ''));
-            return Array.isArray(likers) ? likers : [];
-          } catch {
-            return [];
-          }
-        }),
-      );
-      setTimelineActivities(list.map((a, i) => mapActivity(a, likesPerActivity[i])));
+      const [raw, likes] = await Promise.all([
+        crmService.activityRecords.getAll(),
+        crmService.activityRecords.getAllLikes(),
+      ]);
+      setTimelineActivities(asArray(raw).map((a: any) => mapActivity(a, likes?.[String(a?.id)] ?? [])));
     } catch (err) {
       setLoadError('Failed to load activity timeline. Please try again.');
     } finally {

@@ -152,8 +152,8 @@ export default function EmailTemplatesPage() {
             avgCompletionTime: s?.avgCompletionTime ?? '',
           })),
         );
-      } catch {
-        if (active) setSequences([]);
+      } catch (e: any) {
+        if (active) setError(e?.message ?? 'Failed to load the automation sequences');
       }
     })();
     return () => {

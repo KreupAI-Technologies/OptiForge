@@ -145,7 +145,7 @@ export default function ViewInteractionPage() {
             description: data.description ?? data.notes ?? '',
             performedBy: data.performedBy ?? data.createdBy ?? data.owner ?? '',
             dateTime: data.dateTime ?? data.date ?? data.interactionDate ?? data.createdAt ?? '',
-            duration: data.duration ?? '',
+            duration: data.duration ? `${data.duration} min` : 'Not recorded',
             outcome,
             location: data.location ?? undefined,
             followUpRequired: Boolean(data.followUpRequired ?? data.followUp ?? false),

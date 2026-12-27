@@ -74,36 +74,28 @@ export default function LeadScoringQualification() {
     let mounted = true;
     (async () => {
       try {
-        // Prefer analytics-provided scoring; fall back to raw leads list.
-        let rows: any[] = [];
-        try {
-          const scoring = await crmService.crmAnalytics.getLeadScoring();
-          rows = asArray<any>(scoring?.leads ?? scoring);
-        } catch {
-          rows = [];
-        }
-        if (!rows.length) {
-          const leadsRes = await crmService.leads.getAll();
-          rows = asArray<any>(leadsRes);
-        }
-        const mapped: Lead[] = rows.map((l: any) => {
-          const totalScore = Number(l.totalScore ?? l.score ?? l.leadScore ?? 0);
+        const scored = await crmService.leadScoring.getScoredLeads(200);
+        const mapped: Lead[] = asArray<any>(scored?.leads).map((l: any) => {
+          const factors = l.score?.factors ?? {};
+          const engagement = Number(factors.engagement ?? 0);
+          const totalScore = Number(l.score?.currentScore ?? 0);
           return {
-            id: String(l.id ?? ''),
-            name: l.name ?? `${l.firstName ?? ''} ${l.lastName ?? ''}`.trim(),
-            company: l.company ?? l.companyName ?? l.customerName ?? '',
+            id: String(l.leadId),
+            name: l.leadName ?? '',
+            company: l.leadCompany ?? '',
             email: l.email ?? '',
-            phone: l.phone ?? l.mobile ?? '',
+            phone: l.phone ?? '',
             totalScore,
-            grade: (l.grade === 'A' || l.grade === 'B' || l.grade === 'C' || l.grade === 'D' ? l.grade : gradeFromScore(totalScore)) as Lead['grade'],
-            status: (l.status ?? 'cold') as Lead['status'],
-            behavioralScore: Number(l.behavioralScore ?? 0),
-            demographicScore: Number(l.demographicScore ?? 0),
-            firmographicScore: Number(l.firmographicScore ?? 0),
-            engagementLevel: (l.engagementLevel ?? 'low') as Lead['engagementLevel'],
-            lastActivity: l.lastActivity ?? l.updatedAt ?? '',
-            dealValue: Number(l.dealValue ?? l.estimatedValue ?? l.value ?? 0),
-            probability: Number(l.probability ?? 0), currency: l.currency,
+            grade: gradeFromScore(totalScore),
+            status: l.status === 'lost' ? 'disqualified' : l.status === 'qualified' ? 'qualified' : (l.score?.rating ?? 'cold'),
+            behavioralScore: Number(factors.behavior ?? 0),
+            demographicScore: Number(factors.demographic ?? 0),
+            firmographicScore: Number(factors.firmographic ?? 0),
+            engagementLevel: engagement >= 70 ? 'high' : engagement >= 30 ? 'medium' : 'low',
+            lastActivity: l.lastContactDate ?? '',
+            dealValue: Number(l.estimatedValue ?? 0),
+            // Share of closed leads in the same score band that were won.
+            probability: Number(l.score?.prediction?.conversionProbability ?? 0),
           };
         });
         // Rank leads by score (highest first) for prioritisation.
@@ -142,10 +134,6 @@ export default function LeadScoringQualification() {
             Lead Scoring & Qualification
           </h1>
           <p className="text-gray-600 mt-1">Lead prioritization with behavioral, demographic, and firmographic scoring</p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-          <span className="text-sm text-gray-600">Live scoring active</span>
         </div>
       </div>
 

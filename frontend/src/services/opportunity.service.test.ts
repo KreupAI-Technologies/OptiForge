@@ -8,6 +8,7 @@ function mockFetch(body: unknown, status = 200) {
     status,
     statusText: status < 400 ? 'OK' : 'Error',
     json: async () => body,
+    text: async () => (body === undefined ? '' : JSON.stringify(body)),
   });
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;

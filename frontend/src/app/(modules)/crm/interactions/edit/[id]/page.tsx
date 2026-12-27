@@ -93,7 +93,7 @@ export default function EditInteractionPage() {
           subject: i.subject ?? '',
           description: i.description ?? '',
           outcome: i.outcome ?? 'neutral',
-          duration: i.duration ?? '',
+          duration: String(i.duration ?? ''),
           location: i.location ?? '',
           followUpRequired: Boolean(i.followUpRequired),
           followUpDate: i.followUpDate ? String(i.followUpDate).slice(0, 10) : '',
@@ -145,7 +145,7 @@ export default function EditInteractionPage() {
         subject: formData.subject || undefined,
         description: formData.description || undefined,
         outcome: formData.outcome || undefined,
-        duration: formData.duration || undefined,
+        duration: Number(formData.duration) || undefined,
         location: formData.location || undefined,
         followUpRequired: formData.followUpRequired,
         followUpDate: formData.followUpDate || undefined,
@@ -399,16 +399,18 @@ export default function EditInteractionPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Duration <span className="text-red-500">*</span>
+                      Duration (minutes) <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
                       <input
-                        type="text"
+                        type="number"
+                        min="1"
+                        step="1"
                         value={formData.duration}
                         onChange={(e) => updateFormData('duration', e.target.value)}
                         className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
-                        placeholder="e.g., 30 mins, 2 hours"
+                        placeholder="30"
                       />
                     </div>
                   </div>

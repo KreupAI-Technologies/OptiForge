@@ -1,58 +1,42 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Lead, LeadStatus } from '../entities/lead.entity';
+import { PrismaService } from '../../prisma/prisma.service';
+import { Lead } from '../entities/lead.entity';
+import {
+  CLOSED_LOST,
+  CLOSED_WON,
+  opportunityAsDeal,
+  opportunityView,
+} from '../engines/opportunity-view';
 
-const num = (v: any): number => {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
-};
+const OPEN_STAGES = ['prospecting', 'qualification', 'proposal', 'negotiation'];
 
-/**
- * Opportunity views derived from crm_leads. No new table:
- * a lead is treated as an opportunity once it carries an estimatedValue.
- */
+/** Pipeline, won and lost views over crm_opportunities. */
 @Injectable()
 export class CrmOpportunitiesService {
   constructor(
+    private readonly prisma: PrismaService,
     @InjectRepository(Lead)
     private readonly leadRepo: Repository<Lead>,
   ) {}
 
-  private toOpportunity(l: Lead): any {
-    return {
-      id: l.id,
-      name: l.company
-        ? `${l.company} — ${l.firstName} ${l.lastName}`.trim()
-        : `${l.firstName} ${l.lastName}`.trim(),
-      account: l.company,
-      contact: `${l.firstName} ${l.lastName}`.trim(),
-      stage: l.status,
-      value: num(l.estimatedValue),
-      probability: num(l.probability),
-      weightedValue: Math.round((num(l.estimatedValue) * num(l.probability)) / 100),
-      owner: l.assignedTo,
-      source: l.leadSource,
-      expectedCloseDate: l.estimatedCloseDate,
-      lastContactDate: l.lastContactDate,
-      rating: l.rating,
-      tags: l.tags || [],
-    };
+  private async views(stage: string | { notIn: string[] }) {
+    // The Prisma client limits every query to the signed-in user's company.
+    const rows = await this.prisma.crmOpportunity.findMany({
+      where: { isActive: true, stage },
+      include: { contact: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map((o) => opportunityView(o));
   }
 
-  /** Kanban-style pipeline grouped by open stages. */
-  async getPipeline(): Promise<any> {
-    const leads = await this.leadRepo.find();
-    const openStages = [
-      LeadStatus.NEW,
-      LeadStatus.CONTACTED,
-      LeadStatus.QUALIFIED,
-      LeadStatus.PROPOSAL,
-      LeadStatus.NEGOTIATION,
-    ];
-
-    const stages = openStages.map((stage) => {
-      const items = leads.filter((l) => l.status === stage).map((l) => this.toOpportunity(l));
+  /** Open opportunities grouped by stage. */
+  async getPipeline() {
+    const open = await this.views({ notIn: [CLOSED_WON, CLOSED_LOST] });
+    const names = [...new Set([...OPEN_STAGES, ...open.map((o) => o.stage as string)])];
+    const stages = names.map((stage) => {
+      const items = open.filter((o) => o.stage === stage);
       return {
         stage,
         count: items.length,
@@ -61,21 +45,16 @@ export class CrmOpportunitiesService {
         opportunities: items,
       };
     });
-
     return {
       stages,
-      totalOpportunities: stages.reduce((s, st) => s + st.count, 0),
+      totalOpportunities: open.length,
       totalPipeline: stages.reduce((s, st) => s + st.totalValue, 0),
       weightedPipeline: stages.reduce((s, st) => s + st.weightedValue, 0),
     };
   }
 
-  /** Won opportunities. */
-  async getWon(): Promise<any> {
-    const leads = await this.leadRepo.find({
-      where: { status: LeadStatus.WON },
-    });
-    const opportunities = leads.map((l) => this.toOpportunity(l));
+  private async closed(stage: string) {
+    const opportunities = await this.views(stage);
     return {
       count: opportunities.length,
       totalValue: opportunities.reduce((s, o) => s + o.value, 0),
@@ -83,16 +62,27 @@ export class CrmOpportunitiesService {
     };
   }
 
-  /** Lost opportunities. */
-  async getLost(): Promise<any> {
-    const leads = await this.leadRepo.find({
-      where: { status: LeadStatus.LOST },
-    });
-    const opportunities = leads.map((l) => this.toOpportunity(l));
-    return {
-      count: opportunities.length,
-      totalValue: opportunities.reduce((s, o) => s + o.value, 0),
-      opportunities,
-    };
+  getWon() {
+    return this.closed(CLOSED_WON);
+  }
+
+  getLost() {
+    return this.closed(CLOSED_LOST);
+  }
+
+  /**
+   * Every deal once, for the sales figures: the opportunities, plus the leads
+   * that have not become an opportunity.
+   */
+  async deals() {
+    const [opportunities, leads] = await Promise.all([
+      this.prisma.crmOpportunity.findMany({ where: { isActive: true } }),
+      this.leadRepo.find(),
+    ]);
+    const known = new Set(opportunities.map((o) => o.id));
+    return [
+      ...opportunities.map(opportunityAsDeal),
+      ...leads.filter((l) => !known.has(l.customFields?.convertedOpportunityId)),
+    ];
   }
 }

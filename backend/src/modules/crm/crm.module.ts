@@ -110,6 +110,7 @@ import { CrmActivityLike } from './entities/crm-activity-like.entity';
 import { CrmAccountRelationshipService } from './services/crm-account-relationship.service';
 import { CrmAccountRelationshipController } from './crm-account-relationship.controller';
 // Customer 360 + information requests
+import { Employee } from '../hr/entities/employee.entity';
 import { Invoice } from '../finance/entities/invoice.entity';
 import { ServiceRequestRecord } from '../after-sales-service/entities/service-request-record.entity';
 import { InformationRequest } from './entities/information-request.entity';
@@ -173,6 +174,8 @@ import { CrmWorkflowRuleController } from './crm-workflow-rule.controller';
       InformationRequest,
       // Read-only: posted sales invoices for the Customer 360 view.
       Invoice,
+      // Read-only: the name of the employee a territory is assigned to.
+      Employee,
       ServiceRequestRecord,
     ]),
   ],

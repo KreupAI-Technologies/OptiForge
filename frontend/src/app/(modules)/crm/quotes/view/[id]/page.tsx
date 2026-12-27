@@ -21,6 +21,7 @@ interface Quote {
   status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'rejected' | 'expired';
   amount: number;
   discount: number;
+  terms: string;
   finalAmount: number;
   validUntil: string;
   createdDate: string;
@@ -80,6 +81,7 @@ export default function QuoteViewPage() {
             sentDate: raw.sentDate ? raw.sentDate.toString().slice(0, 10) : undefined,
             acceptedDate: raw.acceptedDate ? raw.acceptedDate.toString().slice(0, 10) : undefined,
             owner: raw.preparedByName ?? '',
+            terms: raw.termsConditions ?? '',
             products: items.length,
             probability: Number(raw.probability ?? 0), currency: raw.currency,
           });
@@ -91,7 +93,9 @@ export default function QuoteViewPage() {
               quantity: Number(it.quantity ?? 1),
               unitPrice: Number(it.unitPrice ?? it.price ?? 0),
               discount: Number(it.discount ?? it.discountAmount ?? 0),
-              total: Number(it.total ?? it.lineTotal ?? 0), currency: it.currency ?? raw.currency,
+              total: Number(
+                it.total ?? it.lineTotal ?? Number(it.quantity ?? 1) * Number(it.unitPrice ?? it.price ?? 0) - Number(it.discount ?? 0),
+              ), currency: it.currency ?? raw.currency,
             })),
           );
         }
@@ -400,28 +404,8 @@ export default function QuoteViewPage() {
           {/* Terms & Conditions */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h2 className="text-base font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li className="flex items-start gap-2">
-                <span className="text-gray-400 mt-1">•</span>
-                <span>Payment terms as agreed on the order</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-400 mt-1">•</span>
-                <span>This quote is valid until {dateText(quote.validUntil)}</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-400 mt-1">•</span>
-                <span>All prices are in USD and exclude applicable taxes</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-400 mt-1">•</span>
-                <span>Implementation timeline: 8-12 weeks from contract signature</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-gray-400 mt-1">•</span>
-                <span>Standard warranty and support terms apply</span>
-              </li>
-            </ul>
+            <p className="whitespace-pre-line text-sm text-gray-700">{quote.terms || 'No terms were entered.'}</p>
+            <p className="mt-2 text-sm text-gray-700">Valid until {dateText(quote.validUntil)}</p>
           </div>
         </div>
 
