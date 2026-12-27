@@ -106,7 +106,11 @@ describe('campaign figures', () => {
       opened: 40,
       leads: 5,
     });
-    expect(campaignFigures(null).sent).toBe(0);
+    expect(campaignFigures(null)).toMatchObject({ sent: 0, tracked: false });
+    expect(campaignFigures({ sent: 100, delivered: 0, opened: 0 })).toMatchObject({
+      delivered: 0,
+      tracked: true,
+    });
   });
 });
 

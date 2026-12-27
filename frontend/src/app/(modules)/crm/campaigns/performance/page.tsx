@@ -25,6 +25,8 @@ interface CampaignRow {
   costPerLead: number | null;
   costPerAcquisition: number | null;
   isEmail: boolean;
+  /** Whether opens and clicks are recorded for it, even when there were none. */
+  tracked: boolean;
 }
 
 type SortKey = 'revenue' | 'roi' | 'converted';
@@ -54,6 +56,7 @@ function toRow(row: any, isEmail: boolean): CampaignRow {
     costPerLead: optional('costPerLead'),
     costPerAcquisition: optional('costPerAcquisition'),
     isEmail,
+    tracked: isEmail || Boolean(row?.tracked),
   };
 }
 
@@ -96,7 +99,7 @@ export default function CampaignPerformancePage() {
     rows.reduce((sum, r) => sum + r[key], 0);
   const sent = total('sent');
   // Only campaigns that record opens or clicks count in those rates.
-  const tracked = rows.filter((r) => r.opened || r.clicked);
+  const tracked = rows.filter((r) => r.tracked);
   const trackedDelivered = tracked.reduce((sum, r) => sum + r.delivered, 0);
 
   const cards = [

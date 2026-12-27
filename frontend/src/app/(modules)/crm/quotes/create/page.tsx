@@ -246,7 +246,8 @@ function CreateQuoteForm() {
           // As an amount: that is how the quote's own page reads and edits it.
           discount: (it.quantity * it.unitPrice * it.discount) / 100,
           tax: it.tax,
-          total: it.total,
+          // Before tax, which the quote shows on a line of its own.
+          total: it.quantity * it.unitPrice * (1 - it.discount / 100),
         })),
       };
       await crmService.quotes.create(payload);

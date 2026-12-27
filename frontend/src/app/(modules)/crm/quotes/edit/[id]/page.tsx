@@ -37,6 +37,7 @@ interface QuoteItem {
   quantity: number;
   unitPrice: number;
   discount: number;
+  tax?: number;
 }
 
 export default function QuoteEditPage() {
@@ -141,6 +142,7 @@ export default function QuoteEditPage() {
               quantity: Number(it.quantity ?? 1),
               unitPrice: Number(it.unitPrice ?? it.price ?? 0),
               discount: Number(it.discount ?? it.discountAmount ?? 0),
+              tax: it.tax == null ? undefined : Number(it.tax),
             }));
           setItems(lines);
           setExtras(quoteExtras(record, lines));
@@ -276,6 +278,7 @@ export default function QuoteEditPage() {
           quantity: it.quantity,
           unitPrice: it.unitPrice,
           discount: it.discount,
+          tax: it.tax,
           total: calculateItemTotal(it),
         })),
       };
@@ -607,7 +610,7 @@ export default function QuoteEditPage() {
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                      <div className={`grid grid-cols-1 gap-3 ${extras.taxRate === null ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
                         {/* Quantity */}
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -661,6 +664,20 @@ export default function QuoteEditPage() {
                             className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                           />
                         </div>
+
+                        {extras.taxRate === null && (
+                          <label className="block text-sm font-medium text-gray-700">
+                            Tax (%)
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={item.tax ?? 0}
+                              onChange={(e) => updateItem(item.id, 'tax', parseFloat(e.target.value) || 0)}
+                              className="mt-1 h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                            />
+                          </label>
+                        )}
 
                         {/* Total */}
                         <div>
