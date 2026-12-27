@@ -99,3 +99,12 @@ describe('report-render util', () => {
     expect((await renderReport(def, 'excel')).subarray(0, 2).toString()).toBe('PK');
   });
 });
+
+it('writes an Excel report whose title is not a valid sheet name', async () => {
+  await expect(
+    renderReport(
+      { title: 'Win / Loss Report', columns: [{ header: 'A', key: 'a' }], rows: [{ a: 1 }] } as any,
+      'excel',
+    ),
+  ).resolves.toBeInstanceOf(Buffer);
+});

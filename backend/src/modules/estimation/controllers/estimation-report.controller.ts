@@ -16,6 +16,7 @@ import {
   normalizeFormat,
   renderReport,
   safeFileName,
+  sheetName,
 } from '../../../common/utils/report-render.util';
 import {
   CustomEstimationReportRequest,
@@ -61,7 +62,7 @@ export class EstimationReportController {
       workbook.created = new Date();
       for (const t of types) {
         const def = await this.reportService.buildReport(cid, t, fromDate, toDate);
-        const sheet = workbook.addWorksheet(def.title.slice(0, 31) || String(t));
+        const sheet = workbook.addWorksheet(sheetName(def.title));
         sheet.addRow(def.columns.map((c) => c.header)).font = { bold: true };
         for (const row of def.rows) {
           sheet.addRow(def.columns.map((c) => row[c.key] ?? ''));
