@@ -122,7 +122,7 @@ export default function WorkflowPage() {
             </div>
             <div className="flex gap-3">
               <Link
-                href="/workflow/approvals"
+                href="/workflow/inbox"
                 className={buttonVariants({ variant: 'outline' })}
               >
                 <CheckCircle />
@@ -302,7 +302,7 @@ export default function WorkflowPage() {
           </Link>
 
           <Link
-            href="/workflow/approvals"
+            href="/workflow/inbox"
             className={cn(cardLink, 'flex items-center gap-2')}
           >
             <div className="flex items-center justify-between">

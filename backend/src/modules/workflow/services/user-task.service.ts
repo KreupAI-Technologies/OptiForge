@@ -1,9 +1,10 @@
-import { ApprovalCaller, canSeeApproval } from './approval-access';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
+import { ApprovalCaller, canSeeApproval } from './approval-access';
 import { ApprovalService } from './approval.service';
+import { approvalPriority } from './inbox.service';
 import { trackStep } from './sla.service';
 
 export interface UserTask {
@@ -12,7 +13,7 @@ export interface UserTask {
   title: string;
   description: string;
   module: string; // e.g., 'sales', 'project', 'procurement'
-  moduleUrl: string; // Direct link to the item requiring action
+  moduleUrl: string; // Page that shows the approval with its record
   referenceId: string; // ID of the item (order, project, PR, etc.)
   referenceNumber: string; // Human-readable number
   priority: 'low' | 'medium' | 'high' | 'critical';
@@ -85,6 +86,8 @@ export class UserTaskService {
       .andWhere('steps.status = :status', { status: 'pending' })
       // A later step of a sequential approval is not the approver's turn yet.
       .andWhere('steps.stepNumber = approval.currentStep')
+      // One approver's rejection closes the approval while others still had to decide.
+      .andWhere('approval.status IN (:...open)', { open: ['pending', 'in_review'] })
       .distinct(true)
       .getRawMany<{ id: string }>();
     // Load every step: the SLA clock of a later step starts at the earlier step's decision.
@@ -116,7 +119,9 @@ export class UserTaskService {
     return filtered.sort((a, b) => {
       const priorityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
       const priorityDiff = priorityOrder[b.priority] - priorityOrder[a.priority];
-      if (priorityDiff !== 0) return priorityDiff;
+      if (priorityDiff !== 0) {
+        return priorityDiff;
+      }
 
       if (a.dueDate && b.dueDate) {
         return a.dueDate.getTime() - b.dueDate.getTime();
@@ -131,8 +136,12 @@ export class UserTaskService {
       relations: ['steps'],
     });
 
-    if (!approval) return null;
-    if (visibleTo && !canSeeApproval(approval, visibleTo)) return null;
+    if (!approval) {
+      return null;
+    }
+    if (visibleTo && !canSeeApproval(approval, visibleTo)) {
+      return null;
+    }
 
     const pending = approval.steps.find(
       (s) => s.stepNumber === approval.currentStep && s.status === 'pending',
@@ -207,10 +216,10 @@ export class UserTaskService {
       title: `${approval.approvalType} Approval Required`,
       description: approval.description || `Please review and approve ${approval.approvalType}`,
       module: this.getModuleFromType(approval.approvalType),
-      moduleUrl: this.getModuleUrl(approval.approvalType, approval.referenceId),
+      moduleUrl: `/workflow/approvals/${approval.id}`,
       referenceId: approval.referenceId,
       referenceNumber: approval.referenceId,
-      priority: this.calculatePriority(approval),
+      priority: approvalPriority(approval),
       status: 'pending',
       assignedTo: userId,
       assignedBy: approval.createdBy,
@@ -255,27 +264,5 @@ export class UserTaskService {
       'expense-claim': 'hr',
     };
     return mapping[approvalType] || 'workflow';
-  }
-
-  private getModuleUrl(approvalType: string, referenceId: string): string {
-    const urlMapping: Record<string, string> = {
-      'purchase-requisition': `/procurement/requisitions/${referenceId}`,
-      'purchase-order': `/procurement/orders/${referenceId}`,
-      'sales-order': `/sales/orders/${referenceId}`,
-      quotation: `/sales/quotations/${referenceId}`,
-      project: `/project-management/projects/${referenceId}`,
-      'leave-request': `/hr/leave/${referenceId}`,
-    };
-    return urlMapping[approvalType] || `/workflow/approvals/${referenceId}`;
-  }
-
-  private calculatePriority(approval: WorkflowApproval): 'low' | 'medium' | 'high' | 'critical' {
-    // Simple priority logic based on approval type and age
-    const hoursSinceCreation = (Date.now() - approval.createdAt.getTime()) / (1000 * 60 * 60);
-
-    if (hoursSinceCreation > 48) return 'critical';
-    if (hoursSinceCreation > 24) return 'high';
-    if (approval.approvalType.includes('emergency')) return 'critical';
-    return 'medium';
   }
 }

@@ -3388,7 +3388,7 @@ export const menuItems: MenuItem[] = [
     icon: GitBranch,
     subItems: [
       { id: 'workflow-dashboard', name: 'Workflow Dashboard', href: '/workflow', description: 'Workflow overview' },
-      { id: 'task-inbox', name: 'My Task Inbox', href: '/workflow/inbox', description: 'Your pending tasks \u0026 approvals' },
+      { id: 'task-inbox', name: 'Workflow Inbox', href: '/workflow/inbox', description: 'Your pending tasks \u0026 approvals' },
       {
         id: 'workflow-advanced-features',
         name: 'Advanced Features',

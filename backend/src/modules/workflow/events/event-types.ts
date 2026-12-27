@@ -352,4 +352,6 @@ export interface ApprovalEventPayload extends BaseEventPayload {
   reason?: string;
   decision?: 'approved' | 'rejected';
   comments?: string;
+  /** Who raised the approval; they are told the outcome. */
+  requesterId?: string | null;
 }

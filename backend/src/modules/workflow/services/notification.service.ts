@@ -1,17 +1,17 @@
+import { InjectQueue } from '@nestjs/bull';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Queue } from 'bull';
 import { DataSource, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { TEAM_FALLBACK_ROLES, findUsersInRoles, teamRoles } from './role-members';
-import { NotificationTemplate } from '../entities/notification-template.entity';
-import { NotificationPreference } from '../entities/notification-preference.entity';
 import { User } from '../../it-admin/entities/user.entity';
 import { SmsService, normalisePhone } from '../../notifications/services/sms.service';
 import { WebPushService } from '../../notifications/services/web-push.service';
+import { NotificationPreference } from '../entities/notification-preference.entity';
+import { NotificationTemplate } from '../entities/notification-template.entity';
 import { WorkflowEventType, NotificationEventPayload } from '../events/event-types';
+import { TEAM_FALLBACK_ROLES, findUsersInRoles, teamRoles } from './role-members';
 
 export interface TeamNotification {
   title: string;
@@ -19,6 +19,8 @@ export interface TeamNotification {
   priority: 'low' | 'normal' | 'high' | 'urgent';
   data?: Record<string, any>;
   scheduledAt?: Date;
+  /** Page the notification opens. */
+  actionUrl?: string;
 }
 
 export interface UserNotification extends TeamNotification {
@@ -46,7 +48,9 @@ export class NotificationService {
   async teamMembers(teamName: string): Promise<string[]> {
     const companyId = TenantContext.current()?.companyId ?? null;
     const members = await findUsersInRoles(this.dataSource, teamRoles(teamName), companyId);
-    if (members.length) return members;
+    if (members.length) {
+      return members;
+    }
     return findUsersInRoles(this.dataSource, TEAM_FALLBACK_ROLES, companyId);
   }
 
@@ -96,6 +100,7 @@ export class NotificationService {
         priority: notification.priority,
         data: notification.data,
         scheduledAt: notification.scheduledAt,
+        actionUrl: notification.actionUrl,
       });
     }
 
@@ -135,7 +140,9 @@ export class NotificationService {
     for (const channel of channels) {
       // Check if channel is enabled for user
       const pref = preferences.find((p) => p.channel === channel);
-      if (pref && !pref.enabled) continue;
+      if (pref && !pref.enabled) {
+        continue;
+      }
 
       const template = await this.templateRepository.findOne({
         where: { code: templateCode, channel, isActive: true },
@@ -191,7 +198,9 @@ export class NotificationService {
   }
 
   private compileTemplate(template: string, data: Record<string, any>): string {
-    if (!template) return '';
+    if (!template) {
+      return '';
+    }
     return template.replace(/\{\{(\w+)\}\}/g, (match, key) => {
       return data[key] !== undefined ? String(data[key]) : match;
     });
@@ -367,6 +376,7 @@ export class NotificationService {
       message: `You have a new ${workflowName} approval request for ${entityId}`,
       priority: 'high',
       data: { approvalId, workflowName, entityId },
+      actionUrl: `/workflow/approvals/${approvalId}`,
     });
   }
 
@@ -382,6 +392,7 @@ export class NotificationService {
       message: `${approverName} approved your ${workflowName} request`,
       priority: 'normal',
       data: { approvalId, approverName, workflowName },
+      actionUrl: `/workflow/approvals/${approvalId}`,
     });
   }
 
@@ -398,6 +409,7 @@ export class NotificationService {
       message: `${approverName} rejected your ${workflowName} request: ${reason}`,
       priority: 'high',
       data: { approvalId, approverName, workflowName, reason },
+      actionUrl: `/workflow/approvals/${approvalId}`,
     });
   }
 
@@ -413,6 +425,7 @@ export class NotificationService {
       message: `${workflowName} approval due in ${hoursRemaining} hours`,
       priority: 'high',
       data: { approvalId, workflowName, hoursRemaining },
+      actionUrl: `/workflow/approvals/${approvalId}`,
     });
   }
 
@@ -423,6 +436,7 @@ export class NotificationService {
       message: `${workflowName} approval is overdue`,
       priority: 'urgent',
       data: { approvalId, workflowName },
+      actionUrl: `/workflow/approvals/${approvalId}`,
     });
   }
 

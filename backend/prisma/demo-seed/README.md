@@ -74,6 +74,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 50 | One PF UAN record per demo employee, for the UAN management screen. Skips employees that have one |
 | 51 | Records for the screens that opened empty with 01–50 loaded: statuses, periods and tabs no other file covers (workflow rules, HR, sales, CRM, CPQ, estimation, after-sales, support, inventory, logistics, projects, finance, IT). Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day; also corrects a few sample rows stored in a shape the screens no longer read |
 | 52 | Makes the finance books tally: enters in the ledger the posted journals, invoices, payments and supplier bills that had no entry, links the bank accounts to their ledgers and sets opening balances. Skips documents that have a voucher, and opening balances once any is set |
+| 53 | A full workflow inbox for the administrators: about 50 approvals each, on records of the other files (requisitions, orders, bills, quotations, leave, expenses, …), waiting, decided or raised by them. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.
