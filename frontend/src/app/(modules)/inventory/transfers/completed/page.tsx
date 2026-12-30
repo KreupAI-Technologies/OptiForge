@@ -41,6 +41,8 @@ export default function CompletedTransfersPage() {
         // Backend returns the raw StockTransfer ORM shape. Keep only completed
         // transfers and map the fields onto this page's CompletedTransfer model.
         const raw = (await stockTransferService.getAllTransfers()) as any[];
+        const sumOf = (lines: any[], key: string) =>
+          (Array.isArray(lines) ? lines : []).reduce((sum, l) => sum + (Number(l?.[key]) || 0), 0);
         const dateOnly = (v: any) => (v ? String(v).slice(0, 10) : '');
         const mapped: CompletedTransfer[] = (raw || [])
           .filter((t) => {
@@ -50,18 +52,18 @@ export default function CompletedTransfersPage() {
           .map((t, index) => ({
             id: t.id ?? index + 1,
             transferNumber: t.transferNumber ?? '',
-            fromWarehouse: t.sourceWarehouseName ?? t.sourceWarehouseId ?? '',
-            toWarehouse: t.targetWarehouseName ?? t.targetWarehouseId ?? '',
+            fromWarehouse: t.fromWarehouseName ?? t.fromWarehouseId ?? '',
+            toWarehouse: t.toWarehouseName ?? t.toWarehouseId ?? '',
             requestedBy: t.requestedByName ?? t.requestedBy ?? '',
-            requestDate: dateOnly(t.requestDate),
-            completedDate: dateOnly(t.receivedAt ?? t.actualArrivalDate ?? t.updatedAt),
-            itemCount: Number(t.totalItems ?? (Array.isArray(t.items) ? (t.items ?? []).length : 0)),
-            totalQuantity: Number(t.totalReceivedQuantity ?? t.totalRequestedQuantity ?? 0),
+            requestDate: dateOnly(t.transferDate),
+            completedDate: dateOnly(t.receivedAt ?? t.actualReceiptDate ?? t.updatedAt),
+            itemCount: (t.lines ?? []).length,
+            totalQuantity: sumOf(t.lines, 'receivedQuantity'),
             receivedBy: t.receivedByName ?? t.receivedBy ?? '',
-            transportMode: t.shippingMethod ?? '',
+            transportMode: t.transportMode ?? '',
             status:
-              Number(t.totalReceivedQuantity ?? 0) > 0 &&
-              Number(t.totalReceivedQuantity ?? 0) < Number(t.totalRequestedQuantity ?? 0)
+              sumOf(t.lines, 'receivedQuantity') > 0 &&
+              sumOf(t.lines, 'receivedQuantity') < sumOf(t.lines, 'requestedQuantity')
                 ? 'partially-received'
                 : 'completed',
           }));

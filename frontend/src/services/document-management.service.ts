@@ -8,6 +8,7 @@
  * NestJS domain backend base URL (OptiForge HR module). All document-management
  * calls target the real NestJS controllers under `${API_BASE_URL}/hr/...`.
  */
+import { fromRecord, toRecord } from '@/lib/record-shape';
 import { sessionFetch } from '@/lib/session';
 
 const API_BASE_URL =
@@ -106,6 +107,30 @@ function normalizeEmployeeDoc(row: any): EmployeeDocument {
     documentName: row.documentName ?? row.title ?? row.documentType ?? '',
   };
 }
+
+/** The names this service's callers use, and the columns the API keeps them in. */
+const DOCUMENT_SHAPE = { names: { documentName: 'title', documentCategory: 'docCategory', verifiedAt: 'verifiedOn', documentCode: 'documentNumber' } };
+const CERTIFICATE_SHAPE = {
+  names: {
+    certificateType: 'recordType',
+    addressTo: 'addressedTo',
+    deliveryMethod: 'deliveryMode',
+    rejectionReason: 'rejectedReason',
+    approvedAt: 'approvedOn',
+    issuedDate: 'generatedOn',
+    deliveredAt: 'deliveredOn',
+  },
+};
+/** Stored as "experience", shown as "experience_certificate". */
+const certificateToApi = (data: Partial<CertificateRequest>) =>
+  toRecord(CERTIFICATE_SHAPE, {
+    ...data,
+    ...(data.certificateType ? { certificateType: data.certificateType.replace(/_certificate$/, '') } : {}),
+  });
+const certificateFromApi = (row: any): CertificateRequest => {
+  const r = fromRecord(CERTIFICATE_SHAPE, row);
+  return { ...r, certificateType: `${String(r.certificateType ?? '').replace(/_certificate$/, '')}_certificate` as CertificateType };
+};
 
 /**
  * Adapt a backend hr_documents row to the FE DocumentRepository shape
@@ -488,7 +513,7 @@ export class DocumentManagementService {
       body: JSON.stringify({
         status: DocumentStatus.VERIFIED,
         verifiedBy,
-        verifiedAt: new Date().toISOString(),
+        verifiedOn: new Date().toISOString().slice(0, 10),
         remarks,
       }),
     });
@@ -525,7 +550,7 @@ export class DocumentManagementService {
     if (options?.documentCategory) params.append('docCategory', options.documentCategory);
     const response = await docFetch(`/hr/documents?${params.toString()}`);
     const rows = await response.json();
-    const arr: ComplianceDocument[] = Array.isArray(rows) ? rows : (rows?.data ?? []);
+    const arr: ComplianceDocument[] = (Array.isArray(rows) ? rows : (rows?.data ?? [])).map((r: any) => fromRecord(DOCUMENT_SHAPE, r));
     return { data: arr, total: arr.length };
   }
 
@@ -534,7 +559,7 @@ export class DocumentManagementService {
     const response = await docFetch('/hr/documents', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyId: COMPANY_ID, ...data }),
+      body: JSON.stringify({ companyId: COMPANY_ID, documentType: data.documentCategory, status: 'pending', ...toRecord(DOCUMENT_SHAPE, data) }),
     });
     return response.json();
   }
@@ -544,7 +569,7 @@ export class DocumentManagementService {
     const response = await docFetch(`/hr/documents/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify(toRecord(DOCUMENT_SHAPE, data)),
     });
     return response.json();
   }
@@ -727,10 +752,10 @@ export class DocumentManagementService {
     // NestJS: GET /hr/certificate-requests?companyId&recordType -> bare CertificateRequest[].
     const params = new URLSearchParams();
     params.append('companyId', COMPANY_ID);
-    if (options?.certificateType) params.append('recordType', options.certificateType);
+    if (options?.certificateType) params.append('recordType', options.certificateType.replace(/_certificate$/, ''));
     const response = await docFetch(`/hr/certificate-requests?${params.toString()}`);
     const rows = await response.json();
-    const arr: CertificateRequest[] = Array.isArray(rows) ? rows : (rows?.data ?? []);
+    const arr: CertificateRequest[] = (Array.isArray(rows) ? rows : (rows?.data ?? [])).map(certificateFromApi);
     return { data: arr, total: arr.length };
   }
 
@@ -739,7 +764,7 @@ export class DocumentManagementService {
     const response = await docFetch('/hr/certificate-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ companyId: COMPANY_ID, ...data }),
+      body: JSON.stringify({ companyId: COMPANY_ID, ...certificateToApi(data) }),
     });
     return response.json();
   }
@@ -751,8 +776,6 @@ export class DocumentManagementService {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         status: CertificateRequestStatus.APPROVED,
-        approvedBy,
-        approvedAt: new Date().toISOString(),
       }),
     });
     return response.json();
@@ -765,8 +788,7 @@ export class DocumentManagementService {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         status: CertificateRequestStatus.REJECTED,
-        processedBy: rejectedBy,
-        rejectionReason: reason,
+        rejectedReason: reason,
       }),
     });
     return response.json();

@@ -106,6 +106,9 @@ export class PurchaseRequisition {
     requiredDate: Date;
     specification: string;
     accountCode: string;
+    category?: string;
+    urgency?: string;
+    preferredVendor?: string;
     notes: string;
   }[];
 

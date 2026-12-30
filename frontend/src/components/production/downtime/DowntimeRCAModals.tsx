@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { DataGrid } from '@/components/data-grid';
 import { Button, cardLink } from '@/components/ui/button';
 import { dateText } from '@/lib/date-text';
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import {
   X,
@@ -202,14 +202,17 @@ interface CreateRCAModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (data: CreateRCAData, isDraft: boolean) => void
-  downtimeEvents?: Array<{ id: string; eventNumber: string; equipment: string }>
+  downtimeEvents?: Array<{ id: string; label: string }>
+  /** The saved record when the dialog edits one. */
+  editing?: Record<string, any>
 }
 
 export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
-  downtimeEvents = []
+  downtimeEvents = [],
+  editing
 }) => {
   const [formData, setFormData] = useState<CreateRCAData>({
     downtimeEventId: '',
@@ -224,10 +227,23 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
   const [errors, setErrors] = useState<Partial<Record<keyof CreateRCAData, string>>>({})
   const [teamMemberInput, setTeamMemberInput] = useState('')
 
+  useEffect(() => {
+    if (!isOpen || !editing) return
+    setFormData(prev => ({
+      downtimeEventId: editing.downtimeRecordId ?? '',
+      investigationLead: editing.leadInvestigator ?? '',
+      teamMembers: (editing.teamMembers ?? []).map((m: any) => (typeof m === 'string' ? m : m?.name ?? '')).filter(Boolean),
+      problemStatement: editing.problemStatement ?? '',
+      targetCloseDate: editing.targetCloseDate || prev.targetCloseDate,
+      estimatedCost: Number(editing.estimatedCost ?? 0),
+      priority: editing.severity ?? prev.priority
+    }))
+  }, [isOpen, editing])
+
   const validate = (): boolean => {
     const newErrors: Partial<Record<keyof CreateRCAData, string>> = {}
 
-    if (!formData.downtimeEventId) {
+    if (!formData.downtimeEventId && !editing) {
       newErrors.downtimeEventId = 'Downtime event is required'
     }
     if (!formData.investigationLead.trim()) {
@@ -324,7 +340,7 @@ export const CreateRCAModal: React.FC<CreateRCAModalProps> = ({
                 <option value="">Select downtime event...</option>
                 {downtimeEvents.map(event => (
                   <option key={event.id} value={event.id}>
-                    {event.eventNumber} - {event.equipment}
+                    {event.label}
                   </option>
                 ))}
               </select>

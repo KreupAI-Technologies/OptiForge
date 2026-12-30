@@ -9,6 +9,7 @@ import {
   Unique,
 } from 'typeorm';
 import { Employee } from './employee.entity';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export enum ReviewCycle {
   MONTHLY = 'Monthly',
@@ -44,6 +45,7 @@ export enum OverallRating {
 }
 
 @Unique('UQ_hr_performance_reviews_company_reviewNumber', ['companyId', 'reviewNumber'])
+@ExtraFields('reviewPeriod', 'reviewerPosition')
 @Entity('hr_performance_reviews')
 export class PerformanceReview {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -300,6 +302,10 @@ export class PerformanceReview {
 
   @Column({ nullable: true, length: 100 })
   updatedBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

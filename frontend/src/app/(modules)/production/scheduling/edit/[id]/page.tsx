@@ -74,6 +74,18 @@ interface ScheduleData {
   constraints: Constraint[];
 }
 
+const toScheduleBody = (d: ScheduleData) => ({
+  planningPeriod: d.period,
+  plannedStart: d.startDate,
+  plannedEnd: d.endDate,
+  status: d.status,
+  schedulingMethod: d.schedulingMethod,
+  workOrders: d.workOrders,
+  workOrderIds: d.workOrders.map((w) => w.id),
+  workCenters: d.workCenters,
+  constraints: d.constraints,
+});
+
 const ProductionSchedulingEditPage = () => {
   const params = useParams();
   const router = useRouter();
@@ -132,7 +144,7 @@ const ProductionSchedulingEditPage = () => {
             ...emptySkeleton,
             id: raw.id !== undefined ? String(raw.id) : emptySkeleton.id,
             scheduleId: raw.scheduleCode ?? raw.scheduleId ?? emptySkeleton.scheduleId,
-            period: raw.period ?? emptySkeleton.period,
+            period: raw.planningPeriod ?? emptySkeleton.period,
             startDate: raw.plannedStart ?? raw.startDate ?? emptySkeleton.startDate,
             endDate: raw.plannedEnd ?? raw.endDate ?? emptySkeleton.endDate,
             status: raw.status ?? emptySkeleton.status,
@@ -221,10 +233,7 @@ const ProductionSchedulingEditPage = () => {
     setSaving(true);
     setFormMessage(null);
     try {
-      await ProductionOrphanService.updateScheduleLine(scheduleId, {
-        ...scheduleData,
-        id: scheduleId,
-      } as any);
+      await ProductionOrphanService.updateScheduleLine(scheduleId, toScheduleBody(scheduleData));
       router.push("/production/scheduling");
     } catch (err) {
       setFormMessage({
@@ -248,11 +257,8 @@ const ProductionSchedulingEditPage = () => {
     setSaving(true);
     setFormMessage(null);
     try {
-      await ProductionOrphanService.updateScheduleLine(scheduleId, {
-        ...scheduleData,
-        id: scheduleId,
-        status: "published",
-      } as any);
+      await ProductionOrphanService.updateScheduleLine(scheduleId, toScheduleBody(scheduleData));
+      await ProductionOrphanService.publishScheduleLines([scheduleId]);
       router.push("/production/scheduling");
     } catch (err) {
       setFormMessage({

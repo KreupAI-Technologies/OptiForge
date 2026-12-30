@@ -6,9 +6,18 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 // Net-new orphan list entity backing /production/scheduling.
 // Represents a single production schedule line (one work-order slot on a work center).
+@ExtraFields(
+  'planningPeriod',
+  'schedulingMethod',
+  'workOrderIds',
+  'workOrders',
+  'workCenters',
+  'constraints',
+)
 @Entity('production_schedule_lines')
 export class ScheduleLine {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -68,6 +77,10 @@ export class ScheduleLine {
   // Set when a batch of schedule lines is published.
   @Column({ name: 'published_at', type: 'timestamp', nullable: true })
   publishedAt: Date | null;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

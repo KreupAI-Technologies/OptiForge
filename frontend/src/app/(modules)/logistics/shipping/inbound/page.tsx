@@ -4,6 +4,8 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { fleetNames, shipmentView } from '@/lib/logistics-view';
+import { currencySign } from '@/lib/currency';
 import { LogisticsService } from '@/services/logistics.service';
 import { ArrowLeft, Search, Package, Truck, MapPin, Calendar, CheckCircle, Clock, AlertTriangle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
@@ -22,11 +24,23 @@ interface InboundShipment {
   items: number;
   totalQty: number;
   totalValue: number;
+  currency?: string;
   status: 'scheduled' | 'in-transit' | 'arrived' | 'unloading' | 'completed' | 'delayed';
   trackingNumber: string;
   containerNo: string;
   priority: 'high' | 'medium' | 'low';
 }
+
+const INBOUND_STATUS: Record<string, InboundShipment['status']> = {
+  Draft: 'scheduled',
+  Confirmed: 'scheduled',
+  Dispatched: 'in-transit',
+  'In Transit': 'in-transit',
+  'Out for Delivery': 'in-transit',
+  'Partially Delivered': 'unloading',
+  Delivered: 'completed',
+  Failed: 'delayed',
+};
 
 export default function InboundShippingPage() {
   const router = useRouter();
@@ -41,27 +55,42 @@ export default function InboundShippingPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await LogisticsService.getShipments();
+        const [res, vehicles, drivers] = await Promise.all([
+          LogisticsService.getShipments(),
+          LogisticsService.getVehicles(),
+          LogisticsService.getDrivers(),
+        ]);
+        const fleet = fleetNames(vehicles, drivers);
         const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
         if (cancelled) return;
-        setInboundShipments((list as any[]).map((r, i) => ({
-          id: String(r.id ?? i),
-          shipmentNo: r.shipmentNumber ?? r.shipmentNo ?? '',
-          poNumber: r.poNumber ?? r.purchaseOrder ?? '',
-          supplier: r.supplier ?? r.supplierName ?? r.customerName ?? '',
-          carrier: r.carrier ?? r.carrierName ?? '',
-          origin: r.origin ?? r.originAddress ?? '',
-          destination: r.destination ?? r.destinationAddress ?? '',
-          expectedDate: r.expectedDate ?? r.expectedDelivery ?? '',
-          actualDate: r.actualDate ?? r.deliveredAt ?? '',
-          items: Array.isArray(r.items) ? r.items.length : Number(r.items ?? r.itemCount) || 0,
-          totalQty: Number(r.totalQty ?? 0),
-          totalValue: Number(r.totalValue ?? r.value ?? 0),
-          status: (r.status ?? 'scheduled') as InboundShipment['status'],
-          trackingNumber: r.trackingNumber ?? '',
-          containerNo: r.containerNo ?? '',
-          priority: (r.priority ?? 'medium') as InboundShipment['priority'],
-        })));
+        // Goods on their way to us: from suppliers, returned by customers or moved between our own stores.
+        const incoming = (list as any[]).filter((r) =>
+          ['Inbound', 'Supplier Delivery', 'Return', 'Inter-warehouse'].includes(r.shipmentType)
+        );
+        setInboundShipments(
+          incoming.map((r) => {
+            const v = shipmentView(r, fleet);
+            return {
+              id: String(r.id ?? ''),
+              shipmentNo: r.shipmentNumber ?? '',
+              poNumber: v.orderNumber,
+              supplier: v.sender,
+              carrier: v.carrier,
+              origin: v.origin,
+              destination: v.destination,
+              expectedDate: v.expectedOn,
+              actualDate: v.deliveredOn,
+              items: v.itemCount,
+              totalQty: v.quantity,
+              totalValue: v.value,
+              currency: r.currency,
+              status: INBOUND_STATUS[r.status] ?? 'scheduled',
+              trackingNumber: r.trackingNumber ?? '',
+              containerNo: '',
+              priority: ({ Urgent: 'high', High: 'high', Low: 'low' } as const)[r.priority as 'High'] ?? 'medium',
+            };
+          })
+        );
       } catch (e) {
         if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load inbound shipments');
       }
@@ -266,7 +295,7 @@ export default function InboundShippingPage() {
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-blue-600">
-                      Rs.{(shipment.totalValue ?? 0).toLocaleString()}
+                      {currencySign(shipment.currency)}{(shipment.totalValue ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td>

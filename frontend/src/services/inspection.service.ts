@@ -2,7 +2,7 @@
 // Handles quality inspection operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 import { inspectionFromApi, inspectionCreateToApi, inspectionStatusFromApi, inspectionTypeFromApi, inspectionResultFromApi, rekey, INSPECTION_RESULT_TO_API } from './quality-normalize';
 
 // ==================== ENUMS ====================
@@ -262,7 +262,7 @@ export class InspectionService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
 
     return response.json();

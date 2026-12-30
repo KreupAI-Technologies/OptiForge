@@ -50,6 +50,7 @@ model Country {
   code      String   @unique
   name      String
   phoneCode String?
+  currency  String?
   isActive  Boolean  @default(true)
   states    State[]
   createdAt DateTime @default(now())
@@ -60,6 +61,7 @@ model Country {
 
 model State {
   id        String   @id @default(uuid())
+  code      String?
   name      String
   countryId String
   country   Country  @relation(fields: [countryId], references: [id])
@@ -1010,6 +1012,7 @@ model BankAccount {
   accountHolderName String
   currency          String  @default("INR")
   status            String  @default("active")
+  accountPurpose    String?
   isPrimary         Boolean @default(false)
 
   contactDetails Json? // branchAddress, city, state, pincode, etc.

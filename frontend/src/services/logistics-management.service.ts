@@ -1,7 +1,7 @@
 // Logistics Management Service
 // Handles all Logistics related API calls and data management
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -15,7 +15,7 @@ async function apiRequest<T>(endpoint: string, options?: RequestInit): Promise<T
     },
   });
   if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    throw await responseError(response);
   }
   return response.json();
 }

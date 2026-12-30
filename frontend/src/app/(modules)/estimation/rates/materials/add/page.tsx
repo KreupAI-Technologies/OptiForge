@@ -75,7 +75,6 @@ export default function AddMaterialRatePage() {
         // Material-specific extras spread onto the payload
         leadTime: parseInt(leadTime) || 0,
         minimumOrderQty: parseFloat(minimumOrderQty) || 0,
-        status,
         notes,
       } as any)
       router.push('/estimation/rates/materials')

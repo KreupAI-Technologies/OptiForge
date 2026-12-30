@@ -42,6 +42,11 @@ interface SequenceItem {
   setupCost: number;
 }
 
+const ORDER_PRIORITY: Record<string, number> = { Critical: 9, Urgent: 9, High: 7, Normal: 5, Low: 2 };
+
+/** The sequence stores its times in minutes. */
+const hoursText = (minutes: number): string => `${(minutes / 60).toFixed(1)} h`;
+
 export default function ProductionSequencingPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
@@ -92,32 +97,37 @@ export default function ProductionSequencingPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getJobSequences()) as any[];
+        const [raw, orders] = await Promise.all([
+          ProductionOrphanService.getJobSequences(),
+          ProductionOrphanService.getWorkOrders(),
+        ]);
+        const orderOf = new Map(orders.map((o) => [o.workOrderNumber, o]));
         // Each job sequence (one per work center) holds its jobs; the page
         // lists the jobs, keyed by sequence id + job id.
         rawById.current = new Map((raw || []).map((r: any) => [String(r.id), r]));
         const mapped: SequenceItem[] = (raw || []).flatMap((r: any) => {
           const jobs: any[] = Array.isArray(r?.jobs) ? r.jobs : [];
           return jobs.map((j: any, idx: number) => {
-            const prio = Number(j?.priority ?? 5);
+            const order = orderOf.get(j?.workOrderNumber ?? j?.workOrder);
+            const prio = Number(j?.priority ?? ORDER_PRIORITY[order?.priority] ?? 5);
             return {
-              id: `${r.id}:${j?.jobId ?? idx}`,
-              sequence: Number(j?.sequenceNumber ?? idx + 1),
-              workOrderNumber: String(j?.workOrderNumber ?? ''),
-              productCode: String(j?.itemCode ?? ''),
-              productName: String(j?.itemName ?? ''),
+              id: `${r.id}:${j?.jobId ?? j?.workOrder ?? idx}`,
+              sequence: Number(j?.sequenceNumber ?? j?.seq ?? idx + 1),
+              workOrderNumber: String(j?.workOrderNumber ?? j?.workOrder ?? ''),
+              productCode: String(j?.itemCode ?? j?.item ?? ''),
+              productName: String(j?.itemName ?? order?.itemName ?? ''),
               category: String(r?.sequencingRule ?? ''),
-              quantity: Number(j?.quantity ?? 0),
-              unit: String(j?.uom ?? ''),
+              quantity: Number(j?.quantity ?? order?.plannedQuantity ?? 0),
+              unit: String(j?.uom ?? order?.uom ?? ''),
               priority: (prio >= 9 ? 'urgent' : prio >= 7 ? 'high' : prio >= 4 ? 'medium' : 'low') as SequenceItem['priority'],
               dueDate: String(j?.dueDate ?? ''),
-              estimatedDuration: Number(j?.processingTime ?? 0),
-              setupTime: Number(j?.setupTime ?? 0),
+              estimatedDuration: Number(j?.processingTime ?? j?.processingMin ?? 0),
+              setupTime: Number(j?.setupTime ?? (jobs.length ? Number(r?.totalSetupTime ?? 0) / jobs.length : 0)),
               station: String(r?.workCenterName ?? ''),
               dependencies: [],
               materialReady: j?.status !== 'blocked',
               status: (j?.status === 'blocked' ? 'blocked' : j?.status === 'ready' ? 'ready' : 'queued') as SequenceItem['status'],
-              suggestedSequence: Number(j?.sequenceNumber ?? idx + 1),
+              suggestedSequence: Number(j?.sequenceNumber ?? j?.seq ?? idx + 1),
               setupCost: 0,
             };
           });
@@ -287,7 +297,7 @@ export default function ProductionSequencingPage() {
             <span className="text-sm font-medium text-gray-600">Total Setup Time</span>
             <Clock className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">{totalSetupTime.toFixed(1)}h</div>
+          <div className="text-xl font-semibold text-gray-900">{hoursText(totalSetupTime)}</div>
           <div className="text-xs text-gray-600 mt-1">Estimated</div>
         </div>
       </div>
@@ -409,10 +419,10 @@ export default function ProductionSequencingPage() {
                       </div>
                     </td>
                     <td>
-                      <div className="text-gray-900">{seq.estimatedDuration} days</div>
+                      <div className="text-gray-900">{hoursText(seq.estimatedDuration)}</div>
                     </td>
                     <td>
-                      <div className="text-gray-900">{seq.setupTime}h</div>
+                      <div className="text-gray-900">{hoursText(seq.setupTime)}</div>
                     </td>
                     <td>
                       <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium ${statusInfo.color}`}>

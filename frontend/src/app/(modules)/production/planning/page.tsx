@@ -122,6 +122,13 @@ interface DemandSource {
   status: string;
 }
 
+/** Rough effect of a what-if scenario on stock, available-to-promise and utilisation, in percent. */
+const scenarioImpact = (demand: number, capacity: number) => ({
+  inventoryChange: Math.round(demand * -0.5),
+  atpChange: Math.round(demand * -0.4),
+  utilizationChange: Math.round((demand - capacity) * 0.5),
+});
+
 const ProductionPlanningPage = () => {
   // State Management
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
@@ -478,9 +485,11 @@ const ProductionPlanningPage = () => {
       await ProductionOrphanService.createSimulationScenario({
         name: `${scenario.name} (copy)`,
         description: scenario.description,
-        demandAdjustment: scenario.demandAdjustment,
-        capacityAdjustment: scenario.capacityAdjustment,
-        impact: scenario.impact,
+        simulationType: scenario.demandAdjustment ? 'demand' : 'capacity',
+        inputParameters: {
+          demandChange: scenario.demandAdjustment,
+          capacityChange: scenario.capacityAdjustment,
+        },
       });
       const raw = (await ProductionOrphanService.getSimulationScenarios()) as any[];
       if (Array.isArray(raw)) setScenarios(raw.map(mapScenario));
@@ -622,25 +631,20 @@ const ProductionPlanningPage = () => {
   };
 
   // Map a raw backend simulation-scenario record into the local Scenario shape.
-  const mapScenario = (r: any, idx: number): Scenario => ({
-    id: String(r?.id ?? r?.scenarioId ?? `SCN${String(idx + 1).padStart(3, '0')}`),
-    name: String(r?.name ?? ''),
-    description: String(
-      r?.description ??
-        `Demand ${Number(r?.demandAdjustment ?? 0) > 0 ? '+' : ''}${Number(r?.demandAdjustment ?? 0)}%, Capacity ${Number(r?.capacityAdjustment ?? 0) > 0 ? '+' : ''}${Number(r?.capacityAdjustment ?? 0)}%`,
-    ),
-    demandAdjustment: Number(r?.demandAdjustment ?? 0),
-    capacityAdjustment: Number(r?.capacityAdjustment ?? 0),
-    impact: {
-      inventoryChange: Number(r?.impact?.inventoryChange ?? Math.round(Number(r?.demandAdjustment ?? 0) * -0.5)),
-      atpChange: Number(r?.impact?.atpChange ?? Math.round(Number(r?.demandAdjustment ?? 0) * -0.4)),
-      utilizationChange: Number(
-        r?.impact?.utilizationChange ??
-          Math.round((Number(r?.demandAdjustment ?? 0) - Number(r?.capacityAdjustment ?? 0)) * 0.5),
-      ),
-    },
-    createdDate: String(r?.createdDate ?? r?.createdAt ?? new Date().toISOString().split('T')[0]).split('T')[0],
-  });
+  const mapScenario = (r: any): Scenario => {
+    const demand = Number(r?.inputParameters?.demandChange ?? 0);
+    const capacity = Number(r?.inputParameters?.capacityChange ?? 0);
+    const signed = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
+    return {
+      id: String(r?.id ?? ''),
+      name: String(r?.name ?? ''),
+      description: String(r?.description ?? `Demand ${signed(demand)}, Capacity ${signed(capacity)}`),
+      demandAdjustment: demand,
+      capacityAdjustment: capacity,
+      impact: scenarioImpact(demand, capacity),
+      createdDate: String(r?.createdAt ?? '').split('T')[0],
+    };
+  };
 
   // Load persisted what-if scenarios from the backend on mount.
   useEffect(() => {
@@ -668,17 +672,11 @@ const ProductionPlanningPage = () => {
       return;
     }
 
-    const impact = {
-      inventoryChange: Math.round(demandAdjustment * -0.5),
-      atpChange: Math.round(demandAdjustment * -0.4),
-      utilizationChange: Math.round((demandAdjustment - capacityAdjustment) * 0.5),
-    };
     const payload = {
       name: scenarioName,
       description: `Demand ${demandAdjustment > 0 ? '+' : ''}${demandAdjustment}%, Capacity ${capacityAdjustment > 0 ? '+' : ''}${capacityAdjustment}%`,
-      demandAdjustment,
-      capacityAdjustment,
-      impact,
+      simulationType: demandAdjustment ? 'demand' : 'capacity',
+      inputParameters: { demandChange: demandAdjustment, capacityChange: capacityAdjustment },
     };
 
     setActionBusy(true);

@@ -47,13 +47,31 @@ interface AssignmentRule {
   description: string;
 }
 
+const SIGN: Record<string, string> = { gte: 'at least', gt: 'above', lte: 'at most', lt: 'below', eq: '' };
+const words = (key: string) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+
+/** "Region West, Estimated value at least 150000" from the rule's stored conditions. */
+const criteriaText = (criteria: unknown): string =>
+  criteria && typeof criteria === 'object'
+    ? Object.entries(criteria)
+        .map(([field, want]) =>
+          want && typeof want === 'object' && !Array.isArray(want)
+            ? `${words(field)} ${Object.entries(want).map(([op, v]) => `${SIGN[op] ?? op} ${v}`.trim()).join(' and ')}`
+            : `${words(field)} ${Array.isArray(want) ? want.join(' or ') : want}`
+        )
+        .join(', ')
+    : String(criteria ?? '');
+
 const mapRule = (r: any): AssignmentRule => ({
   id: String(r.id ?? ''),
   name: r.name ?? '',
-  enabled: r.enabled ?? r.isActive ?? true,
+  enabled: Boolean(r.active),
   priority: Number(r.priority ?? 0),
-  criteria: r.criteria ?? r.condition ?? '',
-  assignTo: r.assignTo ?? r.assignedTo ?? r.target ?? '',
+  criteria: criteriaText(r.criteria) || 'Any lead',
+  assignTo: (Array.isArray(r.assignees) ? r.assignees : [])
+    .map((a: any) => (typeof a === 'string' ? a : a?.name ?? ''))
+    .filter(Boolean)
+    .join(', ') || 'Nobody yet',
   description: r.description ?? '',
 });
 
@@ -136,11 +154,9 @@ export default function LeadAssignmentPage() {
       if (ruleModal.mode === 'create') {
         await createRule({
           name,
-          enabled: true,
+          active: true,
+          type: 'criteria',
           priority: assignmentRules.length + 1,
-          criteria: '',
-          assignTo: '',
-          description: '',
         });
       } else {
         await updateRule(ruleModal.id, { name });
@@ -204,22 +220,14 @@ export default function LeadAssignmentPage() {
     fetchRules();
   }, []);
 
-  const createRule = async (data: Partial<AssignmentRule>) => {
-    try {
-      const created = await crmService.assignmentRules.create({ companyId: 'default-company-id', ...data });
-      setAssignmentRules((prev) => [...prev, mapRule(created)]);
-    } catch (error) {
-      console.error('Failed to create assignment rule:', error);
-    }
+  const createRule = async (data: Record<string, unknown>) => {
+    const created = await crmService.assignmentRules.create(data);
+    setAssignmentRules((prev) => [...prev, mapRule(created)]);
   };
 
-  const updateRule = async (id: string, data: Partial<AssignmentRule>) => {
-    try {
-      const updated = await crmService.assignmentRules.update(id, data);
-      setAssignmentRules((prev) => prev.map((r) => (r.id === id ? mapRule(updated) : r)));
-    } catch (error) {
-      console.error('Failed to update assignment rule:', error);
-    }
+  const updateRule = async (id: string, data: Record<string, unknown>) => {
+    const updated = await crmService.assignmentRules.update(id, data);
+    setAssignmentRules((prev) => prev.map((r) => (r.id === id ? mapRule(updated) : r)));
   };
 
   const deleteRule = async (id: string) => {
@@ -260,7 +268,10 @@ export default function LeadAssignmentPage() {
         r.id === ruleId ? { ...r, enabled: !r.enabled } : r
       )
     );
-    updateRule(ruleId, { enabled: !rule.enabled });
+    updateRule(ruleId, { active: !rule.enabled }).catch((e) => {
+      setAssignmentRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, enabled: rule.enabled } : r)));
+      setRuleError(e instanceof Error ? e.message : 'Failed to save the rule.');
+    });
   };
 
   return (

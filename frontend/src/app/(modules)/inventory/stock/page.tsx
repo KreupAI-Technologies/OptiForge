@@ -10,13 +10,14 @@ import {
   StockItem as ModalStockItem, AddStockItemData, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
 import { inventoryService } from '@/services/InventoryService';
-import { addStockItem } from '@/components/inventory/stock-item';
+import { addStockItem, loadStockItem, quickAdjustStock, updateStockItem } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
 import { dateText } from '@/lib/date-text';
 import { compactMoney, currencySign } from '@/lib/currency';
 
 interface StockItem {
   id: string;
+  itemId: string;
   itemCode: string;
   itemName: string;
   category: string;
@@ -63,6 +64,9 @@ export default function StockPage() {
   const [isEditItemOpen, setIsEditItemOpen] = useState(false);
   const [isQuickAdjustOpen, setIsQuickAdjustOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<StockItem | null>(null);
+  /** The item master record behind the selected row, for the dialogs. */
+  const [dialogItem, setDialogItem] = useState<ModalStockItem | null>(null);
+  const [balances, setBalances] = useState<any[]>([]);
 
   useEffect(() => {
     fetchStockData();
@@ -73,6 +77,7 @@ export default function StockPage() {
       setLoading(true);
       setLoadError(null);
       const balances = await inventoryService.getStockBalances();
+      setBalances(balances);
       const mappedItems: StockItem[] = balances.map((balance) => {
         let status: StockItem['status'] = 'in_stock';
         if (balance.availableQuantity <= 0) status = 'out_of_stock';
@@ -81,9 +86,10 @@ export default function StockPage() {
 
         return {
           id: balance.id,
+          itemId: balance.itemId,
           itemCode: balance.itemCode,
           itemName: balance.itemName,
-          category: 'General', // Placeholder as API doesn't return category yet
+          category: balance.itemCategory || '',
           currentStock: balance.availableQuantity,
           unit: balance.uom,
           reorderLevel: balance.reorderLevel,
@@ -126,10 +132,18 @@ export default function StockPage() {
   const categories = Array.from(new Set(stockItems.map((item) => item.category)));
 
   // Handler functions
-  const handleViewItem = (item: StockItem) => {
+  const openDialog = async (item: StockItem, open: (value: boolean) => void) => {
+    setActionError(null);
     setSelectedItem(item);
-    setIsViewDetailsOpen(true);
+    try {
+      setDialogItem(await loadStockItem(item.itemId, balances));
+      open(true);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : `Could not open ${item.itemCode}`);
+    }
   };
+
+  const handleViewItem = (item: StockItem) => openDialog(item, setIsViewDetailsOpen);
 
   const handleAddItem = () => {
     setIsAddItemOpen(true);
@@ -179,24 +193,14 @@ export default function StockPage() {
     }
   };
 
-  const handleEditItem = (item: StockItem) => {
-    setSelectedItem(item);
-    setIsEditItemOpen(true);
-  };
+  const handleEditItem = (item: StockItem) => openDialog(item, setIsEditItemOpen);
 
   const handleEditItemSubmit = async (data: Partial<AddStockItemData>) => {
     setIsSubmitting(true);
     setActionError(null);
     setActionSuccess(null);
     try {
-      if (selectedItem?.id) {
-        await inventoryService.updateStockBalance(selectedItem.id, {
-          reorderLevel: data.reorderPoint,
-          reorderQuantity: data.reorderQuantity,
-          safetyStock: data.safetyStock,
-          valuationRate: data.costPrice,
-        });
-      }
+      if (selectedItem) await updateStockItem(selectedItem.itemId, data);
       setIsEditItemOpen(false);
       setActionSuccess('Stock item updated successfully.');
       await fetchStockData(); // Refresh data
@@ -208,46 +212,22 @@ export default function StockPage() {
     }
   };
 
-  const handleQuickAdjust = (item: StockItem) => {
-    setSelectedItem(item);
-    setIsQuickAdjustOpen(true);
-  };
+  const handleQuickAdjust = (item: StockItem) =>
+    openDialog(item, setIsQuickAdjustOpen).then(() =>
+      // The dialog counts the row it was opened from: one item in one warehouse.
+      setDialogItem((d) => (d ? { ...d, currentQuantity: item.currentStock } : d)),
+    );
 
   const handleQuickAdjustSubmit = async (data: QuickAdjustmentData) => {
     setIsSubmitting(true);
     setActionError(null);
     setActionSuccess(null);
     try {
-      if (selectedItem) {
-        const current = selectedItem.currentStock ?? 0;
-        const physicalQuantity =
-          data.adjustmentType === 'set'
-            ? data.quantity
-            : data.adjustmentType === 'increase'
-              ? current + data.quantity
-              : current - data.quantity;
-        await inventoryService.createStockAdjustment({
-          adjustmentType: 'Physical Inventory',
-          adjustmentDate: data.date ?? new Date().toISOString().slice(0, 10),
-          reason: data.reason,
-          remarks: data.notes,
-          lines: [
-            {
-              lineNumber: 1,
-              itemId: selectedItem.itemCode,
-              itemCode: selectedItem.itemCode,
-              itemName: selectedItem.itemName,
-              systemQuantity: current,
-              physicalQuantity,
-              uom: selectedItem.unit,
-              adjustmentReason: data.reason,
-              remarks: data.notes,
-            },
-          ],
-        });
-      }
+      if (!selectedItem) return;
+      const balance = balances.find((b) => b.id === selectedItem.id);
+      const number = await quickAdjustStock(balance, selectedItem.currentStock, data);
       setIsQuickAdjustOpen(false);
-      setActionSuccess('Stock adjustment submitted successfully.');
+      setActionSuccess(`Adjustment ${number} saved as a draft. Stock changes once it is approved and posted under Adjustments.`);
       await fetchStockData(); // Refresh data
     } catch (err) {
       console.error('Failed to adjust stock', err);
@@ -263,44 +243,6 @@ export default function StockPage() {
   };
 
   // Convert page StockItem to modal StockItem format
-  const convertToModalStockItem = (item: StockItem): ModalStockItem => {
-    return {
-      id: item.id,
-      itemCode: item.itemCode,
-      itemName: item.itemName,
-      description: '', // Not in page data
-      category: item.category,
-      uom: item.unit,
-      barcode: '', // Not in page data
-      currentQuantity: item.currentStock,
-      available: item.currentStock, // Simplified
-      reserved: 0, // Not in page data
-      onOrder: 0, // Not in page data
-      minLevel: item.reorderLevel,
-      maxLevel: item.maxLevel,
-      reorderPoint: item.reorderLevel,
-      safetyStock: 0, // Not in page data
-      costPrice: item.unitCost,
-      sellingPrice: item.unitCost * 1.2, // Simplified
-      supplier: '', // Not in page data
-      leadTime: 7, // Default
-      valuationMethod: 'FIFO',
-      enableSerial: false,
-      enableBatch: false,
-      trackExpiry: false,
-      status: 'active',
-      locations: [{
-        warehouse: (item.location ?? '').split('-')[0] || 'WH-01',
-        zone: (item.location ?? '').split('-')[1] || 'Zone-A',
-        bin: (item.location ?? '').split('-')[2] || 'Bin-01',
-        quantity: item.currentStock,
-        status: 'active'
-      }],
-      lastModifiedBy: 'System',
-      lastModifiedDate: item.lastUpdated,
-    };
-  };
-
   if (loading) {
     return <div className="p-3 text-center">Loading stock data...</div>;
   }
@@ -505,7 +447,7 @@ export default function StockPage() {
       <ViewStockDetailsModal
         isOpen={isViewDetailsOpen}
         onClose={() => setIsViewDetailsOpen(false)}
-        item={selectedItem ? convertToModalStockItem(selectedItem) : null}
+        item={dialogItem}
         onEdit={() => {
           setIsViewDetailsOpen(false);
           if (selectedItem) handleEditItem(selectedItem);
@@ -527,14 +469,14 @@ export default function StockPage() {
         isOpen={isEditItemOpen}
         onClose={() => setIsEditItemOpen(false)}
         onSave={handleEditItemSubmit}
-        item={selectedItem ? convertToModalStockItem(selectedItem) : null}
+        item={dialogItem}
       />
 
       <QuickAdjustmentModal
         isOpen={isQuickAdjustOpen}
         onClose={() => setIsQuickAdjustOpen(false)}
         onAdjust={handleQuickAdjustSubmit}
-        item={selectedItem ? convertToModalStockItem(selectedItem) : null}
+        item={dialogItem}
       />
 
     </div>

@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X, Package, Edit, Plus, Minus, AlertTriangle, TrendingUp, BarChart, Download, Clock, User, CheckCircle } from 'lucide-react'
 import { WarehouseOptions } from '@/components/ui/MasterOptions'
 import { companyCurrency } from '@/lib/currency';
@@ -941,7 +941,7 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   // Initialize form data when item changes
-  useState(() => {
+  useEffect(() => {
     if (item) {
       setFormData({
         itemCode: item.itemCode,
@@ -950,7 +950,6 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
         category: item.category,
         uom: item.uom,
         barcode: item.barcode,
-        minLevel: item.minLevel,
         maxLevel: item.maxLevel,
         reorderPoint: item.reorderPoint,
         safetyStock: item.safetyStock,
@@ -963,18 +962,19 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
         enableBatch: item.enableBatch,
         trackExpiry: item.trackExpiry
       })
+      setErrors({})
     }
-  })
+    // The dialog stays mounted: refill it each time it opens for an item.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, item?.id])
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
 
     if (formData.itemName && !formData.itemName.trim()) newErrors.itemName = 'Item name cannot be empty'
-    if (formData.minLevel !== undefined && formData.maxLevel !== undefined && formData.minLevel >= formData.maxLevel) {
-      newErrors.minLevel = 'Min level must be less than max level'
-    }
     if (formData.costPrice !== undefined && formData.costPrice <= 0) newErrors.costPrice = 'Cost price must be greater than 0'
-    if (formData.sellingPrice !== undefined && formData.costPrice !== undefined && formData.sellingPrice < formData.costPrice) {
+    // 0 = no selling price: raw materials and assets are not sold.
+    if (formData.sellingPrice && formData.costPrice !== undefined && formData.sellingPrice < formData.costPrice) {
       newErrors.sellingPrice = 'Selling price should be >= cost price'
     }
 
@@ -1079,18 +1079,6 @@ export function EditStockItemModal({ isOpen, onClose, onSave, item }: EditStockI
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Inventory Parameters</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Min Level</label>
-                  <input
-                    type="number"
-                    value={formData.minLevel || 0}
-                    onChange={(e) => setFormData({ ...formData, minLevel: Number(e.target.value) })}
-                    className={`w-full px-3 py-2 border rounded-lg ${
-                      errors.minLevel ? 'border-red-500' : 'border-gray-300'
-                    }`}
-                  />
-                  {errors.minLevel && <p className="text-red-500 text-sm mt-1">{errors.minLevel}</p>}
-                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Max Level</label>
                   <input

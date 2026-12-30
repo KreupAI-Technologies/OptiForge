@@ -43,6 +43,7 @@ import {
   X,
 } from 'lucide-react';
 import { openUrl } from '@/lib/safe-url';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
@@ -257,7 +258,8 @@ const GRNViewPage = () => {
                 variance,
                 variance_percentage: po > 0 ? (variance / po) * 100 : 0,
                 batch_number: it.batchNumber ?? undefined,
-                lot_number: undefined,
+                lot_number: it.lotNumber ?? undefined,
+                remarks: it.notes ?? undefined,
                 storage_location: it.locationName ?? it.locationId ?? '',
                 expiry_date: it.expiryDate ?? undefined,
                 unit_price: Number(it.unitPrice ?? 0),
@@ -299,21 +301,21 @@ const GRNViewPage = () => {
           },
           status,
           receipt_date: (raw.receiptDate ?? '')?.toString().slice(0, 10),
-          receipt_time: '',
+          receipt_time: raw.receivedAt ? new Date(raw.receivedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '',
           received_by: raw.receivedByName ?? '',
           received_by_id: raw.receivedBy ?? '',
-          gate_entry_no: undefined,
+          gate_entry_no: raw.gateEntryNumber ?? undefined,
           invoice_number: raw.deliveryNoteNumber ?? '',
           invoice_date: (raw.deliveryDate ?? '')?.toString().slice(0, 10),
-          invoice_value: Number(raw.totalAmount ?? 0),
+          invoice_value: Number(raw.invoiceValue ?? raw.totalAmount ?? 0),
           currency: companyCurrency(),
           transporter: {
-            name: '',
-            vehicle_number: '',
-            driver_name: '',
-            driver_mobile: '',
-            lr_number: '',
-            lr_date: '',
+            name: raw.transporterName ?? '',
+            vehicle_number: raw.vehicleNumber ?? '',
+            driver_name: raw.driverName ?? '',
+            driver_mobile: raw.driverPhone ?? '',
+            lr_number: raw.lrNumber ?? '',
+            lr_date: raw.lrDate ?? '',
           },
           line_items: items,
           quality_inspections: [],
@@ -1080,41 +1082,7 @@ const GRNViewPage = () => {
                   <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                     Documents & Photos
                   </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(grnData.documents ?? []).map((doc) => (
-                      <div
-                        key={doc.id}
-                        className="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200"
-                      >
-                        <div className={`p-2 rounded-lg ${doc.document_type === 'photo' ? 'bg-purple-100' :
-                            doc.document_type === 'invoice' ? 'bg-green-100' :
-                              doc.document_type === 'test_certificate' ? 'bg-blue-100' :
-                                'bg-gray-100'
-                          }`}>
-                          {doc.document_type === 'photo' ? (
-                            <ImageIcon className="w-4 h-4 text-purple-600" />
-                          ) : (
-                            <FileText className="w-4 h-4 text-gray-600" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">{doc.document_name}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs text-gray-500">{(doc.file_size / 1024).toFixed(0)} KB</span>
-                            <span className="text-xs text-gray-400">•</span>
-                            <span className="text-xs text-gray-500">{doc.uploaded_at}</span>
-                          </div>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openUrl(doc.document_url, '_blank')}
-                        >
-                          <Eye />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
+                  <RecordAttachments entityType="goods_receipt" entityId={grnData.id} readOnly />
                 </div>
 
                 {/* Notes */}
@@ -1250,6 +1218,12 @@ const GRNViewPage = () => {
                               <MapPin className="w-3 h-3 text-gray-400" />
                               <span className="text-xs">{item.storage_location}</span>
                             </div>
+                            {(item.batch_number || item.lot_number) && (
+                              <p className="text-xs text-gray-500">
+                                {[item.batch_number && `Batch ${item.batch_number}`, item.lot_number && `Lot ${item.lot_number}`].filter(Boolean).join(', ')}
+                              </p>
+                            )}
+                            {item.remarks && <p className="text-xs text-gray-500">{item.remarks}</p>}
                           </td>
                         </tr>
                       ))}

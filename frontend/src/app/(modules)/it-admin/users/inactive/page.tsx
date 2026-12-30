@@ -50,7 +50,7 @@ export default function InactiveUsersPage() {
               u.name ||
               '') as string,
           email: (u.email ?? '') as string,
-          phone: (u.phone ?? '') as string,
+          phone: (u.phoneNumber ?? '') as string,
           department: (u.department ?? '') as string,
           role: (u.roleName ?? u.role ?? '') as string,
           deactivatedDate: (u.updatedAt ?? u.deactivatedDate ?? '').toString(),

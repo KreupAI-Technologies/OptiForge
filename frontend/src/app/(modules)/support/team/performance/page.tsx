@@ -68,18 +68,18 @@ export default function TeamPerformance() {
             team: r.team ?? '',
             avatar: r.avatar ?? (name ? name.split(' ').map((p: string) => p[0]).join('').slice(0, 2).toUpperCase() : '?'),
             metrics: {
-              ticketsResolved: Number(m.ticketsResolved ?? r.ticketsResolved ?? 0) || 0,
+              ticketsResolved: Number(r.resolvedThisMonth ?? 0) || 0,
               avgResolutionTime: m.avgResolutionTime ?? r.avgResolutionTime ?? '',
-              firstResponseTime: m.firstResponseTime ?? r.firstResponseTime ?? '',
-              customerSatisfaction: Number(m.customerSatisfaction ?? r.customerSatisfaction ?? 0) || 0,
+              firstResponseTime: r.responseTime ?? '',
+              customerSatisfaction: Number(r.satisfaction ?? 0) || 0,
               slaCompliance: Number(m.slaCompliance ?? r.slaCompliance ?? 0) || 0,
               reopenRate: Number(m.reopenRate ?? r.reopenRate ?? 0) || 0,
               productivityScore: Number(m.productivityScore ?? r.productivityScore ?? 0) || 0,
             },
             thisMonth: {
-              resolved: r.thisMonth?.resolved ?? 0,
+              resolved: r.performance?.thisMonth ?? r.resolvedThisMonth ?? 0,
               avgTime: r.thisMonth?.avgTime ?? '',
-              csat: r.thisMonth?.csat ?? 0,
+              csat: r.satisfaction ?? 0,
             },
             lastMonth: {
               resolved: r.lastMonth?.resolved ?? 0,

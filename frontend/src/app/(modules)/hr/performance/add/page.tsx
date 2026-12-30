@@ -1,9 +1,11 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { EmployeeService } from '@/services/employee.service';
+import { HrPerformanceService } from '@/services/hr-performance.service';
+import { toManagerReview, toReviewBody } from '@/components/hr/performance/review-view';
 import { PerformanceManagementService } from '@/services/performance-management.service';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -57,6 +59,7 @@ interface FormData {
 export default function AddPerformancePage() {
   const router = useRouter();
 
+  const createdId = useRef<string | null>(null);
   const [showEmployeeSearch, setShowEmployeeSearch] = useState(false);
   const [employeeSearchQuery, setEmployeeSearchQuery] = useState('');
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
@@ -304,19 +307,35 @@ export default function AddPerformancePage() {
       return;
     }
 
-    const reviewData = {
-      ...formData,
-      overallRating: calculateOverallRating(),
-      achievements,
-      goals,
-      trainingNeeds,
-      status: 'draft',
-      createdDate: new Date().toISOString(),
-    };
+    const employee = selectedEmployee;
+    if (!employee) return;
+    const rate = (name: string, category: string, rating: number) => ({ name, category, rating });
+    const form = {
+        ...formData,
+        achievements,
+        goals,
+        trainingNeeds,
+        ratings: [
+          rate('Technical skills', 'Technical', formData.technicalSkills),
+          rate('Communication', 'Behavioral', formData.communication),
+          rate('Teamwork', 'Behavioral', formData.teamwork),
+          rate('Leadership', 'Leadership', formData.leadership),
+          rate('Problem solving', 'Technical', formData.problemSolving),
+          rate('Productivity', 'Technical', formData.productivity),
+          rate('Attendance', 'Behavioral', formData.attendance),
+          rate('Punctuality', 'Behavioral', formData.punctuality),
+        ],
+      };
+    const reviewData = toReviewBody(
+      { id: employee.id, code: employee.employeeId, name: employee.name, department: employee.department },
+      form
+    );
 
     setIsSubmitting(true);
     try {
-      await PerformanceManagementService.createHrPerformanceReview(reviewData);
+      // Kept, so a second press after a refused rating does not create the review twice.
+      createdId.current ??= String((await PerformanceManagementService.createHrPerformanceReview(reviewData)).id);
+      await HrPerformanceService.managerReview(createdId.current, toManagerReview(form));
       toast({
         title: 'Performance review created successfully!',
       });

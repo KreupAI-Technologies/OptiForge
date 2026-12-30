@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, Plus, Save, Send, Trash2, X } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
+import { RFPStatus } from '@/types/rfp';
 import CustomerPicker from '@/components/sales/document/CustomerPicker';
 import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
 import { companyCurrency, currencySign } from '@/lib/currency';
@@ -130,6 +131,8 @@ export default function RegisterCustomerRFPPage() {
           estimatedCost: i.estimatedCost,
         })),
       } as any);
+      // A new RFP is always kept as a draft; starting the response is its own step.
+      if (status !== 'draft') await RFPService.updateStatus(rfp.id, RFPStatus.IN_PROGRESS, '');
       router.push(`/sales/rfp/view/${rfp.id}`);
     } catch (err) {
       setErrors([err instanceof Error ? err.message : 'Could not save the RFP']);

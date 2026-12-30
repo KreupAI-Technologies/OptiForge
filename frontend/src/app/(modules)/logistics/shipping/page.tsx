@@ -513,7 +513,7 @@ export default function LogisticsShippingPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Shipping Value</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{(stats.totalValue ?? 0).toLocaleString()}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{(stats.totalValue ?? 0).toLocaleString()}</p>
             </div>
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
@@ -725,7 +725,7 @@ export default function LogisticsShippingPage() {
                     <div className="flex items-center gap-2">
                       <Banknote className="w-4 h-4 text-gray-400" />
                       <div>
-                        <div className="font-medium text-gray-900">Rs.{shipment.shipping_cost}</div>
+                        <div className="font-medium text-gray-900">{currencySign()}{shipment.shipping_cost}</div>
                       </div>
                     </div>
                   </td>
@@ -917,7 +917,7 @@ export default function LogisticsShippingPage() {
                     <Banknote className="h-4 w-4 text-gray-400" />
                     <div>
                       <p className="text-xs text-gray-600">Shipping Cost</p>
-                      <p className="text-xl font-semibold text-gray-900">Rs.{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
+                      <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedShipment.shipping_cost ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -927,7 +927,7 @@ export default function LogisticsShippingPage() {
               {selectedShipment.declared_value > 0 && (
                 <div className="mb-2 rounded-lg px-3 py-2 bg-white border border-gray-200">
                   <p className="text-sm text-gray-600 mb-2">Declared Value</p>
-                  <p className="text-xl font-semibold text-gray-900">Rs.{(selectedShipment.declared_value ?? 0).toLocaleString()}</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign()}{(selectedShipment.declared_value ?? 0).toLocaleString()}</p>
                 </div>
               )}
 

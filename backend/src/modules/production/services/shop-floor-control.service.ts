@@ -1,3 +1,4 @@
+import { nextDocumentNumber } from '../../../common/numbering';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -16,8 +17,14 @@ export class ShopFloorControlService {
   ) {}
 
   async create(createDto: CreateShopFloorControlDto): Promise<ShopFloorControlResponseDto> {
+    const entryNumber =
+      createDto.entryNumber ||
+      (await nextDocumentNumber(this.shopFloorRepository, 'entryNumber', {
+        format: (n) => `SFC-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+      }));
     const entry = this.shopFloorRepository.create({
       ...createDto,
+      entryNumber,
       status: ShopFloorStatus.PENDING,
     });
 
@@ -140,7 +147,11 @@ export class ShopFloorControlService {
     return this.mapToResponseDto(updatedEntry);
   }
 
-  async completeOperation(id: string, completedQty: number): Promise<ShopFloorControlResponseDto> {
+  async completeOperation(
+    id: string,
+    completedQty: number,
+    counts: { rejectedQuantity?: number; reworkQuantity?: number } = {},
+  ): Promise<ShopFloorControlResponseDto> {
     const entry = await this.shopFloorRepository.findOne({ where: { id } });
 
     if (!entry) {
@@ -162,6 +173,17 @@ export class ShopFloorControlService {
     entry.status = ShopFloorStatus.COMPLETED;
     entry.endTime = new Date();
     entry.completedQuantity = qty;
+    for (const field of ['rejectedQuantity', 'reworkQuantity'] as const) {
+      if (counts[field] === undefined || counts[field] === null) continue;
+      const count = Number(counts[field]);
+      if (!Number.isFinite(count) || count < 0) {
+        throw new BadRequestException(`${field} must be a non-negative number`);
+      }
+      entry[field] = count;
+    }
+    if (counts.rejectedQuantity !== undefined && counts.rejectedQuantity !== null) {
+      entry.acceptedQuantity = Math.max(0, qty - Number(entry.rejectedQuantity));
+    }
 
     // Calculate duration
     if (entry.startTime && entry.endTime) {

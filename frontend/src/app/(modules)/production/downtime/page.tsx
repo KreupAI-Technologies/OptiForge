@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Clock, TrendingDown, Activity, Wrench, Zap } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { analyseDowntime } from '@/lib/downtime-analysis';
-import { downtimeToApi } from '@/lib/downtime-record';
+import { downtimeEditToApi, downtimeToApi } from '@/lib/downtime-record';
 import { exportToCsv } from '@/lib/export';
 import {
   LogDowntimeModal,
@@ -106,7 +106,7 @@ export default function DowntimeDashboardPage() {
           const resolved = !!(d?.endTime || d?.resolvedBy || String(d?.status).toLowerCase() === 'resolved');
           const wos: string[] = Array.isArray(d?.affectedWorkOrders)
             ? (d.affectedWorkOrders ?? []).map((w: any) => (typeof w === 'string' ? w : (w?.workOrderNumber ?? String(w)))).filter(Boolean)
-            : (d?.workOrderId ? [d.workOrderId] : []);
+            : [d?.affectedWO ?? d?.workOrderId].filter(Boolean);
           const sev = String(d?.severity ?? '').toLowerCase();
           return {
             id: String(d?.id ?? i),
@@ -125,7 +125,7 @@ export default function DowntimeDashboardPage() {
             productionLoss: Number(d?.impactAssessment?.lostProductionQuantity ?? d?.lostProductionQuantity ?? 0),
             costImpact: Number(d?.impactAssessment?.totalCost ?? d?.totalCost ?? 0),
             reportedBy: d?.reportedBy ?? '',
-            assignedTo: d?.resolvedBy ?? null, currency: d?.currency,
+            assignedTo: d?.assignedTo ?? d?.resolvedBy ?? null, currency: d?.currency,
           };
         });
         if (!cancelled) setDowntimeEvents(mapped);
@@ -268,7 +268,7 @@ export default function DowntimeDashboardPage() {
       return;
     }
     try {
-      await ProductionOrphanService.updateDowntimeRecord(event.id, data);
+      await ProductionOrphanService.updateDowntimeRecord(event.id, downtimeEditToApi(data));
       refreshEvents();
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to update downtime event');
@@ -330,13 +330,14 @@ export default function DowntimeDashboardPage() {
     }
     try {
       await ProductionOrphanService.createRootCauseAnalysis({
+        downtimeRecordId: event.id,
+        title: `Downtime of ${event.equipment || event.eventNumber}`,
         downtimeEvent: event.eventNumber,
         equipment: event.equipment,
         incidentDate: event.startTime,
         severity: event.severity,
-        problemStatement: event.description,
+        problemStatement: event.description || `${event.equipment} stopped`,
         estimatedCost: event.costImpact,
-        status: 'open',
       });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to initiate RCA');

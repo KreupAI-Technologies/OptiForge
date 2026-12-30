@@ -89,6 +89,12 @@ export class PaymentController {
     return this.paymentService.openItems(partyId, side === 'Vendor' ? 'Vendor' : 'Customer');
   }
 
+  @Get('open-totals')
+  @ApiOperation({ summary: 'Open balance per customer or vendor' })
+  async openTotals(@Query('side') side?: string) {
+    return this.paymentService.openTotals(side === 'Vendor' ? 'Vendor' : 'Customer');
+  }
+
   @Get('bank-accounts')
   @ApiOperation({
     summary: 'Active bank accounts a payment can go through (each posts to its ledger account)',

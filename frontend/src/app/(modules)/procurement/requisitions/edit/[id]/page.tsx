@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
-import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
+import { purchaseRequisitionService, apiErrorMessage, PRPriority, type PurchaseRequisitionItem, type RequisitionDetails } from '@/services/purchase-requisition.service';
 import { ArrowLeft, Save, X, Plus, Trash2, AlertCircle, Banknote, Search } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
@@ -21,12 +21,14 @@ interface RequisitionItem {
   estimatedUnitPrice: number;
   estimatedTotal: number;
   preferredVendor: string;
-  category: 'raw_materials' | 'spare_parts' | 'consumables' | 'capital_goods' | 'services' | '';
+  category: string;
+  source?: PurchaseRequisitionItem;
 }
 
 interface RequisitionFormData {
   prNumber: string;
   requestedBy: string;
+  details?: RequisitionDetails;
   requesterEmail: string;
   requesterDepartment: string;
   requestDate: string;
@@ -95,7 +97,8 @@ export default function EditRequisitionPage() {
         setFormData({
           prNumber: pr.prNumber,
           requestedBy: pr.requestedByName,
-          requesterEmail: '',
+          details: pr.details,
+          requesterEmail: pr.details.requesterEmail ?? '',
           requesterDepartment: pr.department,
           requestDate: pr.requestDate,
           requiredByDate: pr.requiredDate,
@@ -103,18 +106,19 @@ export default function EditRequisitionPage() {
           purpose: pr.title,
           justification: pr.justification ?? '',
           budgetCode: pr.budgetCode ?? '',
-          costCenter: '',
+          costCenter: pr.costCenter ?? '',
           items: (pr.items ?? []).map((it) => ({
             id: it.id,
             itemCode: it.itemCode,
             description: it.itemName,
-            specifications: it.description ?? '',
+            specifications: it.specification ?? it.description ?? '',
+            source: it,
             quantity: it.quantity,
             unit: it.unit || listStart('units'),
             estimatedUnitPrice: it.estimatedUnitPrice,
             estimatedTotal: it.estimatedTotalPrice,
-            preferredVendor: '',
-            category: 'raw_materials',
+            preferredVendor: it.suggestedVendorName ?? '',
+            category: it.category ?? '',
           })),
           notes: pr.description ?? '',
           attachments: [],
@@ -157,7 +161,7 @@ export default function EditRequisitionPage() {
         estimatedUnitPrice: newItem.estimatedUnitPrice || 0,
         estimatedTotal: (newItem.quantity || 0) * (newItem.estimatedUnitPrice || 0),
         preferredVendor: newItem.preferredVendor || '',
-        category: newItem.category || 'raw_materials',
+        category: newItem.category || '',
       };
       updateFormData('items', [...formData.items, item]);
       setNewItem({
@@ -210,11 +214,18 @@ export default function EditRequisitionPage() {
         justification: formData.justification,
         budgetCode: formData.budgetCode || undefined,
         costCenter: formData.costCenter || undefined,
+        requesterName: formData.requestedBy || undefined,
+        details: { ...formData.details, requesterEmail: formData.requesterEmail },
         items: (formData.items ?? []).map((it) => ({
-          itemId: it.itemCode,
+          itemId: it.source && it.source.itemCode === it.itemCode ? it.source.itemId : it.itemCode,
           itemCode: it.itemCode,
           itemName: it.description || it.itemCode,
-          description: it.specifications,
+          description: it.source?.description ?? it.specifications,
+          specification: it.specifications,
+          category: it.category,
+          urgency: it.source?.urgency,
+          suggestedVendorName: it.preferredVendor,
+          notes: it.source?.notes,
           uom: it.unit,
           quantity: Number(it.quantity) || 0,
           estimatedUnitPrice: Number(it.estimatedUnitPrice) || 0,
@@ -511,7 +522,7 @@ export default function EditRequisitionPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Category <span className="text-red-500">*</span>
                     </label>
-                    <ListSelect list="procurement_requisitions_category" keepEmpty
+                    <ListSelect list="procurement_requisitions_category_2" keepEmpty
                       value={item.category}
                       onChange={(e) => updateItem(index, 'category', e.target.value)}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
@@ -629,7 +640,7 @@ export default function EditRequisitionPage() {
 
               <div>
                 <label className="block text-xs font-medium text-gray-700 mb-1">Category</label>
-                <ListSelect list="procurement_requisitions_category" keepEmpty
+                <ListSelect list="procurement_requisitions_category_2" keepEmpty
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value as any })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"

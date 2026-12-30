@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsDateString,
   IsArray,
+  IsObject,
   ValidateNested,
   IsBoolean,
   MaxLength,
@@ -71,6 +72,24 @@ class PRItemDto {
   @IsString()
   @IsOptional()
   accountCode?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  category?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  urgency?: string;
+
+  @ApiPropertyOptional({ description: 'Vendor the requester would like' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(255)
+  preferredVendor?: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -146,6 +165,12 @@ export class CreatePurchaseRequisitionDto {
   @IsString()
   @IsOptional()
   budgetCode?: string;
+
+  /** Delivery place and contact, requester contact and other form details. */
+  @ApiPropertyOptional()
+  @IsObject()
+  @IsOptional()
+  customFields?: Record<string, unknown>;
 
   @ApiPropertyOptional()
   @IsString()

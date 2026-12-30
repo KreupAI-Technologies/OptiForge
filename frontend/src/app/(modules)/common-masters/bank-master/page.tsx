@@ -169,7 +169,7 @@ export default function BankMasterPage() {
         accountHolderName: form.accountHolderName,
         ifscCode: form.ifscCode,
         accountPurpose: form.accountPurpose,
-        isActive: form.isActive,
+        status: form.isActive ? 'active' : 'inactive',
         companyId: DEFAULT_COMPANY_ID,
       };
       if (editingId) {

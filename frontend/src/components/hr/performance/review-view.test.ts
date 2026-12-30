@@ -1,4 +1,4 @@
-import { currentRating, goalCounts, reviewActivity, reviewKind, reviewStage, toReviewView } from './review-view';
+import { currentRating, goalCounts, reviewActivity, reviewKind, reviewStage, toManagerReview, toReviewBody, toReviewView } from './review-view';
 
 describe('review-view', () => {
   const today = new Date(2026, 11, 19);
@@ -37,5 +37,17 @@ describe('review-view', () => {
       'Self-assessment submitted',
       'Review created',
     ]);
+  });
+
+  it('keeps the rating out of the new record and sends it as the manager review', () => {
+    const form = {
+      reviewPeriod: 'H2', reviewDate: '2026-12-30', reviewerName: 'Asha', reviewerPosition: 'Lead', strengths: 'Careful\nQuick', areasForImprovement: '',
+      comments: 'Good', nextReviewDate: '', achievements: ['A'], goals: ['G'], trainingNeeds: [],
+      ratings: [{ name: 'Teamwork', category: 'Behavioral', rating: 5 }, { name: 'Leadership', category: 'Leadership', rating: 4 }, { name: 'Not rated', category: '', rating: 0 }],
+    };
+    const body = toReviewBody({ id: 'e1', code: 'EMP1', name: 'Ravi', department: 'QC' }, form);
+    expect(body).toMatchObject({ employeeId: 'e1', reviewPeriod: 'H2', goals: [{ id: '1', description: 'G' }] });
+    expect(body).not.toHaveProperty('managerRating');
+    expect(toManagerReview(form)).toEqual({ rating: 4.5, comments: 'Good', strengths: ['Careful', 'Quick'], areasOfImprovement: [] });
   });
 });

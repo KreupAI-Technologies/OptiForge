@@ -46,6 +46,14 @@ interface LoadDetails {
   totalValue: number;
 }
 
+const LOAD_STATUS: Record<string, LoadDetails['status']> = {
+  draft: 'planning',
+  confirmed: 'ready',
+  loading: 'loading',
+  loaded: 'loaded',
+  dispatched: 'dispatched',
+};
+
 export default function LoadPlanningPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -62,23 +70,23 @@ export default function LoadPlanningPage() {
         const rows = await LogisticsService.getLoadPlans();
         const mapped: LoadDetails[] = (rows || []).map((row: any, index: number) => ({
           id: typeof row.id === 'number' ? row.id : index + 1,
-          loadId: row.loadNumber ?? row.loadId ?? '',
-          loadName: row.loadName ?? row.loadType ?? '',
+          loadId: row.loadPlanCode ?? '',
+          loadName: row.loadPlanName ?? '',
           vehicleType: row.vehicleType ?? row.loadType ?? '',
-          origin: row.origin ?? '',
-          destination: row.destination ?? '',
-          shipments: row.shipments ?? 0,
+          origin: row.originWarehouse ?? '',
+          destination: row.destinationZone ?? '',
+          shipments: row.totalShipments ?? 0,
           totalWeight: row.totalWeight ?? 0,
           totalVolume: row.totalVolume ?? 0,
-          vehicleCapacityWeight: row.vehicleCapacityWeight ?? 0,
-          vehicleCapacityVolume: row.vehicleCapacityVolume ?? 0,
+          vehicleCapacityWeight: row.vehicleCapacity ?? 0,
+          vehicleCapacityVolume: row.volumeUtilization > 0 ? Math.round((Number(row.totalVolume) * 1000) / row.volumeUtilization) / 10 : 0,
           loadingDate: row.loadingDate ?? row.planDate ?? '',
           estimatedDeparture: row.estimatedDeparture ?? row.planDate ?? '',
           routeCode: row.routeCode ?? '',
           priority: row.priority ?? 'normal',
-          loadUtilization: row.loadUtilization ?? 0,
-          status: row.status ?? 'planning',
-          assignedTo: row.assignedTo ?? '',
+          loadUtilization: Math.max(Number(row.weightUtilization ?? 0), Number(row.volumeUtilization ?? 0)),
+          status: LOAD_STATUS[row.status] ?? 'planning',
+          assignedTo: row.plannedByName ?? '',
           specialRequirements: Array.isArray(row.specialRequirements) ? row.specialRequirements : [],
           totalValue: row.totalValue ?? 0,
         }));

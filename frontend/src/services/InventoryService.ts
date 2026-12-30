@@ -33,6 +33,7 @@ export interface StockBalance {
     itemId: string;
     itemCode: string;
     itemName: string;
+    itemCategory?: string | null;
     warehouseId: string;
     warehouseName: string;
     locationId?: string;

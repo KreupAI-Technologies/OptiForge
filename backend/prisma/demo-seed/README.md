@@ -76,6 +76,9 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 52 | Makes the finance books tally: enters in the ledger the posted journals, invoices, payments and supplier bills that had no entry, links the bank accounts to their ledgers and sets opening balances. Skips documents that have a voucher, and opening balances once any is set |
 | 53 | A full workflow inbox for the administrators: about 50 approvals each, on records of the other files (requisitions, orders, bills, quotations, leave, expenses, …), waiting, decided or raised by them. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
 | 54 | Corrects sample records that linked to pages or files that do not exist, and gives the six custom CRM reports definitions the report builder can read. Removes no record |
+| 55 | One opportunity per open lead, with the id of the lead, so that older links open |
+| 56 | Buying roles for the sample contacts, and two service contract values the edit screen refused |
+| 57 | Dock door numbers where file 47 had written dates, and three shipments on their way in from suppliers. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

@@ -14,57 +14,10 @@ import {
   UpdateActionStatusData, VerifyRCAData
 } from '@/components/production/downtime/DowntimeRCAModals';
 import { ExportRCAReportModal, ExportRCAConfig } from '@/components/production/downtime/DowntimeExportModals';
+import {
+  toInvestigation, toRcaBody, withActionStatus, withPreventiveAction, withRootCause,
+} from '@/components/production/downtime/rca-record';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
-
-// Local interface definitions for RCA investigation view models
-interface CorrectiveAction {
-  id: string;
-  action: string;
-  assignedTo: string;
-  targetDate: string;
-  status: 'pending' | 'in-progress' | 'completed';
-  completionDate: string | null;
-}
-
-interface PreventiveAction {
-  id: string;
-  action: string;
-  assignedTo: string;
-  targetDate: string;
-  status: 'pending' | 'in-progress' | 'completed';
-  completionDate: string | null;
-}
-
-interface RCAInvestigation {
-  id: string;
-  rcaNumber: string;
-  downtimeEvent: string;
-  equipment: string;
-  incidentDate: string;
-  severity: 'critical' | 'high' | 'medium';
-  status: 'open' | 'investigating' | 'completed' | 'implemented';
-  investigationLead: string;
-  teamMembers: string[];
-  problemStatement: string;
-  immediateActions: string[];
-  rootCauses: RootCause[];
-  correctiveActions: CorrectiveAction[];
-  preventiveActions: PreventiveAction[];
-  estimatedCost: number;
-  actualCost: number | null;
-  targetCloseDate: string;
-  actualCloseDate: string | null;
-  verifiedBy: string | null;
-  verificationDate: string | null; currency?: string;
-}
-
-interface RootCause {
-  id: string;
-  cause: string;
-  category: 'equipment' | 'process' | 'people' | 'material' | 'method' | 'environment';
-  whyLevel: number;
-  contribution: number; // percentage
-}
 
 export default function DowntimeRCAPage() {
   const router = useRouter();
@@ -87,9 +40,13 @@ export default function DowntimeRCAPage() {
   const [editingRcaId, setEditingRcaId] = useState<string | null>(null);
 
   // RCA investigations
-  const [rcaInvestigations, setRcaInvestigations] = useState<RCAInvestigation[]>([]);
+  const [rcaInvestigations, setRcaInvestigations] = useState<ReturnType<typeof toInvestigation>[]>([]);
+  // The records as the API keeps them: an edit adds to these.
+  const [downtimes, setDowntimes] = useState<Record<string, any>[]>([]);
+  const [records, setRecords] = useState<Record<string, any>[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const refreshRcas = () => setRefreshKey((k) => k + 1);
   useEffect(() => {
@@ -97,76 +54,16 @@ export default function DowntimeRCAPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getRootCauseAnalyses()) as any[];
-        const mapped: RCAInvestigation[] = (raw || []).map((r: any, idx: number) => {
-          const severityRaw = String(r?.severity ?? 'medium');
-          const severity: RCAInvestigation['severity'] =
-            severityRaw === 'critical' || severityRaw === 'high' ? severityRaw : 'medium';
-          const statusRaw = String(r?.status ?? 'open');
-          const status: RCAInvestigation['status'] =
-            statusRaw === 'investigating' || statusRaw === 'completed' || statusRaw === 'implemented'
-              ? statusRaw
-              : 'open';
-          const rootCauses: RootCause[] = (Array.isArray(r?.rootCauses) ? r.rootCauses : []).map(
-            (rc: any, i: number) => {
-              const catRaw = String(rc?.category ?? 'equipment');
-              const category: RootCause['category'] =
-                catRaw === 'process' || catRaw === 'people' || catRaw === 'material' ||
-                catRaw === 'method' || catRaw === 'environment'
-                  ? (catRaw as RootCause['category'])
-                  : 'equipment';
-              return {
-                id: String(rc?.id ?? i),
-                cause: String(rc?.cause ?? ''),
-                category,
-                whyLevel: Number(rc?.whyLevel ?? 0),
-                contribution: Number(rc?.contribution ?? 0),
-              };
-            }
-          );
-          const mapAction = (a: any, i: number): CorrectiveAction => {
-            const st = String(a?.status ?? 'pending');
-            const actionStatus: CorrectiveAction['status'] =
-              st === 'in-progress' || st === 'completed' ? st : 'pending';
-            return {
-              id: String(a?.id ?? i),
-              action: String(a?.action ?? ''),
-              assignedTo: String(a?.assignedTo ?? ''),
-              targetDate: String(a?.targetDate ?? ''),
-              status: actionStatus,
-              completionDate: a?.completionDate != null ? String(a.completionDate) : null,
-            };
-          };
-          const correctiveActions: CorrectiveAction[] = (
-            Array.isArray(r?.correctiveActions) ? r.correctiveActions : []
-          ).map(mapAction);
-          const preventiveActions: PreventiveAction[] = (
-            Array.isArray(r?.preventiveActions) ? r.preventiveActions : []
-          ).map(mapAction);
-          return {
-            id: String(r?.id ?? idx),
-            rcaNumber: String(r?.rcaNumber ?? ''),
-            downtimeEvent: String(r?.downtimeEvent ?? ''),
-            equipment: String(r?.equipment ?? ''),
-            incidentDate: String(r?.incidentDate ?? ''),
-            severity,
-            status,
-            investigationLead: String(r?.investigationLead ?? ''),
-            teamMembers: (Array.isArray(r?.teamMembers) ? r.teamMembers : []).map((m: any) => String(m)),
-            problemStatement: String(r?.problemStatement ?? ''),
-            immediateActions: (Array.isArray(r?.immediateActions) ? r.immediateActions : []).map((a: any) => String(a)),
-            rootCauses,
-            correctiveActions,
-            preventiveActions,
-            estimatedCost: Number(r?.estimatedCost ?? 0),
-            actualCost: r?.actualCost != null ? Number(r.actualCost) : null,
-            targetCloseDate: String(r?.targetCloseDate ?? ''),
-            actualCloseDate: r?.actualCloseDate != null ? String(r.actualCloseDate) : null,
-            verifiedBy: r?.verifiedBy != null ? String(r.verifiedBy) : null,
-            verificationDate: r?.verificationDate != null ? String(r.verificationDate) : null, currency: r?.currency,
-          };
-        });
-        if (!cancelled) setRcaInvestigations(mapped);
+        const [raw, events] = (await Promise.all([
+          ProductionOrphanService.getRootCauseAnalyses(),
+          ProductionOrphanService.getDowntimeRecords(),
+        ])) as any[][];
+        const rows = Array.isArray(raw) ? raw : [];
+        if (!cancelled) {
+          setRecords(rows);
+          setDowntimes(Array.isArray(events) ? events : []);
+          setRcaInvestigations(rows.map(toInvestigation));
+        }
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setRcaInvestigations([]); }
       } finally { if (!cancelled) setIsLoading(false); }
@@ -237,76 +134,40 @@ export default function DowntimeRCAPage() {
     setIsCreateRCAOpen(true);
   };
 
-  const handleCreateRCASubmit = async (data: CreateRCAData) => {
+  /** Runs a save, then shows what was stored. A refused save says why. */
+  const save = async (work: () => Promise<unknown>, failed: string) => {
+    setSaveError(null);
     try {
-      if (editingRcaId) {
-        await ProductionOrphanService.updateRootCauseAnalysis(editingRcaId, data);
-      } else {
-        await ProductionOrphanService.createRootCauseAnalysis(data);
-      }
+      await work();
       refreshRcas();
+      return true;
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to save RCA');
-    } finally {
-      setIsCreateRCAOpen(false);
-      setEditingRcaId(null);
+      setSaveError(err instanceof Error ? err.message : failed);
+      return false;
     }
   };
+  const recordOf = (id?: string) => records.find((r) => String(r.id) === id) ?? {};
 
-  const handleViewRCA = (rca: any) => {
-    // Convert to RCAInvestigation format
-    const rcaData: RCAInvestigationType = {
-      id: rca.id,
-      rcaNumber: rca.rcaNumber,
-      downtimeEvent: rca.downtimeEvent,
-      equipment: rca.equipment,
-      incidentDate: rca.incidentDate,
-      severity: rca.severity,
-      status: rca.status,
-      investigationLead: rca.investigationLead,
-      teamMembers: rca.teamMembers,
-      problemStatement: rca.problemStatement,
-      immediateActions: rca.immediateActions,
-      // Convert root causes to match modal format
-      rootCauses: (rca.rootCauses ?? []).map((rc: any) => ({
-        id: rc.id,
-        whyLevels: Array(rc.whyLevel || 5).fill('').map((_, i) =>
-          i === (rc.whyLevel || 5) - 1 ? rc.cause : `Why ${i + 1}?`
-        ),
-        cause: rc.cause,
-        category: rc.category,
-        contribution: rc.contribution
-      })),
-      // Add missing fields to corrective actions
-      correctiveActions: (rca.correctiveActions ?? []).map((ca: any) => ({
-        ...ca,
-        priority: 'high',
-        actualCost: null,
-        resourcesNeeded: '',
-        estimatedCost: 0,
-        completionNotes: ''
-      })),
-      // Add missing fields to preventive actions
-      preventiveActions: (rca.preventiveActions ?? []).map((pa: any) => ({
-        ...pa,
-        recurrenceType: 'one-time' as const,
-        frequency: '',
-        priority: 'medium',
-        actualCost: null,
-        resourcesNeeded: ''
-      })),
-      estimatedCost: rca.estimatedCost,
-      actualCost: rca.actualCost,
-      targetCloseDate: rca.targetCloseDate,
-      actualCloseDate: rca.actualCloseDate,
-      verifiedBy: rca.verifiedBy,
-      verificationDate: rca.verificationDate,
-      effectivenessRating: rca.effectivenessRating || null,
-      lessonsLearned: rca.lessonsLearned || null
-    };
-    setSelectedRCA(rcaData);
+  const handleCreateRCASubmit = async (data: CreateRCAData) => {
+    const id = editingRcaId;
+    setIsCreateRCAOpen(false);
+    setEditingRcaId(null);
+    await save(async () => {
+      const body = toRcaBody(data, downtimes.find((e) => String(e.id) === data.downtimeEventId));
+      if (id) await ProductionOrphanService.updateRootCauseAnalysis(id, body);
+      else await ProductionOrphanService.createRootCauseAnalysis(body);
+    }, 'Failed to save RCA');
+  };
+
+  const handleViewRCA = (rca: RCAInvestigationType) => {
+    setSelectedRCA(rca);
     setIsViewRCAOpen(true);
   };
+
+  // Keep the open dialog in step with the saved record.
+  useEffect(() => {
+    setSelectedRCA((open) => (open ? rcaInvestigations.find((r) => r.id === open.id) ?? open : open));
+  }, [rcaInvestigations]);
 
   const handleAddRootCause = () => {
     setIsViewRCAOpen(false);
@@ -314,18 +175,15 @@ export default function DowntimeRCAPage() {
   };
 
   const handleAddRootCauseSubmit = async (data: AddRootCauseData) => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.updateRootCauseAnalysis(rcaId, { rootCause: data });
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to add root cause');
-    } finally {
-      setIsAddRootCauseOpen(false);
-      setIsViewRCAOpen(true);
+    const id = selectedRCA?.id;
+    if (id) {
+      await save(
+        () => ProductionOrphanService.updateRootCauseAnalysis(id, withRootCause(recordOf(id), data)),
+        'Failed to add root cause'
+      );
     }
+    setIsAddRootCauseOpen(false);
+    setIsViewRCAOpen(true);
   };
 
   const handleAddCorrectiveAction = () => {
@@ -333,16 +191,13 @@ export default function DowntimeRCAPage() {
     setIsAddCorrectiveActionOpen(true);
   };
 
-  const handleAddCorrectiveActionSubmit = async (data: Partial<CorrectiveAction>) => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.addRcaCorrectiveAction(rcaId, data);
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to add corrective action');
-    }
+  const handleAddCorrectiveActionSubmit = async (data: object) => {
+    const id = selectedRCA?.id;
+    if (!id) return;
+    await save(
+      () => ProductionOrphanService.addRcaCorrectiveAction(id, { id: Date.now().toString(36), status: 'pending', ...data }),
+      'Failed to add corrective action'
+    );
   };
 
   const handleAddPreventiveAction = () => {
@@ -350,16 +205,13 @@ export default function DowntimeRCAPage() {
     setIsAddPreventiveActionOpen(true);
   };
 
-  const handleAddPreventiveActionSubmit = async (data: Partial<PreventiveAction>) => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.updateRootCauseAnalysis(rcaId, { preventiveAction: data });
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to add preventive action');
-    }
+  const handleAddPreventiveActionSubmit = async (data: object) => {
+    const id = selectedRCA?.id;
+    if (!id) return;
+    await save(
+      () => ProductionOrphanService.updateRootCauseAnalysis(id, withPreventiveAction(recordOf(id), data)),
+      'Failed to add preventive action'
+    );
   };
 
   const handleUpdateActionStatus = (action: any, actionType: 'corrective' | 'preventive') => {
@@ -370,22 +222,19 @@ export default function DowntimeRCAPage() {
   };
 
   const handleUpdateActionStatusSubmit = async (data: UpdateActionStatusData) => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.updateRootCauseAnalysis(rcaId, {
-          actionType: selectedActionType,
-          actionId: selectedAction?.id,
-          actionStatus: data,
-        });
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to update action status');
-    } finally {
-      setIsUpdateActionOpen(false);
-      setIsViewRCAOpen(true);
+    const id = selectedRCA?.id;
+    if (id && selectedAction) {
+      await save(
+        () =>
+          ProductionOrphanService.updateRootCauseAnalysis(
+            id,
+            withActionStatus(recordOf(id), selectedActionType, String(selectedAction.id), data)
+          ),
+        'Failed to update action status'
+      );
     }
+    setIsUpdateActionOpen(false);
+    setIsViewRCAOpen(true);
   };
 
   const handleVerifyRCA = () => {
@@ -394,32 +243,30 @@ export default function DowntimeRCAPage() {
   };
 
   const handleVerifyRCASubmit = async (data: VerifyRCAData) => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.verifyRootCauseAnalysis(rcaId, data);
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to verify RCA');
-    } finally {
-      setIsVerifyRCAOpen(false);
+    const id = selectedRCA?.id;
+    if (id) {
+      await save(
+        async () => {
+          const record = recordOf(id);
+          // Verifying closes the analysis, so one that is still open is completed first.
+          if (record.status === 'open' || record.status === 'in_progress') {
+            await ProductionOrphanService.completeRootCauseAnalysis(id, record.rootCause ?? '');
+          }
+          await ProductionOrphanService.verifyRootCauseAnalysis(id, data);
+        },
+        'Failed to verify RCA'
+      );
     }
+    setIsVerifyRCAOpen(false);
   };
 
   const handleRequestRevisions = async () => {
-    const rcaId = selectedRCA?.id;
-    try {
-      if (rcaId) {
-        await ProductionOrphanService.updateRootCauseAnalysis(rcaId, { status: 'investigating' });
-        refreshRcas();
-      }
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Failed to request revisions');
-    } finally {
-      setIsVerifyRCAOpen(false);
-      setIsViewRCAOpen(true);
+    const id = selectedRCA?.id;
+    if (id) {
+      await save(() => ProductionOrphanService.reopenRootCauseAnalysis(id), 'Failed to request revisions');
     }
+    setIsVerifyRCAOpen(false);
+    setIsViewRCAOpen(true);
   };
 
   const handleExport = () => {
@@ -435,6 +282,7 @@ export default function DowntimeRCAPage() {
     <div className="p-3">
       {isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
       {loadError && !isLoading && (<div className="mb-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
+      {saveError && (<div role="alert" className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>)}
       {/* Inline Header */}
       <div className="mb-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -607,10 +455,14 @@ export default function DowntimeRCAPage() {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1">
-                              <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(cause.category)}`}>
-                                {cause.category}
-                              </span>
-                              <span className="text-xs text-gray-500">Why Level {cause.whyLevel}</span>
+                              {cause.category && (
+                                <span className={`px-2 py-1 rounded text-xs font-medium ${getCategoryColor(cause.category)}`}>
+                                  {cause.category}
+                                </span>
+                              )}
+                              {cause.whyLevels.length > 0 && (
+                                <span className="text-xs text-gray-500">{cause.whyLevels.length} whys asked</span>
+                              )}
                             </div>
                             <p className="text-sm text-gray-900">{cause.cause}</p>
                           </div>
@@ -702,6 +554,11 @@ export default function DowntimeRCAPage() {
           setEditingRcaId(null);
         }}
         onSubmit={handleCreateRCASubmit}
+        downtimeEvents={downtimes.map((d) => ({
+          id: String(d.id),
+          label: [d.downtimeNumber, d.machineName ?? d.workCenterName, d.reason].filter(Boolean).join(' - '),
+        }))}
+        editing={editingRcaId ? records.find((r) => String(r.id) === editingRcaId) : undefined}
       />
 
       <ViewRCADetailsModal

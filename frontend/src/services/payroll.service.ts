@@ -3,7 +3,7 @@
  * Handles all payroll-related API operations for the HR module
  */
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 import { PayrollRunsService, type SalarySlip, type PayrollRun } from './payroll-runs.service';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -122,7 +122,7 @@ export class PayrollService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
 
     return response.json();

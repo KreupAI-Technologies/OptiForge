@@ -114,12 +114,12 @@ export default function LoadingDispatchPage() {
     const handleDispatch = async (job: LoadingJob) => {
         setDispatchingId(job.id);
         try {
-            await LogisticsService.updateShipment(job.id, { status: 'Dispatched' });
+            await LogisticsService.dispatchShipment(job.id);
             toast({ title: 'Dispatched', description: `${job.woNumber} has been dispatched.`, variant: 'success' });
             await loadJobs();
         } catch (error) {
             console.error('Error dispatching job:', error);
-            toast({ title: 'Error', description: 'Failed to dispatch this job. Please try again.', variant: 'destructive' });
+            toast({ title: 'Error', description: error instanceof Error ? error.message : 'Failed to dispatch this job.', variant: 'destructive' });
         } finally {
             setDispatchingId(null);
         }

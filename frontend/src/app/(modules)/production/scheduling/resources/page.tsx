@@ -1,5 +1,6 @@
 'use client';
 
+import { resourceLoads, type ResourceLoad } from '@/lib/resource-load';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -15,31 +16,11 @@ import {
 } from 'lucide-react';
 import { ListSelect } from '@/components/ui/ListSelect';
 
-interface ResourceAllocation {
-  id: string;
-  resourceType: 'labor' | 'equipment' | 'material';
-  resourceName: string;
-  totalCapacity: number;
-  allocatedCapacity: number;
-  availableCapacity: number;
-  utilizationPercent: number;
-  assignedTo: string[];
-  workOrders: number;
-  schedule: DaySchedule[];
-  status: 'overloaded' | 'optimal' | 'underutilized';
-}
-
-interface DaySchedule {
-  date: string;
-  allocated: number;
-  capacity: number;
-}
-
 export default function ResourceSchedulingPage() {
   const router = useRouter();
   const [filterType, setFilterType] = useState<string>('all');
 
-  const [resources, setResources] = useState<ResourceAllocation[]>([]);
+  const [resources, setResources] = useState<ResourceLoad[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -47,26 +28,11 @@ export default function ResourceSchedulingPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getResourceAllocations()) as any[];
-        const mapped: ResourceAllocation[] = (raw || []).map((r: any, idx: number) => ({
-          id: String(r?.id ?? idx + 1),
-          resourceType: (r?.resourceType ?? 'labor') as ResourceAllocation['resourceType'],
-          resourceName: String(r?.resourceName ?? ''),
-          totalCapacity: Number(r?.totalCapacity ?? 0),
-          allocatedCapacity: Number(r?.allocatedCapacity ?? 0),
-          availableCapacity: Number(r?.availableCapacity ?? 0),
-          utilizationPercent: Number(r?.utilizationPercent ?? 0),
-          assignedTo: Array.isArray(r?.assignedTo) ? (r.assignedTo ?? []).map((a: any) => String(a)) : [],
-          workOrders: Number(r?.workOrders ?? 0),
-          schedule: Array.isArray(r?.schedule)
-            ? (r.schedule ?? []).map((s: any): DaySchedule => ({
-                date: String(s?.date ?? ''),
-                allocated: Number(s?.allocated ?? 0),
-                capacity: Number(s?.capacity ?? 0),
-              }))
-            : [],
-          status: (r?.status ?? 'optimal') as ResourceAllocation['status'],
-        }));
+        const [raw, centers] = await Promise.all([
+          ProductionOrphanService.getResourceAllocations(),
+          ProductionOrphanService.getWorkCenters(),
+        ]);
+        const mapped = resourceLoads(raw, centers);
         if (!cancelled) setResources(mapped);
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setResources([]); }
@@ -144,7 +110,7 @@ export default function ResourceSchedulingPage() {
             <Calendar className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xl font-semibold text-gray-900">
-            {resources.reduce((sum, r) => sum + (Number(r.workOrders) || 0), 0)}
+            {new Set(resources.flatMap((r) => r.workOrders)).size}
           </div>
           <div className="text-xs text-gray-600 mt-1">Assigned</div>
         </div>
@@ -179,7 +145,7 @@ export default function ResourceSchedulingPage() {
                     )}
                   </div>
                   <div className="text-sm text-gray-600">
-                    {resource.workOrders} work orders assigned • {(resource.assignedTo ?? []).join(', ')}
+                    {resource.workOrders.length} work order{resource.workOrders.length === 1 ? '' : 's'}: {resource.workOrders.join(', ')}
                   </div>
                 </div>
               </div>

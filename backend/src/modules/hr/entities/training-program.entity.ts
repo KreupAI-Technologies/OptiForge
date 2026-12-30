@@ -6,11 +6,13 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 /**
  * HR Training Program (orphan-endpoint build)
  * Backs /hr/training/programs/catalog. ADDITIVE ONLY.
  */
+@ExtraFields('externalVendor', 'isExternal')
 @Entity('hr_training_programs')
 @Index('IDX_hr_training_programs_companyId', ['companyId'])
 export class TrainingProgram {
@@ -71,6 +73,10 @@ export class TrainingProgram {
 
   @Column({ type: 'varchar', default: 'active' })
   status: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

@@ -246,7 +246,6 @@ export default function UOMMaster() {
           fromUomId: conversionData.fromUOM,
           toUomId: conversionData.toUOM,
           conversionFactor: Number(conversionData.factor),
-          isActive: conversionData.status ? conversionData.status === 'active' : true,
         });
       } else {
         await commonMastersService.createUomConversion({

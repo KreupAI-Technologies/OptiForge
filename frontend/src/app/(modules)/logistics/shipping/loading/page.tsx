@@ -11,17 +11,11 @@ interface LoadingBay {
   id: string;
   bayNo: string;
   bayName: string;
-  status: 'available' | 'loading' | 'occupied' | 'maintenance';
-  currentShipment: string;
+  use: string;
+  status: 'available' | 'occupied' | 'maintenance';
   vehicleNo: string;
-  driverName: string;
-  startTime: string;
-  estimatedEnd: string;
-  loadedItems: number;
-  totalItems: number;
-  loadedWeight: number;
-  totalWeight: number;
-  progress: number;
+  carrier: string;
+  waitTime: number;
 }
 
 export default function LoadingPage() {
@@ -36,29 +30,20 @@ export default function LoadingPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await LogisticsService.getShipments();
-        const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
+        const doors = await LogisticsService.getDockDoors();
         if (cancelled) return;
-        setLoadingBays((list as any[]).map((r, i) => {
-          const loaded = Number(r.loadedItems ?? 0);
-          const total = Number(r.totalItems ?? r.itemCount ?? 0);
-          return {
-            id: String(r.id ?? i),
-            bayNo: r.bayNo ?? r.dockDoor ?? '',
-            bayName: r.bayName ?? '',
-            status: (r.status ?? 'available') as LoadingBay['status'],
-            currentShipment: r.currentShipment ?? r.shipmentNumber ?? '',
-            vehicleNo: r.vehicleNo ?? r.vehicleNumber ?? '',
-            driverName: r.driverName ?? '',
-            startTime: r.startTime ?? r.scheduledTime ?? '',
-            estimatedEnd: r.estimatedEnd ?? '',
-            loadedItems: loaded,
-            totalItems: total,
-            loadedWeight: Number(r.loadedWeight ?? 0),
-            totalWeight: Number(r.totalWeight ?? r.weight ?? 0),
-            progress: Number(r.progress ?? (total ? percentOf(loaded, total) : 0)),
-          };
-        }));
+        setLoadingBays(
+          doors.map((d) => ({
+            id: String(d.id ?? ''),
+            bayNo: d.doorNo ?? '',
+            bayName: [d.doorName, d.location].filter(Boolean).join(', '),
+            use: d.type ?? '',
+            status: (d.status ?? 'available') as LoadingBay['status'],
+            vehicleNo: d.currentVehicle ?? '',
+            carrier: d.carrier ?? '',
+            waitTime: Number(d.waitTime ?? 0),
+          }))
+        );
       } catch (e) {
         if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load loading bays');
       }
@@ -69,7 +54,7 @@ export default function LoadingPage() {
   const filteredBays = loadingBays.filter(bay => {
     const matchesSearch = (bay.bayNo ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (bay.bayName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (bay.currentShipment ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (bay.carrier ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (bay.vehicleNo ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = filterStatus === 'all' || bay.status === filterStatus;
     return matchesSearch && matchesStatus;
@@ -78,7 +63,6 @@ export default function LoadingPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'available': return 'bg-green-100 text-green-700 border-green-200';
-      case 'loading': return 'bg-blue-100 text-blue-700 border-blue-200';
       case 'occupied': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
       case 'maintenance': return 'bg-red-100 text-red-700 border-red-200';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
@@ -88,19 +72,12 @@ export default function LoadingPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'available': return <CheckCircle className="w-3 h-3" />;
-      case 'loading': return <Truck className="w-3 h-3" />;
       case 'occupied': return <Package className="w-3 h-3" />;
       case 'maintenance': return <AlertTriangle className="w-3 h-3" />;
       default: return null;
     }
   };
 
-  const getProgressColor = (progress: number) => {
-    if (progress >= 75) return 'bg-green-600';
-    if (progress >= 50) return 'bg-blue-600';
-    if (progress >= 25) return 'bg-yellow-600';
-    return 'bg-red-600';
-  };
 
   return (
     <div className="p-3">
@@ -121,7 +98,7 @@ export default function LoadingPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -131,18 +108,6 @@ export default function LoadingPage() {
               </p>
             </div>
             <CheckCircle className="h-4 w-4 text-gray-400" />
-          </div>
-        </div>
-
-        <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Loading</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">
-                {loadingBays.filter(b => b.status === 'loading').length}
-              </p>
-            </div>
-            <Truck className="h-4 w-4 text-gray-400" />
           </div>
         </div>
 
@@ -177,7 +142,7 @@ export default function LoadingPage() {
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by bay, shipment, or vehicle..."
+              placeholder="Search by bay, vehicle or carrier..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
@@ -190,7 +155,6 @@ export default function LoadingPage() {
           >
             <option value="all">All Status</option>
             <option value="available">Available</option>
-            <option value="loading">Loading</option>
             <option value="occupied">Occupied</option>
             <option value="maintenance">Maintenance</option>
           </select>
@@ -216,79 +180,21 @@ export default function LoadingPage() {
               </span>
             </div>
 
-            {bay.status === 'loading' || bay.status === 'occupied' ? (
-              <div className="space-y-2">
-                <div className="bg-gray-50 rounded-lg p-3">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Shipment No</p>
-                      <p className="text-sm font-semibold text-blue-600">{bay.currentShipment}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500 mb-1">Vehicle No</p>
-                      <p className="text-sm font-mono font-semibold text-gray-900">{bay.vehicleNo}</p>
-                    </div>
-                    <div className="col-span-2">
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-gray-400" />
-                        <p className="text-sm text-gray-700">Driver: <span className="font-semibold">{bay.driverName}</span></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Package className="h-4 w-4 text-gray-400" />
-                      <p className="text-xs text-gray-600 font-medium">Items Loaded</p>
-                    </div>
-                    <p className="text-xl font-semibold text-gray-900">
-                      {bay.loadedItems}<span className="text-sm text-gray-600">/{bay.totalItems}</span>
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Weight className="h-4 w-4 text-gray-400" />
-                      <p className="text-xs text-gray-600 font-medium">Weight (kg)</p>
-                    </div>
-                    <p className="text-xl font-semibold text-gray-900">
-                      {bay.loadedWeight}<span className="text-sm text-gray-600">/{bay.totalWeight}</span>
-                    </p>
-                  </div>
-                </div>
-
+            {bay.status === 'occupied' ? (
+              <dl className="grid grid-cols-3 gap-2 text-sm">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-gray-700">Loading Progress</p>
-                    <p className="text-sm font-semibold text-gray-900">{Number(bay.progress ?? 0).toFixed(0)}%</p>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3">
-                    <div
-                      className={`h-3 rounded-full ${getProgressColor(bay.progress)}`}
-                      style={{ width: `${bay.progress}%` }}
-                    />
-                  </div>
+                  <dt className="text-xs text-gray-500">Vehicle</dt>
+                  <dd className="font-medium text-gray-900">{bay.vehicleNo || 'Not recorded'}</dd>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <p className="text-gray-500">Start Time</p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <Clock className="w-3 h-3 text-gray-400" />
-                      <p className="font-semibold text-gray-900">{bay.startTime}</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-gray-500">Estimated End</p>
-                    <div className="flex items-center gap-1 mt-1">
-                      <Clock className="w-3 h-3 text-green-500" />
-                      <p className="font-semibold text-green-600">{bay.estimatedEnd}</p>
-                    </div>
-                  </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Carrier</dt>
+                  <dd className="font-medium text-gray-900">{bay.carrier || 'Not recorded'}</dd>
                 </div>
-              </div>
+                <div>
+                  <dt className="text-xs text-gray-500">Waiting</dt>
+                  <dd className="font-medium text-gray-900">{bay.waitTime} min</dd>
+                </div>
+              </dl>
             ) : bay.status === 'available' ? (
               <div className="py-6 text-center">
                 <CheckCircle className="w-5 h-5 text-green-500 mb-3" />

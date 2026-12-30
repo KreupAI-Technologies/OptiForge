@@ -22,6 +22,10 @@ import {
   RefreshCw,
   ChevronRight,
 } from 'lucide-react';
+import { AttachmentsService } from '@/services/attachments.service';
+import { ListSelect } from '@/components/ui/ListSelect';
+import { useOptionList } from '@/lib/option-lists';
+import { useAuth } from '@/context/AuthContext';
 import { companyCurrency } from '@/lib/currency';
 
 // TypeScript Interfaces
@@ -136,22 +140,13 @@ interface GRNFormData {
   notes: string;
 }
 
-const REJECTION_REASONS = [
-  { value: 'damaged', label: 'Damaged' },
-  { value: 'wrong_spec', label: 'Wrong Specification' },
-  { value: 'expired', label: 'Expired/Near Expiry' },
-  { value: 'quantity_short', label: 'Quantity Shortage' },
-  { value: 'quality_issue', label: 'Quality Issue' },
-  { value: 'wrong_item', label: 'Wrong Item' },
-  { value: 'packaging_issue', label: 'Packaging Issue' },
-  { value: 'other', label: 'Other' }
-];
-
 // Fallback used only until warehouse master data loads (or if it is empty).
 const DEFAULT_STORAGE_LOCATION = 'UNASSIGNED';
 
 const GRNAddPage = () => {
   const router = useRouter();
+  const { user } = useAuth();
+  const rejectionReasons = useOptionList('procurement_grn_rejection_reason');
 
   const [step, setStep] = useState<'po_selection' | 'grn_details' | 'qc_setup'>('po_selection');
   const [loading, setLoading] = useState(false);
@@ -184,7 +179,7 @@ const GRNAddPage = () => {
     vendor_code: '',
     receipt_date: new Date().toISOString().split('T')[0],
     receipt_time: new Date().toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit' }),
-    received_by: 'Current User (Auto-filled)',
+    received_by: '',
     gate_entry_no: '',
     invoice_number: '',
     invoice_date: '',
@@ -367,31 +362,20 @@ const GRNAddPage = () => {
     const newLineItems = [...formData.line_items];
     newLineItems[index] = { ...newLineItems[index], [field]: value };
 
-    // Auto-calculate rejected quantity
-    if (field === 'receiving_now' || field === 'accepted_quantity') {
-      const receiving = field === 'receiving_now' ? Number(value) : newLineItems[index].receiving_now;
-      const accepted = field === 'accepted_quantity' ? Number(value) : newLineItems[index].accepted_quantity;
-      newLineItems[index].rejected_quantity = receiving - accepted;
-
-      // Update accept/reject status
-      if (accepted === receiving && receiving > 0) {
-        newLineItems[index].accept_reject = 'accept';
-      } else if (accepted === 0 && receiving > 0) {
-        newLineItems[index].accept_reject = 'reject';
+    // Goods are accepted unless the line is marked as rejected.
+    if (field === 'receiving_now' || field === 'accept_reject') {
+      const line = newLineItems[index];
+      const received = Number(line.receiving_now) || 0;
+      if (line.accept_reject === 'reject') {
+        line.accepted_quantity = 0;
+        line.rejected_quantity = received;
+      } else {
+        line.accept_reject = 'accept';
+        line.accepted_quantity = received;
+        line.rejected_quantity = 0;
+        line.rejection_reason = undefined;
       }
     }
-
-    setFormData(prev => ({ ...prev, line_items: newLineItems }));
-  };
-
-  const handleQuickQC = (action: 'pass_all' | 'fail_all') => {
-    const newLineItems = (formData.line_items ?? []).map(item => ({
-      ...item,
-      qc_status: action === 'pass_all' ? 'pass' as const : 'fail' as const,
-      accept_reject: action === 'pass_all' ? 'accept' as const : 'reject' as const,
-      accepted_quantity: action === 'pass_all' ? item.receiving_now : 0,
-      rejected_quantity: action === 'pass_all' ? 0 : item.receiving_now
-    }));
 
     setFormData(prev => ({ ...prev, line_items: newLineItems }));
   };
@@ -476,12 +460,26 @@ const GRNAddPage = () => {
       return;
     }
 
+    const rejection = (li: GRNLineItem) =>
+      li.accept_reject === 'reject'
+        ? (rejectionReasons?.values.find((v) => v.value === li.rejection_reason)?.label ?? li.rejection_reason)
+        : undefined;
+
     setSaving(true);
     try {
       const created = await goodsReceiptService.createGoodsReceipt({
         poId: formData.po_id,
         deliveryNoteNumber: formData.invoice_number || undefined,
-        deliveryDate: formData.receipt_date || formData.grn_date,
+        deliveryDate: formData.invoice_date || formData.receipt_date,
+        receivedAt: new Date(`${formData.receipt_date}T${formData.receipt_time || '00:00'}`).toISOString(),
+        vehicleNumber: formData.vehicle_number,
+        driverName: formData.driver_name,
+        driverPhone: formData.driver_mobile,
+        transporterName: formData.transporter_name,
+        lrNumber: formData.lr_number,
+        lrDate: formData.lr_date,
+        gateEntryNumber: formData.gate_entry_no,
+        invoiceValue: Number(formData.invoice_value) || undefined,
         warehouseId: warehouse.id,
         warehouseName: warehouse.name,
         notes: formData.notes || undefined,
@@ -489,13 +487,19 @@ const GRNAddPage = () => {
           poItemId: li.id,
           receivedQuantity: Number(li.receiving_now ?? 0),
           batchNumber: li.batch_number || undefined,
+          lotNumber: li.lot_number || undefined,
           locationId: li.storage_location || undefined,
+          notes: rejection(li) && `Rejected on receipt: ${rejection(li)}`,
         })),
       });
 
+      for (const doc of formData.documents) {
+        await AttachmentsService.upload(doc.file, 'goods_receipt', created.id);
+      }
+
       if (submitType === 'accept_post') {
-        await goodsReceiptService.acceptAll(created.id);
-        await goodsReceiptService.postToInventory(created.id);
+        await goodsReceiptService.decideLines(created.id, receiving.map(rejection));
+        if (receiving.some((li) => !rejection(li))) await goodsReceiptService.postToInventory(created.id);
       }
 
       router.push(
@@ -783,7 +787,7 @@ const GRNAddPage = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Received By</label>
                   <input
                     type="text"
-                    value={formData.received_by}
+                    value={user?.fullName || user?.username || ''}
                     readOnly
                     className="h-8 w-full bg-gray-100 rounded border border-gray-300 px-2 text-sm"
                   />
@@ -1016,6 +1020,18 @@ const GRNAddPage = () => {
                               <XCircle className="w-4 h-4" />
                             </button>
                           </div>
+                          {item.accept_reject === 'reject' && (
+                            <ListSelect
+                              list="procurement_grn_rejection_reason"
+                              keepEmpty
+                              aria-label="Reason for rejection"
+                              value={item.rejection_reason ?? ''}
+                              onChange={(e) => handleLineItemChange(index, 'rejection_reason', e.target.value)}
+                              className={`mt-1 h-8 w-full rounded border px-2 text-sm ${errors[`line_item_${index}_rejection`] ? 'border-red-500' : 'border-gray-300'}`}
+                            >
+                              <option value="">Reason...</option>
+                            </ListSelect>
+                          )}
                         </td>
                       </tr>
                     ))}

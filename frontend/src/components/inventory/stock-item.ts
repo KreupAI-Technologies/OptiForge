@@ -1,5 +1,6 @@
 import apiClient from '@/lib/api-client';
 import { inventoryService } from '@/services/InventoryService';
+import type { AddStockItemData, QuickAdjustmentData, StockItem } from '@/components/inventory/InventoryStockModals';
 import { findItemByCode, toPickedItem, type PickedItem } from '@/components/inventory/StockPickers';
 
 /** What the "add stock item" screens collect: an item master record plus its opening stock. */
@@ -119,4 +120,121 @@ export async function addStockItem(f: NewStockItem): Promise<{ item: PickedItem;
     ],
   });
   return { item, created, entryNumber: entry?.entryNumber, entryId: entry?.id };
+}
+
+const amount = (v: unknown) => Number(v) || 0;
+
+/** An item master record with its stock in every warehouse, as the stock dialogs show it. */
+export async function loadStockItem(itemId: string, balances?: any[]): Promise<StockItem> {
+  const [{ data }, rows] = await Promise.all([
+    apiClient.get<any>(`/core/items/${itemId}`),
+    balances ? Promise.resolve(balances) : inventoryService.getStockBalances(),
+  ]);
+  const item = data?.data ?? data;
+  const own = (rows as any[]).filter((b) => String(b.itemId) === String(itemId));
+  const total = (key: string) => own.reduce((sum, b) => sum + amount(b[key]), 0);
+  return {
+    id: String(item.id),
+    itemCode: item.itemCode ?? '',
+    itemName: item.itemName ?? '',
+    description: item.itemDescription ?? '',
+    category: item.category ?? '',
+    uom: item.baseUOM ?? own[0]?.uom ?? '',
+    barcode: item.barcode ?? '',
+    currentQuantity: total('totalQuantity'),
+    available: total('availableQuantity'),
+    reserved: total('reservedQuantity'),
+    onOrder: total('inTransitQuantity'),
+    minLevel: amount(item.safetyStock),
+    maxLevel: amount(item.maximumStock),
+    reorderPoint: amount(item.reorderLevel),
+    safetyStock: amount(item.safetyStock),
+    costPrice: amount(item.standardCost),
+    sellingPrice: amount(item.standardSellingPrice),
+    supplier: item.preferredVendorName ?? '',
+    leadTime: amount(item.leadTimeDays),
+    valuationMethod: item.valuationMethod ?? 'Weighted Average',
+    enableSerial: Boolean(item.trackSerialNumber),
+    enableBatch: Boolean(item.trackBatchNumber),
+    trackExpiry: Boolean(item.trackExpiryDate),
+    status: item.status === 'Active' ? 'active' : 'inactive',
+    locations: own.map((b) => ({
+      warehouse: b.warehouseName ?? '',
+      zone: b.locationName ?? '',
+      bin: b.batchNumber ?? '',
+      quantity: amount(b.totalQuantity),
+      status: 'active',
+    })),
+    lastModifiedBy: item.updatedBy ?? item.createdBy ?? '',
+    lastModifiedDate: item.updatedAt ? String(item.updatedAt).slice(0, 10) : '',
+  };
+}
+
+/** PUT /core/items/:id body for what the edit dialog changes. */
+export function toUpdateItemBody(d: Partial<AddStockItemData>): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    itemName: d.itemName?.trim(),
+    itemDescription: d.description?.trim(),
+    category: d.category,
+    maximumStock: d.maxLevel,
+    reorderLevel: d.reorderPoint,
+    safetyStock: d.safetyStock,
+    standardCost: d.costPrice,
+    standardSellingPrice: d.sellingPrice,
+    preferredVendorName: d.supplier?.trim(),
+    leadTimeDays: d.leadTime,
+    trackSerialNumber: d.enableSerial,
+    trackBatchNumber: d.enableBatch,
+    trackExpiryDate: d.trackExpiry,
+  };
+  for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
+  return body;
+}
+
+export async function updateStockItem(itemId: string, d: Partial<AddStockItemData>): Promise<void> {
+  await apiClient.put(`/core/items/${itemId}`, toUpdateItemBody(d));
+}
+
+/**
+ * Body of the draft stock adjustment behind the "quick adjust" dialog. The
+ * adjustment belongs to one warehouse: the given balance row.
+ */
+export function toStockAdjustmentBody(balance: any, shown: number, d: QuickAdjustmentData): Record<string, unknown> {
+  const change = d.adjustmentType === 'set' ? d.quantity - shown : d.adjustmentType === 'increase' ? d.quantity : -d.quantity;
+  const system = amount(balance.totalQuantity ?? balance.availableQuantity);
+  const physical = system + change;
+  if (physical < 0) {
+    throw new Error(`${balance.warehouseName ?? 'This warehouse'} holds only ${system} ${balance.uom ?? ''}`.trim());
+  }
+  return {
+    adjustmentType: 'Physical Inventory',
+    adjustmentDate: d.date || new Date().toISOString().slice(0, 10),
+    warehouseId: balance.warehouseId,
+    warehouseName: balance.warehouseName,
+    ...(balance.locationId ? { locationId: balance.locationId } : {}),
+    reason: d.reason,
+    remarks: d.notes,
+    lines: [
+      {
+        lineNumber: 1,
+        itemId: String(balance.itemId),
+        itemCode: balance.itemCode,
+        itemName: balance.itemName,
+        ...(balance.locationId ? { locationId: balance.locationId } : {}),
+        ...(balance.batchId ? { batchId: balance.batchId } : {}),
+        systemQuantity: system,
+        physicalQuantity: physical,
+        uom: balance.uom,
+        adjustmentReason: d.reason,
+        remarks: d.notes,
+      },
+    ],
+  };
+}
+
+/** Saves the draft adjustment and returns its number. */
+export async function quickAdjustStock(balance: any, shown: number, d: QuickAdjustmentData): Promise<string> {
+  if (!balance) throw new Error('This item has no stock record in any warehouse yet. Receive it first from Movements.');
+  const saved = await inventoryService.createStockAdjustment(toStockAdjustmentBody(balance, shown, d));
+  return saved?.adjustmentNumber ?? '';
 }

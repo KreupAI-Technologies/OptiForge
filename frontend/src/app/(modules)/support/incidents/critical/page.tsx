@@ -58,7 +58,7 @@ const CriticalIncidentsPage = () => {
           severity: (r?.impact === 'critical' ? 'Critical' : 'High') as 'Critical' | 'High',
           status: r?.status ?? '',
           category: r?.category ?? '',
-          affectedServices: Array.isArray(r?.affectedServices) ? r.affectedServices : [],
+          affectedServices: [r?.affectedService, r?.affectedCI].filter(Boolean),
           reportedBy: r?.reportedBy ?? '',
           reportedAt: r?.createdAt ? String(r.createdAt) : '',
           assignedTo: r?.assignedTo ?? 'Unassigned',

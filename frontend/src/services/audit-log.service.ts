@@ -1,7 +1,7 @@
 // IT-Admin Audit Log Service
 // Handles audit log retrieval and filtering
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -108,7 +108,7 @@ export class AuditLogService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
 
     return response.json();

@@ -11,7 +11,7 @@
  * `{ data: [] }` envelope and always resolves to an array.
  */
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -52,7 +52,7 @@ async function request<T>(path: string): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
   });
   if (!res.ok) {
-    throw new Error(`API Error ${res.status}: ${res.statusText}`);
+    throw await responseError(res);
   }
   return res.json() as Promise<T>;
 }

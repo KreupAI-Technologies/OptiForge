@@ -185,6 +185,17 @@ export class GoodsReceiptResponseDto {
   warehouseId?: string;
   deliveryNoteNumber?: string;
   receivedByName?: string;
+  receiptDateTime?: Date;
+  deliveryNoteDate?: Date;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  transporterName?: string;
+  lrNumber?: string;
+  lrDate?: Date;
+  gateEntryNumber?: string;
+  invoiceValue?: number;
+  notes?: string;
   qualityCheckCompleted?: boolean;
   qualityCheckPassed?: boolean;
   qualityCheckRemarks?: string;
@@ -205,6 +216,9 @@ export interface GoodsReceiptItemView {
   rejectedQuantity: number;
   unitPrice: number;
   batchNumber?: string;
+  lotNumber?: string;
+  binLocation?: string;
+  notes?: string;
   serialNumber?: string;
   status: string;
   qualityCheckNotes?: string;
@@ -294,6 +308,21 @@ export class GRNFromPOLineDto {
   @IsString()
   @MaxLength(100)
   batchNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  lotNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  binLocation?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
 }
 
 /** Receive goods against a purchase order (GAP-23). */
@@ -326,6 +355,51 @@ export class CreateGRNFromPODto {
   @IsString()
   @MaxLength(5000)
   notes?: string;
+
+  /** Day and time the goods arrived; now when left out. */
+  @IsOptional()
+  @IsDateString()
+  receivedAt?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  vehicleNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  driverName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  driverPhone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  transporterName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  lrNumber?: string;
+
+  @IsOptional()
+  @IsDateString()
+  lrDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  gateEntryNumber?: string;
+
+  /** Value on the vendor's invoice or delivery note. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  invoiceValue?: number;
 
   @IsArray()
   @ArrayMinSize(1)

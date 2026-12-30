@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export enum ProposalStatus {
   DRAFT = 'Draft',
@@ -419,6 +420,7 @@ export class Contract {
 }
 
 // Contract Templates
+@ExtraFields('category')
 @Entity('cpq_contract_templates')
 export class ContractTemplate {
   @PrimaryGeneratedColumn('uuid')
@@ -465,6 +467,10 @@ export class ContractTemplate {
 
   @Column({ type: 'varchar', nullable: true })
   createdBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

@@ -29,6 +29,8 @@ import {
 import { QualityAlertModal, SupervisorCallModal, QuickDowntimeModal, QualityAlertData, SupervisorCallData, QuickDowntimeData } from '@/components/shopfloor/ShopFloorActionModals';
 import { workOrderService, WorkOrder as ServiceWorkOrder } from '@/services/work-order.service';
 import { workCenterService, WorkCenter as ServiceWorkCenter } from '@/services/work-center.service';
+import { quickDowntimeBody, qualityAlert, supervisorAlert, toDowntimeCategory } from '@/components/shopfloor/terminal-record';
+import apiClient from '@/lib/api-client';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -43,6 +45,8 @@ interface Operator {
 interface WorkOrder {
   id: string;
   woNumber: string;
+  itemId: string;
+  itemCode: string;
   productName: string;
   operationName: string;
   targetQuantity: number;
@@ -65,6 +69,8 @@ function mapServiceWorkOrderToShopfloor(wo: ServiceWorkOrder, index: number): Wo
   return {
     id: wo.id,
     woNumber: wo.workOrderNumber,
+    itemId: wo.productId,
+    itemCode: wo.productCode,
     productName: wo.productName,
     operationName: wo.bomCode ? `BOM: ${wo.bomCode}` : 'Production',
     targetQuantity: wo.plannedQuantity,
@@ -132,30 +138,8 @@ export default function ShopfloorTerminalPage() {
 
   // Work Centers from service
   const [workCenterOptions, setWorkCenterOptions] = useState<string[]>([]);
+  const [workCenterRows, setWorkCenterRows] = useState<ServiceWorkCenter[]>([]);
   const [loadingWorkCenters, setLoadingWorkCenters] = useState(true);
-
-  // Shop-floor-control records (used to resolve the active record id for downtime reporting)
-  const [shopFloorRecords, setShopFloorRecords] = useState<any[]>([]);
-
-  // Locally-tracked alerts. The allowed orphan service exposes no backend
-  // endpoint for "quality alert" or "request supervisor", so these are held in
-  // optimistic local state until such endpoints exist.
-  const [localAlerts, setLocalAlerts] = useState<any[]>([]);
-
-  // Load shop-floor-control records on mount so downtime reporting can target a real record id.
-  const loadShopFloorControl = async () => {
-    try {
-      const res = await ProductionOrphanService.getShopFloorControl();
-      const data = Array.isArray(res) ? res : ((res as any)?.data ?? res);
-      setShopFloorRecords(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error('Error fetching shop-floor-control records:', err);
-    }
-  };
-
-  useEffect(() => {
-    loadShopFloorControl();
-  }, []);
 
   // Fetch work centers on mount
   useEffect(() => {
@@ -163,6 +147,7 @@ export default function ShopfloorTerminalPage() {
       try {
         const data = await workCenterService.getAllWorkCenters();
         setWorkCenterOptions(data.map((wc: ServiceWorkCenter) => wc.workCenterName));
+        setWorkCenterRows(data);
       } catch (err) {
         console.error('Error fetching work centers:', err);
         // Do not seed fake data; leave the list empty so the dropdown is honest.
@@ -249,16 +234,22 @@ export default function ShopfloorTerminalPage() {
     },
   ];
 
-  const bomMaterials = [
-    'Stainless Steel Sheet 2mm',
-    'Aluminium Rod 50mm',
-    'Mild Steel Plate 10mm',
-    'Welding Electrode',
-    'Powder Paint Black',
-    'Bolt M12x50',
-    'Bearing 6205',
-    'Gearbox 1:10',
-  ];
+  // Raw materials and consumables of the item master, for the material request.
+  const [materials, setMaterials] = useState<{ code: string; name: string; id: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    Promise.all(
+      ['Raw Material', 'Consumable'].map((itemType) => apiClient.get('/core/items', { params: { itemType, limit: 200 } }))
+    )
+      .then((pages) => {
+        const items = pages.flatMap(({ data }) => (Array.isArray(data) ? data : (data?.data ?? [])));
+        if (live) setMaterials(items.map((i: any) => ({ id: i.id, code: i.itemCode, name: i.itemName })));
+      })
+      .catch((err) => console.error('Error loading materials:', err));
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Clock update
   useEffect(() => {
@@ -354,7 +345,33 @@ export default function ShopfloorTerminalPage() {
   };
 
   // Start Job
-  const handleStartJob = (job: WorkOrder) => {
+  // The operation this terminal is running, as recorded on the shop floor.
+  const [entryId, setEntryId] = useState<string | null>(null);
+
+  const handleStartJob = async (job: WorkOrder) => {
+    try {
+      const entry = await ProductionOrphanService.createShopFloorEntry({
+        activityType: 'Operation Start',
+        workOrderId: job.id,
+        workOrderNumber: job.woNumber,
+        itemId: job.itemId,
+        itemCode: job.itemCode,
+        itemName: job.productName,
+        operationCode: job.operationName.slice(0, 50),
+        workCenterCode: workCenterRows.find((w) => w.workCenterName === selectedWorkCenter)?.workCenterCode,
+        workCenterId: workCenterRows.find((w) => w.workCenterName === selectedWorkCenter)?.id,
+        operatorId: operator?.employeeId,
+        operatorName: operator?.name,
+        shift: selectedShift || undefined,
+        startTime: new Date().toISOString(),
+        targetQuantity: job.targetQuantity,
+      });
+      await ProductionOrphanService.startShopFloorOperation(entry.id, {});
+      setEntryId(entry.id);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'The job could not be started.');
+      return;
+    }
     setActiveJob({ ...job, status: 'active', producedQuantity: 0 });
     setGoodPartsCount(0);
     setRejectCount(0);
@@ -397,14 +414,6 @@ export default function ShopfloorTerminalPage() {
     }
   };
 
-  // Resolve the shop-floor-control record id to target for operation/downtime writes.
-  const resolveShopFloorRecordId = (): string | null => {
-    const activeRecord =
-      shopFloorRecords.find((r) => r?.status === 'active' || r?.isActive) ?? shopFloorRecords[0];
-    const recordId = activeRecord?.id ?? activeRecord?._id;
-    return recordId ? String(recordId) : null;
-  };
-
   // Complete Operation
   const handleCompleteOperation = async () => {
     if (!activeJob) return;
@@ -414,26 +423,20 @@ export default function ShopfloorTerminalPage() {
     );
     if (!confirmed) return;
 
-    const recordId = resolveShopFloorRecordId();
-    if (!recordId) {
-      alert('No shop-floor-control record available to complete the operation against.');
-      return;
-    }
+    if (!entryId) return;
 
     try {
-      await ProductionOrphanService.completeShopFloorOperation(recordId, {
-        ...getModalContext(),
-        goodQuantity: goodPartsCount,
-        rejectQuantity: rejectCount,
+      await ProductionOrphanService.completeShopFloorOperation(entryId, {
+        completedQuantity: goodPartsCount + rejectCount,
+        rejectedQuantity: rejectCount,
         reworkQuantity: reworkCount,
-        completedAt: new Date().toISOString(),
       });
+      setEntryId(null);
       setTotalProduced(totalProduced + goodPartsCount);
       setTotalRejections(totalRejections + rejectCount);
       setActiveJob(null);
       setScreen('dashboard');
       playAudioFeedback('success');
-      await loadShopFloorControl();
     } catch (err) {
       console.error('Error completing operation:', err);
       alert('Failed to complete operation. Please try again.');
@@ -464,26 +467,21 @@ export default function ShopfloorTerminalPage() {
       return;
     }
 
-    const recordId = resolveShopFloorRecordId();
-    if (!recordId) {
-      alert('No shop-floor-control record available to log downtime against.');
+    if (!entryId) {
+      alert('Start a job before logging downtime.');
       return;
     }
 
     try {
-      await ProductionOrphanService.reportShopFloorDowntime(recordId, {
-        ...getModalContext(),
-        reason: downtimeReason,
-        subReason: downtimeSubReason,
+      await ProductionOrphanService.reportShopFloorDowntime(entryId, {
+        category: toDowntimeCategory(downtimeReason),
+        reason: downtimeSubReason,
         remarks: downtimeRemarks,
-        durationMinutes: downtimeElapsed,
-        startedAt: downtimeStartTime,
-        reportedAt: new Date().toISOString(),
+        minutes: downtimeElapsed,
       });
       setTotalDowntime(totalDowntime + downtimeElapsed);
       setScreen('activeJob');
       playAudioFeedback('success');
-      await loadShopFloorControl();
     } catch (err) {
       console.error('Error logging downtime:', err);
       alert('Failed to log downtime. Please try again.');
@@ -514,7 +512,8 @@ export default function ShopfloorTerminalPage() {
         workCenterName: selectedWorkCenter || null,
         operatorId: operator?.employeeId || null,
         operatorName: operator?.name || null,
-        itemName: requestedMaterial,
+        itemId: materials.find((m) => m.code === requestedMaterial)?.id ?? null,
+        itemName: materials.find((m) => m.code === requestedMaterial)?.name ?? requestedMaterial,
         itemCode: requestedMaterial,
         quantity: requestQuantity,
         urgency: requestUrgency,
@@ -600,23 +599,35 @@ export default function ShopfloorTerminalPage() {
     setIsQualityAlertOpen(true);
   };
 
+  /** Puts an alert on this station's line of the andon board. */
+  const raiseAlert = async (raised: ReturnType<typeof qualityAlert>) => {
+    const lines = await ProductionOrphanService.getAndonLines();
+    const line = (Array.isArray(lines) ? lines : []).find(
+      (l: any) => (activeJob && l.workOrderNumber === activeJob.woNumber) || l.lineName === selectedWorkCenter
+    );
+    if (line) {
+      await ProductionOrphanService.updateAndonLine(line.id, { alerts: [...(line.alerts ?? []), raised] });
+      return;
+    }
+    await ProductionOrphanService.createAndonLine({
+      lineName: selectedWorkCenter,
+      status: activeJob ? 'running' : 'idle',
+      currentProduct: activeJob?.productName,
+      workOrderNumber: activeJob?.woNumber,
+      target: activeJob?.targetQuantity ?? 0,
+      actual: activeJob?.producedQuantity ?? 0,
+      operator: operator?.name,
+      shift: selectedShift || undefined,
+      alerts: [raised],
+    });
+  };
+
   const handleQualityAlertSubmit = async (alertData: QualityAlertData) => {
-    // Raise the quality alert as an andon-line event (andon-lines endpoint exists).
     try {
-      await ProductionOrphanService.createAndonLine({
-        type: 'quality-alert',
-        ...getModalContext(),
-        data: alertData,
-        createdAt: new Date().toISOString(),
-      });
-      setLocalAlerts((prev) => [
-        ...prev,
-        { type: 'quality-alert', createdAt: new Date().toISOString(), ...getModalContext(), data: alertData },
-      ]);
+      await raiseAlert(qualityAlert(alertData));
       setIsQualityAlertOpen(false);
     } catch (err) {
-      console.error('Error raising quality alert:', err);
-      alert('Failed to raise quality alert. Please try again.');
+      alert(err instanceof Error ? err.message : 'Failed to raise the quality alert.');
     }
   };
 
@@ -625,22 +636,11 @@ export default function ShopfloorTerminalPage() {
   };
 
   const handleSupervisorCallSubmit = async (request: SupervisorCallData) => {
-    // Raise the supervisor call as an andon-line event (andon-lines endpoint exists).
     try {
-      await ProductionOrphanService.createAndonLine({
-        type: 'supervisor-call',
-        ...getModalContext(),
-        data: request,
-        createdAt: new Date().toISOString(),
-      });
-      setLocalAlerts((prev) => [
-        ...prev,
-        { type: 'supervisor-call', createdAt: new Date().toISOString(), ...getModalContext(), data: request },
-      ]);
+      await raiseAlert(supervisorAlert(request));
       setIsSupervisorCallOpen(false);
     } catch (err) {
-      console.error('Error calling supervisor:', err);
-      alert('Failed to notify supervisor. Please try again.');
+      alert(err instanceof Error ? err.message : 'Failed to call the supervisor.');
     }
   };
 
@@ -650,25 +650,11 @@ export default function ShopfloorTerminalPage() {
 
   const handleQuickDowntimeSubmit = async (downtime: QuickDowntimeData) => {
     try {
-      // Target the active shop-floor-control record; fall back to the first loaded record's id.
-      const activeRecord =
-        shopFloorRecords.find((r) => r?.status === 'active' || r?.isActive) ?? shopFloorRecords[0];
-      const recordId = activeRecord?.id ?? activeRecord?._id;
-      if (!recordId) {
-        alert('No shop-floor-control record available to log downtime against.');
-        return;
-      }
-      await ProductionOrphanService.reportShopFloorDowntime(String(recordId), {
-        ...downtime,
-        ...getModalContext(),
-        reportedAt: new Date().toISOString(),
-      });
-      // Refresh loaded shop-floor-control data after logging downtime.
-      await loadShopFloorControl();
+      if (!entryId) throw new Error('Start a job before logging downtime.');
+      await ProductionOrphanService.reportShopFloorDowntime(entryId, quickDowntimeBody(downtime));
       alert('Downtime logged successfully.');
     } catch (err) {
-      console.error('Error logging downtime:', err);
-      alert('Failed to log downtime. Please try again.');
+      alert(err instanceof Error ? err.message : 'Failed to log downtime.');
     } finally {
       setIsQuickDowntimeOpen(false);
     }
@@ -1171,17 +1157,20 @@ export default function ShopfloorTerminalPage() {
         <div className="bg-white rounded-lg p-3 mb-2">
           <h3 className="text-sm font-semibold text-gray-900 mb-2">Select Material</h3>
           <div className="grid grid-cols-2 gap-2">
-            {bomMaterials.map((material) => (
+            {materials.length === 0 && (
+              <p className="text-sm text-gray-500">No raw material or consumable in the item master.</p>
+            )}
+            {materials.map((material) => (
               <button
-                key={material}
-                onClick={() => setRequestedMaterial(material)}
+                key={material.id}
+                onClick={() => setRequestedMaterial(material.code)}
                 className={`px-8 py-8 rounded-lg text-xl font-semibold ${
-                  requestedMaterial === material
+                  requestedMaterial === material.code
                     ? 'bg-blue-600 text-white ring-4 ring-blue-400'
                     : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
                 }`}
               >
-                {material}
+                {material.name}
               </button>
             ))}
           </div>

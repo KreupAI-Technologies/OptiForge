@@ -23,16 +23,20 @@ export interface OperatorDetail {
   efficiency: number
   targetParts: number
   actualParts: number
-  goodParts: number
-  rejectedParts: number
+  /** Left out when not recorded. */
+  goodParts?: number
+  /** Left out when not recorded. */
+  rejectedParts?: number
   qualityRate: number
-  defectCount: number
+  /** Left out when not recorded. */
+  defectCount?: number
   /** Left out when not recorded. */
   reworkCount?: number
   /** Left out when not recorded. */
   totalOperations?: number
   totalPartsToday: number
-  totalDowntime: string
+  /** Left out when not recorded. */
+  totalDowntime?: string
   lastActivityTime: string
   skillLevel: string
   certifications: string[]
@@ -339,14 +343,14 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
                 <label className="text-sm font-medium text-gray-500">Good Parts</label>
                 <div className="flex items-center space-x-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
-                  <p className="text-xl font-semibold text-green-600">{operator.goodParts}</p>
+                  <p className="text-xl font-semibold text-green-600">{operator.goodParts ?? '—'}</p>
                 </div>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Rejected Parts</label>
                 <div className="flex items-center space-x-2">
                   <AlertCircle className="h-4 w-4 text-red-600" />
-                  <p className="text-xl font-semibold text-red-600">{operator.rejectedParts}</p>
+                  <p className="text-xl font-semibold text-red-600">{operator.rejectedParts ?? '—'}</p>
                 </div>
               </div>
               <div>
@@ -383,7 +387,7 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
                 <label className="text-sm font-medium text-gray-500">Defects</label>
                 <div className="flex items-center space-x-2">
                   <AlertCircle className="h-4 w-4 text-gray-400" />
-                  <p className="text-xl font-semibold text-gray-900">{operator.defectCount}</p>
+                  <p className="text-xl font-semibold text-gray-900">{operator.defectCount ?? '—'}</p>
                 </div>
               </div>
               <div>
@@ -421,7 +425,7 @@ export function OperatorDetailModal({ isOpen, onClose, operator }: OperatorDetai
                 <label className="text-sm font-medium text-gray-500">Total Downtime</label>
                 <div className="flex items-center space-x-2">
                   <Timer className="h-4 w-4 text-gray-400" />
-                  <p className="text-xl font-semibold text-gray-900">{operator.totalDowntime}</p>
+                  <p className="text-xl font-semibold text-gray-900">{operator.totalDowntime ?? '—'}</p>
                 </div>
               </div>
             </div>

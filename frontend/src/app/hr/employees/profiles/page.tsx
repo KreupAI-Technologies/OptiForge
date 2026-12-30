@@ -131,7 +131,7 @@ export default function EmployeeProfilesPage() {
             gender: genderMap[g] ?? 'other',
             maritalStatus: (e.maritalStatus as EmployeeProfile['maritalStatus']) ?? 'single',
             bloodGroup: e.bloodGroup ?? '',
-            address: e.address ?? '',
+            address: e.currentAddress ?? '',
             city: e.city ?? '',
             state: e.state ?? '',
             pincode: e.pincode ?? '',

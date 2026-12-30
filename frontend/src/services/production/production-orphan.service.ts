@@ -2,7 +2,7 @@
 // Talks directly to the NestJS domain backend (raw ORM array responses),
 // so it uses a plain fetch helper rather than the {success,data}-wrapping apiClient.
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -14,7 +14,7 @@ async function request<T = any>(path: string): Promise<T> {
     credentials: 'include',
   });
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    throw await responseError(res);
   }
   return res.json() as Promise<T>;
 }
@@ -27,7 +27,7 @@ async function post<T = any>(path: string, body: any): Promise<T> {
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    throw await responseError(res);
   }
   return res.json() as Promise<T>;
 }
@@ -40,7 +40,7 @@ async function put<T = any>(path: string, body: any): Promise<T> {
     body: JSON.stringify(body),
   });
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    throw await responseError(res);
   }
   return res.json() as Promise<T>;
 }
@@ -52,7 +52,7 @@ async function del(path: string): Promise<void> {
     credentials: 'include',
   });
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    throw await responseError(res);
   }
 }
 
@@ -66,7 +66,7 @@ async function postForm<T = any>(path: string, form: FormData): Promise<T> {
     body: form,
   });
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    throw await responseError(res);
   }
   return res.json() as Promise<T>;
 }
@@ -288,6 +288,7 @@ export const ProductionOrphanService = {
   // BOM (backs /production/bom, /production/bom/add|edit)
   createBom: (body: any) => post<any>('/production/bom', body),
   updateBom: (id: string, body: any) => put<any>(`/production/bom/${id}`, body),
+  copyBom: (id: string, body: { newVersion?: boolean }) => post<any>(`/production/bom/${id}/copy`, body),
   deleteBom: (id: string) => del(`/production/bom/${id}`),
 
   // Planned orders (backs /production/mrp/planned-orders)
@@ -310,8 +311,9 @@ export const ProductionOrphanService = {
   createRootCauseAnalysis: (body: any) => post<any>('/production/root-cause-analyses', body),
   updateRootCauseAnalysis: (id: string, body: any) => put<any>(`/production/root-cause-analyses/${id}`, body),
   deleteRootCauseAnalysis: (id: string) => del(`/production/root-cause-analyses/${id}`),
-  completeRootCauseAnalysis: (id: string, body: any) => post<any>(`/production/root-cause-analyses/${id}/complete`, body),
   addRcaCorrectiveAction: (id: string, body: any) => post<any>(`/production/root-cause-analyses/${id}/corrective-action`, body),
+  completeRootCauseAnalysis: (id: string, rootCause: string) => post<any>(`/production/root-cause-analyses/${id}/complete`, { rootCause }),
+  reopenRootCauseAnalysis: (id: string) => post<any>(`/production/root-cause-analyses/${id}/reopen`, {}),
   verifyRootCauseAnalysis: (id: string, body: any) => post<any>(`/production/root-cause-analyses/${id}/verify`, body),
 
   // NCR (backs /production/quality/ncr, /production/quality/add|edit)
@@ -352,6 +354,8 @@ export const ProductionOrphanService = {
   updateWorkOrderProgress: (id: string, body: any) => put<any>(`/production/work-order/${id}/progress`, body),
 
   // ---- Shop floor control operations (backs /production/shopfloor) ----
+  updateAndonLine: (id: string, body: any) => put<any>(`/production/andon-lines/${id}`, body),
+  createShopFloorEntry: (body: any) => post<any>('/production/shop-floor-control', body),
   startShopFloorOperation: (id: string, body: any) => post<any>(`/production/shop-floor-control/${id}/start-operation`, body),
   completeShopFloorOperation: (id: string, body: any) => post<any>(`/production/shop-floor-control/${id}/complete-operation`, body),
 

@@ -150,8 +150,6 @@ export default function HardwareMaster() {
       name,
       companyId,
       category,
-      manufacturer: brand,
-      price: priceMin,
       specifications: { material, finish },
       brand,
       priceMin,

@@ -19,7 +19,7 @@ const RATE_FIELDS: FieldDef[] = [
   { name: 'isActive', label: 'Active', type: 'checkbox' },
 ];
 import { ArrowLeft, Search, Banknote, TrendingUp, TrendingDown, Package, Truck, MapPin, Calculator, Filter, Edit } from 'lucide-react';
-import { companyCurrency } from '@/lib/currency';
+import { companyCurrency, currencySign, sharedCurrency } from '@/lib/currency';
 import { ColumnOptions } from '@/components/ui/RecordOptions';
 
 interface CarrierRate {
@@ -167,7 +167,7 @@ export default function CarrierRatesPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <Calculator className="w-4 h-4" />
-            <span className="text-xl font-semibold">�{rateStats.avgBaseRate}</span>
+            <span className="text-xl font-semibold">{currencySign(sharedCurrency(carrierRates))}{rateStats.avgBaseRate}</span>
           </div>
           <p className="text-xs font-medium">Avg Base Rate</p>
         </div>
@@ -175,7 +175,7 @@ export default function CarrierRatesPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <Package className="w-4 h-4" />
-            <span className="text-xl font-semibold">�{rateStats.avgPerKgRate}</span>
+            <span className="text-xl font-semibold">{currencySign(sharedCurrency(carrierRates))}{rateStats.avgPerKgRate}</span>
           </div>
           <p className="text-xs font-medium">Avg Per Kg</p>
         </div>
@@ -286,7 +286,7 @@ export default function CarrierRatesPage() {
                     <div className="text-xs">
                       <div className="flex items-center gap-1 mb-1">
                         <MapPin className="w-3 h-3 text-gray-400" />
-                        <span className="text-gray-600">{rate.origin} � {rate.destination}</span>
+                        <span className="text-gray-600">{rate.origin} to {rate.destination}</span>
                       </div>
                       <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-gray-100 text-gray-700">
                         {rate.zone}
@@ -294,10 +294,10 @@ export default function CarrierRatesPage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <p className="font-semibold text-gray-900">�{rate.baseRate}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(rate.currency)}{rate.baseRate}</p>
                   </td>
                   <td className="text-right">
-                    <p className="font-semibold text-gray-900">�{rate.perKgRate}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(rate.currency)}{rate.perKgRate}</p>
                   </td>
                   <td className="text-right">
                     <p className="font-semibold text-orange-600">{rate.fuelSurcharge}%</p>
@@ -310,7 +310,7 @@ export default function CarrierRatesPage() {
                     <p className="text-xs text-gray-900 font-medium">{rate.transitTime}</p>
                   </td>
                   <td className="text-right">
-                    <p className="font-semibold text-blue-600">�{calculateTotalCost(rate.baseRate, rate.perKgRate, rate.fuelSurcharge)}</p>
+                    <p className="font-semibold text-blue-600">{currencySign(rate.currency)}{calculateTotalCost(rate.baseRate, rate.perKgRate, rate.fuelSurcharge)}</p>
                   </td>
                   <td className="text-right">
                     {rate.rateChange !== 0 && (
@@ -358,11 +358,11 @@ export default function CarrierRatesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
           <div className="flex items-start gap-2">
             <span className="font-medium">Total Cost =</span>
-            <span>(Base Rate + Per Kg Rate � Weight) � (1 + Fuel Surcharge %)</span>
+            <span>(Base Rate + Per Kg Rate × Weight) × (1 + Fuel Surcharge %)</span>
           </div>
           <div className="flex items-start gap-2">
             <span className="font-medium">Volumetric Weight =</span>
-            <span>(Length � Width � Height) / Volumetric Divisor</span>
+            <span>(Length × Width × Height) / Volumetric Divisor</span>
           </div>
           <div className="flex items-start gap-2">
             <span className="font-medium">Chargeable Weight =</span>

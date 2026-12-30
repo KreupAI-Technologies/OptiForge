@@ -121,6 +121,8 @@ export class BOQService {
   }
 
   async updateItems(boqId: string, items: Partial<BOQItem>[]): Promise<BOQItem[]> {
+    const boq = await this.findOne(boqId);
+    assertStatusFor(boq.status, [BOQStatus.DRAFT, BOQStatus.REJECTED], 'edit', 'BOQ');
     await this.boqItemRepository.delete({ boqId });
 
     const boqItems = items.map((item) => {

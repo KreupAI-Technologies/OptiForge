@@ -214,6 +214,7 @@ export default function CountryMasterPage() {
           code: form.code,
           name: form.name,
           phoneCode: form.dialCode || undefined,
+          currency: form.currency || undefined,
         } as any);
         showToast(`${form.name} updated successfully`, 'success');
       } else {

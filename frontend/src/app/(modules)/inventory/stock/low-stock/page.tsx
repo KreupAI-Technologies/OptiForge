@@ -23,6 +23,7 @@ import {
   ViewStockDetailsModal, LowStockAlertModal, QuickAdjustmentModal,
   StockItem, LowStockItem as LowStockItemModal, QuickAdjustmentData
 } from '@/components/inventory/InventoryStockModals';
+import { loadStockItem, quickAdjustStock } from '@/components/inventory/stock-item';
 import { exportToCsv } from '@/lib/export';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -220,45 +221,14 @@ export default function LowStockPage() {
   };
 
   // Modal handlers
-  const handleViewItem = (item: LowStockItem) => {
-    // Convert to StockItem format
-    const stockItem: StockItem = {
-      id: item.id.toString(),
-      itemCode: item.itemCode,
-      itemName: item.itemName,
-      description: `${item.category} item`,
-      category: item.category,
-      uom: item.uom,
-      barcode: `BC${item.itemCode}`,
-      currentQuantity: item.currentStock,
-      available: item.currentStock,
-      reserved: 0,
-      onOrder: item.suggestedQty,
-      minLevel: item.safetyStock,
-      maxLevel: item.reorderLevel * 2,
-      reorderPoint: item.reorderLevel,
-      safetyStock: item.safetyStock,
-      costPrice: 0, // Not available in current data
-      sellingPrice: 0, // Not available in current data
-      supplier: item.preferredSupplier,
-      leadTime: item.leadTimeDays,
-      valuationMethod: 'FIFO',
-      enableSerial: false,
-      enableBatch: false,
-      trackExpiry: false,
-      status: 'active',
-      locations: [
-        {
-          warehouse: item.warehouse,
-          zone: 'N/A',
-          bin: 'N/A',
-          quantity: item.currentStock,
-          status: 'active'
-        }
-      ]
-    };
-    setSelectedItem(stockItem);
-    setIsViewDetailsOpen(true);
+  const handleViewItem = async (item: LowStockItem) => {
+    setActionError(null);
+    try {
+      setSelectedItem(await loadStockItem(item.itemId));
+      setIsViewDetailsOpen(true);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : `Could not open ${item.itemCode}`);
+    }
   };
 
   const handleManageAlerts = () => {
@@ -347,9 +317,12 @@ export default function LowStockPage() {
     setActionError(null);
     setActionSuccess(null);
     try {
-      await inventoryService.createStockAdjustment(data);
+      const rows = (await inventoryService.getStockBalances()).filter((b) => String(b.itemId) === selectedItem?.id);
+      // The adjustment is booked in the warehouse that holds most of the item.
+      const balance = rows.sort((a, b) => Number(b.availableQuantity) - Number(a.availableQuantity))[0];
+      const number = await quickAdjustStock(balance, selectedItem?.currentQuantity ?? 0, data);
       setIsQuickAdjustOpen(false);
-      setActionSuccess('Stock adjustment submitted successfully.');
+      setActionSuccess(`Adjustment ${number} saved as a draft for ${balance?.warehouseName}. Stock changes once it is approved and posted under Adjustments.`);
       await loadLowStock();
     } catch (err) {
       console.error('Failed to submit stock adjustment', err);

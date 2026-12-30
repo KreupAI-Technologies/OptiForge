@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, PipeTransform, Type } from '@nestjs/common';
 import { getMetadataArgsStorage } from 'typeorm';
+import { EXTRA_FIELDS_COLUMN, extraFieldsOf } from './extra-fields';
 
 /**
  * Validates a request body against a TypeORM entity's own column definitions,
@@ -8,6 +9,7 @@ import { getMetadataArgsStorage } from 'typeorm';
  * - Only columns and relations of the entity are accepted; unknown keys are
  *   dropped. Child rows are validated against their own entity; links to other
  *   records are reduced to an id (see collectRelation).
+ * - Fields named with @ExtraFields on the entity are kept in its `details` column.
  * - Server-owned columns are dropped: primary/generated keys, created/updated/
  *   deleted timestamps and version.
  * - Each value is checked against the column type: numbers, booleans, dates,
@@ -338,6 +340,8 @@ function collect(
 ): Record<string, unknown> {
   const rules = entityColumnRules(entity);
   const relations = entityRelationRules(entity);
+  const extras = extraFieldsOf(entity);
+  const extra: Record<string, unknown> = {};
   const allow = new Set(depth === 0 ? (options.allow ?? []) : []);
   const deny = new Set(depth === 0 ? (options.deny ?? []) : []);
   const out: Record<string, unknown> = {};
@@ -360,6 +364,10 @@ function collect(
       if (kept !== undefined) {
         out[key] = kept;
       }
+      continue;
+    }
+    if (extras.has(key)) {
+      if (value !== undefined) extra[key] = value;
       continue;
     }
     const rule = rules.get(key);
@@ -385,6 +393,9 @@ function collect(
     } else {
       out[key] = value;
     }
+  }
+  if (Object.keys(extra).length) {
+    out[EXTRA_FIELDS_COLUMN] = { ...(out[EXTRA_FIELDS_COLUMN] as object), ...extra };
   }
   return out;
 }

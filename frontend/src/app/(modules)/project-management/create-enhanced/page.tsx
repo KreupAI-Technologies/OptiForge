@@ -503,7 +503,7 @@ export default function CreateProjectEnhancedPage() {
   };
 
   const handleArchiveTemplate = () => runTemplateSave(
-    () => projectManagementService.updatePmTemplate(String(selectedTemplate!.id), { status: 'archived' } as any),
+    () => projectManagementService.updatePmTemplate(String(selectedTemplate!.id), { isActive: false }),
     () => { setShowArchiveTemplateModal(false); setSelectedTemplate(null); },
   );
 

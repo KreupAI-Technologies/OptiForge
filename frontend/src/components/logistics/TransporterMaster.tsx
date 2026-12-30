@@ -112,8 +112,8 @@ export default function TransporterMaster() {
         pincode: r.postalCode || r.pincode || r.zipCode || '',
         gstNumber: r.gstNumber || '',
         panNumber: r.panNumber || '',
-        rating: Number(r.rating) || 0,
-        services: Array.isArray(r.services) ? r.services : [],
+        rating: Number(r.performanceRating) || 0,
+        services: Array.isArray(r.serviceTypes) ? r.serviceTypes : [],
         vehicles: Number(r.numberOfVehicles ?? r.vehicles) || 0,
         coverage: Array.isArray(r.serviceAreas) ? r.serviceAreas : Array.isArray(r.coverage) ? r.coverage : [],
         rates: {

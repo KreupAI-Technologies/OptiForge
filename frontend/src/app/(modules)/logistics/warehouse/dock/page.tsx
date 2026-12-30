@@ -331,7 +331,7 @@ export default function DockManagementPage() {
 
           <div className="flex items-center gap-2 text-sm text-gray-600">
             <Filter className="w-4 h-4" />
-            <span>Showing {filteredDocks.length} of {dockStats.total} dock doors " Avg wait time: {dockStats.avgWaitTime} mins</span>
+            <span>Showing {filteredDocks.length} of {dockStats.total} dock doors, average wait: {dockStats.avgWaitTime} mins</span>
           </div>
         </div>
       </div>

@@ -89,6 +89,21 @@ export class WorkOrderResponseDto {
   @ApiProperty()
   estimatedTotalCost: number;
 
+  @ApiPropertyOptional()
+  estimatedMaterialCost?: number;
+
+  @ApiPropertyOptional()
+  estimatedLaborCost?: number;
+
+  @ApiPropertyOptional()
+  estimatedOverheadCost?: number;
+
+  @ApiPropertyOptional()
+  workCenterName?: string;
+
+  @ApiPropertyOptional()
+  customFields?: Record<string, any>;
+
   @ApiProperty()
   actualTotalCost: number;
 

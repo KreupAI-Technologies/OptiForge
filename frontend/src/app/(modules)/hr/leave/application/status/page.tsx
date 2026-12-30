@@ -50,26 +50,26 @@ export default function LeaveStatusPage() {
                 // Backend (GET /hr/leave-applications) returns raw LeaveApplication rows.
                 const raw = (await LeaveService.getLeaveApplications()) as any[];
                 const mapped: LeaveRequest[] = (raw ?? []).map((la) => {
-                    const approverStep: ApprovalStep | null = la.approverName || la.approvedBy
+                    const approverStep: ApprovalStep | null = la.approver1Name
                         ? {
                             level: 1,
-                            approverName: la.approverName ?? la.approvedBy ?? '',
+                            approverName: la.approver1Name,
                             approverRole: 'Approver',
                             status: (la.status === 'Approved' ? 'Approved'
                                 : la.status === 'Rejected' ? 'Rejected' : 'Pending') as ApprovalStep['status'],
-                            date: la.approvedAt ?? '',
+                            date: la.approver1Date ?? '',
                             remarks: la.rejectionReason ?? '',
                         }
                         : null;
                     return {
                         id: String(la.applicationNumber ?? la.id ?? ''),
                         leaveType: la.leaveTypeName ?? la.leaveType?.name ?? '',
-                        startDate: la.startDate ?? '',
-                        endDate: la.endDate ?? '',
+                        startDate: la.startDate ?? la.fromDate ?? '',
+                        endDate: la.endDate ?? la.toDate ?? '',
                         days: Number(la.totalDays ?? 0),
                         status: ({ approved: 'Approved', rejected: 'Rejected' } as Record<string, LeaveRequest['status']>)[leaveStatusKey(la.status)] ?? 'Pending',
                         reason: la.reason ?? '',
-                        appliedDate: la.appliedAt ?? la.createdAt ?? '',
+                        appliedDate: la.applicationDate ?? la.createdAt ?? '',
                         approvalSteps: approverStep ? [approverStep] : [],
                     };
                 });

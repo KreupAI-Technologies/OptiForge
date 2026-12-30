@@ -27,22 +27,24 @@ export class ReviewCycleController {
 
   @Post()
   create(@Body() body: CreateReviewCycleDto): Promise<ReviewCycle> {
-    const { startDate, endDate, ...rest } = body;
+    const { startDate, endDate, selfAppraisalEnd, ...rest } = body;
     return this.service.create({
       ...rest,
       ...(startDate ? { startDate: new Date(startDate) } : {}),
       ...(endDate ? { endDate: new Date(endDate) } : {}),
+      ...(selfAppraisalEnd ? { selfAppraisalEnd: new Date(selfAppraisalEnd) } : {}),
       companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 
   @Put(':id')
   update(@Param('id') id: string, @Body() body: UpdateReviewCycleDto): Promise<ReviewCycle> {
-    const { startDate, endDate, ...rest } = body;
+    const { startDate, endDate, selfAppraisalEnd, ...rest } = body;
     return this.service.update(id, {
       ...rest,
       ...(startDate ? { startDate: new Date(startDate) } : {}),
       ...(endDate ? { endDate: new Date(endDate) } : {}),
+      ...(selfAppraisalEnd ? { selfAppraisalEnd: new Date(selfAppraisalEnd) } : {}),
     });
   }
 

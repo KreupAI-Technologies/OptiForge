@@ -37,3 +37,17 @@ export async function sessionFetch(input: RequestInfo | URL, init?: RequestInit)
   if (outcome === 'ended') toSignIn();
   return response;
 }
+
+/**
+ * The error for a refused call, with the server's own words ("Joining date is
+ * required") instead of the bare status text ("Bad Request").
+ */
+export async function responseError(response: Response): Promise<Error> {
+  const said = await response
+    .clone()
+    .json()
+    .then((body) => body?.message)
+    .catch(() => undefined);
+  const text = Array.isArray(said) ? said.join('. ') : said;
+  return new Error(text ? String(text) : `The server refused this (${response.status} ${response.statusText})`);
+}

@@ -115,7 +115,7 @@ export function toReviewView(r: any, today = new Date()): ReviewView {
     reviewType: r?.reviewType ?? '',
     cycle: r?.cycle ?? '',
     kind: reviewKind(r?.reviewType, r?.cycle),
-    period: periodLabel(r?.reviewPeriodFrom, r?.reviewPeriodTo),
+    period: periodLabel(r?.reviewPeriodFrom, r?.reviewPeriodTo) || (r?.reviewPeriod ?? ''),
     scheduledDate: day(r?.scheduledDate),
     reviewDate: day(r?.completedDate ?? r?.reviewDate),
     nextReviewDate: day(r?.nextReviewDate),
@@ -174,5 +174,66 @@ export function goalCounts(view: Pick<ReviewView, 'goals'>) {
   return {
     set: view.goals.length,
     achieved: view.goals.filter((g) => (g.achievement ?? 0) >= 100).length,
+  };
+}
+
+export interface NewReviewForm {
+  reviewPeriod: string;
+  reviewDate: string;
+  reviewerName: string;
+  reviewerPosition: string;
+  strengths: string;
+  areasForImprovement: string;
+  comments: string;
+  nextReviewDate: string;
+  ratings: { name: string; category: string; rating: number }[];
+  achievements: string[];
+  goals: string[];
+  trainingNeeds: string[];
+}
+
+export function ratingLabel(rating: number): string {
+  if (rating >= 4.5) return 'Outstanding';
+  if (rating >= 3.5) return 'Exceeds Expectations';
+  if (rating >= 2.5) return 'Meets Expectations';
+  if (rating >= 1.5) return 'Needs Improvement';
+  return 'Unsatisfactory';
+}
+
+/** The manager's rating and remarks. The API takes these as a step of the review, not as fields. */
+export function toManagerReview(form: Pick<NewReviewForm, 'ratings' | 'comments' | 'strengths' | 'areasForImprovement'>) {
+  const rated = form.ratings.filter((r) => r.rating > 0);
+  const overall = rated.reduce((sum, r) => sum + r.rating, 0) / (rated.length || 1);
+  return {
+    rating: Math.round(overall * 100) / 100,
+    comments: form.comments,
+    strengths: list(form.strengths),
+    areasOfImprovement: list(form.areasForImprovement),
+  };
+}
+
+/** A review written by the manager, as the record the API keeps. HR still has to close it. */
+export function toReviewBody(
+  employee: { id: string; code: string; name: string; department: string },
+  form: NewReviewForm
+) {
+  const rated = form.ratings.filter((r) => r.rating > 0);
+  return {
+    employeeId: employee.id,
+    employeeCode: employee.code,
+    employeeName: employee.name,
+    department: employee.department,
+    reviewerName: form.reviewerName,
+    reviewerPosition: form.reviewerPosition,
+    reviewPeriod: form.reviewPeriod,
+    reviewDate: form.reviewDate,
+    nextReviewDate: form.nextReviewDate || undefined,
+    competencies: rated.map((r, i) => ({ id: String(i + 1), ...r, managerRating: r.rating })),
+    strengths: list(form.strengths),
+    areasOfImprovement: list(form.areasForImprovement),
+    achievements: form.achievements.join('\n'),
+    goals: form.goals.map((description, i) => ({ id: String(i + 1), description })),
+    developmentNeeds: form.trainingNeeds.join('\n'),
+    trainingRecommendations: form.trainingNeeds.map((trainingName) => ({ trainingName })),
   };
 }

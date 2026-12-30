@@ -84,6 +84,23 @@ export class CreateReviewCycleDto {
   @Type(() => Number)
   competenciesWeightage?: number;
 
+  @ApiPropertyOptional({ description: 'Last day for self-appraisals' })
+  @IsDateString()
+  @IsOptional()
+  selfAppraisalEnd?: string;
+
+  @ApiPropertyOptional({ description: 'Self-appraisal weightage' })
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  selfAppraisalWeightage?: number;
+
+  @ApiPropertyOptional({ description: 'Manager review weightage' })
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  managerReviewWeightage?: number;
+
   @ApiPropertyOptional({ description: 'Rating scale (3_point, 4_point, 5_point, custom)' })
   @IsString()
   @IsOptional()

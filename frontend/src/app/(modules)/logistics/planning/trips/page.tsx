@@ -19,6 +19,7 @@ import {
   AlertCircle,
   TrendingUp
 } from 'lucide-react';
+import { fleetNames, tripFigures } from '@/lib/logistics-view';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -60,6 +61,13 @@ interface TripDetails {
   remarks: string;
 }
 
+const lateText = (minutes: number): string =>
+  minutes < 60
+    ? `${minutes} min`
+    : minutes < 2880
+      ? `${Math.round(minutes / 60)} h`
+      : `${Math.round(minutes / 1440)} days`;
+
 export default function TripTrackingPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [dialog, setDialog] = useState<DialogState>(null);
@@ -78,14 +86,19 @@ export default function TripTrackingPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LogisticsService.getTrips()) as any[];
+        const [raw, vehicles, drivers] = await Promise.all([
+          LogisticsService.getTrips(),
+          LogisticsService.getVehicles(),
+          LogisticsService.getDrivers(),
+        ]);
+        const fleet = fleetNames(vehicles, drivers);
         const list = Array.isArray(raw) ? raw : [];
         const mapped: TripDetails[] = list.map((r, idx) => ({
           id: idx + 1,
           tripId: r?.tripNumber ?? r?.tripId ?? '',
           dispatchId: r?.dispatchId ?? '',
-          vehicleNumber: r?.vehicleNumber ?? '',
-          driverName: r?.driverName ?? '',
+          vehicleNumber: fleet.vehicle(r.vehicleId),
+          driverName: fleet.driver(r.driverId),
           routeCode: r?.routeCode ?? '',
           origin: r?.originName ?? r?.origin ?? '',
           destination: r?.destinationName ?? r?.destination ?? '',
@@ -96,24 +109,24 @@ export default function TripTrackingPage() {
           actualDeparture: r?.actualStartTime ?? r?.actualDeparture ?? null,
           actualArrival: r?.actualEndTime ?? r?.actualArrival ?? null,
           distance: Number(r?.plannedDistance ?? r?.distance ?? 0),
-          estimatedDuration: Number(r?.estimatedDuration ?? 0),
-          actualDuration: r?.actualDuration != null ? Number(r.actualDuration) : null,
+          estimatedDuration: Math.round(Number(r.estimatedDurationMinutes ?? 0) / 6) / 10,
+          actualDuration: r.actualDurationMinutes != null ? Math.round(Number(r.actualDurationMinutes) / 6) / 10 : null,
           fuelConsumed: Number(r?.fuelConsumed ?? 0),
-          averageSpeed: Number(r?.averageSpeed ?? 0),
-          stops: Number(r?.stops ?? 0),
-          delays: Number(r?.delays ?? 0),
+          averageSpeed: tripFigures([r], []).averageSpeed,
+          stops: Number(r.numberOfStops ?? 0),
+          delays: Number(r.delayMinutes ?? 0),
           currentStatus: String(r?.status ?? r?.currentStatus ?? 'scheduled').toLowerCase().replace(' ', '-').replace('planned', 'scheduled') as TripDetails['currentStatus'],
           currentLocation: r?.currentLocation ?? '',
-          completionPercentage: Number(r?.completionPercentage ?? 0),
+          completionPercentage: r.status === 'Completed' ? 100 : 0,
           shipments: Number(r?.numberOfShipments ?? r?.shipments ?? 0),
-          totalWeight: Number(r?.totalWeight ?? 0),
-          deliveredShipments: Number(r?.deliveredShipments ?? 0),
-          remainingShipments: Number(r?.remainingShipments ?? 0),
+          totalWeight: Number(r.loadWeight ?? 0),
+          deliveredShipments: r.isDeliveryConfirmed ? Number(r.numberOfShipments ?? 0) : 0,
+          remainingShipments: r.isDeliveryConfirmed ? 0 : Number(r.numberOfShipments ?? 0),
           odometerStart: Number(r?.odometerStart ?? 0),
           odometerEnd: r?.odometerEnd != null ? Number(r.odometerEnd) : null,
-          tollsPaid: Number(r?.tollsPaid ?? 0),
+          tollsPaid: Number(r.tollCharges ?? 0),
           fuelCost: Number(r?.fuelCost ?? 0),
-          totalCost: Number(r?.totalCost ?? 0),
+          totalCost: Number(r.totalExpenses ?? 0),
           remarks: r?.remarks ?? '',
         }));
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
@@ -346,7 +359,7 @@ export default function TripTrackingPage() {
                     {trip.delays > 0 && (
                       <div className="flex items-center space-x-1 text-xs text-orange-600 mt-1">
                         <AlertCircle className="w-3 h-3" />
-                        <span>+{trip.delays}min delay</span>
+                        <span>{lateText(trip.delays)} late</span>
                       </div>
                     )}
                   </td>

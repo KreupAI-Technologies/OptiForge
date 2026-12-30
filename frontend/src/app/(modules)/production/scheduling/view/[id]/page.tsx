@@ -210,6 +210,10 @@ export default function ProductionSchedulingViewPage() {
         if (cancelled) return;
         if (ps && ps.id) {
           const items: any[] = Array.isArray(ps.scheduleItems) ? ps.scheduleItems : [];
+          const orders = await ProductionOrphanService.getWorkOrders().catch(() => []);
+          if (cancelled) return;
+          const byNumber = new Map(orders.map((o) => [o.workOrderNumber, o]));
+          const orderOf = (it: any) => byNumber.get(it.workOrderNumber ?? it.workOrder);
           finish(
             {
               ...emptySchedule,
@@ -232,16 +236,16 @@ export default function ProductionSchedulingViewPage() {
                 .sort((x, y) => (x.sequence ?? 0) - (y.sequence ?? 0))
                 .map((it, idx) => ({
                   id: String(it.itemId ?? it.workOrderId ?? idx),
-                  woNumber: it.workOrderNumber ?? '',
-                  productCode: it.itemCode ?? '',
-                  productName: it.itemName ?? '',
-                  quantity: Number(it.quantity ?? 0),
-                  plannedStartDate: it.startTime ?? '',
-                  plannedEndDate: it.endTime ?? '',
+                  woNumber: it.workOrderNumber ?? it.workOrder ?? '',
+                  productCode: it.itemCode ?? orderOf(it)?.itemCode ?? '',
+                  productName: it.itemName ?? orderOf(it)?.itemName ?? '',
+                  quantity: Number(it.quantity ?? orderOf(it)?.plannedQuantity ?? 0),
+                  plannedStartDate: it.startTime ?? orderOf(it)?.plannedStartDate ?? '',
+                  plannedEndDate: it.endTime ?? orderOf(it)?.plannedEndDate ?? '',
                   actualStartDate: null,
                   actualEndDate: null,
                   status: woStatus(it.status),
-                  workCenter: it.resourceId ?? '',
+                  workCenter: it.resourceId ?? it.workCenter ?? '',
                   estimatedHours: Number(it.duration ?? hoursBetween(it.startTime, it.endTime)),
                   actualHours: null,
                   priority: Number(it.sequence ?? idx + 1),

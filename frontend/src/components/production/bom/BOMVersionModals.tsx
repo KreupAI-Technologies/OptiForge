@@ -513,10 +513,8 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
   sourceVersion
 }) => {
   const [formData, setFormData] = useState({
-    versionNumber: '',
     revisionNumber: '',
     changeReason: '',
-    copyComponents: true,
     effectiveFrom: new Date().toISOString().split('T')[0],
   });
 
@@ -524,13 +522,9 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
 
   React.useEffect(() => {
     if (sourceVersion && isOpen) {
-      const currentVersion = parseFloat(sourceVersion.versionNumber);
-      const newVersion = (currentVersion + 0.1).toFixed(1);
       setFormData({
-        versionNumber: newVersion,
         revisionNumber: 'A',
         changeReason: '',
-        copyComponents: true,
         effectiveFrom: new Date().toISOString().split('T')[0],
       });
       setErrors({});
@@ -539,10 +533,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-
-    if (!formData.versionNumber.trim()) {
-      newErrors.versionNumber = 'Version number is required';
-    }
 
     if (!formData.revisionNumber.trim()) {
       newErrors.revisionNumber = 'Revision number is required';
@@ -554,12 +544,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
 
     if (!formData.effectiveFrom) {
       newErrors.effectiveFrom = 'Effective from date is required';
-    }
-
-    // Validate version number format (uniqueness is enforced server-side on create)
-    const versionRegex = /^\d+\.\d+$/;
-    if (formData.versionNumber && !versionRegex.test(formData.versionNumber)) {
-      newErrors.versionNumber = 'Version number must be in format X.X (e.g., 2.0, 2.1)';
     }
 
     setErrors(newErrors);
@@ -576,10 +560,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
     // The creating user is stamped server-side from the authenticated request.
     onCreate({
       ...formData,
-      status: 'current',
-      productId: sourceVersion?.productId,
-      productName: sourceVersion?.productName,
-      changedDate: new Date().toISOString().split('T')[0],
     });
     onClose();
   };
@@ -628,25 +608,11 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
             <h3 className="text-sm font-semibold text-gray-900 mb-2">New Version Details</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Version Number <span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.versionNumber}
-                  onChange={(e) => setFormData({ ...formData, versionNumber: e.target.value })}
-                  className={`w-full px-4 py-2 border rounded-lg ${
-                    errors.versionNumber ? 'border-red-500' : 'border-gray-300'
-                  }`}
-                  placeholder="2.0"
-                />
-                {errors.versionNumber && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center space-x-1">
-                    <AlertCircle className="h-4 w-4" />
-                    <span>{errors.versionNumber}</span>
-                  </p>
-                )}
-                <p className="mt-1 text-xs text-gray-500">Format: X.X (e.g., 2.0, 2.1)</p>
+                <p className="block text-sm font-medium text-gray-700 mb-2">Version Number</p>
+                <p className="text-sm text-gray-600">
+                  Given on saving: the next free number after version {sourceVersion.versionNumber}. The new version starts as a
+                  draft with all {sourceVersion.componentCount} components.
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -695,49 +661,6 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
             )}
           </div>
 
-          {/* Copy Options */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Copy Options</h3>
-            <div className="space-y-3">
-              <label className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg border-2 border-green-200 cursor-pointer hover:bg-green-100 transition-colors">
-                <input
-                  type="radio"
-                  name="copyOption"
-                  checked={formData.copyComponents}
-                  onChange={() => setFormData({ ...formData, copyComponents: true })}
-                  className="mt-0.5 h-4 w-4 text-green-600"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2">
-                    <Copy className="h-4 w-4 text-green-600" />
-                    <span className="font-medium text-gray-900">Copy All Components</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Create new version with all {sourceVersion.componentCount} components from version {sourceVersion.versionNumber}
-                  </p>
-                </div>
-              </label>
-              <label className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg border-2 border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors">
-                <input
-                  type="radio"
-                  name="copyOption"
-                  checked={!formData.copyComponents}
-                  onChange={() => setFormData({ ...formData, copyComponents: false })}
-                  className="mt-0.5 h-4 w-4 text-gray-600"
-                />
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2">
-                    <FileText className="h-4 w-4 text-gray-600" />
-                    <span className="font-medium text-gray-900">Start with Empty BOM</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">
-                    Create new version without components (you can add them later)
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
-
           {/* Effective From Date */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -762,7 +685,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({
             </div>
             <p className="mt-1 text-xs text-gray-500 flex items-center space-x-1">
               <Clock className="h-3 w-3" />
-              <span>Date when this version becomes active</span>
+              <span>Planned start; the version becomes active once it is approved</span>
             </p>
           </div>
 

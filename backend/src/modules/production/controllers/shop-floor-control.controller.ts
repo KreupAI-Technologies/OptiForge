@@ -92,8 +92,13 @@ export class ShopFloorControlController {
   async completeOperation(
     @Param('id') id: string,
     @Body('completedQuantity') completedQty: number,
+    @Body('rejectedQuantity') rejectedQty?: number,
+    @Body('reworkQuantity') reworkQty?: number,
   ): Promise<ShopFloorControlResponseDto> {
-    return this.shopFloorControlService.completeOperation(id, completedQty);
+    return this.shopFloorControlService.completeOperation(id, completedQty, {
+      rejectedQuantity: rejectedQty,
+      reworkQuantity: reworkQty,
+    });
   }
 
   @Post(':id/report-downtime')

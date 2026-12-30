@@ -1,10 +1,12 @@
 'use client';
 
+import { percentOf } from '@/lib/date-text';
 import { dateText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { currencySign } from '@/lib/currency';
 import { LogisticsService } from '@/services/logistics.service';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -85,21 +87,21 @@ export default function LogisticsCarriersPage() {
       const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
       const mapped: Carrier[] = (list as any[]).map((r, i) => ({
         id: String(r.id ?? r.transportCompanyId ?? i),
-        carrier_id: r.carrierId ?? r.code ?? r.transportCompanyId ?? `CAR-${i + 1}`,
+        carrier_id: r.companyCode ?? `CAR-${i + 1}`,
         name: r.name ?? r.companyName ?? 'Unknown Carrier',
-        carrier_type: (r.carrierType ?? r.transportMode ?? r.type ?? 'freight') as Carrier['carrier_type'],
-        contact_person: r.contactPerson ?? r.contactName ?? '',
-        contact_number: r.contactNumber ?? r.phone ?? r.contactPhone ?? '',
-        email: r.email ?? r.contactEmail ?? '',
-        address: r.address ?? r.city ?? '',
-        on_time_percentage: Number(r.onTimePercentage ?? r.onTimeRate ?? 0),
-        average_cost_per_shipment: Number(r.averageCostPerShipment ?? r.avgCost ?? 0),
-        total_shipments: Number(r.totalShipments ?? 0),
+        carrier_type: (r.companyType ?? 'freight') as Carrier['carrier_type'],
+        contact_person: r.contactPersonName ?? '',
+        contact_number: r.contactPersonPhone ?? r.phone ?? '',
+        email: r.contactPersonEmail ?? r.email ?? '',
+        address: [r.address, r.city, r.state].filter(Boolean).join(', '),
+        on_time_percentage: Number(r.onTimeDeliveryRate ?? percentOf(Number(r.onTimeDeliveries ?? 0), Number(r.totalShipmentsHandled ?? 0))),
+        average_cost_per_shipment: Number(r.totalShipmentsHandled > 0 ? Number(r.totalBusinessValue ?? 0) / Number(r.totalShipmentsHandled) : 0),
+        total_shipments: Number(r.totalShipmentsHandled ?? 0),
         active_shipments: Number(r.activeShipments ?? 0),
-        rating: Number(r.rating ?? r.performanceRating ?? 0),
-        established_date: r.establishedDate ?? r.createdAt ?? '',
+        rating: Number(r.performanceRating ?? 0),
+        established_date: r.contractStartDate ?? r.createdAt ?? '',
         service_areas: Array.isArray(r.serviceAreas) ? r.serviceAreas : (r.serviceAreas ? [r.serviceAreas] : []),
-        status: (r.status ?? (r.isActive === false ? 'inactive' : 'active')) as Carrier['status'],
+        status: String(r.status ?? 'active').toLowerCase() as Carrier['status'],
         contract_type: (r.contractType ?? 'Per-shipment') as Carrier['contract_type'],
         insurance_coverage: Number(r.insuranceCoverage ?? 0),
         notes: r.notes ?? '',
@@ -406,7 +408,7 @@ export default function LogisticsCarriersPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Cost per Shipment</p>
-              <p className="text-xl font-semibold text-gray-900 mt-1">Rs.{stats.avgCostPerShipment}</p>
+              <p className="text-xl font-semibold text-gray-900 mt-1">{currencySign()}{stats.avgCostPerShipment}</p>
             </div>
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
@@ -592,7 +594,7 @@ export default function LogisticsCarriersPage() {
                   <td>
                     <div className="flex items-center gap-1">
                       <Banknote className="w-3 h-3 text-gray-400" />
-                      <span className="text-gray-900">Rs.{carrier.average_cost_per_shipment}</span>
+                      <span className="text-gray-900">{currencySign()}{carrier.average_cost_per_shipment.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                     </div>
                   </td>
                   <td>
