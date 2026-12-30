@@ -308,7 +308,7 @@ export default function AddWorkOrderEnhancedPage() {
     const bom =
       bomRows.find((b) => b.id === formData.bomRef || b.bomCode === formData.bomRef) ??
       bomRows.filter((b) => b.itemCode === formData.productCode).sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))[0];
-    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Urgent' };
+    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Critical' };
     const notes = [formData.specialInstructions, formData.supervisor ? `Supervisor: ${formData.supervisor}` : '']
       .filter(Boolean)
       .join('\n');

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Plus,
@@ -8,30 +9,45 @@ import {
   Download,
   Filter,
   X,
-  TrendingUp,
-  FileText,
-  Package,
-  Percent,
   CheckCircle,
   XCircle,
   AlertCircle,
 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { HSNSAC, getHSNSACStats } from '@/data/common-masters/hsn-sac';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
-import { compactMoney } from '@/lib/currency';
 
 const DEFAULT_COMPANY_ID = '1';
 
+interface HSNSAC {
+  id: string;
+  code: string;
+  codeType: 'HSN' | 'SAC';
+  description: string;
+  totalGST: number;
+  itemsCount: number;
+  isActive: boolean;
+}
+
+/** Service codes (SAC) are chapter 99; everything else is a goods code (HSN). */
+const toCode = (h: any): HSNSAC => ({
+  id: String(h.id ?? ''),
+  code: h.code ?? '',
+  codeType: String(h.code ?? '').startsWith('99') ? 'SAC' : 'HSN',
+  description: h.description ?? '',
+  totalGST: Number(h.gstPercentage ?? 0),
+  itemsCount: Number(h.itemsCount ?? 0),
+  isActive: h.isActive ?? true,
+});
+
 export default function HSNSACMasterPage() {
+  const router = useRouter();
   const [hsnSacRecords, setHsnSacRecords] = useState<HSNSAC[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCodeType, setFilterCodeType] = useState<string>('all');
-  const [filterApplicableFor, setFilterApplicableFor] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
@@ -43,35 +59,7 @@ export default function HSNSACMasterPage() {
       setLoadError(null);
       try {
         const raw = (await commonMastersService.getAllHsnSacs(DEFAULT_COMPANY_ID)) as any[];
-        const mapped: HSNSAC[] = raw.map((h) => {
-          const totalGST = Number(h.totalGST ?? h.gstPercentage ?? 0);
-          const igst = Number(h.igstRate ?? totalGST);
-          return {
-            id: String(h.id ?? ''),
-            code: h.code ?? '',
-            codeType: (h.codeType ?? (h.applicableFor === 'services' ? 'SAC' : 'HSN')) as HSNSAC['codeType'],
-            description: h.description ?? '',
-            category: h.category ?? '',
-            cgstRate: Number(h.cgstRate ?? igst / 2),
-            sgstRate: Number(h.sgstRate ?? igst / 2),
-            igstRate: igst,
-            cessRate: h.cessRate !== null && h.cessRate !== undefined ? Number(h.cessRate) : undefined,
-            totalGST: totalGST || igst,
-            applicableFor: (h.applicableFor ?? 'goods') as HSNSAC['applicableFor'],
-            itemGroup: h.itemGroup ?? undefined,
-            isExempted: h.isExempted ?? undefined,
-            isNilRated: h.isNilRated ?? undefined,
-            isReverseCharge: h.isReverseCharge ?? undefined,
-            itemsCount: Number(h.itemsCount ?? 0),
-            transactionsCount: Number(h.transactionsCount ?? 0),
-            totalTaxableAmount: Number(h.totalTaxableAmount ?? 0),
-            totalTaxCollected: Number(h.totalTaxCollected ?? 0),
-            lastUsedDate: h.lastUsedDate ?? '',
-            isActive: h.isActive ?? true,
-            createdBy: h.createdBy ?? '',
-            createdDate: h.createdDate ?? h.createdAt ?? '', currency: h.currency,
-          };
-        });
+        const mapped = raw.map(toCode);
         if (!cancelled) setHsnSacRecords(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -102,35 +90,7 @@ export default function HSNSACMasterPage() {
   const reloadHsnSacs = async () => {
     try {
       const raw = (await commonMastersService.getAllHsnSacs(DEFAULT_COMPANY_ID)) as any[];
-      const mapped: HSNSAC[] = raw.map((h) => {
-        const totalGST = Number(h.totalGST ?? h.gstPercentage ?? 0);
-        const igst = Number(h.igstRate ?? totalGST);
-        return {
-          id: String(h.id ?? ''),
-          code: h.code ?? '',
-          codeType: (h.codeType ?? (h.applicableFor === 'services' ? 'SAC' : 'HSN')) as HSNSAC['codeType'],
-          description: h.description ?? '',
-          category: h.category ?? '',
-          cgstRate: Number(h.cgstRate ?? igst / 2),
-          sgstRate: Number(h.sgstRate ?? igst / 2),
-          igstRate: igst,
-          cessRate: h.cessRate !== null && h.cessRate !== undefined ? Number(h.cessRate) : undefined,
-          totalGST: totalGST || igst,
-          applicableFor: (h.applicableFor ?? 'goods') as HSNSAC['applicableFor'],
-          itemGroup: h.itemGroup ?? undefined,
-          isExempted: h.isExempted ?? undefined,
-          isNilRated: h.isNilRated ?? undefined,
-          isReverseCharge: h.isReverseCharge ?? undefined,
-          itemsCount: Number(h.itemsCount ?? 0),
-          transactionsCount: Number(h.transactionsCount ?? 0),
-          totalTaxableAmount: Number(h.totalTaxableAmount ?? 0),
-          totalTaxCollected: Number(h.totalTaxCollected ?? 0),
-          lastUsedDate: h.lastUsedDate ?? '',
-          isActive: h.isActive ?? true,
-          createdBy: h.createdBy ?? '',
-          createdDate: h.createdDate ?? h.createdAt ?? '', currency: h.currency,
-        };
-      });
+      const mapped = raw.map(toCode);
       setHsnSacRecords(mapped);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to reload HSN/SAC codes', 'error');
@@ -201,15 +161,13 @@ export default function HSNSACMasterPage() {
     return hsnSacRecords.filter(record => {
       const matchesSearch =
         record.code.includes(searchTerm) ||
-        (record.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (record.category ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+        (record.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesCodeType = filterCodeType === 'all' || record.codeType === filterCodeType;
-      const matchesApplicableFor = filterApplicableFor === 'all' || record.applicableFor === filterApplicableFor;
 
-      return matchesSearch && matchesCodeType && matchesApplicableFor;
+      return matchesSearch && matchesCodeType;
     });
-  }, [hsnSacRecords, searchTerm, filterCodeType, filterApplicableFor]);
+  }, [hsnSacRecords, searchTerm, filterCodeType]);
 
   const getCodeTypeColor = (type: string) => {
     return type === 'HSN' ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800';
@@ -245,19 +203,7 @@ export default function HSNSACMasterPage() {
       header: 'Description',
       accessor: 'description',
       sortable: true,
-      render: (value, row) => (
-        <div>
-          <div className="font-medium text-gray-900">{value}</div>
-          <div className="text-xs text-gray-500 mt-0.5">
-            <span className="font-medium">Category:</span> {row.category}
-          </div>
-          {row.category && (
-            <div className="text-xs text-gray-400">
-              <span className="font-medium">Sub:</span> {row.category}
-            </div>
-          )}
-        </div>
-      )
+      render: (value) => <div className="font-medium text-gray-900">{value}</div>
     },
     {
       id: 'gst',
@@ -270,71 +216,18 @@ export default function HSNSACMasterPage() {
             {value}% Total GST
           </div>
           <div className="text-xs text-gray-600 mt-1 space-y-0.5">
-            <div>CGST: {row.cgstRate}%</div>
-            <div>SGST: {row.sgstRate}%</div>
-            {row.igstRate && <div>IGST: {row.igstRate}%</div>}
-            {row.cessRate && (
-              <div className="text-red-600 font-medium">Cess: {row.cessRate}%</div>
-            )}
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'applicability',
-      header: 'Applicable For',
-      accessor: 'applicableFor',
-      sortable: true,
-      render: (value) => (
-        <div className="text-sm">
-          <div className="font-medium text-gray-900 capitalize flex items-center gap-1">
-            {value === 'goods' && <Package className="w-4 h-4 text-blue-600" />}
-            {value === 'services' && <FileText className="w-4 h-4 text-purple-600" />}
-            {value === 'both' && <span className="text-gray-600">+ </span>}
-            {value}
+            <div>Within the state: CGST {row.totalGST / 2}% + SGST {row.totalGST / 2}%</div>
+            <div>Between states: IGST {row.totalGST}%</div>
           </div>
         </div>
       )
     },
     {
       id: 'usage',
-      header: 'Usage Analytics',
-      accessor: 'transactionsCount',
+      header: 'Items',
+      accessor: 'itemsCount',
       sortable: true,
-      render: (value, row) => (
-        <div className="text-xs">
-          <div className="font-medium text-gray-900">{row.itemsCount} items</div>
-          <div className="text-blue-600">{value.toLocaleString('en-IN')} transactions</div>
-          <div className="text-gray-500 mt-1">
-            Taxable: {compactMoney(Number(row.totalTaxableAmount) || 0, row.currency)}
-          </div>
-          <div className="text-green-600 font-medium">
-            Tax: {compactMoney(Number(row.totalTaxCollected) || 0, row.currency)}
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'exemptions',
-      header: 'Special Conditions',
-      accessor: 'isExempted',
-      sortable: false,
-      render: (value, row) => (
-        <div className="text-xs space-y-1">
-          {row.isExempted && (
-            <div className="text-green-600 font-medium">✓ Exempted</div>
-          )}
-          {row.isNilRated && (
-            <div className="text-blue-600 font-medium">✓ Nil Rated</div>
-          )}
-          {row.isReverseCharge && (
-            <div className="text-orange-600 font-medium">Reverse Charge</div>
-          )}
-          {!row.isExempted && !row.isNilRated && !row.isReverseCharge && (
-            <div className="text-gray-400">Standard</div>
-          )}
-        </div>
-      )
+      render: (value) => `${value} ${value === 1 ? 'item' : 'items'}`
     },
     {
       id: 'status',
@@ -369,7 +262,7 @@ export default function HSNSACMasterPage() {
             className="text-green-600 hover:text-green-800 text-sm font-medium"
             onClick={(e) => {
               e.stopPropagation();
-              showToast(`Viewing items for ${row.code}`, 'info');
+              router.push('/common-masters/item-master');
             }}
           >
             Items
@@ -391,16 +284,19 @@ export default function HSNSACMasterPage() {
   const clearFilters = () => {
     setSearchTerm('');
     setFilterCodeType('all');
-    setFilterApplicableFor('all');
   };
 
   const activeFilterCount = [
     filterCodeType !== 'all',
-    filterApplicableFor !== 'all',
     searchTerm !== ''
   ].filter(Boolean).length;
 
-  const stats = useMemo(() => getHSNSACStats(hsnSacRecords), [hsnSacRecords]);
+  const stats = {
+    total: hsnSacRecords.length,
+    hsn: hsnSacRecords.filter((h) => h.codeType === 'HSN').length,
+    sac: hsnSacRecords.filter((h) => h.codeType === 'SAC').length,
+    items: hsnSacRecords.reduce((sum, h) => sum + h.itemsCount, 0),
+  };
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
@@ -443,35 +339,23 @@ export default function HSNSACMasterPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1">Total Codes</div>
-            <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1">HSN Codes</div>
-            <div className="text-xl font-semibold text-green-600">{stats.hsnCount}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1">SAC Codes</div>
-            <div className="text-xl font-semibold text-gray-900">{stats.sacCount}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1">Total Items</div>
-            <div className="text-xl font-semibold text-amber-600">{stats.totalItems}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-              <TrendingUp className="w-3 h-3" /> Taxable
-            </div>
-            <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalTaxableAmount) || 0)}</div>
-          </div>
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-              <Percent className="w-3 h-3" /> Tax Collected
-            </div>
-            <div className="text-xl font-semibold text-red-600">{compactMoney(Number(stats.totalTaxCollected) || 0)}</div>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="text-sm text-gray-600 mb-1">Total Codes</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="text-sm text-gray-600 mb-1">HSN Codes</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.hsn}</div>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="text-sm text-gray-600 mb-1">SAC Codes</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.sac}</div>
+        </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3">
+          <div className="text-sm text-gray-600 mb-1">Items with a Code</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.items}</div>
+        </div>
         </div>
       </div>
 
@@ -483,7 +367,7 @@ export default function HSNSACMasterPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search by HSN/SAC code, description, or category..."
+                  placeholder="Search by HSN/SAC code or description..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
@@ -527,21 +411,6 @@ export default function HSNSACMasterPage() {
                 <option value="all">All Types</option>
                 <option value="HSN">HSN - Goods</option>
                 <option value="SAC">SAC - Services</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Applicable For
-              </label>
-              <select
-                value={filterApplicableFor}
-                onChange={(e) => setFilterApplicableFor(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="all">All Categories</option>
-                <option value="goods">Goods Only</option>
-                <option value="services">Services Only</option>
-                <option value="both">Both</option>
               </select>
             </div>
           </div>

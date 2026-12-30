@@ -79,6 +79,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 55 | One opportunity per open lead, with the id of the lead, so that older links open |
 | 56 | Buying roles for the sample contacts, and two service contract values the edit screen refused |
 | 57 | Dock door numbers where file 47 had written dates, and three shipments on their way in from suppliers. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
+| 58 | Support rules, reply templates and CPQ connections in the words the screens and the ticket engine know, warehouse types the server accepts, and details for the sample units. Needs migration 1798350000000. Changes only rows that still hold the old value |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

@@ -186,6 +186,13 @@ export function businessMinutesBetween(from: Date, to: Date, hours: BusinessDay[
   return total;
 }
 
+/** A rule's threshold as a percent; text such as "15m without first response" is not one. */
+export function thresholdPercent(threshold: unknown): number | null {
+  const m = /^\s*(\d+(?:\.\d+)?)\s*%?\s*$/.exec(String(threshold ?? ''));
+  const n = m ? Number(m[1]) : NaN;
+  return n > 0 && n <= 100 ? n : null;
+}
+
 type EscalationRule = { level: number; escalateTo: string; active?: boolean };
 
 @Injectable()
@@ -243,8 +250,8 @@ export class SLATrackingService {
     const to = (level: number) =>
       ruleFor(level)?.escalateTo ?? (rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1]);
     const pct = (level: number, fallback: number) => {
-      const t = parseFloat(String(ruleFor(level)?.trigger?.threshold ?? ''));
-      return Number.isFinite(t) && t > 0 && t <= 100 ? t : Number(fallback);
+      const t = thresholdPercent(ruleFor(level)?.trigger?.threshold);
+      return t ?? Number(fallback);
     };
     return {
       code,

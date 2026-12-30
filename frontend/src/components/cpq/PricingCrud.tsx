@@ -304,6 +304,10 @@ function EditDialog({
                   {o.label}
                 </option>
               ))}
+              {/* A stored value outside the choices stays what it is until the user changes it. */}
+              {draft[f.key] && !(f.options ?? []).some((o) => o.value === String(draft[f.key])) && (
+                <option value={draft[f.key]}>{String(draft[f.key])}</option>
+              )}
             </select>
           </Field>
         );

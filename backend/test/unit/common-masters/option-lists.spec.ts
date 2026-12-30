@@ -1,5 +1,6 @@
 import { TenantContext } from '../../../src/common/tenancy/tenant-context';
 import { BOMType } from '../../../src/modules/production/entities/bom.entity';
+import { WarehouseType } from '../../../src/modules/inventory/entities/warehouse.entity';
 import { OptionListSeederService } from '../../../src/modules/common-masters/option-lists/option-list-seeder.service';
 import { OptionListsService } from '../../../src/modules/common-masters/option-lists/option-lists.service';
 import { STANDARD_LISTS } from '../../../src/modules/common-masters/option-lists/standard-lists';
@@ -53,6 +54,11 @@ describe('OptionListsService', () => {
   it('offers the BOM types that a BOM can have', () => {
     const types = STANDARD_LISTS.find((l) => l.key === 'bom_type')?.values.map(([v]) => v);
     expect(types?.sort()).toEqual(Object.values(BOMType).sort());
+  });
+
+  it('offers the warehouse types that a warehouse can have', () => {
+    const types = STANDARD_LISTS.find((l) => l.key === 'inventory_warehouse_type')?.values;
+    expect(types?.map(([v]) => v).sort()).toEqual(Object.values(WarehouseType).sort());
   });
 
   it('stores new values, their order and the default', async () => {

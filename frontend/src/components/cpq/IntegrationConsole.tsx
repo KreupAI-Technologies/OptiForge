@@ -56,7 +56,7 @@ const toRow = (i: CPQIntegration, syncOptions: IntegrationConsoleProps['syncOpti
     clientId: i.configuration?.clientId,
     apiKey: '',
     clientSecret: '',
-    fieldMappings: i.fieldMappings ?? [],
+    fieldMappings: Array.isArray(i.fieldMappings) ? i.fieldMappings : [],
     secretsSet: i.secretsSet ?? [],
     lastSyncAt: i.lastSyncAt,
     lastSyncStatus: i.lastSyncStatus,
@@ -206,9 +206,10 @@ export function IntegrationConsole({ type, title, subtitle, providers, syncOptio
       isActive: !!d.isActive,
       fieldMappings: d.fieldMappings ?? [],
       configuration: {
-        apiUrl: d.apiUrl ?? undefined,
-        webhookUrl: d.webhookUrl ?? undefined,
-        clientId: d.clientId ?? undefined,
+        // The server keeps what is left out, so an emptied field is sent as ''.
+        apiUrl: d.apiUrl ?? '',
+        webhookUrl: d.webhookUrl ?? '',
+        clientId: d.clientId ?? '',
         apiKey: d.apiKey || undefined,
         clientSecret: d.clientSecret || undefined,
         syncSettings,

@@ -1,4 +1,7 @@
-import { SLATrackingService } from '../../../src/modules/support/services/sla-tracking.service';
+import {
+  SLATrackingService,
+  thresholdPercent,
+} from '../../../src/modules/support/services/sla-tracking.service';
 
 const repo = (rows: any[]) => ({
   findOne: async () => null,
@@ -46,5 +49,17 @@ describe('SLATrackingService escalation rules', () => {
     const step = (await svc.resolve('high')).steps.find((s) => s.level === 1)!;
     expect(step.atPercent).toBe(0.5);
     expect(step.escalateTo).toBe('Shift lead');
+  });
+
+  it.each([
+    ['60%', 60],
+    [' 75 ', 75],
+    ['15m without first response', null],
+    ['reopens > 2', null],
+    ['0', null],
+    ['150%', null],
+    [undefined, null],
+  ])('reads the threshold %s as %s percent', (text, expected) => {
+    expect(thresholdPercent(text)).toBe(expected);
   });
 });

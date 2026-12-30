@@ -13,7 +13,8 @@ export interface WarehouseData {
   warehouseId: string
   warehouseName: string
   warehouseCode: string
-  warehouseType: 'main' | 'distribution' | 'transit' | 'production' | 'cold-storage'
+  /** As the server keeps it, e.g. 'Branch Warehouse'. */
+  warehouseType: string
   location: {
     address: string
     city: string
@@ -29,7 +30,7 @@ export interface WarehouseData {
   capacity: {
     totalArea: number
     usedArea: number
-    unit: 'sqft' | 'sqm'
+    unit: string
   }
   status: 'active' | 'inactive' | 'maintenance'
   zones: string[]
@@ -117,13 +118,13 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
     warehouseId: `WH-${Date.now()}`,
     warehouseName: '',
     warehouseCode: '',
-    warehouseType: 'main',
+    warehouseType: '',
     location: {
       address: '',
       city: '',
       state: '',
       zipCode: '',
-      country: 'USA'
+      country: ''
     },
     contact: {
       managerName: '',
@@ -235,9 +236,9 @@ export const CreateWarehouseModal: React.FC<CreateWarehouseModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Warehouse Type *
                 </label>
-                <ListSelect list="inventory_warehouse_type_2"
+                <ListSelect list="inventory_warehouse_type"
                   value={formData.warehouseType}
-                  onChange={(e) => setFormData({ ...formData, warehouseType: e.target.value as any })}
+                  onChange={(e) => setFormData({ ...formData, warehouseType: e.target.value })}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
               </div>
             </div>
@@ -633,7 +634,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
               <div className="grid grid-cols-2 gap-2 ml-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Min Temperature (°F)
+                    Min Temperature (°C)
                   </label>
                   <input
                     type="number"
@@ -648,7 +649,7 @@ export const CreateZoneModal: React.FC<CreateZoneModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Max Temperature (°F)
+                    Max Temperature (°C)
                   </label>
                   <input
                     type="number"
@@ -1025,7 +1026,7 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
               {(warehouse.status ?? '').toUpperCase()}
             </span>
             <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">
-              {(warehouse.warehouseType ?? '').replace('-', ' ').toUpperCase()}
+              {(warehouse.warehouseType ?? '').toUpperCase()}
             </span>
           </div>
 
@@ -1062,7 +1063,7 @@ export const ViewWarehouseDetailsModal: React.FC<ViewWarehouseDetailsModalProps>
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
               <p className="text-gray-800">{warehouse.location.address}</p>
               <p className="text-gray-600">
-                {warehouse.location.city}, {warehouse.location.state} {warehouse.location.zipCode}
+                {[warehouse.location.city, [warehouse.location.state, warehouse.location.zipCode].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
               </p>
               <p className="text-gray-600">{warehouse.location.country}</p>
             </div>

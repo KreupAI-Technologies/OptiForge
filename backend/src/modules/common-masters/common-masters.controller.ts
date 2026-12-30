@@ -1,4 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { CommonMastersService } from './common-masters.service';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 import { companyOr } from '../../common/tenancy/tenant-context';
@@ -543,16 +544,14 @@ export class CommonMastersController {
   // UOM CRUD
   // ===========================
   @Post('uoms')
-  createUom(
-    @Body(new PrismaBodyPipe('Uom')) data: { code: string; name: string; companyId: string },
-  ) {
+  createUom(@Body(new PrismaBodyPipe('Uom')) data: Prisma.UomUncheckedCreateInput) {
     return this.commonMastersService.createUom(data);
   }
 
   @Put('uoms/:id')
   updateUom(
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('Uom')) data: { code?: string; name?: string; isActive?: boolean },
+    @Body(new PrismaBodyPipe('Uom')) data: Prisma.UomUncheckedUpdateInput,
   ) {
     return this.commonMastersService.updateUom(id, data);
   }
@@ -573,12 +572,7 @@ export class CommonMastersController {
   @Post('uom-conversions')
   createUomConversion(
     @Body(new PrismaBodyPipe('UomConversion'))
-    data: {
-      fromUomId: string;
-      toUomId: string;
-      factor: number;
-      companyId: string;
-    },
+    data: Prisma.UomConversionUncheckedCreateInput,
   ) {
     return this.commonMastersService.createUomConversion(data);
   }
@@ -586,7 +580,7 @@ export class CommonMastersController {
   @Put('uom-conversions/:id')
   updateUomConversion(
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('UomConversion')) data: { factor?: number },
+    @Body(new PrismaBodyPipe('UomConversion')) data: Prisma.UomConversionUncheckedUpdateInput,
   ) {
     return this.commonMastersService.updateUomConversion(id, data);
   }

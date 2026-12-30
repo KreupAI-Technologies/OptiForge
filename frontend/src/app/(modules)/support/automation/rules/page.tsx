@@ -9,6 +9,7 @@ import {
   conditionText,
   RULE_ACTIONS,
   RULE_TRIGGERS,
+  withCurrent,
   type AutomationAction,
   type AutomationRuleRecord,
   type RuleCondition,
@@ -24,13 +25,15 @@ interface RuleForm {
   priority: string
   active: boolean
   triggerType: string
+  /** Conditions written as text only; kept until checkable ones replace them. */
+  described: string[]
   criteria: RuleCondition[]
   actions: AutomationAction[]
 }
 
 const EMPTY: RuleForm = {
   id: null, name: '', description: '', category: 'General', priority: '100', active: true,
-  triggerType: 'Ticket Created', criteria: [], actions: [{ type: 'Add Tag', value: '', details: '' }],
+  triggerType: 'Ticket Created', described: [], criteria: [], actions: [{ type: 'Add Tag', value: '', details: '' }],
 }
 
 /** What the action's value means, shown as the input's placeholder. */
@@ -134,6 +137,7 @@ export default function AutomationRules() {
     priority: String(r.priority ?? 100),
     active: copy ? false : r.active,
     triggerType: r.trigger?.type ?? 'Ticket Created',
+    described: (r.trigger?.criteria ?? []).length ? [] : r.trigger?.conditions ?? [],
     criteria: r.trigger?.criteria ?? [],
     actions: (r.actions ?? []).map(a => ({ type: a.type, details: a.details ?? '', value: a.value ?? '' })),
   })
@@ -150,7 +154,7 @@ export default function AutomationRules() {
       category: form.category,
       priority: Number(form.priority) || 100,
       active: form.active,
-      trigger: { type: form.triggerType, conditions: (form.criteria ?? []).map(conditionText), criteria: form.criteria },
+      trigger: { type: form.triggerType, conditions: form.criteria.length ? form.criteria.map(conditionText) : form.described, criteria: form.criteria },
       actions: form.actions,
     }
     try {
@@ -349,7 +353,7 @@ export default function AutomationRules() {
                 <input className="h-8 col-span-2 rounded border border-gray-300 px-2 text-sm" placeholder="Name *" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
                 <input className="h-8 rounded border border-gray-300 px-2 text-sm" placeholder="Category" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} />
                 <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={form.triggerType} onChange={e => setForm({ ...form, triggerType: e.target.value })}>
-                  {RULE_TRIGGERS.map(t => <option key={t}>{t}</option>)}
+                  {withCurrent(RULE_TRIGGERS, form.triggerType).map(t => <option key={t}>{t}</option>)}
                 </select>
                 <input className="h-8 rounded border border-gray-300 px-2 text-sm" type="number" min="1" placeholder="Priority (lower runs first)" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} /> Active</label>
@@ -360,6 +364,9 @@ export default function AutomationRules() {
               <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
               <div>
                 <h4 className="text-sm font-semibold mb-2">Conditions (all must hold)</h4>
+                {form.described.length > 0 && form.criteria.length === 0 && (
+                  <p className="mb-2 text-xs text-orange-600">Described in text only: {form.described.join('; ')}. The rule does not run by itself until you add conditions below.</p>
+                )}
                 <ConditionEditor value={form.criteria} onChange={criteria => setForm({ ...form, criteria })} />
               </div>
               <div>
@@ -368,7 +375,7 @@ export default function AutomationRules() {
                   {(form.actions ?? []).map((a, i) => (
                     <div key={i} className="flex gap-2">
                       <select className="h-8 rounded border border-gray-300 px-2 text-sm" value={a.type} onChange={e => setAction(i, { type: e.target.value })}>
-                        {RULE_ACTIONS.map(t => <option key={t}>{t}</option>)}
+                        {withCurrent(RULE_ACTIONS, a.type).map(t => <option key={t}>{t}</option>)}
                       </select>
                       <input className="h-8 w-56 rounded border border-gray-300 px-2 text-sm" placeholder={VALUE_HINT[a.type]} value={a.value ?? ''} onChange={e => setAction(i, { value: e.target.value })} />
                       <input className="h-8 flex-1 rounded border border-gray-300 px-2 text-sm" placeholder="details / message" value={a.details} onChange={e => setAction(i, { details: e.target.value })} />

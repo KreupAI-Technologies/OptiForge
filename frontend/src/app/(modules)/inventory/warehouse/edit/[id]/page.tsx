@@ -104,7 +104,8 @@ export default function WarehouseEditPage({ params: paramsPromise }: { params: P
         country: form.country,
         contactPerson: form.contactPerson,
         phone: form.phone,
-        email: form.email,
+        // An empty address is refused as an e-mail; none is sent as null.
+        email: form.email || null,
         managerName: form.managerName,
         storageCapacity: form.storageCapacity,
         status: form.status,

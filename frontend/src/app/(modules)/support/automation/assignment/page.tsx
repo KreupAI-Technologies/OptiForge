@@ -6,6 +6,7 @@ import { Save, Plus, Trash2, Users, Target, Settings, AlertCircle, Edit2, FlaskC
 import {
   supportAutomation,
   ASSIGNMENT_LOGICS,
+  withCurrent,
   type AssignmentRuleRecord,
   type AssignmentSettings,
   type RuleCondition,
@@ -50,6 +51,7 @@ const getLogicColor = (logic: string) => {
 
 const getAvailabilityColor = (status: string) => {
   switch (status) {
+    case 'Online':
     case 'Available': return 'bg-green-100 text-green-700'
     case 'Busy': return 'bg-yellow-100 text-yellow-700'
     case 'Away': return 'bg-orange-100 text-orange-700'
@@ -212,7 +214,7 @@ export default function AutoAssignment() {
     { label: 'Active Rules', value: rules.filter(r => r.active).length, change: `${rules.length} total`, icon: Target, color: 'bg-blue-500' },
     { label: 'Tickets Auto-Assigned', value: rules.reduce((n, r) => n + (r.matchedTickets ?? 0), 0), change: 'Across all rules', icon: Target, color: 'bg-green-500' },
     { label: 'Auto-Assignment', value: settings ? (settings.autoAssignEnabled ? 'On' : 'Off') : '—', change: 'On new tickets', icon: Settings, color: 'bg-purple-500' },
-    { label: 'Agents', value: agents.length, change: `${agents.filter(a => a.status === 'Available').length} available`, icon: Users, color: 'bg-orange-500' },
+    { label: 'Agents', value: agents.length, change: `${agents.filter(a => ['Available', 'Online'].includes(a.status ?? '')).length} available`, icon: Users, color: 'bg-orange-500' },
     { label: 'Unassigned', value: unassigned ?? '—', change: 'New tickets without an agent', icon: AlertCircle, color: 'bg-red-500' },
   ]
 
@@ -456,7 +458,7 @@ export default function AutoAssignment() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Logic</label>
                 <select className={field} value={form.assignmentLogic} onChange={e => setForm({ ...form, assignmentLogic: e.target.value })}>
-                  {ASSIGNMENT_LOGICS.map(l => <option key={l}>{l}</option>)}
+                  {withCurrent(ASSIGNMENT_LOGICS, form.assignmentLogic).map(l => <option key={l}>{l}</option>)}
                 </select>
               </div>
               <div>

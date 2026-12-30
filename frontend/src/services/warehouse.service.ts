@@ -62,6 +62,7 @@ export interface Warehouse {
   isDefault: boolean;
   managerId?: string;
   managerName?: string;
+  facilities?: string[];
   operatingHours?: {
     start: string;
     end: string;
@@ -119,6 +120,10 @@ export interface CreateWarehouseDto {
   capacityUom: string;
   isDefault?: boolean;
   managerId?: string;
+  managerName?: string;
+  status?: WarehouseStatus;
+  /** Loading dock, cold storage, forklift and so on. */
+  facilities?: string[];
   operatingHours?: {
     start: string;
     end: string;
@@ -167,6 +172,7 @@ export function toWarehouse(raw: any): Warehouse {
     isDefault: false,
     managerId: raw?.managerId ?? undefined,
     managerName: raw?.managerName ?? undefined,
+    facilities: Array.isArray(raw?.facilities) ? raw.facilities : [],
     createdAt: raw?.createdAt ? String(raw.createdAt) : '',
     updatedAt: raw?.updatedAt ? String(raw.updatedAt) : '',
   };
@@ -190,6 +196,9 @@ function toWarehouseApi(data: UpdateWarehouseDto): Record<string, unknown> {
     storageCapacity: data.totalCapacity,
     capacityUnit: data.capacityUom,
     managerId: data.managerId,
+    managerName: data.managerName,
+    status: data.status,
+    facilities: data.facilities,
   };
   for (const k of Object.keys(body)) if (body[k] === undefined || body[k] === '') delete body[k];
   return body;

@@ -26,6 +26,7 @@ export function nextRun(frequency: string | null | undefined, from = new Date())
   const d = new Date(from);
   if (frequency === 'daily') d.setDate(d.getDate() + 1);
   else if (frequency === 'monthly') d.setMonth(d.getMonth() + 1);
+  else if (frequency === 'quarterly') d.setMonth(d.getMonth() + 3);
   else d.setDate(d.getDate() + 7);
   return d;
 }

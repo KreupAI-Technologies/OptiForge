@@ -1,6 +1,6 @@
 'use client'
 
-import { listStart } from '@/lib/option-lists';
+import { useRouter } from 'next/navigation';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
@@ -40,7 +40,7 @@ interface Warehouse {
   warehouseId: string
   name: string
   location: string
-  type: 'main' | 'regional' | 'factory' | 'distribution'
+  type: string
   capacity: number
   currentStockValue: number
   utilizationPercent: number
@@ -51,9 +51,11 @@ interface Warehouse {
   establishedDate: string
   totalItems: number
   city: string
+  record: ServiceWarehouse
 }
 
 const InventoryWarehousePage = () => {
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
@@ -103,15 +105,6 @@ const InventoryWarehousePage = () => {
       // Map service warehouses to page format
       const mappedWarehouses: Warehouse[] = warehouseData.map(wh => {
         const capacity = capacityMap.get(wh.id)
-        const typeMapping: Record<string, 'main' | 'regional' | 'factory' | 'distribution'> = {
-          [WarehouseType.MAIN]: 'main',
-          [WarehouseType.BRANCH]: 'regional',
-          [WarehouseType.TRANSIT]: 'distribution',
-          [WarehouseType.VENDOR]: 'distribution',
-          [WarehouseType.CUSTOMER]: 'distribution',
-          [WarehouseType.QUARANTINE]: 'factory',
-          [WarehouseType.SCRAP]: 'factory',
-        }
         const statusMapping: Record<string, 'active' | 'inactive' | 'maintenance'> = {
           [WarehouseStatus.ACTIVE]: 'active',
           [WarehouseStatus.INACTIVE]: 'inactive',
@@ -125,7 +118,7 @@ const InventoryWarehousePage = () => {
           warehouseId: wh.code,
           name: wh.name,
           location: [wh.address.street, wh.address.city].filter(Boolean).join(', ') || '—',
-          type: typeMapping[wh.type] || 'regional',
+          type: wh.type ?? '',
           capacity: wh.totalCapacity,
           currentStockValue: Number(summary?.totalValue ?? 0),
           utilizationPercent: capacity
@@ -137,7 +130,8 @@ const InventoryWarehousePage = () => {
           contactNumber: wh.contactPhone || '',
           establishedDate: wh.createdAt ? wh.createdAt.slice(0, 10) : '',
           totalItems: Number(summary?.totalItems ?? 0),
-          city: wh.address.city
+          city: wh.address.city,
+          record: wh
         }
       })
 
@@ -184,13 +178,13 @@ const InventoryWarehousePage = () => {
   ]
 
   const getTypeColor = (type: string) => {
-    const colors = {
-      main: 'bg-blue-100 text-blue-800',
-      regional: 'bg-purple-100 text-purple-800',
-      factory: 'bg-green-100 text-green-800',
-      distribution: 'bg-orange-100 text-orange-800'
+    const colors: Record<string, string> = {
+      [WarehouseType.MAIN]: 'bg-blue-100 text-blue-800',
+      [WarehouseType.BRANCH]: 'bg-purple-100 text-purple-800',
+      [WarehouseType.TRANSIT]: 'bg-orange-100 text-orange-800',
+      [WarehouseType.QUARANTINE]: 'bg-yellow-100 text-yellow-800',
     }
-    return colors[type as keyof typeof colors] || 'bg-gray-100 text-gray-800'
+    return colors[type] || 'bg-gray-100 text-gray-800'
   }
 
   const getStatusColor = (status: string) => {
@@ -246,44 +240,37 @@ const InventoryWarehousePage = () => {
       warehouseId: warehouse.warehouseId,
       warehouseName: warehouse.name,
       warehouseCode: warehouse.warehouseId,
-      warehouseType: warehouse.type === 'factory' ? 'production' : warehouse.type === 'regional' ? 'distribution' : warehouse.type,
+      warehouseType: warehouse.type,
       location: {
-        address: warehouse.address,
-        city: warehouse.city,
-        state: '',
-        zipCode: '',
-        country: listStart('countries')
+        address: warehouse.record.address.street,
+        city: warehouse.record.address.city,
+        state: warehouse.record.address.state,
+        zipCode: warehouse.record.address.postalCode,
+        country: warehouse.record.address.country
       },
       contact: {
         managerName: warehouse.manager,
         phone: warehouse.contactNumber,
-        email: `${(warehouse.manager ?? '').toLowerCase().replace(' ', '.')}@company.com`
+        email: warehouse.record.contactEmail ?? ''
       },
       capacity: {
         totalArea: warehouse.capacity,
         usedArea: Math.round(warehouse.capacity * warehouse.utilizationPercent / 100),
-        unit: 'sqft'
+        unit: warehouse.record.capacityUom
       },
       status: warehouse.status,
       zones: [],
-      features: []
+      features: warehouse.record.facilities ?? []
     }
   }
 
   // Handle warehouse creation
   const handleCreateWarehouse = async (data: WarehouseData) => {
     try {
-      const typeMapping: Record<string, WarehouseType> = {
-        'main': WarehouseType.MAIN,
-        'production': WarehouseType.BRANCH,
-        'distribution': WarehouseType.TRANSIT,
-        'regional': WarehouseType.BRANCH,
-      }
-
       await warehouseService.createWarehouse({
-        code: data.warehouseId,
+        code: data.warehouseCode,
         name: data.warehouseName,
-        type: typeMapping[data.warehouseType] || WarehouseType.BRANCH,
+        type: data.warehouseType as WarehouseType,
         address: {
           street: data.location.address,
           city: data.location.city,
@@ -296,6 +283,9 @@ const InventoryWarehousePage = () => {
         contactEmail: data.contact.email,
         totalCapacity: data.capacity.totalArea,
         capacityUom: data.capacity.unit,
+        managerName: data.contact.managerName,
+        status: { active: WarehouseStatus.ACTIVE, inactive: WarehouseStatus.INACTIVE, maintenance: WarehouseStatus.MAINTENANCE }[data.status],
+        facilities: data.features,
       })
 
       // Refresh the list after creating
@@ -308,51 +298,22 @@ const InventoryWarehousePage = () => {
 
   // Handle warehouse view
   const handleViewWarehouse = (warehouse: Warehouse) => {
-    const warehouseData = convertToWarehouseData(warehouse)
-    setSelectedWarehouse(warehouseData)
+    setSelectedWarehouse(convertToWarehouseData(warehouse))
     setIsViewWarehouseOpen(true)
+    warehouseService.getWarehouseLocations(warehouse.id)
+      .then((locations) => {
+        const zones = Array.from(new Set((locations as Array<{ zone?: string | null }>).map((l) => l.zone).filter((z): z is string => !!z))).sort()
+        setSelectedWarehouse((open) => (open?.warehouseId === warehouse.warehouseId ? { ...open, zones } : open))
+      })
+      .catch((err) => setActionError(errText(err, 'Failed to load the zones')))
   }
 
-  // Handle warehouse edit
-  const handleEditWarehouse = async () => {
-    if (!selectedWarehouse) return
-    const matched = warehouses.find(w => w.warehouseId === selectedWarehouse.warehouseCode)
-    if (!matched?.id) return
-    try {
-      const typeMapping: Record<string, WarehouseType> = {
-        'main': WarehouseType.MAIN,
-        'production': WarehouseType.BRANCH,
-        'distribution': WarehouseType.TRANSIT,
-        'regional': WarehouseType.BRANCH,
-      }
-      await warehouseService.updateWarehouse(matched.id, {
-        code: selectedWarehouse.warehouseCode,
-        name: selectedWarehouse.warehouseName,
-        type: typeMapping[selectedWarehouse.warehouseType] || WarehouseType.BRANCH,
-        address: {
-          street: selectedWarehouse.location?.address,
-          city: selectedWarehouse.location?.city,
-          state: selectedWarehouse.location?.state,
-          country: selectedWarehouse.location?.country,
-          postalCode: selectedWarehouse.location?.zipCode,
-        } as ServiceWarehouse['address'],
-        contactPerson: selectedWarehouse.contact?.managerName,
-        contactPhone: selectedWarehouse.contact?.phone,
-        contactEmail: selectedWarehouse.contact?.email,
-        totalCapacity: selectedWarehouse.capacity?.totalArea,
-        capacityUom: selectedWarehouse.capacity?.unit,
-      })
-      await fetchWarehouses()
-      setIsViewWarehouseOpen(false)
-    } catch (err) {
-      setActionError(errText(err, 'Failed to update the warehouse'))
-    }
-  }
+  const selectedId = warehouses.find((w) => w.warehouseId === selectedWarehouse?.warehouseId)?.id
 
   // Handle add zone from warehouse details
   const handleAddZoneFromWarehouse = () => {
     if (selectedWarehouse) {
-      setSelectedWarehouseIdForZone(selectedWarehouse.warehouseId)
+      setSelectedWarehouseIdForZone(selectedId ?? '')
       setIsViewWarehouseOpen(false)
       setIsCreateZoneOpen(true)
     }
@@ -367,9 +328,16 @@ const InventoryWarehousePage = () => {
       await inventoryService.createStockLocation({
         locationCode: zoneCode ?? zoneName,
         locationName: zoneName ?? zoneCode,
-        warehouseId: data?.warehouseId ?? selectedWarehouse?.warehouseId,
+        warehouseId: data.warehouseId,
         locationType: 'Zone',
         zone: zoneName ?? zoneCode,
+        description: `${data.zoneType.charAt(0).toUpperCase()}${data.zoneType.slice(1)} zone`,
+        ...(data.capacity > 0 && { maxCapacity: data.capacity }),
+        ...(data.temperature && {
+          isTemperatureControlled: true,
+          temperatureMin: data.temperature.min,
+          temperatureMax: data.temperature.max,
+        }),
       })
 
       // Update local warehouse zones
@@ -483,7 +451,7 @@ const InventoryWarehousePage = () => {
                 <option value="inactive">Inactive</option>
                 <option value="maintenance">Maintenance</option>
               </select>
-              <ListSelect list="inventory_warehouse_type_filter" keepEmpty
+              <ListSelect list="inventory_warehouse_type" keepEmpty
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
@@ -551,7 +519,7 @@ const InventoryWarehousePage = () => {
                     </td>
                     <td>
                       <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getTypeColor(warehouse.type)}`}>
-                        {(warehouse.type ?? '').charAt(0).toUpperCase() + (warehouse.type ?? '').slice(1)}
+                        {warehouse.type}
                       </span>
                     </td>
                     <td>
@@ -594,7 +562,7 @@ const InventoryWarehousePage = () => {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          onClick={() => handleViewWarehouse(warehouse)}
+                          onClick={() => router.push(`/inventory/warehouse/edit/${warehouse.id}`)}
                           title="Edit"
                         >
                           <Edit />
@@ -612,29 +580,33 @@ const InventoryWarehousePage = () => {
       </div>
 
       {/* Modals */}
-      <CreateWarehouseModal
-        isOpen={isCreateWarehouseOpen}
-        onClose={() => setIsCreateWarehouseOpen(false)}
-        onSubmit={handleCreateWarehouse}
-      />
+      {isCreateWarehouseOpen && (
+        <CreateWarehouseModal
+          isOpen
+          onClose={() => setIsCreateWarehouseOpen(false)}
+          onSubmit={handleCreateWarehouse}
+        />
+      )}
 
       <ViewWarehouseDetailsModal
         isOpen={isViewWarehouseOpen}
         onClose={() => setIsViewWarehouseOpen(false)}
         warehouse={selectedWarehouse}
-        onEdit={handleEditWarehouse}
+        onEdit={selectedId ? () => router.push(`/inventory/warehouse/edit/${selectedId}`) : undefined}
         onAddZone={handleAddZoneFromWarehouse}
       />
 
-      <CreateZoneModal
-        isOpen={isCreateZoneOpen}
-        onClose={() => {
-          setIsCreateZoneOpen(false)
-          setSelectedWarehouseIdForZone('')
-        }}
-        onSubmit={handleCreateZone}
-        warehouseId={selectedWarehouseIdForZone}
-      />
+      {isCreateZoneOpen && (
+        <CreateZoneModal
+          isOpen
+          onClose={() => {
+            setIsCreateZoneOpen(false)
+            setSelectedWarehouseIdForZone('')
+          }}
+          onSubmit={handleCreateZone}
+          warehouseId={selectedWarehouseIdForZone}
+        />
+      )}
     </div>
   )
 }
