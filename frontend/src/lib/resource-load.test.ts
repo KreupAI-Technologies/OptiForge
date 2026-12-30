@@ -15,6 +15,11 @@ describe('resourceLoads', () => {
     expect(rows[1]).toMatchObject({ allocatedCapacity: 2, availableCapacity: 14, status: 'underutilized' });
   });
 
+  it('counts every day a booking runs over', () => {
+    const long = { ...booking('Laser', 12, '2026-12-01T08:00'), endTime: '2026-12-02T12:00' };
+    expect(resourceLoads([long], [{ workingHoursPerDay: 8 }])[0]).toMatchObject({ totalCapacity: 16, utilizationPercent: 75, status: 'optimal' });
+  });
+
   it('shows no capacity without work centers', () => {
     expect(resourceLoads([booking('Laser', 8, '2026-12-01')], [])[0]).toMatchObject({ totalCapacity: 0, utilizationPercent: 0 });
   });

@@ -793,9 +793,9 @@ export class InvoiceService {
     // Sales documents and their invoices name CRM customers, so those come first.
     const crm: any[] =
       side === 'Customer' ? await apiClient.get('/crm/customers').then((r) => rowsOf(r.data)).catch(() => []) : [];
-    const name = (c: any) => String(c.customerName ?? c.vendorName ?? c.name ?? '');
-    const known = new Set(crm.map((c) => name(c).trim().toLowerCase()));
-    const list = [...crm, ...(await core).filter((c) => !known.has(name(c).trim().toLowerCase()))];
+    // Two records with one name stay apart: each has its own invoices under its own id.
+    const known = new Set(crm.map((c) => c.id));
+    const list = [...crm, ...(await core).filter((c) => !known.has(c.id))];
     return list.map((c) => ({
       id: c.id,
       code: c.customerCode ?? c.vendorCode,

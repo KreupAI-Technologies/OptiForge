@@ -19,11 +19,21 @@ export interface ResourceLoad {
 }
 
 const day = (v: unknown): string => (v ? String(v).slice(0, 10) : '');
+/** Every date from the start to the end of a booking. */
+const bookedDays = (b: Row): string[] => {
+  const from = Date.parse(day(b.startTime));
+  if (Number.isNaN(from)) return [];
+  const end = Date.parse(day(b.endTime));
+  const to = end > from ? end : from;
+  const out: string[] = [];
+  for (let t = from; t <= to && out.length < 366; t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+};
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
 export function resourceLoads(bookings: readonly Row[], workCenters: readonly Row[]): ResourceLoad[] {
   const open = bookings.filter((b) => b.status !== 'cancelled');
-  const days = new Set(open.map((b) => day(b.startTime)).filter(Boolean)).size;
+  const days = new Set(open.flatMap(bookedDays)).size;
   const hours = workCenters.map((c) => Number(c.workingHoursPerDay) || 0).filter((h) => h > 0);
   // Without work centers there is no working day to compare with, so no capacity is shown.
   const perDay = hours.length ? hours.reduce((a, b) => a + b, 0) / hours.length : 0;
