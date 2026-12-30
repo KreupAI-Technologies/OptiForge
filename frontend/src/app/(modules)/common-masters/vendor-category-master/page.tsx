@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Plus,
@@ -10,25 +11,35 @@ import {
   Download,
   Filter,
   X,
-  Truck,
-  Star,
-  Shield,
-  TrendingUp,
   CheckCircle,
   XCircle,
   AlertCircle,
 } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { VendorCategory, getVendorCategoryStats } from '@/data/common-masters/vendor-categories';
 import { commonMastersService } from '@/services/common-masters.service';
 import { exportToCsv } from '@/lib/export';
-import { compactMoney } from '@/lib/currency';
-import { ListSelect } from '@/components/ui/ListSelect';
 
 const DEFAULT_COMPANY_ID = '1';
 
+interface VendorCategory {
+  id: string;
+  categoryName: string;
+  description: string;
+  vendorsCount: number;
+  isActive: boolean;
+}
+
+const toCategory = (c: any): VendorCategory => ({
+  id: String(c.id ?? ''),
+  categoryName: c.name ?? '',
+  description: c.description ?? '',
+  vendorsCount: Number(c.vendorsCount ?? 0),
+  isActive: c.isActive ?? true,
+});
+
 export default function VendorCategoryMasterPage() {
+  const router = useRouter();
   const [categories, setCategories] = useState<VendorCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -45,42 +56,7 @@ export default function VendorCategoryMasterPage() {
       setLoadError(null);
       try {
         const raw = (await commonMastersService.getAllVendorCategories(DEFAULT_COMPANY_ID)) as any[];
-        const mapped: VendorCategory[] = raw.map((c) => ({
-          id: String(c.id ?? ''),
-          categoryCode: c.code ?? c.categoryCode ?? '',
-          categoryName: c.name ?? c.categoryName ?? '',
-          description: c.description ?? '',
-          defaultPaymentTerms: c.defaultPaymentTerms ?? '',
-          defaultDeliveryTerms: c.defaultDeliveryTerms ?? undefined,
-          creditPeriod: Number(c.creditPeriod ?? 0),
-          paymentDays: c.paymentDays !== null && c.paymentDays !== undefined ? Number(c.paymentDays) : undefined,
-          advancePaymentPercentage: c.advancePaymentPercentage !== null && c.advancePaymentPercentage !== undefined ? Number(c.advancePaymentPercentage) : undefined,
-          advancePaymentRequired: c.advancePaymentRequired ?? undefined,
-          advancePercentage: c.advancePercentage !== null && c.advancePercentage !== undefined ? Number(c.advancePercentage) : undefined,
-          materialType: (c.materialType ?? 'others') as VendorCategory['materialType'],
-          vendorType: c.vendorType ?? undefined,
-          isPreferred: c.isPreferred ?? undefined,
-          qualityRating: (c.qualityRating ?? 'B') as VendorCategory['qualityRating'],
-          minOrderValue: Number(c.minOrderValue ?? 0),
-          leadTimeDays: Number(c.leadTimeDays ?? 0),
-          onTimeDeliveryRate: c.onTimeDeliveryRate !== null && c.onTimeDeliveryRate !== undefined ? Number(c.onTimeDeliveryRate) : undefined,
-          evaluationRequired: c.evaluationRequired ?? false,
-          inspectionRequired: c.inspectionRequired ?? false,
-          requiresQualityInspection: c.requiresQualityInspection ?? undefined,
-          certificationRequired: c.certificationRequired ?? false,
-          certifications: Array.isArray(c.certifications) ? c.certifications : undefined,
-          defectRate: c.defectRate !== null && c.defectRate !== undefined ? Number(c.defectRate) : undefined,
-          complianceScore: c.complianceScore !== null && c.complianceScore !== undefined ? Number(c.complianceScore) : undefined,
-          vendorsCount: Number(c.vendorsCount ?? 0),
-          totalPurchases: Number(c.totalPurchases ?? 0),
-          avgOrderValue: Number(c.avgOrderValue ?? 0),
-          averagePOValue: c.averagePOValue !== null && c.averagePOValue !== undefined ? Number(c.averagePOValue) : undefined,
-          outstandingAmount: Number(c.outstandingAmount ?? 0),
-          pendingPayments: c.pendingPayments !== null && c.pendingPayments !== undefined ? Number(c.pendingPayments) : undefined,
-          isActive: c.isActive ?? true,
-          createdBy: c.createdBy ?? '',
-          createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
-        }));
+        const mapped = raw.map(toCategory);
         if (!cancelled) setCategories(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -112,42 +88,7 @@ export default function VendorCategoryMasterPage() {
   const reloadCategories = async () => {
     try {
       const raw = (await commonMastersService.getAllVendorCategories(DEFAULT_COMPANY_ID)) as any[];
-      const mapped: VendorCategory[] = raw.map((c) => ({
-        id: String(c.id ?? ''),
-        categoryCode: c.code ?? c.categoryCode ?? '',
-        categoryName: c.name ?? c.categoryName ?? '',
-        description: c.description ?? '',
-        defaultPaymentTerms: c.defaultPaymentTerms ?? '',
-        defaultDeliveryTerms: c.defaultDeliveryTerms ?? undefined,
-        creditPeriod: Number(c.creditPeriod ?? 0),
-        paymentDays: c.paymentDays !== null && c.paymentDays !== undefined ? Number(c.paymentDays) : undefined,
-        advancePaymentPercentage: c.advancePaymentPercentage !== null && c.advancePaymentPercentage !== undefined ? Number(c.advancePaymentPercentage) : undefined,
-        advancePaymentRequired: c.advancePaymentRequired ?? undefined,
-        advancePercentage: c.advancePercentage !== null && c.advancePercentage !== undefined ? Number(c.advancePercentage) : undefined,
-        materialType: (c.materialType ?? 'others') as VendorCategory['materialType'],
-        vendorType: c.vendorType ?? undefined,
-        isPreferred: c.isPreferred ?? undefined,
-        qualityRating: (c.qualityRating ?? 'B') as VendorCategory['qualityRating'],
-        minOrderValue: Number(c.minOrderValue ?? 0),
-        leadTimeDays: Number(c.leadTimeDays ?? 0),
-        onTimeDeliveryRate: c.onTimeDeliveryRate !== null && c.onTimeDeliveryRate !== undefined ? Number(c.onTimeDeliveryRate) : undefined,
-        evaluationRequired: c.evaluationRequired ?? false,
-        inspectionRequired: c.inspectionRequired ?? false,
-        requiresQualityInspection: c.requiresQualityInspection ?? undefined,
-        certificationRequired: c.certificationRequired ?? false,
-        certifications: Array.isArray(c.certifications) ? c.certifications : undefined,
-        defectRate: c.defectRate !== null && c.defectRate !== undefined ? Number(c.defectRate) : undefined,
-        complianceScore: c.complianceScore !== null && c.complianceScore !== undefined ? Number(c.complianceScore) : undefined,
-        vendorsCount: Number(c.vendorsCount ?? 0),
-        totalPurchases: Number(c.totalPurchases ?? 0),
-        avgOrderValue: Number(c.avgOrderValue ?? 0),
-        averagePOValue: c.averagePOValue !== null && c.averagePOValue !== undefined ? Number(c.averagePOValue) : undefined,
-        outstandingAmount: Number(c.outstandingAmount ?? 0),
-        pendingPayments: c.pendingPayments !== null && c.pendingPayments !== undefined ? Number(c.pendingPayments) : undefined,
-        isActive: c.isActive ?? true,
-        createdBy: c.createdBy ?? '',
-        createdDate: c.createdDate ?? c.createdAt ?? '', currency: c.currency,
-      }));
+      const mapped = raw.map(toCategory);
       setCategories(mapped);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to reload vendor categories', 'error');
@@ -170,10 +111,6 @@ export default function VendorCategoryMasterPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to update category', 'error');
     }
-  };
-
-  const handleViewVendors = (category: VendorCategory) => {
-    showToast(`Viewing ${category.vendorsCount} vendors in: ${category.categoryName}`, 'info');
   };
 
   const handleExport = () => {
@@ -214,33 +151,13 @@ export default function VendorCategoryMasterPage() {
     return categories.filter(category => {
       const matchesSearch =
         (category.categoryName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (category.categoryCode ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (category.description ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
-      const matchesType = filterType === 'all' || category.vendorType === filterType;
+      const matchesType = filterType === 'all' || (category.isActive ? 'active' : 'inactive') === filterType;
 
       return matchesSearch && matchesType;
     });
   }, [categories, searchTerm, filterType]);
-
-  const getVendorTypeColor = (type: string) => {
-    const colors = {
-      'raw_material': 'bg-blue-100 text-blue-800',
-      'finished_goods': 'bg-green-100 text-green-800',
-      'services': 'bg-purple-100 text-purple-800',
-      'equipment': 'bg-orange-100 text-orange-800',
-      'consumables': 'bg-yellow-100 text-yellow-800',
-      'spare_parts': 'bg-gray-100 text-gray-800'
-    };
-    return colors[type as keyof typeof colors] || 'bg-gray-100 text-gray-800';
-  };
-
-  const getRatingColor = (rating: number) => {
-    if (rating >= 4.5) return 'text-green-600';
-    if (rating >= 4.0) return 'text-blue-600';
-    if (rating >= 3.0) return 'text-yellow-600';
-    return 'text-red-600';
-  };
 
   const columns: Column<VendorCategory>[] = [
     {
@@ -250,125 +167,17 @@ export default function VendorCategoryMasterPage() {
       sortable: true,
       render: (value, row) => (
         <div>
-          <div className="font-medium text-gray-900 flex items-center gap-2">
-            {row.isPreferred && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
-            {value}
-          </div>
-          <div className="text-xs text-gray-500">
-            <span className="font-mono font-semibold text-blue-600">{row.categoryCode}</span>
-            {row.isPreferred && (
-              <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
-                Preferred
-              </span>
-            )}
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'type',
-      header: 'Vendor Type',
-      accessor: 'vendorType',
-      sortable: true,
-      render: (value) => (
-        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium capitalize ${getVendorTypeColor(value)}`}>
-          {value?.replace('_', ' ') ?? ''}
-        </span>
-      )
-    },
-    {
-      id: 'terms',
-      header: 'Payment Terms',
-      accessor: 'defaultPaymentTerms',
-      sortable: true,
-      render: (value, row) => (
-        <div className="text-sm">
           <div className="font-medium text-gray-900">{value}</div>
-          {row.paymentDays && (
-            <div className="text-xs text-gray-500">{row.paymentDays} days</div>
-          )}
-          {row.advancePaymentRequired && (
-            <div className="text-xs text-orange-600">Advance: {row.advancePercentage}%</div>
-          )}
-        </div>
-      )
-    },
-    {
-      id: 'delivery',
-      header: 'Delivery',
-      accessor: 'defaultDeliveryTerms',
-      sortable: true,
-      render: (value, row) => (
-        <div className="text-sm">
-          <div className="font-medium text-gray-900">{value}</div>
-          {row.leadTimeDays && (
-            <div className="text-xs text-gray-500">Lead: {row.leadTimeDays} days</div>
-          )}
-        </div>
-      )
-    },
-    {
-      id: 'quality',
-      header: 'Quality Standards',
-      accessor: 'qualityRating',
-      sortable: true,
-      render: (value, row) => (
-        <div className="text-sm">
-          <div className={`font-medium flex items-center gap-1 ${getRatingColor(value)}`}>
-            <Star className="w-3 h-3 fill-current" />
-            {Number(value) ? `${Number(value).toFixed(1)} / 5.0` : `Grade ${value ?? '—'}`}
-          </div>
-          {row.requiresQualityInspection && (
-            <div className="text-xs text-blue-600 flex items-center gap-1">
-              <Shield className="w-3 h-3" />
-              QC Required
-            </div>
-          )}
-          {row.certifications && (row.certifications ?? []).length > 0 && (
-            <div className="text-xs text-green-600">
-              {(row.certifications ?? []).length} cert{(row.certifications ?? []).length > 1 ? 's' : ''}
-            </div>
-          )}
-        </div>
-      )
-    },
-    {
-      id: 'performance',
-      header: 'Performance',
-      accessor: 'onTimeDeliveryRate',
-      sortable: true,
-      render: (value, row) => (
-        <div className="text-xs">
-          <div className={`font-medium ${value >= 90 ? 'text-green-600' : value >= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
-            On-time: {value}%
-          </div>
-          <div className={`${row.defectRate ?? 0 <= 2 ? 'text-green-600' : 'text-red-600'}`}>
-            Defects: {row.defectRate ?? 0}%
-          </div>
-          {row.complianceScore && (
-            <div className="text-blue-600">
-              Compliance: {row.complianceScore}%
-            </div>
-          )}
+          <div className="text-xs text-gray-500">{row.description}</div>
         </div>
       )
     },
     {
       id: 'usage',
-      header: 'Vendor Analytics',
+      header: 'Vendors',
       accessor: 'vendorsCount',
       sortable: true,
-      render: (value, row) => (
-        <div className="text-xs">
-          <div className="font-medium text-gray-900 flex items-center gap-1">
-            <Truck className="w-3 h-3" />
-            {value} vendors
-          </div>
-          <div className="text-green-600">Purchases: {compactMoney(Number(row.totalPurchases) || 0, row.currency)}</div>
-          <div className="text-orange-600">Pending: {compactMoney(row.pendingPayments || 0, row.currency)}</div>
-          <div className="text-gray-500">Avg PO: {compactMoney(row.averagePOValue || 0, row.currency)}</div>
-        </div>
-      )
+      render: (value) => `${value} ${value === 1 ? 'vendor' : 'vendors'}`
     },
     {
       id: 'status',
@@ -403,7 +212,7 @@ export default function VendorCategoryMasterPage() {
             className="text-green-600 hover:text-green-800 text-sm font-medium"
             onClick={(e) => {
               e.stopPropagation();
-              handleViewVendors(row);
+              router.push('/common-masters/vendor-master');
             }}
           >
             Vendors
@@ -432,7 +241,12 @@ export default function VendorCategoryMasterPage() {
     searchTerm !== ''
   ].filter(Boolean).length;
 
-  const stats = useMemo(() => getVendorCategoryStats(categories), [categories]);
+  const stats = {
+    total: categories.length,
+    active: categories.filter((c) => c.isActive).length,
+    vendors: categories.reduce((sum, c) => sum + c.vendorsCount, 0),
+    empty: categories.filter((c) => !c.vendorsCount).length,
+  };
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-white border border-gray-200">
@@ -457,7 +271,7 @@ export default function VendorCategoryMasterPage() {
               <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                 Vendor Category Master
               </h1>
-              <p className="text-gray-600 mt-1">Manage vendor categories, quality standards, and performance metrics</p>
+              <p className="text-gray-600 mt-1">Group vendors by what they supply</p>
             </div>
         <div className="flex items-center gap-3">
           <Button
@@ -476,32 +290,22 @@ export default function VendorCategoryMasterPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="text-sm text-gray-600 mb-1">Total Categories</div>
           <div className="text-xl font-semibold text-gray-900">{stats.total}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Total Vendors</div>
-          <div className="text-xl font-semibold text-gray-900">{stats.totalVendors}</div>
+          <div className="text-sm text-gray-600 mb-1">Active</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.active}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" /> Total Purchases
-          </div>
-          <div className="text-xl font-semibold text-green-600">{compactMoney(Number(stats.totalPurchases) || 0)}</div>
+          <div className="text-sm text-gray-600 mb-1">Vendors in a Category</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.vendors}</div>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Pending Payments</div>
-          <div className="text-xl font-semibold text-orange-600">{compactMoney(Number(stats.totalPending) || 0)}</div>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">Grade A Categories</div>
-          <div className="text-xl font-semibold text-gray-900">{stats.gradeA}</div>
-        </div>
-        <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <div className="text-sm text-gray-600 mb-1">On-time Delivery</div>
-          <div className="text-xl font-semibold text-gray-900">{stats.avgOnTime}%</div>
+          <div className="text-sm text-gray-600 mb-1">Categories without Vendors</div>
+          <div className="text-xl font-semibold text-gray-900">{stats.empty}</div>
         </div>
       </div>
 
@@ -511,7 +315,7 @@ export default function VendorCategoryMasterPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search vendor categories by name, code, or description..."
+              placeholder="Search vendor categories by name or description..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
@@ -546,15 +350,17 @@ export default function VendorCategoryMasterPage() {
           <div className="mt-3 pt-3 border-t border-gray-200 grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Vendor Type
+                Status
               </label>
-              <ListSelect list="masters_vendor_category_master_type" keepEmpty
+              <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="all">All Types</option>
-              </ListSelect>
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
             </div>
           </div>
         )}

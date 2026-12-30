@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 
 export const ANALYTICS_KINDS = ['dashboard', 'kpi', 'alerts', 'schedule', 'cost-alerts'];
-export const ANALYTICS_FREQUENCIES = ['daily', 'weekly', 'monthly'];
+export const ANALYTICS_FREQUENCIES = ['daily', 'weekly', 'monthly', 'quarterly'];
 
 export class SaveAnalyticsConfigDto {
   @IsIn(ANALYTICS_KINDS) kind!: string;

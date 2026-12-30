@@ -160,12 +160,14 @@ export class CPQSettingsService {
     } = data;
     Object.assign(integration, rest);
     if (configuration) {
-      const merged = { ...configuration } as Record<string, unknown>;
+      // Settings the form does not show stay; one sent as null or '' is cleared.
       const previous = (integration.configuration ?? {}) as Record<string, unknown>;
-      INTEGRATION_SECRETS.forEach((k) => {
-        if (merged[k] === undefined || merged[k] === null || merged[k] === '')
-          merged[k] = previous[k];
-      });
+      const merged: Record<string, unknown> = { ...previous };
+      for (const [k, v] of Object.entries(configuration)) {
+        if (v === undefined) continue;
+        if (v !== null && v !== '') merged[k] = v;
+        else if (!(INTEGRATION_SECRETS as readonly string[]).includes(k)) delete merged[k];
+      }
       integration.configuration = merged as CPQIntegration['configuration'];
     }
     return this.integrationRepository.save(integration);

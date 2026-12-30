@@ -356,7 +356,17 @@ export interface Currency {
     isActive: boolean;
 }
 
+/** What the conversion form asks for beside the units and the factor. */
+export interface UomConversionDetails {
+    formula?: string;
+    isReversible?: boolean;
+    validFrom?: string;
+    validTo?: string;
+    status?: 'active' | 'inactive';
+}
+
 export interface UomConversion {
+    details?: UomConversionDetails | null;
     id: string;
     fromUomId: string;
     fromUom: { id: string; code: string; name: string };
@@ -1150,13 +1160,14 @@ class CommonMastersService {
         return unwrap(response) || [];
     }
 
-    async createUomConversion(data: { fromUomId: string; toUomId: string; conversionFactor: number; companyId: string; itemId?: string }): Promise<UomConversion> {
+    async createUomConversion(data: { fromUomId: string; toUomId: string; conversionFactor: number; companyId: string; itemId?: string; details?: UomConversionDetails }): Promise<UomConversion> {
         // Backend contract uses `factor`; the UI model uses `conversionFactor`.
         const payload = {
             fromUomId: data.fromUomId,
             toUomId: data.toUomId,
             factor: data.conversionFactor,
             companyId: data.companyId,
+            details: data.details,
         };
         const response = await apiClient.post<UomConversion>('/common-masters/uom-conversions', payload);
         return unwrap(response);

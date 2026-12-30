@@ -506,7 +506,7 @@ export default function AddWorkOrderPage() {
     if (!formData.productCode) throw new Error('Select a product.');
     if (!(qty > 0)) throw new Error('Enter a quantity greater than zero.');
     if (!formData.plannedStartDate || !formData.plannedEndDate) throw new Error('Enter the planned start and end dates.');
-    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Urgent' };
+    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Critical' };
     const extraNotes = [
       formData.specialInstructions,
       formData.supervisor ? `Supervisor: ${formData.supervisor}` : '',

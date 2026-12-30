@@ -9,6 +9,7 @@ import { supportDesk, type Ticket } from '@/services/support-desk.service'
 import {
   CONDITION_FIELDS,
   CONDITION_OPERATORS,
+  withCurrent,
   type RuleCondition,
   type RuleTestResult,
 } from '@/services/support-automation.service'
@@ -23,10 +24,10 @@ export function ConditionEditor({ value, onChange }: { value: RuleCondition[]; o
       {value.map((c, i) => (
         <div key={i} className="flex gap-2">
           <select className={input} value={c.field} onChange={e => set(i, { field: e.target.value })}>
-            {CONDITION_FIELDS.map(f => <option key={f}>{f}</option>)}
+            {withCurrent(CONDITION_FIELDS, c.field).map(f => <option key={f}>{f}</option>)}
           </select>
           <select className={input} value={c.operator} onChange={e => set(i, { operator: e.target.value })}>
-            {CONDITION_OPERATORS.map(o => <option key={o}>{o}</option>)}
+            {withCurrent(CONDITION_OPERATORS, c.operator).map(o => <option key={o}>{o}</option>)}
           </select>
           <input className={`${input} flex-1`} value={c.value} onChange={e => set(i, { value: e.target.value })} placeholder="value (comma separated for “in”)" />
           <Button variant="ghost" size="icon" type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="text-red-700" title="Remove">

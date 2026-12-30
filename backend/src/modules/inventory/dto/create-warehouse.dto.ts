@@ -73,6 +73,11 @@ export class CreateWarehouseDto {
   @IsOptional()
   warehouseType?: WarehouseType;
 
+  @ApiPropertyOptional({ description: 'Warehouse status', enum: WarehouseStatus })
+  @IsEnum(WarehouseStatus)
+  @IsOptional()
+  status?: WarehouseStatus;
+
   @ApiPropertyOptional({ description: 'Address line 1' })
   @IsString()
   @IsOptional()

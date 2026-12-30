@@ -67,6 +67,44 @@ export function factKey(field: string): string | undefined {
   return FIELD_ALIASES[norm(field).replace(/[\s_-]/g, '')];
 }
 
+const skillWords = (s: string) =>
+  norm(s)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2)
+    .map((w) => w.replace(/s$/, ''));
+
+/**
+ * Whether a skill covers one of the wanted categories or tags: every word of
+ * the shorter one is in the other ("Blast Chillers" covers "Blast Chillers &
+ * Refrigeration", "Combi Oven Diagnostics" covers "Combi Ovens").
+ */
+export function coversAny(skill: string, wanted: string[]): boolean {
+  const have = skillWords(skill);
+  return wanted.some((w) => {
+    const want = skillWords(w);
+    if (!have.length || !want.length) return norm(skill) !== '' && norm(skill) === norm(w);
+    const [short, long] = have.length <= want.length ? [have, want] : [want, have];
+    return short.every((x) => long.includes(x));
+  });
+}
+
+/**
+ * Fills the {{placeholders}} of a template from what the ticket holds. One the
+ * ticket cannot answer becomes a blank for the agent, such as [engineer name].
+ */
+export function fillPlaceholders(text: string, values: Record<string, string | null | undefined>) {
+  const key = (s: string) => s.replace(/[\s_-]/g, '').toLowerCase();
+  const known = new Map(Object.entries(values).map(([k, v]) => [key(k), v]));
+  return text.replace(/\{\{\s*([\w\s-]+?)\s*\}\}/g, (_all, name: string) => {
+    const value = known.get(key(name));
+    if (value) return value;
+    return `[${name
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .toLowerCase()}]`;
+  });
+}
+
 /** Whether one condition holds for the ticket's facts; comparisons ignore case. */
 export function evaluateCondition(c: RuleCondition, facts: TicketFacts): ConditionResult {
   const key = factKey(c.field);
@@ -239,7 +277,7 @@ export class SupportAutomationEngineService {
           .map(norm)
           .filter(Boolean);
         const skilled = pool.filter((a) =>
-          [...(a.skills ?? []), ...(a.specializations ?? [])].some((s) => wanted.includes(norm(s))),
+          [...(a.skills ?? []), ...(a.specializations ?? [])].some((s) => coversAny(s, wanted)),
         );
         if (!skilled.length)
           return {
@@ -249,7 +287,7 @@ export class SupportAutomationEngineService {
         return { agent: byLoad(skilled)[0], reason: 'Skill match, least loaded' };
       }
       case 'Availability': {
-        const available = pool.filter((a) => norm(a.status) === 'available');
+        const available = pool.filter((a) => ['available', 'online'].includes(norm(a.status)));
         if (!available.length) return { agent: null, reason: 'No agent is available' };
         return { agent: byLoad(available)[0], reason: 'Available, least loaded' };
       }
@@ -538,11 +576,31 @@ export class SupportAutomationEngineService {
       technical: `Hello ${name},`,
       concise: `Hi ${name},`,
     };
+    const customer = t.customerName || 'Customer';
+    const agent = t.assignedAgentId
+      ? await this.agents.findOne({ where: { id: t.assignedAgentId } })
+      : null;
+    const placeholders = {
+      customerName: customer,
+      name: customer,
+      ticketNumber: t.ticketNumber,
+      ticketId: t.ticketNumber,
+      subject: t.subject,
+      category: facts.category as string,
+      priority: t.priority,
+      status: norm(t.status).replace(/_/g, ' '),
+      team: t.assignedTeam || agent?.team,
+      agentName: agent?.name,
+      slaResponse: t.firstResponseDue
+        ? `${new Date(t.firstResponseDue).toISOString().slice(0, 16).replace('T', ' ')} UTC`
+        : null,
+      resolutionSummary: t.resolution,
+    };
+    // The reply opens with the greeting of the chosen tone, so the template's own is left out.
     const fill = (s: string) =>
-      s
-        .replace(/\{\{\s*(customer_name|customerName|name)\s*\}\}/g, t.customerName || 'Customer')
-        .replace(/\{\{\s*(ticket_number|ticketNumber|ticket_id)\s*\}\}/g, t.ticketNumber)
-        .replace(/\{\{\s*subject\s*\}\}/g, t.subject);
+      fillPlaceholders(s, placeholders)
+        .replace(/^\s*(dear|hi|hello)\b[^,!\n]{0,80}[,!]\s*/i, '')
+        .replace(/^[a-z]/, (c) => c.toUpperCase());
     const parts = [greeting[tone] ?? greeting.professional];
     if (best) parts.push(fill(best.tpl.body ?? ''));
     else

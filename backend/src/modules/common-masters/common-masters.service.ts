@@ -529,10 +529,16 @@ export class CommonMastersService {
 
   // --- UOMs ---
   async findAllUoms(companyId: string) {
-    return this.prisma.uom.findMany({
+    const rows = await this.prisma.uom.findMany({
       where: { companyId },
+      include: { _count: { select: { items: true, conversionsFrom: true, conversionsTo: true } } },
       orderBy: { code: 'asc' },
     });
+    return rows.map(({ _count, ...uom }) => ({
+      ...uom,
+      itemCount: _count.items,
+      conversionCount: _count.conversionsFrom + _count.conversionsTo,
+    }));
   }
 
   // --- Countries/States/Cities ---
@@ -623,10 +629,12 @@ export class CommonMastersService {
   }
 
   async findAllHsnSacs(companyId: string) {
-    return this.prisma.hsnSac.findMany({
+    const rows = await this.prisma.hsnSac.findMany({
       where: { companyId },
+      include: { _count: { select: { items: true } } },
       orderBy: { code: 'asc' },
     });
+    return rows.map(({ _count, ...code }) => ({ ...code, itemsCount: _count.items }));
   }
 
   async findAllItemCategories(companyId: string) {
@@ -675,10 +683,12 @@ export class CommonMastersService {
   }
 
   async findAllVendorCategories(companyId: string) {
-    return this.prisma.vendorCategory.findMany({
+    const rows = await this.prisma.vendorCategory.findMany({
       where: { companyId },
+      include: { _count: { select: { vendors: true } } },
       orderBy: { name: 'asc' },
     });
+    return rows.map(({ _count, ...category }) => ({ ...category, vendorsCount: _count.vendors }));
   }
 
   async findAllVendors(companyId: string) {
@@ -975,11 +985,11 @@ export class CommonMastersService {
   // ===========================
   // UOM CRUD
   // ===========================
-  async createUom(data: { code: string; name: string; companyId: string }) {
+  async createUom(data: Prisma.UomUncheckedCreateInput) {
     return this.prisma.uom.create({ data });
   }
 
-  async updateUom(id: string, data: { code?: string; name?: string; isActive?: boolean }) {
+  async updateUom(id: string, data: Prisma.UomUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.uom, id, 'Uom');
     return this.prisma.uom.update({ where: { id }, data });
   }
@@ -1740,21 +1750,11 @@ export class CommonMastersService {
     });
   }
 
-  async createUomConversion(data: {
-    fromUomId: string;
-    toUomId: string;
-    factor: number;
-    companyId: string;
-  }) {
+  async createUomConversion(data: Prisma.UomConversionUncheckedCreateInput) {
     return this.prisma.uomConversion.create({ data });
   }
 
-  async updateUomConversion(
-    id: string,
-    data: {
-      factor?: number;
-    },
-  ) {
+  async updateUomConversion(id: string, data: Prisma.UomConversionUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.uomConversion, id, 'UomConversion');
     return this.prisma.uomConversion.update({ where: { id }, data });
   }

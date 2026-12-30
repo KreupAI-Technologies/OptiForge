@@ -39,7 +39,6 @@ interface UOM {
   statistics: {
     itemCount: number;
     conversionCount: number;
-    lastUsed: string;
   };
   createdAt: string;
   updatedAt: string;
@@ -56,6 +55,43 @@ interface UOMConversion {
   validTo?: string;
   status: 'active' | 'inactive';
 }
+
+/** Everything the form asks for beside code, name and status; kept in the record's `details`. */
+type UOMDetails = Pick<
+  UOM,
+  'uomType' | 'baseUnit' | 'description' | 'symbol' | 'precision' | 'rounding' | 'conversionRules' | 'displaySettings' | 'usage'
+>;
+
+/** API row to the screen's unit; a unit saved without details counts whole numbers of anything. */
+export function toUom(u: any): UOM {
+  const d: Partial<UOMDetails> = u.details ?? {};
+  return {
+    id: String(u.id),
+    uomCode: u.code ?? '',
+    uomName: u.name ?? '',
+    status: u.isActive === false ? 'inactive' : 'active',
+    uomType: d.uomType ?? 'other',
+    baseUnit: d.baseUnit ?? false,
+    description: d.description ?? '',
+    symbol: d.symbol ?? '',
+    precision: Number(d.precision ?? 0),
+    rounding: d.rounding ?? 'round',
+    conversionRules: { allowFractional: false, minValue: 0, maxValue: 0, ...d.conversionRules },
+    displaySettings: { showSymbol: true, symbolPosition: 'after', decimalPlaces: 0, ...d.displaySettings },
+    usage: { purchasing: false, sales: false, inventory: false, manufacturing: false, ...d.usage },
+    statistics: { itemCount: Number(u.itemCount ?? 0), conversionCount: Number(u.conversionCount ?? 0) },
+    createdAt: u.createdAt ? String(u.createdAt) : '',
+    updatedAt: u.updatedAt ? String(u.updatedAt) : '',
+  };
+}
+
+/** The form's unit as the API stores it. */
+export function fromUom(u: Omit<UOM, 'id' | 'statistics' | 'createdAt' | 'updatedAt'>) {
+  const { uomCode, uomName, status, uomType, baseUnit, description, symbol, precision, rounding, conversionRules, displaySettings, usage } = u;
+  const details: UOMDetails = { uomType, baseUnit, description, symbol, precision, rounding, conversionRules, displaySettings, usage };
+  return { code: uomCode.trim(), name: uomName.trim(), isActive: status === 'active', details };
+}
+
 const roundingOptions = ['round', 'round_up', 'round_down'];
 
 export default function UOMMaster() {
@@ -81,41 +117,7 @@ export default function UOMMaster() {
       setLoadError(null);
       try {
         const rows = await commonMastersService.getAllUoms('default-company-id');
-        const mapped: UOM[] = (rows ?? []).map((u: any) => ({
-          id: String(u.id),
-          uomCode: u.code ?? u.uomCode ?? '',
-          uomName: u.name ?? u.uomName ?? '',
-          uomType: (u.uomType ?? u.type ?? 'other') as UOM['uomType'],
-          baseUnit: Boolean(u.baseUnit ?? u.isBaseUnit ?? false),
-          status: String(u.status ?? '').toUpperCase() === 'INACTIVE' ? 'inactive' : 'active',
-          description: u.description ?? '',
-          symbol: u.symbol ?? '',
-          precision: Number(u.precision ?? 0),
-          rounding: (u.rounding ?? 'round') as UOM['rounding'],
-          conversionRules: {
-            allowFractional: Boolean(u.allowFractional ?? false),
-            minValue: Number(u.minValue ?? 0),
-            maxValue: Number(u.maxValue ?? 0),
-          },
-          displaySettings: {
-            showSymbol: Boolean(u.showSymbol ?? true),
-            symbolPosition: (u.symbolPosition ?? 'after') as 'before' | 'after',
-            decimalPlaces: Number(u.decimalPlaces ?? u.precision ?? 0),
-          },
-          usage: {
-            purchasing: Boolean(u.usagePurchasing ?? u.usage?.purchasing ?? false),
-            sales: Boolean(u.usageSales ?? u.usage?.sales ?? false),
-            inventory: Boolean(u.usageInventory ?? u.usage?.inventory ?? false),
-            manufacturing: Boolean(u.usageManufacturing ?? u.usage?.manufacturing ?? false),
-          },
-          statistics: {
-            itemCount: Number(u.itemCount ?? 0),
-            conversionCount: Number(u.conversionCount ?? 0),
-            lastUsed: u.lastUsed ? String(u.lastUsed) : '',
-          },
-          createdAt: u.createdAt ? String(u.createdAt) : '',
-          updatedAt: u.updatedAt ? String(u.updatedAt) : '',
-        }));
+        const mapped = (rows ?? []).map(toUom);
         setUOMs(mapped);
       } catch (err) {
         setLoadError(err instanceof Error ? err.message : 'Failed to load UOMs');
@@ -128,15 +130,16 @@ export default function UOMMaster() {
   const loadConversions = async () => {
     try {
       const rows = await commonMastersService.getAllUomConversions(companyId);
-      const mapped: UOMConversion[] = (rows ?? []).map((c: any) => ({
+      const mapped: UOMConversion[] = (rows ?? []).map((c) => ({
         id: String(c.id),
         fromUOM: String(c.fromUomId ?? c.fromUom?.id ?? ''),
         toUOM: String(c.toUomId ?? c.toUom?.id ?? ''),
-        factor: Number(c.conversionFactor ?? c.factor ?? 0),
-        isReversible: Boolean(c.isReversible ?? false),
-        validFrom: c.validFrom ? String(c.validFrom) : '',
-        validTo: c.validTo ? String(c.validTo) : undefined,
-        status: c.isActive === false ? 'inactive' : 'active',
+        factor: Number(c.conversionFactor ?? (c as { factor?: number }).factor ?? 0),
+        formula: c.details?.formula ?? '',
+        isReversible: c.details?.isReversible ?? false,
+        validFrom: c.details?.validFrom ?? '',
+        validTo: c.details?.validTo || undefined,
+        status: c.details?.status ?? 'active',
       }));
       setConversions(mapped);
     } catch (error) {
@@ -196,20 +199,13 @@ export default function UOMMaster() {
 
   const handleSaveUOM = async (uomData: any) => {
     try {
-      const isActive = uomData.status ? uomData.status === 'active' : true;
-      if (editingUOM) {
-        await commonMastersService.updateUom(editingUOM.id, {
-          code: uomData.uomCode,
-          name: uomData.uomName,
-          isActive,
-        });
-      } else {
-        await commonMastersService.createUom({
-          code: uomData.uomCode,
-          name: uomData.uomName,
-          companyId: 'default-company-id',
-        });
+      const body = fromUom(uomData);
+      if (!body.code || !body.name) {
+        alert('Enter a code and a name.');
+        return;
       }
+      if (editingUOM) await commonMastersService.updateUom(editingUOM.id, body);
+      else await commonMastersService.createUom({ ...body, companyId: 'default-company-id' });
       setShowModal(false);
       await loadUOMs();
     } catch (error) {
@@ -241,17 +237,21 @@ export default function UOMMaster() {
 
   const handleSaveConversion = async (conversionData: any) => {
     try {
+      const { formula, isReversible, validFrom, validTo, status } = conversionData;
+      const details = { formula, isReversible, validFrom, validTo, status };
       if (editingConversion) {
         await commonMastersService.updateUomConversion(editingConversion.id, {
           fromUomId: conversionData.fromUOM,
           toUomId: conversionData.toUOM,
           conversionFactor: Number(conversionData.factor),
+          details,
         });
       } else {
         await commonMastersService.createUomConversion({
           fromUomId: conversionData.fromUOM,
           toUomId: conversionData.toUOM,
           conversionFactor: Number(conversionData.factor),
+          details,
           companyId,
         });
       }
@@ -460,7 +460,6 @@ export default function UOMMaster() {
                     <td>
                       <div className="text-gray-900">{uom.statistics.itemCount} items</div>
                       <div className="text-gray-500">{uom.statistics.conversionCount} conversions</div>
-                      <div className="text-gray-500">Last: {uom.statistics.lastUsed}</div>
                     </td>
                     <td>
                       <span className={getStatusBadge(uom.status)}>
@@ -539,7 +538,7 @@ export default function UOMMaster() {
                       )}
                     </td>
                     <td>
-                      <div className="text-gray-900">From: {conversion.validFrom}</div>
+                      <div className="text-gray-900">{conversion.validFrom ? `From: ${conversion.validFrom}` : 'Always'}</div>
                       {conversion.validTo && (
                         <div className="text-gray-500">To: {conversion.validTo}</div>
                       )}
@@ -629,11 +628,6 @@ function UOMModal({ uom, onSave, onClose, activeTab, setActiveTab }: UOMModalPro
       sales: true,
       inventory: true,
       manufacturing: false
-    },
-    statistics: uom?.statistics || {
-      itemCount: 0,
-      conversionCount: 0,
-      lastUsed: new Date().toISOString().split('T')[0]
     }
   });
 

@@ -633,6 +633,8 @@ model Uom {
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
   isActive  Boolean @default(true)
+  /// Type, symbol, precision, rounding, limits, display and usage of the unit form.
+  details   Json?
 
   conversionsFrom UomConversion[] @relation("FromUom")
   conversionsTo   UomConversion[] @relation("ToUom")
@@ -653,6 +655,8 @@ model UomConversion {
   toUomId   String
   toUom     Uom     @relation("ToUom", fields: [toUomId], references: [id])
   factor    Float
+  /// Formula, validity, reversible and status of the conversion form.
+  details   Json?
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
 

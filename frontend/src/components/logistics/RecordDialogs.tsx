@@ -43,12 +43,16 @@ const firstOption = (f: FieldDef): string | undefined => {
 };
 
 /** Values typed into the form, converted to what the API expects. */
-function collect(fields: FieldDef[], raw: Record<string, string | boolean>): FormValues {
+export function collect(fields: FieldDef[], raw: Record<string, string | boolean>, before?: Record<string, unknown>): FormValues {
   const out: FormValues = {};
   for (const f of fields) {
     const v = raw[f.name];
     if (f.type === 'checkbox') out[f.name] = Boolean(v);
-    else if (v === '' || v === undefined) continue;
+    else if (v === '' || v === undefined) {
+      // Emptied while editing: say so, or the old value stays.
+      const had = before?.[f.name];
+      if (before?.id && had !== undefined && had !== null && had !== '') out[f.name] = null;
+    }
     else if (f.type === 'number') out[f.name] = Number(v);
     else if (f.type === 'datetime-local') out[f.name] = new Date(String(v)).toISOString();
     else if (f.type === 'date' && f.asDateTime) out[f.name] = `${String(v)}T00:00:00.000Z`;
@@ -111,7 +115,7 @@ export function RecordFormDialog({
     setBusy(true);
     setError(null);
     try {
-      await onSubmit(collect(fields, raw));
+      await onSubmit(collect(fields, raw, initial));
       onClose();
     } catch (e) {
       setError(errorMessage(e));

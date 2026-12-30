@@ -108,6 +108,9 @@ export interface SuggestedReply {
 
 export const CONDITION_FIELDS = ['Priority', 'Status', 'Channel', 'Ticket Type', 'Category', 'Subject', 'Description', 'Tags', 'Customer', 'Team'];
 export const CONDITION_OPERATORS = ['equals', 'not equals', 'contains', 'not contains', 'in', 'starts with'];
+/** The choices plus the stored value, so a select never shows a choice the record does not hold. */
+export const withCurrent = (choices: string[], current: string | null | undefined) =>
+  !current || choices.includes(current) ? choices : [...choices, current];
 export const RULE_TRIGGERS = ['Ticket Created', 'Ticket Updated', 'SLA Threshold', 'Status Changed', 'Time-based'];
 export const RULE_ACTIONS = ['Assign', 'Escalate', 'Update Status', 'Set Priority', 'Add Tag', 'Add Note', 'Notify', 'Send Email'];
 export const ASSIGNMENT_LOGICS = ['Round Robin', 'Load Balancing', 'Skill-based', 'Availability', 'Manual'];

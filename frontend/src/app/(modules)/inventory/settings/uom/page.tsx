@@ -42,22 +42,28 @@ export default function UOMPage() {
   const [modalTargetId, setModalTargetId] = useState<number | string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const mapUom = (row: any): UnitOfMeasure => ({
+  const mapUom = (row: any, conversions: any[]): UnitOfMeasure => {
+    const conversion = conversions.find((c) => c?.fromUomId === row?.id);
+    return {
     id: row?.id ?? row?._id ?? '',
     code: row?.code ?? row?.symbol ?? row?.abbreviation ?? '',
     name: row?.name ?? '',
-    uomType: (row?.uomType ?? row?.type ?? 'quantity') as UnitOfMeasure['uomType'],
-    baseUnit: row?.baseUnit ?? row?.baseUom ?? undefined,
-    conversionFactor: row?.conversionFactor ?? undefined,
-    decimalPlaces: row?.decimalPlaces ?? 0,
+    uomType: (row?.details?.uomType === 'count' ? 'quantity' : row?.details?.uomType ?? 'quantity') as UnitOfMeasure['uomType'],
+    baseUnit: conversion?.toUom?.code,
+    conversionFactor: conversion ? Number(conversion.factor) : undefined,
+    decimalPlaces: row?.details?.displaySettings?.decimalPlaces ?? 0,
     status: (row?.status ?? (row?.isActive === false ? 'inactive' : 'active')) as UnitOfMeasure['status'],
-    usageCount: row?.usageCount ?? 0,
-  });
+    usageCount: row?.itemCount ?? 0,
+    };
+  };
 
   const fetchUoms = async () => {
     try {
-      const rows = await commonMastersService.getAllUoms(COMPANY_ID);
-      setUoms(Array.isArray(rows) ? rows.map(mapUom) : []);
+      const [rows, conversions] = await Promise.all([
+        commonMastersService.getAllUoms(COMPANY_ID),
+        commonMastersService.getAllUomConversions(COMPANY_ID),
+      ]);
+      setUoms(rows.map((row) => mapUom(row, conversions)));
     } catch (error) {
       console.error('Failed to load UOMs', error);
       setUoms([]);
