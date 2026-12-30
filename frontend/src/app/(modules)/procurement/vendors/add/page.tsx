@@ -3,7 +3,7 @@
 import { isGst, isMobile, isPan, isPostalCode, vendorPayload } from '@/lib/procurement/vendor-record';
 import { storeDocuments } from '@/lib/procurement/vendor-documents';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { vendorService } from '@/services/VendorService';
 import {
@@ -423,15 +423,15 @@ export default function VendorAddPage() {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
+  // Set once the vendor exists, so that a retry after a failed upload does not add it twice.
+  const createdId = useRef<string | null>(null);
   const store = async () => {
-    const created = await vendorService.createVendor({
-      ...vendorPayload(formData),
-      rating: formData.initialRating,
-      currency: companyCurrency(),
-    });
+    const body = { ...vendorPayload(formData), rating: formData.initialRating, currency: companyCurrency() };
+    if (createdId.current) await vendorService.updateVendor(createdId.current, body as any);
+    else createdId.current = (await vendorService.createVendor(body)).id;
     if ((formData.documents ?? []).length) {
-      const documents = await storeDocuments(created.id, formData.documents);
-      await vendorService.updateVendor(created.id, { documents } as any);
+      const documents = await storeDocuments(createdId.current, formData.documents);
+      await vendorService.updateVendor(createdId.current, { documents } as any);
     }
   };
 

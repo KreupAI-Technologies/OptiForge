@@ -19,7 +19,7 @@ export class ContactRoleService {
       this.prisma.crmContact.findMany({ where: { isActive: true } }),
       this.prisma.crmOpportunity.findMany({
         where: { isActive: true, contactId: { not: null } },
-        select: { contactId: true, stage: true, amount: true },
+        select: { contactId: true, stage: true, amount: true, currency: true },
       }),
     ]);
     return roles.map((role) => ({ ...role, ...roleMembers(role.name, contacts, deals) }));

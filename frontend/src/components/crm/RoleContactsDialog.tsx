@@ -17,7 +17,9 @@ export interface RoleContact {
   title: string | null;
   openDeals: number;
   wonDeals: number;
-  totalValue: number;
+  /** Null when the deals are in different currencies. */
+  totalValue: number | null;
+  currency: string | null;
 }
 
 const messageOf = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
@@ -116,7 +118,7 @@ export function RoleContactsDialog({
                 {[
                   ['Open deals', c.openDeals],
                   ['Won deals', c.wonDeals],
-                  ['Deal value', compactMoney(c.totalValue)],
+                  ['Deal value', c.totalValue === null ? 'Several currencies' : compactMoney(c.totalValue, c.currency)],
                 ].map(([label, figure]) => (
                   <div key={label}>
                     <dt className="text-xs text-gray-600">{label}</dt>

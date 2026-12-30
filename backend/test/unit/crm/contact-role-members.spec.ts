@@ -30,4 +30,18 @@ describe('contacts of a role', () => {
       winRate: null,
     });
   });
+
+  it('gives no total for deals in different currencies', () => {
+    const mixed = [
+      { contactId: 'a', stage: 'proposal', amount: 100, currency: 'EUR' },
+      { contactId: 'a', stage: 'proposal', amount: 100, currency: 'USD' },
+    ];
+    const result = roleMembers('Economic Buyer', contacts, mixed);
+    expect(result).toMatchObject({ avgDealSize: null, dealCurrency: null, dealCount: 2 });
+    expect(result.contacts[0].totalValue).toBeNull();
+    expect(roleMembers('Economic Buyer', contacts, mixed.slice(0, 1))).toMatchObject({
+      avgDealSize: 100,
+      dealCurrency: 'EUR',
+    });
+  });
 });

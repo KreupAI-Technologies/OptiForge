@@ -22,6 +22,7 @@ interface ContactRole {
   contactCount: number;
   dealCount: number;
   avgDealSize: number | null;
+  dealCurrency: string | null;
   winRate: number | null;
 }
 
@@ -178,7 +179,7 @@ export default function ContactRolesPage() {
               {[
                 ['Contacts', role.contactCount],
                 ['Deals', role.dealCount],
-                ['Average deal', role.avgDealSize === null ? '-' : compactMoney(role.avgDealSize)],
+                ['Average deal', role.avgDealSize !== null ? compactMoney(role.avgDealSize, role.dealCurrency) : role.dealCount ? 'Several currencies' : '-'],
                 ['Won of closed', role.winRate === null ? '-' : `${role.winRate}%`],
               ].map(([label, value]) => (
                 <div key={label}>
