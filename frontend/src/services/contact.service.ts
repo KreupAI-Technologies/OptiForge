@@ -11,7 +11,8 @@ import { crmService } from './crm.service';
 
 export type ContactType = 'primary' | 'secondary' | 'billing' | 'technical';
 export type ContactStatus = 'active' | 'inactive' | 'vip';
-export type ContactRole = 'Decision Maker' | 'Influencer' | 'User' | 'Gatekeeper' | 'Technical Buyer' | 'Economic Buyer';
+/** The name of a contact role (CRM > Contacts > Roles). */
+export type ContactRole = string;
 export type Department = 'Sales' | 'Marketing' | 'IT' | 'Finance' | 'Operations' | 'HR' | 'Executive';
 
 export interface ContactRoleData {

@@ -92,18 +92,18 @@ export default function AddEquipmentRatePage() {
         monthlyRate: parseFloat(calculateMonthlyRate()),
         isActive: status === 'active',
         description: specifications || undefined,
-        // Equipment-specific extras spread onto the payload
-        dailyMultiplier: parseFloat(dailyMultiplier),
-        weeklyMultiplier: parseFloat(weeklyMultiplier),
-        monthlyMultiplier: parseFloat(monthlyMultiplier),
-        operatorIncluded,
-        fuelIncluded,
-        minimumHours: parseInt(minimumHours),
-        effectiveFrom: effectiveFrom || undefined,
-        status,
-        notes,
         specifications,
-        maintenanceSchedule,
+        details: {
+          dailyMultiplier: parseFloat(dailyMultiplier),
+          weeklyMultiplier: parseFloat(weeklyMultiplier),
+          monthlyMultiplier: parseFloat(monthlyMultiplier),
+          operatorIncluded,
+          fuelIncluded,
+          minimumHours: parseInt(minimumHours) || 0,
+          effectiveFrom,
+          notes,
+          maintenanceSchedule,
+        },
       } as any)
       router.push('/estimation/rates/equipment')
     } catch (error) {

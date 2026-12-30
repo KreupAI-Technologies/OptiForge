@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 
 // ==================== TypeScript Interfaces ====================
@@ -214,7 +215,7 @@ class CostEstimateService {
       process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID ||
       companyId ||
       'default';
-    const res = await fetch(
+    const res = await sessionFetch(
       `${base}${this.baseUrl}/${id}/export?format=${encodeURIComponent(format)}`,
       {
         method: 'GET',

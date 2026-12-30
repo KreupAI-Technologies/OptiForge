@@ -2,11 +2,13 @@
 // Talks directly to the NestJS domain backend (raw ORM array responses),
 // so it uses a plain fetch helper rather than the {success,data}-wrapping apiClient.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function request<T = any>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'GET',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -18,7 +20,7 @@ async function request<T = any>(path: string): Promise<T> {
 }
 
 async function post<T = any>(path: string, body: any): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -31,7 +33,7 @@ async function post<T = any>(path: string, body: any): Promise<T> {
 }
 
 async function put<T = any>(path: string, body: any): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -44,7 +46,7 @@ async function put<T = any>(path: string, body: any): Promise<T> {
 }
 
 async function del(path: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -58,7 +60,7 @@ async function del(path: string): Promise<void> {
 // Content-Type (with boundary) automatically when the body is FormData, so we
 // must NOT set it manually here.
 async function postForm<T = any>(path: string, form: FormData): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     credentials: 'include',
     body: form,

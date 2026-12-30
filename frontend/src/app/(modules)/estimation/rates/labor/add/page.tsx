@@ -80,15 +80,11 @@ export default function AddLaborRatePage() {
         isActive: status === 'active',
         effectiveFrom: effectiveFrom || undefined,
         description: certifications || undefined,
-        // Labor-specific extras spread onto the payload
-        skillLevel,
-        holidayRate: parseFloat(calculateHolidayRate()),
+        // The labour list reads the skill level and the holiday rate from these two.
+        subCategory: skillLevel,
+        maximumRate: parseFloat(calculateHolidayRate()),
         overtimeMultiplier: parseFloat(overtimeMultiplier),
-        holidayMultiplier: parseFloat(holidayMultiplier),
-        department,
-        status,
         notes,
-        certifications,
       } as any)
       router.push('/estimation/rates/labor')
     } catch (error) {

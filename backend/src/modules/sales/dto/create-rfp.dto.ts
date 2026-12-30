@@ -5,6 +5,7 @@ import {
   IsDateString,
   IsNumber,
   IsArray,
+  ValidateIf,
   ValidateNested,
   IsEmail,
   Min,
@@ -95,8 +96,9 @@ export class CreateRFPDto {
   @IsOptional()
   contactPerson?: string;
 
+  // Forms send '' for an address that was left out or cleared.
+  @ValidateIf((_, v) => v !== undefined && v !== null && v !== '')
   @IsEmail()
-  @IsOptional()
   contactEmail?: string;
 
   @IsString()

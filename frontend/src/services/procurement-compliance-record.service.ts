@@ -3,6 +3,8 @@
 // Endpoint source of truth: procurement/controllers/procurement-compliance-record.controller.ts
 //   @Controller('procurement/compliance-records')
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
@@ -25,7 +27,7 @@ export type UpsertComplianceRecordPayload = Partial<
 > & { requirement: string };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',

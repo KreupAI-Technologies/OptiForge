@@ -11,6 +11,8 @@
  * `{ data: [] }` envelope and always resolves to an array.
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -21,7 +23,7 @@ const DEFAULT_COMPANY_ID =
 
 /** Downloads a file response under the name the server sent. */
 async function saveBlob(path: string, fallback: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' });
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, { credentials: 'include' });
   if (!res.ok) {
     let message = `Download failed (${res.status})`;
     try {
@@ -45,7 +47,7 @@ async function saveBlob(path: string, fallback: string): Promise<void> {
 }
 
 async function request<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });
@@ -60,7 +62,7 @@ async function sendRequest<T>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: Record<string, any>,
 ): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     method,
     headers: { 'Content-Type': 'application/json' },

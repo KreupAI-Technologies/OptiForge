@@ -4,13 +4,15 @@
  * (NestJS domain backend, /api/v1/packaging).
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
   'http://localhost:3001/api/v1';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await sessionFetch(`${API_BASE_URL}${path}`, {
       credentials: 'include',
     ...options,
     headers: {

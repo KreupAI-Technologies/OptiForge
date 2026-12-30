@@ -8,6 +8,8 @@
  * NestJS domain backend base URL (OptiForge HR module). Performance goals & reviews
  * target the real NestJS controllers under `${API_BASE_URL}/hr/...`.
  */
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -19,7 +21,7 @@ const COMPANY_ID = 'company-1';
  * for the Keycloak JWT cookie, the signed-in company (the server resolves it) (mirroring the other HR services).
  */
 function perfFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API_BASE_URL}${path}`, {
+  return sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     ...init,
     headers: {
@@ -570,7 +572,7 @@ export class PerformanceManagementService {
     const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
     const params = new URLSearchParams(filters ?? {});
     const qs = params.toString();
-    const response = await fetch(`${base}/hr/performance-reviews${qs ? `?${qs}` : ''}`, {
+    const response = await sessionFetch(`${base}/hr/performance-reviews${qs ? `?${qs}` : ''}`, {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
@@ -588,7 +590,7 @@ export class PerformanceManagementService {
    */
   static async getHrPerformanceReviewById(id: string): Promise<any> {
     const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-    const response = await fetch(`${base}/hr/performance-reviews/${id}`, {
+    const response = await sessionFetch(`${base}/hr/performance-reviews/${id}`, {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
@@ -604,7 +606,7 @@ export class PerformanceManagementService {
    */
   static async updateHrPerformanceReview(id: string, data: Record<string, any>): Promise<any> {
     const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-    const response = await fetch(`${base}/hr/performance-reviews/${id}`, {
+    const response = await sessionFetch(`${base}/hr/performance-reviews/${id}`, {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -623,7 +625,7 @@ export class PerformanceManagementService {
    */
   static async createHrPerformanceReview(data: Record<string, any>): Promise<any> {
     const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-    const response = await fetch(`${base}/hr/performance-reviews`, {
+    const response = await sessionFetch(`${base}/hr/performance-reviews`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

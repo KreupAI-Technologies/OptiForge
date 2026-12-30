@@ -1,0 +1,62 @@
+/**
+ * The contacts that play a role: those given the role on the Contacts screen
+ * (crm_contacts.roles), and those whose job title is the role's name.
+ */
+interface RoleContact {
+  id: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  mobile?: string | null;
+  position?: string | null;
+  customerName?: string | null;
+  lastContactDate?: Date | string | null;
+  roles?: unknown;
+}
+interface ContactDeal {
+  contactId?: string | null;
+  stage: string;
+  amount?: unknown;
+}
+
+const same = (a: unknown, b: string) =>
+  typeof a === 'string' && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+export function playsRole(contact: RoleContact, role: string): boolean {
+  const given = Array.isArray(contact.roles) ? contact.roles : [];
+  return given.some((r) => same(r?.role, role)) || same(contact.position, role);
+}
+
+const value = (deals: ContactDeal[]) => deals.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+
+/** Contacts of a role with their deals, and what those deals come to. */
+export function roleMembers(role: string, contacts: RoleContact[], deals: ContactDeal[]) {
+  const members = contacts.filter((c) => playsRole(c, role));
+  const ids = new Set(members.map((c) => c.id));
+  const own = deals.filter((d) => d.contactId && ids.has(d.contactId));
+  const won = own.filter((d) => d.stage === 'closed_won').length;
+  const closed = own.filter((d) => d.stage === 'closed_won' || d.stage === 'closed_lost').length;
+  return {
+    contactCount: members.length,
+    dealCount: own.length,
+    avgDealSize: own.length ? Math.round(value(own) / own.length) : null,
+    /** Won deals among the closed ones, in percent. */
+    winRate: closed ? Math.round((won / closed) * 1000) / 10 : null,
+    contacts: members.map((c) => {
+      const mine = deals.filter((d) => d.contactId === c.id);
+      return {
+        id: c.id,
+        name: [c.firstName, c.lastName].filter(Boolean).join(' '),
+        email: c.email ?? null,
+        phone: c.phone ?? c.mobile ?? null,
+        company: c.customerName ?? null,
+        title: c.position ?? null,
+        lastContactDate: c.lastContactDate ?? null,
+        openDeals: mine.filter((d) => !d.stage.startsWith('closed_')).length,
+        wonDeals: mine.filter((d) => d.stage === 'closed_won').length,
+        totalValue: value(mine),
+      };
+    }),
+  };
+}

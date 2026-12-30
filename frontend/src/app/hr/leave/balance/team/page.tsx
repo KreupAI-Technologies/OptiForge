@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useMemo } from 'react';
@@ -32,7 +33,7 @@ export default function TeamLeaveBalancePage() {
     let cancelled = false;
     const load = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/hr/leave-balances`, { credentials: 'include' });
+        const res = await sessionFetch(`${API_BASE_URL}/hr/leave-balances`, { credentials: 'include' });
         if (!res.ok) {
           if (!cancelled) setTeamMembers([]);
           return;

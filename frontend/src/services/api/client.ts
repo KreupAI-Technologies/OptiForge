@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { config } from '@/lib/config';
 
 // Base API URL — reads from env variable set in .env.local
@@ -39,14 +40,6 @@ async function parseError(response: Response): Promise<ApiError> {
     return new ApiError(response.status, message, body);
 }
 
-/** Redirect to login when the server returns 401 */
-function handle401(): void {
-    if (typeof window !== 'undefined') {
-        localStorage.removeItem('user');
-        window.location.href = '/login';
-    }
-}
-
 /** Shared fetch options used on every request */
 function baseOptions(): RequestInit {
     return {
@@ -71,10 +64,6 @@ export class ApiClient {
     }
 
     private async handleResponse<T>(response: Response): Promise<ApiResponse<T>> {
-        if (response.status === 401) {
-            handle401();
-            throw new ApiError(401, 'Unauthorized');
-        }
         if (!response.ok) {
             throw await parseError(response);
         }
@@ -90,7 +79,7 @@ export class ApiClient {
     }
 
     async get<T>(endpoint: string): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await sessionFetch(`${this.baseUrl}${endpoint}`, {
             credentials: 'include',
             method: 'GET',
             ...baseOptions(),
@@ -99,7 +88,7 @@ export class ApiClient {
     }
 
     async post<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await sessionFetch(`${this.baseUrl}${endpoint}`, {
             credentials: 'include',
             method: 'POST',
             ...withBody(data),
@@ -108,7 +97,7 @@ export class ApiClient {
     }
 
     async put<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await sessionFetch(`${this.baseUrl}${endpoint}`, {
             credentials: 'include',
             method: 'PUT',
             ...withBody(data),
@@ -117,7 +106,7 @@ export class ApiClient {
     }
 
     async patch<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await sessionFetch(`${this.baseUrl}${endpoint}`, {
             credentials: 'include',
             method: 'PATCH',
             ...withBody(data),
@@ -126,7 +115,7 @@ export class ApiClient {
     }
 
     async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+        const response = await sessionFetch(`${this.baseUrl}${endpoint}`, {
             credentials: 'include',
             method: 'DELETE',
             ...baseOptions(),
@@ -141,7 +130,7 @@ export class ApiClient {
         data?: unknown;
         headers?: Record<string, string>;
     }): Promise<ApiResponse<T>> {
-        const response = await fetch(`${this.baseUrl}${options.url}`, {
+        const response = await sessionFetch(`${this.baseUrl}${options.url}`, {
             credentials: 'include',
             method: options.method,
             ...baseOptions(),

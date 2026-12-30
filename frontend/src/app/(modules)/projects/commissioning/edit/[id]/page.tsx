@@ -48,6 +48,12 @@ const statusMap: Record<string, string> = {
   Completed: 'completed', Failed: 'failed', Rescheduled: 'rescheduled',
 };
 
+/** The spelling the records are kept in. */
+const storedStatus: Record<string, string> = {
+  scheduled: 'Scheduled', in_progress: 'In Progress',
+  completed: 'Completed', failed: 'Failed', rescheduled: 'Rescheduled',
+};
+
 function toStr(v: unknown): string {
   return v == null ? '' : String(v);
 }
@@ -77,9 +83,9 @@ export default function EditCommissioningPage({ params: paramsPromise }: { param
         }
         const rawStatus = toStr(c.status);
         setForm({
-          projectCode: toStr(c.projectCode ?? c.systemCode ?? c.activityNumber),
+          projectCode: toStr(c.projectCode),
           projectName: toStr(c.projectName ?? c.equipmentSystem),
-          siteLocation: toStr(c.siteLocation ?? c.location),
+          siteLocation: toStr(c.siteLocation),
           commissioningDate: (c.commissioningDate ?? c.scheduledDate) ? String(c.commissioningDate ?? c.scheduledDate).slice(0, 10) : '',
           commissioningEngineer: toStr(c.commissioningEngineer ?? c.engineer),
           clientRepresentative: toStr(c.clientRepresentative ?? c.clientRep),
@@ -91,7 +97,7 @@ export default function EditCommissioningPage({ params: paramsPromise }: { param
           issuesFound: toStr(c.issuesFound ?? c.failedChecks),
           resolvedIssues: toStr(c.resolvedIssues),
           documentStatus: toStr(c.documentStatus) || 'pending',
-          handoverDate: (c.handoverDate ?? c.actualDate) ? String(c.handoverDate ?? c.actualDate).slice(0, 10) : '',
+          handoverDate: c.handoverDate ? String(c.handoverDate).slice(0, 10) : '',
         });
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load commissioning record');
@@ -117,7 +123,8 @@ export default function EditCommissioningPage({ params: paramsPromise }: { param
     return Object.keys(errs).length === 0;
   };
 
-  const numOrUndef = (v: string) => (v === '' ? undefined : Number(v));
+  const numOrNull = (v: string) => (v === '' ? null : Number(v))
+  const count = (v: string) => Number(v || 0);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,21 +134,21 @@ export default function EditCommissioningPage({ params: paramsPromise }: { param
     setSubmitting(true);
     try {
       const payload: Partial<PmCommissioningRecord> = {
-        projectCode: (form.projectCode ?? '').trim() || undefined,
-        projectName: (form.projectName ?? '').trim(),
-        siteLocation: (form.siteLocation ?? '').trim() || undefined,
-        commissioningDate: form.commissioningDate || undefined,
-        commissioningEngineer: (form.commissioningEngineer ?? '').trim() || undefined,
-        clientRepresentative: (form.clientRepresentative ?? '').trim() || undefined,
-        status: form.status,
-        testsPassed: numOrUndef(form.testsPassed),
-        totalTests: numOrUndef(form.totalTests),
-        equipmentCount: numOrUndef(form.equipmentCount),
-        commissionedEquipment: numOrUndef(form.commissionedEquipment),
-        issuesFound: numOrUndef(form.issuesFound),
-        resolvedIssues: numOrUndef(form.resolvedIssues),
+        projectCode: form.projectCode.trim() || null,
+        projectName: form.projectName.trim(),
+        siteLocation: form.siteLocation.trim() || null,
+        scheduledDate: form.commissioningDate || null,
+        engineer: form.commissioningEngineer.trim() || null,
+        clientRep: form.clientRepresentative.trim() || null,
+        status: storedStatus[form.status] ?? form.status,
+        passedChecks: count(form.testsPassed),
+        totalChecks: count(form.totalTests),
+        equipmentCount: numOrNull(form.equipmentCount),
+        commissionedEquipment: numOrNull(form.commissionedEquipment),
+        failedChecks: count(form.issuesFound),
+        resolvedIssues: numOrNull(form.resolvedIssues),
         documentStatus: form.documentStatus,
-        handoverDate: form.handoverDate || undefined,
+        handoverDate: form.handoverDate || null,
       };
       const updated = await projectManagementService.updateCommissioning(params.id, payload);
       if (!updated) throw new Error('Server did not return the updated commissioning record');

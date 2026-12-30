@@ -3,6 +3,7 @@
  * Comprehensive service for all CRM module API operations
  */
 
+import { sessionFetch } from '@/lib/session';
 import { CUSTOMER } from '@/lib/crm/customer-record';
 import { fromRecord, toRecord, toRecordUpdate, type RecordShape } from '@/lib/record-shape';
 
@@ -17,7 +18,7 @@ const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'test';
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
     credentials: 'include',
     ...options,
     headers: {

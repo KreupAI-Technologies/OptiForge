@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { toDepartmentApi } from './department.service';
 /**
  * HR Pages Service
@@ -34,7 +35,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const companyId = getCompanyId();
   const sep = path.includes('?') ? '&' : '?';
   const url = `${API_BASE_URL}${path}${sep}companyId=${encodeURIComponent(companyId)}`;
-  const response = await fetch(url, {
+  const response = await sessionFetch(url, {
     ...options,
     credentials: 'include',
     headers: {

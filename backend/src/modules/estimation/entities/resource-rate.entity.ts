@@ -59,12 +59,9 @@ export class ResourceRate {
   @Column({ type: 'varchar', nullable: true })
   subCategory: string;
 
-  @Column({
-    type: 'enum',
-    enum: RateUnit,
-    default: RateUnit.EACH,
-  })
-  unit: RateUnit;
+  /** One of the company's units of measure (KG, PCS), or a RateUnit such as Hour. */
+  @Column({ type: 'varchar', length: 50, default: RateUnit.EACH })
+  unit: string;
 
   @Column({ default: 'INR' })
   currency: string;
@@ -319,6 +316,10 @@ export class EquipmentRate {
   @Column({ type: 'varchar', nullable: true })
   createdBy: string;
 
+  /** What the entry form asks for beyond the columns above. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
@@ -381,6 +382,10 @@ export class SubcontractorRate {
 
   @Column({ type: 'varchar', nullable: true })
   createdBy: string;
+
+  /** What the entry form asks for beyond the columns above. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

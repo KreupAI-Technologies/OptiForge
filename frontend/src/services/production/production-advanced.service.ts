@@ -6,10 +6,12 @@
 // envelope), so this client uses a small fetch helper with the auth cookie,
 // like production-orphan.service.ts.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function call<T = any>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

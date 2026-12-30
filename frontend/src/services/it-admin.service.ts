@@ -1,6 +1,8 @@
 // IT-Admin Service
 // Typed fetch client for net-new it-admin endpoints (NestJS domain backend).
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -740,7 +742,7 @@ export interface PlatformHealth {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     // Auth is carried by the HttpOnly `access_token` cookie set on login.
     // `credentials: 'include'` attaches it so JwtAuthGuard-protected it-admin
     // endpoints (users, etc.) receive the token. Matches api-client.ts.
@@ -779,7 +781,7 @@ function qs(params?: Record<string, string | undefined>): string {
 
 /** Fetches a file download (cookie auth) and returns it with its suggested name. */
 async function downloadFile(url: string, fallbackName: string): Promise<{ blob: Blob; filename: string }> {
-  const res = await fetch(url, { credentials: 'include' });
+  const res = await sessionFetch(url, { credentials: 'include' });
   if (!res.ok) {
     let message = `Download failed (${res.status})`;
     try {
@@ -798,7 +800,7 @@ async function downloadFile(url: string, fallbackName: string): Promise<{ blob: 
 async function uploadImport<T>(url: string, file: File): Promise<T> {
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(url, { method: 'POST', body: form, credentials: 'include' });
+  const res = await sessionFetch(url, { method: 'POST', body: form, credentials: 'include' });
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = new Error(body?.message ?? `Upload failed (${res.status})`) as Error & { rowErrors?: ImportPreviewDto['errors'] };
@@ -1415,13 +1417,13 @@ class ItAdminServiceClass {
   async getPlatformHealth(): Promise<PlatformHealth> {
     const checkedAt = new Date().toISOString();
     const [ready, live] = await Promise.all([
-      fetch(`${API_BASE_URL}/health/ready`, { credentials: 'include' })
+      sessionFetch(`${API_BASE_URL}/health/ready`, { credentials: 'include' })
         .then(async (r) => (await r.json().catch(() => ({}))) as {
           status?: string;
           details?: Record<string, { status?: string; message?: string; latencyMs?: number }>;
         })
         .catch(() => null),
-      fetch(`${API_BASE_URL}/health/live`, { credentials: 'include' })
+      sessionFetch(`${API_BASE_URL}/health/live`, { credentials: 'include' })
         .then(async (r) => (r.ok ? ((await r.json()) as { uptimeSeconds?: number }) : null))
         .catch(() => null),
     ]);

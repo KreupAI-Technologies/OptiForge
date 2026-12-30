@@ -8,6 +8,8 @@
  * (no { data } envelope).
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
@@ -80,7 +82,7 @@ export class AttachmentsService {
     form.append('entityId', entityId);
     if (uploadedBy) form.append('uploadedBy', uploadedBy);
 
-    const res = await fetch(`${API_BASE_URL}/attachments`, {
+    const res = await sessionFetch(`${API_BASE_URL}/attachments`, {
       method: 'POST',
       credentials: 'include',
       headers: companyHeaders(), // no Content-Type: browser sets the multipart boundary
@@ -94,7 +96,7 @@ export class AttachmentsService {
     const url = `${API_BASE_URL}/attachments?entityType=${encodeURIComponent(
       entityType,
     )}&entityId=${encodeURIComponent(entityId)}`;
-    const res = await fetch(url, { credentials: 'include', headers: companyHeaders() });
+    const res = await sessionFetch(url, { credentials: 'include', headers: companyHeaders() });
     return asJson<Attachment[]>(res);
   }
 
@@ -116,7 +118,7 @@ export class AttachmentsService {
 
   /** Delete an attachment (row + file). */
   static async remove(id: string): Promise<{ success: boolean }> {
-    const res = await fetch(`${API_BASE_URL}/attachments/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/attachments/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: companyHeaders(),
@@ -128,7 +130,7 @@ export class AttachmentsService {
   static async parseSpreadsheet(file: File): Promise<ParsedSpreadsheet> {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${API_BASE_URL}/attachments/parse-spreadsheet`, {
+    const res = await sessionFetch(`${API_BASE_URL}/attachments/parse-spreadsheet`, {
       method: 'POST',
       credentials: 'include',
       headers: companyHeaders(),

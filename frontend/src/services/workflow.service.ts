@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 
 // ============================================================================
@@ -421,7 +422,7 @@ export class WorkflowService {
   static async getOrderTrackingById(orderId: string): Promise<OrderTrackingDetail> {
     const base =
       process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-    const response = await fetch(
+    const response = await sessionFetch(
       `${base}/api/workflow/order-tracking/${encodeURIComponent(orderId)}`,
       {
         method: 'GET',

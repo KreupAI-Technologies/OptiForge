@@ -4,6 +4,7 @@
  * (GET /finance/{statement}/export/{format}). Dates are local calendar days,
  * YYYY-MM-DD.
  */
+import { sessionFetch } from '@/lib/session';
 import { localDay } from '@/lib/local-day';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -345,7 +346,7 @@ const day = (d: string | Date) => localDay(d);
 async function get<T>(path: string, params: Record<string, string | undefined>): Promise<T> {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
-  const res = await fetch(`${API_BASE_URL}${path}${q.toString() ? `?${q}` : ''}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}${q.toString() ? `?${q}` : ''}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });
@@ -456,7 +457,7 @@ export class FinancialReportsService {
     const q = new URLSearchParams();
     if (p.startDate) q.set('startDate', day(p.startDate));
     q.set(statement === 'balance-sheet' ? 'asOfDate' : 'endDate', day(p.endDate));
-    const res = await fetch(`${API_BASE_URL}/finance/${statement}/export/${format}?${q}`, { credentials: 'include' });
+    const res = await sessionFetch(`${API_BASE_URL}/finance/${statement}/export/${format}?${q}`, { credentials: 'include' });
     if (!res.ok) throw new Error(`Export failed (${res.status})`);
     return res.blob();
   }

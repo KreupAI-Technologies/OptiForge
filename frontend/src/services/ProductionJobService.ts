@@ -6,6 +6,8 @@
 //   @Controller('api/production/jobs')  (global prefix api/v1)
 // Response envelope: { success: boolean, data: T }
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
@@ -28,7 +30,7 @@ export interface ProductionJob {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
       credentials: 'include',
     ...init,
     headers: {

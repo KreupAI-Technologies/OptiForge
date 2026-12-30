@@ -218,6 +218,56 @@ interface ProductionFloorData {
   activityTimeline: ActivityTimelineItem[];
 }
 
+/** What the production entry recorded, in the shape this screen shows. */
+function fromEntry(details: any, workCenter: string) {
+  if (!details) return {};
+  const downtime: any[] = details.downtimeEntries ?? [];
+  const hours = (type?: string) =>
+    Math.round((downtime.filter((d) => !type || d.downtimeType === type).reduce((t, d) => t + (Number(d.duration) || 0), 0) / 60) * 100) / 100;
+  const made = (Number(details.okQuantity) || 0) + (Number(details.rejectionQuantity) || 0) + (Number(details.reworkQuantity) || 0);
+  return {
+    downtimeHours: hours(),
+    plannedDowntime: hours('planned'),
+    unplannedDowntime: hours('unplanned'),
+    ...(made > 0 && { quality: Math.round((Number(details.okQuantity) / made) * 1000) / 10 }),
+    downtimeAlerts: downtime.map((d) => ({
+      id: d.id,
+      workCenter,
+      reason: d.reason,
+      startTime: d.startTime,
+      duration: `${Number(d.duration) || 0} min`,
+      severity: d.downtimeType === 'unplanned' ? 'high' : 'low',
+      status: d.endTime ? 'resolved' : 'ongoing',
+    })),
+    materialConsumption: (details.materialEntries ?? []).map((m: any) => {
+      const required = Number(m.requiredQuantity) || 0;
+      const consumed = Number(m.consumedQuantity) || 0;
+      const scrap = Number(m.scrapQuantity) || 0;
+      const share = (part: number, whole: number) => (whole ? Math.round((part / whole) * 1000) / 10 : 0);
+      return {
+        id: m.id,
+        materialCode: m.materialCode,
+        materialDescription: m.materialName,
+        requiredQuantity: required,
+        issuedQuantity: consumed,
+        consumedQuantity: consumed,
+        balanceQuantity: 0,
+        variance: consumed - required,
+        variancePercent: share(consumed - required, required),
+        scrapQuantity: scrap,
+        scrapPercent: share(scrap, consumed),
+        storageLocation: '',
+        batchNumber: m.batchNumber,
+        lotNumber: m.lotNumber,
+        expiryDate: '',
+        unitCost: 0,
+        totalCost: 0,
+        status: 'adequate',
+      };
+    }),
+  };
+}
+
 export default function ProductionFloorViewPage() {
   const params = useParams();
   const router = useRouter();
@@ -284,6 +334,7 @@ export default function ProductionFloorViewPage() {
         }
 
         if (!cancelled && raw && typeof raw === 'object') {
+          raw = { ...raw, ...fromEntry(raw.details, raw.workCenter) };
           setFloorData((prev) => {
             const num = (v: any, fallback: number) =>
               v === null || v === undefined || Number.isNaN(Number(v))

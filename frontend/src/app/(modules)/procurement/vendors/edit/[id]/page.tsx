@@ -1,6 +1,8 @@
 'use client';
 
 import { listStart } from '@/lib/option-lists';
+import { isGst, isPan, isPostalCode, toAddresses, toCertifications, toContactPersons, vendorPayload } from '@/lib/procurement/vendor-record';
+import { storeDocuments } from '@/lib/procurement/vendor-documents';
 import { Button } from '@/components/ui/button';
 import { useState, use, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -160,6 +162,7 @@ const emptyVendor: VendorFormData = {
 export default function VendorEditPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
+  const [customFields, setCustomFields] = useState<Record<string, unknown>>({});
   const [formData, setFormData] = useState<VendorFormData>(emptyVendor);
   const [newCertification, setNewCertification] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -177,7 +180,11 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
         if (!cancelled && raw) {
           const bank = raw.bankDetails ?? {};
           const terms = raw.paymentTerms ?? {};
-          const certs = raw.certifications ?? {};
+          const certs = toCertifications(raw.certifications, raw);
+          const custom = raw.customFields ?? {};
+          const contacts = toContactPersons(raw);
+          const addresses = toAddresses(raw);
+          setCustomFields(custom);
           setFormData((prev) => ({
             ...prev,
             legalName: raw.legalName ?? prev.legalName,
@@ -187,25 +194,28 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
             panNumber: raw.panNumber ?? prev.panNumber,
             cinNumber: raw.cinNumber ?? prev.cinNumber,
             msmeRegistration: raw.msmeRegistration ?? prev.msmeRegistration,
-            contactPersons: raw.contactPersons ?? prev.contactPersons,
-            addresses: raw.addresses ?? prev.addresses,
-            bankName: bank.bankName ?? prev.bankName,
+            contactPersons: contacts.length ? contacts : prev.contactPersons,
+            website: raw.website ?? prev.website,
+            qualityAcceptanceCriteria: custom.qualityAcceptanceCriteria ?? prev.qualityAcceptanceCriteria,
+            inspectionRequirements: custom.inspectionRequirements ?? prev.inspectionRequirements,
+            addresses: addresses.length ? addresses : prev.addresses,
+            bankName: bank.bankName ?? raw.bankName ?? prev.bankName,
             bankBranch: bank.branch ?? prev.bankBranch,
-            accountNumber: bank.accountNumber ?? prev.accountNumber,
-            ifscCode: bank.ifscCode ?? prev.ifscCode,
+            accountNumber: bank.accountNumber ?? raw.bankAccountNumber ?? prev.accountNumber,
+            ifscCode: bank.ifscCode ?? raw.ifscCode ?? prev.ifscCode,
             accountType: bank.accountType ?? prev.accountType,
-            paymentNetDays: terms.netDays ?? prev.paymentNetDays,
+            paymentNetDays: terms.netDays ?? terms.days ?? prev.paymentNetDays,
             paymentMethod: terms.paymentMethod ?? prev.paymentMethod,
             discountTerms: terms.discountTerms ?? prev.discountTerms,
             categories: raw.categories ?? prev.categories,
             specificMaterials: raw.specificMaterials ?? prev.specificMaterials,
-            iso9001: certs.iso9001 ?? prev.iso9001,
-            iso14001: certs.iso14001 ?? prev.iso14001,
-            ohsas18001: certs.ohsas18001 ?? prev.ohsas18001,
-            otherCertifications: certs.other ?? prev.otherCertifications,
+            iso9001: certs.iso9001,
+            iso14001: certs.iso14001,
+            ohsas18001: certs.ohsas18001,
+            otherCertifications: certs.other,
             documents: raw.documents ?? prev.documents,
             rating: raw.rating != null ? Number(raw.rating) : prev.rating,
-            status: (raw.status as VendorFormData['status']) ?? prev.status,
+            status: raw.status ? (String(raw.status).toLowerCase().replace(/\s+/g, '_') as VendorFormData['status']) : prev.status,
             notes: raw.notes ?? prev.notes,
           }));
         }
@@ -219,24 +229,9 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
     return () => { cancelled = true; };
   }, [id]);
 
-  const validateGST = (gst: string): boolean => {
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    return gstRegex.test(gst);
-  };
-
-  const validatePAN = (pan: string): boolean => {
-    const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-    return panRegex.test(pan);
-  };
-
   const validateIFSC = (ifsc: string): boolean => {
     const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
     return ifscRegex.test(ifsc);
-  };
-
-  const validatePinCode = (pin: string): boolean => {
-    const pinRegex = /^[1-9][0-9]{5}$/;
-    return pinRegex.test(pin);
   };
 
   const handleInputChange = (field: keyof VendorFormData, value: any) => {
@@ -391,14 +386,14 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
 
     if (!formData.legalName.trim()) newErrors.legalName = 'Legal name is required';
     if (!formData.tradeName.trim()) newErrors.tradeName = 'Trade name is required';
-    if (!validateGST(formData.gstNumber)) newErrors.gstNumber = 'Invalid GST number format';
-    if (!validatePAN(formData.panNumber)) newErrors.panNumber = 'Invalid PAN number format';
+    if (formData.gstNumber && !isGst(formData.gstNumber)) newErrors.gstNumber = 'Invalid GST number format';
+    if (formData.panNumber && !isPan(formData.panNumber)) newErrors.panNumber = 'Invalid PAN number format';
     if (formData.ifscCode && !validateIFSC(formData.ifscCode)) newErrors.ifscCode = 'Invalid IFSC code format';
     if ((formData.contactPersons ?? []).length === 0) newErrors.contactPersons = 'At least one contact person is required';
     if ((formData.addresses ?? []).length === 0) newErrors.addresses = 'At least one address is required';
 
     (formData.addresses ?? []).forEach((addr, index) => {
-      if (addr.pinCode && !validatePinCode(addr.pinCode)) {
+      if (addr.pinCode && !isPostalCode(addr.pinCode, addr.country)) {
         newErrors[`address_${index}_pin`] = 'Invalid PIN code';
       }
     });
@@ -411,15 +406,17 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
     if (!validateForm()) { alert('Please fix the validation errors'); return; }
     setIsSaving(true);
     try {
+      const documents = await storeDocuments(id, formData.documents ?? []);
       await vendorService.updateVendor(id, {
-        legalName: formData.legalName, tradeName: formData.tradeName, vendorCode: formData.vendorCode,
-        gstNumber: formData.gstNumber, panNumber: formData.panNumber, cinNumber: formData.cinNumber,
-        msmeRegistration: formData.msmeRegistration, contactPersons: formData.contactPersons, addresses: formData.addresses,
-        bankDetails: { bankName: formData.bankName, branch: formData.bankBranch, accountNumber: formData.accountNumber, ifscCode: formData.ifscCode, accountType: formData.accountType },
-        paymentTerms: { netDays: formData.paymentNetDays, paymentMethod: formData.paymentMethod, discountTerms: formData.discountTerms },
-        categories: formData.categories, specificMaterials: formData.specificMaterials,
-        certifications: { iso9001: formData.iso9001, iso14001: formData.iso14001, ohsas18001: formData.ohsas18001, other: formData.otherCertifications },
-        documents: formData.documents, rating: formData.rating, status: formData.status, notes: formData.notes,
+        ...vendorPayload(formData),
+        documents,
+        rating: formData.rating,
+        status: formData.status,
+        customFields: {
+          ...customFields,
+          qualityAcceptanceCriteria: formData.qualityAcceptanceCriteria,
+          inspectionRequirements: formData.inspectionRequirements,
+        },
       } as any);
       alert('Vendor updated successfully!');
       router.push(`/procurement/vendors/view/${id}`);
@@ -548,7 +545,7 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                GST Number <span className="text-red-500">*</span>
+                GST Number (Indian vendors)
               </label>
               <input
                 type="text"
@@ -564,7 +561,7 @@ export default function VendorEditPage({ params }: { params: Promise<{ id: strin
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                PAN Number <span className="text-red-500">*</span>
+                PAN Number (Indian vendors)
               </label>
               <input
                 type="text"

@@ -2,6 +2,8 @@
 // Defects are tracked as Non-Conformance Records (NCRs) in the Quality module.
 // Backend controller: @Controller('quality/non-conformance')
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // Raw ORM shape returned by GET /quality/non-conformance (partial — defensive access).
@@ -25,7 +27,7 @@ export interface RawNonConformance {
 
 export class DefectService {
   private static async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {

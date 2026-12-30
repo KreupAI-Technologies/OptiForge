@@ -110,12 +110,6 @@ const CreateIncidentPage = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const priorityMap: Record<string, 'low' | 'medium' | 'high' | 'critical'> = {
-    P0: 'critical',
-    P1: 'high',
-    P2: 'medium',
-    P3: 'low',
-  };
   const impactMap: Record<string, 'low' | 'medium' | 'high' | 'critical'> = {
     Critical: 'critical',
     High: 'high',
@@ -135,7 +129,7 @@ const CreateIncidentPage = () => {
       await ITILService.createIncident({
         title: formData.title,
         description: formData.description,
-        priority: priorityMap[formData.priority] ?? 'medium',
+        priority: formData.priority,
         impact: impactMap[formData.severity] ?? 'medium',
         urgency: impactMap[formData.severity] ?? 'medium',
         category: formData.category,
@@ -158,7 +152,6 @@ const CreateIncidentPage = () => {
       return;
     }
 
-    const priority = priorityMap[formData.priority] ?? 'medium';
     const impact = impactMap[formData.severity] ?? 'medium';
 
     setSubmitting(true);
@@ -166,11 +159,11 @@ const CreateIncidentPage = () => {
       await ITILService.createIncident({
         title: formData.title,
         description: formData.description,
-        priority,
+        priority: formData.priority,
         impact,
         urgency: impact,
         category: formData.category,
-        status: 'open',
+        status: 'new',
         reportedBy: formData.reportedBy || undefined,
         companyId: COMPANY_ID,
       });

@@ -172,6 +172,7 @@ export class RFPService {
       createdAt: rfp.createdAt,
       createdBy: rfp.createdBy,
       updatedAt: new Date().toISOString(),
+      updatedBy: actorOr(rfp.updatedBy),
       items: updateRFPDto.items
         ? updateRFPDto.items.map((item: any) => ({
             ...item,

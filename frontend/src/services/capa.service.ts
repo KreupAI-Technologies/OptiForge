@@ -2,6 +2,7 @@
 // Handles CAPA operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { sessionFetch } from '@/lib/session';
 import { capaFromApi, capaCreateToApi, capaStatusFromApi, capaTypeFromApi, rekey } from './quality-normalize';
 
 // ==================== ENUMS ====================
@@ -289,7 +290,7 @@ export class CAPAService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {

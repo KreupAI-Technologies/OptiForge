@@ -1,65 +1,29 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
-import { useState, useEffect } from 'react';
-import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Edit, Trash2, Eye, CheckCircle, XCircle, Clock } from 'lucide-react';
-import { crmService } from '@/services/crm.service';
+import { Building2, Edit, Eye, Plus, Search, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
-import { compactMoney, sharedCurrency } from '@/lib/currency';
+import { RoleContactsDialog } from '@/components/crm/RoleContactsDialog';
+import { Button } from '@/components/ui/button';
+import { compactMoney } from '@/lib/currency';
+import { dateText } from '@/lib/date-text';
+import { codeText } from '@/lib/readable';
+import { crmService } from '@/services/crm.service';
 
 interface ContactRole {
   id: string;
-  roleName: string;
-  description: string;
-  department: string;
-  level: 'executive' | 'director' | 'manager' | 'specialist' | 'coordinator';
-  contactCount: number;
-  avgDealSize: number;
-  conversionRate: number;
-  avgResponseTime: number;
-  influenceScore: number;
-  color: string;
-  isDecisionMaker: boolean;
-  isBudgetHolder: boolean;
-  isInfluencer: boolean;
-  createdDate: string;
-  status: 'active' | 'inactive'; currency?: string;
-}
-
-interface RoleContact {
-  id: string;
   name: string;
-  email: string;
-  phone: string;
-  company: string;
-  title: string;
-  roleId: string;
-  lastContact: string;
-  status: 'engaged' | 'cold' | 'hot';
-  dealsPending: number;
-  dealsClosed: number;
-  totalValue: number; currency?: string;
+  description: string | null;
+  category: string;
+  influenceLevel: number;
+  isDecisionMaker: boolean;
+  status: string;
+  createdAt: string;
+  contactCount: number;
+  dealCount: number;
+  avgDealSize: number | null;
+  winRate: number | null;
 }
-
-const toRole = (r: any): ContactRole => ({
-    id: String(r.id ?? ''),
-    roleName: r.roleName ?? r.name ?? '',
-    description: r.description ?? '',
-    department: r.department ?? r.category ?? '',
-    level: (r.level ?? 'specialist') as ContactRole['level'],
-    contactCount: r.contactCount ?? 0,
-    avgDealSize: r.avgDealSize ?? 0,
-    conversionRate: r.conversionRate ?? 0,
-    avgResponseTime: r.avgResponseTime ?? 0,
-    influenceScore: Number(r.influenceScore ?? r.influenceLevel ?? 0),
-    color: r.color ?? '',
-    isDecisionMaker: r.isDecisionMaker ?? false,
-    isBudgetHolder: r.isBudgetHolder ?? false,
-    isInfluencer: r.isInfluencer ?? false,
-    createdDate: r.createdDate ?? r.createdAt ?? '',
-    status: (r.status ?? 'active') as ContactRole['status'], currency: r.currency,
-  });
 
 const ROLE_FIELDS: FieldDef[] = [
   { key: 'name', label: 'Role name', required: true },
@@ -70,523 +34,203 @@ const ROLE_FIELDS: FieldDef[] = [
   { key: 'isDecisionMaker', label: 'Decision maker', type: 'checkbox' },
 ];
 
+type SortKey = 'influenceLevel' | 'name' | 'contactCount' | 'avgDealSize';
+
+const influenceLabel = (score: number) =>
+  score >= 90 ? 'Critical' : score >= 75 ? 'High' : score >= 60 ? 'Medium' : score >= 45 ? 'Moderate' : 'Low';
+
+const messageOf = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+
 export default function ContactRolesPage() {
   const [roles, setRoles] = useState<ContactRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [contacts, setContacts] = useState<RoleContact[]>([]);
-  const [contactsLoading, setContactsLoading] = useState(false);
-  const [contactsError, setContactsError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        setLoading(true); setError(null);
-        const data = await crmService.contactRoles.getAll();
-        const rows = Array.isArray(data) ? data : [];
-        if (!mounted) return;
-        setRoles(rows.map(toRole));
-      } catch (e: any) {
-        if (!mounted) return;
-        setError(e?.message || 'Failed to load'); setRoles([]);
-      } finally { if (mounted) setLoading(false); }
-    })();
-    return () => { mounted = false; };
-  }, []);
-  const handleDeleteRole = async (id: string) => {
-    if (!id) return;
-    if (typeof window !== 'undefined' && !window.confirm('Delete this contact role?')) return;
-    try {
-      await crmService.contactRoles.delete(id);
-      setRoles(prev => prev.filter(r => r.id !== id));
-    } catch (e: any) {
-      setError(e?.message || 'Failed to delete role');
-    }
-  };
-
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterLevel, setFilterLevel] = useState<'all' | 'executive' | 'director' | 'manager' | 'specialist' | 'coordinator'>('all');
-  const [filterType, setFilterType] = useState<'all' | 'decision-maker' | 'budget-holder' | 'influencer'>('all');
-  const [sortBy, setSortBy] = useState<'name' | 'contacts' | 'deals' | 'influence'>('influence');
-  const [selectedRole, setSelectedRole] = useState<ContactRole | null>(null);
-  const [editing, setEditing] = useState<{ id: string; values: Record<string, any> } | null>(null);
+  const [category, setCategory] = useState('all');
+  const [sortBy, setSortBy] = useState<SortKey>('influenceLevel');
+  const [viewing, setViewing] = useState<ContactRole | null>(null);
+  const [editing, setEditing] = useState<Partial<ContactRole> | null>(null);
 
-  const openEdit = async (id: string) => {
+  const load = useCallback(async () => {
     try {
-      const raw: any = await crmService.contactRoles.getById(id);
-      setEditing({ id, values: raw ?? {} });
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load role');
+      setRoles(await crmService.contactRoles.getAll());
+      setError(null);
+    } catch (e) {
+      setError(messageOf(e, 'The contact roles could not be loaded.'));
+    } finally {
+      setLoading(false);
     }
-  };
-
+  }, []);
   useEffect(() => {
-    if (!selectedRole) {
-      setContacts([]);
-      setContactsError(null);
-      return;
-    }
-    let mounted = true;
-    (async () => {
-      try {
-        setContactsLoading(true);
-        setContactsError(null);
-        const detail: any = await crmService.contactRoles.getById(selectedRole.id);
-        const rows: any[] = Array.isArray(detail?.contacts)
-          ? detail.contacts
-          : Array.isArray(detail?.members)
-            ? detail.members
-            : [];
-        if (!mounted) return;
-        setContacts(rows.map((c: any): RoleContact => ({
-          id: String(c.id ?? ''),
-          name: c.name ?? c.fullName ?? '',
-          email: c.email ?? '',
-          phone: c.phone ?? '',
-          company: c.company ?? c.companyName ?? '',
-          title: c.title ?? c.jobTitle ?? '',
-          roleId: String(c.roleId ?? selectedRole.id),
-          lastContact: c.lastContact ?? c.lastContactDate ?? '',
-          status: (c.status ?? 'cold') as RoleContact['status'],
-          dealsPending: Number(c.dealsPending ?? 0),
-          dealsClosed: Number(c.dealsClosed ?? 0),
-          totalValue: Number(c.totalValue ?? 0), currency: c.currency,
-        })));
-      } catch (e: any) {
-        if (!mounted) return;
-        setContactsError(e?.message || 'Failed to load contacts');
-        setContacts([]);
-      } finally {
-        if (mounted) setContactsLoading(false);
-      }
-    })();
-    return () => { mounted = false; };
-  }, [selectedRole]);
+    load();
+  }, [load]);
 
-  const filteredRoles = roles
-    .filter(role => {
-      const matchesSearch = (role.roleName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (role.description ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (role.department ?? '').toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesLevel = filterLevel === 'all' || role.level === filterLevel;
-      const matchesType = filterType === 'all' ||
-                         (filterType === 'decision-maker' && role.isDecisionMaker) ||
-                         (filterType === 'budget-holder' && role.isBudgetHolder) ||
-                         (filterType === 'influencer' && role.isInfluencer);
-      return matchesSearch && matchesLevel && matchesType;
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'name':
-          return (a.roleName ?? '').localeCompare(b.roleName ?? '');
-        case 'contacts':
-          return b.contactCount - a.contactCount;
-        case 'deals':
-          return b.avgDealSize - a.avgDealSize;
-        case 'influence':
-          return b.influenceScore - a.influenceScore;
-        default:
-          return 0;
-      }
-    });
-
-  const stats = {
-    totalRoles: roles.filter(r => r.status === 'active').length,
-    totalContacts: roles.reduce((sum, r) => sum + (Number(r.contactCount) || 0), 0),
-    avgDealSize: roles.length ? roles.reduce((sum, r) => sum + (Number(r.avgDealSize) || 0), 0) / (roles.length || 1) : 0,
-    avgConversion: roles.length ? roles.reduce((sum, r) => sum + (Number(r.conversionRate) || 0), 0) / (roles.length || 1) : 0,
-    decisionMakers: roles.filter(r => r.isDecisionMaker).length,
-    avgInfluence: roles.length ? roles.reduce((sum, r) => sum + (Number(r.influenceScore) || 0), 0) / (roles.length || 1) : 0,
-  };
-
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'executive':
-        return 'bg-purple-100 text-purple-700 border-purple-200';
-      case 'director':
-        return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'manager':
-        return 'bg-green-100 text-green-700 border-green-200';
-      case 'specialist':
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'coordinator':
-        return 'bg-gray-100 text-gray-700 border-gray-200';
-      default:
-        return 'bg-gray-100 text-gray-700 border-gray-200';
+  const remove = async (role: ContactRole) => {
+    if (!window.confirm(`Delete the role ${role.name}?`)) return;
+    try {
+      await crmService.contactRoles.delete(role.id);
+      await load();
+    } catch (e) {
+      setError(messageOf(e, 'The role could not be deleted.'));
     }
   };
 
-  const getInfluenceColor = (score: number) => {
-    if (score >= 90) return 'text-purple-600';
-    if (score >= 75) return 'text-blue-600';
-    if (score >= 60) return 'text-green-600';
-    if (score >= 45) return 'text-yellow-600';
-    return 'text-gray-600';
-  };
+  const term = searchTerm.toLowerCase();
+  const shown = roles
+    .filter((r) => category === 'all' || r.category === category)
+    .filter((r) => [r.name, r.description, r.category].some((v) => (v ?? '').toLowerCase().includes(term)))
+    .sort((a, b) =>
+      sortBy === 'name' ? a.name.localeCompare(b.name) : (Number(b[sortBy]) || 0) - (Number(a[sortBy]) || 0),
+    );
 
-  const getInfluenceLabel = (score: number) => {
-    if (score >= 90) return 'Critical';
-    if (score >= 75) return 'High';
-    if (score >= 60) return 'Medium';
-    if (score >= 45) return 'Moderate';
-    return 'Low';
-  };
+  const cards = [
+    ['Active roles', roles.filter((r) => r.status === 'active').length],
+    ['Decision maker roles', roles.filter((r) => r.isDecisionMaker).length],
+    ['Roles without a contact', roles.filter((r) => r.contactCount === 0).length],
+  ];
 
   return (
-    <div className="p-3">
-      {error && (<div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>)}
-      <div className="mb-3">
-        {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <Briefcase className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{stats.totalRoles}</div>
-            <div className="text-gray-600">Active Roles</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <Users className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{(stats.totalContacts ?? 0).toLocaleString()}</div>
-            <div className="text-gray-600">Total Contacts</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <Target className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{compactMoney(Number(stats.avgDealSize) || 0, sharedCurrency(roles))}</div>
-            <div className="text-gray-600">Avg Deal Size</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{Number(stats.avgConversion ?? 0).toFixed(1)}%</div>
-            <div className="text-gray-600">Avg Conversion</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <Crown className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{stats.decisionMakers}</div>
-            <div className="text-gray-600">Decision Makers</div>
-          </div>
-
-          <div className="rounded-lg p-3 border border-gray-200 bg-white">
-            <div className="flex items-center justify-between mb-2">
-              <Award className="w-5 h-5" />
-            </div>
-            <div className="text-xl font-semibold mb-1">{Number(stats.avgInfluence ?? 0).toFixed(0)}</div>
-            <div className="text-gray-600">Avg Influence</div>
-          </div>
-        </div>
-
-        {/* Filters and Search */}
-        <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-          <div className="flex flex-wrap gap-2">
-            <div className="flex-1 min-w-[300px]">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <input
-                  type="text"
-                  placeholder="Search roles, departments..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <select
-                value={filterLevel}
-                onChange={(e) => setFilterLevel(e.target.value as any)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="all">All Levels</option>
-                <option value="executive">Executive</option>
-                <option value="director">Director</option>
-                <option value="manager">Manager</option>
-                <option value="specialist">Specialist</option>
-                <option value="coordinator">Coordinator</option>
-              </select>
-
-              <select
-                value={filterType}
-                onChange={(e) => setFilterType(e.target.value as any)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="all">All Types</option>
-                <option value="decision-maker">Decision Makers</option>
-                <option value="budget-holder">Budget Holders</option>
-                <option value="influencer">Influencers</option>
-              </select>
-
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="influence">Sort by Influence</option>
-                <option value="name">Sort by Name</option>
-                <option value="contacts">Sort by Contacts</option>
-                <option value="deals">Sort by Deal Size</option>
-              </select>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-2 p-3">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold text-gray-900">Contact Roles</h1>
+        <Button type="button" onClick={() => setEditing({ status: 'active', influenceLevel: 50 })}>
+          <Plus /> New Role
+        </Button>
       </div>
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
 
-      {/* Roles Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-        {loading && (
-          <div className="py-6 text-center text-gray-500 text-sm">Loading contact roles…</div>
-        )}
-        {!loading && !error && filteredRoles.length === 0 && (
-          <div className="py-6 text-center text-gray-500 text-sm">No contact roles found.</div>
-        )}
-        {filteredRoles.map((role) => (
-          <div key={role.id} className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <div className="p-3">
-              <div className="flex justify-between items-start mb-2">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-sm font-semibold text-gray-900">{role.roleName}</h3>
-                    <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getLevelColor(role.level)}`}>
-                      {role.level}
-                    </span>
-                  </div>
-                  <p className="text-gray-600 text-sm mb-2">{role.description}</p>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
-                    <Building2 className="w-4 h-4" />
-                    {role.department}
-                  </div>
-                </div>
-              </div>
-
-              {/* Authority Badges */}
-              <div className="flex flex-wrap gap-2 mb-2">
-                {role.isDecisionMaker && (
-                  <span className="flex items-center gap-1 px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
-                    <Crown className="w-3 h-3" />
-                    Decision Maker
-                  </span>
-                )}
-                {role.isBudgetHolder && (
-                  <span className="flex items-center gap-1 px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-                    <CheckCircle className="w-3 h-3" />
-                    Budget Holder
-                  </span>
-                )}
-                {role.isInfluencer && (
-                  <span className="flex items-center gap-1 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
-                    <UserCheck className="w-3 h-3" />
-                    Influencer
-                  </span>
-                )}
-              </div>
-
-              {/* Metrics Grid */}
-              <div className="grid grid-cols-2 gap-2 mb-2 pt-3 border-t border-gray-100">
-                <div>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <Users className="w-4 h-4" />
-                    Contacts
-                  </div>
-                  <div className="text-xl font-semibold text-gray-900">
-                    {(role.contactCount ?? 0).toLocaleString()}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <Target className="w-4 h-4" />
-                    Avg Deal Size
-                  </div>
-                  <div className="text-xl font-semibold text-gray-900">
-                    {compactMoney(Number(role.avgDealSize) || 0, role.currency)}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <TrendingUp className="w-4 h-4" />
-                    Conversion Rate
-                  </div>
-                  <div className="text-xl font-semibold text-green-600">
-                    {Number(role.conversionRate ?? 0).toFixed(1)}%
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-gray-600 text-sm mb-1">
-                    <Clock className="w-4 h-4" />
-                    Avg Response
-                  </div>
-                  <div className="text-xl font-semibold text-gray-900">
-                    {role.avgResponseTime}h
-                  </div>
-                </div>
-              </div>
-
-              {/* Influence Score */}
-              <div className="mb-2 pt-3 border-t border-gray-100">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">Influence Score</span>
-                  <span className={`text-sm font-semibold ${getInfluenceColor(role.influenceScore)}`}>
-                    {role.influenceScore}/100 - {getInfluenceLabel(role.influenceScore)}
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div
-                    className={`h-2 rounded-full ${
-                      role.influenceScore >= 90 ? 'bg-purple-600' :
-                      role.influenceScore >= 75 ? 'bg-blue-600' :
-                      role.influenceScore >= 60 ? 'bg-green-600' :
-                      role.influenceScore >= 45 ? 'bg-yellow-600' :
-                      'bg-gray-600'
-                    }`}
-                    style={{ width: `${role.influenceScore}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex gap-2 pt-3 border-t border-gray-100">
-                <Button
-                  onClick={() => setSelectedRole(role)}
-                  className="flex-1"
-                >
-                  <Eye />
-                  View Contacts ({role.contactCount})
-                </Button>
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => openEdit(role.id)}
-                >
-                  <Edit />
-                  <span>Edit</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => handleDeleteRole(role.id)}
-                  className="text-red-700"
-                >
-                  <Trash2 />
-                  <span>Delete</span>
-                </Button>
-              </div>
-
-              {/* Metadata */}
-              <div className="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500">
-                Created: {dateText(role.createdDate)}
-              </div>
-            </div>
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+        {cards.map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-gray-200 bg-white px-3 py-2">
+            <p className="text-sm text-gray-600">{label}</p>
+            <p className="text-xl font-semibold text-gray-900">{value}</p>
           </div>
         ))}
       </div>
 
-      {/* Role Details Modal (simplified inline view) */}
-      {selectedRole && (
-        <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg  w-full max-h-[80vh] overflow-y-auto">
-            <div className="p-3 border-b border-gray-200">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h2 className="text-base font-semibold text-gray-900 mb-2">{selectedRole.roleName}</h2>
-                  <p className="text-gray-600">Contacts in this role</p>
-                </div>
-                <button
-                  onClick={() => setSelectedRole(null)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <XCircle className="w-4 h-4" />
-                </button>
+      <div className="flex flex-wrap gap-2 rounded-lg border border-gray-200 bg-white p-3">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search roles"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-8 w-full rounded border border-gray-300 px-2 pl-8 text-sm"
+          />
+        </div>
+        <select
+          aria-label="Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
+        >
+          <option value="all">All categories</option>
+          {[...new Set(roles.map((r) => r.category))].map((c) => (
+            <option key={c} value={c}>
+              {codeText(c)}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Sort"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as SortKey)}
+          className="h-8 rounded border border-gray-300 px-2 text-sm"
+        >
+          <option value="influenceLevel">Sort by influence</option>
+          <option value="name">Sort by name</option>
+          <option value="contactCount">Sort by contacts</option>
+          <option value="avgDealSize">Sort by deal size</option>
+        </select>
+      </div>
+
+      {loading && <p className="py-6 text-center text-sm text-gray-500">Loading contact roles…</p>}
+      {!loading && !error && shown.length === 0 && (
+        <p className="py-6 text-center text-sm text-gray-500">No contact roles found.</p>
+      )}
+
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+        {shown.map((role) => (
+          <div key={role.id} className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">{role.name}</h2>
+                <p className="text-sm text-gray-600">{role.description}</p>
+                <p className="mt-1 flex items-center gap-1 text-sm text-gray-500">
+                  <Building2 className="h-4 w-4" />
+                  {codeText(role.category)}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1 text-xs font-medium">
+                {role.isDecisionMaker && (
+                  <span className="rounded bg-purple-100 px-1.5 py-0.5 text-purple-700">Decision maker</span>
+                )}
+                {role.status !== 'active' && (
+                  <span className="rounded bg-gray-100 px-1.5 py-0.5 text-gray-700">{codeText(role.status)}</span>
+                )}
               </div>
             </div>
 
-            <div className="p-3">
-              <div className="space-y-2">
-                {contactsLoading && (
-                  <div className="text-center py-6 text-gray-500">Loading contacts…</div>
-                )}
-                {contactsError && !contactsLoading && (
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {contactsError}
-                  </div>
-                )}
-                {!contactsLoading && !contactsError && contacts.filter(c => c.roleId === selectedRole.id).map((contact) => (
-                  <div key={contact.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <h3 className="text-sm font-semibold text-gray-900 mb-1">{contact.name}</h3>
-                        <div className="space-y-1 text-sm text-gray-600">
-                          <div className="flex items-center gap-2">
-                            <Building2 className="w-4 h-4" />
-                            {contact.company}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Mail className="w-4 h-4" />
-                            {contact.email}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Phone className="w-4 h-4" />
-                            {contact.phone}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="grid grid-cols-3 gap-2">
-                          <div>
-                            <div className="text-xs text-gray-600 mb-1">Pending</div>
-                            <div className="text-base font-semibold text-orange-600">{contact.dealsPending}</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-gray-600 mb-1">Closed</div>
-                            <div className="text-base font-semibold text-green-600">{contact.dealsClosed}</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-gray-600 mb-1">Value</div>
-                            <div className="text-base font-semibold text-blue-600">
-                              {compactMoney(Number(contact.totalValue) || 0, contact.currency)}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {!contactsLoading && !contactsError && contacts.filter(c => c.roleId === selectedRole.id).length === 0 && (
-                  <div className="text-center py-6 text-gray-500">
-                    No contacts found for this role
-                  </div>
-                )}
+            <dl className="grid grid-cols-4 gap-2 border-t border-gray-100 pt-2">
+              {[
+                ['Contacts', role.contactCount],
+                ['Deals', role.dealCount],
+                ['Average deal', role.avgDealSize === null ? '-' : compactMoney(role.avgDealSize)],
+                ['Won of closed', role.winRate === null ? '-' : `${role.winRate}%`],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-xs text-gray-600">{label}</dt>
+                  <dd className="text-base font-semibold text-gray-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div>
+              <div className="mb-1 flex justify-between text-sm text-gray-700">
+                <span>Influence score</span>
+                <span className="font-semibold">
+                  {role.influenceLevel}/100, {influenceLabel(role.influenceLevel)}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-gray-200">
+                <div className="h-2 rounded-full bg-blue-600" style={{ width: `${role.influenceLevel}%` }} />
               </div>
             </div>
+
+            <div className="mt-auto flex gap-2 border-t border-gray-100 pt-2">
+              <Button className="flex-1" type="button" onClick={() => setViewing(role)}>
+                <Eye /> View Contacts ({role.contactCount})
+              </Button>
+              <Button variant="outline" type="button" onClick={() => setEditing(role)}>
+                <Edit /> Edit
+              </Button>
+              <Button variant="outline" type="button" className="text-red-700" onClick={() => remove(role)}>
+                <Trash2 /> Delete
+              </Button>
+            </div>
+            <p className="text-xs text-gray-500">Created: {dateText(role.createdAt)}</p>
           </div>
-        </div>
-      )}
+        ))}
+      </div>
+
+      {viewing && <RoleContactsDialog role={viewing} onClose={() => setViewing(null)} onChanged={load} />}
       {editing && (
         <RecordFormDialog
-          title="Edit contact role"
+          title={editing.id ? 'Edit contact role' : 'New contact role'}
           fields={ROLE_FIELDS}
-          initial={editing.values}
+          initial={editing}
           onClose={() => setEditing(null)}
           onSave={async (values) => {
             if (values.influenceLevel !== null && (values.influenceLevel < 0 || values.influenceLevel > 100)) {
               throw new Error('Influence score must be between 0 and 100');
             }
-            const saved = await crmService.contactRoles.update(editing.id, values);
-            setRoles((prev) => prev.map((r) => (r.id === editing.id ? toRole(saved) : r)));
+            if (editing.id) await crmService.contactRoles.update(editing.id, values);
+            else await crmService.contactRoles.create(values);
             setEditing(null);
+            await load();
           }}
         />
       )}

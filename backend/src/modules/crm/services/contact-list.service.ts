@@ -43,7 +43,19 @@ export class ContactListService {
 
   async findAll(companyId?: string): Promise<ContactList[]> {
     const where = companyId ? { companyId } : {};
-    return this.repo.find({ where, order: { createdAt: 'DESC' } });
+    const [lists, members, contacts] = await Promise.all([
+      this.repo.find({ where, order: { createdAt: 'DESC' } }),
+      this.members.find(),
+      this.prisma.crmContact.findMany({ where: { isActive: true }, take: MAX_CONTACTS }),
+    ]);
+    // Counted when read: contacts change without the lists knowing.
+    return lists.map((list) => {
+      const conditions = criteriaConditions(list.criteria);
+      list.contactCount = this.isDynamic(list)
+        ? contacts.filter((c: any) => contactMatches(c, conditions)).length
+        : members.filter((m) => m.contactListId === list.id).length;
+      return list;
+    });
   }
 
   async findOne(id: string): Promise<ContactList> {

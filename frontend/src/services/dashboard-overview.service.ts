@@ -8,6 +8,8 @@
  * count the server could not read comes back as null and is shown as "—".
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
@@ -96,7 +98,7 @@ export const dashboardOverviewService = {
    */
   async getOverview(): Promise<DashboardOverviewResponse & { error?: string }> {
     try {
-      const response = await fetch(`${API_BASE_URL}/dashboard/overview`, {
+      const response = await sessionFetch(`${API_BASE_URL}/dashboard/overview`, {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
       });

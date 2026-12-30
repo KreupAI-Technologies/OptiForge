@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 import { briefingFromRow, briefingToRow, technicalDocuments } from '@/components/project-management/technical-handover';
 
@@ -22,7 +23,7 @@ async function errorText(res: Response, fallback: string): Promise<string> {
  * the cookie is SameSite=Lax so it is only ever sent same-site.
  */
 function fetchWithAuth(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
-    return fetch(input, { credentials: 'include', ...init });
+    return sessionFetch(input, { credentials: 'include', ...init });
 }
 
 export interface PmProjectPlan {
@@ -53,21 +54,21 @@ export interface PmProjectPlan {
 export interface PmCommissioningRecord {
     id: string;
     companyId?: string;
-    projectCode?: string;
+    projectCode?: string | null;
     projectName?: string;
-    siteLocation?: string;
+    siteLocation?: string | null;
     commissioningDate?: string;
     commissioningEngineer?: string;
     status?: string;
     testsPassed?: number;
     totalTests?: number;
-    equipmentCount?: number;
-    commissionedEquipment?: number;
+    equipmentCount?: number | null;
+    commissionedEquipment?: number | null;
     issuesFound?: number;
-    resolvedIssues?: number;
+    resolvedIssues?: number | null;
     clientRepresentative?: string;
-    documentStatus?: string;
-    handoverDate?: string;
+    documentStatus?: string | null;
+    handoverDate?: string | null;
     [key: string]: any;
 }
 
@@ -2227,14 +2228,14 @@ class ProjectManagementService {
         }
     }
 
-    private async pmUpdate<T>(feature: string, id: string, data: Partial<T>): Promise<T | null> {
+    private async pmUpdate<T>(feature: string, id: string, data: Partial<T>, method: 'PUT' | 'PATCH' = 'PUT'): Promise<T | null> {
         try {
             const res = await fetchWithAuth(`${API_BASE_URL}/project-management/${feature}/${id}`, {
-                method: 'PUT',
+                method,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             });
-            if (!res.ok) throw new Error(`PUT ${feature} failed: ${res.status}`);
+            if (!res.ok) throw new Error(`${method} ${feature} failed: ${res.status}`);
             return (await res.json()) as T;
         } catch (error) {
             console.error(`Error updating ${feature}:`, error);
@@ -2564,7 +2565,7 @@ class ProjectManagementService {
     // Project plans (projects/planning list page)
     listProjectPlans(companyId = 'default') { return this.pmList<PmProjectPlan>('project-plans', companyId); }
     createProjectPlan(data: Partial<PmProjectPlan>) { return this.pmCreate<PmProjectPlan>('project-plans', data); }
-    updateProjectPlan(id: string, data: Partial<PmProjectPlan>) { return this.pmUpdate<PmProjectPlan>('project-plans', id, data); }
+    updateProjectPlan(id: string, data: Partial<PmProjectPlan>) { return this.pmUpdate<PmProjectPlan>('project-plans', id, data, 'PATCH'); }
     deleteProjectPlan(id: string) { return this.pmDelete('project-plans', id); }
 
     // Commissioning activities (projects/commissioning list page)

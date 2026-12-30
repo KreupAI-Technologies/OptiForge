@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -32,7 +33,7 @@ export default function ChangePasswordPage() {
         }
         setSaving(true);
         try {
-            const res = await fetch(`${API_URL}/it-admin/users/${user.id}/change-password`, {
+            const res = await sessionFetch(`${API_URL}/it-admin/users/${user.id}/change-password`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',

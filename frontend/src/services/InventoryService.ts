@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 import { config } from '@/lib/config';
 
@@ -896,7 +897,7 @@ class InventoryService {
         const params = new URLSearchParams();
         params.append('ids', ids.join(','));
         params.append('format', format);
-        const res = await fetch(`${API_BASE_URL}/inventory/barcodes/labels?${params.toString()}`, {
+        const res = await sessionFetch(`${API_BASE_URL}/inventory/barcodes/labels?${params.toString()}`, {
             method: 'GET',
             credentials: 'include',
         });

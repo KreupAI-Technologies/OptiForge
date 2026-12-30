@@ -25,6 +25,10 @@ export class ITILService {
     reportedBy?: string;
     relatedTicketId?: string;
     isMajorIncident?: boolean;
+    /** The priority the user chose; worked out from impact and urgency when left out. */
+    priority?: string;
+    /** 'pending' keeps the incident as a draft. */
+    status?: string;
     companyId: string;
   }) {
     // Generate incident number
@@ -39,7 +43,9 @@ export class ITILService {
     );
 
     // Calculate priority based on impact and urgency
-    const priority = this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
+    const priority =
+      this.chosenPriority(data.priority) ??
+      this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
 
     return this.prisma.iTILIncident.create({
       data: {
@@ -56,10 +62,18 @@ export class ITILService {
         reportedBy: data.reportedBy,
         relatedTicketId: data.relatedTicketId,
         isMajorIncident: data.isMajorIncident || false,
-        status: 'new',
+        status: data.status === 'pending' ? 'pending' : 'new',
         companyId: data.companyId,
       },
     });
+  }
+
+  /** 'P0' to 'P5' as is; the words some forms use become their P number. */
+  private chosenPriority(priority?: string): string | undefined {
+    if (!priority) return undefined;
+    if (/^P[0-5]$/.test(priority)) return priority;
+    const words: Record<string, string> = { critical: 'P0', high: 'P1', medium: 'P2', low: 'P3' };
+    return words[priority];
   }
 
   private calculatePriority(impact: string, urgency: string): string {
@@ -68,7 +82,8 @@ export class ITILService {
       medium: { high: 'P2', medium: 'P3', low: 'P4' },
       low: { high: 'P3', medium: 'P4', low: 'P5' },
     };
-    return matrix[impact]?.[urgency] || 'P3';
+    const level = (value: string) => (value === 'critical' ? 'high' : value);
+    return matrix[level(impact)]?.[level(urgency)] || 'P3';
   }
 
   async getIncidents(
@@ -148,10 +163,14 @@ export class ITILService {
       relatedChangeId: string;
       isMajorIncident: boolean;
       majorIncidentManager: string;
+      priority: string;
     }>,
   ) {
-    // Recalculate priority if impact or urgency changed
-    if (data.impact || data.urgency) {
+    const { priority: asked, ...fields } = data;
+    const chosen = this.chosenPriority(asked);
+    data = chosen ? { ...fields, priority: chosen } : fields;
+    // Without a chosen priority it follows impact and urgency.
+    if (!chosen && (data.impact || data.urgency)) {
       const current = await this.prisma.iTILIncident.findUnique({
         where: { id },
         select: { impact: true, urgency: true },
@@ -239,6 +258,11 @@ export class ITILService {
     affectedCIs?: string[];
     loggedBy?: string;
     relatedIncidents?: string[];
+    priority?: string;
+    rootCause?: string;
+    workaround?: string;
+    assignedTo?: string;
+    assignedGroup?: string;
     companyId: string;
   }) {
     const problemNumber = await nextDocumentNumberPrisma(
@@ -251,7 +275,9 @@ export class ITILService {
       },
     );
 
-    const priority = this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
+    const priority =
+      this.chosenPriority(data.priority) ??
+      this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
 
     return this.prisma.iTILProblem.create({
       data: {
@@ -265,6 +291,10 @@ export class ITILService {
         affectedService: data.affectedService,
         affectedCIs: data.affectedCIs || [],
         loggedBy: data.loggedBy,
+        rootCause: data.rootCause,
+        workaround: data.workaround,
+        assignedTo: data.assignedTo,
+        assignedGroup: data.assignedGroup,
         relatedIncidents: data.relatedIncidents || [],
         incidentCount: data.relatedIncidents?.length || 0,
         status: 'logged',
@@ -335,8 +365,14 @@ export class ITILService {
       workaround: string;
       knownErrorId: string;
       relatedIncidents: string[];
+      priority: string;
     }>,
   ) {
+    if (data.priority) {
+      const { priority, ...fields } = data;
+      const chosen = this.chosenPriority(priority);
+      data = chosen ? { ...fields, priority: chosen } : fields;
+    }
     if (data.relatedIncidents) {
       data = { ...data, incidentCount: data.relatedIncidents.length } as typeof data;
     }

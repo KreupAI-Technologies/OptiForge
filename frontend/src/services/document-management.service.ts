@@ -8,6 +8,8 @@
  * NestJS domain backend base URL (OptiForge HR module). All document-management
  * calls target the real NestJS controllers under `${API_BASE_URL}/hr/...`.
  */
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -21,7 +23,7 @@ const COMPANY_ID = 'company-1';
  * works on the NestJS backend.
  */
 function docFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API_BASE_URL}${path}`, {
+  return sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     ...init,
     headers: {

@@ -1,9 +1,11 @@
 'use client';
 
+import { isGst, isMobile, isPan, isPostalCode, vendorPayload } from '@/lib/procurement/vendor-record';
+import { storeDocuments } from '@/lib/procurement/vendor-documents';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { vendorService, type CreateVendorDto } from '@/services/VendorService';
+import { vendorService } from '@/services/VendorService';
 import {
   ArrowLeft,
   FileText,
@@ -194,34 +196,14 @@ export default function VendorAddPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
 
-  const validateGST = (gst: string): boolean => {
-    const gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-    return gstRegex.test(gst);
-  };
-
-  const validatePAN = (pan: string): boolean => {
-    const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-    return panRegex.test(pan);
-  };
-
   const validateIFSC = (ifsc: string): boolean => {
     const ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
     return ifscRegex.test(ifsc);
   };
 
-  const validatePinCode = (pin: string): boolean => {
-    const pinRegex = /^[1-9][0-9]{5}$/;
-    return pinRegex.test(pin);
-  };
-
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
-  };
-
-  const validateMobile = (mobile: string): boolean => {
-    const mobileRegex = /^(\+91[\s-]?)?[0-9]{10}$/;
-    return mobileRegex.test(mobile.replace(/\s/g, ''));
   };
 
   const handleInputChange = (field: keyof VendorFormData, value: any) => {
@@ -382,8 +364,8 @@ export default function VendorAddPage() {
     if (step === 1) {
       if (!formData.legalName.trim()) newErrors.legalName = 'Legal name is required';
       if (!formData.tradeName.trim()) newErrors.tradeName = 'Trade name is required';
-      if (!validateGST(formData.gstNumber)) newErrors.gstNumber = 'Invalid GST number format';
-      if (!validatePAN(formData.panNumber)) newErrors.panNumber = 'Invalid PAN number format';
+      if (formData.gstNumber && !isGst(formData.gstNumber)) newErrors.gstNumber = 'Invalid GST number format';
+      if (formData.panNumber && !isPan(formData.panNumber)) newErrors.panNumber = 'Invalid PAN number format';
     }
 
     if (step === 2) {
@@ -395,7 +377,7 @@ export default function VendorAddPage() {
           if (contact.email && !validateEmail(contact.email)) {
             newErrors[`contact_${index}_email`] = 'Invalid email';
           }
-          if (contact.mobile && !validateMobile(contact.mobile)) {
+          if (contact.mobile && !isMobile(contact.mobile)) {
             newErrors[`contact_${index}_mobile`] = 'Invalid mobile number';
           }
         });
@@ -408,7 +390,7 @@ export default function VendorAddPage() {
           if (!addr.addressLine1.trim()) newErrors[`address_${index}_line1`] = 'Address is required';
           if (!addr.city.trim()) newErrors[`address_${index}_city`] = 'City is required';
           if (!addr.state) newErrors[`address_${index}_state`] = 'State is required';
-          if (addr.pinCode && !validatePinCode(addr.pinCode)) {
+          if (addr.pinCode && !isPostalCode(addr.pinCode, addr.country)) {
             newErrors[`address_${index}_pin`] = 'Invalid PIN code';
           }
         });
@@ -441,27 +423,16 @@ export default function VendorAddPage() {
     setCurrentStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const buildVendorDto = (): CreateVendorDto => {
-    const primaryContact = (formData.contactPersons ?? []).find((c) => c.isPrimary) ?? formData.contactPersons[0];
-    const primaryAddress = (formData.addresses ?? []).find((a) => a.type === 'registered') ?? formData.addresses[0];
-    const addressStr = primaryAddress
-      ? [primaryAddress.addressLine1, primaryAddress.addressLine2, primaryAddress.city, primaryAddress.state, primaryAddress.pinCode, primaryAddress.country]
-          .filter(Boolean)
-          .join(', ')
-      : '';
-    return {
-      vendorCode: formData.vendorCode,
-      vendorName: formData.legalName || formData.tradeName,
-      contactPerson: primaryContact?.name ?? '',
-      email: primaryContact?.email ?? '',
-      phone: primaryContact?.mobile ?? '',
-      address: addressStr,
-      taxId: formData.gstNumber || formData.panNumber || undefined,
-      paymentTerms: formData.paymentNetDays ? `Net ${formData.paymentNetDays}` : undefined,
+  const store = async () => {
+    const created = await vendorService.createVendor({
+      ...vendorPayload(formData),
+      rating: formData.initialRating,
       currency: companyCurrency(),
-      vendorType: 'Manufacturer',
-      category: formData.categories[0] ?? 'Raw Materials',
-    };
+    });
+    if ((formData.documents ?? []).length) {
+      const documents = await storeDocuments(created.id, formData.documents);
+      await vendorService.updateVendor(created.id, { documents } as any);
+    }
   };
 
   const handleSaveDraft = async () => {
@@ -469,7 +440,7 @@ export default function VendorAddPage() {
     setSubmitError(null);
     setSubmitSuccess(null);
     try {
-      await vendorService.createVendor(buildVendorDto());
+      await store();
       setSubmitSuccess('Vendor details saved as draft!');
       router.push('/procurement/vendors');
     } catch (err) {
@@ -488,7 +459,7 @@ export default function VendorAddPage() {
     setSubmitError(null);
     setSubmitSuccess(null);
     try {
-      await vendorService.createVendor(buildVendorDto());
+      await store();
       setSubmitSuccess('Vendor submitted for approval successfully!');
       router.push('/procurement/vendors');
     } catch (err) {
@@ -649,7 +620,7 @@ export default function VendorAddPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  GST Number <span className="text-red-500">*</span>
+                  GST Number (Indian vendors)
                 </label>
                 <input
                   type="text"
@@ -667,7 +638,7 @@ export default function VendorAddPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  PAN Number <span className="text-red-500">*</span>
+                  PAN Number (Indian vendors)
                 </label>
                 <input
                   type="text"

@@ -114,7 +114,7 @@ export default function AddSubcontractorPage() {
     setSubmitting(true)
     try {
       await estimationResourceRateService.createSubcontractorRate(companyId, {
-        code: contractorCode,
+        subcontractorId: contractorCode,
         subcontractorName: contractorName,
         contactPerson,
         email,
@@ -131,21 +131,19 @@ export default function AddSubcontractorPage() {
             leadTime: leadTime ? `${leadTime} days` : '',
           },
         ],
-        // Subcontractor-specific extras spread onto the payload
-        serviceType,
-        specialization: specializations,
-        subcontractorRateType: rateType,
-        rate: parseFloat(rate),
-        unit,
-        effectiveFrom: effectiveFrom || undefined,
-        paymentTerms,
-        status,
-        companyAddress,
-        gstNumber,
-        panNumber,
-        bankDetails,
-        insuranceDetails,
         notes,
+        details: {
+          specialization: specializations,
+          rateType,
+          leadTime: parseInt(leadTime) || 0,
+          effectiveFrom,
+          paymentTerms,
+          companyAddress,
+          gstNumber,
+          panNumber,
+          bankDetails,
+          insuranceDetails,
+        },
       } as any)
       router.push('/estimation/rates/subcontractors')
     } catch (error) {

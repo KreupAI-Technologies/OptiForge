@@ -108,7 +108,7 @@ export default function AddPerformancePage() {
             r?.fullName ??
             [r?.firstName, r?.lastName].filter(Boolean).join(' ').trim() ??
             '',
-          department: r?.departmentName ?? r?.department ?? '',
+          department: r?.departmentName ?? '',
           position: r?.designation ?? r?.position ?? '',
           email: r?.email ?? '',
           phone: r?.phone ?? r?.mobile ?? '',

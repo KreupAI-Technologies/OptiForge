@@ -110,13 +110,14 @@ export default function SubcontractorsRatesPage() {
         )
         const mapped: SubcontractorRate[] = list.map((s) => {
           const firstService = Array.isArray(s?.services) && (s.services ?? []).length > 0 ? s.services[0] : undefined
+          const details = (s as { details?: Record<string, any> }).details ?? {}
           return {
             id: s?.id || '',
             contractorCode: s?.subcontractorId || '',
             contractorName: s?.subcontractorName || '',
             serviceType: firstService?.serviceName || '',
-            specialization: Array.isArray(s?.services) ? (s.services ?? []).map((sv) => sv?.serviceName).filter(Boolean) : [],
-            rateType: 'fixed',
+            specialization: Array.isArray(details.specialization) ? details.specialization : Array.isArray(s?.services) ? (s.services ?? []).map((sv) => sv?.serviceName).filter(Boolean) : [],
+            rateType: details.rateType ?? 'fixed',
             rate: firstService?.rate ?? 0,
             unit: firstService?.unit || '',
             rating: Number(s?.performanceRating) || 0,
@@ -125,9 +126,9 @@ export default function SubcontractorsRatesPage() {
             phone: s?.phone || '',
             email: s?.email || '',
             minimumOrder: firstService?.minimumCharge ?? 0,
-            leadTime: 0,
-            paymentTerms: '',
-            effectiveFrom: s?.createdAt || '',
+            leadTime: Number(details.leadTime) || 0,
+            paymentTerms: details.paymentTerms ?? '',
+            effectiveFrom: details.effectiveFrom || s?.createdAt || '',
             lastUpdated: s?.createdAt || '',
             status: s?.isActive ? 'active' : 'inactive',
           }

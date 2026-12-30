@@ -1,3 +1,5 @@
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 export interface MepDrawing {
@@ -26,7 +28,7 @@ function headers(): Record<string, string> {
 class MepDrawingService {
   async list(projectId: string): Promise<MepDrawing[]> {
     try {
-      const res = await fetch(
+      const res = await sessionFetch(
         `${API_BASE_URL}/api/project-management/mep?projectId=${encodeURIComponent(projectId)}`,
         { credentials: 'include', headers: headers(), cache: 'no-store' },
       );
@@ -39,7 +41,7 @@ class MepDrawingService {
   }
 
   async create(data: Partial<MepDrawing>): Promise<MepDrawing> {
-    const res = await fetch(`${API_BASE_URL}/api/project-management/mep`, {
+    const res = await sessionFetch(`${API_BASE_URL}/api/project-management/mep`, {
       credentials: 'include',
       method: 'POST',
       headers: headers(),
@@ -50,7 +52,7 @@ class MepDrawingService {
   }
 
   async update(id: string, data: Partial<MepDrawing>): Promise<MepDrawing> {
-    const res = await fetch(`${API_BASE_URL}/api/project-management/mep/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/api/project-management/mep/${id}`, {
       credentials: 'include',
       method: 'PATCH',
       headers: headers(),
@@ -61,7 +63,7 @@ class MepDrawingService {
   }
 
   async remove(id: string): Promise<{ id: string }> {
-    const res = await fetch(`${API_BASE_URL}/api/project-management/mep/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/api/project-management/mep/${id}`, {
       credentials: 'include',
       method: 'DELETE',
       headers: headers(),

@@ -6,6 +6,8 @@
 // `/api/v1/api/project-management/cabinet-marking`. API_BASE_URL already ends in
 // `/api/v1`, hence the `/api/project-management/cabinet-marking` suffix below.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -53,7 +55,7 @@ export const CabinetMarkingService = {
         const url = projectId
             ? `${BASE}?projectId=${encodeURIComponent(projectId)}`
             : BASE;
-        const res = await fetch(url, { headers, credentials: 'include' });
+        const res = await sessionFetch(url, { headers, credentials: 'include' });
         if (!res.ok) return [];
         const data = unwrap(await res.json());
         return Array.isArray(data) ? data : [];
@@ -62,7 +64,7 @@ export const CabinetMarkingService = {
     async create(
         data: Partial<CabinetMarkingTaskRecord>,
     ): Promise<CabinetMarkingTaskRecord> {
-        const res = await fetch(BASE, {
+        const res = await sessionFetch(BASE, {
             method: 'POST',
             headers,
             credentials: 'include',
@@ -76,7 +78,7 @@ export const CabinetMarkingService = {
         id: string,
         data: Partial<CabinetMarkingTaskRecord>,
     ): Promise<CabinetMarkingTaskRecord> {
-        const res = await fetch(`${BASE}/${id}`, {
+        const res = await sessionFetch(`${BASE}/${id}`, {
             method: 'PATCH',
             headers,
             credentials: 'include',
@@ -87,7 +89,7 @@ export const CabinetMarkingService = {
     },
 
     async remove(id: string): Promise<void> {
-        const res = await fetch(`${BASE}/${id}`, {
+        const res = await sessionFetch(`${BASE}/${id}`, {
             method: 'DELETE',
             headers,
             credentials: 'include',

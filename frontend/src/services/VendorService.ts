@@ -132,7 +132,7 @@ export const vendorService = {
         return response.data;
     },
 
-    async createVendor(data: CreateVendorDto): Promise<Vendor> {
+    async createVendor(data: CreateVendorDto | Record<string, unknown>): Promise<Vendor> {
         const response = await apiClient.post<Vendor>('/procurement/vendors', data);
         return response.data;
     },

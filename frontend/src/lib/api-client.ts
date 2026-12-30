@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { renewSession, toSignIn } from './session';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -25,19 +26,10 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
-      try {
-        await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
-        // Cookies are now refreshed; replay the original request (cookie re-sent).
-        return apiClient(originalRequest);
-      } catch (refreshError) {
-        // Refresh failed → session is truly over. Clear cached profile and bounce
-        // to login. No tokens to clear — they live only in HttpOnly cookies.
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem('user');
-          window.location.href = '/login';
-        }
-        return Promise.reject(refreshError);
-      }
+      const outcome = await renewSession();
+      // Cookies are now refreshed; replay the original request (cookie re-sent).
+      if (outcome === 'renewed') return apiClient(originalRequest);
+      if (outcome === 'ended') toSignIn();
     }
 
     // 403 PASSWORD_CHANGE_REQUIRED → the server only allows the change-password
