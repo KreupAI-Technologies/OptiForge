@@ -15,7 +15,7 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 import { openUrl } from '@/lib/safe-url';
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
+import { listStart, useListValues } from '@/lib/option-lists';
 
 interface ContactList {
   id: string;
@@ -60,7 +60,6 @@ const roleColors: Record<ContactRole, string> = {
   'Economic Buyer': 'bg-indigo-100 text-indigo-700 border-indigo-300',
 };
 
-const allRoles: ContactRole[] = ['Decision Maker', 'Influencer', 'User', 'Gatekeeper', 'Technical Buyer', 'Economic Buyer'];
 
 export default function ContactsPage() {
   const router = useRouter();
@@ -97,6 +96,17 @@ export default function ContactsPage() {
     department: listStart('department')
   });
 
+
+  // The roles set up on the Contact Roles screen, and the values of the dropdown list.
+  const listedRoles = useListValues('crm_contacts_role');
+  const [definedRoles, setDefinedRoles] = useState<string[]>([]);
+  useEffect(() => {
+    crmService.contactRoles
+      .getAll()
+      .then((rows) => setDefinedRoles(rows.filter((r) => r.status !== 'inactive').map((r) => r.name)))
+      .catch(() => setDefinedRoles([]));
+  }, []);
+  const roleNames = [...new Set([...definedRoles, ...listedRoles])];
 
   // Fetch contacts data on mount
   useEffect(() => {
@@ -722,13 +732,16 @@ export default function ContactsPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                <ListSelect list="crm_contacts_role" keepEmpty
+                <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="all">All Roles</option>
-                </ListSelect>
+                  {roleNames.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
@@ -929,7 +942,7 @@ export default function ContactsPage() {
                         <div key={roleData.id} className="relative">
                           <button
                             onClick={() => setShowRoleDropdown(showRoleDropdown === `${contact.id}-${idx}` ? null : `${contact.id}-${idx}`)}
-                            className={`px-1.5 py-0.5 text-xs font-semibold rounded border cursor-pointer ${roleColors[roleData.role]}`}
+                            className={`px-1.5 py-0.5 text-xs font-semibold rounded border cursor-pointer ${roleColors[roleData.role] ?? 'border-gray-200 bg-gray-100 text-gray-700'}`}
                           >
                             {roleData.role}
                             {roleData.isPrimary && ' *'}
@@ -937,7 +950,7 @@ export default function ContactsPage() {
                           {showRoleDropdown === `${contact.id}-${idx}` && (
                             <div className="absolute z-10 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-xl">
                               <div className="py-1">
-                                {allRoles.map(role => (
+                                {roleNames.map(role => (
                                   <button
                                     key={role}
                                     onClick={() => handleUpdateRole(contact.id, roleData.id, role)}
@@ -1265,10 +1278,15 @@ export default function ContactsPage() {
             <div className="space-y-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Role</label>
-                <ListSelect list="crm_contacts_role"
+                <select
                   value={newRoleData.role}
-                  onChange={(e) => setNewRoleData({ ...newRoleData, role: e.target.value as ContactRole })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                  onChange={(e) => setNewRoleData({ ...newRoleData, role: e.target.value })}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                >
+                  {roleNames.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>

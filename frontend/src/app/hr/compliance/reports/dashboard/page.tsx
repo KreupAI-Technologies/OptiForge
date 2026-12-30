@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import { useState, useEffect } from 'react';
 import { CheckCircle, AlertCircle } from 'lucide-react';
 
@@ -13,8 +14,8 @@ export default function Page() {
     async function loadData() {
       try {
         const [licenseRes, auditRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/hr/compliance-licenses/summary`, { credentials: 'include' }),
-          fetch(`${API_BASE_URL}/hr/compliance-audits/summary`, { credentials: 'include' }),
+          sessionFetch(`${API_BASE_URL}/hr/compliance-licenses/summary`, { credentials: 'include' }),
+          sessionFetch(`${API_BASE_URL}/hr/compliance-audits/summary`, { credentials: 'include' }),
         ]);
         const licenseSummary = licenseRes.ok ? await licenseRes.json() : {};
         const auditSummary = auditRes.ok ? await auditRes.json() : {};

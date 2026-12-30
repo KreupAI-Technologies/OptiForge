@@ -7,11 +7,13 @@
  * additive `doc_articles` read-side table. Reads resolve to an array.
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',

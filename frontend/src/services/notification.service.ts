@@ -6,6 +6,8 @@
 // Domain (NestJS) backend base URL — used by the user-facing notification
 // endpoints below. This backend returns raw JSON (no { success, data }
 // envelope), so we hit it directly with fetch + cookie auth.
+import { sessionFetch } from '@/lib/session';
+
 const DOMAIN_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -36,7 +38,7 @@ export interface PaginatedUserNotifications {
 }
 
 async function domainRequest<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(`${DOMAIN_API_BASE_URL}${endpoint}`, {
+  const response = await sessionFetch(`${DOMAIN_API_BASE_URL}${endpoint}`, {
     credentials: 'include', // send HttpOnly JWT cookie
     ...options,
     headers: {

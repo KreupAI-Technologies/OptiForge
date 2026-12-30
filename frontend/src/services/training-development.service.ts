@@ -8,6 +8,8 @@
  * NestJS domain backend base URL (OptiForge HR module). Training & development calls
  * target the real NestJS controllers under `${API_BASE_URL}/hr/...`.
  */
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -19,7 +21,7 @@ const COMPANY_ID = 'company-1';
  * for the Keycloak JWT cookie, the signed-in company (the server resolves it) (mirroring the other HR services).
  */
 function trainFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${API_BASE_URL}${path}`, {
+  return sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     ...init,
     headers: {

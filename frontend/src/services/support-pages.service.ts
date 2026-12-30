@@ -1,9 +1,11 @@
 // Support pages service — hits NestJS domain backend (OptiForge) at NEXT_PUBLIC_API_URL.
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     ...init,
@@ -60,7 +62,7 @@ export const supportPagesService = {
 
   // --- Onboarding checklist tasks (net-new: /support/onboarding/tasks) ---
   async getOnboardingTasks(): Promise<OnboardingTask[]> {
-    const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks`, {
+    const res = await sessionFetch(`${API_BASE_URL}/support/onboarding/tasks`, {
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
@@ -68,7 +70,7 @@ export const supportPagesService = {
     return asArray<OnboardingTask>(await res.json());
   },
   async updateOnboardingTask(id: string, data: Partial<OnboardingTask>): Promise<OnboardingTask> {
-    const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/support/onboarding/tasks/${id}`, {
       credentials: 'include',
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },

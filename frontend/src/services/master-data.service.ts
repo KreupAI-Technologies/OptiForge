@@ -11,6 +11,8 @@
 //   hr/employees             inventory/warehouses       projects
 //   finance/chart-of-accounts                           finance/cost-centers
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
@@ -28,7 +30,7 @@ function normalizeList<T>(payload: unknown): T[] {
 
 async function getList<T>(path: string): Promise<T[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
+    const res = await sessionFetch(`${API_BASE_URL}${path}`, {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
@@ -43,7 +45,7 @@ async function getList<T>(path: string): Promise<T[]> {
 
 async function getOne<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
+    const res = await sessionFetch(`${API_BASE_URL}${path}`, {
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',

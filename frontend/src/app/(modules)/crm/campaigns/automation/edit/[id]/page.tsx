@@ -125,7 +125,7 @@ export default function AutomationEditPage({ params: paramsPromise }: { params: 
 
       {!isLoading && !loadError && !notFound && (
         <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-gray-200 p-3 space-y-3 max-w-3xl">
-          <h1 className="text-xl font-semibold text-gray-900">Edit Automation</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{isNew ? 'Create Automation' : 'Edit Automation'}</h1>
 
           {saveError && (
             <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -219,7 +219,7 @@ export default function AutomationEditPage({ params: paramsPromise }: { params: 
               disabled={isSaving}
             >
               <Save />
-              {isSaving ? 'Saving…' : 'Save Changes'}
+              {isSaving ? 'Saving…' : isNew ? 'Create Automation' : 'Save Changes'}
             </Button>
           </div>
         </form>

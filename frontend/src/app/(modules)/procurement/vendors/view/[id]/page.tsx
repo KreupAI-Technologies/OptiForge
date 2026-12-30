@@ -1,5 +1,7 @@
 'use client';
 
+import { toAddresses, toCertifications, toContactPersons } from '@/lib/procurement/vendor-record';
+import { AttachmentsService } from '@/services/attachments.service';
 import { DataGrid } from '@/components/data-grid';
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -272,27 +274,6 @@ const emptyVendor: Vendor = {
   },
 };
 
-/** Certifications come as { iso9001, ... } flags or as a list of names. */
-function toCertifications(value: unknown, raw: Record<string, unknown>): Vendor['certifications'] {
-  if (Array.isArray(value)) {
-    const names = value.map((c) => (typeof c === 'string' ? c : String((c as { name?: string })?.name ?? ''))).filter(Boolean);
-    const has = (re: RegExp) => names.some((n) => re.test(n));
-    return {
-      iso9001: has(/9001/) || raw.isISO9001Certified === true,
-      iso14001: has(/14001/) || raw.isISO14001Certified === true,
-      ohsas18001: has(/18001|45001/),
-      other: names.filter((n) => !/9001|14001|18001|45001/.test(n)),
-    };
-  }
-  const c = (value ?? {}) as Partial<Vendor['certifications']>;
-  return {
-    iso9001: !!c.iso9001 || raw.isISO9001Certified === true,
-    iso14001: !!c.iso14001 || raw.isISO14001Certified === true,
-    ohsas18001: !!c.ohsas18001,
-    other: Array.isArray(c.other) ? c.other : [],
-  };
-}
-
 /** Uploaded documents and document requests, as the vendor record keeps them. */
 function toDocuments(value: unknown): Document[] {
   if (!Array.isArray(value)) return [];
@@ -314,7 +295,7 @@ function toDocuments(value: unknown): Document[] {
       type: String(d?.type ?? ''),
       uploadDate: String(d?.uploadDate ?? d?.uploadedAt ?? '').slice(0, 10),
       size: String(d?.size ?? ''),
-      url: String(d?.url ?? d?.fileUrl ?? ''),
+      url: AttachmentsService.resolveUrl(d?.url ?? d?.fileUrl),
     }];
   });
 }
@@ -364,8 +345,8 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             msmeRegistration: raw.msmeRegistration ?? prev.msmeRegistration,
             rating: raw.rating != null ? Number(raw.rating) : prev.rating,
             status: (raw.status as Vendor['status']) ?? prev.status,
-            contactPersons: raw.contactPersons ?? prev.contactPersons,
-            addresses: raw.addresses ?? prev.addresses,
+            contactPersons: toContactPersons(raw),
+            addresses: toAddresses(raw),
             bankDetails: raw.bankDetails ?? prev.bankDetails,
             paymentTerms: raw.paymentTerms ?? prev.paymentTerms,
             categories: raw.categories ?? prev.categories,

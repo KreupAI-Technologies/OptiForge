@@ -10,6 +10,8 @@
  * `{ data: [] }` envelope and always resolves to an array.
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -17,7 +19,7 @@ const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'company-1';
 
 async function request<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
   });
@@ -45,7 +47,7 @@ function withCompany(query: Record<string, string | undefined> = {}): string {
 }
 
 async function send<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

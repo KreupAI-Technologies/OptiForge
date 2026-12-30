@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import { DataGrid } from '@/components/data-grid';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { dateTimeText } from '@/lib/date-text';
@@ -107,7 +108,7 @@ export default function ApiCataloguePage() {
     const k = keyOf(r);
     setTries((t) => ({ ...t, [k]: { status: null, body: '', busy: true } }));
     try {
-      const res = await fetch(`${API_ORIGIN}${r.path}`, { credentials: 'include', headers: { Accept: 'application/json' } });
+      const res = await sessionFetch(`${API_ORIGIN}${r.path}`, { credentials: 'include', headers: { Accept: 'application/json' } });
       const text = await res.text();
       let body = text;
       try {

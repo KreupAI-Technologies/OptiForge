@@ -123,6 +123,8 @@ export default function ProductionFloorEditPage() {
   const [backflush, setBackflush] = useState(false);
   const [backflushNote, setBackflushNote] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // As stored: the work order's id, and the start with its date in front.
+  const [stored, setStored] = useState({ workOrderId: '', startTime: '' });
 
   // Load the existing floor activity into the form on mount. Raw ORM fields
   // are mapped defensively so missing values fall back to the empty defaults.
@@ -132,31 +134,38 @@ export default function ProductionFloorEditPage() {
     const loadActivity = async () => {
       if (!floorId) return;
       try {
-        const raw: any = await ProductionOrphanService.getFloorActivity(floorId);
-        if (cancelled || !raw || typeof raw !== 'object') return;
+        const row: any = await ProductionOrphanService.getFloorActivity(floorId);
+        if (cancelled || !row || typeof row !== 'object') return;
+        const raw: any = { ...row, ...(row.details ?? {}) };
+        setStored({ workOrderId: row.workOrderId ?? '', startTime: row.startTime ?? '' });
 
         setProductionEntry((prev) => ({
           ...prev,
           workCenter: raw.workCenter ?? prev.workCenter,
           shift: raw.shift ?? prev.shift,
-          workOrder: raw.workOrder ?? raw.currentWO ?? prev.workOrder,
+          workOrder: raw.workOrder ?? prev.workOrder,
           operation: raw.operation ?? prev.operation,
           quantityProduced: Number(
-            raw.quantityProduced ?? raw.producedQuantity ?? prev.quantityProduced
+            raw.quantityProduced ?? raw.outputQty ?? prev.quantityProduced
           ) || 0,
-          startTime: raw.startTime ?? prev.startTime,
+          startTime: String(raw.startTime ?? '').split(' ').pop() || prev.startTime,
           endTime: raw.endTime ?? prev.endTime,
           actualCycleTime: Number(raw.actualCycleTime ?? prev.actualCycleTime) || 0,
           okQuantity: Number(raw.okQuantity ?? prev.okQuantity) || 0,
           rejectionQuantity: Number(raw.rejectionQuantity ?? prev.rejectionQuantity) || 0,
           rejectionReason: raw.rejectionReason ?? prev.rejectionReason,
           reworkQuantity: Number(raw.reworkQuantity ?? prev.reworkQuantity) || 0,
-          operator: raw.operator ?? prev.operator,
-          operatorId: raw.operatorId ?? prev.operatorId,
+          operator: raw.operator ?? raw.operatorName ?? prev.operator,
+          operatorId: raw.employeeId ?? prev.operatorId,
         }));
         if (raw.notes !== undefined && raw.notes !== null) {
           setNotes(String(raw.notes));
         }
+        setDowntimeEntries(raw.downtimeEntries ?? []);
+        setMaterialEntries(raw.materialEntries ?? []);
+        setToolChangeEntries(raw.toolChangeEntries ?? []);
+        setLaborEntries(raw.laborEntries ?? []);
+        setBackflush(raw.backflush === true);
       } catch (err) {
         console.error('Failed to load floor activity', err);
       }
@@ -171,8 +180,8 @@ export default function ProductionFloorEditPage() {
 
   // Dropdown options from the backend: work centers, open work orders, employees
   const [workCenters, setWorkCenters] = useState<string[]>([]);
-  const [workOrders, setWorkOrders] = useState<string[]>([]);
-  const [operators, setOperators] = useState<{ id: string; name: string }[]>([]);
+  const [workOrders, setWorkOrders] = useState<{ id: string; label: string; open: boolean }[]>([]);
+  const [operators, setOperators] = useState<{ id: string; code: string; name: string }[]>([]);
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -185,19 +194,29 @@ export default function ProductionFloorEditPage() {
       setWorkCenters(centers.map((c) => c.workCenterName || c.workCenterCode).filter(Boolean));
       setWorkOrders(
         (orders as any[])
-          .filter((w) => !['Completed', 'Closed', 'Cancelled'].includes(w.status))
-          .map((w) => `${w.workOrderNumber} - ${w.itemName ?? ''}`.trim()),
+          .map((w) => ({
+            id: String(w.id),
+            label: `${w.workOrderNumber} - ${w.itemName ?? ''}`.trim(),
+            open: !['Completed', 'Closed', 'Cancelled'].includes(w.status),
+          })),
       );
       const list: any[] = Array.isArray(employees) ? employees : Array.isArray((employees as any)?.data) ? (employees as any).data : [];
       setOperators(
         list.map((e) => ({
-          id: String(e.employeeCode || e.id),
+          id: String(e.id),
+          code: String(e.employeeCode ?? ''),
           name: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || String(e.employeeCode || e.id),
         })),
       );
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // An entry that was never edited here names its work order by id only.
+  useEffect(() => {
+    const own = workOrders.find((w) => w.id === stored.workOrderId);
+    if (own) setProductionEntry((prev) => (prev.workOrder ? prev : { ...prev, workOrder: own.label }));
+  }, [workOrders, stored.workOrderId]);
 
   const downtimeCategories = {
     planned: [
@@ -469,13 +488,29 @@ export default function ProductionFloorEditPage() {
     setSaving(true);
     try {
       const payload = {
-        ...productionEntry,
-        downtimeEntries,
-        materialEntries,
-        toolChangeEntries,
-        laborEntries,
-        notes,
-        backflush,
+        workCenter: productionEntry.workCenter,
+        shift: productionEntry.shift,
+        operation: productionEntry.operation,
+        startTime: [stored.startTime.split(' ').slice(0, -1).join(' '), productionEntry.startTime].filter(Boolean).join(' '),
+        workOrderId: workOrders.find((w) => w.label === productionEntry.workOrder)?.id ?? (stored.workOrderId || null),
+        operatorName: productionEntry.operator,
+        employeeId: productionEntry.operatorId,
+        outputQty: Math.round(Number(productionEntry.quantityProduced) || 0),
+        details: {
+          workOrder: productionEntry.workOrder,
+          endTime: productionEntry.endTime,
+          actualCycleTime: productionEntry.actualCycleTime,
+          okQuantity: productionEntry.okQuantity,
+          rejectionQuantity: productionEntry.rejectionQuantity,
+          rejectionReason: productionEntry.rejectionReason,
+          reworkQuantity: productionEntry.reworkQuantity,
+          downtimeEntries,
+          materialEntries,
+          toolChangeEntries,
+          laborEntries,
+          notes,
+          backflush,
+        },
       };
       await ProductionOrphanService.updateFloorActivity(floorId, payload);
       router.push(`/production/floor/view/${floorId}`);
@@ -571,9 +606,9 @@ export default function ProductionFloorEditPage() {
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select Work Order</option>
-                  {workOrders.map((wo) => (
-                    <option key={wo} value={wo}>
-                      {wo}
+                  {workOrders.filter((wo) => wo.open || wo.label === productionEntry.workOrder).map((wo) => (
+                    <option key={wo.id} value={wo.label}>
+                      {wo.label}
                     </option>
                   ))}
                 </select>
@@ -730,7 +765,7 @@ export default function ProductionFloorEditPage() {
                   <option value="">Select Operator</option>
                   {operators.map((op) => (
                     <option key={op.id} value={op.id}>
-                      {op.name} ({op.id})
+                      {op.name}{op.code && ` (${op.code})`}
                     </option>
                   ))}
                 </select>

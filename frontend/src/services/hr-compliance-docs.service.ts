@@ -3,13 +3,14 @@
 // /hr/documents/* to the NestJS domain backend. Plain fetch, mirrors the
 // pattern used by hr-shifts.service.ts.
 
+import { sessionFetch } from '@/lib/session';
 import { HRComplianceService } from './hr-compliance.service';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
@@ -21,7 +22,7 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -34,7 +35,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 async function putJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -504,7 +505,7 @@ export class HrComplianceDocsService {
       if (key === 'fileUrl' || key === 'fileName' || key === 'fileSize') continue;
       form.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
     }
-    const res = await fetch(`${API_BASE_URL}/hr/documents/upload`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/documents/upload`, {
       method: 'POST',
       credentials: 'include', // no Content-Type: the browser sets the multipart boundary
       body: form,

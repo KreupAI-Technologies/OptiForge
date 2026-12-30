@@ -2,11 +2,13 @@
 // Comprehensive service for After Sales Service module
 
 // Base URL for the NestJS domain backend (OptiForge domain services).
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function apiRequest<T>(endpoint: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${endpoint}`, {
+  const res = await sessionFetch(`${API_BASE}${endpoint}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });

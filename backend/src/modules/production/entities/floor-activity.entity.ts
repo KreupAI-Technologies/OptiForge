@@ -63,6 +63,10 @@ export class FloorActivity {
   @Column({ type: 'varchar', length: 20, nullable: true })
   shift: string | null;
 
+  /** What the entry form asks for beyond the columns above. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

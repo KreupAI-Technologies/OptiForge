@@ -36,7 +36,7 @@ const RULES: Array<[RegExp, AttachmentRule]> = [
   ],
   [/^production[-_]/, { modules: ['PRODUCTION'] }],
   [/^logistics[-_]/, { modules: ['LOGISTICS'] }],
-  [/^(purchase[-_]|goods_receipt$|vendor_contract$)/, { modules: ['PROCUREMENT'] }],
+  [/^(purchase[-_]|goods_receipt$|vendor$|vendor_contract$)/, { modules: ['PROCUREMENT'] }],
   // The project team reads the handover pack when it accepts a sales handover.
   [/^sales-handover$/, { modules: ['SALES', 'PROJECT'] }],
   [/^(crm[-_]|sales-|cpq_)|^(quote|proposal|contract|discount)$/, { modules: ['SALES'] }],

@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 import { companyCurrency } from '@/lib/currency';
 
@@ -237,7 +238,7 @@ export const approvalService = {
         if (userId) formData.append('userId', userId);
         if (documentType) formData.append('documentType', documentType);
 
-        const response = await fetch(`${API_BASE_URL}/workflow/approvals/${id}/attachments`, {
+        const response = await sessionFetch(`${API_BASE_URL}/workflow/approvals/${id}/attachments`, {
             method: 'POST',
             credentials: 'include',
             body: formData,

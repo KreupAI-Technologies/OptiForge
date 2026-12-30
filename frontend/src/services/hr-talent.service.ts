@@ -7,6 +7,8 @@
 // records for a given recordType; the frontend reads `record.data` (falling
 // back to the record itself) to obtain the row it renders.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -23,7 +25,7 @@ export interface HrTalentRecord<T = Record<string, any>> {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
@@ -204,7 +206,7 @@ export class HrTalentService {
     careerAspirations?: string[];
     notes?: string;
   }): Promise<TalentRow> {
-    const res = await fetch(`${API_BASE_URL}/hr/succession-plans/talent`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/succession-plans/talent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -225,7 +227,7 @@ export class HrTalentService {
 
   /** Validated partial update of a plan (merged server-side). */
   static async patchSuccessionPlan(id: string, patch: Record<string, unknown>): Promise<SuccessionPosition> {
-    const res = await fetch(`${API_BASE_URL}/hr/succession-plans/${id}/plan`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/succession-plans/${id}/plan`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -274,7 +276,7 @@ export class HrTalentService {
     id: string,
     payload: { data?: Partial<T>; title?: string; status?: string },
   ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/succession-plans/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/succession-plans/${id}`, {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -301,7 +303,7 @@ export class HrTalentService {
     data: T,
     opts: { recordType?: string; companyId?: string; title?: string; status?: string } = {},
   ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/succession-plans`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/succession-plans`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -324,7 +326,7 @@ export class HrTalentService {
     data: T,
     opts: { recordType?: string; companyId?: string; employeeCode?: string; status?: string } = {},
   ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/performance-goals`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/performance-goals`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -346,7 +348,7 @@ export class HrTalentService {
     id: string,
     payload: { data?: Partial<T>; status?: string; employeeCode?: string },
   ): Promise<HrTalentRecord<T>> {
-    const res = await fetch(`${API_BASE_URL}/hr/performance-goals/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/hr/performance-goals/${id}`, {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

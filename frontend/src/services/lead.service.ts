@@ -3,6 +3,8 @@
  * Handles all lead-related API operations for the CRM module
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -90,7 +92,7 @@ export class LeadService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {

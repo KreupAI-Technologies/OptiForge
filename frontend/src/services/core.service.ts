@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 
 // ============================================================================
@@ -423,7 +424,7 @@ export const coreService = {
     const base = isAbsolute ? '' : CORE_API_BASE_URL;
     const url = `${base}${options.url}${buildQueryString(options.params)}`;
 
-    const response = await fetch(url, {
+    const response = await sessionFetch(url, {
       method: options.method,
       credentials: 'include',
       headers: {

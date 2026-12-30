@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 // HR Safety Service
 // Wires the orphan (previously mock-only) pages under /hr/safety/* to the
@@ -8,7 +9,7 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
@@ -24,7 +25,7 @@ async function sendJson<T>(
   path: string,
   body: unknown,
 ): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -37,7 +38,7 @@ async function sendJson<T>(
 }
 
 async function deleteJson(path: string): Promise<void> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

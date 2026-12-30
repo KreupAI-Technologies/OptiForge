@@ -3,10 +3,12 @@
 // NestJS production controllers. Raw ORM responses, same as
 // ProductionOrphanService, so it uses a plain fetch helper. GAP-23.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function call<T = any>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

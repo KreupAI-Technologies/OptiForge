@@ -89,6 +89,27 @@ export class CommissioningActivityEntity {
   @Column({ type: 'int', default: 0 })
   attachments: number;
 
+  @Column({ name: 'project_code', type: 'varchar', nullable: true })
+  projectCode: string | null;
+
+  @Column({ name: 'site_location', type: 'varchar', nullable: true })
+  siteLocation: string | null;
+
+  @Column({ name: 'equipment_count', type: 'int', nullable: true })
+  equipmentCount: number | null;
+
+  @Column({ name: 'commissioned_equipment', type: 'int', nullable: true })
+  commissionedEquipment: number | null;
+
+  @Column({ name: 'resolved_issues', type: 'int', nullable: true })
+  resolvedIssues: number | null;
+
+  @Column({ name: 'document_status', type: 'varchar', nullable: true })
+  documentStatus: string | null;
+
+  @Column({ name: 'handover_date', type: 'varchar', nullable: true })
+  handoverDate: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

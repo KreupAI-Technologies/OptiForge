@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { apiClient } from './api/client';
 
 // ============================================================================
@@ -176,7 +177,7 @@ const COLLAB_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function collabGetJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${COLLAB_API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
     credentials: 'include',
@@ -186,7 +187,7 @@ async function collabGetJson<T>(path: string): Promise<T> {
 }
 
 async function collabPostJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${COLLAB_API_BASE_URL}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

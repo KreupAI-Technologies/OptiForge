@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import apiClient from '@/lib/api-client';
 // HR Assets Service
 // Handles HR asset-management API calls (NestJS domain backend).
@@ -7,7 +8,7 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
@@ -23,7 +24,7 @@ async function sendJson<T>(
   method: 'POST' | 'PUT' | 'DELETE',
   body?: unknown,
 ): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

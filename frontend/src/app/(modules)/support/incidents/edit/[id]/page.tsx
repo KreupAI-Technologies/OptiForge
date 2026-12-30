@@ -1,5 +1,6 @@
 'use client';
 import { Button } from '@/components/ui/button';
+import { ListSelect } from '@/components/ui/ListSelect';
 import { use } from 'react';
 
 import { useState, useEffect } from 'react';
@@ -49,8 +50,8 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             description: i.description || '',
             impact: i.impact || 'medium',
             urgency: i.urgency || 'medium',
-            priority: i.priority || 'medium',
-            status: i.status || 'open',
+            priority: i.priority,
+            status: i.status || 'new',
             category: i.category || '',
             subcategory: i.subcategory || '',
             reportedBy: i.reportedBy || '',
@@ -176,12 +177,13 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             </div>
             <div>
               <label className={labelCls}>Priority</label>
-              <select value={form.priority} onChange={(e) => update('priority', e.target.value as FormState['priority'])} className={inputCls}>{levelOptions}</select>
+              <ListSelect list="support_changes_priority" keepEmpty value={form.priority} onChange={(e) => update('priority', e.target.value as FormState['priority'])} className={inputCls} />
             </div>
             <div>
               <label className={labelCls}>Status</label>
               <select value={form.status} onChange={(e) => update('status', e.target.value as FormState['status'])} className={inputCls}>
-                <option value="open">Open</option>
+                <option value="new">New</option>
+                <option value="assigned">Assigned</option>
                 <option value="in_progress">In Progress</option>
                 <option value="pending">Pending</option>
                 <option value="resolved">Resolved</option>

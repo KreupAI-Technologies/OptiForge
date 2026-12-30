@@ -1,6 +1,8 @@
 // HR Movements Service
 // Handles employee transfers & promotions API calls (NestJS domain backend).
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -28,7 +30,7 @@ export interface EmployeeMovement {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
@@ -40,7 +42,7 @@ async function getJson<T>(path: string): Promise<T> {
 }
 
 async function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await sessionFetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     method,
     headers: { 'Content-Type': 'application/json' },

@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { companyCurrency } from '@/lib/currency';
 /**
  * Finance Service
@@ -249,7 +250,7 @@ export class FinanceService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {
@@ -1175,7 +1176,7 @@ export class FinanceService {
     endpoint: string,
     options?: RequestInit,
   ): Promise<Blob> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: { ...(options?.headers ?? {}) },

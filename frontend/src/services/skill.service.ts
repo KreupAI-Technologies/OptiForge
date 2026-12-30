@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import {
   Skill,
   SkillCategory,
@@ -17,7 +18,7 @@ export class SkillService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {

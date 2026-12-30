@@ -1,6 +1,8 @@
 // Typed client for net-new procurement endpoints (notifications, budgets,
 // vendor-performance analytics) served by the NestJS backend.
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -113,7 +115,7 @@ export interface VendorPerformanceOverview {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
+  const res = await sessionFetch(url, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
@@ -135,7 +137,7 @@ class ProcurementOperationsService {
   }
 
   async markNotificationRead(id: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/procurement/notifications/${id}/read`, {
+    const res = await sessionFetch(`${API_BASE_URL}/procurement/notifications/${id}/read`, {
       method: 'PATCH',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -144,7 +146,7 @@ class ProcurementOperationsService {
   }
 
   async deleteNotification(id: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/procurement/notifications/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/procurement/notifications/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -167,7 +169,7 @@ class ProcurementOperationsService {
   async createBudget(
     payload: Partial<ProcurementBudget> & { name: string; budget: number },
   ): Promise<ProcurementBudget> {
-    const res = await fetch(`${API_BASE_URL}/procurement/budgets`, {
+    const res = await sessionFetch(`${API_BASE_URL}/procurement/budgets`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -181,7 +183,7 @@ class ProcurementOperationsService {
     id: string,
     payload: Partial<ProcurementBudget>,
   ): Promise<ProcurementBudget> {
-    const res = await fetch(`${API_BASE_URL}/procurement/budgets/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/procurement/budgets/${id}`, {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
@@ -192,7 +194,7 @@ class ProcurementOperationsService {
   }
 
   async deleteBudget(id: string): Promise<void> {
-    const res = await fetch(`${API_BASE_URL}/procurement/budgets/${id}`, {
+    const res = await sessionFetch(`${API_BASE_URL}/procurement/budgets/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

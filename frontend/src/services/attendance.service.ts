@@ -3,6 +3,8 @@
  * Handles all attendance-related API operations for the HR module
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -192,7 +194,7 @@ export class AttendanceService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       credentials: 'include',
       headers: {
@@ -319,7 +321,7 @@ export class AttendanceService {
   }
 
   static async deleteAttendancePolicy(id: string): Promise<void> {
-    await fetch(`${API_BASE_URL}/hr/attendance-policies/${id}`, {
+    await sessionFetch(`${API_BASE_URL}/hr/attendance-policies/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

@@ -1,5 +1,6 @@
 'use client';
 
+import { sessionFetch } from '@/lib/session';
 import * as React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
@@ -74,7 +75,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const refreshUser = useCallback(async () => {
         if (DEMO_MODE) return; // no auth API in demo mode
         try {
-            const response = await fetch(`${API_URL}/auth/profile`, { credentials: 'include' });
+            const response = await sessionFetch(`${API_URL}/auth/profile`, { credentials: 'include' });
             if (response.ok) {
                 const latestUser: User = await response.json();
                 setUser(latestUser);
@@ -108,7 +109,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 // Signed in without this page's login form (single sign-on
                 // redirect): the session cookie is there, the cached user isn't.
                 try {
-                    const response = await fetch(`${API_URL}/auth/profile`, { credentials: 'include' });
+                    const response = await sessionFetch(`${API_URL}/auth/profile`, { credentials: 'include' });
                     if (response.ok) {
                         const latestUser: User = await response.json();
                         setUser(latestUser);

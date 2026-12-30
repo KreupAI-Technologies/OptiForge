@@ -1,3 +1,4 @@
+import { sessionFetch } from '@/lib/session';
 import { coreService } from './core.service';
 
 // ============================================
@@ -682,7 +683,7 @@ const API_BASE_URL =
  * fails with 401.
  */
 function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(input, { credentials: 'include', ...init });
+  return sessionFetch(input, { credentials: 'include', ...init });
 }
 
 const DEFAULT_COMPANY_ID =

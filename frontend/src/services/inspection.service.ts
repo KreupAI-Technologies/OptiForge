@@ -2,6 +2,7 @@
 // Handles quality inspection operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { sessionFetch } from '@/lib/session';
 import { inspectionFromApi, inspectionCreateToApi, inspectionStatusFromApi, inspectionTypeFromApi, inspectionResultFromApi, rekey, INSPECTION_RESULT_TO_API } from './quality-normalize';
 
 // ==================== ENUMS ====================
@@ -251,7 +252,7 @@ export class InspectionService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {

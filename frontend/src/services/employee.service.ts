@@ -3,6 +3,8 @@
  * Handles all employee-related API operations for the HR module
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -142,7 +144,7 @@ export class EmployeeService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
       credentials: 'include',
       ...options,
       headers: {
@@ -162,9 +164,8 @@ export class EmployeeService {
    * Get all employees (raw ORM shape) with company header.
    */
   static async getAllEmployeesRaw(): Promise<any[]> {
-    return this.request<any[]>('/hr/employees', {
-      headers: {},
-    });
+    const rows = await this.request<any[]>('/hr/employees', { headers: {} });
+    return rows.map(toEmployee);
   }
 
   /**

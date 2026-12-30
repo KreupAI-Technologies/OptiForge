@@ -4,6 +4,8 @@
  * AI responses, SLA, CSAT, backlog forecasting, and ITIL workflows
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 // ============================================================================
@@ -298,8 +300,9 @@ export interface ITILIncident {
   description: string;
   impact: 'low' | 'medium' | 'high' | 'critical';
   urgency: 'low' | 'medium' | 'high' | 'critical';
-  priority: 'low' | 'medium' | 'high' | 'critical';
-  status: 'open' | 'in_progress' | 'pending' | 'resolved' | 'closed';
+  /** P0 (most urgent) to P5. */
+  priority: string;
+  status: 'new' | 'assigned' | 'in_progress' | 'pending' | 'resolved' | 'closed';
   category?: string;
   subcategory?: string;
   reportedBy?: string;
@@ -433,7 +436,7 @@ async function apiRequest<T>(
   endpoint: string,
   options?: RequestInit
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await sessionFetch(`${API_BASE_URL}${endpoint}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',

@@ -10,6 +10,8 @@
  * the signed-in company (the server resolves it) + a `companyId` query param.
  */
 
+import { sessionFetch } from '@/lib/session';
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
@@ -35,7 +37,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const companyId = getCompanyId();
   const sep = path.includes('?') ? '&' : '?';
   const url = `${API_BASE_URL}${path}${sep}companyId=${encodeURIComponent(companyId)}`;
-  const response = await fetch(url, {
+  const response = await sessionFetch(url, {
     credentials: 'include',
     ...options,
     headers: {

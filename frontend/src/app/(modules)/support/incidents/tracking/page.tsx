@@ -54,6 +54,8 @@ const IncidentTrackingPage = () => {
       low: 'P3',
     };
     const statusMap: Record<string, string> = {
+      new: 'Open',
+      assigned: 'Open',
       open: 'Open',
       in_progress: 'In Progress',
       pending: 'Monitoring',

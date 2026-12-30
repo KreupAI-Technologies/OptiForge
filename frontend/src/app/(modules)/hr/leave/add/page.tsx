@@ -107,7 +107,7 @@ export default function AddLeavePage() {
             id: String(r?.id ?? ''),
             employeeId: r?.employeeCode ?? '',
             name: fullName || '',
-            department: r?.departmentName ?? r?.department ?? '',
+            department: r?.departmentName ?? '',
             position: r?.designation ?? '',
             email: r?.email ?? '',
             phone: r?.phone ?? '',
