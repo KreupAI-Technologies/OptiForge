@@ -60,6 +60,16 @@ export class StockEntryLineDto {
   @IsOptional()
   toLocationId?: string;
 
+  @ApiPropertyOptional({ description: 'Shelf or bin the goods leave, as written on the form' })
+  @IsString()
+  @IsOptional()
+  fromLocationName?: string;
+
+  @ApiPropertyOptional({ description: 'Shelf or bin the goods go to, as written on the form' })
+  @IsString()
+  @IsOptional()
+  toLocationName?: string;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()

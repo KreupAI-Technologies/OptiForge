@@ -9,6 +9,7 @@ import { DocumentManagementService, ComplianceDocument } from '@/services/docume
 import { lookup } from '@/lib/lookup';
 
 interface Nomination {
+  meta: Record<string, unknown>;
   id: string;
   nominationType: string;
   nomineeName: string;
@@ -91,6 +92,12 @@ export default function NominationsPage() {
     try {
       const payload = {
         documentName: editForm.nomineeName,
+        meta: {
+          ...editing.meta,
+          relationship: editForm.relationship,
+          sharePercentage: Number(editForm.sharePercentage) || 0,
+          contactNumber: editForm.contactNumber,
+        },
       } as Partial<ComplianceDocument>;
       await DocumentManagementService.updateComplianceDocument(editing.id, payload);
       setLoadedNominations(prev => prev.map(n => n.id === editing.id ? { ...n, ...editForm } : n));
@@ -111,6 +118,7 @@ export default function NominationsPage() {
         const meta = (row.meta || {}) as any;
         return {
           id: String(row.id),
+          meta,
           nominationType: row.documentType ?? '',
           nomineeName: row.title ?? '',
           relationship: meta.relationship ?? '',

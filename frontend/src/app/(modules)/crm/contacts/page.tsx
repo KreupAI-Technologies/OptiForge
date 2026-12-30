@@ -514,9 +514,7 @@ export default function ContactsPage() {
   const handleAddSelectedToList = async (list: ContactList) => {
     const count = selectedContacts.size;
     try {
-      await crmService.contactLists.update(list.id, {
-        contactIds: Array.from(selectedContacts),
-      });
+      await crmService.contactLists.addMembers(list.id, Array.from(selectedContacts));
       addToast({
         title: 'Added to List',
         message: `${count} contact${count > 1 ? 's' : ''} added to "${list.name}".`,
@@ -541,8 +539,10 @@ export default function ContactsPage() {
     try {
       const created = await crmService.contactLists.create({
         name: newListName.trim(),
-        contactIds: Array.from(selectedContacts),
       });
+      if (selectedContacts.size > 0 && created?.id) {
+        await crmService.contactLists.addMembers(created.id, Array.from(selectedContacts));
+      }
       addToast({
         title: 'List Created',
         message: `List "${newListName.trim()}" created successfully.`,

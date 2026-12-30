@@ -106,7 +106,7 @@ export default function IncidentsPage() {
           reportedDate: toDateTime(i.createdAt),
           resolvedDate: i.resolvedAt ? toDateTime(i.resolvedAt) : undefined,
           downtime: Number(i.downtime ?? 0),
-          affectedSystems: Array.isArray(i.affectedSystems) ? i.affectedSystems : [],
+          affectedSystems: [i.affectedService, i.affectedCI].filter(Boolean),
           rootCause: i.rootCause ?? undefined,
           resolution: i.resolutionNotes ?? i.resolution ?? undefined,
           estimatedResolution: i.estimatedResolution ?? undefined,

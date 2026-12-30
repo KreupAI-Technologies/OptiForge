@@ -188,8 +188,6 @@ export default function FinishMaster() {
       name,
       companyId,
       category,
-      texture,
-      price: pricePerUnit,
       pricePerUnit,
       warranty,
       status,

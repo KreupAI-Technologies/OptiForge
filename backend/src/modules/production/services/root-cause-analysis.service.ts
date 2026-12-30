@@ -1,3 +1,5 @@
+import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { requireFields } from '../../../common/validation/require-fields';
 import {
   assertStatusFor,
@@ -20,6 +22,14 @@ const RCA_EDIT_MOVES: EditableStatusMoves<RCAStatus> = {
   in_progress: ['open'],
 };
 
+/** What the verifier records when the analysis is closed. */
+export interface RcaVerification {
+  verificationNotes?: string;
+  effectivenessRating?: number;
+  actualTotalCost?: number;
+  lessonsLearned?: string;
+}
+
 @Injectable()
 export class RootCauseAnalysisService {
   constructor(
@@ -28,13 +38,14 @@ export class RootCauseAnalysisService {
   ) {}
 
   async create(createDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
-    requireFields(createDto, 'rcaNumber');
-    const existing = await this.rcaRepository.findOne({
-      where: { rcaNumber: createDto.rcaNumber },
-    });
-
-    if (existing) {
-      throw new BadRequestException(`RCA ${createDto.rcaNumber} already exists`);
+    requireFields(createDto, 'problemStatement');
+    const rcaNumber =
+      createDto.rcaNumber ||
+      (await nextDocumentNumber(this.rcaRepository, 'rcaNumber', {
+        format: (n) => `RCA-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`,
+      }));
+    if (await this.rcaRepository.findOne({ where: { rcaNumber } })) {
+      throw new BadRequestException(`RCA ${rcaNumber} already exists`);
     }
 
     // A new analysis starts open; complete and verify have their own actions.
@@ -45,7 +56,18 @@ export class RootCauseAnalysisService {
       verifiedBy: _b,
       ...rest
     } = createDto;
-    const rca = this.rcaRepository.create({ ...rest, status: 'open' });
+    const ctx = TenantContext.current();
+    const by = ctx?.username || ctx?.userId || 'system';
+    const rca = this.rcaRepository.create({
+      ...rest,
+      rcaNumber,
+      title: rest.title || String(rest.problemStatement).slice(0, 120),
+      methodology: rest.methodology || 'five_whys',
+      analysisDate: rest.analysisDate || new Date(),
+      leadInvestigator: rest.leadInvestigator || by,
+      createdBy: rest.createdBy || by,
+      status: 'open',
+    });
     return this.rcaRepository.save(rca);
   }
 
@@ -54,7 +76,9 @@ export class RootCauseAnalysisService {
     status?: RCAStatus;
     methodology?: RCAMethodology;
   }): Promise<RootCauseAnalysis[]> {
-    const query = this.rcaRepository.createQueryBuilder('rca');
+    const query = this.rcaRepository
+      .createQueryBuilder('rca')
+      .leftJoinAndSelect('rca.downtimeRecord', 'downtime');
 
     if (filters?.companyId) {
       query.andWhere('rca.companyId = :companyId', { companyId: filters.companyId });
@@ -127,7 +151,11 @@ export class RootCauseAnalysisService {
     return this.rcaRepository.save(rca);
   }
 
-  async verify(id: string, verifiedBy: string): Promise<RootCauseAnalysis> {
+  async verify(
+    id: string,
+    verifiedBy: string,
+    outcome: RcaVerification = {},
+  ): Promise<RootCauseAnalysis> {
     const rca = await this.findOne(id);
     assertStatusFor(rca.status, ['completed'], 'verify', 'root cause analysis');
     // Whoever raised the analysis can't verify its outcome.
@@ -136,6 +164,22 @@ export class RootCauseAnalysisService {
     rca.verificationDate = new Date();
     rca.verifiedBy = verifiedBy;
     rca.status = 'closed';
+    if (outcome.lessonsLearned?.trim()) rca.lessonsLearned = [outcome.lessonsLearned.trim()];
+    rca.details = {
+      ...rca.details,
+      verificationNotes: outcome.verificationNotes,
+      effectivenessRating: outcome.effectivenessRating,
+      actualCost: outcome.actualTotalCost,
+      actualCloseDate: new Date().toISOString().slice(0, 10),
+    };
+    return this.rcaRepository.save(rca);
+  }
+
+  /** Sends a completed analysis back for revision; a closed one stays closed. */
+  async reopen(id: string): Promise<RootCauseAnalysis> {
+    const rca = await this.findOne(id);
+    assertStatusFor(rca.status, ['completed'], 'reopen', 'root cause analysis');
+    rca.status = 'in_progress';
     return this.rcaRepository.save(rca);
   }
 }

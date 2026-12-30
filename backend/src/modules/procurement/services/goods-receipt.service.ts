@@ -115,6 +115,11 @@ export class GoodsReceiptService {
    */
   async createFromPurchaseOrder(dto: CreateGRNFromPODto): Promise<GoodsReceiptResponseDto> {
     const actor = TenantContext.current()?.username ?? 'system';
+    const arrivedAt = dto.receivedAt ? new Date(dto.receivedAt) : new Date();
+    const headerExtras = {
+      ...(dto.gateEntryNumber && { gateEntryNumber: dto.gateEntryNumber }),
+      ...(dto.invoiceValue != null && { invoiceValue: dto.invoiceValue }),
+    };
     const grnId = await this.dataSource.transaction(async (manager) => {
       const po = await manager.findOne(PurchaseOrder, {
         where: { id: dto.purchaseOrderId },
@@ -151,8 +156,8 @@ export class GoodsReceiptService {
       const grn = await manager.save(
         manager.create(GoodsReceipt, {
           grnNumber,
-          grnDate: new Date(),
-          receiptDateTime: new Date(),
+          grnDate: arrivedAt,
+          receiptDateTime: arrivedAt,
           status: GRNStatus.QUALITY_CHECK_PENDING,
           grnType: GRNType.AGAINST_PO,
           purchaseOrderId: po.id,
@@ -163,6 +168,13 @@ export class GoodsReceiptService {
           vendorCode: po.vendorCode || po.vendorId,
           deliveryNoteNumber: dto.deliveryNoteNumber,
           deliveryNoteDate: dto.deliveryDate ? new Date(dto.deliveryDate) : undefined,
+          vehicleNumber: dto.vehicleNumber,
+          driverName: dto.driverName,
+          driverPhone: dto.driverPhone,
+          transporterName: dto.transporterName,
+          lrNumber: dto.lrNumber,
+          lrDate: dto.lrDate ? new Date(dto.lrDate) : undefined,
+          customFields: Object.keys(headerExtras).length ? headerExtras : undefined,
           warehouseId: dto.warehouseId,
           warehouseName: dto.warehouseName || dto.warehouseId,
           receivedBy: actor,
@@ -201,6 +213,9 @@ export class GoodsReceiptService {
           taxAmount,
           totalAmount: lineTotal + taxAmount,
           batchNumber: l.batchNumber,
+          binLocation: l.binLocation,
+          notes: l.notes,
+          customFields: l.lotNumber ? { lotNumber: l.lotNumber } : undefined,
           warehouseId: dto.warehouseId,
           project: item.project,
           status: GRNItemStatus.PENDING_INSPECTION,
@@ -655,6 +670,17 @@ export class GoodsReceiptService {
       warehouseId: grn.warehouseId,
       deliveryNoteNumber: grn.deliveryNoteNumber,
       receivedByName: grn.receivedByName,
+      receiptDateTime: grn.receiptDateTime ?? undefined,
+      deliveryNoteDate: grn.deliveryNoteDate ?? undefined,
+      vehicleNumber: grn.vehicleNumber ?? undefined,
+      driverName: grn.driverName ?? undefined,
+      driverPhone: grn.driverPhone ?? undefined,
+      transporterName: grn.transporterName ?? undefined,
+      lrNumber: grn.lrNumber ?? undefined,
+      lrDate: grn.lrDate ?? undefined,
+      gateEntryNumber: grn.customFields?.gateEntryNumber,
+      invoiceValue: grn.customFields?.invoiceValue,
+      notes: grn.notes ?? undefined,
       qualityCheckCompleted: grn.qualityCheckCompleted,
       qualityCheckPassed: grn.qualityCheckPassed,
       qualityCheckRemarks: grn.qualityCheckRemarks,
@@ -675,6 +701,9 @@ export class GoodsReceiptService {
             rejectedQuantity: Number(i.rejectedQuantity ?? 0),
             unitPrice: Number(i.unitPrice ?? 0),
             batchNumber: i.batchNumber ?? undefined,
+            lotNumber: i.customFields?.lotNumber,
+            binLocation: i.binLocation ?? undefined,
+            notes: i.notes ?? undefined,
             serialNumber: i.serialNumber ?? undefined,
             status: i.status,
             qualityCheckNotes: i.qualityCheckRemarks ?? undefined,

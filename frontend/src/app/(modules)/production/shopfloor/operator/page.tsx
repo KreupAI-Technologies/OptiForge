@@ -8,6 +8,8 @@ import { ArrowLeft, Download, Filter, Users, Award, CheckCircle, Package } from 
 import { OperatorDetailModal, OperatorDetail } from '@/components/shopfloor/ShopFloorDetailModals';
 import { exportToCsv } from '@/lib/export';
 import { OperatorExportModal, OperatorExportConfig } from '@/components/shopfloor/ShopFloorExportModals';
+import { percentOf } from '@/lib/date-text';
+import { HrPagesService } from '@/services/hr-pages.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { ColumnOptions } from '@/components/ui/RecordOptions';
@@ -17,25 +19,28 @@ interface Operator {
   employeeId: string;
   operatorName: string;
   department: string;
-  shift: 'morning' | 'afternoon' | 'night';
+  shift: string;
   station: string | null;
   currentWO: string | null;
   currentProduct: string | null;
   status: 'active' | 'on-break' | 'idle' | 'offline';
-  skillLevel: 'expert' | 'advanced' | 'intermediate' | 'beginner';
-  shiftStartTime: string;
-  activeHours: number;
-  breakHours: number;
+  /** Grade of the person's designation, from the employee record. */
+  skillLevel: string;
   todayProduced: number;
-  todayRejected: number;
   todayEfficiency: number;
-  weeklyProduced: number;
-  weeklyRejected: number;
-  weeklyEfficiency: number;
+  /** Accepted share of the work order in hand. */
   qualityScore: number;
   certifications: string[];
   lastActivity: string;
 }
+
+const STATION_STATUS: Record<string, Operator['status']> = {
+  active: 'active',
+  occupied: 'active',
+  idle: 'idle',
+  available: 'idle',
+  break: 'on-break',
+};
 
 interface ShiftSummary {
   shift: string;
@@ -67,31 +72,43 @@ export default function ShopFloorOperatorPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getOperatorWorkstations()) as any[];
-        const mapped: Operator[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          employeeId: String(r.employeeId ?? ''),
-          operatorName: String(r.operatorName ?? ''),
-          department: String(r.department ?? ''),
-          shift: (r.shift ?? 'morning') as Operator['shift'],
-          station: r.station ?? null,
-          currentWO: r.currentWO ?? null,
-          currentProduct: r.currentProduct ?? null,
-          status: (r.status ?? 'offline') as Operator['status'],
-          skillLevel: (r.skillLevel ?? 'beginner') as Operator['skillLevel'],
-          shiftStartTime: String(r.shiftStartTime ?? ''),
-          activeHours: Number(r.activeHours ?? 0),
-          breakHours: Number(r.breakHours ?? 0),
-          todayProduced: Number(r.todayProduced ?? 0),
-          todayRejected: Number(r.todayRejected ?? 0),
-          todayEfficiency: Number(r.todayEfficiency ?? 0),
-          weeklyProduced: Number(r.weeklyProduced ?? 0),
-          weeklyRejected: Number(r.weeklyRejected ?? 0),
-          weeklyEfficiency: Number(r.weeklyEfficiency ?? 0),
-          qualityScore: Number(r.qualityScore ?? 0),
-          certifications: Array.isArray(r.certifications) ? (r.certifications ?? []).map((c: any) => String(c)) : [],
-          lastActivity: String(r.lastActivity ?? ''),
-        }));
+        const [raw, employees, shifts, orders] = await Promise.all([
+          ProductionOrphanService.getOperatorWorkstations(),
+          HrPagesService.employees(),
+          HrPagesService.shifts(),
+          ProductionOrphanService.getWorkOrders(),
+        ]);
+        const employeeOf = new Map((employees as any[]).map((e) => [e.id, e]));
+        const shiftOf = new Map((shifts as any[]).map((x) => [x.id, x.name]));
+        const orderOf = new Map(orders.map((o) => [o.workOrderNumber, o]));
+        // One row for each person at a workstation; a free station has no operator.
+        const mapped: Operator[] = raw
+          .filter((r) => r.currentOperatorName)
+          .map((r) => {
+            const employee = employeeOf.get(r.currentOperatorId);
+            const order = orderOf.get(r.currentWorkOrderId);
+            const figures = r.performanceMetrics ?? {};
+            const accepted = Number(order?.acceptedQuantity ?? 0);
+            const rejected = Number(order?.rejectedQuantity ?? 0);
+            return {
+              id: String(r.id ?? ''),
+              employeeId: employee?.employeeCode ?? '',
+              operatorName: r.currentOperatorName,
+              department: employee?.department?.name ?? '',
+              shift: shiftOf.get(employee?.shiftId) ?? '',
+              station: r.workstationName ?? null,
+              currentWO: r.currentWorkOrderId ?? null,
+              currentProduct: order?.itemName ?? null,
+              status: STATION_STATUS[r.status] ?? 'offline',
+              skillLevel: employee?.designation?.level ?? '',
+              todayProduced: Number(figures.todayOutput ?? figures.unitsProduced ?? 0),
+              todayEfficiency: Number(figures.efficiencyPct ?? figures.efficiency ?? 0),
+              qualityScore:
+                figures.qualityRate != null ? Number(figures.qualityRate) : percentOf(accepted, accepted + rejected),
+              certifications: Array.isArray(employee?.skills) ? employee.skills.map(String) : [],
+              lastActivity: r.lastActivityAt ?? '',
+            };
+          });
         if (!cancelled) setOperators(mapped);
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setOperators([]); }
@@ -108,30 +125,26 @@ export default function ShopFloorOperatorPage() {
   });
 
   // Calculate shift summaries
-  const shiftSummaries: ShiftSummary[] = [
-    {
-      shift: 'Morning',
-      totalOperators: operators.filter(o => o.shift === 'morning').length,
-      activeOperators: operators.filter(o => o.shift === 'morning' && o.status === 'active').length,
-      onBreak: operators.filter(o => o.shift === 'morning' && o.status === 'on-break').length,
-      idle: operators.filter(o => o.shift === 'morning' && o.status === 'idle').length,
-      totalProduced: operators.filter(o => o.shift === 'morning').reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0),
-      avgEfficiency: operators.filter(o => o.shift === 'morning' && o.status === 'active').reduce((sum, o) => sum + (Number(o.todayEfficiency) || 0), 0) / (operators.filter(o => o.shift === 'morning' && o.status === 'active').length || 1) || 0
-    },
-    {
-      shift: 'Afternoon',
-      totalOperators: operators.filter(o => o.shift === 'afternoon').length,
-      activeOperators: operators.filter(o => o.shift === 'afternoon' && o.status === 'active').length,
-      onBreak: operators.filter(o => o.shift === 'afternoon' && o.status === 'on-break').length,
-      idle: operators.filter(o => o.shift === 'afternoon' && o.status === 'idle').length,
-      totalProduced: operators.filter(o => o.shift === 'afternoon').reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0),
-      avgEfficiency: operators.filter(o => o.shift === 'afternoon' && o.status === 'active').reduce((sum, o) => sum + (Number(o.todayEfficiency) || 0), 0) / (operators.filter(o => o.shift === 'afternoon' && o.status === 'active').length || 1) || 0
-    }
-  ];
+  const shiftSummaries: ShiftSummary[] = [...new Set(operators.map((o) => o.shift))].map((shift) => {
+    const own = operators.filter((o) => o.shift === shift);
+    const active = own.filter((o) => o.status === 'active');
+    return {
+      shift: shift || 'No',
+      totalOperators: own.length,
+      activeOperators: active.length,
+      onBreak: own.filter((o) => o.status === 'on-break').length,
+      idle: own.filter((o) => o.status === 'idle').length,
+      totalProduced: own.reduce((sum, o) => sum + o.todayProduced, 0),
+      avgEfficiency: active.reduce((sum, o) => sum + o.todayEfficiency, 0) / (active.length || 1),
+    };
+  });
 
   const totalActiveOperators = operators.filter(o => o.status === 'active').length;
   const totalOperators = operators.length;
-  const avgQualityScore = operators.reduce((sum, o) => sum + (Number(o.qualityScore) || 0), 0) / (operators.length || 1);
+  const avgQualityScore = (() => {
+    const judged = operators.filter((o) => o.qualityScore > 0);
+    return judged.reduce((sum, o) => sum + o.qualityScore, 0) / (judged.length || 1);
+  })();
   const totalTodayProduced = operators.reduce((sum, o) => sum + (Number(o.todayProduced) || 0), 0);
 
   const getStatusColor = (status: string) => {
@@ -146,10 +159,10 @@ export default function ShopFloorOperatorPage() {
 
   const getSkillColor = (skill: string) => {
     switch (skill) {
-      case 'expert': return 'text-purple-700 bg-purple-100';
-      case 'advanced': return 'text-blue-700 bg-blue-100';
-      case 'intermediate': return 'text-green-700 bg-green-100';
-      case 'beginner': return 'text-gray-700 bg-gray-100';
+      case 'management': return 'text-purple-700 bg-purple-100';
+      case 'senior': return 'text-blue-700 bg-blue-100';
+      case 'middle': return 'text-green-700 bg-green-100';
+      case 'junior': return 'text-gray-700 bg-gray-100';
       default: return 'text-gray-700 bg-gray-100';
     }
   };
@@ -173,19 +186,13 @@ export default function ShopFloorOperatorPage() {
       status: operator.status === 'active' ? 'active' : operator.status === 'on-break' ? 'break' : operator.status === 'idle' ? 'idle' : 'offline',
       currentWorkOrder: operator.currentWO || undefined,
       currentOperation: operator.currentProduct || undefined,
-      operationStartTime: operator.shiftStartTime,
-      elapsedTime: `${operator.activeHours}h`,
       efficiency: operator.todayEfficiency,
       targetParts: operator.todayEfficiency > 0 ? Math.round(operator.todayProduced / (operator.todayEfficiency / 100)) : 0,
       actualParts: operator.todayProduced,
-      goodParts: operator.todayProduced - operator.todayRejected,
-      rejectedParts: operator.todayRejected,
       qualityRate: operator.qualityScore,
-      defectCount: operator.todayRejected,
       totalPartsToday: operator.todayProduced,
-      totalDowntime: `${operator.breakHours}h`,
       lastActivityTime: operator.lastActivity,
-      skillLevel: (operator.skillLevel ?? '').charAt(0).toUpperCase() + (operator.skillLevel ?? '').slice(1),
+      skillLevel: operator.skillLevel,
       certifications: operator.certifications,
     };
     setSelectedOperator(operatorDetail);
@@ -286,7 +293,7 @@ export default function ShopFloorOperatorPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
         {shiftSummaries.map((shift) => (
           <div key={shift.shift} className="bg-white rounded-lg border border-gray-200 p-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">{shift.shift} Shift</h3>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">{shift.shift.replace(/ shift$/i, '')} shift</h3>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                 <p className="text-sm text-gray-600">Total Operators</p>
@@ -363,7 +370,7 @@ export default function ShopFloorOperatorPage() {
                 <th className="text-right">Today</th>
                 <th className="text-center">Efficiency</th>
                 <th className="text-center">Quality</th>
-                <th className="text-center">Skill</th>
+                <th className="text-center">Grade</th>
                 <th className="text-center">Status</th>
               </tr>
             </thead>
@@ -399,9 +406,6 @@ export default function ShopFloorOperatorPage() {
                   </td>
                   <td className="text-right">
                     <div className="font-medium text-gray-900">{operator.todayProduced}</div>
-                    {operator.todayRejected > 0 && (
-                      <div className="text-xs text-red-600">{operator.todayRejected} rejected</div>
-                    )}
                   </td>
                   <td className="text-center">
                     {operator.status === 'active' ? (
@@ -415,11 +419,11 @@ export default function ShopFloorOperatorPage() {
                   <td className="text-center">
                     <div className="flex items-center justify-center gap-1">
                       <Award className={`w-4 h-4 ${operator.qualityScore >= 95 ? 'text-green-600' : 'text-yellow-600'}`} />
-                      <span className="font-medium text-gray-900">{Number(operator.qualityScore ?? 0).toFixed(1)}%</span>
+                      <span className="font-medium text-gray-900">{operator.qualityScore > 0 ? `${operator.qualityScore.toFixed(1)}%` : '-'}</span>
                     </div>
                   </td>
                   <td className="text-center">
-                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getSkillColor(operator.skillLevel)}`}>
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getSkillColor(operator.skillLevel.toLowerCase())}`}>
                       {operator.skillLevel}
                     </span>
                   </td>

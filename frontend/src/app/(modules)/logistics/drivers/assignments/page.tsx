@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Phone,
 } from 'lucide-react';
+import { tripFigures } from '@/lib/logistics-view';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -35,30 +36,32 @@ interface DriverAssignment {
   vehicleNumber: string;
   vehicleType: string;
   assignmentType: 'permanent' | 'temporary' | 'relief' | 'shared';
-  assignmentDate: string;
   validFrom: string;
-  validUntil: string | null;
   currentTrip: string | null;
   currentLoad: string | null;
   currentLocation: string;
   tripStatus: 'available' | 'on-trip' | 'resting' | 'on-leave' | 'inactive';
   totalTripsAssigned: number;
   completedTrips: number;
-  activeTrips: number;
   totalDistance: number; // km
   totalRevenue: number; // ₹
-  shiftType: 'day' | 'night' | 'rotating' | 'flexible';
-  workingHours: number; // hours per week
-  restHours: number; // hours since last trip
   nextAvailableTime: string | null;
-  homeBase: string;
-  emergencyContact: string;
-  emergencyPhone: string;
-  notes: string;
   status: 'active' | 'inactive' | 'suspended' | 'on-leave';
-  assignedBy: string;
-  lastModified: string; currency?: string;
+  currency?: string;
 }
+
+const ASSIGNMENT_TYPE: Record<string, DriverAssignment['assignmentType']> = {
+  Permanent: 'permanent',
+  Contract: 'temporary',
+  Temporary: 'temporary',
+};
+
+const DRIVER_STATUS: Record<string, DriverAssignment['status']> = {
+  Active: 'active',
+  'On Trip': 'active',
+  'On Leave': 'on-leave',
+  Suspended: 'suspended',
+};
 
 export default function DriverAssignmentsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -79,44 +82,53 @@ export default function DriverAssignmentsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LogisticsService.getDrivers()) as any[];
+        const [raw, trips, shipments, vehicles] = await Promise.all([
+          LogisticsService.getDrivers(),
+          LogisticsService.getTrips(),
+          LogisticsService.getShipments(),
+          LogisticsService.getVehicles(),
+        ]);
+        const vehicleById = new Map(vehicles.map((v) => [v.id, v]));
         const list = Array.isArray(raw) ? raw : [];
-        const mapped: DriverAssignment[] = list.map((r, idx) => ({
-          id: idx + 1,
-          assignmentId: r?.assignmentId ?? '',
-          driverId: r?.driverId ?? '',
-          driverName: r?.driverName ?? '',
-          driverPhone: r?.driverPhone ?? '',
-          licenseNumber: r?.licenseNumber ?? '',
-          licenseExpiry: r?.licenseExpiry ?? '',
-          vehicleId: r?.vehicleId ?? '',
-          vehicleNumber: r?.vehicleNumber ?? '',
-          vehicleType: r?.vehicleType ?? '',
-          assignmentType: (r?.assignmentType ?? 'permanent') as DriverAssignment['assignmentType'],
-          assignmentDate: r?.assignmentDate ?? '',
-          validFrom: r?.validFrom ?? '',
-          validUntil: r?.validUntil ?? null,
-          currentTrip: r?.currentTrip ?? null,
-          currentLoad: r?.currentLoad ?? null,
-          currentLocation: r?.currentLocation ?? '',
-          tripStatus: (r?.tripStatus ?? 'available') as DriverAssignment['tripStatus'],
-          totalTripsAssigned: Number(r?.totalTripsAssigned ?? 0),
-          completedTrips: Number(r?.completedTrips ?? 0),
-          activeTrips: Number(r?.activeTrips ?? 0),
-          totalDistance: Number(r?.totalDistance ?? 0),
-          totalRevenue: Number(r?.totalRevenue ?? 0),
-          shiftType: (r?.shiftType ?? 'day') as DriverAssignment['shiftType'],
-          workingHours: Number(r?.workingHours ?? 0),
-          restHours: Number(r?.restHours ?? 0),
-          nextAvailableTime: r?.nextAvailableTime ?? null,
-          homeBase: r?.homeBase ?? '',
-          emergencyContact: r?.emergencyContact ?? '',
-          emergencyPhone: r?.emergencyPhone ?? '',
-          notes: r?.notes ?? '',
-          status: (r?.status ?? 'active') as DriverAssignment['status'],
-          assignedBy: r?.assignedBy ?? '',
-          lastModified: r?.lastModified ?? '', currency: r?.currency,
-        }));
+        const mapped: DriverAssignment[] = list.map((r, idx) => {
+          const own = trips.filter((t) => t.driverId === r.id);
+          const running = own.find((t) => ['In Progress', 'Delayed'].includes(t.status) && !t.actualEndTime);
+          const f = tripFigures(own, shipments);
+          const vehicle = vehicleById.get(r.currentVehicleId);
+          return {
+            id: idx + 1,
+            assignmentId: r.driverCode ?? '',
+            driverId: r.driverCode ?? '',
+            driverName: r.fullName ?? '',
+            driverPhone: r.mobileNumber ?? '',
+            licenseNumber: r.licenseNumber ?? '',
+            licenseExpiry: r.licenseExpiryDate ?? '',
+            vehicleId: vehicle?.vehicleCode ?? '',
+            vehicleNumber: r.currentVehicleNumber ?? '',
+            vehicleType: vehicle?.vehicleType ?? '',
+            assignmentType: ASSIGNMENT_TYPE[r.employmentType] ?? 'temporary',
+            validFrom: r.joiningDate ?? '',
+            currentTrip: running?.tripNumber ?? null,
+            currentLoad: running ? `${Number(running.loadWeight ?? 0).toLocaleString()} ${running.weightUnit ?? ''}`.trim() : null,
+            currentLocation: running
+              ? `${running.originCity ?? running.originName ?? ''} to ${running.destinationCity ?? running.destinationName ?? ''}`
+              : (r.city ?? ''),
+            tripStatus: running
+              ? 'on-trip'
+              : r.status === 'On Leave'
+                ? 'on-leave'
+                : r.isAvailable && ['Active', 'On Trip'].includes(r.status)
+                  ? 'available'
+                  : 'inactive',
+            totalTripsAssigned: f.trips,
+            completedTrips: f.completed,
+            totalDistance: f.distance,
+            totalRevenue: f.revenue,
+            nextAvailableTime: running?.plannedEndTime ?? null,
+            status: DRIVER_STATUS[r.status] ?? 'inactive',
+            currency: r.currency,
+          };
+        });
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setAssignments(mapped);
       } catch (err) {
@@ -325,11 +337,6 @@ export default function DriverAssignmentsPage() {
                     <div className="text-xs text-gray-500">
                       From: {dateText(assignment.validFrom)}
                     </div>
-                    {assignment.validUntil && (
-                      <div className="text-xs text-orange-600">
-                        Until: {dateText(assignment.validUntil)}
-                      </div>
-                    )}
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">{assignment.driverName}</div>
@@ -351,7 +358,6 @@ export default function DriverAssignmentsPage() {
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getAssignmentTypeColor(assignment.assignmentType)}`}>
                       {(assignment.assignmentType ?? '').toUpperCase()}
                     </span>
-                    <div className="text-xs text-gray-500 mt-1">{assignment.shiftType} shift</div>
                   </td>
                   <td>
                     {assignment.currentTrip ? (
@@ -385,8 +391,6 @@ export default function DriverAssignmentsPage() {
                     <div className="text-xs text-blue-600">{compactMoney(Number(assignment.totalRevenue) || 0, assignment.currency)} revenue</div>
                   </td>
                   <td>
-                    <div className="text-gray-900">{assignment.workingHours}h/week</div>
-                    <div className="text-xs text-gray-600">Rest: {assignment.restHours}h</div>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getTripStatusColor(assignment.tripStatus)}`}>
                       {(assignment.tripStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>

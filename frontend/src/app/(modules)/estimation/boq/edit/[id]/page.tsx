@@ -214,13 +214,15 @@ export default function EditBOQPage() {
         currency: formData.currency,
         estimatedValue: formData.estimatedValue,
         notes: formData.notes,
-        status: ((formData.status ?? '').replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())) as any,
-        items: formData.items,
-      } as any);
+      });
+      await estimationBOQService.updateItems(
+        boqId,
+        formData.items.map(({ id: _row, ...item }) => ({ ...item, category: item.category || 'Other' }))
+      );
       router.push(`/estimation/boq/view/${boqId}`);
     } catch (error) {
       console.error('Error updating BOQ:', error);
-      alert('Failed to save changes. Please try again.');
+      alert(error instanceof Error ? error.message : 'Failed to save changes. Please try again.');
     } finally {
       setIsSaving(false);
     }

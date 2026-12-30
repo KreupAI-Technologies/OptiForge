@@ -30,7 +30,22 @@ export interface PurchaseRequisitionItem {
   warehouseName?: string;
   suggestedVendorId?: string;
   suggestedVendorName?: string;
+  specification?: string;
+  category?: string;
+  urgency?: string;
   notes?: string;
+}
+
+/** What the form asks beyond the requisition's own columns. */
+export interface RequisitionDetails {
+  requesterEmail?: string;
+  requesterPhone?: string;
+  deliveryLocation?: string;
+  deliveryAddress?: string;
+  deliveryInstructions?: string;
+  contactPerson?: string;
+  contactPhone?: string;
+  alternativeOptions?: string;
 }
 
 export interface PurchaseRequisition {
@@ -52,6 +67,8 @@ export interface PurchaseRequisition {
   projectId?: string;
   projectName?: string;
   budgetCode?: string;
+  costCenter?: string;
+  details: RequisitionDetails;
   approvedBy?: string;
   approvedByName?: string;
   approvedAt?: string;
@@ -90,6 +107,8 @@ export interface CreatePurchaseRequisitionDto {
   projectId?: string;
   budgetCode?: string;
   costCenter?: string;
+  requesterName?: string;
+  details?: RequisitionDetails;
   items: {
     itemId: string;
     itemCode?: string;
@@ -100,7 +119,10 @@ export interface CreatePurchaseRequisitionDto {
     estimatedUnitPrice: number;
     requiredDate: string;
     warehouseId?: string;
-    suggestedVendorId?: string;
+    suggestedVendorName?: string;
+    specification?: string;
+    category?: string;
+    urgency?: string;
     notes?: string;
   }[];
 }
@@ -153,6 +175,9 @@ interface BackendPRItem {
   requiredDate?: string;
   specification?: string;
   accountCode?: string;
+  category?: string;
+  urgency?: string;
+  preferredVendor?: string;
   notes?: string;
 }
 
@@ -185,6 +210,7 @@ interface BackendPR {
   infoRequestedBy?: string;
   infoRequestedAt?: string;
   purchaseOrders?: { poId: string; poNumber: string; createdAt: string }[];
+  customFields?: RequisitionDetails | null;
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -238,12 +264,18 @@ export function fromBackend(pr: BackendPR): PurchaseRequisition {
       estimatedUnitPrice: Number(it.estimatedUnitPrice) || 0,
       estimatedTotalPrice: Number(it.estimatedTotal) || 0,
       requiredDate: day(it.requiredDate),
+      specification: it.specification,
+      category: it.category,
+      urgency: it.urgency,
+      suggestedVendorName: it.preferredVendor,
       notes: it.notes,
     })),
     justification: pr.justification ?? undefined,
     projectId: pr.project ?? undefined,
     projectName: pr.project ?? undefined,
     budgetCode: pr.budgetCode ?? undefined,
+    costCenter: pr.costCenter ?? undefined,
+    details: pr.customFields ?? {},
     approvedBy: pr.approvedBy ?? undefined,
     approvedByName: pr.approverName ?? undefined,
     approvedAt: pr.approvedAt ?? undefined,
@@ -276,6 +308,8 @@ function toBackend(data: UpdatePurchaseRequisitionDto): Record<string, unknown> 
   if (data.projectId !== undefined) body.project = data.projectId;
   if (data.budgetCode !== undefined) body.budgetCode = data.budgetCode;
   if (data.costCenter !== undefined) body.costCenter = data.costCenter;
+  if (data.requesterName) body.requesterName = data.requesterName;
+  if (data.details !== undefined) body.customFields = data.details;
   if (data.items !== undefined) {
     body.items = data.items.map((it, i) => {
       const quantity = Number(it.quantity) || 0;
@@ -292,6 +326,10 @@ function toBackend(data: UpdatePurchaseRequisitionDto): Record<string, unknown> 
         estimatedUnitPrice: price,
         estimatedTotal: Math.round(quantity * price * 100) / 100,
         requiredDate: it.requiredDate || data.requiredDate,
+        specification: it.specification || undefined,
+        category: it.category || undefined,
+        urgency: it.urgency || undefined,
+        preferredVendor: it.suggestedVendorName || undefined,
         notes: it.notes,
       };
     });

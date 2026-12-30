@@ -1,4 +1,4 @@
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 import { toDepartmentApi } from './department.service';
 /**
  * HR Pages Service
@@ -44,7 +44,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    throw new Error(`HR API error ${response.status}: ${response.statusText}`);
+    throw await responseError(response);
   }
   // Some list endpoints may 204 or return empty body defensively.
   const text = await response.text();

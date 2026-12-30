@@ -35,7 +35,7 @@ interface BOMVersion {
   productCode: string;
   productName: string;
   version: string;
-  revision: number;
+  revision: string;
   status: 'current' | 'previous' | 'draft' | 'obsolete';
   totalComponents: number;
   totalCost: number;
@@ -51,6 +51,49 @@ interface BOMVersion {
   effectiveFrom: string;
   effectiveTo: string;
   notes: string; currency?: string;
+  customFields: Record<string, unknown>;
+}
+
+const STATUS: Record<string, BOMVersion['status']> = {
+  Active: 'current',
+  Inactive: 'previous',
+  Obsolete: 'obsolete',
+};
+const day = (v: unknown) => (v ? String(v).slice(0, 10) : '');
+
+/** BOM records as versions; the cost change is against the version before it of the same product. */
+function toVersions(rows: any[]): BOMVersion[] {
+  return rows.map((r) => {
+    const before = rows
+      .filter((o) => o.itemId === r.itemId && Number(o.version) < Number(r.version))
+      .sort((a, b) => Number(b.version) - Number(a.version))[0];
+    const total = Number(r.totalCost) || 0;
+    const change = before ? total - (Number(before.totalCost) || 0) : 0;
+    return {
+      id: String(r.id ?? ''),
+      bomCode: r.bomCode ?? '',
+      productCode: r.itemCode ?? '',
+      productName: r.itemName ?? '',
+      version: String(r.version ?? ''),
+      revision: r.revision ?? '',
+      status: STATUS[r.status] ?? 'draft',
+      totalComponents: Number(r.componentCount) || 0,
+      totalCost: Number(r.materialCost) || 0,
+      laborCost: Number(r.operationCost) || 0,
+      totalMfgCost: total,
+      costChange: change,
+      costChangePercent: before && Number(before.totalCost) ? (change / Number(before.totalCost)) * 100 : 0,
+      changeReason: r.customFields?.changeReason ?? r.description ?? '',
+      changedBy: r.updatedBy ?? r.createdBy ?? '',
+      changeDate: day(r.updatedAt),
+      approvedBy: r.approvedBy ?? '',
+      approvedDate: day(r.approvedAt),
+      effectiveFrom: day(r.effectiveFrom),
+      effectiveTo: day(r.effectiveTo),
+      notes: r.notes ?? '',
+      customFields: r.customFields ?? {},
+    };
+  });
 }
 
 export default function BOMVersionsPage() {
@@ -69,29 +112,7 @@ export default function BOMVersionsPage() {
       setIsLoading(true); setLoadError(null);
       try {
         const raw = (await ProductionOrphanService.getBoms()) as any[];
-        const mapped: BOMVersion[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          bomCode: r.bomCode ?? '',
-          productCode: r.productCode ?? '',
-          productName: r.productName ?? '',
-          version: r.version ?? '',
-          revision: Number(r.revision) || 0,
-          status: (r.status ?? 'draft') as BOMVersion['status'],
-          totalComponents: Number(r.totalComponents ?? 0),
-          totalCost: Number(r.totalCost ?? 0),
-          laborCost: Number(r.laborCost ?? 0),
-          totalMfgCost: Number(r.totalMfgCost ?? 0),
-          costChange: Number(r.costChange ?? 0),
-          costChangePercent: Number(r.costChangePercent ?? 0),
-          changeReason: r.changeReason ?? '',
-          changedBy: r.changedBy ?? '',
-          changeDate: r.changeDate ?? '',
-          approvedBy: r.approvedBy ?? '',
-          approvedDate: r.approvedDate ?? '',
-          effectiveFrom: r.effectiveFrom ?? '',
-          effectiveTo: r.effectiveTo ?? '',
-          notes: r.notes ?? '', currency: r.currency,
-        }));
+        const mapped = toVersions(raw || []);
         if (!cancelled) setVersions(mapped);
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setVersions([]); }
@@ -149,13 +170,13 @@ export default function BOMVersionsPage() {
   // Summary stats
   const currentVersions = versions.filter(v => v.status === 'current').length;
   const totalVersions = versions.length;
-  const avgRevisionsPerProduct = versions.reduce((sum, v) => sum + (Number(v.revision) || 0), 0) / (totalVersions || 1);
+  const avgVersionsPerProduct = totalVersions / (new Set(versions.map((v) => v.productCode)).size || 1);
 
   // Convert BOMVersion to ModalBOMVersion format
   const convertToModalVersion = (version: BOMVersion): ModalBOMVersion => ({
     id: version.id,
     versionNumber: version.version,
-    revisionNumber: version.revision.toString(),
+    revisionNumber: version.revision || '-',
     status: version.status as 'current' | 'previous' | 'obsolete',
     effectiveFrom: version.effectiveFrom,
     effectiveUntil: version.effectiveTo,
@@ -165,7 +186,7 @@ export default function BOMVersionsPage() {
     approvedBy: version.approvedBy,
     approvalDate: version.approvedDate,
     totalCost: version.totalMfgCost,
-    previousCost: version.totalMfgCost + version.costChange,
+    previousCost: version.costChange ? version.totalMfgCost - version.costChange : undefined,
     componentCount: version.totalComponents,
     notes: version.notes,
     productId: version.productCode,
@@ -192,28 +213,46 @@ export default function BOMVersionsPage() {
     setIsViewOpen(false);
   };
 
-  const handleEditSubmit = async (data: Partial<ModalBOMVersion>) => {
+  const save = async (work: () => Promise<unknown>, fallback: string) => {
+    setLoadError(null);
     try {
-      if (selectedVersion?.id) {
-        await ProductionOrphanService.updateBom(selectedVersion.id, data as any);
-      }
-    } catch (err) {
-      console.error('Error updating version:', err);
-    } finally {
-      setIsEditOpen(false);
+      await work();
       setRefreshKey((k) => k + 1);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : fallback);
     }
   };
 
+  const handleEditSubmit = async (data: Partial<ModalBOMVersion>) => {
+    setIsEditOpen(false);
+    const version = selectedVersion;
+    if (!version) return;
+    const status = { current: 'Active', previous: 'Inactive', obsolete: 'Obsolete' }[data.status ?? 'current'];
+    await save(
+      () =>
+        ProductionOrphanService.updateBom(version.id, {
+          ...(data.status !== version.status ? { status } : {}),
+          notes: data.notes ?? '',
+          ...(data.effectiveFrom ? { effectiveFrom: data.effectiveFrom } : {}),
+          ...(data.effectiveUntil ? { effectiveTo: data.effectiveUntil } : {}),
+          customFields: { ...version.customFields, changeReason: data.changeReason ?? '' },
+        }),
+      'The version could not be saved',
+    );
+  };
+
   const handleCreateVersionSubmit = async (data: Partial<ModalBOMVersion>) => {
-    try {
-      await ProductionOrphanService.createBom({ ...(data as any), parentBomId: selectedVersion?.id });
-    } catch (err) {
-      console.error('Error creating version:', err);
-    } finally {
-      setIsCreateOpen(false);
-      setRefreshKey((k) => k + 1);
-    }
+    setIsCreateOpen(false);
+    const source = selectedVersion;
+    if (!source) return;
+    await save(async () => {
+      const draft = await ProductionOrphanService.copyBom(source.id, { newVersion: true });
+      await ProductionOrphanService.updateBom(draft.id, {
+        revision: data.revisionNumber,
+        effectiveFrom: data.effectiveFrom,
+        customFields: { ...source.customFields, changeReason: data.changeReason },
+      });
+    }, 'The new version could not be created');
   };
 
   return (
@@ -269,10 +308,10 @@ export default function BOMVersionsPage() {
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-600">Avg Revisions</span>
+            <span className="text-sm font-medium text-gray-600">Avg Versions</span>
             <FileText className="h-4 w-4 text-gray-400" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">{avgRevisionsPerProduct.toFixed(1)}</div>
+          <div className="text-xl font-semibold text-gray-900">{avgVersionsPerProduct.toFixed(1)}</div>
           <div className="text-xs text-gray-600 mt-1">Per product</div>
         </div>
 

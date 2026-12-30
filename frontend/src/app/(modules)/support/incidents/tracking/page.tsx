@@ -76,7 +76,7 @@ const IncidentTrackingPage = () => {
           severity: r?.impact ? String(r.impact).charAt(0).toUpperCase() + String(r.impact).slice(1) : '',
           status: statusMap[r?.status] ?? (r?.status ?? ''),
           category: r?.category ?? '',
-          affectedServices: Array.isArray(r?.affectedServices) ? r.affectedServices : [],
+          affectedServices: [r?.affectedService, r?.affectedCI].filter(Boolean),
           reportedBy: r?.reportedBy ?? '',
           reportedAt: r?.createdAt ? String(r.createdAt) : '',
           assignedTo: r?.assignedTo ?? 'Unassigned',

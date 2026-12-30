@@ -1068,16 +1068,16 @@ ON CONFLICT DO NOTHING;
 INSERT INTO "logistics_dock_schedules"
   ("id", "companyId", "scheduleCode", "warehouseName", "dockNumber", "dockType", "scheduleDate", "timeSlotStart", "timeSlotEnd", "operationType", "expectedPackages", "expectedPallets", "status", "priority", "shipmentId", "shipmentNumber", "vehicleNumber", "carrierName", "driverName", "updatedAt")
 VALUES
-  ('885cce8e-342e-49dc-8adb-fa28d9545d2c', :company, 'DSC-DEMO-01', 'Finished Goods Store', to_char(CURRENT_DATE - 1, 'YYYY-MM-DD'), 'outbound', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '04:00', CURRENT_DATE + 1 + TIME '05:00', 'loading', 22, 8, 'scheduled', 'high', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0001' LIMIT 1)::text, 'SHP-DEMO-0001', 'REF-VT-VAN', 'Swiftline Cargo Pvt Ltd', 'Murugan Selvam', now()),
-  ('e751f776-897b-45ce-87d5-865afd628856', :company, 'DSC-DEMO-02', 'Raw Material Store', to_char(CURRENT_DATE - 3, 'YYYY-MM-DD'), 'inbound', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '12:00', 'unloading', 8, 8, 'scheduled', 'normal', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0002' LIMIT 1)::text, 'SHP-DEMO-0002', 'REF-VT-TATA407', 'Deccan Roadways', 'Karthik Raja', now()),
-  ('29f316b4-8da9-4108-806f-33b51014c591', :company, 'DSC-DEMO-03', 'Spare Parts Store', to_char(CURRENT_DATE - 2, 'YYYY-MM-DD'), 'outbound', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '06:00', CURRENT_DATE + 0 + TIME '07:00', 'loading', 31, 3, 'completed', 'normal', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0003' LIMIT 1)::text, 'SHP-DEMO-0003', 'REF-VT-14FT', 'Konkan Coastal Freight', 'Abdul Rahman', now())
+  ('885cce8e-342e-49dc-8adb-fa28d9545d2c', :company, 'DSC-DEMO-01', 'Finished Goods Store', 'D-01', 'outbound', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '04:00', CURRENT_DATE + 1 + TIME '05:00', 'loading', 22, 8, 'scheduled', 'high', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0001' LIMIT 1)::text, 'SHP-DEMO-0001', 'REF-VT-VAN', 'Swiftline Cargo Pvt Ltd', 'Murugan Selvam', now()),
+  ('e751f776-897b-45ce-87d5-865afd628856', :company, 'DSC-DEMO-02', 'Raw Material Store', 'D-03', 'inbound', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '10:00', CURRENT_DATE + 1 + TIME '12:00', 'unloading', 8, 8, 'scheduled', 'normal', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0002' LIMIT 1)::text, 'SHP-DEMO-0002', 'REF-VT-TATA407', 'Deccan Roadways', 'Karthik Raja', now()),
+  ('29f316b4-8da9-4108-806f-33b51014c591', :company, 'DSC-DEMO-03', 'Spare Parts Store', 'D-02', 'outbound', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '06:00', CURRENT_DATE + 0 + TIME '07:00', 'loading', 31, 3, 'completed', 'normal', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0003' LIMIT 1)::text, 'SHP-DEMO-0003', 'REF-VT-14FT', 'Konkan Coastal Freight', 'Abdul Rahman', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "logistics_yard_management"
   ("id", "companyId", "yardEntryCode", "warehouseName", "entryDate", "entryTime", "driverLicense", "purposeType", "parkingSpot", "assignedDock", "status", "waitTime", "inGate", "vehicleNumber", "vehicleType", "driverName", "driverPhone", "shipmentId", "shipmentNumber", "carrierId", "carrierName", "updatedAt")
 VALUES
-  ('a15a5684-e3cf-41c5-88eb-866acc900e18', :company, 'YRD-DEMO-01', 'Raw Material Store', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '08:00', 'TN37 20150001122', 'unloading', 'P-04', to_char(CURRENT_DATE - 3, 'YYYY-MM-DD'), 'checked_in', 25, 'Gate 1', 'REF-VT-VAN', 'Van', 'Murugan Selvam', '+91-98430-10001', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0001' LIMIT 1)::text, 'SHP-DEMO-0001', (SELECT id FROM "logistics_carriers" WHERE "companyId" = :company AND "carrierCode" = 'CAR-DEMO-01' LIMIT 1)::text, 'Swiftline Cargo Pvt Ltd', now()),
-  ('bda51e44-b5fa-4b20-81cc-41c2af599604', :company, 'YRD-DEMO-02', 'Finished Goods Store', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '09:00', 'TN37 20140003344', 'loading', 'P-02', to_char(CURRENT_DATE - 1, 'YYYY-MM-DD'), 'checked_in', 10, 'Gate 1', 'REF-VT-TATA407', 'Truck', 'Karthik Raja', '+91-98430-10002', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0002' LIMIT 1)::text, 'SHP-DEMO-0002', (SELECT id FROM "logistics_carriers" WHERE "companyId" = :company AND "carrierCode" = 'CAR-DEMO-02' LIMIT 1)::text, 'Deccan Roadways', now())
+  ('a15a5684-e3cf-41c5-88eb-866acc900e18', :company, 'YRD-DEMO-01', 'Raw Material Store', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '08:00', 'TN37 20150001122', 'unloading', 'P-04', 'D-03', 'checked_in', 25, 'Gate 1', 'REF-VT-VAN', 'Van', 'Murugan Selvam', '+91-98430-10001', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0001' LIMIT 1)::text, 'SHP-DEMO-0001', (SELECT id FROM "logistics_carriers" WHERE "companyId" = :company AND "carrierCode" = 'CAR-DEMO-01' LIMIT 1)::text, 'Swiftline Cargo Pvt Ltd', now()),
+  ('bda51e44-b5fa-4b20-81cc-41c2af599604', :company, 'YRD-DEMO-02', 'Finished Goods Store', CURRENT_DATE + TIME '10:00', CURRENT_DATE + 0 + TIME '09:00', 'TN37 20140003344', 'loading', 'P-02', 'D-01', 'checked_in', 10, 'Gate 1', 'REF-VT-TATA407', 'Truck', 'Karthik Raja', '+91-98430-10002', (SELECT id FROM "logistics_shipments" WHERE "companyId" = :company AND "shipmentNumber" = 'SHP-DEMO-0002' LIMIT 1)::text, 'SHP-DEMO-0002', (SELECT id FROM "logistics_carriers" WHERE "companyId" = :company AND "carrierCode" = 'CAR-DEMO-02' LIMIT 1)::text, 'Deccan Roadways', now())
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "logistics_freight_quotes"
@@ -1175,25 +1175,25 @@ ON CONFLICT DO NOTHING;
 INSERT INTO "logistics_dock_doors"
   ("id", "companyId", "doorNo", "doorName", "type", "status", "currentVehicle", "carrier", "waitTime", "location")
 VALUES
-  ('6c82326a-58d6-4328-84c1-84b526073fb6', :company, to_char(CURRENT_DATE - 1, 'YYYY-MM-DD'), 'Finished goods dock', 'outbound', 'occupied', 'REF-VT-14FT', 'Deccan Roadways', 10, 'Bay 7'),
-  ('1938730a-819a-4c98-80a4-b4dfc8e235ab', :company, to_char(CURRENT_DATE - 2, 'YYYY-MM-DD'), 'Spare parts dock', 'outbound', 'available', DEFAULT, DEFAULT, 0, 'Bay 8'),
-  ('9c512188-f713-45e8-876e-0d3e41f6f7bf', :company, to_char(CURRENT_DATE - 3, 'YYYY-MM-DD'), 'Steel receiving dock', 'inbound', 'occupied', 'REF-VT-TRAILER', 'Westghat Carriers', 25, 'Bay 1'),
-  ('7cd8cab5-03c7-4286-850f-09fd45a45c46', :company, to_char(CURRENT_DATE - 4, 'YYYY-MM-DD'), 'Flex dock', 'both', 'maintenance', DEFAULT, DEFAULT, 0, 'Bay 9')
+  ('6c82326a-58d6-4328-84c1-84b526073fb6', :company, 'D-01', 'Finished goods dock', 'outbound', 'occupied', 'REF-VT-14FT', 'Deccan Roadways', 10, 'Bay 7'),
+  ('1938730a-819a-4c98-80a4-b4dfc8e235ab', :company, 'D-02', 'Spare parts dock', 'outbound', 'available', DEFAULT, DEFAULT, 0, 'Bay 8'),
+  ('9c512188-f713-45e8-876e-0d3e41f6f7bf', :company, 'D-03', 'Steel receiving dock', 'inbound', 'occupied', 'REF-VT-TRAILER', 'Westghat Carriers', 25, 'Bay 1'),
+  ('7cd8cab5-03c7-4286-850f-09fd45a45c46', :company, 'D-04', 'Flex dock', 'both', 'maintenance', DEFAULT, DEFAULT, 0, 'Bay 9')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "logistics_yard_vehicles"
   ("id", "companyId", "vehicleNo", "carrierName", "driverName", "driverPhone", "checkInTime", "parkingSpot", "vehicleType", "status", "appointmentNo", "dockAssigned", "waitTime", "sealNo")
 VALUES
-  ('274359c9-5c4e-4ba2-839b-c1e9cd09f0d4', :company, 'TN 37 DX 4410', 'Westghat Carriers', 'Ramesh Kadam', '+91-98220-51001', '08:10', 'P-04', 'trailer', 'checked-in', 'APT-771', to_char(CURRENT_DATE - 3, 'YYYY-MM-DD'), 25, 'SL-88120'),
-  ('99268c61-95b7-4591-8190-5f6e0c21af04', :company, 'TN 37 BC 2207', 'Deccan Roadways', 'Yusuf Khan', '+91-98220-51002', '08:55', 'P-02', 'truck', 'at-dock', 'APT-772', to_char(CURRENT_DATE - 1, 'YYYY-MM-DD'), 10, 'SL-88121'),
+  ('274359c9-5c4e-4ba2-839b-c1e9cd09f0d4', :company, 'TN 37 DX 4410', 'Westghat Carriers', 'Ramesh Kadam', '+91-98220-51001', '08:10', 'P-04', 'trailer', 'checked-in', 'APT-771', 'D-03', 25, 'SL-88120'),
+  ('99268c61-95b7-4591-8190-5f6e0c21af04', :company, 'TN 37 BC 2207', 'Deccan Roadways', 'Yusuf Khan', '+91-98220-51002', '08:55', 'P-02', 'truck', 'at-dock', 'APT-772', 'D-01', 10, 'SL-88121'),
   ('e8acec31-3a11-4bfb-86f4-ec583bad5e45', :company, 'KL 07 CA 9012', 'Malabar Reefer Lines', 'Biju Mathew', '+91-98220-51003', '09:20', 'P-06', 'truck', 'checked-in', 'APT-773', DEFAULT, 5, DEFAULT)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO "logistics_cross_dock_operations"
   ("id", "companyId", "operationNo", "inboundShipment", "outboundShipment", "carrier", "dockDoor", "status", "priority", "itemCount", "dwellTime", "scheduledTime", "assignedTo", "notes")
 VALUES
-  ('5ada2868-6fc0-4330-8120-87f1fd702c7b', :company, 'XD-DEMO-01', 'INB-4471', 'SHP-DEMO-0006', 'Deccan Roadways', to_char(CURRENT_DATE - 4, 'YYYY-MM-DD'), 'receiving', 'high', 18, 35, '10:30', 'Suresh Patel', 'Direct transfer to the Bengaluru truck'),
-  ('bdf8353f-50b8-4c52-8f7d-f8f391485708', :company, 'XD-DEMO-02', 'INB-4475', 'SHP-DEMO-0007', 'Swiftline Cargo Pvt Ltd', to_char(CURRENT_DATE - 2, 'YYYY-MM-DD'), 'staging', 'medium', 9, 60, '13:00', 'Suresh Patel', 'Labels to be changed')
+  ('5ada2868-6fc0-4330-8120-87f1fd702c7b', :company, 'XD-DEMO-01', 'INB-4471', 'SHP-DEMO-0006', 'Deccan Roadways', 'D-04', 'receiving', 'high', 18, 35, '10:30', 'Suresh Patel', 'Direct transfer to the Bengaluru truck'),
+  ('bdf8353f-50b8-4c52-8f7d-f8f391485708', :company, 'XD-DEMO-02', 'INB-4475', 'SHP-DEMO-0007', 'Swiftline Cargo Pvt Ltd', 'D-02', 'staging', 'medium', 9, 60, '13:00', 'Suresh Patel', 'Labels to be changed')
 ON CONFLICT DO NOTHING;
 
 -- ============================================================================

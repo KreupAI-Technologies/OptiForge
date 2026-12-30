@@ -11,7 +11,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
-import { RootCauseAnalysisService } from '../services/root-cause-analysis.service';
+import { RcaVerification, RootCauseAnalysisService } from '../services/root-cause-analysis.service';
 import { RootCauseAnalysis } from '../entities/root-cause-analysis.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
@@ -92,7 +92,15 @@ export class RootCauseAnalysisController {
   async verify(
     @Param('id') id: string,
     @SessionActor('verifiedBy') verifiedBy: string,
+    @Body() outcome: RcaVerification,
   ): Promise<RootCauseAnalysis> {
-    return this.rootCauseAnalysisService.verify(id, verifiedBy);
+    return this.rootCauseAnalysisService.verify(id, verifiedBy, outcome);
+  }
+
+  @Post(':id/reopen')
+  @ApiOperation({ summary: 'Send a completed RCA back for revision' })
+  @ApiParam({ name: 'id' })
+  async reopen(@Param('id') id: string): Promise<RootCauseAnalysis> {
+    return this.rootCauseAnalysisService.reopen(id);
   }
 }

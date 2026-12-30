@@ -104,10 +104,10 @@ export default function ProgramCatalogPage() {
     setEnrollSuccess(null);
     try {
       await HrPagesService.createTrainingEnrollment({
+        programId: program.id,
         programCode: program.code,
         programTitle: program.title,
         category: program.category,
-        status: 'upcoming',
       });
       setRows((prev) =>
         prev.map((p) => (p.id === program.id ? { ...p, enrolled: p.enrolled + 1 } : p)),

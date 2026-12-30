@@ -3,7 +3,7 @@
  * Handles journal entries and general ledger operations
  */
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 // Placeholder actor for mutation endpoints that require a user id until auth wiring lands.
@@ -143,7 +143,7 @@ export class JournalService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
 
     return response.json();

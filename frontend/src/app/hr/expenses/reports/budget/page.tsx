@@ -53,7 +53,13 @@ export default function BudgetReportPage() {
                 spent: Number(c.spent ?? 0),
                 budget: Number(c.budget ?? 0), currency: c.currency,
               }))
-            : [];
+            : // Stored as category to amount spent.
+              Object.entries(b.categoryBreakdown ?? {}).map(([category, amount]) => ({
+                category: category.replace(/_/g, ' '),
+                spent: Number(amount) || 0,
+                budget: 0,
+                currency: b.currency,
+              }));
           return {
             department: b.department ?? '',
             budgetAmount: budget,
@@ -355,18 +361,20 @@ export default function BudgetReportPage() {
               <h4 className="text-sm font-semibold text-gray-700 mb-2">Category Breakdown</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {(dept.categoryBreakdown ?? []).map((cat) => {
-                  const catUtilization = percentOf(cat.spent, cat.budget);
+                  // Without a budget of its own, a category shows its share of the department's spending.
+                  const catUtilization = percentOf(cat.spent, cat.budget || dept.spentAmount);
                   return (
                     <div key={cat.category} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                       <div className="flex justify-between items-start mb-2">
-                        <span className="text-sm font-medium text-gray-900">{cat.category}</span>
-                        <span className={`text-sm font-semibold ${getUtilizationColor(catUtilization)}`}>
-                          {catUtilization}%
+                        <span className="text-sm font-medium capitalize text-gray-900">{cat.category}</span>
+                        <span className={`text-sm font-semibold ${cat.budget > 0 ? getUtilizationColor(catUtilization) : 'text-gray-700'}`}>
+                          {catUtilization}%{cat.budget > 0 ? '' : ' of spend'}
                         </span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
                         <div
                           className={`h-full rounded-full ${
+                            cat.budget <= 0 ? 'bg-blue-500' :
                             catUtilization >= 90 ? 'bg-red-500' :
                             catUtilization >= 75 ? 'bg-orange-500' :
                             catUtilization >= 60 ? 'bg-yellow-500' :
@@ -376,8 +384,8 @@ export default function BudgetReportPage() {
                         />
                       </div>
                       <div className="flex justify-between text-xs text-gray-600">
-                        <span>{currencySign(cat.currency)}{((Number(cat.spent) || 0) / 1000).toFixed(0)}k / {currencySign(cat.currency)}{((Number(cat.budget) || 0) / 1000).toFixed(0)}k</span>
-                        <span>{currencySign(cat.currency)}{((cat.budget - cat.spent) / 1000).toFixed(0)}k left</span>
+                        <span>{currencySign(cat.currency)}{((Number(cat.spent) || 0) / 1000).toFixed(0)}k{cat.budget > 0 && ` / ${compactMoney(cat.budget, cat.currency)}`}</span>
+                        {cat.budget > 0 && <span>{compactMoney(cat.budget - cat.spent, cat.currency)} left</span>}
                       </div>
                     </div>
                   );

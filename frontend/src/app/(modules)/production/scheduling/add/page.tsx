@@ -104,19 +104,24 @@ const ProductionSchedulingAddPage = () => {
         setWoError(null);
         const rows = await ProductionOrphanService.getWorkOrders();
         if (!active) return;
-        const mapped: WorkOrder[] = (Array.isArray(rows) ? rows : []).map((r: any) => ({
-          id: String(r.woNumber ?? r.wo_number ?? r.code ?? r.id ?? ''),
-          product: r.productName ?? r.product_name ?? r.product ?? '',
-          productCode: r.productCode ?? r.product_code ?? '',
-          quantity: Number(r.quantity ?? 0),
-          dueDate: (r.dueDate ?? r.due_date ?? r.plannedEnd ?? '')?.toString().split('T')[0] ?? '',
-          status: (r.status === 'planned' ? 'planned' : 'released') as WorkOrder['status'],
-          priority: Number(r.priority ?? 2) || 2,
-          estimatedHours: Number(r.estimatedHours ?? r.estimated_hours ?? 0),
-          setupTime: Number(r.setupTime ?? r.setup_time ?? 0),
-          operations: Number(r.operations ?? r.operationCount ?? 0),
-          materialAvailable: Boolean(r.materialAvailable ?? r.material_available ?? true),
-          workCenter: r.workCenter ?? r.work_center ?? '',
+        // Orders that are not finished can be scheduled.
+        const open = (Array.isArray(rows) ? rows : []).filter(
+          (r: any) => !['Completed', 'Closed', 'Cancelled'].includes(r.status)
+        );
+        const PRIORITY: Record<string, number> = { Critical: 1, Urgent: 1, High: 1, Normal: 2, Low: 3 };
+        const mapped: WorkOrder[] = open.map((r: any) => ({
+          id: String(r.workOrderNumber ?? r.id ?? ''),
+          product: r.itemName ?? '',
+          productCode: r.itemCode ?? '',
+          quantity: Number(r.plannedQuantity ?? 0),
+          dueDate: String(r.requiredByDate ?? r.plannedEndDate ?? '').split('T')[0],
+          status: (['Released', 'In Progress'].includes(r.status) ? 'released' : 'planned') as WorkOrder['status'],
+          priority: PRIORITY[r.priority] ?? 2,
+          estimatedHours: Number(r.estimatedHours ?? 0),
+          setupTime: Number(r.setupTime ?? 0),
+          operations: Number(r.operationCount ?? 0),
+          materialAvailable: Boolean(r.materialsIssued),
+          workCenter: r.workCenterName ?? r.workCenterCode ?? '',
           selected: false,
         }));
         setAvailableWOs(mapped);

@@ -7,6 +7,7 @@ import {
   IsDateString,
   IsBoolean,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WorkOrderType, WorkOrderPriority } from '../entities/work-order.entity';
@@ -180,6 +181,24 @@ export class CreateWorkOrderDto {
   @ApiPropertyOptional({ description: 'Custom fields' })
   @IsOptional()
   customFields?: Record<string, any>;
+
+  @ApiPropertyOptional({ description: 'Estimated material cost' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  estimatedMaterialCost?: number;
+
+  @ApiPropertyOptional({ description: 'Estimated labour cost' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  estimatedLaborCost?: number;
+
+  @ApiPropertyOptional({ description: 'Estimated overhead cost' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  estimatedOverheadCost?: number;
 
   @ApiPropertyOptional({ description: 'Created by' })
   @IsString()

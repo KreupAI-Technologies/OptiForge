@@ -578,6 +578,37 @@ export class PaymentService {
     return items;
   }
 
+  /** What each party still owes (customers) or is still owed (vendors), for the party picker. */
+  async openTotals(side: 'Customer' | 'Vendor'): Promise<{ partyId: string; balance: number }[]> {
+    const types = SETTLES[side === 'Vendor' ? PaymentType.PAYMENT : PaymentType.RECEIPT];
+    const invoices = await this.dataSource.getRepository(Invoice).find({
+      where: { isPosted: true, invoiceType: In(types) },
+    });
+    const totals = new Map<string, number>();
+    const add = (partyId: string | null, balance: unknown) => {
+      if (partyId && Number(balance) > 0)
+        totals.set(partyId, (totals.get(partyId) ?? 0) + Number(balance));
+    };
+    for (const i of invoices) {
+      if (![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status))
+        add(i.partyId, i.balanceAmount);
+    }
+    if (side === 'Vendor') {
+      const bills = await this.dataSource.getRepository(PurchaseInvoice).find({
+        where: {
+          isPostedToAccounting: true,
+          status: In([
+            PurchaseInvoiceStatus.POSTED,
+            PurchaseInvoiceStatus.PARTIALLY_PAID,
+            PurchaseInvoiceStatus.OVERDUE,
+          ]),
+        },
+      });
+      for (const b of bills) add(b.vendorId, b.balanceAmount);
+    }
+    return [...totals].map(([partyId, balance]) => ({ partyId, balance: round2(balance) }));
+  }
+
   async bankAccounts() {
     const rows = await this.dataSource
       .getRepository(BankAccount)
@@ -590,6 +621,9 @@ export class PaymentService {
         bankName: b.bankName,
         accountNumber: b.accountNumber ? `••••${String(b.accountNumber).slice(-4)}` : '',
         currency: b.currency,
+        branchName: b.branchName,
+        ifscCode: b.ifscCode,
+        balance: round2(Number(b.currentBalance ?? 0)),
         hasLedgerAccount: !!b.glAccountId,
       }));
   }

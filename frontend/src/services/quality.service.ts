@@ -3,7 +3,7 @@
  * Typed API client for quality domain endpoints (NestJS, port 3001).
  */
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -18,7 +18,7 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    throw await responseError(response);
   }
   return response.json();
 }

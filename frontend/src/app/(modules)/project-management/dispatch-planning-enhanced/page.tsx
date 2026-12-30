@@ -341,7 +341,13 @@ export default function DispatchPlanningEnhancedPage() {
   if (!validateStep(currentStep)) return;
   setSubmitting(true);
   try {
-   await projectManagementService.createInstallDispatch({ ...formData, projectId: formData.projectId });
+   await projectManagementService.createInstallDispatch({
+    ...formData,
+    vehicleNo: formData.vehicleNumber,
+    driverName: formData.driverName,
+    driverPhone: formData.driverPhone,
+    vehicleNumber: undefined,
+   });
    clearDraft();
    toast({
     title: 'Dispatch Created',

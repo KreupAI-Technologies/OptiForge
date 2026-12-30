@@ -13,6 +13,8 @@ import {
   CheckCircle,
   Target,
 } from 'lucide-react';
+import { fleetPeriod, ratingOf, tripFigures } from '@/lib/logistics-view';
+import { dateText } from '@/lib/date-text';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -25,25 +27,17 @@ interface DriverPerformance {
   driverName: string;
   vehicleNumber: string;
   vehicleType: string;
-  employmentDate: string;
   totalExperience: number; // years
   period: string; // evaluation period
   totalTrips: number;
   completedTrips: number;
-  cancelledTrips: number;
-  completionRate: number; // percentage
   totalDistance: number; // km
-  avgTripDistance: number; // km
-  onTimeDeliveries: number;
-  lateDeliveries: number;
   onTimePercentage: number; // percentage
   avgDelay: number; // minutes
   totalRevenue: number; // ₹
   revenuePerTrip: number; // ₹
   revenuePerKm: number; // ₹
   fuelEfficiency: number; // km/liter
-  avgFuelConsumption: number; // liters/trip
-  fuelCostPerKm: number; // ₹
   safetyScore: number; // out of 100
   accidentsCount: number;
   violationsCount: number;
@@ -51,19 +45,19 @@ interface DriverPerformance {
   customerRating: number; // out of 5
   customerComplaints: number;
   customerCompliments: number;
-  utilizationRate: number; // percentage
-  averageSpeed: number; // km/h
-  idleTime: number; // hours
-  restCompliance: number; // percentage
-  maintenanceAlerts: number;
   performanceRating: 'excellent' | 'good' | 'average' | 'poor';
   performanceScore: number; // out of 100
-  strengths: string[];
-  improvements: string[];
-  awards: string[];
-  penalties: string[];
-  status: 'active' | 'probation' | 'suspended' | 'terminated'; currency?: string;
+  status: 'active' | 'on-leave' | 'inactive' | 'suspended' | 'terminated'; currency?: string;
 }
+
+const DRIVER_STATUS: Record<string, DriverPerformance['status']> = {
+  Active: 'active',
+  'On Trip': 'active',
+  'On Leave': 'on-leave',
+  Inactive: 'inactive',
+  Suspended: 'suspended',
+  Terminated: 'terminated',
+};
 
 export default function DriverPerformancePage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,53 +78,58 @@ export default function DriverPerformancePage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LogisticsService.getDrivers()) as any[];
+        const [raw, trips, shipments, vehicles] = await Promise.all([
+          LogisticsService.getDrivers(),
+          LogisticsService.getTrips(),
+          LogisticsService.getShipments(),
+          LogisticsService.getVehicles(),
+        ]);
+        const typeOf = new Map(vehicles.map((v) => [v.id, v.vehicleType]));
+        const period = fleetPeriod(trips);
         const list = Array.isArray(raw) ? raw : [];
-        const mapped: DriverPerformance[] = list.map((r, idx) => ({
-          id: idx + 1,
-          driverId: r?.driverId ?? '',
-          driverName: r?.driverName ?? '',
-          vehicleNumber: r?.vehicleNumber ?? '',
-          vehicleType: r?.vehicleType ?? '',
-          employmentDate: r?.employmentDate ?? '',
-          totalExperience: Number(r?.totalExperience ?? 0),
-          period: r?.period ?? '',
-          totalTrips: Number(r?.totalTrips ?? 0),
-          completedTrips: Number(r?.completedTrips ?? 0),
-          cancelledTrips: Number(r?.cancelledTrips ?? 0),
-          completionRate: Number(r?.completionRate ?? 0),
-          totalDistance: Number(r?.totalDistance ?? 0),
-          avgTripDistance: Number(r?.avgTripDistance ?? 0),
-          onTimeDeliveries: Number(r?.onTimeDeliveries ?? 0),
-          lateDeliveries: Number(r?.lateDeliveries ?? 0),
-          onTimePercentage: Number(r?.onTimePercentage ?? 0),
-          avgDelay: Number(r?.avgDelay ?? 0),
-          totalRevenue: Number(r?.totalRevenue ?? 0),
-          revenuePerTrip: Number(r?.revenuePerTrip ?? 0),
-          revenuePerKm: Number(r?.revenuePerKm ?? 0),
-          fuelEfficiency: Number(r?.fuelEfficiency ?? 0),
-          avgFuelConsumption: Number(r?.avgFuelConsumption ?? 0),
-          fuelCostPerKm: Number(r?.fuelCostPerKm ?? 0),
-          safetyScore: Number(r?.safetyScore ?? 0),
-          accidentsCount: Number(r?.accidentsCount ?? 0),
-          violationsCount: Number(r?.violationsCount ?? 0),
-          incidentsCount: Number(r?.incidentsCount ?? 0),
-          customerRating: Number(r?.customerRating ?? 0),
-          customerComplaints: Number(r?.customerComplaints ?? 0),
-          customerCompliments: Number(r?.customerCompliments ?? 0),
-          utilizationRate: Number(r?.utilizationRate ?? 0),
-          averageSpeed: Number(r?.averageSpeed ?? 0),
-          idleTime: Number(r?.idleTime ?? 0),
-          restCompliance: Number(r?.restCompliance ?? 0),
-          maintenanceAlerts: Number(r?.maintenanceAlerts ?? 0),
-          performanceRating: (r?.performanceRating ?? 'average') as DriverPerformance['performanceRating'],
-          performanceScore: Number(r?.performanceScore ?? 0),
-          strengths: Array.isArray(r?.strengths) ? r.strengths : [],
-          improvements: Array.isArray(r?.improvements) ? r.improvements : [],
-          awards: Array.isArray(r?.awards) ? r.awards : [],
-          penalties: Array.isArray(r?.penalties) ? r.penalties : [],
-          status: (r?.status ?? 'active') as DriverPerformance['status'], currency: r?.currency,
-        }));
+        const mapped: DriverPerformance[] = list.map((r, idx) => {
+          const f = tripFigures(
+            trips.filter((t) => t.driverId === r.id),
+            shipments,
+          );
+          const onTimeRate = r.onTimeDeliveryRate != null ? Number(r.onTimeDeliveryRate) : f.onTimeRate;
+          const safetyScore = Math.round((Number(r.safetyRating) || 0) * 20);
+          // The score is the average of what is known: a driver without trips is judged on safety alone.
+          const parts = [
+            ...(f.trips > 0 ? [f.completionRate, onTimeRate] : []),
+            ...(safetyScore > 0 ? [safetyScore] : []),
+          ];
+          const performanceScore = parts.length ? Math.round(parts.reduce((a, b) => a + b, 0) / parts.length) : 0;
+          return {
+            id: idx + 1,
+            driverId: r.driverCode ?? '',
+            driverName: r.fullName ?? '',
+            vehicleNumber: r.currentVehicleNumber ?? '',
+            vehicleType: typeOf.get(r.currentVehicleId) ?? '',
+            totalExperience: Number(r.experienceYears ?? 0),
+            period: period.days ? `${dateText(period.from)} to ${dateText(period.to)}` : '',
+            totalTrips: f.trips,
+            completedTrips: f.completed,
+            totalDistance: f.distance,
+            onTimePercentage: onTimeRate,
+            avgDelay: f.averageDelay,
+            totalRevenue: f.revenue,
+            revenuePerTrip: f.trips ? Math.round(f.revenue / f.trips) : 0,
+            revenuePerKm: f.distance ? Math.round(f.revenue / f.distance) : 0,
+            fuelEfficiency: Number(r.averageFuelEfficiency ?? 0),
+            safetyScore,
+            accidentsCount: Number(r.accidentCount ?? 0),
+            violationsCount: Number(r.trafficViolationCount ?? 0),
+            incidentsCount: f.incidents,
+            customerRating: Number(r.performanceRating ?? 0),
+            customerComplaints: Number(r.customerComplaintCount ?? 0),
+            customerCompliments: Number(r.customerComplimentCount ?? 0),
+            performanceRating: ratingOf(performanceScore),
+            performanceScore,
+            status: DRIVER_STATUS[r.status] ?? 'active',
+            currency: r.currency,
+          };
+        });
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setPerformanceData(mapped);
       } catch (err) {
@@ -178,7 +177,7 @@ export default function DriverPerformancePage() {
   const totalDrivers = performanceData.length;
   const avgPerformanceScore = performanceData.reduce((sum, d) => sum + (Number(d.performanceScore) || 0), 0) / (totalDrivers || 1);
   const excellentDrivers = performanceData.filter(d => d.performanceRating === 'excellent').length;
-  const probationDrivers = performanceData.filter(d => d.status === 'probation').length;
+  const notDriving = performanceData.filter(d => d.status !== 'active').length;
 
   const filteredData = performanceData.filter(driver => {
     const matchesSearch = (driver.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -268,10 +267,10 @@ export default function DriverPerformancePage() {
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
           <div className="flex items-center justify-between mb-2">
             <AlertTriangle className="h-4 w-4 text-gray-400" />
-            <span className="text-xl font-semibold text-gray-900">{probationDrivers}</span>
+            <span className="text-xl font-semibold text-gray-900">{notDriving}</span>
           </div>
-          <div className="text-sm font-medium text-gray-600">On Probation</div>
-          <div className="text-xs text-gray-600 mt-1">Requires Attention</div>
+          <div className="text-sm font-medium text-gray-600">Not Driving</div>
+          <div className="text-xs text-gray-600 mt-1">On leave, inactive or suspended</div>
         </div>
       </div>
 
@@ -308,7 +307,8 @@ export default function DriverPerformancePage() {
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
-            <option value="probation">Probation</option>
+            <option value="on-leave">On leave</option>
+            <option value="inactive">Inactive</option>
             <option value="suspended">Suspended</option>
           </select>
 
@@ -371,39 +371,36 @@ export default function DriverPerformancePage() {
                     <div className="text-gray-900">{driver.completedTrips}/{driver.totalTrips} trips</div>
                     <div className="text-xs text-green-600">{Number(driver.onTimePercentage ?? 0).toFixed(1)}% on-time</div>
                     <div className="text-xs text-gray-600">{(driver.totalDistance ?? 0).toLocaleString()} km</div>
-                    <div className="text-xs text-gray-500">Avg delay: {driver.avgDelay}min</div>
+                    <div className="text-xs text-gray-500">Average delay: {driver.avgDelay} h</div>
                   </td>
                   <td>
                     <div className="font-medium text-gray-900">Safety: {driver.safetyScore}/100</div>
                     <div className="text-xs text-red-600">Accidents: {driver.accidentsCount}</div>
                     <div className="text-xs text-orange-600">Violations: {driver.violationsCount}</div>
                     <div className="text-xs text-yellow-600">Incidents: {driver.incidentsCount}</div>
-                    <div className="text-xs text-blue-600">Rest: {driver.restCompliance}%</div>
                   </td>
                   <td>
                     <div className="font-semibold text-gray-900">{compactMoney(Number(driver.totalRevenue) || 0, driver.currency)}</div>
                     <div className="text-xs text-gray-600">{currencySign(driver.currency)}{(driver.revenuePerTrip ?? 0).toLocaleString()}/trip</div>
                     <div className="text-xs text-gray-600">{currencySign(driver.currency)}{driver.revenuePerKm}/km</div>
-                    <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>
+                    {driver.fuelEfficiency > 0 && (
+                      <div className="text-xs text-green-600">{driver.fuelEfficiency} km/L</div>
+                    )}
                   </td>
                   <td>
                     <div className="flex items-center space-x-1">
                       <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                      <span className="font-medium text-gray-900">{Number(driver.customerRating ?? 0).toFixed(1)}</span>
+                      <span className="font-medium text-gray-900">
+                        {driver.customerRating > 0 ? driver.customerRating.toFixed(1) : 'Not rated'}
+                      </span>
                     </div>
-                    <div className="text-xs text-green-600">{driver.customerCompliments}</div>
-                    <div className="text-xs text-red-600">{driver.customerComplaints}</div>
+                    <div className="text-xs text-green-600">Compliments: {driver.customerCompliments}</div>
+                    <div className="text-xs text-red-600">Complaints: {driver.customerComplaints}</div>
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getRatingColor(driver.performanceRating)}`}>
                       {(driver.performanceRating ?? '').toUpperCase()}
                     </span>
-                    {(driver.awards ?? []).length > 0 && (
-                      <div className="flex items-center space-x-1 mt-2">
-                        <Award className="w-3 h-3 text-yellow-500" />
-                        <span className="text-xs text-gray-600">{(driver.awards ?? []).length} award(s)</span>
-                      </div>
-                    )}
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.status)}`}>

@@ -6,8 +6,10 @@ import {
   UpdateDateColumn,
   Index,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 // Net-new orphan list entity backing /production/quality/plans.
+@ExtraFields('comments', 'effectiveDate', 'signature')
 @Entity('production_quality_plans')
 export class QualityPlan {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -68,6 +70,10 @@ export class QualityPlan {
 
   @Column({ name: 'quality_standard', type: 'varchar', nullable: true })
   qualityStandard: string | null;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -24,7 +24,7 @@ export class PmVendorShipmentController {
   @Patch(':id')
   async updateTracking(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PmVendorShipmentEntity))
+    @Body(new EntityBodyPipe(PmVendorShipmentEntity, { allow: ['location', 'event'] }))
     body: Partial<PmVendorShipmentEntity> & { location?: string; event?: string },
   ) {
     const data = await this.service.updateTracking(id, body);

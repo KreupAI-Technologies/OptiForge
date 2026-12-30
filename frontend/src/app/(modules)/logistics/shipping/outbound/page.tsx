@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, MapPin, Calendar, CheckCircle, Clock, AlertTriangle, Download, User, AlertCircle } from 'lucide-react';
-import { shipmentService } from '@/services/shipment.service';
+import { fleetNames, shipmentView } from '@/lib/logistics-view';
+import { LogisticsService } from '@/services/logistics.service';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 import { exportToCsv } from '@/lib/export';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -22,6 +24,7 @@ interface OutboundShipment {
   items: number;
   totalQty: number;
   totalValue: number;
+  currency?: string;
   status: 'pending' | 'packed' | 'ready' | 'dispatched' | 'in-transit' | 'delivered' | 'returned';
   trackingNumber: string;
   vehicleNo: string;
@@ -46,37 +49,46 @@ export default function OutboundShippingPage() {
       try {
         // Backend returns the sales Shipment ORM shape; map defensively to the
         // page's OutboundShipment model.
-        const { data } = await shipmentService.getAllShipments();
+        const [res, vehicles, drivers] = await Promise.all([
+          LogisticsService.getShipments(),
+          LogisticsService.getVehicles(),
+          LogisticsService.getDrivers(),
+        ]);
+        const fleet = fleetNames(vehicles, drivers);
         const statusMap: Record<string, OutboundShipment['status']> = {
-          Draft: 'pending', Pending: 'pending', Packed: 'packed', Ready: 'ready',
+          Draft: 'pending', Confirmed: 'ready', 'Out for Delivery': 'in-transit',
+          'Partially Delivered': 'in-transit', Failed: 'returned',
           Dispatched: 'dispatched', 'In Transit': 'in-transit',
           Delivered: 'delivered', Returned: 'returned', Cancelled: 'returned',
         };
         const priorityMap: Record<string, OutboundShipment['priority']> = {
           Urgent: 'express', High: 'express', Normal: 'standard', Low: 'economy',
         };
-        const mapped: OutboundShipment[] = (data as any[]).map((s) => {
-          const items = Array.isArray(s.items) ? s.items : [];
-          return {
-            id: String(s.id ?? ''),
-            shipmentNo: s.shipmentNumber ?? '',
-            soNumber: s.orderNumber ?? s.orderId ?? '',
-            customer: s.customerName ?? '',
-            carrier: s.carrierName ?? '',
-            origin: '',
-            destination: [s.city, s.state].filter(Boolean).join(', ') || s.deliveryAddress || '',
-            shipDate: s.dispatchDate ?? s.shipmentDate ?? '',
-            deliveryDate: s.actualDeliveryDate ?? s.expectedDeliveryDate ?? '',
-            items: Number(s.totalItems ?? items.length ?? 0),
-            totalQty: Number(s.totalItems ?? 0),
-            totalValue: Number(s.shippingCost ?? 0),
-            status: statusMap[s.status] ?? 'pending',
-            trackingNumber: s.trackingNumber ?? '',
-            vehicleNo: s.vehicleNumber ?? '',
-            driverName: s.driverName ?? '',
-            priority: priorityMap[s.priority] ?? 'standard',
-          };
-        });
+        const mapped: OutboundShipment[] = res
+          .filter((s) => s.shipmentType !== 'Inbound')
+          .map((s) => {
+            const v = shipmentView(s, fleet);
+            return {
+              id: String(s.id ?? ''),
+              shipmentNo: s.shipmentNumber ?? '',
+              soNumber: v.orderNumber,
+              customer: v.receiver,
+              carrier: v.carrier,
+              origin: v.origin,
+              destination: v.destination,
+              shipDate: v.shippedOn,
+              deliveryDate: v.deliveredOn || v.expectedOn,
+              items: v.itemCount,
+              totalQty: v.quantity,
+              totalValue: v.value,
+              currency: s.currency,
+              status: statusMap[s.status] ?? 'pending',
+              trackingNumber: s.trackingNumber ?? '',
+              vehicleNo: v.vehicle,
+              driverName: v.driver,
+              priority: priorityMap[s.priority] ?? 'standard',
+            };
+          });
         if (!cancelled) setOutboundShipments(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -228,7 +240,7 @@ export default function OutboundShippingPage() {
             <div>
               <p className="text-sm font-medium text-gray-600">Total Value</p>
               <p className="text-xl font-semibold text-gray-900 mt-1">
-                Rs.{(outboundShipments.reduce((sum, s) => sum + (Number(s.totalValue) || 0), 0) / 1000).toFixed(0)}K
+                {compactMoney(outboundShipments.reduce((sum, s) => sum + s.totalValue, 0), sharedCurrency(outboundShipments))}
               </p>
             </div>
             <Package className="h-4 w-4 text-gray-400" />
@@ -328,7 +340,7 @@ export default function OutboundShippingPage() {
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-blue-600">
-                      Rs.{(shipment.totalValue ?? 0).toLocaleString()}
+                      {currencySign(shipment.currency)}{(shipment.totalValue ?? 0).toLocaleString()}
                     </div>
                   </td>
                   <td>

@@ -23,6 +23,7 @@ export default function KnowledgeEditPage({ params: paramsPromise }: { params: P
   const [form, setForm] = useState<FormState | null>(null);
   const [articleNumber, setArticleNumber] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [savedStatus, setSavedStatus] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -37,6 +38,7 @@ export default function KnowledgeEditPage({ params: paramsPromise }: { params: P
         if (!a) throw new Error('Article not found');
         if (!cancelled) {
           setArticleNumber(a.articleNumber || '');
+          setSavedStatus(a.status || 'draft');
           setForm({
             title: a.title || '',
             summary: a.summary || '',
@@ -74,9 +76,14 @@ export default function KnowledgeEditPage({ params: paramsPromise }: { params: P
         content: form.content,
         category: form.category,
         subcategory: form.subcategory || undefined,
-        status: form.status,
         tags: (form.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       });
+      // Publishing and archiving are steps of their own.
+      if (form.status !== savedStatus) {
+        if (form.status === 'published') await KnowledgeBaseService.publishArticle(params.id);
+        else if (form.status === 'archived') await KnowledgeBaseService.archiveArticle(params.id);
+        else throw new Error('The text is saved. An article that was published or archived cannot go back to that status.');
+      }
       router.push('/support/knowledge');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save article');

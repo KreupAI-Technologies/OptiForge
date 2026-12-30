@@ -61,7 +61,7 @@ export default function PendingTransfersPage() {
           requestedBy: t.requestedByName ?? t.requestedBy ?? '',
           requestDate: dateOnly(t.requestDate ?? t.transferDate),
           itemCount: Number(t.totalItems ?? (Array.isArray(t.items) || Array.isArray(t.lines) ? (t.items?.length ?? t.lines?.length) : 0)),
-          totalQuantity: Number(t.totalRequestedQuantity ?? 0),
+          totalQuantity: (t.lines ?? []).reduce((sum: number, l: any) => sum + (Number(l?.requestedQuantity) || 0), 0),
           status: statusMap[s] ?? 'pending-approval',
           priority: prio === 'HIGH' || prio === 'URGENT' ? 'urgent' : 'normal',
           approver: t.approvedByName ?? t.approvedBy ?? '',

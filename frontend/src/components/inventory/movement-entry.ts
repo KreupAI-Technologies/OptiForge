@@ -23,6 +23,8 @@ export interface MovementInput {
   remarks: string;
   batchNumber: string;
   serialNumbers: string[];
+  fromLocation?: string;
+  toLocation?: string;
 }
 
 export type MovementEntry =
@@ -52,6 +54,8 @@ export function movementEntry(m: MovementInput): MovementEntry {
     itemName: m.itemName,
     uom: m.uom || listStart('units'),
     batchNumber: m.batchNumber.trim() || undefined,
+    fromLocationName: m.fromLocation?.trim() || undefined,
+    toLocationName: m.toLocation?.trim() || undefined,
     rate: direction === 'in' && m.unitCost > 0 ? m.unitCost : undefined,
   };
   const lines = m.serialNumbers.length

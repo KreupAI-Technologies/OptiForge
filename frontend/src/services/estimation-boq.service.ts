@@ -120,6 +120,12 @@ class EstimationBOQService {
     return response.data;
   }
 
+  /** Replaces the lines of a draft; the total follows from them. */
+  async updateItems(id: string, items: Partial<BOQItem>[]): Promise<BOQItem[]> {
+    const response = await apiClient.patch<BOQItem[]>(`${this.baseUrl}/${id}/items`, items);
+    return response.data;
+  }
+
   async submitForReview(id: string): Promise<BOQ> {
     const response = await apiClient.post<BOQ>(`${this.baseUrl}/${id}/submit`, {});
     return response.data;

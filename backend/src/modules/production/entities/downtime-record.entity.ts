@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   Unique,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export type DowntimeStatus = 'ongoing' | 'resolved' | 'pending_analysis';
 export type DowntimeType = 'planned' | 'unplanned';
@@ -20,6 +21,7 @@ export type DowntimeRecordCategory =
   | 'other';
 
 @Unique('UQ_production_downtime_records_company_downtimeNumber', ['companyId', 'downtimeNumber'])
+@ExtraFields('severity', 'assignedTo', 'affectedWO', 'notes')
 @Entity('production_downtime_records')
 export class DowntimeRecord {
   @PrimaryGeneratedColumn('uuid')
@@ -114,6 +116,10 @@ export class DowntimeRecord {
         uploadedAt: string;
       }[]
     | null;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

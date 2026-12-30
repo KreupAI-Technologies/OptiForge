@@ -5,7 +5,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service';
+import { purchaseRequisitionService, apiErrorMessage, type RequisitionDetails } from '@/services/purchase-requisition.service';
 import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal';
 import ReasonDialog from '@/components/procurement/ReasonDialog';
 import RecordAttachments from '@/components/procurement/RecordAttachments';
@@ -42,7 +42,7 @@ interface RequisitionItem {
   estimatedUnitPrice: number;
   estimatedTotal: number;
   preferredVendor: string;
-  category: 'raw_materials' | 'spare_parts' | 'consumables' | 'capital_goods' | 'services';
+  category: string;
 }
 
 interface ApprovalHistoryItem {
@@ -62,6 +62,7 @@ interface Requisition {
   status: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'converted_to_po' | 'cancelled';
   requestedBy: string;
   requesterEmail: string;
+  details: RequisitionDetails;
   requesterDepartment: string;
   requestDate: string;
   requiredByDate: string;
@@ -97,6 +98,7 @@ const emptyRequisition: Requisition = {
   status: 'draft',
   requestedBy: '',
   requesterEmail: '',
+  details: {},
   requesterDepartment: '',
   requestDate: '',
   requiredByDate: '',
@@ -137,7 +139,7 @@ const priorityColors = {
   urgent: 'bg-red-100 text-red-700 border-red-300',
 };
 
-const categoryColors = {
+const categoryColors: Record<string, string> = {
   raw_materials: 'bg-blue-100 text-blue-700',
   spare_parts: 'bg-purple-100 text-purple-700',
   consumables: 'bg-green-100 text-green-700',
@@ -214,13 +216,13 @@ export default function ViewRequisitionPage() {
                 id: it.id ?? String(idx),
                 itemCode: it.itemCode ?? '',
                 description: it.itemName ?? it.description ?? '',
-                specifications: it.notes ?? '',
+                specifications: it.specification || it.notes || it.description || '',
                 quantity: Number(it.quantity ?? 0),
                 unit: it.unit ?? '',
                 estimatedUnitPrice: Number(it.estimatedUnitPrice ?? 0),
                 estimatedTotal: Number(it.estimatedTotalPrice ?? 0),
                 preferredVendor: it.suggestedVendorName ?? '',
-                category: 'raw_materials' as RequisitionItem['category'],
+                category: it.category ?? '',
               }))
             : undefined;
           setRequisition((prev) => ({
@@ -237,6 +239,9 @@ export default function ViewRequisitionPage() {
             justification: raw.justification ?? prev.justification,
             totalValue: raw.estimatedTotal != null ? Number(raw.estimatedTotal) : prev.totalValue,
             budgetCode: raw.budgetCode ?? prev.budgetCode,
+            costCenter: raw.costCenter ?? prev.costCenter,
+            requesterEmail: raw.details?.requesterEmail ?? '',
+            details: raw.details ?? {},
             approverName: raw.approvedByName ?? prev.approverName,
             approvalDate: raw.approvedAt ?? prev.approvalDate,
             linkedPO: raw.convertedToPONumber ?? prev.linkedPO,
@@ -258,6 +263,19 @@ export default function ViewRequisitionPage() {
     load();
     return () => { cancelled = true; };
   }, [requisitionId, reloadKey]);
+
+  const d = requisition.details;
+  const deliveryRows = (
+    [
+      ['Requester phone', d.requesterPhone],
+      ['Deliver to', d.deliveryLocation],
+      ['Delivery address', d.deliveryAddress],
+      ['Contact person', d.contactPerson],
+      ['Contact phone', d.contactPhone],
+      ['Delivery instructions', d.deliveryInstructions],
+      ['Alternatives considered', d.alternativeOptions],
+    ] as [string, string | undefined][]
+  ).filter(([, value]) => value);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'items' | 'approvals'>('overview');
   const [approvalComment, setApprovalComment] = useState('');
@@ -711,6 +729,21 @@ export default function ViewRequisitionPage() {
                 </div>
               </div>
 
+              {/* Delivery */}
+              {deliveryRows.length > 0 && (
+                <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Delivery and contact</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {deliveryRows.map(([label, value]) => (
+                      <div key={label}>
+                        <p className="text-xs font-medium text-gray-500 mb-1">{label}</p>
+                        <p className="text-sm text-gray-900 whitespace-pre-wrap">{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Purpose & Justification */}
               <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
@@ -848,7 +881,7 @@ export default function ViewRequisitionPage() {
                       <td className="text-gray-900 font-semibold">{item.description}</td>
                       <td className="text-gray-600 max-w-xs">{item.specifications}</td>
                       <td>
-                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${categoryColors[item.category]}`}>
+                        <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${categoryColors[item.category.toLowerCase().replace(/ /g, '_')] ?? 'bg-gray-100 text-gray-700'}`}>
                           {(item.category ?? '').replace(/_/g, ' ').toUpperCase()}
                         </span>
                       </td>

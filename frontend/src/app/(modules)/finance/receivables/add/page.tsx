@@ -90,6 +90,7 @@ export default function AddReceivablePage() {
     internalRemarks: '',
   });
 
+  const [accounts, setAccounts] = useState<any[]>([]);
   const [indianCustomers, setIndianCustomers] = useState<IndianCustomer[]>([]);
   const [selectedCustomerData, setSelectedCustomerData] = useState<IndianCustomer | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -142,7 +143,10 @@ export default function AddReceivablePage() {
             unpaidInvoices,
           };
         });
-        if (!cancelled) setIndianCustomers(mapped);
+        if (!cancelled) {
+          setAccounts(raw ?? []);
+          setIndianCustomers(mapped);
+        }
       } catch {
         if (!cancelled) setIndianCustomers([]);
       }
@@ -220,18 +224,27 @@ export default function AddReceivablePage() {
     setSaveToQueue(addToQueue);
 
     try {
-      await FinanceService.createReceivable({
-        customerId: formData.customerId,
-        customerName: formData.customerName,
-        invoiceId: formData.selectedInvoice || undefined,
-        amount: formData.amount,
-        dueDate: formData.dueDate || undefined,
+      // The customer already has a receivables account: the follow-up is recorded on it.
+      const account = accounts.find((c) => (c.customerId ?? c.customerCode ?? c.id) === formData.customerId);
+      if (!account) throw new Error('Select a customer.');
+      const invoice = selectedCustomerData?.unpaidInvoices.find((inv) => inv.id === formData.selectedInvoice);
+      await FinanceService.updateReceivable(account.id, {
         collectionAgent: formData.collectionAgent || undefined,
         collectionPriority: formData.collectionPriority,
-        notes: formData.notes || undefined,
-        internalRemarks: formData.internalRemarks || undefined,
-        addToCollectionQueue: addToQueue,
-        status: addToQueue ? 'in_collection' : 'outstanding',
+      });
+      await FinanceService.createCollectionActivity({
+        receivableId: account.id,
+        activityType: 'follow_up',
+        notes: [
+          addToQueue ? 'Added to the collection queue' : 'Receivable reviewed',
+          invoice && `Invoice ${invoice.invoiceNumber}, due ${formData.dueDate || 'date not set'}`,
+          formData.amount > 0 && `Amount ${formatCurrency(formData.amount)}`,
+          formData.notes,
+          formData.internalRemarks && `Internal: ${formData.internalRemarks}`,
+        ]
+          .filter(Boolean)
+          .join('. '),
+        followUpDate: addToQueue ? formData.dueDate || undefined : undefined,
       });
       router.push('/finance/receivables');
     } catch (err) {

@@ -783,13 +783,19 @@ export class InvoiceService {
     return call(() => apiClient.post(`/finance/statements/${encodeURIComponent(partyId)}/send`, body), 'Failed to send the statement');
   }
 
-  /** Customers (sales side) or vendors (purchase side) to invoice, from the core masters. */
+  /** Customers (sales side) or vendors (purchase side) to invoice, from the CRM and the core masters. */
   static async getParties(side: 'Customer' | 'Vendor' = 'Customer'): Promise<InvoiceParty[]> {
-    const rows = await call<any>(
+    const rowsOf = (rows: any): any[] => (Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : []);
+    const core = call<any>(
       () => apiClient.get(side === 'Customer' ? '/core/customers' : '/core/vendors'),
       `Failed to load ${side === 'Customer' ? 'customers' : 'vendors'}`,
-    );
-    const list: any[] = Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
+    ).then(rowsOf);
+    // Sales documents and their invoices name CRM customers, so those come first.
+    const crm: any[] =
+      side === 'Customer' ? await apiClient.get('/crm/customers').then((r) => rowsOf(r.data)).catch(() => []) : [];
+    // Two records with one name stay apart: each has its own invoices under its own id.
+    const known = new Set(crm.map((c) => c.id));
+    const list = [...crm, ...(await core).filter((c) => !known.has(c.id))];
     return list.map((c) => ({
       id: c.id,
       code: c.customerCode ?? c.vendorCode,
@@ -797,7 +803,7 @@ export class InvoiceService {
       email: c.email ?? undefined,
       phone: c.phone ?? c.mobile ?? undefined,
       gstNumber: c.gstNumber ?? c.gstin ?? undefined,
-      billingAddress: [c.billingAddress ?? c.address, c.billingCity ?? c.city, c.billingState ?? c.state, c.billingZipCode ?? c.zipCode]
+      billingAddress: [c.billingAddress ?? c.address ?? c.location, c.billingCity ?? c.city, c.billingState ?? c.state, c.billingZipCode ?? c.zipCode]
         .filter(Boolean)
         .join(', '),
       billingState: c.billingState ?? c.state ?? undefined,

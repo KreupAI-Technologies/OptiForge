@@ -8382,4 +8382,17 @@ export const STANDARD_LISTS: StandardList[] = [
       ['Post-dated', 'Post-dated, enters the books on its date'],
     ],
   },
+  {
+    key: 'work_order_priority',
+    name: 'Work order priority',
+    module: 'Production',
+    locked: true,
+    values: [
+      ['Low', 'Low'],
+      ['Normal', 'Normal'],
+      ['High', 'High'],
+      ['Urgent', 'Urgent'],
+      ['Critical', 'Critical'],
+    ],
+  },
 ];

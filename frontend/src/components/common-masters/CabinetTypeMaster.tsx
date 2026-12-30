@@ -148,14 +148,14 @@ export default function CabinetTypeMaster() {
       name,
       companyId,
       category,
-      description: subcategory,
-      specifications: {
-        subcategory,
-        basePrice,
-        dimensions: { depth, height },
-        configuration: { doors, drawers, shelves },
-        status,
-      },
+      subcategory,
+      depth,
+      height,
+      doors,
+      drawers,
+      shelves,
+      basePrice,
+      status: status || undefined,
     };
 
     try {

@@ -20,6 +20,8 @@ export interface GoodsReceiptItem {
   unitPrice: number;
   totalAmount: number;
   batchNumber?: string;
+  lotNumber?: string;
+  notes?: string;
   serialNumbers?: string[];
   expiryDate?: string;
   warehouseId: string;
@@ -54,6 +56,15 @@ export interface GoodsReceipt {
   totalQuantityRejected: number;
   totalAmount: number;
   notes?: string;
+  receivedAt?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  transporterName?: string;
+  lrNumber?: string;
+  lrDate?: string;
+  gateEntryNumber?: string;
+  invoiceValue?: number;
   receivedBy: string;
   receivedByName: string;
   qualityInspector?: string;
@@ -79,9 +90,20 @@ export interface CreateGoodsReceiptDto {
   deliveryDate: string;
   warehouseId: string;
   notes?: string;
+  receivedAt?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  transporterName?: string;
+  lrNumber?: string;
+  lrDate?: string;
+  gateEntryNumber?: string;
+  invoiceValue?: number;
   items: {
     poItemId: string;
     receivedQuantity: number;
+    lotNumber?: string;
+    notes?: string;
     batchNumber?: string;
     serialNumbers?: string[];
     expiryDate?: string;
@@ -141,6 +163,9 @@ interface BackendGRNItem {
   rejectedQuantity: number;
   unitPrice: number;
   batchNumber?: string;
+  lotNumber?: string;
+  binLocation?: string;
+  notes?: string;
   status: string;
   qualityCheckNotes?: string;
   rejectionReason?: string;
@@ -162,6 +187,17 @@ interface BackendGRN {
   warehouseName: string;
   deliveryNoteNumber?: string;
   receivedByName?: string;
+  receiptDateTime?: string;
+  deliveryNoteDate?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  transporterName?: string;
+  lrNumber?: string;
+  lrDate?: string;
+  gateEntryNumber?: string;
+  invoiceValue?: number;
+  notes?: string;
   totalReceivedAmount: number;
   qualityCheckCompleted?: boolean;
   isPostedToInventory: boolean;
@@ -205,6 +241,9 @@ function toGoodsReceipt(raw: BackendGRN): GoodsReceipt {
     unitPrice: i.unitPrice,
     totalAmount: i.receivedQuantity * i.unitPrice,
     batchNumber: i.batchNumber,
+    lotNumber: i.lotNumber,
+    locationName: i.binLocation,
+    notes: i.notes,
     warehouseId: raw.warehouseId ?? '',
     warehouseName: raw.warehouseName,
     qualityCheckStatus: LINE_RESULT[i.status],
@@ -225,7 +264,7 @@ function toGoodsReceipt(raw: BackendGRN): GoodsReceipt {
     vendorName: raw.vendorName,
     receiptDate: day(raw.grnDate),
     deliveryNoteNumber: raw.deliveryNoteNumber,
-    deliveryDate: day(raw.grnDate),
+    deliveryDate: day(raw.deliveryNoteDate ?? raw.grnDate),
     status: allReturned ? 'Returned' : STATUS[raw.status] ?? 'Pending',
     warehouseId: raw.warehouseId ?? '',
     warehouseName: raw.warehouseName,
@@ -236,6 +275,16 @@ function toGoodsReceipt(raw: BackendGRN): GoodsReceipt {
     totalQuantityAccepted: sum((i) => i.acceptedQuantity),
     totalQuantityRejected: sum((i) => i.rejectedQuantity),
     totalAmount: Number(raw.totalReceivedAmount ?? 0),
+    notes: raw.notes,
+    receivedAt: raw.receiptDateTime,
+    vehicleNumber: raw.vehicleNumber,
+    driverName: raw.driverName,
+    driverPhone: raw.driverPhone,
+    transporterName: raw.transporterName,
+    lrNumber: raw.lrNumber,
+    lrDate: day(raw.lrDate),
+    gateEntryNumber: raw.gateEntryNumber,
+    invoiceValue: raw.invoiceValue,
     receivedBy: raw.receivedByName ?? '',
     receivedByName: raw.receivedByName ?? '',
     createdAt: raw.createdAt,
@@ -293,10 +342,22 @@ class GoodsReceiptService {
         warehouseId: data.warehouseId,
         warehouseName: data.warehouseName,
         notes: data.notes,
+        receivedAt: data.receivedAt,
+        vehicleNumber: data.vehicleNumber || undefined,
+        driverName: data.driverName || undefined,
+        driverPhone: data.driverPhone || undefined,
+        transporterName: data.transporterName || undefined,
+        lrNumber: data.lrNumber || undefined,
+        lrDate: data.lrDate || undefined,
+        gateEntryNumber: data.gateEntryNumber || undefined,
+        invoiceValue: data.invoiceValue,
         items: data.items.map((i) => ({
           poItemId: i.poItemId,
           receivedQuantity: i.receivedQuantity,
           batchNumber: i.batchNumber,
+          lotNumber: i.lotNumber,
+          binLocation: i.locationId,
+          notes: i.notes,
         })),
       }),
     );
@@ -336,6 +397,19 @@ class GoodsReceiptService {
   }
 
   /** Accept every received line in full. */
+  /** Record the accept or reject choice made on the receipt form, by purchase order line order. */
+  async decideLines(id: string, reasons: (string | undefined)[]): Promise<GoodsReceipt> {
+    const grn = await this.getGoodsReceiptById(id);
+    return this.qualityCheck(id, {
+      items: grn.items.map((i, n) => {
+        const reason = reasons[n];
+        return reason
+          ? { itemId: i.id, result: 'Failed', acceptedQuantity: 0, rejectedQuantity: i.receivedQuantity, notes: reason }
+          : { itemId: i.id, result: 'Passed', acceptedQuantity: i.receivedQuantity, rejectedQuantity: 0 };
+      }),
+    });
+  }
+
   async acceptAll(id: string, notes?: string): Promise<GoodsReceipt> {
     const grn = await this.getGoodsReceiptById(id);
     return this.qualityCheck(id, {

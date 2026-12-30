@@ -5,7 +5,17 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields(
+  'estimatedDuration',
+  'durationUnit',
+  'teamMembers',
+  'supervisorPhone',
+  'qualityChecklist',
+  'materialStatus',
+  'photosUploaded',
+)
 @Entity('pm_installation_activities')
 export class PmInstallationActivityEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -94,6 +104,10 @@ export class PmInstallationActivityEntity {
 
   @Column({ name: 'delay_reason', type: 'varchar', nullable: true })
   delayReason: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

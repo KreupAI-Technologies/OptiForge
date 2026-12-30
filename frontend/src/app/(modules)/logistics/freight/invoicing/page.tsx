@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, FileText, Banknote, CheckCircle, Clock, XCircle, AlertTriangle, AlertCircle, Filter, Download, Eye } from 'lucide-react';
+import { fleetNames, shipmentView } from '@/lib/logistics-view';
+import { dateText } from '@/lib/date-text';
+import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -13,25 +16,21 @@ import { exportReport } from '@/lib/report-export';
 interface FreightInvoice {
   id: string;
   invoiceNo: string;
-  bookingNo: string;
+  charge: string;
+  shipmentNo: string;
   customerName: string;
   invoiceDate: string;
-  dueDate: string;
+  paidOn: string;
   baseAmount: number;
-  fuelSurcharge: number;
-  insuranceCharge: number;
-  handlingCharge: number;
-  customsCharge: number;
   tax: number;
   totalAmount: number;
   paidAmount: number;
   balanceAmount: number;
-  status: 'draft' | 'sent' | 'partial' | 'paid' | 'overdue' | 'cancelled';
-  paymentTerms: string;
+  status: 'draft' | 'sent' | 'paid';
   carrier: string;
   origin: string;
   destination: string;
-  billOfLading: string;
+  currency?: string;
 }
 
 export default function FreightInvoicingPage() {
@@ -52,31 +51,35 @@ export default function FreightInvoicingPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LogisticsService.getFreightCharges()) as any[];
+        const [raw, shipments] = await Promise.all([LogisticsService.getFreightCharges(), LogisticsService.getShipments()]);
+        const shipmentOf = new Map(shipments.map((x) => [x.id, x]));
+        const noFleet = fleetNames([], []);
         const list = Array.isArray(raw) ? raw : [];
-        const mapped: FreightInvoice[] = list.map((r, idx) => ({
-          id: r?.id ?? String(idx + 1),
-          invoiceNo: r?.invoiceNo ?? r?.invoiceNumber ?? '',
-          bookingNo: r?.bookingNo ?? r?.bookingNumber ?? '',
-          customerName: r?.customerName ?? r?.customer ?? '',
-          invoiceDate: r?.invoiceDate ?? '',
-          dueDate: r?.dueDate ?? '',
-          baseAmount: Number(r?.baseAmount ?? 0),
-          fuelSurcharge: Number(r?.fuelSurcharge ?? 0),
-          insuranceCharge: Number(r?.insuranceCharge ?? 0),
-          handlingCharge: Number(r?.handlingCharge ?? 0),
-          customsCharge: Number(r?.customsCharge ?? 0),
-          tax: Number(r?.tax ?? 0),
-          totalAmount: Number(r?.totalAmount ?? r?.amount ?? 0),
-          paidAmount: Number(r?.paidAmount ?? 0),
-          balanceAmount: Number(r?.balanceAmount ?? 0),
-          status: (r?.status ?? 'draft') as FreightInvoice['status'],
-          paymentTerms: r?.paymentTerms ?? '',
-          carrier: r?.carrier ?? '',
-          origin: r?.origin ?? '',
-          destination: r?.destination ?? '',
-          billOfLading: r?.billOfLading ?? '',
-        }));
+        const mapped: FreightInvoice[] = list.map((r, idx) => {
+          const shipment = shipmentOf.get(r.shipmentId);
+          const v = shipment ? shipmentView(shipment, noFleet) : null;
+          const total = Number(r.totalAmount ?? 0);
+          return {
+            id: r.id ?? String(idx + 1),
+            invoiceNo: r.invoiceNumber ?? r.referenceNumber ?? '',
+            charge: r.chargeName ?? r.chargeType ?? '',
+            shipmentNo: shipment?.shipmentNumber ?? '',
+            customerName: v?.receiver ?? r.payerName ?? '',
+            invoiceDate: r.invoiceDate ?? '',
+            paidOn: r.paidAt ?? '',
+            baseAmount: Number(r.amountAfterDiscount ?? r.baseAmount ?? 0),
+            tax: Number(r.taxAmount ?? 0),
+            totalAmount: total,
+            paidAmount: r.isPaid ? total : 0,
+            balanceAmount: r.isPaid ? 0 : total,
+            // A charge is a draft until it is approved, and open until it is paid.
+            status: r.isPaid ? 'paid' : r.isApproved ? 'sent' : 'draft',
+            carrier: r.transportCompanyName ?? r.serviceProviderName ?? '',
+            origin: v?.origin ?? '',
+            destination: v?.destination ?? '',
+            currency: r.currency,
+          };
+        });
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setInvoices(mapped);
       } catch (err) {
@@ -98,19 +101,17 @@ export default function FreightInvoicingPage() {
     total: invoices.length,
     draft: invoices.filter(i => i.status === 'draft').length,
     sent: invoices.filter(i => i.status === 'sent').length,
-    partial: invoices.filter(i => i.status === 'partial').length,
     paid: invoices.filter(i => i.status === 'paid').length,
-    overdue: invoices.filter(i => i.status === 'overdue').length,
-    totalBilled: invoices.filter(i => i.status !== 'cancelled').reduce((sum, i) => sum + (Number(i.totalAmount) || 0), 0),
+    totalBilled: invoices.reduce((sum, i) => sum + (Number(i.totalAmount) || 0), 0),
     totalReceived: invoices.reduce((sum, i) => sum + (Number(i.paidAmount) || 0), 0),
-    totalOutstanding: invoices.filter(i => i.status !== 'cancelled' && i.status !== 'paid').reduce((sum, i) => sum + (Number(i.balanceAmount) || 0), 0)
+    totalOutstanding: invoices.reduce((sum, i) => sum + (Number(i.balanceAmount) || 0), 0)
   };
 
   const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch =
       (invoice.invoiceNo ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (invoice.customerName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (invoice.bookingNo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+      (invoice.shipmentNo ?? '').toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesStatus = statusFilter === 'all' || invoice.status === statusFilter;
 
@@ -121,10 +122,7 @@ export default function FreightInvoicingPage() {
     switch (status) {
       case 'draft': return 'bg-gray-100 text-gray-700 border-gray-200';
       case 'sent': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'partial': return 'bg-yellow-100 text-yellow-700 border-yellow-200';
       case 'paid': return 'bg-green-100 text-green-700 border-green-200';
-      case 'overdue': return 'bg-red-100 text-red-700 border-red-200';
-      case 'cancelled': return 'bg-red-100 text-red-700 border-red-200';
       default: return 'bg-gray-100 text-gray-700 border-gray-200';
     }
   };
@@ -154,7 +152,7 @@ export default function FreightInvoicingPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2 mb-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 mb-2">
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <FileText className="w-4 h-4" />
@@ -176,15 +174,7 @@ export default function FreightInvoicingPage() {
             <Clock className="w-4 h-4" />
             <span className="text-xl font-semibold">{invoiceStats.sent}</span>
           </div>
-          <p className="text-xs font-medium">Sent</p>
-        </div>
-
-        <div className="rounded-lg p-3 border border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-2">
-            <AlertTriangle className="w-4 h-4" />
-            <span className="text-xl font-semibold">{invoiceStats.partial}</span>
-          </div>
-          <p className="text-xs font-medium">Partial</p>
+          <p className="text-xs font-medium">Open</p>
         </div>
 
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
@@ -197,16 +187,8 @@ export default function FreightInvoicingPage() {
 
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
-            <XCircle className="w-4 h-4" />
-            <span className="text-xl font-semibold">{invoiceStats.overdue}</span>
-          </div>
-          <p className="text-xs font-medium">Overdue</p>
-        </div>
-
-        <div className="rounded-lg p-3 border border-gray-200 bg-white">
-          <div className="flex items-center justify-between mb-2">
             <Banknote className="w-4 h-4" />
-            <span className="text-base font-semibold">�{((Number(invoiceStats.totalBilled) || 0) / 1000000).toFixed(1)}M</span>
+            <span className="text-base font-semibold">{compactMoney(invoiceStats.totalBilled, sharedCurrency(invoices))}</span>
           </div>
           <p className="text-xs font-medium">Total Billed</p>
         </div>
@@ -214,7 +196,7 @@ export default function FreightInvoicingPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <CheckCircle className="w-4 h-4" />
-            <span className="text-base font-semibold">�{((Number(invoiceStats.totalReceived) || 0) / 1000000).toFixed(1)}M</span>
+            <span className="text-base font-semibold">{compactMoney(invoiceStats.totalReceived, sharedCurrency(invoices))}</span>
           </div>
           <p className="text-xs font-medium">Received</p>
         </div>
@@ -222,7 +204,7 @@ export default function FreightInvoicingPage() {
         <div className="rounded-lg p-3 border border-gray-200 bg-white">
           <div className="flex items-center justify-between mb-2">
             <AlertTriangle className="w-4 h-4" />
-            <span className="text-base font-semibold">�{((Number(invoiceStats.totalOutstanding) || 0) / 1000000).toFixed(1)}M</span>
+            <span className="text-base font-semibold">{compactMoney(invoiceStats.totalOutstanding, sharedCurrency(invoices))}</span>
           </div>
           <p className="text-xs font-medium">Outstanding</p>
         </div>
@@ -234,7 +216,7 @@ export default function FreightInvoicingPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
-              placeholder="Search by invoice no, booking no, or customer..."
+              placeholder="Search by invoice, shipment or customer..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
@@ -248,11 +230,8 @@ export default function FreightInvoicingPage() {
           >
             <option value="all">All Status</option>
             <option value="draft">Draft</option>
-            <option value="sent">Sent</option>
-            <option value="partial">Partial</option>
+            <option value="sent">Open</option>
             <option value="paid">Paid</option>
-            <option value="overdue">Overdue</option>
-            <option value="cancelled">Cancelled</option>
           </select>
         </div>
 
@@ -282,34 +261,33 @@ export default function FreightInvoicingPage() {
                 <tr key={invoice.id}>
                   <td>
                     <p className="font-semibold text-gray-900">{invoice.invoiceNo}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{invoice.bookingNo}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{invoice.billOfLading}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{invoice.charge}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">{invoice.shipmentNo}</p>
                   </td>
                   <td>
                     <p className="font-semibold text-gray-900">{invoice.customerName}</p>
                     <p className="text-xs text-gray-500 mt-0.5">{invoice.carrier}</p>
-                    <p className="text-xs text-gray-600 mt-1">{invoice.origin} � {invoice.destination}</p>
+                    <p className="text-xs text-gray-600 mt-1">{[invoice.origin, invoice.destination].filter(Boolean).join(' to ')}</p>
                   </td>
                   <td className="text-right">
-                    <p className="font-semibold text-gray-900">�{(invoice.totalAmount ?? 0).toLocaleString()}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Base: �{(invoice.baseAmount ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-gray-900">{currencySign(invoice.currency)}{(invoice.totalAmount ?? 0).toLocaleString()}</p>
+                    <p className="text-xs text-gray-500 mt-0.5">Base: {currencySign(invoice.currency)}{(invoice.baseAmount ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="text-right">
-                    <p className="font-semibold text-green-600">�{(invoice.paidAmount ?? 0).toLocaleString()}</p>
+                    <p className="font-semibold text-green-600">{currencySign(invoice.currency)}{(invoice.paidAmount ?? 0).toLocaleString()}</p>
                   </td>
                   <td className="text-right">
                     <p className={`font-semibold ${invoice.balanceAmount > 0 ? 'text-red-600' : 'text-gray-400'}`}>
-                      �{(invoice.balanceAmount ?? 0).toLocaleString()}
+                      {currencySign(invoice.currency)}{(invoice.balanceAmount ?? 0).toLocaleString()}
                     </p>
                   </td>
                   <td>
-                    <p className="text-xs text-gray-600">Invoice: {invoice.invoiceDate}</p>
-                    <p className="text-xs text-gray-600 mt-1">Due: {invoice.dueDate}</p>
-                    <p className="text-xs text-orange-600 mt-1">{invoice.paymentTerms}</p>
+                    <p className="text-xs text-gray-600">Invoice: {invoice.invoiceDate ? dateText(invoice.invoiceDate) : 'not raised yet'}</p>
+                    {invoice.paidOn && <p className="text-xs text-gray-600 mt-1">Paid: {dateText(invoice.paidOn)}</p>}
                   </td>
                   <td className="text-center">
                     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(invoice.status)}`}>
-                      {invoice.status}
+                      {invoice.status === 'sent' ? 'open' : invoice.status}
                     </span>
                   </td>
                   <td className="text-center">
@@ -342,12 +320,9 @@ export default function FreightInvoicingPage() {
       <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-blue-900 mb-2">Invoice Status Guide:</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-700">
-          <div><span className="font-medium">Draft:</span> Invoice created but not yet sent</div>
-          <div><span className="font-medium">Sent:</span> Invoice sent to customer, awaiting payment</div>
-          <div><span className="font-medium">Partial:</span> Partial payment received</div>
-          <div><span className="font-medium">Paid:</span> Full payment received</div>
-          <div><span className="font-medium">Overdue:</span> Payment deadline has passed</div>
-          <div><span className="font-medium">Cancelled:</span> Invoice cancelled due to booking cancellation</div>
+          <div><span className="font-medium">Draft:</span> The charge waits for approval</div>
+          <div><span className="font-medium">Open:</span> Approved, waiting for payment</div>
+          <div><span className="font-medium">Paid:</span> Paid in full</div>
         </div>
       </div>
       <RecordDialogHost

@@ -48,6 +48,10 @@ export class CertificateRequestService {
 
   async update(id: string, data: Partial<CertificateRequest>): Promise<CertificateRequest> {
     const entity = await this.findOne(id);
+    if (data.status === 'approved' && entity.status !== 'approved') {
+      entity.approvedBy = TenantContext.current()?.username ?? entity.approvedBy;
+      entity.approvedOn = new Date().toISOString().slice(0, 10);
+    }
     Object.assign(entity, data);
     return this.repo.save(entity);
   }

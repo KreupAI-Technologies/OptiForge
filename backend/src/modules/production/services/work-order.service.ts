@@ -157,6 +157,13 @@ export class WorkOrderService {
     }
 
     Object.assign(workOrder, updateDto);
+    const { estimatedMaterialCost, estimatedLaborCost, estimatedOverheadCost } = updateDto;
+    if ([estimatedMaterialCost, estimatedLaborCost, estimatedOverheadCost].some((c) => c != null)) {
+      workOrder.estimatedTotalCost =
+        Number(workOrder.estimatedMaterialCost || 0) +
+        Number(workOrder.estimatedLaborCost || 0) +
+        Number(workOrder.estimatedOverheadCost || 0);
+    }
     const updatedWorkOrder = await this.workOrderRepository.save(workOrder);
     return this.mapToResponseDto(updatedWorkOrder);
   }
@@ -576,6 +583,11 @@ export class WorkOrderService {
       requiredByDate: workOrder.requiredByDate,
       workCenterId: workOrder.workCenterId,
       workCenterCode: workOrder.workCenterCode,
+      workCenterName: workOrder.workCenterName,
+      estimatedMaterialCost: workOrder.estimatedMaterialCost,
+      estimatedLaborCost: workOrder.estimatedLaborCost,
+      estimatedOverheadCost: workOrder.estimatedOverheadCost,
+      customFields: workOrder.customFields,
       estimatedTotalCost: workOrder.estimatedTotalCost,
       actualTotalCost: workOrder.actualTotalCost,
       progressPercentage: workOrder.progressPercentage,

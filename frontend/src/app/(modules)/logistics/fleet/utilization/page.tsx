@@ -13,6 +13,8 @@ import {
   Activity,
   Percent,
 } from 'lucide-react';
+import { fleetPeriod, ratingOf, tripFigures } from '@/lib/logistics-view';
+import { percentOf } from '@/lib/date-text';
 import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
@@ -27,11 +29,9 @@ interface VehicleUtilization {
   vehicleType: string;
   make: string;
   model: string;
-  year: number;
   totalDays: number; // days in period
   activeDays: number; // days vehicle was used
   idleDays: number; // days vehicle was idle
-  maintenanceDays: number; // days in maintenance
   utilizationPercentage: number; // (activeDays / totalDays) * 100
   totalTrips: number;
   totalDistance: number; // km
@@ -48,7 +48,7 @@ interface VehicleUtilization {
   driverName: string;
   currentStatus: 'active' | 'idle' | 'maintenance' | 'offline';
   performanceRating: 'excellent' | 'good' | 'average' | 'poor';
-  recommendations: string[]; currency?: string;
+  currency?: string;
 }
 
 export default function FleetUtilizationPage() {
@@ -71,38 +71,57 @@ export default function FleetUtilizationPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await LogisticsService.getVehicles()) as any[];
+        const [raw, trips, shipments, drivers] = await Promise.all([
+          LogisticsService.getVehicles(),
+          LogisticsService.getTrips(),
+          LogisticsService.getShipments(),
+          LogisticsService.getDrivers(),
+        ]);
+        const period = fleetPeriod(trips);
         const list = Array.isArray(raw) ? raw : [];
-        const mapped: VehicleUtilization[] = list.map((r, idx) => ({
-          id: idx + 1,
-          vehicleId: r?.vehicleId ?? '',
-          vehicleNumber: r?.vehicleNumber ?? '',
-          vehicleType: r?.vehicleType ?? '',
-          make: r?.make ?? '',
-          model: r?.model ?? '',
-          year: Number(r?.year ?? 0),
-          totalDays: Number(r?.totalDays ?? 0),
-          activeDays: Number(r?.activeDays ?? 0),
-          idleDays: Number(r?.idleDays ?? 0),
-          maintenanceDays: Number(r?.maintenanceDays ?? 0),
-          utilizationPercentage: Number(r?.utilizationPercentage ?? 0),
-          totalTrips: Number(r?.totalTrips ?? 0),
-          totalDistance: Number(r?.totalDistance ?? 0),
-          avgTripDistance: Number(r?.avgTripDistance ?? 0),
-          totalRevenue: Number(r?.totalRevenue ?? 0),
-          revenuePerKm: Number(r?.revenuePerKm ?? 0),
-          revenuePerDay: Number(r?.revenuePerDay ?? 0),
-          operatingCost: Number(r?.operatingCost ?? 0),
-          fuelCost: Number(r?.fuelCost ?? 0),
-          maintenanceCost: Number(r?.maintenanceCost ?? 0),
-          profitability: Number(r?.profitability ?? 0),
-          profitMargin: Number(r?.profitMargin ?? 0),
-          loadCapacityUtilization: Number(r?.loadCapacityUtilization ?? 0),
-          driverName: r?.driverName ?? '',
-          currentStatus: (r?.currentStatus ?? 'idle') as VehicleUtilization['currentStatus'],
-          performanceRating: (r?.performanceRating ?? 'average') as VehicleUtilization['performanceRating'],
-          recommendations: Array.isArray(r?.recommendations) ? r.recommendations : [], currency: r?.currency,
-        }));
+        const mapped: VehicleUtilization[] = list.map((r, idx) => {
+          const f = tripFigures(
+            trips.filter((t) => t.vehicleId === r.id),
+            shipments,
+          );
+          const down = r.status === 'Under Maintenance' || r.status === 'Breakdown';
+          const utilization = percentOf(f.activeDays, period.days);
+          const profit = f.revenue - f.cost;
+          return {
+            id: idx + 1,
+            vehicleId: r.vehicleCode ?? '',
+            vehicleNumber: r.registrationNumber ?? '',
+            vehicleType: r.vehicleType ?? '',
+            make: r.make ?? '',
+            model: r.model ?? '',
+            totalDays: period.days,
+            activeDays: f.activeDays,
+            idleDays: Math.max(0, period.days - f.activeDays),
+            utilizationPercentage: utilization,
+            totalTrips: f.trips,
+            totalDistance: f.distance,
+            avgTripDistance: f.averageDistance,
+            totalRevenue: f.revenue,
+            revenuePerKm: f.distance ? Math.round(f.revenue / f.distance) : 0,
+            revenuePerDay: f.activeDays ? Math.round(f.revenue / f.activeDays) : 0,
+            operatingCost: f.cost,
+            fuelCost: f.fuelCost,
+            maintenanceCost: f.maintenanceCost,
+            profitability: profit,
+            profitMargin: percentOf(profit, f.revenue),
+            loadCapacityUtilization: percentOf(f.averageLoad, Number(r.loadCapacity) || 0),
+            driverName: drivers.find((d) => d.currentVehicleId === r.id)?.fullName ?? '',
+            currentStatus: down
+              ? 'maintenance'
+              : ['Inactive', 'Retired'].includes(r.status)
+                ? 'offline'
+                : f.active > 0
+                  ? 'active'
+                  : 'idle',
+            performanceRating: ratingOf(utilization),
+            currency: r.currency,
+          };
+        });
         mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setUtilizationData(mapped);
       } catch (err) {
@@ -327,7 +346,6 @@ export default function FleetUtilizationPage() {
                   <td>
                     <div className="text-green-600">Active: {vehicle.activeDays} days</div>
                     <div className="text-yellow-600">Idle: {vehicle.idleDays} days</div>
-                    <div className="text-orange-600">Maintenance: {vehicle.maintenanceDays} days</div>
                     <div className="text-xs text-gray-500 mt-1">Total: {vehicle.totalDays} days</div>
                   </td>
                   <td>

@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 /**
  * Finance "extras" — genuinely-new entities backing finance data pages that
@@ -351,6 +352,7 @@ export class FinanceInvestment {
   updatedAt: Date;
 }
 
+@ExtraFields('dataSources', 'status')
 @Entity('finance_report_templates')
 export class FinanceReportTemplate {
   @PrimaryGeneratedColumn('uuid')
@@ -385,6 +387,10 @@ export class FinanceReportTemplate {
 
   @Column({ name: 'created_by', type: 'varchar', length: 100, nullable: true })
   createdBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

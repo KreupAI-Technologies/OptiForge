@@ -11,7 +11,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
-import { DowntimeRecordService } from '../services/downtime-record.service';
+import { DowntimeOutcome, DowntimeRecordService } from '../services/downtime-record.service';
 import { DowntimeRecord } from '../entities/downtime-record.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
@@ -92,7 +92,8 @@ export class DowntimeRecordController {
   async endDowntime(
     @Param('id') id: string,
     @SessionActor('endedBy') endedBy: string,
+    @Body() outcome: DowntimeOutcome,
   ): Promise<DowntimeRecord> {
-    return this.downtimeRecordService.endDowntime(id, endedBy);
+    return this.downtimeRecordService.endDowntime(id, endedBy, outcome);
   }
 }

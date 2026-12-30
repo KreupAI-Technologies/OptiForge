@@ -422,7 +422,29 @@ describePg('GRN inspection and purchase return', () => {
     await expect(as(() => grns.createFromPurchaseOrder(body(4)))).rejects.toThrow(/approved order/);
     await ds.query(`UPDATE purchase_orders SET status = 'Approved' WHERE id = $1`, [po.id]);
 
-    const first = await as(() => grns.createFromPurchaseOrder(body(4)));
+    const slip = body(4);
+    const first = await as(() =>
+      grns.createFromPurchaseOrder({
+        ...slip,
+        vehicleNumber: 'TN37AB1234',
+        lrNumber: 'LR-9',
+        gateEntryNumber: 'GE-7',
+        invoiceValue: 472,
+        items: [{ ...slip.items[0], batchNumber: 'B1', lotNumber: 'L1', binLocation: 'A-01' }],
+      }),
+    );
+    // What the receipt form asks about the delivery comes back with the receipt.
+    expect(first).toMatchObject({
+      vehicleNumber: 'TN37AB1234',
+      lrNumber: 'LR-9',
+      gateEntryNumber: 'GE-7',
+      invoiceValue: 472,
+    });
+    expect(first.items![0]).toMatchObject({
+      batchNumber: 'B1',
+      lotNumber: 'L1',
+      binLocation: 'A-01',
+    });
     expect(first).toMatchObject({
       status: GRNStatus.QUALITY_CHECK_PENDING,
       poNumber: 'PO-RCV-1',

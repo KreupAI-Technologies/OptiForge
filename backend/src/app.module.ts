@@ -24,6 +24,7 @@ import {
   TenantInterceptor,
   TenantSubscriber,
 } from './common/tenancy';
+import { ExtraFieldsSubscriber } from './common/validation/extra-fields';
 import { ApprovalWatchSubscriber } from './common/approvals/approval-watch.subscriber';
 import { ApprovalRoutingModule } from './modules/approval-routing/approval-routing.module';
 import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
@@ -115,6 +116,7 @@ import { JobsModule } from './common/jobs/jobs.module';
               SegregationOfDutiesSubscriber,
               ActorStampSubscriber,
               ApprovalWatchSubscriber,
+              ExtraFieldsSubscriber,
             ],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
@@ -139,6 +141,7 @@ import { JobsModule } from './common/jobs/jobs.module';
             SegregationOfDutiesSubscriber,
             ActorStampSubscriber,
             ApprovalWatchSubscriber,
+            ExtraFieldsSubscriber,
           ],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),

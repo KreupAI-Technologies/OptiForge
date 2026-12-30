@@ -6,7 +6,7 @@
 // Domain (NestJS) backend base URL — used by the user-facing notification
 // endpoints below. This backend returns raw JSON (no { success, data }
 // envelope), so we hit it directly with fetch + cookie auth.
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const DOMAIN_API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -48,7 +48,7 @@ async function domainRequest<T>(endpoint: string, options?: RequestInit): Promis
   });
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    throw await responseError(response);
   }
 
   // Endpoints that return no body (e.g. read-all) — guard against empty JSON.

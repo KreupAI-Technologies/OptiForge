@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 /**
  * HR Document
@@ -15,6 +16,14 @@ import {
  * `docCategory` discriminates. Category-specific fields live in `meta` (jsonb),
  * common file/verification fields are first-class columns. ADDITIVE ONLY.
  */
+@ExtraFields(
+  'rejectionReason',
+  'acknowledgedBy',
+  'acknowledgedAt',
+  'effectiveDate',
+  'formType',
+  'financialYear',
+)
 @Entity('hr_documents')
 @Index('IDX_hr_documents_companyId', ['companyId'])
 export class HrDocument {
@@ -106,6 +115,10 @@ export class HrDocument {
   // Category-specific attributes (coverageAmount, degree, companyName, etc.)
   @Column({ type: 'jsonb', nullable: true })
   meta: any;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

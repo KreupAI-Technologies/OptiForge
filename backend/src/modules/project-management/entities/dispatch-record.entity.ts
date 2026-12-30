@@ -9,6 +9,7 @@ import {
   Index,
 } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export enum DispatchStatus {
   LOADING = 'loading',
@@ -17,6 +18,34 @@ export enum DispatchStatus {
   DELIVERED = 'delivered',
 }
 
+@ExtraFields(
+  'projectName',
+  'dispatchNumber',
+  'dispatchDate',
+  'priority',
+  'destinationType',
+  'customerName',
+  'contactPerson',
+  'contactPhone',
+  'address',
+  'city',
+  'state',
+  'pincode',
+  'deliveryInstructions',
+  'items',
+  'totalWeight',
+  'totalVolume',
+  'transportMode',
+  'vehicleType',
+  'transportPartner',
+  'estimatedDepartureTime',
+  'estimatedArrivalTime',
+  'invoiceNumber',
+  'ewayBillNumber',
+  'packingSlipNumber',
+  'insuranceDetails',
+  'remarks',
+)
 @Entity('dispatch_records')
 export class DispatchRecord {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -58,6 +87,10 @@ export class DispatchRecord {
 
   @Column({ name: 'delivered_at', type: 'timestamp', nullable: true })
   deliveredAt: Date;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

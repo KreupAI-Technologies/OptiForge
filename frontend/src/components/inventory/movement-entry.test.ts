@@ -34,4 +34,10 @@ describe('movementEntry', () => {
     expect(r.body.lines).toHaveLength(2);
     expect(movementEntry({ ...base, quantity: 3, serialNumbers: ['A'] })).toMatchObject({ ok: false });
   });
+
+  it('keeps the batch number and the shelf', () => {
+    const r = movementEntry({ ...base, batchNumber: ' B1 ', toLocation: 'A-01', fromLocation: '' });
+    if (!r.ok) throw new Error(r.error);
+    expect((r.body.lines as any[])[0]).toMatchObject({ batchNumber: 'B1', toLocationName: 'A-01', fromLocationName: undefined });
+  });
 });

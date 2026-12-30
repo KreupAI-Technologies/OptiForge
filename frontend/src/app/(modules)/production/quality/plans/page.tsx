@@ -137,7 +137,7 @@ export default function QualityPlansPage() {
       await ProductionOrphanService.createQualityPlan({ ...data, status });
       await loadPlans();
     } catch (err) {
-      console.error('Failed to create quality plan:', err);
+      setLoadError(err instanceof Error ? err.message : 'Failed to create quality plan');
     } finally {
       setIsCreateOpen(false);
     }
@@ -150,7 +150,7 @@ export default function QualityPlansPage() {
       if (id) await ProductionOrphanService.updateQualityPlan(String(id), { ...data, status });
       await loadPlans();
     } catch (err) {
-      console.error('Failed to update quality plan:', err);
+      setLoadError(err instanceof Error ? err.message : 'Failed to update quality plan');
     } finally {
       setIsEditOpen(false);
       setSelectedPlanForModal(null);
@@ -164,7 +164,7 @@ export default function QualityPlansPage() {
       if (id) await ProductionOrphanService.updateQualityPlan(String(id), { status, comments, effectiveDate, signature });
       await loadPlans();
     } catch (err) {
-      console.error('Failed to submit quality plan decision:', err);
+      setLoadError(err instanceof Error ? err.message : 'Failed to submit quality plan decision');
     } finally {
       setIsApproveOpen(false);
       setSelectedPlanForModal(null);

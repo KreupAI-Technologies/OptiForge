@@ -2,7 +2,7 @@
 // Handles NCR operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 import { ncrFromApi, ncrCreateToApi, ncrStatusFromApi, rekey } from './quality-normalize';
 
 // ==================== ENUMS ====================
@@ -280,7 +280,7 @@ export class NCRService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
 
     return response.json();

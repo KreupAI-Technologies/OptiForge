@@ -92,6 +92,15 @@ export class StockEntryService {
             amount: Number(lineDto.quantity) * (Number(lineDto.rate) || 0),
             stockQuantity: Number(lineDto.quantity),
             stockUom: lineDto.uom,
+            description: lineDto.description,
+            fromLocationName: lineDto.fromLocationName,
+            toLocationName: lineDto.toLocationName,
+            batchId: lineDto.batchId,
+            batchNumber: lineDto.batchNumber,
+            serialNumberId: lineDto.serialNumberId,
+            serialNumber: lineDto.serialNumber,
+            glAccountId: lineDto.glAccountId,
+            remarks: lineDto.remarks,
             // Posting moves stock by line location ("warehouseId[:bin]"). A
             // line with neither takes the entry's warehouses for its
             // direction, otherwise the entry would post without moving stock.

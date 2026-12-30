@@ -104,11 +104,11 @@ export default function RoutingSettingsPage() {
           effectiveTo: d?.effectiveTo ?? '',
           operations: Array.isArray(d?.operations)
             ? (d.operations ?? []).map((op: any) => ({
-                sequence: Number(op?.sequence ?? 0),
+                sequence: Number(op?.sequence ?? op?.seq ?? 0),
                 workCenter: op?.workCenter ?? '',
                 operation: op?.operation ?? '',
-                setupTime: Number(op?.setupTime ?? 0),
-                cycleTime: Number(op?.cycleTime ?? 0),
+                setupTime: Number(op?.setupTime ?? op?.setupMin ?? 0),
+                cycleTime: Number(op?.cycleTime ?? op?.cycleMin ?? 0),
                 laborCost: Number(op?.laborCost ?? 0), currency: op?.currency,
               }))
             : [], currency: d?.currency,

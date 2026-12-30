@@ -1,4 +1,4 @@
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 import { companyCurrency } from '@/lib/currency';
 /**
  * Finance Service
@@ -750,12 +750,21 @@ export class FinanceService {
   }
 
   /** Bank accounts a payment can go through; none chosen = the default bank posting account. */
+  /** Open balance by party id, for the payment form's customer and vendor pickers. */
+  static async getOpenTotals(side: 'Customer' | 'Vendor'): Promise<Map<string, number>> {
+    const res = await this.request<Array<{ partyId: string; balance: number }>>(`/finance/payments/open-totals?side=${side}`);
+    return new Map((Array.isArray(res) ? res : []).map((r) => [r.partyId, Number(r.balance) || 0]));
+  }
+
   static async getPaymentBankAccounts(): Promise<Array<{
     id: string;
     accountName: string;
     bankName: string;
     accountNumber: string;
     currency: string;
+    branchName?: string;
+    ifscCode?: string;
+    balance?: number;
     hasLedgerAccount: boolean;
   }>> {
     const res = await this.request<any>('/finance/payments/bank-accounts');
@@ -1182,7 +1191,7 @@ export class FinanceService {
       headers: { ...(options?.headers ?? {}) },
     });
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      throw await responseError(response);
     }
     return response.blob();
   }

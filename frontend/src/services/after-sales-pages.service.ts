@@ -10,7 +10,7 @@
  * the signed-in company (the server resolves it) + a `companyId` query param.
  */
 
-import { sessionFetch } from '@/lib/session';
+import { sessionFetch, responseError } from '@/lib/session';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -46,7 +46,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    throw new Error(`After-sales API error ${response.status}: ${response.statusText}`);
+    throw await responseError(response);
   }
   const text = await response.text();
   return (text ? JSON.parse(text) : []) as T;

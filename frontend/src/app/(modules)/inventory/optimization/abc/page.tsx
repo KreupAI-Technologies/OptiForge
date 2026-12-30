@@ -23,10 +23,11 @@ interface ABCItem {
   cumulativePercent: number;
   abcClass: 'A' | 'B' | 'C';
   uom: string;
-  turnoverRate: number;
   currentStock: number;
-  recommendedPolicy: string; currency?: string;
+  currency?: string;
 }
+
+const CLASS_CONTROL = { A: 'High control', B: 'Moderate control', C: 'Simple control' } as const;
 
 export default function ABCAnalysisPage() {
   const router = useRouter();
@@ -54,7 +55,11 @@ export default function ABCAnalysisPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const res = (await inventoryService.getABCAnalysis()) as any;
+        const [res, stock] = await Promise.all([
+          inventoryService.getABCAnalysis() as Promise<any>,
+          inventoryService.getStockBalances(),
+        ]);
+        const stockById = new Map(stock.map((b) => [b.itemId, b]));
         const summary = {
           A: { count: Number(res?.aClass?.count ?? 0), value: Number(res?.aClass?.value ?? 0), percent: Number(res?.aClass?.percentage ?? 0) },
           B: { count: Number(res?.bClass?.count ?? 0), value: Number(res?.bClass?.value ?? 0), percent: Number(res?.bClass?.percentage ?? 0) },
@@ -66,17 +71,16 @@ export default function ABCAnalysisPage() {
           id: String(it.id ?? it.itemId ?? i),
           itemCode: it.itemCode ?? '',
           itemName: it.itemName ?? '',
-          category: it.category ?? it.itemCategory ?? '',
-          annualUsageQty: Number(it.annualUsageQty ?? it.usageQuantity ?? 0),
-          unitCost: Number(it.unitCost ?? 0),
-          annualUsageValue: Number(it.annualUsageValue ?? it.usageValue ?? 0),
-          percentOfTotal: Number(it.percentOfTotal ?? 0),
-          cumulativePercent: Number(it.cumulativePercent ?? 0),
+          category: stockById.get(it.itemId)?.itemCategory ?? '',
+          annualUsageQty: Number(it.quantity ?? 0),
+          unitCost: it.quantity > 0 ? Number(it.value ?? 0) / Number(it.quantity) : 0,
+          annualUsageValue: Number(it.value ?? 0),
+          percentOfTotal: res?.totalValue > 0 ? (Number(it.value ?? 0) / Number(res.totalValue)) * 100 : 0,
+          cumulativePercent: Number(it.cumulativePercentage ?? 0),
           abcClass: (it.abcClass ?? it.class ?? 'C') as 'A' | 'B' | 'C',
-          uom: it.uom ?? '',
-          turnoverRate: Number(it.turnoverRate ?? 0),
-          currentStock: Number(it.currentStock ?? 0),
-          recommendedPolicy: it.recommendedPolicy ?? '', currency: it.currency,
+          uom: stockById.get(it.itemId)?.uom ?? '',
+          currentStock: Number(it.quantity ?? 0),
+          currency: it.currency,
         }));
         if (!cancelled) {
           setClassSummary(summary);
@@ -167,7 +171,7 @@ export default function ABCAnalysisPage() {
           </div>
           <div className="text-xs text-gray-600">
             <p className="font-semibold">{compactMoney(getClassStats('A').value)} value</p>
-            <p>{getClassStats('A').percent.toFixed(1)}% of total " High control</p>
+            <p>{getClassStats('A').percent.toFixed(1)}% of total, High control</p>
           </div>
         </div>
 
@@ -181,7 +185,7 @@ export default function ABCAnalysisPage() {
           </div>
           <div className="text-xs text-gray-600">
             <p className="font-semibold">{compactMoney(getClassStats('B').value)} value</p>
-            <p>{getClassStats('B').percent.toFixed(1)}% of total " Moderate control</p>
+            <p>{getClassStats('B').percent.toFixed(1)}% of total, Moderate control</p>
           </div>
         </div>
 
@@ -195,7 +199,7 @@ export default function ABCAnalysisPage() {
           </div>
           <div className="text-xs text-gray-600">
             <p className="font-semibold">{compactMoney(getClassStats('C').value)} value</p>
-            <p>{getClassStats('C').percent.toFixed(1)}% of total " Simple control</p>
+            <p>{getClassStats('C').percent.toFixed(1)}% of total, Simple control</p>
           </div>
         </div>
 
@@ -208,7 +212,7 @@ export default function ABCAnalysisPage() {
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <div className="text-xs text-gray-600">
-            <p>Annual usage value</p>
+            <p>Value of stock on hand</p>
             <p>{abcItems.length} total items analyzed</p>
           </div>
         </div>
@@ -300,14 +304,13 @@ export default function ABCAnalysisPage() {
             <thead>
               <tr>
                 <th>Item</th>
-                <th className="text-right">Annual Qty</th>
+                <th className="text-right">In Stock</th>
                 <th className="text-right">Unit Cost</th>
-                <th className="text-right">Annual Value</th>
+                <th className="text-right">Stock Value</th>
                 <th className="text-center">% of Total</th>
                 <th className="text-center">Cumulative %</th>
-                <th className="text-center">Turnover</th>
                 <th className="text-center">Class</th>
-                <th>Policy</th>
+                <th>Control</th>
               </tr>
             </thead>
             <tbody>
@@ -324,7 +327,7 @@ export default function ABCAnalysisPage() {
                     </div>
                   </td>
                   <td className="text-right">
-                    <div className="font-semibold text-gray-900">{currencySign(item.currency)}{item.unitCost}</div>
+                    <div className="font-semibold text-gray-900">{currencySign(item.currency)}{item.unitCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
                   </td>
                   <td className="text-right">
                     <div className="font-semibold text-blue-600">
@@ -338,15 +341,12 @@ export default function ABCAnalysisPage() {
                     <div className="font-semibold text-purple-600">{Number(item.cumulativePercent ?? 0).toFixed(1)}%</div>
                   </td>
                   <td className="text-center">
-                    <div className="font-semibold text-green-600">{Number(item.turnoverRate ?? 0).toFixed(1)}x</div>
-                  </td>
-                  <td className="text-center">
                     <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold border ${getClassColor(item.abcClass)}`}>
                       {item.abcClass}
                     </span>
                   </td>
                   <td>
-                    <div className="text-xs text-gray-700">{item.recommendedPolicy}</div>
+                    <div className="text-xs text-gray-700">{CLASS_CONTROL[item.abcClass]}</div>
                   </td>
                 </tr>
               ))}

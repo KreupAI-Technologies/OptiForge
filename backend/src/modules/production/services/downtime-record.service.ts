@@ -1,8 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DowntimeRecord, DowntimeStatus, DowntimeType } from '../entities/downtime-record.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+
+/** What the Resolve dialog records when a stoppage ends. */
+export interface DowntimeOutcome {
+  endTime?: string;
+  resolutionDescription?: string;
+  actionsTaken?: string;
+  productionLoss?: number;
+  costImpact?: number;
+}
 
 @Injectable()
 export class DowntimeRecordService {
@@ -74,9 +83,28 @@ export class DowntimeRecordService {
     await this.downtimeRecordRepository.remove(record);
   }
 
-  async endDowntime(id: string, endedBy: string): Promise<DowntimeRecord> {
+  async endDowntime(
+    id: string,
+    endedBy: string,
+    outcome: DowntimeOutcome = {},
+  ): Promise<DowntimeRecord> {
     const record = await this.findOne(id);
-    record.endTime = new Date();
+    const endTime = outcome.endTime ? new Date(outcome.endTime) : new Date();
+    if (Number.isNaN(endTime.getTime()) || endTime < new Date(record.startTime)) {
+      throw new BadRequestException('The end time must be after the start of the downtime');
+    }
+    record.endTime = endTime;
+    if (outcome.resolutionDescription) record.rootCause = outcome.resolutionDescription;
+    if (outcome.actionsTaken) record.correctiveAction = outcome.actionsTaken;
+    const lost = Number(outcome.productionLoss) || 0;
+    const cost = Number(outcome.costImpact) || 0;
+    if (lost || cost) {
+      record.impactAssessment = {
+        ...(record.impactAssessment as object),
+        lostProductionQuantity: lost,
+        totalCost: cost,
+      } as DowntimeRecord['impactAssessment'];
+    }
     record.status = 'resolved';
 
     const duration =

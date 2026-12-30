@@ -62,16 +62,16 @@ export default function BOQTemplatesPage() {
   const [templates, setTemplates] = useState<BOQTemplate[]>([])
 
   const mapTemplate = (t: any): BOQTemplate => {
-    const items: BOQItem[] = Array.isArray(t?.items)
-      ? (t.items ?? []).map((it: any) => ({
-          itemNo: String(it?.itemNo ?? it?.itemCode ?? ''),
+    // A template keeps its lines inside sections, each with a default quantity and rate.
+    const lines: any[] = Array.isArray(t?.sections) ? t.sections.flatMap((x: any) => x?.items ?? []) : []
+    const items: BOQItem[] = lines.map((it: any) => ({
+          itemNo: String(it?.itemNumber ?? ''),
           description: it?.description ?? '',
           unit: it?.unit ?? '',
-          quantity: Number(it?.quantity ?? 0),
-          rate: Number(it?.rate ?? it?.unitRate ?? 0),
-          amount: Number(it?.amount ?? it?.totalAmount ?? 0), currency: it?.currency,
+          quantity: Number(it?.defaultQuantity ?? 0),
+          rate: Number(it?.defaultRate ?? 0),
+          amount: Number(it?.defaultQuantity ?? 0) * Number(it?.defaultRate ?? 0), currency: t?.currency,
         }))
-      : []
     return {
       id: t?.id ?? '',
       name: t?.name ?? '',
@@ -80,7 +80,7 @@ export default function BOQTemplatesPage() {
       projectType: t?.projectType ?? '',
       description: t?.description ?? '',
       totalItems: t?.totalItems != null ? Number(t.totalItems) : items.length,
-      estimatedValue: Number(t?.estimatedValue ?? 0),
+      estimatedValue: items.reduce((sum, i) => sum + i.amount, 0),
       lastUsed: t?.lastUsedAt ?? t?.lastUsed ?? '',
       createdDate: t?.createdAt ?? t?.createdDate ?? '',
       createdBy: t?.createdBy ?? '',

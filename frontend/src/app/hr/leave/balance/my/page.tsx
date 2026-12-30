@@ -71,9 +71,9 @@ export default function MyLeaveBalancePage() {
           durationType: 'full-day',
           reason: r.reason ?? '',
           status: MY_STATUS_MAP[r.status] ?? 'pending',
-          appliedOn: r.appliedAt ?? r.createdAt ?? '',
-          approvedBy: r.approverName ?? r.approvedBy,
-          approvedOn: r.approvedAt,
+          appliedOn: r.applicationDate ?? r.createdAt ?? '',
+          approvedBy: r.approver1Name ?? r.approverName,
+          approvedOn: r.approver1Date ?? r.approvedAt,
           hasAttachment: !!r.attachmentUrl,
         }));
         if (!cancelled) {

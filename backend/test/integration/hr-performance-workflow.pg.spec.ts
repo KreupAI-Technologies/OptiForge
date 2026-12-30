@@ -233,6 +233,29 @@ describePg('HR performance workflow', () => {
     ).rejects.toThrow(/not found/);
   });
 
+  it('rates a review the manager writes outside a cycle, with no self rating to weigh in', async () => {
+    const repo = ds.getRepository(PerformanceReview);
+    const base = await as(() => repo.findOneByOrFail({ status: ReviewStatus.COMPLETED }));
+    const written = await as(() =>
+      repo.save(
+        repo.create({
+          reviewNumber: 'PR-WRITTEN-1',
+          employeeId: base.employeeId,
+          employeeName: base.employeeName,
+          reviewType: base.reviewType,
+          cycle: base.cycle,
+          status: ReviewStatus.SCHEDULED,
+        }),
+      ),
+    );
+    const rated = await as(() =>
+      svc.managerReview(written.id, { rating: 4, comments: 'Good' }, true),
+    );
+    expect([rated.status, Number(rated.managerRating)]).toEqual([ReviewStatus.HR_REVIEW, 4]);
+    const final = await as(() => svc.finalize(written.id, {}));
+    expect(Number(final.finalRating)).toBe(4);
+  });
+
   it('moves a PIP only along its allowed outcomes', async () => {
     const pips = new PerformanceImprovementPlanService(
       ds.getRepository(PerformanceImprovementPlan),

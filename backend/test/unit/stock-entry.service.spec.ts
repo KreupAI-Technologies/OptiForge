@@ -73,6 +73,9 @@ describe('StockEntryService', () => {
             rate: 5,
             uom: 'PCS',
             toLocationId: 'wh-1',
+            batchNumber: 'B1',
+            serialNumber: 'S1',
+            toLocationName: 'A-01',
           },
         ],
         additionalCosts: 0,
@@ -89,6 +92,11 @@ describe('StockEntryService', () => {
       expect(prisma.$transaction).toHaveBeenCalled();
       expect(prisma.stockEntry.create).toHaveBeenCalled();
       expect(result.id).toBe('new-id');
+      expect(prisma.stockEntry.create.mock.calls[0][0].data.lines.create[0]).toMatchObject({
+        batchNumber: 'B1',
+        serialNumber: 'S1',
+        toLocationName: 'A-01',
+      });
     });
   });
 

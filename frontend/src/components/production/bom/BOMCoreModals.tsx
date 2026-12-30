@@ -416,7 +416,7 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   // Update form when currentBOM changes
-  useState(() => {
+  useEffect(() => {
     if (currentBOM) {
       setFormData({
         version: currentBOM.version,
@@ -427,7 +427,7 @@ export function EditBOMModal({ isOpen, onClose, onUpdate, currentBOM }: EditBOMM
         notes: currentBOM.notes
       })
     }
-  })
+  }, [currentBOM])
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}

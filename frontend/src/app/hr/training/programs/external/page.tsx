@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { ExternalLink, Banknote, Search, AlertCircle } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService } from '@/services/training-development.service';
+import { compactMoney } from '@/lib/currency';
 import { rowMatches } from '@/lib/row-search';
 
 interface ExternalCourse {
@@ -53,12 +54,12 @@ export default function ExternalTrainingPage() {
     setLoadError(null);
     try {
       const raw = (await HrPagesService.trainingPrograms()) as any[];
-      const mapped: ExternalCourse[] = (Array.isArray(raw) ? raw : []).map((r) => ({
+      const mapped: ExternalCourse[] = (Array.isArray(raw) ? raw : []).filter((r) => r.isExternal).map((r) => ({
         id: String(r.id ?? ''),
         title: r.title ?? '',
-        provider: r.provider ?? '',
-        duration: r.duration ?? '',
-        price: r.price ?? '',
+        provider: r.externalVendor ?? '',
+        duration: r.duration ? `${r.duration} h` : '-',
+        price: r.cost ? compactMoney(r.cost, r.currency) : '-',
       }));
       setCourses(mapped);
     } catch (err) {
@@ -84,10 +85,11 @@ export default function ExternalTrainingPage() {
     setSubmitMessage(null);
     try {
       await TrainingDevelopmentService.createTrainingProgram({
-        programName: requestForm.programName,
+        title: requestForm.programName,
         externalVendor: requestForm.externalVendor || undefined,
         description: requestForm.description || undefined,
         isExternal: true,
+        status: 'requested',
       } as any);
       setSubmitMessage('External training request submitted for approval.');
       setRequestForm({ programName: '', externalVendor: '', description: '' });

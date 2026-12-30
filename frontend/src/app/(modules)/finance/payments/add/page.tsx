@@ -127,10 +127,12 @@ function PaymentAddForm() {
     let cancelled = false;
     (async () => {
       try {
-        const [banks, customerList, vendorList] = await Promise.all([
+        const [banks, customerList, vendorList, owed, owing] = await Promise.all([
           FinanceService.getPaymentBankAccounts().catch(() => []),
           InvoiceService.getParties('Customer'),
           InvoiceService.getParties('Vendor'),
+          FinanceService.getOpenTotals('Customer').catch(() => new Map<string, number>()),
+          FinanceService.getOpenTotals('Vendor').catch(() => new Map<string, number>()),
         ]);
         if (cancelled) return;
         setBankAccountsList(
@@ -138,9 +140,9 @@ function PaymentAddForm() {
             id: b.id,
             bankName: `${b.accountName} · ${b.bankName}`,
             accountNumber: b.accountNumber,
-            ifscCode: '',
-            branch: '',
-            balance: 0,
+            ifscCode: b.ifscCode ?? '',
+            branch: b.branchName ?? '',
+            balance: Number(b.balance ?? 0),
           })),
         );
         const toParty = (type: 'customer' | 'vendor') => (c: { id: string; name: string; email?: string; phone?: string }) => ({
@@ -149,7 +151,7 @@ function PaymentAddForm() {
           type,
           email: c.email ?? '',
           phone: c.phone ?? '',
-          outstandingAmount: 0,
+          outstandingAmount: (type === 'customer' ? owed : owing).get(c.id) ?? 0,
         });
         setCustomers(customerList.map(toParty('customer')));
         setVendors(vendorList.map(toParty('vendor')));
@@ -592,7 +594,6 @@ function PaymentAddForm() {
                       <User className="h-4 w-4 text-blue-600 mr-3" />
                       <div>
                         <p className="font-semibold text-gray-900">{formData.partyName}</p>
-                        <p className="text-sm text-gray-500">{formData.partyId}</p>
                       </div>
                     </>
                   ) : (
@@ -632,7 +633,6 @@ function PaymentAddForm() {
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="font-semibold text-gray-900">{party.name}</p>
-                            <p className="text-sm text-gray-500">{party.id}</p>
                             <p className="text-xs text-gray-400">{party.email}</p>
                           </div>
                           <div className="text-right">

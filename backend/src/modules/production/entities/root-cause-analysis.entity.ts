@@ -9,11 +9,26 @@ import {
   Unique,
 } from 'typeorm';
 import { DowntimeRecord } from './downtime-record.entity';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export type RCAStatus = 'open' | 'in_progress' | 'completed' | 'closed';
 export type RCAMethodology = 'five_whys' | 'fishbone' | 'fmea' | 'fault_tree' | 'pareto';
 
 @Unique('UQ_production_root_cause_analyses_company_rcaNumber', ['companyId', 'rcaNumber'])
+@ExtraFields(
+  'severity',
+  'downtimeEvent',
+  'equipment',
+  'incidentDate',
+  'immediateActions',
+  'rootCauses',
+  'estimatedCost',
+  'actualCost',
+  'targetCloseDate',
+  'actualCloseDate',
+  'effectivenessRating',
+  'verificationNotes',
+)
 @Entity('production_root_cause_analyses')
 export class RootCauseAnalysis {
   @PrimaryGeneratedColumn('uuid')
@@ -138,6 +153,10 @@ export class RootCauseAnalysis {
 
   @Column({ name: 'created_by' })
   createdBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

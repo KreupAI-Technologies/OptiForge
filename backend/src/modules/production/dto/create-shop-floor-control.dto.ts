@@ -11,11 +11,14 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ShopFloorActivityType, DowntimeCategory } from '../entities/shop-floor-control.entity';
 
 export class CreateShopFloorControlDto {
-  @ApiProperty({ description: 'Entry number', maxLength: 50 })
+  @ApiPropertyOptional({
+    description: 'Entry number; generated (SFC-YYYY-NNNNN) when left out',
+    maxLength: 50,
+  })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(50)
-  entryNumber: string;
+  entryNumber?: string;
 
   @ApiProperty({ description: 'Activity type', enum: ShopFloorActivityType })
   @IsEnum(ShopFloorActivityType)

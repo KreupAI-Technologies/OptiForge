@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Package, Truck, CheckCircle, Clock, AlertTriangle, XCircle, Filter, TrendingUp, AlertCircle } from 'lucide-react';
-import { shipmentService } from '@/services/shipment.service';
+import { fleetNames, shipmentView } from '@/lib/logistics-view';
+import { LogisticsService } from '@/services/logistics.service';
 import { readable } from '@/lib/readable';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -47,34 +48,43 @@ export default function TrackingStatusPage() {
       try {
         // Backend returns the sales Shipment ORM shape; map defensively to the
         // page's ShipmentStatus model.
-        const { data } = await shipmentService.getAllShipments();
+        const [res, vehicles, drivers] = await Promise.all([
+          LogisticsService.getShipments(),
+          LogisticsService.getVehicles(),
+          LogisticsService.getDrivers(),
+        ]);
+        const fleet = fleetNames(vehicles, drivers);
         const statusMap: Record<string, ShipmentStatus['status']> = {
-          Draft: 'pending', Pending: 'pending', Dispatched: 'picked-up',
+          Draft: 'pending', Confirmed: 'pending', Failed: 'failed',
+          'Partially Delivered': 'out-for-delivery', Dispatched: 'picked-up',
           'In Transit': 'in-transit', 'Out for Delivery': 'out-for-delivery',
           Delivered: 'delivered', Cancelled: 'failed', Returned: 'returned',
         };
         const priorityMap: Record<string, ShipmentStatus['priority']> = {
           Urgent: 'express', High: 'express', Normal: 'standard', Low: 'economy',
         };
-        const mapped: ShipmentStatus[] = (data as any[]).map((s) => ({
-          id: String(s.id ?? ''),
-          shipmentNo: s.shipmentNumber ?? '',
-          trackingNumber: s.trackingNumber ?? '',
-          orderNo: s.orderNumber ?? s.orderId ?? '',
-          customer: s.customerName ?? '',
-          origin: '',
-          destination: [s.city, s.state].filter(Boolean).join(', ') || s.deliveryAddress || '',
-          status: statusMap[s.status] ?? 'pending',
-          priority: priorityMap[s.priority] ?? 'standard',
-          shipmentDate: s.shipmentDate ?? '',
-          expectedDelivery: s.expectedDeliveryDate ?? '',
-          actualDelivery: s.actualDeliveryDate ?? '',
-          items: Number(s.totalItems ?? 0),
-          weight: Number(s.totalWeight ?? 0),
-          carrier: s.carrierName ?? '',
-          lastUpdate: s.updatedAt ?? '',
-          currentLocation: s.currentLocation ?? '',
-        }));
+        const mapped: ShipmentStatus[] = res.map((s) => {
+          const v = shipmentView(s, fleet);
+          return {
+            id: String(s.id ?? ''),
+            shipmentNo: s.shipmentNumber ?? '',
+            trackingNumber: s.trackingNumber ?? '',
+            orderNo: v.orderNumber,
+            customer: v.receiver,
+            origin: v.origin,
+            destination: v.destination,
+            status: statusMap[s.status] ?? 'pending',
+            priority: priorityMap[s.priority] ?? 'standard',
+            shipmentDate: v.shippedOn,
+            expectedDelivery: v.expectedOn,
+            actualDelivery: v.deliveredOn,
+            items: v.itemCount,
+            weight: Number(s.totalWeight ?? 0),
+            carrier: v.carrier,
+            lastUpdate: s.updatedAt ?? '',
+            currentLocation: s.status === 'Delivered' ? v.destination : v.deliveredOn || v.shippedOn ? '' : v.origin,
+          };
+        });
         if (!cancelled) setShipments(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -300,7 +310,7 @@ export default function TrackingStatusPage() {
                     <p className="font-medium text-gray-900">{shipment.customer}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <Package className="w-3 h-3 text-gray-400" />
-                      <span className="text-xs text-gray-500">{shipment.items} items " {shipment.weight}kg</span>
+                      <span className="text-xs text-gray-500">{shipment.items} items, {shipment.weight}kg</span>
                     </div>
                   </td>
                   <td>

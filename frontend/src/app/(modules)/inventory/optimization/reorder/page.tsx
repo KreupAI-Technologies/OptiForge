@@ -380,7 +380,7 @@ export default function ReorderOptimizationPage() {
                   </td>
                   <td className="text-center">
                     <div className="font-semibold text-gray-900">{item.avgDailyDemand} {item.uom}/day</div>
-                    <div className="text-xs text-gray-500">� = {item.demandStdDev}</div>
+                    <div className="text-xs text-gray-500">σ = {item.demandStdDev}</div>
                   </td>
                   <td className="text-center">
                     <div className="font-medium text-gray-900">{item.leadTimeDays} days</div>

@@ -296,6 +296,10 @@ export class LogisticsService {
     return request(`/logistics/shipments/loading-jobs`);
   }
 
+  static async dispatchShipment(id: string): Promise<any> {
+    return request<any>(`/logistics/shipments/${id}/dispatch`, { method: 'POST', body: '{}' });
+  }
+
   static async updateShipment(id: string, data: any): Promise<any> {
     return request<any>(`/logistics/shipments/${id}`, {
       method: 'PUT',

@@ -1,5 +1,6 @@
 'use client';
 
+import { departmentExpenses, inPeriod, type DepartmentExpense } from '@/lib/department-expenses';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
@@ -9,23 +10,11 @@ import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { compactMoney, currencySign } from '@/lib/currency';
 
-interface DepartmentExpense {
-  department: string;
-  headCount: number;
-  totalExpenses: number;
-  travelExpenses: number;
-  accommodationExpenses: number;
-  mealsExpenses: number;
-  suppliesExpenses: number;
-  communicationExpenses: number;
-  otherExpenses: number;
-  avgPerEmployee: number;
-  topSpender: string;
-  topSpenderAmount: number; currency?: string;
-}
 
 export default function DepartmentExpensesPage() {
-  const currentYear = new Date().getFullYear();
+  // The financial year starts in April and is named after that year.
+  const today = new Date();
+  const currentYear = today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1;
   const [selectedYear, setSelectedYear] = useState(currentYear.toString());
   const [selectedQuarter, setSelectedQuarter] = useState('all');
   const [sortBy, setSortBy] = useState<'total' | 'perEmployee'>('total');
@@ -39,27 +28,14 @@ export default function DepartmentExpensesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.expenseClaims()) as any[];
-        const mapped: DepartmentExpense[] = (Array.isArray(raw) ? raw : []).map((r) => {
-          const headCount = Number(r.headCount ?? r.employeeCount ?? 0);
-          const totalExpenses = Number(r.totalExpenses ?? r.totalAmount ?? r.amount ?? 0);
-          return {
-            department: r.department ?? r.departmentName ?? r.name ?? '',
-            headCount,
-            totalExpenses,
-            travelExpenses: Number(r.travelExpenses ?? r.travel ?? 0),
-            accommodationExpenses: Number(r.accommodationExpenses ?? r.accommodation ?? 0),
-            mealsExpenses: Number(r.mealsExpenses ?? r.meals ?? 0),
-            suppliesExpenses: Number(r.suppliesExpenses ?? r.supplies ?? 0),
-            communicationExpenses: Number(r.communicationExpenses ?? r.communication ?? 0),
-            otherExpenses: Number(r.otherExpenses ?? r.other ?? 0),
-            avgPerEmployee: Number(
-              r.avgPerEmployee ?? (headCount > 0 ? Math.round(totalExpenses / headCount) : 0),
-            ),
-            topSpender: r.topSpender ?? '',
-            topSpenderAmount: Number(r.topSpenderAmount ?? 0), currency: r.currency,
-          };
-        });
+        const [claims, employees] = await Promise.all([
+          HrPagesService.expenseClaims<any[]>(),
+          HrPagesService.employees<any[]>(),
+        ]);
+        const mapped = departmentExpenses(
+          claims.filter((c) => inPeriod(c.submissionDate ?? c.createdAt, Number(selectedYear), selectedQuarter)),
+          employees,
+        );
         if (!cancelled) setDepartmentData(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -74,7 +50,7 @@ export default function DepartmentExpensesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [selectedYear, selectedQuarter]);
 
   const sortedData = useMemo(() => {
     return [...departmentData].sort((a, b) => {
@@ -232,8 +208,8 @@ export default function DepartmentExpensesPage() {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
-              <option value={currentYear}>{currentYear}</option>
-              <option value={currentYear - 1}>{currentYear - 1}</option>
+              <option value={currentYear}>{`${currentYear}-${String(currentYear + 1).slice(2)}`}</option>
+              <option value={currentYear - 1}>{`${currentYear - 1}-${String(currentYear).slice(2)}`}</option>
             </select>
           </div>
 

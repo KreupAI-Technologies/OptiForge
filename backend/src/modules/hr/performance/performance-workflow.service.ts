@@ -413,7 +413,9 @@ export class PerformanceWorkflowService {
   ): Promise<PerformanceReview> {
     const r = await this.review(id);
     if (!hrOfficer) await this.assertReviewer(r);
-    this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
+    // A review a manager writes on their own (no cycle) has no self-assessment to wait for.
+    const written = !r.reviewCycleId && r.status === ReviewStatus.SCHEDULED;
+    if (!written) this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
     if (!dto.comments?.trim()) throw new BadRequestException('Add the manager comments');
     const me = norm(actor());
     const myEmployeeId = await this.myEmployeeId();
@@ -424,7 +426,7 @@ export class PerformanceWorkflowService {
       throw new BadRequestException('You cannot review yourself');
     }
     await this.dataSource.transaction((m) =>
-      this.move(m, r, ReviewStatus.MANAGER_REVIEW, {
+      this.move(m, r, r.status, {
         status: ReviewStatus.HR_REVIEW,
         managerRating: dto.rating,
         managerComments: dto.comments.trim(),
@@ -448,7 +450,7 @@ export class PerformanceWorkflowService {
     const wm = Number(c?.managerReviewWeightage ?? 60) || 0;
     const self = Number(r.selfRating);
     const mgr = Number(r.managerRating);
-    if (!(ws + wm)) return mgr;
+    if (r.selfRating == null || !(ws + wm)) return mgr;
     return Math.round(((self * ws + mgr * wm) / (ws + wm)) * 100) / 100;
   }
 

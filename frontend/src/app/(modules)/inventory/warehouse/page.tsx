@@ -368,9 +368,8 @@ const InventoryWarehousePage = () => {
         locationCode: zoneCode ?? zoneName,
         locationName: zoneName ?? zoneCode,
         warehouseId: data?.warehouseId ?? selectedWarehouse?.warehouseId,
-        locationType: 'storage',
+        locationType: 'Zone',
         zone: zoneName ?? zoneCode,
-        status: 'Active',
       })
 
       // Update local warehouse zones

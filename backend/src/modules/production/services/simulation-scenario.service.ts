@@ -1,3 +1,4 @@
+import { nextDocumentNumber } from '../../../common/numbering';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
@@ -22,23 +23,24 @@ export class SimulationScenarioService {
   ) {}
 
   async create(createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
-    if (!createDto.scenarioNumber) {
-      throw new BadRequestException('scenarioNumber is required');
-    }
+    const scenarioNumber =
+      createDto.scenarioNumber ||
+      (await nextDocumentNumber(this.simulationScenarioRepository, 'scenarioNumber', {
+        format: (n) => `SIM-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`,
+      }));
     const existing = await this.simulationScenarioRepository.findOne({
-      where: { scenarioNumber: createDto.scenarioNumber },
+      where: { scenarioNumber },
     });
 
     if (existing) {
-      throw new BadRequestException(
-        `Simulation Scenario ${createDto.scenarioNumber} already exists`,
-      );
+      throw new BadRequestException(`Simulation Scenario ${scenarioNumber} already exists`);
     }
 
     // created_by is NOT NULL: the signed-in user creates it unless the caller says who.
     const ctx = TenantContext.current();
     const scenario = this.simulationScenarioRepository.create({
       ...createDto,
+      scenarioNumber,
       createdBy: createDto.createdBy || ctx?.username || ctx?.userId || 'system',
     });
     return this.simulationScenarioRepository.save(scenario);
