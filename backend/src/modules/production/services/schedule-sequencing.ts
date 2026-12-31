@@ -8,6 +8,8 @@
  */
 export interface SequencedItem {
   resourceId?: string;
+  /** Names the resource when an item has no resourceId. */
+  workCenter?: string;
   duration?: number;
   startTime?: string;
   endTime?: string;
@@ -40,7 +42,7 @@ export function resequence(
   const before = scheduleMetrics(items, start);
   const groups = new Map<string, SequencedItem[]>();
   for (const it of items) {
-    const key = it.resourceId || '__unassigned__';
+    const key = it.resourceId || it.workCenter || '__unassigned__';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(it);
   }

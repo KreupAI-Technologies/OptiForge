@@ -232,6 +232,9 @@ export class PurchaseOrderService {
     // An amount in place of a percent leaves the old percent behind.
     if (header.discountAmount !== undefined && header.discountPercentage === undefined)
       po.discountPercentage = 0;
+    // 0% on its own takes the discount away; the amount worked out before must not stay.
+    if (header.discountAmount === undefined && header.discountPercentage === 0)
+      po.discountAmount = 0;
     const setTotals = () => {
       po.discountAmount = orderDiscount(po, num(po.subtotal));
       po.totalAmount = round2(num(po.subtotal) - po.discountAmount + num(po.taxAmount));

@@ -179,6 +179,24 @@ describe('PurchaseOrderService', () => {
 
       expect(poRepository.save).toHaveBeenCalled();
     });
+
+    it('takes the discount away when the percentage is set to 0', async () => {
+      const po = ProcurementFactory.createPurchaseOrder({
+        status: POStatus.DRAFT,
+        subtotal: 1000,
+        taxAmount: 180,
+        discountPercentage: 10,
+        discountAmount: 100,
+      } as any);
+      poRepository.findOne.mockResolvedValue(po as any);
+      poRepository.save.mockImplementation(async (r: any) => r);
+
+      await service.update(po.id, { discountPercentage: 0 } as any);
+
+      expect(poRepository.save).toHaveBeenCalledWith(
+        expect.objectContaining({ discountPercentage: 0, discountAmount: 0, totalAmount: 1180 }),
+      );
+    });
   });
 
   describe('findOne', () => {

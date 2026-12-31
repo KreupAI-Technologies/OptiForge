@@ -229,6 +229,18 @@ describe('GAP-23 production planning wiring', () => {
       expect(out.items[1].endTime).toBe('2026-01-01T06:00:00.000Z');
       expect(out.after.averageCompletionHours).toBeLessThan(out.before.averageCompletionHours);
     });
+
+    it('runs work centres side by side when the items name no resource id', () => {
+      const start = new Date('2026-01-01T00:00:00Z');
+      const out = resequence(
+        [
+          { id: 'cut', workCenter: 'WC-CUT', duration: 4 },
+          { id: 'paint', workCenter: 'WC-PAINT', duration: 2 },
+        ],
+        start,
+      );
+      expect(out.items.map((i) => i.startTime)).toEqual(Array(2).fill(start.toISOString()));
+    });
   });
 
   describe('DieToolAssetService issue / return', () => {
