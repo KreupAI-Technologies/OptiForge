@@ -1,4 +1,13 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { SupportAutomationRule } from './support-automation-rule.entity';
 
 /** A ticket a deadline or time-based rule has handled, so that it runs once per ticket and clock. */
 @Entity('support_automation_runs')
@@ -12,6 +21,10 @@ export class SupportAutomationRun {
 
   @Column({ type: 'uuid' })
   ruleId: string;
+
+  @ManyToOne(() => SupportAutomationRule, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'ruleId', foreignKeyConstraintName: 'FK_support_automation_runs_rule' })
+  rule?: SupportAutomationRule;
 
   @Column()
   ticketId: string;
