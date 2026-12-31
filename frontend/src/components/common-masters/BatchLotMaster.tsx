@@ -32,7 +32,8 @@ interface BatchLot {
   itemId: string;
   quantity: number;
   uom: string;
-  manufacturingDate: Date;
+  manufacturingDate?: Date;
+  details: Record<string, any>;
   expiryDate?: Date;
   shelfLife?: number;
   supplier?: string;
@@ -85,22 +86,23 @@ export default function BatchLotMaster() {
       const mapped: BatchLot[] = data.map((b: BackendBatch) => ({
         id: b.id,
         batchNumber: b.batchNumber,
-        lotNumber: `LOT-${b.batchNumber.substring((b.batchNumber ?? []).length - 5)}`,
+        lotNumber: b.details?.lotNumber ?? '',
+        details: b.details ?? {},
         item: b.item?.name ?? '',
         itemCode: b.item?.code ?? '',
         itemId: b.itemId ?? '',
         quantity: b.quantity || 0,
-        uom: 'units',
-        manufacturingDate: b.manufacturingDate ? new Date(b.manufacturingDate) : new Date(),
+        uom: b.details?.uom ?? '',
+        manufacturingDate: b.manufacturingDate ? new Date(b.manufacturingDate) : undefined,
         expiryDate: b.expiryDate ? new Date(b.expiryDate) : undefined,
-        warehouse: 'Main Warehouse',
-        location: 'Zone A',
-        qualityStatus: 'Approved',
+        warehouse: b.details?.warehouse ?? '',
+        location: b.details?.location ?? '',
+        qualityStatus: b.details?.qualityStatus ?? '',
         attributes: {},
         traceability: {},
         testing: {},
-        status: 'Active',
-        notes: '',
+        status: b.status ?? '',
+        notes: b.details?.notes ?? '',
         metadata: {
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -186,6 +188,15 @@ export default function BatchLotMaster() {
         itemId: form.itemId,
         quantity: Number(form.quantity) || 0,
         status: form.status,
+        details: {
+          ...selectedBatch?.details,
+          lotNumber: form.lotNumber,
+          uom: form.uom,
+          warehouse: form.warehouse,
+          location: form.location,
+          qualityStatus: form.qualityStatus,
+          notes: form.notes,
+        },
         companyId: '1'
       };
       if (selectedBatch) {
@@ -326,6 +337,7 @@ export default function BatchLotMaster() {
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="All">All Status</option>
+                <option value="In Production">In Production</option>
                 <option value="Active">Active</option>
                 <option value="Consumed">Consumed</option>
                 <option value="Quarantined">Quarantined</option>
@@ -392,7 +404,7 @@ export default function BatchLotMaster() {
                         <Hash className="h-3 w-3 text-gray-400" />
                         {batch.batchNumber}
                       </div>
-                      <div className="text-xs text-gray-500">Lot: {batch.lotNumber}</div>
+                      {batch.lotNumber && <div className="text-xs text-gray-500">Lot: {batch.lotNumber}</div>}
                       {batch.supplier && (
                         <div className="text-xs text-gray-400">{batch.supplier}</div>
                       )}
@@ -422,7 +434,7 @@ export default function BatchLotMaster() {
                     <div className="text-xs">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3 text-gray-400" />
-                        <span>Mfg: {batch.manufacturingDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                        <span>Mfg: {batch.manufacturingDate ? batch.manufacturingDate.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not set'}</span>
                       </div>
                       {batch.expiryDate && (
                         <div className="mt-1">
@@ -433,7 +445,7 @@ export default function BatchLotMaster() {
                     </div>
                   </td>
                   <td>
-                    {getQualityBadge(batch.qualityStatus)}
+                    {batch.qualityStatus ? getQualityBadge(batch.qualityStatus) : <span className="text-gray-400">Not checked</span>}
                   </td>
                   <td>
                     {getStatusBadge(batch.status)}
@@ -596,6 +608,7 @@ export default function BatchLotMaster() {
                       onChange={(e) => setForm({ ...form, status: e.target.value })}
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     >
+                      <option value="In Production">In Production</option>
                       <option value="Active">Active</option>
                       <option value="Consumed">Consumed</option>
                       <option value="Quarantined">Quarantined</option>

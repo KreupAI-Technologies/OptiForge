@@ -50,6 +50,10 @@ export class SupportAutomationRule {
   @Column({ default: true })
   active: boolean;
 
+  /** When the rule was switched on or its trigger last changed. */
+  @Column({ type: 'timestamp', nullable: true, default: () => 'now()' })
+  activeSince: Date | null;
+
   @Column({ type: 'int', default: 0 })
   executionCount: number;
 

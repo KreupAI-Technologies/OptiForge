@@ -17,7 +17,7 @@ interface Incident {
   description: string;
   reportedBy: string;
   assignedTo: string;
-  affectedUsers: number;
+  affectedUsers: number | null;
   severity: 'low' | 'medium' | 'high' | 'critical';
   status: 'new' | 'investigating' | 'identified' | 'monitoring' | 'resolved' | 'closed';
   category: 'system_outage' | 'performance' | 'security' | 'data_loss' | 'integration' | 'hardware';
@@ -98,14 +98,14 @@ export default function IncidentsPage() {
           description: i.description ?? '',
           reportedBy: i.reportedBy ?? '',
           assignedTo: i.assignedTeam ?? i.assignedGroup ?? i.assignedTo ?? '',
-          affectedUsers: Number(i.affectedUsers ?? 0),
+          affectedUsers: i.affectedUsers ?? null,
           severity: i.priority ?? i.impact ?? 'medium',
           status: statusMap[i.status] ?? 'new',
           category: catMap[(i.category ?? '').toString().toLowerCase()] ?? 'system_outage',
           impact: i.impact ?? 'medium',
           reportedDate: toDateTime(i.createdAt),
           resolvedDate: i.resolvedAt ? toDateTime(i.resolvedAt) : undefined,
-          downtime: Number(i.downtime ?? 0),
+          downtime: Number(i.downtimeMinutes ?? 0),
           affectedSystems: [i.affectedService, i.affectedCI].filter(Boolean),
           rootCause: i.rootCause ?? undefined,
           resolution: i.resolutionNotes ?? i.resolution ?? undefined,
@@ -152,8 +152,8 @@ export default function IncidentsPage() {
     filteredIncidents = [...filteredIncidents].sort((a, b) => {
       const aValue = a[sortField];
       const bValue = b[sortField];
-      if (aValue !== undefined && bValue !== undefined && aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
-      if (aValue !== undefined && bValue !== undefined && aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+      if (aValue != null && bValue != null && aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+      if (aValue != null && bValue != null && aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
       return 0;
     });
   }
@@ -409,7 +409,7 @@ export default function IncidentsPage() {
                       {(incident.impact ?? '').charAt(0).toUpperCase() + (incident.impact ?? '').slice(1)}
                     </span>
                   </td>
-                  <td className="font-medium text-gray-900">{incident.affectedUsers} users</td>
+                  <td className="font-medium text-gray-900">{incident.affectedUsers == null ? '—' : `${incident.affectedUsers} users`}</td>
                   <td>
                     <div className="text-gray-700">{incident.reportedDate}</div>
                     {incident.downtime > 0 && (

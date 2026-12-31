@@ -211,7 +211,9 @@ const GRNAddPage = () => {
           if (key.includes('close') || key.includes('complete') || key.includes('received')) return 'closed';
           return 'open';
         };
-        const mapped: PurchaseOrder[] = rows.map((po: any) => ({
+        // The server takes goods only against these.
+        const receivable = rows.filter((po: any) => /^(approved|sent to vendor|in progress|partially received)$/i.test(String(po.status ?? '')));
+        const mapped: PurchaseOrder[] = receivable.map((po: any) => ({
           id: po.id,
           po_number: po.poNumber,
           po_date: po.orderDate,
@@ -480,6 +482,8 @@ const GRNAddPage = () => {
         lrDate: formData.lr_date,
         gateEntryNumber: formData.gate_entry_no,
         invoiceValue: Number(formData.invoice_value) || undefined,
+        freightCharges: Number(formData.freight_charges) || undefined,
+        freightPaidBy: formData.freight_paid_by,
         warehouseId: warehouse.id,
         warehouseName: warehouse.name,
         notes: formData.notes || undefined,
@@ -647,7 +651,7 @@ const GRNAddPage = () => {
                 {filteredPOs.length === 0 ? (
                   <div className="text-center py-6">
                     <AlertCircle className="w-5 h-5 text-gray-400 mb-3" />
-                    <p className="text-gray-600">No purchase orders found matching the filters</p>
+                    <p className="text-gray-600">No purchase orders to receive. An order must be approved first, and still have items to come.</p>
                   </div>
                 ) : (
                   filteredPOs.map(po => (

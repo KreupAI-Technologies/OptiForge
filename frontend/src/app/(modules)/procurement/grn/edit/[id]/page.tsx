@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   FileCheck,
 } from 'lucide-react';
+import { AttachmentsService } from '@/services/attachments.service';
 import { currentActorName } from '@/lib/current-actor';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { RecordOptions } from '@/components/ui/RecordOptions';
@@ -112,6 +113,9 @@ interface GRNFormData {
   notes: string;
 }
 
+const localDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
+const localTime = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 const GRNEditPage = () => {
   const params = useParams();
   const router = useRouter();
@@ -168,13 +172,26 @@ const GRNEditPage = () => {
         if (raw && (raw.id || raw.grnNumber)) {
           setFormData((prev) => ({
             ...prev,
-            grn_number: raw.grnNumber ?? prev.grn_number,
+            grn_number: raw.grNumber ?? prev.grn_number,
             grn_date: (raw.receiptDate ?? raw.grnDate ?? prev.grn_date)?.toString().slice(0, 10),
             po_id: raw.poId ?? raw.poNumber ?? prev.po_id,
             po_number: raw.poNumber ?? prev.po_number,
             vendor_id: raw.vendorId ?? prev.vendor_id,
             vendor_name: raw.vendorName ?? prev.vendor_name,
-            receipt_date: (raw.deliveryDate ?? raw.receiptDate ?? prev.receipt_date)?.toString().slice(0, 10),
+            receipt_date: raw.receivedAt ? localDate(raw.receivedAt) : (raw.receiptDate ?? prev.receipt_date)?.toString().slice(0, 10),
+            receipt_time: raw.receivedAt ? localTime(raw.receivedAt) : prev.receipt_time,
+            received_by: raw.receivedByName || prev.received_by,
+            gate_entry_no: raw.gateEntryNumber ?? '',
+            invoice_date: raw.deliveryDate ?? '',
+            invoice_value: Number(raw.invoiceValue) || 0,
+            transporter_name: raw.transporterName ?? '',
+            vehicle_number: raw.vehicleNumber ?? '',
+            driver_name: raw.driverName ?? '',
+            driver_mobile: raw.driverPhone ?? '',
+            lr_number: raw.lrNumber ?? '',
+            lr_date: raw.lrDate ?? '',
+            freight_charges: Number(raw.freightCharges) || 0,
+            freight_paid_by: raw.freightPaidBy ?? prev.freight_paid_by,
             invoice_number: raw.deliveryNoteNumber ?? prev.invoice_number,
             status: ((): GRNFormData['status'] => {
               const s = String(raw.status ?? '').toLowerCase();
@@ -192,6 +209,12 @@ const GRNEditPage = () => {
                   accepted_quantity: Number(it.acceptedQuantity ?? 0),
                   rejected_quantity: Number(it.rejectedQuantity ?? 0),
                   batch_number: it.batchNumber ?? '',
+                  lot_number: it.lotNumber ?? '',
+                  description: it.description ?? '',
+                  unit: it.unit ?? '',
+                  unit_price: Number(it.unitPrice ?? 0),
+                  po_quantity: Number(it.orderedQuantity ?? 0),
+                  storage_location: it.locationName ?? '',
                 }))
               : prev.line_items,
           }));
@@ -296,7 +319,21 @@ const GRNEditPage = () => {
     try {
       await goodsReceiptService.updateGoodsReceipt(grnId, {
         deliveryNoteNumber: formData.invoice_number || undefined,
-        notes: formData.notes || undefined,
+        notes: formData.notes,
+        grnDate: formData.grn_date || undefined,
+        receivedByName: formData.received_by,
+        receivedAt: new Date(`${formData.receipt_date}T${formData.receipt_time || '00:00'}`).toISOString(),
+        deliveryDate: formData.invoice_date || undefined,
+        gateEntryNumber: formData.gate_entry_no,
+        invoiceValue: Number(formData.invoice_value) || 0,
+        transporterName: formData.transporter_name,
+        vehicleNumber: formData.vehicle_number,
+        driverName: formData.driver_name,
+        driverPhone: formData.driver_mobile,
+        lrNumber: formData.lr_number,
+        lrDate: formData.lr_date || undefined,
+        freightCharges: Number(formData.freight_charges) || 0,
+        freightPaidBy: formData.freight_paid_by,
         items: (formData.line_items ?? []).map((li) => ({
           id: li.id,
           receivedQuantity: Number(li.received_quantity ?? 0),
@@ -304,6 +341,9 @@ const GRNEditPage = () => {
           locationId: li.storage_location || undefined,
         })),
       });
+      for (const doc of formData.documents) {
+        if (doc.file) await AttachmentsService.upload(doc.file, 'goods_receipt', grnId);
+      }
       router.push(saveType === 'submit' ? `/procurement/grn/${grnId}/inspect` : `/procurement/grn/view/${grnId}`);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save GRN');

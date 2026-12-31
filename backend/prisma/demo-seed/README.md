@@ -80,6 +80,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 56 | Buying roles for the sample contacts, and two service contract values the edit screen refused |
 | 57 | Dock door numbers where file 47 had written dates, and three shipments on their way in from suppliers. Fixed ids, `ON CONFLICT DO NOTHING`, dates relative to the load day |
 | 58 | Support rules, reply templates and CPQ connections in the words the screens and the ticket engine know, warehouse types the server accepts, and details for the sample units. Needs migration 1798350000000. Changes only rows that still hold the old value |
+| 59 | Ticket rules that run on the clock, affected users and downtime of the sample incidents, the monthly split and cost of the aggregate plans, the times of the orders in the sample schedules, and the details the manufacturing masters now keep. Needs migrations 1798360000000 and 1798370000000. Fills only what is still empty |
 
 Files 38–45 seeded the retired Django backend's tables and were removed with it
 (ADR-0005); they live on the `archive/django-backend` branch.

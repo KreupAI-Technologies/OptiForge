@@ -51,6 +51,7 @@ import {
   ProjectChecklistModal,
   ChecklistConfirmation,
 } from '@/components/project-management/ProjectChecklistModal';
+import { projectFieldsFromForm, uploadProjectFiles } from '@/lib/project-form';
 import { useProjectContext } from '@/context/ProjectContext';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import {
@@ -412,7 +413,10 @@ export default function CreateProjectEnhancedPage() {
         endDate: formData.endDate,
         budget: parseFloat(formData.estimatedBudget) || 0,
         contractValue: parseFloat(formData.contractValue) || 0,
+        ...projectFieldsFromForm(formData),
+        checklist: formData.checklist ?? undefined,
       });
+      await uploadProjectFiles(newProject.id, (formData.attachments ?? []).map((f) => f.file).filter(Boolean));
 
       // Initialize global ProjectContext
       loadProject({

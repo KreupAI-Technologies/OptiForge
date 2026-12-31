@@ -56,6 +56,7 @@ interface ActivityQuickEntryProps {
     subject: string;
     notes: string;
     outcome?: string;
+    priority?: string;
     duration?: number;
     scheduledDate?: Date;
   }) => void | Promise<{ id?: string } | void>;
@@ -262,6 +263,7 @@ export function ActivityQuickEntry({
       subject,
       notes,
       outcome: selectedType === 'call' ? outcome : undefined,
+      priority: selectedType === 'task' ? priority : undefined,
       duration: selectedType === 'call' ? duration : undefined,
       scheduledDate: scheduledDate && scheduledTime
         ? new Date(`${scheduledDate}T${scheduledTime}`)

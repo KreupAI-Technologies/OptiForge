@@ -136,4 +136,46 @@ export class PurchaseOrderResponseDto {
 
   @ApiPropertyOptional({ description: 'Order lines (on the detail read)' })
   items?: unknown[];
+
+  @ApiPropertyOptional()
+  rfqNumber?: string;
+
+  @ApiPropertyOptional()
+  vendorAddress?: string;
+
+  @ApiPropertyOptional()
+  vendorContactPerson?: string;
+
+  @ApiPropertyOptional()
+  vendorPhone?: string;
+
+  @ApiPropertyOptional()
+  vendorEmail?: string;
+
+  @ApiPropertyOptional()
+  shippingMethod?: string;
+
+  @ApiPropertyOptional()
+  costCenter?: string;
+
+  @ApiPropertyOptional()
+  project?: string;
+
+  @ApiPropertyOptional()
+  discountPercentage?: number;
+
+  @ApiPropertyOptional()
+  discountAmount?: number;
+
+  @ApiPropertyOptional()
+  termsAndConditions?: string;
+
+  @ApiPropertyOptional()
+  specialInstructions?: string;
+
+  @ApiPropertyOptional()
+  packingInstructions?: string;
+
+  @ApiPropertyOptional()
+  formDetails?: Record<string, unknown>;
 }

@@ -46,6 +46,8 @@ export default function CreateInspectionPage() {
 
         const payload: CreateInspectionDto = {
             type: formData.inspectionType as CreateInspectionDto['type'],
+            inspectionName: formData.inspectionName || undefined,
+            priority: formData.priority || undefined,
             productName: formData.itemName,
             productCode: formData.itemCode,
             productId: formData.itemId || undefined,

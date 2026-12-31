@@ -2,6 +2,7 @@ import { apiClient } from './api/client';
 
 export interface Machine {
     id: string;
+    details?: Record<string, any> | null;
     machineCode: string;
     machineName: string;
     description?: string;
@@ -67,6 +68,7 @@ export interface Operation {
 
 export interface Routing {
     id: string;
+    details?: Record<string, any> | null;
     code: string;
     name: string;
     itemId: string;
@@ -111,6 +113,7 @@ export interface Tool {
 
 export interface QualityParameter {
     id: string;
+    details?: Record<string, any> | null;
     code: string;
     name: string;
     description?: string;
@@ -123,6 +126,7 @@ export interface QualityParameter {
 
 export interface Skill {
     id: string;
+    details?: Record<string, any> | null;
     name: string;
     description?: string;
     category?: string;
@@ -131,6 +135,7 @@ export interface Skill {
 
 export interface Batch {
     id: string;
+    details?: Record<string, any> | null;
     batchNumber: string;
     itemId: string;
     item?: {

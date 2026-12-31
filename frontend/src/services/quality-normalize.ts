@@ -65,7 +65,8 @@ export function ncrCreateToApi(d: Raw): Raw {
     severity: lower(d.severity) || 'minor',
     source: [d.sourceType, where].filter(Boolean).join(': ') || 'internal',
     reportedBy: d.discoveredByName || d.discoveredBy || 'unknown',
-    reportedDate: new Date().toISOString().slice(0, 10),
+    reportedDate: String(d.reportedDate || new Date().toISOString()).slice(0, 10),
+    ...(d.assignedTo ? { assignedTo: d.assignedTo } : {}),
   };
 }
 
@@ -233,6 +234,15 @@ export function inspectionFromApi<T = any>(raw: Raw | null | undefined): T {
 }
 
 /** Page inspection form (CreateInspectionDto in inspection.service) -> backend DTO. */
+const INSPECTION_PRIORITY_TO_API: Record<string, string> = {
+  low: 'Low',
+  medium: 'Normal',
+  normal: 'Normal',
+  high: 'High',
+  urgent: 'Urgent',
+  critical: 'Critical',
+};
+
 export function inspectionCreateToApi(d: Raw): Raw {
   const type = lower(d.type ?? d.inspectionType);
   const code = d.productCode || d.productId || 'UNSPECIFIED';
@@ -245,6 +255,8 @@ export function inspectionCreateToApi(d: Raw): Raw {
     sampleSize: Number(d.sampledQuantity ?? d.sampleSize ?? 0),
     scheduledDate: new Date(d.scheduledDate ?? Date.now()).toISOString().slice(0, 10),
   };
+  const priority = INSPECTION_PRIORITY_TO_API[lower(d.priority)];
+  if (priority) out.priority = priority;
   if (d.productId) out.itemId = d.productId;
   if (d.batchNumber) out.batchNumber = d.batchNumber;
   if (d.lotNumber) out.lotNumber = d.lotNumber;

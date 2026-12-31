@@ -268,6 +268,7 @@ export default function ViewRequisitionPage() {
   const deliveryRows = (
     [
       ['Requester phone', d.requesterPhone],
+      ['Budget available', d.budgetAvailable ? `${companyCurrency()} ${Number(d.budgetAvailable).toLocaleString('en-IN')}` : ''],
       ['Deliver to', d.deliveryLocation],
       ['Delivery address', d.deliveryAddress],
       ['Contact person', d.contactPerson],

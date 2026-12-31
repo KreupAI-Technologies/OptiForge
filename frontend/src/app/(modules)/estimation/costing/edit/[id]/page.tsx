@@ -17,24 +17,18 @@ import {
 } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
+import { COST_CATEGORIES, costFigures, fromLines, toLines, type CostFormItem } from '@/lib/costing-form';
+import { costLines } from '@/components/estimation/costing-view';
 import { ListSelect } from '@/components/ui/ListSelect';
 
-interface CostItem {
-  id: string;
-  description: string;
-  category: 'materials' | 'labor' | 'overhead' | 'equipment';
-  quantity: number;
-  unit: string;
-  unitCost: number;
-  totalCost: number;
-}
+type CostItem = CostFormItem;
 
 interface CostingFormData {
   costingNumber: string;
   boqNumber: string;
   projectName: string;
   clientName: string;
-  status: 'draft' | 'pending_approval' | 'approved' | 'rejected';
+  status: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'converted_to_order';
   currency: string;
   manufacturingOverheadPercent: number;
   administrativeOverheadPercent: number;
@@ -46,12 +40,12 @@ interface CostingFormData {
   totalLaborCost: number;
   totalEquipmentCost: number;
   totalOverheadCost: number;
+  totalSubcontractorCost: number;
   subtotalCost: number;
   totalCost: number;
   finalPrice: number;
   marginAmount: number;
 }
-const categories: Array<'materials' | 'labor' | 'overhead' | 'equipment'> = ['materials', 'labor', 'equipment', 'overhead'];
 
 export default function EditCostingPage() {
   const router = useRouter();
@@ -74,6 +68,7 @@ export default function EditCostingPage() {
     totalLaborCost: 0,
     totalEquipmentCost: 0,
     totalOverheadCost: 0,
+    totalSubcontractorCost: 0,
     subtotalCost: 0,
     totalCost: 0,
     finalPrice: 0,
@@ -94,31 +89,12 @@ export default function EditCostingPage() {
       try {
         const raw = (await costEstimateService.findOne('default-company-id', costingId)) as any;
         if (!cancelled && raw) {
-          const rawItems = Array.isArray(raw.items) ? raw.items : [];
-          const mappedItems: CostItem[] = rawItems.map((it: any, idx: number) => {
-            const rawCat = String(it.category ?? it.costType ?? '').toLowerCase();
-            const category: CostItem['category'] =
-              rawCat.includes('labor') || rawCat.includes('labour')
-                ? 'labor'
-                : rawCat.includes('equip')
-                ? 'equipment'
-                : rawCat.includes('overhead')
-                ? 'overhead'
-                : 'materials';
-            return {
-              id: it.id ?? String(idx + 1),
-              description: it.description ?? '',
-              category,
-              quantity: it.quantity != null ? Number(it.quantity) : 0,
-              unit: it.unit ?? 'No',
-              unitCost: it.unitCost != null ? Number(it.unitCost) : 0,
-              totalCost: it.totalCost != null ? Number(it.totalCost) : 0, currency: it.currency ?? raw.currency,
-            };
-          });
+          const lines = fromLines(await costEstimateService.findItems(costingId));
+          if (cancelled) return;
           setFormData((prev) => ({
             ...prev,
             costingNumber: raw.estimateNumber ?? prev.costingNumber,
-            boqNumber: raw.boqId ?? prev.boqNumber,
+            boqNumber: raw.boq?.boqNumber ?? '',
             projectName: raw.title ?? prev.projectName,
             clientName: raw.customerName ?? prev.clientName,
             status:
@@ -128,7 +104,10 @@ export default function EditCostingPage() {
             notes: raw.description ?? prev.notes,
             profitMarginPercent:
               raw.contingencyPercentage != null ? Number(raw.contingencyPercentage) : prev.profitMarginPercent,
-            items: mappedItems.length > 0 ? mappedItems : prev.items,
+            manufacturingOverheadPercent: Number(raw.manufacturingOverheadPercent) || 0,
+            administrativeOverheadPercent: Number(raw.administrativeOverheadPercent) || 0,
+            // An older estimate has its lines in the cost breakdown only.
+            items: lines.length > 0 ? lines : costLines(raw),
           }));
         }
       } catch (err) {
@@ -200,34 +179,22 @@ export default function EditCostingPage() {
   const calculateAllCosts = () => {
     const items = formData.items;
 
-    // Calculate category totals
-    const materialCost = items.filter(i => i.category === 'materials').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const laborCost = items.filter(i => i.category === 'labor').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const equipmentCost = items.filter(i => i.category === 'equipment').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const overheadCost = items.filter(i => i.category === 'overhead').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-
-    // Calculate subtotal (before overheads and margin)
-    const subtotal = materialCost + laborCost + equipmentCost + overheadCost;
-
-    // Apply manufacturing and administrative overheads
-    const manufacturingOverhead = subtotal * (formData.manufacturingOverheadPercent / 100);
-    const administrativeOverhead = subtotal * (formData.administrativeOverheadPercent / 100);
-    const totalCost = subtotal + manufacturingOverhead + administrativeOverhead;
-
-    // Apply profit margin
-    const marginAmount = totalCost * (formData.profitMarginPercent / 100);
-    const finalPrice = totalCost + marginAmount;
-
+    const sums = costFigures(items, {
+      manufacturing: formData.manufacturingOverheadPercent,
+      administrative: formData.administrativeOverheadPercent,
+      margin: formData.profitMarginPercent,
+    });
     setFormData(prev => ({
       ...prev,
-      totalMaterialCost: materialCost,
-      totalLaborCost: laborCost,
-      totalEquipmentCost: equipmentCost,
-      totalOverheadCost: overheadCost,
-      subtotalCost: subtotal,
-      totalCost: totalCost,
-      finalPrice: finalPrice,
-      marginAmount: marginAmount,
+      totalMaterialCost: sums.materials,
+      totalLaborCost: sums.labor,
+      totalEquipmentCost: sums.equipment,
+      totalOverheadCost: sums.overhead,
+      totalSubcontractorCost: sums.subcontractor,
+      subtotalCost: sums.subtotal,
+      totalCost: sums.total,
+      finalPrice: sums.price,
+      marginAmount: sums.margin,
     }));
   };
 
@@ -269,19 +236,16 @@ export default function EditCostingPage() {
     setIsSaving(true);
     setSaveError(null);
     try {
+      // The lines first: the server refuses them once the estimate is approved.
+      await costEstimateService.replaceItems(costingId, toLines(formData.items));
       await costEstimateService.update('default-company-id', costingId, {
         title: formData.projectName,
         description: formData.notes,
         currency: formData.currency,
         customerName: formData.clientName,
-        boqId: formData.boqNumber,
-        materialCost: formData.totalMaterialCost ?? 0,
-        laborCost: formData.totalLaborCost ?? 0,
-        equipmentCost: formData.totalEquipmentCost ?? 0,
-        overheadCost: formData.totalOverheadCost ?? 0,
-        directCost: formData.subtotalCost ?? 0,
-        contingencyPercentage: formData.profitMarginPercent ?? 0,
-        totalCost: formData.totalCost ?? 0,
+        contingencyPercentage: formData.profitMarginPercent || 0,
+        manufacturingOverheadPercent: formData.manufacturingOverheadPercent || 0,
+        administrativeOverheadPercent: formData.administrativeOverheadPercent || 0,
       });
       router.push('/estimation/costing/view/' + costingId);
     } catch (err) {
@@ -302,6 +266,7 @@ export default function EditCostingPage() {
       labor: 'bg-green-100 text-green-700',
       equipment: 'bg-orange-100 text-orange-700',
       overhead: 'bg-purple-100 text-purple-700',
+      subcontractor: 'bg-yellow-100 text-yellow-700',
     };
     return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-700';
   };
@@ -340,6 +305,12 @@ export default function EditCostingPage() {
               </div>
             </div>
           </div>
+
+          {!isLoading && !loadError && !/^(draft|rejected)$/.test(formData.status) && (
+            <div className="mb-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+              This estimate is {formData.status.replace(/_/g, ' ')}. Only a draft or rejected estimate can be changed; create a new version instead.
+            </div>
+          )}
 
           {/* Basic Information */}
           <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
@@ -395,16 +366,13 @@ export default function EditCostingPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => updateFormData('status', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="draft">Draft</option>
-                  <option value="pending_approval">Pending Approval</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </select>
+                <input
+                  type="text"
+                  value={formData.status.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}
+                  readOnly
+                  title="Changed by submitting, approving or rejecting"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
+                />
               </div>
 
               <div>
@@ -468,7 +436,7 @@ export default function EditCostingPage() {
                           onChange={(e) => updateItem(index, 'category', e.target.value)}
                           className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                         >
-                          {categories.map(cat => (
+                          {COST_CATEGORIES.map(cat => (
                             <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
                           ))}
                         </select>
@@ -552,6 +520,12 @@ export default function EditCostingPage() {
                 <p className="text-xs font-medium text-purple-600 mb-1">Overhead</p>
                 <p className="text-base font-semibold text-purple-900">{currencySign(formData.currency)}{(formData.totalOverheadCost ?? 0).toLocaleString()}</p>
               </div>
+              {formData.totalSubcontractorCost > 0 && (
+                <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                  <p className="text-xs font-medium text-yellow-700 mb-1">Subcontractor</p>
+                  <p className="text-base font-semibold text-yellow-900">{currencySign(formData.currency)}{formData.totalSubcontractorCost.toLocaleString()}</p>
+                </div>
+              )}
             </div>
           </div>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { PurchaseOrderDetails } from '@/components/procurement/PurchaseOrderDetails';
 import { DataGrid } from '@/components/data-grid';
 import { cn } from '@/lib/utils';
 import React, { useEffect, useState } from 'react';
@@ -313,6 +314,12 @@ export default function PurchaseOrderDetailPage() {
                                                 <span className="text-gray-600">Subtotal:</span>
                                                 <span className="font-semibold">{currencySign(order.currency)}{(order.subtotal ?? 0).toLocaleString()}</span>
                                             </div>
+                                            {order.discountAmount > 0 && (
+                                                <div className="flex justify-between py-2">
+                                                    <span className="text-gray-600">Discount{order.discountPercentage ? ` (${order.discountPercentage}%)` : ''}:</span>
+                                                    <span className="font-semibold">-{currencySign(order.currency)}{order.discountAmount.toLocaleString()}</span>
+                                                </div>
+                                            )}
                                             <div className="flex justify-between py-2">
                                                 <span className="text-gray-600">Tax:</span>
                                                 <span className="font-semibold">{currencySign(order.currency)}{(order.taxAmount ?? 0).toLocaleString()}</span>
@@ -323,6 +330,7 @@ export default function PurchaseOrderDetailPage() {
                                             </div>
                                         </div>
                                     </div>
+                                    <PurchaseOrderDetails order={order} />
                                 </CardContent>
                             </Card>
                         </TabsContent>

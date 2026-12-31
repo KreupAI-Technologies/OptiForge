@@ -1169,6 +1169,9 @@ model Machine {
 
   status String @default("operational") // operational, maintenance, breakdown, idle
 
+  // Form fields without a column of their own
+  details Json?
+
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -1250,6 +1253,9 @@ model Routing {
 
   steps RoutingStep[]
 
+  // Form fields without a column of their own
+  details Json?
+
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -1311,6 +1317,9 @@ model QualityParameter {
   maxValue    Float?
   targetValue Float?
 
+  // Form fields without a column of their own
+  details Json?
+
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
 
@@ -1327,6 +1336,9 @@ model Skill {
   name        String
   description String?
   category    String?
+
+  // Form fields without a column of their own
+  details Json?
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
@@ -1350,6 +1362,9 @@ model Batch {
 
   quantity Float  @default(0)
   status   String @default("In Production") // In Production, Quarantined, Released, Expired
+
+  // Form fields without a column of their own
+  details Json?
 
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
@@ -4153,6 +4168,11 @@ model ITILIncident {
   isMajorIncident      Boolean @default(false)
   majorIncidentManager String?
 
+  affectedUsers   Int?
+  downtimeMinutes Int?
+  // Contact, business impact, workaround, affected services
+  details         Json?
+
   companyId String
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
@@ -4200,6 +4220,9 @@ model ITILProblem {
   // Related Incidents
   relatedIncidents String[]
   incidentCount    Int      @default(0)
+
+  // Symptoms, estimated resolution time
+  details Json?
 
   companyId String
   isActive  Boolean  @default(true)

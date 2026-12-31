@@ -7,8 +7,10 @@ import { Plus, Play, Pause, Edit2, Trash2, Zap, Filter, Search, Copy, BarChart, 
 import {
   supportAutomation,
   conditionText,
+  CLOCK_TRIGGERS,
   RULE_ACTIONS,
   RULE_TRIGGERS,
+  whyNotAutomatic,
   withCurrent,
   type AutomationAction,
   type AutomationRuleRecord,
@@ -184,6 +186,8 @@ export default function AutomationRules() {
     }
   }
 
+  const formNote = form && whyNotAutomatic({ type: form.triggerType, conditions: form.described, criteria: form.criteria })
+
   const setAction = (i: number, patch: Partial<AutomationAction>) =>
     form && setForm({ ...form, actions: (form.actions ?? []).map((a, j) => (j === i ? { ...a, ...patch } : a)) })
 
@@ -192,7 +196,7 @@ export default function AutomationRules() {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-xl font-semibold text-gray-900">Automation Rules</h1>
-          <p className="text-gray-600 mt-1">Rules run on new tickets in priority order; test any rule against a ticket first</p>
+          <p className="text-gray-600 mt-1">Rules run when their trigger happens, lowest priority number first; deadline and time rules are checked every 5 minutes. Test any rule against a ticket first</p>
         </div>
         <Button onClick={() => { setFormError(null); setForm(EMPTY) }}>
           <Plus />
@@ -286,9 +290,9 @@ export default function AutomationRules() {
                       ) : (rule.trigger?.conditions ?? []).length ? (
                         <>
                           <ul className="space-y-1 text-sm text-gray-700">{rule.trigger!.conditions.map((c, idx) => <li key={idx}>• {c}</li>)}</ul>
-                          <p className="text-xs text-orange-600 mt-2">Described in text only — edit the rule to add checkable conditions before it runs automatically.</p>
                         </>
                       ) : <p className="text-sm text-gray-500">Matches every ticket</p>}
+                      {whyNotAutomatic(rule.trigger) && <p className="text-xs text-orange-600 mt-2">Does not run by itself. {whyNotAutomatic(rule.trigger)}</p>}
                     </div>
                   </div>
                   <div>
@@ -358,14 +362,15 @@ export default function AutomationRules() {
                 <input className="h-8 rounded border border-gray-300 px-2 text-sm" type="number" min="1" placeholder="Priority (lower runs first)" value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.active} onChange={e => setForm({ ...form, active: e.target.checked })} /> Active</label>
               </div>
-              {form.triggerType !== 'Ticket Created' && (
-                <p className="text-xs text-orange-600">Only “Ticket Created” rules run by themselves; other triggers run when you apply them from Test.</p>
+              {formNote && <p className="text-xs text-orange-600">This rule does not run by itself yet. {formNote}</p>}
+              {!formNote && CLOCK_TRIGGERS.includes(form.triggerType) && (
+                <p className="text-xs text-gray-500">Checked every 5 minutes, once per ticket. Tickets that are past this time already are left alone.</p>
               )}
               <textarea className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" rows={2} placeholder="Description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
               <div>
                 <h4 className="text-sm font-semibold mb-2">Conditions (all must hold)</h4>
                 {form.described.length > 0 && form.criteria.length === 0 && (
-                  <p className="mb-2 text-xs text-orange-600">Described in text only: {form.described.join('; ')}. The rule does not run by itself until you add conditions below.</p>
+                  <p className="mb-2 text-xs text-orange-600">Described in text only: {form.described.join('; ')}.</p>
                 )}
                 <ConditionEditor value={form.criteria} onChange={criteria => setForm({ ...form, criteria })} />
               </div>
@@ -404,7 +409,7 @@ export default function AutomationRules() {
               <button onClick={() => setTesting(null)}><X className="h-4 w-4 text-gray-500" /></button>
             </div>
             <div className="p-3 space-y-2">
-              <TicketPicker value={ticketId} onChange={(id) => { setTicketId(id); setTestResult(null) }} />
+              <TicketPicker withResolved value={ticketId} onChange={(id) => { setTicketId(id); setTestResult(null) }} />
               {testError && <p className="text-sm text-red-600">{testError}</p>}
               {testResult && <RuleTestResultView result={testResult} />}
             </div>

@@ -8,17 +8,10 @@ import { useRouter, useParams } from 'next/navigation';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
 import { ArrowLeft, Edit, FileText, TrendingUp, CheckCircle, Activity, Package, Clock } from 'lucide-react';
 import { costLines, costingEvents, type CostingEvent } from '@/components/estimation/costing-view';
+import { costFigures, fromLines, type CostFormItem } from '@/lib/costing-form';
 import { compactMoney, companyCurrency, currencySign } from '@/lib/currency';
 
-interface CostItem {
-  id: string;
-  description: string;
-  category: 'materials' | 'labor' | 'overhead' | 'equipment';
-  quantity: number;
-  unit: string;
-  unitCost: number;
-  totalCost: number;
-}
+type CostItem = CostFormItem;
 
 interface Costing {
   id: string;
@@ -86,7 +79,7 @@ export default function ViewCostingPage() {
           setCosting({
             id: raw.id ?? costingId,
             costingNumber: raw.estimateNumber ?? '',
-            boqNumber: raw.boqNumber ?? '',
+            boqNumber: raw.boq?.boqNumber ?? '',
             projectName: raw.title ?? '',
             clientName: raw.customerName ?? '',
             status: (String(raw.status ?? '').toLowerCase().replace(/\s+/g, '_') as Costing['status']) || 'draft',
@@ -95,17 +88,20 @@ export default function ViewCostingPage() {
             totalOverheadCost: raw.overheadCost != null ? Number(raw.overheadCost) : 0,
             manufacturingOverheadPercent: raw.manufacturingOverheadPercent != null ? Number(raw.manufacturingOverheadPercent) : 0,
             administrativeOverheadPercent: raw.administrativeOverheadPercent != null ? Number(raw.administrativeOverheadPercent) : 0,
-            profitMarginPercent: raw.profitMarginPercent != null ? Number(raw.profitMarginPercent) : 0,
-            totalCost: raw.totalCost != null ? Number(raw.totalCost) : 0,
-            finalPrice: raw.finalPrice != null ? Number(raw.finalPrice) : 0,
-            marginAmount: raw.marginAmount != null ? Number(raw.marginAmount) : 0,
+            profitMarginPercent: Number(raw.contingencyPercentage) || 0,
+            // The stored total includes the margin.
+            totalCost: (Number(raw.totalCost) || 0) - (Number(raw.contingency) || 0),
+            finalPrice: Number(raw.totalCost) || 0,
+            marginAmount: Number(raw.contingency) || 0,
             currency: raw.currency ?? companyCurrency(),
             createdBy: raw.createdBy ?? raw.submittedBy ?? '',
             createdDate: raw.createdAt ? String(raw.createdAt).slice(0, 10) : '',
             approvedBy: raw.approvedBy ?? null,
             approvedDate: raw.approvedAt ? String(raw.approvedAt).slice(0, 10) : null,
           });
-          setCostItems(costLines(raw));
+          const lines = fromLines(await costEstimateService.findItems(costingId).catch(() => []));
+          if (cancelled) return;
+          setCostItems(lines.length ? lines : costLines(raw));
           setEvents(costingEvents(raw));
           setSubmittedDate(raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : null);
         }
@@ -129,12 +125,7 @@ export default function ViewCostingPage() {
     { id: 'activity', name: 'Activity Timeline', icon: Activity },
   ];
 
-  const categoryTotals = {
-    materials: costItems.filter(i => i.category === 'materials').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
-    labor: costItems.filter(i => i.category === 'labor').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
-    equipment: costItems.filter(i => i.category === 'equipment').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
-    overhead: costItems.filter(i => i.category === 'overhead').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0),
-  };
+  const categoryTotals = costFigures(costItems, { manufacturing: 0, administrative: 0, margin: 0 });
 
   return (
     <div className="p-3">
@@ -326,6 +317,18 @@ export default function ViewCostingPage() {
                   <p className="text-xs font-medium text-gray-500 mb-1">Labor Cost</p>
                   <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalLaborCost ?? 0).toLocaleString()}</p>
                 </div>
+                {categoryTotals.equipment > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Equipment Cost</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{categoryTotals.equipment.toLocaleString()}</p>
+                  </div>
+                )}
+                {categoryTotals.subcontractor > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-gray-500 mb-1">Subcontractor Cost</p>
+                    <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{categoryTotals.subcontractor.toLocaleString()}</p>
+                  </div>
+                )}
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Overhead Cost</p>
                   <p className="text-sm font-semibold text-gray-900">{currencySign(costing.currency)}{(costing.totalOverheadCost ?? 0).toLocaleString()}</p>
@@ -414,6 +417,12 @@ export default function ViewCostingPage() {
                 <p className="text-xs font-medium text-gray-600 mb-1">Overhead</p>
                 <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{(categoryTotals.overhead ?? 0).toLocaleString()}</p>
               </div>
+              {categoryTotals.subcontractor > 0 && (
+                <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                  <p className="text-xs font-medium text-gray-600 mb-1">Subcontractor</p>
+                  <p className="text-xl font-semibold text-gray-900">{currencySign(docCurrency)}{categoryTotals.subcontractor.toLocaleString()}</p>
+                </div>
+              )}
             </div>
 
             {/* Items Table */}

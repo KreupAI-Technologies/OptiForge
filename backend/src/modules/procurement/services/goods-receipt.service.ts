@@ -119,6 +119,8 @@ export class GoodsReceiptService {
     const headerExtras = {
       ...(dto.gateEntryNumber && { gateEntryNumber: dto.gateEntryNumber }),
       ...(dto.invoiceValue != null && { invoiceValue: dto.invoiceValue }),
+      ...(dto.freightCharges != null && { freightCharges: dto.freightCharges }),
+      ...(dto.freightPaidBy && { freightPaidBy: dto.freightPaidBy }),
     };
     const grnId = await this.dataSource.transaction(async (manager) => {
       const po = await manager.findOne(PurchaseOrder, {
@@ -310,6 +312,24 @@ export class GoodsReceiptService {
     }
     if (dto.deliveryNoteNumber !== undefined) grn.deliveryNoteNumber = dto.deliveryNoteNumber;
     if (dto.notes !== undefined) grn.notes = dto.notes;
+    for (const k of [
+      'vehicleNumber',
+      'driverName',
+      'driverPhone',
+      'transporterName',
+      'lrNumber',
+      'receivedByName',
+    ] as const) {
+      if (dto[k] !== undefined) grn[k] = dto[k];
+    }
+    if (dto.grnDate) grn.grnDate = new Date(dto.grnDate);
+    if (dto.receivedAt) grn.receiptDateTime = new Date(dto.receivedAt);
+    if (dto.deliveryDate) grn.deliveryNoteDate = new Date(dto.deliveryDate);
+    if (dto.lrDate) grn.lrDate = new Date(dto.lrDate);
+    const extras: Record<string, unknown> = {};
+    for (const k of ['gateEntryNumber', 'invoiceValue', 'freightCharges', 'freightPaidBy'] as const)
+      if (dto[k] !== undefined) extras[k] = dto[k];
+    if (Object.keys(extras).length) grn.customFields = { ...(grn.customFields ?? {}), ...extras };
     const lines = grn.items ?? [];
     for (const change of dto.items ?? []) {
       const line = lines.find((l) => l.id === change.id);
@@ -323,6 +343,7 @@ export class GoodsReceiptService {
         );
       }
       if (change.batchNumber !== undefined) line.batchNumber = change.batchNumber;
+      if (change.locationId !== undefined) line.binLocation = change.locationId;
     }
     const { items: _lines, ...header } = grn;
     await this.grnRepository.save(header as GoodsReceipt);
@@ -680,6 +701,8 @@ export class GoodsReceiptService {
       lrDate: grn.lrDate ?? undefined,
       gateEntryNumber: grn.customFields?.gateEntryNumber,
       invoiceValue: grn.customFields?.invoiceValue,
+      freightCharges: grn.customFields?.freightCharges,
+      freightPaidBy: grn.customFields?.freightPaidBy,
       notes: grn.notes ?? undefined,
       qualityCheckCompleted: grn.qualityCheckCompleted,
       qualityCheckPassed: grn.qualityCheckPassed,

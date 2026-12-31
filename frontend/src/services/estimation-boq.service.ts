@@ -13,6 +13,7 @@ export interface BOQ {
   projectDuration?: string;
   currency: string;
   estimatedValue: number;
+  revisionNumber?: number;
   notes?: string;
   status: BOQStatus;
   createdAt: string;

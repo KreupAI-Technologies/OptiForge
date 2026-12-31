@@ -106,6 +106,13 @@ export interface VendorQuote {
   evaluatedBy?: string;
 }
 
+export interface RFQCommercialTerms {
+  paymentTerms?: string;
+  deliveryTerms?: string;
+  incoterms?: string;
+  inspectionRequirements?: string;
+}
+
 export interface ProcurementRFQ {
   id: string;
   rfqNumber: string;
@@ -143,6 +150,10 @@ export interface ProcurementRFQ {
   convertedToPONumber?: string;
   notes?: string;
   terms?: string;
+  issueDate?: string;
+  validityDays?: number;
+  commercialTerms?: RFQCommercialTerms;
+  evaluationCriteria?: { price?: number; quality?: number; deliveryTime?: number; paymentTerms?: number };
   attachments?: {
     id: string;
     fileName: string;
@@ -166,6 +177,10 @@ export interface CreateRFQDto {
   estimatedBudget?: number;
   notes?: string;
   terms?: string;
+  issueDate?: string;
+  validityDays?: number;
+  commercialTerms?: RFQCommercialTerms;
+  evaluationCriteria?: { price?: number; quality?: number; deliveryTime?: number; paymentTerms?: number };
   items: {
     itemId: string;
     itemCode?: string;

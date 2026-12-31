@@ -5,8 +5,11 @@ import { ProductionPlanningWiring } from '@/services/production/production-plann
  * work orders in the horizon, nets against free stock and writes requirements,
  * planned orders and shortages. Returns the completed run.
  */
-export async function runMrp(planningHorizonDays = 90): Promise<any> {
-  const run = await ProductionPlanningWiring.createMrpRun({ planningHorizonDays });
+export async function runMrp(
+  planningHorizonDays = 90,
+  parameters?: { includeSafetyStock: boolean; includeLeadTimeOffset: boolean },
+): Promise<any> {
+  const run = await ProductionPlanningWiring.createMrpRun({ planningHorizonDays, ...(parameters ? { parameters } : {}) });
   return ProductionPlanningWiring.executeMrpRun(String(run.id));
 }
 

@@ -163,6 +163,8 @@ export default function CreateDraftPage() {
           currency: companyCurrency(),
           status: 'Draft',
           customerName,
+          contactPerson,
+          category,
           description: notes,
           totalCost: calculateTotal(),
         },

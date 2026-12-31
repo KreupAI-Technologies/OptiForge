@@ -101,6 +101,7 @@ export interface ProblemRecord {
   relatedIncidents: string[];
   incidentCount: number;
   notes?: ItilNote[];
+  details?: Record<string, any> | null;
 }
 
 export interface IncidentContact {

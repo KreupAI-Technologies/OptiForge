@@ -7,8 +7,14 @@ import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { SupportAgent } from '../../src/modules/support/entities/support-agent.entity';
 import { SupportTicketCategory } from '../../src/modules/support/entities/support-ticket-category.entity';
 import { SupportSlaSetting } from '../../src/modules/support/entities/support-sla-setting.entity';
+import { SupportAutomationRule } from '../../src/modules/support/entities/support-automation-rule.entity';
+import { SupportAssignmentRule } from '../../src/modules/support/entities/support-assignment-rule.entity';
+import { SupportAssignmentSettings } from '../../src/modules/support/entities/support-assignment-settings.entity';
+import { SupportResponseTemplate } from '../../src/modules/support/entities/support-response-template.entity';
+import { SupportAutomationRun } from '../../src/modules/support/entities/support-automation-run.entity';
 import { SLATrackingService } from '../../src/modules/support/services/sla-tracking.service';
 import { SupportTicketCategoryService } from '../../src/modules/support/services/support-ticket-category.service';
+import { SupportAutomationEngineService } from '../../src/modules/support/services/support-automation-engine.service';
 import { SupportDeskService } from '../../src/modules/support/services/support-desk.service';
 
 /**
@@ -338,5 +344,118 @@ describePg('Support desk tickets and SLA', () => {
       t.id,
     ]);
     expect(row.resolutionBreached).toBe(true);
+  });
+
+  describe('automation rules that wait', () => {
+    const HOUR = 3_600_000;
+    let engine: SupportAutomationEngineService;
+    const rule = (name: string, trigger: object, actions: object[], activeSince: Date) =>
+      desk(() =>
+        ds.getRepository(SupportAutomationRule).save(
+          ds.getRepository(SupportAutomationRule).create({
+            ruleId: name,
+            name,
+            trigger,
+            actions,
+            active: true,
+            activeSince,
+          } as object) as SupportAutomationRule,
+        ),
+      );
+    const ticket = (subject: string) =>
+      desk(() => svc.create({ subject, description: 'Clock test', customerName: 'Cafe Uno' }));
+    const row = async (id: string) =>
+      (await ds.query(`SELECT status, tags FROM support_tickets WHERE id = $1`, [id]))[0];
+
+    beforeAll(() => {
+      engine = new SupportAutomationEngineService(
+        prisma,
+        svc,
+        {} as never,
+        ds.getRepository(SupportAutomationRule),
+        ds.getRepository(SupportAssignmentRule),
+        ds.getRepository(SupportAssignmentSettings),
+        ds.getRepository(SupportAgent),
+        ds.getRepository(SupportTicketCategory),
+        ds.getRepository(SupportResponseTemplate),
+        ds.getRepository(SupportAutomationRun),
+      );
+    });
+    afterEach(() => ds.query(`DELETE FROM support_automation_rules`));
+
+    it('closes a resolved ticket after its time, once, and leaves older ones alone', async () => {
+      const [late, old] = [await ticket('Late'), await ticket('Old')];
+      for (const [t, hours] of [
+        [late, 10],
+        [old, 100],
+      ] as const) {
+        await ds.query(`DELETE FROM support_ticket_history WHERE "ticketId" = $1`, [t.id]);
+        await ds.query(
+          `UPDATE support_tickets SET status = 'resolved', "resolvedAt" = now() - $2::interval WHERE id = $1`,
+          [t.id, `${hours} hours`],
+        );
+      }
+      await rule(
+        'close',
+        {
+          type: 'Time-based',
+          conditions: [],
+          criteria: [
+            { field: 'Status', operator: 'equals', value: 'resolved' },
+            { field: 'Hours In Status', operator: 'at least', value: '72' },
+          ],
+        },
+        [{ type: 'Update Status', value: 'closed', details: '' }],
+        new Date(),
+      );
+      const at = (hours: number) => new Date(Date.now() + hours * HOUR);
+      expect(await desk(() => engine.runClockRules(at(61)))).toEqual({ applied: 0, failed: 0 });
+      expect((await desk(() => engine.runClockRules(at(63)))).applied).toBeGreaterThanOrEqual(1);
+      expect((await row(late.id)).status).toBe('closed');
+      expect((await row(old.id)).status).toBe('resolved');
+      expect(await desk(() => engine.runClockRules(at(64)))).toEqual({ applied: 0, failed: 0 });
+      // Another company has no rules and sees none of this.
+      expect(await as(B, 'other', () => engine.runClockRules(at(64)))).toEqual({
+        applied: 0,
+        failed: 0,
+      });
+    });
+
+    it('tags an open ticket when most of its time is used', async () => {
+      const t = await ticket('Runs out');
+      await rule(
+        'warn',
+        {
+          type: 'SLA Threshold',
+          conditions: [],
+          criteria: [{ field: 'Time Used %', operator: 'at least', value: '80' }],
+        },
+        [{ type: 'Add Tag', value: 'sla-warning', details: '' }],
+        new Date(),
+      );
+      await desk(() => engine.runClockRules(new Date()));
+      expect((await row(t.id)).tags ?? []).not.toContain('sla-warning');
+      await desk(() => engine.runClockRules(new Date(Date.now() + 2000 * HOUR)));
+      expect((await row(t.id)).tags).toContain('sla-warning');
+    });
+
+    it('answers a status change made by a person, not one made by a rule', async () => {
+      const t = await ticket('Moves');
+      await rule(
+        'moved',
+        {
+          type: 'Status Changed',
+          conditions: [],
+          criteria: [{ field: 'Status', operator: 'equals', value: 'assigned' }],
+        },
+        [{ type: 'Add Tag', value: 'handed-out', details: '' }],
+        new Date(),
+      );
+      const before = await desk(() => engine.statusOf(t.id));
+      expect(await desk(() => engine.onTicketChanged(t.id, before))).toBe(false);
+      await desk(() => svc.assign(t.id, agentId));
+      expect(await desk(() => engine.onTicketChanged(t.id, before))).toBe(true);
+      expect((await row(t.id)).tags).toContain('handed-out');
+    });
   });
 });

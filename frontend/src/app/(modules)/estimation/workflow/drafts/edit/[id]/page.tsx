@@ -68,8 +68,8 @@ export default function EditDraftPage() {
         if (!mounted || !est) return
         setProjectName(est.title || '')
         setCustomerName(est.customerName || '')
-        setContactPerson(est.customerName || '')
-        if (est.estimateType) setCategory(est.estimateType)
+        setContactPerson(est.contactPerson || '')
+        setCategory(est.category || '')
         setNotes(est.description || '')
         setItems(rowsFromItems(await costEstimateService.findItems(draftId)))
       } catch (err) {
@@ -149,6 +149,8 @@ export default function EditDraftPage() {
       await costEstimateService.update(companyId, draftId, {
         title: projectName,
         customerName,
+        contactPerson,
+        category,
         description: notes,
         totalCost: calculateTotal(),
       })

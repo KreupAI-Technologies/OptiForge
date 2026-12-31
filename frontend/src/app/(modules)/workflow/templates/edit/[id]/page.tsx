@@ -166,6 +166,8 @@ export default function TemplateEditorPage({ params: paramsPromise }: { params: 
                 name: template.name,
                 description: template.description,
                 category: template.category,
+                type: template.type,
+                isActive: template.isActive,
                 steps: (template.steps ?? []).map((s) => ({ ...s, order: s.stepNumber })),
             };
 

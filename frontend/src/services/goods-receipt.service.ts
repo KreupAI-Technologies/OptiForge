@@ -65,6 +65,8 @@ export interface GoodsReceipt {
   lrDate?: string;
   gateEntryNumber?: string;
   invoiceValue?: number;
+  freightCharges?: number;
+  freightPaidBy?: string;
   receivedBy: string;
   receivedByName: string;
   qualityInspector?: string;
@@ -99,6 +101,8 @@ export interface CreateGoodsReceiptDto {
   lrDate?: string;
   gateEntryNumber?: string;
   invoiceValue?: number;
+  freightCharges?: number;
+  freightPaidBy?: string;
   items: {
     poItemId: string;
     receivedQuantity: number;
@@ -112,7 +116,21 @@ export interface CreateGoodsReceiptDto {
 }
 
 export interface UpdateGoodsReceiptDto {
+  grnDate?: string;
+  receivedByName?: string;
   deliveryNoteNumber?: string;
+  deliveryDate?: string;
+  receivedAt?: string;
+  vehicleNumber?: string;
+  driverName?: string;
+  driverPhone?: string;
+  transporterName?: string;
+  lrNumber?: string;
+  lrDate?: string;
+  gateEntryNumber?: string;
+  invoiceValue?: number;
+  freightCharges?: number;
+  freightPaidBy?: string;
   notes?: string;
   items?: {
     id: string;
@@ -197,6 +215,8 @@ interface BackendGRN {
   lrDate?: string;
   gateEntryNumber?: string;
   invoiceValue?: number;
+  freightCharges?: number;
+  freightPaidBy?: string;
   notes?: string;
   totalReceivedAmount: number;
   qualityCheckCompleted?: boolean;
@@ -285,6 +305,8 @@ function toGoodsReceipt(raw: BackendGRN): GoodsReceipt {
     lrDate: day(raw.lrDate),
     gateEntryNumber: raw.gateEntryNumber,
     invoiceValue: raw.invoiceValue,
+    freightCharges: raw.freightCharges,
+    freightPaidBy: raw.freightPaidBy,
     receivedBy: raw.receivedByName ?? '',
     receivedByName: raw.receivedByName ?? '',
     createdAt: raw.createdAt,
@@ -351,6 +373,8 @@ class GoodsReceiptService {
         lrDate: data.lrDate || undefined,
         gateEntryNumber: data.gateEntryNumber || undefined,
         invoiceValue: data.invoiceValue,
+        freightCharges: data.freightCharges,
+        freightPaidBy: data.freightPaidBy,
         items: data.items.map((i) => ({
           poItemId: i.poItemId,
           receivedQuantity: i.receivedQuantity,
@@ -364,14 +388,13 @@ class GoodsReceiptService {
     return toGoodsReceipt(raw);
   }
 
-  /** Corrections before inspection (delivery note, notes, batch numbers). */
+  /** Corrections before inspection (arrival details, notes, batch numbers, bins). */
   async updateGoodsReceipt(id: string, data: UpdateGoodsReceiptDto): Promise<GoodsReceipt> {
     return toGoodsReceipt(
       await call<BackendGRN>(
         apiClient.put(`/procurement/goods-receipts/${id}`, {
-          deliveryNoteNumber: data.deliveryNoteNumber,
-          notes: data.notes,
-          items: data.items?.map((i) => ({ id: i.id, receivedQuantity: i.receivedQuantity, batchNumber: i.batchNumber })),
+          ...data,
+          items: data.items?.map((i) => ({ id: i.id, receivedQuantity: i.receivedQuantity, batchNumber: i.batchNumber, locationId: i.locationId })),
         }),
       ),
     );

@@ -92,63 +92,70 @@ export class SupportTicketsController {
     return this.desk.get(created.id);
   }
 
+  /** Makes a person's change, then runs the rules that wait for one. */
+  private async changed<T>(id: string, change: () => Promise<T>) {
+    const before = await this.automation.statusOf(id);
+    const result = await change();
+    return (await this.automation.onTicketChanged(id, before)) ? this.desk.get(id) : result;
+  }
+
   @Put('tickets/:id')
   update(@Param('id') id: string, @Body() body: UpdateSupportTicketDto) {
-    return this.desk.update(id, body);
+    return this.changed(id, () => this.desk.update(id, body));
   }
 
   @Post('tickets/:id/assign-to-me')
   assignToMe(@Param('id') id: string) {
-    return this.desk.assignToMe(id);
+    return this.changed(id, () => this.desk.assignToMe(id));
   }
 
   @Patch('tickets/:id/assign')
   assign(@Param('id') id: string, @Body() body: AssignSupportTicketDto) {
-    return this.desk.assign(id, body.agentId, body.team);
+    return this.changed(id, () => this.desk.assign(id, body.agentId, body.team));
   }
 
   @Post('tickets/:id/start')
   start(@Param('id') id: string) {
-    return this.desk.start(id);
+    return this.changed(id, () => this.desk.start(id));
   }
 
   @Post('tickets/:id/pending')
   pend(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
-    return this.desk.pend(id, body.reason);
+    return this.changed(id, () => this.desk.pend(id, body.reason));
   }
 
   @Post('tickets/:id/comments')
   comment(@Param('id') id: string, @Body() body: SupportTicketCommentDto) {
-    return this.desk.comment(id, body.content, !!body.internal);
+    return this.changed(id, () => this.desk.comment(id, body.content, !!body.internal));
   }
 
   @Post('tickets/:id/resolve')
   resolve(@Param('id') id: string, @Body() body: ResolveSupportTicketDto) {
-    return this.desk.resolve(id, body.resolution, body.notes);
+    return this.changed(id, () => this.desk.resolve(id, body.resolution, body.notes));
   }
 
   @Post('tickets/:id/close')
   close(@Param('id') id: string, @Body() body: SupportTicketOptionalReasonDto) {
-    return this.desk.close(id, body.reason);
+    return this.changed(id, () => this.desk.close(id, body.reason));
   }
 
   @Post('tickets/:id/reopen')
   reopen(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
-    return this.desk.reopen(id, body.reason);
+    return this.changed(id, () => this.desk.reopen(id, body.reason));
   }
 
   @Post('tickets/:id/cancel')
   cancel(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
-    return this.desk.cancel(id, body.reason);
+    return this.changed(id, () => this.desk.cancel(id, body.reason));
   }
 
   @Post('tickets/:id/escalate')
   escalate(@Param('id') id: string, @Body() body: EscalateSupportTicketDto) {
-    return this.desk.escalate(id, body.reason, body.escalateTo);
+    return this.changed(id, () => this.desk.escalate(id, body.reason, body.escalateTo));
   }
 
   @Post('tickets/:id/csat')
   rate(@Param('id') id: string, @Body() body: RateSupportTicketDto) {
-    return this.desk.rate(id, body.score, body.feedback);
+    return this.changed(id, () => this.desk.rate(id, body.score, body.feedback));
   }
 }

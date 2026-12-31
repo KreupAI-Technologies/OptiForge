@@ -134,7 +134,12 @@ export class AssetRequestWorkflowService {
   /** Hand one available asset to the requester; the request is fulfilled when all are handed over. */
   async fulfil(
     id: string,
-    dto: { assetItemId: string; expectedReturnDate?: string },
+    dto: {
+      assetItemId: string;
+      expectedReturnDate?: string;
+      fulfilledDate?: string;
+      notes?: string;
+    },
   ): Promise<{ request: AssetRequest; handedOver: number }> {
     // One transaction with the request row locked: the status / quantity check,
     // the custody allocation and the final transition commit or roll back
@@ -162,15 +167,19 @@ export class AssetRequestWorkflowService {
           department: r.department ?? undefined,
           designation: r.designation ?? undefined,
           expectedReturnDate: dto.expectedReturnDate,
-          remarks: `${this.tag(r)}: ${r.purpose ?? ''}`.trim(),
+          remarks: [`${this.tag(r)}: ${r.purpose ?? ''}`.trim(), dto.notes?.trim()]
+            .filter(Boolean)
+            .join('\n'),
         },
         m,
       );
       const count = await allocs.count({ where: tagged });
       if (count >= needed) {
-        await m
-          .getRepository(AssetRequest)
-          .update({ id }, { status: 'fulfilled', fulfillmentDate: today() } as any);
+        await m.getRepository(AssetRequest).update({ id }, {
+          status: 'fulfilled',
+          fulfillmentDate: dto.fulfilledDate?.slice(0, 10) || today(),
+          ...(dto.notes?.trim() ? { remarks: dto.notes.trim() } : {}),
+        } as any);
       }
       return count;
     });

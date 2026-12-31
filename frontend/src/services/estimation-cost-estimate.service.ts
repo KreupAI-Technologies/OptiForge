@@ -22,6 +22,8 @@ export interface CostEstimate {
   projectId?: string;
   customerId?: string;
   customerName?: string;
+  contactPerson?: string;
+  category?: string;
   estimateType: CostEstimateType;
   status: CostEstimateStatus;
   version: number;
@@ -35,6 +37,8 @@ export interface CostEstimate {
   indirectCost: number;
   contingency: number;
   contingencyPercentage: number;
+  manufacturingOverheadPercent?: number;
+  administrativeOverheadPercent?: number;
   totalCost: number;
   estimateDate?: string;
   validUntil?: string;
@@ -59,6 +63,7 @@ export interface CostEstimateItem {
   unitCost: number;
   totalCost: number;
   notes?: string;
+  resourceRateId?: string;
 }
 
 export interface CostBreakdown {

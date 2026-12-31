@@ -233,6 +233,7 @@ export default function CreateInvoicePage() {
                   setCustomerId(p?.id ?? '');
                   setCustomerName(p?.name ?? '');
                   if (p?.email) setCustomerEmail(p.email);
+                  setCustomerPhone(p?.phone ?? '');
                   if (p?.billingAddress) setBillingAddress(p.billingAddress);
                   if (p?.creditDays !== undefined) {
                     const term = terms?.values.find((t) => t.isActive && termDays(t.value) === p.creditDays);
@@ -260,9 +261,10 @@ export default function CreateInvoicePage() {
               <input
                 type="tel"
                 value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="+91 98765 43210"
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                readOnly
+                title="Kept on the customer's own record"
+                placeholder="From the customer record"
+                className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
               />
             </div>
             <div>

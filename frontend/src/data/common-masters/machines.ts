@@ -1,4 +1,7 @@
 export interface Machine {
+  /** Capacity as it was typed, such as "180 parts a day". */
+  capacityText?: string;
+  details?: Record<string, any>;
   id: string;
   machineCode: string;
   machineName: string;

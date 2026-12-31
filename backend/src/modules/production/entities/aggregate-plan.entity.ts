@@ -7,6 +7,8 @@ import {
   Unique,
 } from 'typeorm';
 
+import { PlanPeriod, PlanRates } from '../services/aggregate-plan-engine';
+
 export type AggregatePlanStatus = 'draft' | 'active' | 'approved' | 'archived';
 export type PlanningStrategy = 'chase' | 'level' | 'hybrid';
 
@@ -41,18 +43,7 @@ export class AggregatePlan {
   endDate: Date;
 
   @Column({ type: 'jsonb', nullable: true })
-  periodData:
-    | {
-        period: string;
-        demand: number;
-        production: number;
-        inventory: number;
-        backlog: number;
-        workforce: number;
-        overtime: number;
-        subcontracting: number;
-      }[]
-    | null;
+  periodData: PlanPeriod[] | null;
 
   @Column({ name: 'total_demand', type: 'decimal', precision: 15, scale: 2, default: 0 })
   totalDemand: number;
@@ -62,6 +53,10 @@ export class AggregatePlan {
 
   @Column({ name: 'ending_inventory', type: 'decimal', precision: 15, scale: 2, default: 0 })
   endingInventory: number;
+
+  /** Costs and staffing the monthly figures are worked out with. */
+  @Column({ type: 'jsonb', nullable: true })
+  rates: PlanRates | null;
 
   @Column({ type: 'jsonb', nullable: true })
   costs: {

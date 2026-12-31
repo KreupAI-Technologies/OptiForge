@@ -134,11 +134,13 @@ export function ProblemDetailModal({ id, onClose, onChanged, initialStep }: {
                   ['Logged', `${fmtDate(problem.loggedAt)}${problem.loggedBy ? ` by ${problem.loggedBy}` : ''}`],
                   ['Investigation started', fmtDate(problem.investigationStarted)],
                   ['Resolved', fmtDate(problem.resolvedAt)],
-                  ['Related incidents', String(problem.incidentCount ?? 0)],
+                  ['Related incidents', (problem.relatedIncidents ?? []).join(', ') || String(problem.incidentCount ?? 0)],
+                  ...(problem.details?.estimatedResolutionTime ? [['Estimated time to resolve', String(problem.details.estimatedResolutionTime)]] : []),
                 ].map(([k, v]) => (
                   <div key={k}><div className="text-xs text-gray-500">{k}</div><div className="font-medium">{v || '—'}</div></div>
                 ))}
               </div>
+              {problem.details?.symptoms && <div><div className="text-xs font-medium text-gray-500">Symptoms</div><p className="whitespace-pre-wrap">{String(problem.details.symptoms)}</p></div>}
               {problem.rootCause && <div><div className="text-xs font-medium text-gray-500">Root cause</div><p className="whitespace-pre-wrap">{problem.rootCause}</p></div>}
               {problem.workaround && <div><div className="text-xs font-medium text-gray-500">Workaround</div><p className="whitespace-pre-wrap">{problem.workaround}</p></div>}
 

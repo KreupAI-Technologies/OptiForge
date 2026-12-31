@@ -30,6 +30,8 @@ export interface NewStockItem {
   initialQuantity: number;
   warehouseId: string;
   remarks?: string;
+  /** Zone, aisle, rack and bin the item is normally kept in, such as A-01-AA-001. */
+  storageLocation?: string;
 }
 
 const ITEM_TYPE_BY_CATEGORY: Record<string, string> = {
@@ -79,6 +81,7 @@ export function toCreateItemBody(f: NewStockItem): Record<string, unknown> {
     valuationMethod: VALUATION.includes(String(f.valuationMethod)) ? f.valuationMethod : undefined,
     preferredVendorName: f.supplier?.trim() || undefined,
     isPurchased: true,
+    customFields: f.storageLocation ? { storageLocation: f.storageLocation } : undefined,
   };
   for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
   return body;

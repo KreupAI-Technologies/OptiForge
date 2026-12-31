@@ -76,6 +76,13 @@ export default function CreateProblem() {
         rootCause: formData.rootCause || undefined,
         workaround: formData.workaround || undefined,
         assignedTo: formData.assignedTo || undefined,
+        impact: formData.impact || undefined,
+        affectedService: formData.affectedServices || undefined,
+        relatedIncidents: formData.relatedIncidents,
+        details: {
+          symptoms: formData.symptoms,
+          estimatedResolutionTime: formData.estimatedResolutionTime,
+        },
         companyId: COMPANY_ID
       })
       router.push('/support/problems')

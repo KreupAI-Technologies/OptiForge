@@ -39,13 +39,19 @@ export class SupportAutomationRuleService {
         format: (next) => `AUT-${String(next).padStart(3, '0')}`,
       });
     }
-    const entity = this.repo.create(data);
+    const entity = this.repo.create({ ...data, activeSince: new Date() });
     return this.repo.save(entity);
   }
 
   async update(id: string, data: Partial<SupportAutomationRule>): Promise<SupportAutomationRule> {
     const rule = await this.findOne(id);
+    const { activeSince } = rule;
+    const switchedOn = data.active === true && !rule.active;
+    const newTrigger =
+      data.trigger !== undefined && JSON.stringify(data.trigger) !== JSON.stringify(rule.trigger);
     Object.assign(rule, data);
+    // Tickets already past the rule's time are left alone, so an edit cannot sweep up old ones.
+    rule.activeSince = switchedOn || newTrigger ? new Date() : activeSince;
     return this.repo.save(rule);
   }
 

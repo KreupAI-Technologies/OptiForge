@@ -418,7 +418,7 @@ export function LiveAssetRequests({ requests, onReload }: { requests: AssetReque
           ]}
           onClose={() => setDialog(null)}
           onSubmit={async (v) => {
-            await HrAssetsService.fulfilAssetRequestByTags(dialog.req.id, (v.tags ?? '').split(/[,\s]+/), v.expectedReturnDate || undefined);
+            await HrAssetsService.fulfilAssetRequestByTags(dialog.req.id, (v.tags ?? '').split(/[,\s]+/), { expectedReturnDate: v.expectedReturnDate || undefined });
             onReload();
           }}
         />

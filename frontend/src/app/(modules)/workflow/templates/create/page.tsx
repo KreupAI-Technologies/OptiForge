@@ -88,6 +88,7 @@ export default function CreateWorkflowTemplatePage() {
                 name: formData.name,
                 description: formData.description,
                 category: formData.category,
+                version: formData.version,
                 tags: formData.tags
                     .split(',')
                     .map((t) => t.trim())

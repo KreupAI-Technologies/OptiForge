@@ -1024,8 +1024,6 @@ interface AssignManagerModalProps {
 export function AssignManagerModal({ isOpen, onClose, project, onAssign }: AssignManagerModalProps) {
   const [selectedManager, setSelectedManager] = useState('')
   const [notes, setNotes] = useState('')
-  const [notifyManager, setNotifyManager] = useState(true)
-  const [notifyTeam, setNotifyTeam] = useState(false)
 
   const [managers, setManagers] = useState<Array<{ name: string; designation?: string }>>([])
   useEffect(() => {
@@ -1114,29 +1112,6 @@ export function AssignManagerModal({ isOpen, onClose, project, onAssign }: Assig
               rows={3}
               className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
             />
-          </div>
-
-          {/* Notification Options */}
-          <div className="bg-gray-50 p-3 rounded-lg space-y-3">
-            <h4 className="font-semibold text-gray-900">Notifications</h4>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyManager}
-                onChange={(e) => setNotifyManager(e.target.checked)}
-                className="rounded border-gray-300"
-              />
-              <span className="text-sm text-gray-700">Notify new project manager via email</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyTeam}
-                onChange={(e) => setNotifyTeam(e.target.checked)}
-                className="rounded border-gray-300"
-              />
-              <span className="text-sm text-gray-700">Notify project team members</span>
-            </label>
           </div>
         </div>
 
@@ -1429,7 +1404,6 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
   const [archiveReason, setArchiveReason] = useState('')
   const [preserveDocuments, setPreserveDocuments] = useState(true)
   const [preserveFinancials, setPreserveFinancials] = useState(true)
-  const [notifyTeam, setNotifyTeam] = useState(true)
   const [confirmArchive, setConfirmArchive] = useState(false)
 
   const reasonOptions = [
@@ -1546,19 +1520,6 @@ export function ArchiveProjectModal({ isOpen, onClose, project, onArchive }: Arc
                 </div>
               </label>
             </div>
-          </div>
-
-          {/* Notification */}
-          <div className="bg-gray-50 p-3 rounded-lg">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyTeam}
-                onChange={(e) => setNotifyTeam(e.target.checked)}
-                className="rounded border-gray-300"
-              />
-              <span className="text-sm text-gray-700">Notify project team members about archiving</span>
-            </label>
           </div>
 
           {/* Impact Warning */}

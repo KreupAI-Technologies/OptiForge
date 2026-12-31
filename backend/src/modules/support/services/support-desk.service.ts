@@ -7,7 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SupportAgent } from '../entities/support-agent.entity';
 import { User } from '../../it-admin/entities/user.entity';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
-import { SLATrackingService } from './sla-tracking.service';
+import { ResolvedSla, SLATrackingService } from './sla-tracking.service';
 
 import {
   canonicalTicketStatus,
@@ -539,11 +539,15 @@ export class SupportDeskService {
   /**
    * Flag missed first-response and resolution targets and escalate open
    * tickets that reached a threshold of their priority's SLA settings.
-   * Safe to run repeatedly.
+   * Safe to run repeatedly. `dueAfter` leaves out tickets that were due before it.
    */
-  async runSlaChecks(now = new Date()) {
+  async runSlaChecks(now = new Date(), opts: { dueAfter?: Date } = {}) {
     const open = await this.prisma.supportTicket.findMany({
-      where: { isActive: true, status: { in: OPEN_TICKET_STATUS_VALUES } },
+      where: {
+        isActive: true,
+        status: { in: OPEN_TICKET_STATUS_VALUES },
+        ...(opts.dueAfter ? { resolutionDue: { gte: opts.dueAfter } } : {}),
+      },
     });
     const escalated: string[] = [];
     let breaches = 0;
@@ -592,6 +596,48 @@ export class SupportDeskService {
       }
     }
     return { checked: open.length, escalated, breachesFlagged: breaches };
+  }
+
+  /** When each ticket got the status it has now. */
+  async statusSince(
+    tickets: Array<{
+      id: string;
+      createdAt: Date;
+      resolvedAt?: Date | null;
+      closedAt?: Date | null;
+    }>,
+  ): Promise<Map<string, Date>> {
+    const changes = tickets.length
+      ? await this.prisma.ticketHistory.groupBy({
+          by: ['ticketId'],
+          where: { ticketId: { in: tickets.map((t) => t.id) }, fieldChanged: 'status' },
+          _max: { createdAt: true },
+        })
+      : [];
+    const last = new Map(changes.map((c) => [c.ticketId, c._max.createdAt]));
+    return new Map(
+      tickets.map((t) => [
+        t.id,
+        new Date(last.get(t.id) ?? t.closedAt ?? t.resolvedAt ?? t.createdAt),
+      ]),
+    );
+  }
+
+  /** Percent of the resolution time a ticket has used at `now` (it stops when the ticket is resolved). */
+  async timeUsedPercent(
+    t: {
+      priority: string;
+      createdAt: Date;
+      resolutionDue: Date | null;
+      resolvedAt?: Date | null;
+    },
+    now = new Date(),
+    known?: Map<string, ResolvedSla>,
+  ): Promise<number> {
+    const sla = known?.get(t.priority) ?? (await this.sla.resolve(t.priority));
+    known?.set(t.priority, sla);
+    const end = t.resolvedAt && new Date(t.resolvedAt) < now ? new Date(t.resolvedAt) : now;
+    return Math.floor(this.sla.elapsedShare(t, end, sla) * 100);
   }
 
   /** SLA performance for the SLA pages. */
@@ -804,7 +850,7 @@ export class SupportDeskService {
         newValue: to,
         notes: notes ?? null,
         performedBy: by,
-        performedByType: by === 'system' ? 'system' : 'agent',
+        performedByType: by === 'system' || by === 'automation' ? by : 'agent',
         companyId: companyId(),
       } as any,
     });

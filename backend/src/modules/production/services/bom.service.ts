@@ -500,6 +500,13 @@ export class BOMService {
     bomType?: string;
     uom?: string;
     quantity?: number;
+    batchSize?: number;
+    versionLabel?: string;
+    revision?: string;
+    drawingNumber?: string;
+    effectiveFrom?: string;
+    leadTimeDays?: number;
+    scrapPercentage?: number;
     description?: string;
     createdBy?: string;
     components: BomComponentInput[];
@@ -548,6 +555,13 @@ export class BOMService {
       totalCost: materialCost,
       costPerUnit:
         (payload.quantity ?? 1) > 0 ? materialCost / (payload.quantity ?? 1) : materialCost,
+      batchSize: payload.batchSize ?? undefined,
+      revision: payload.revision ?? undefined,
+      drawingNumber: payload.drawingNumber || undefined,
+      effectiveFrom: payload.effectiveFrom ? new Date(payload.effectiveFrom) : undefined,
+      leadTimeDays: payload.leadTimeDays ?? undefined,
+      scrapPercentage: payload.scrapPercentage ?? undefined,
+      customFields: payload.versionLabel ? { versionLabel: payload.versionLabel } : undefined,
       createdBy: payload.createdBy ?? undefined,
       items,
     }) as BOM;

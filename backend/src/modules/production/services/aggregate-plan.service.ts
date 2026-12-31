@@ -2,6 +2,8 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { requireFields } from '../../../common/validation/require-fields';
+import { actorOr } from '../../../common/tenancy/tenant-context';
+import { PlannedPeriod, planPeriods, planRemarks, planTotals } from './aggregate-plan-engine';
 import { AggregatePlan, AggregatePlanStatus } from '../entities/aggregate-plan.entity';
 
 @Injectable()
@@ -21,8 +23,11 @@ export class AggregatePlanService {
       throw new BadRequestException(`Aggregate Plan ${createDto.planNumber} already exists`);
     }
 
-    const plan = this.aggregatePlanRepository.create(createDto);
-    return this.aggregatePlanRepository.save(plan);
+    const plan = this.aggregatePlanRepository.create({
+      ...createDto,
+      createdBy: actorOr(createDto.createdBy),
+    });
+    return this.aggregatePlanRepository.save(this.worked(plan));
   }
 
   async findAll(filters?: {
@@ -54,7 +59,16 @@ export class AggregatePlanService {
   async update(id: string, updateDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
     const plan = await this.findOne(id);
     Object.assign(plan, updateDto);
-    return this.aggregatePlanRepository.save(plan);
+    const months = updateDto.periodData !== undefined || updateDto.rates !== undefined;
+    return this.aggregatePlanRepository.save(months ? this.worked(plan) : plan);
+  }
+
+  /** Works out the monthly split and the totals of a plan that has rates. */
+  private worked(plan: AggregatePlan): AggregatePlan {
+    if (!Array.isArray(plan.periodData) || !plan.periodData.length || !plan.rates) return plan;
+    const periods = planPeriods(plan.periodData, plan.rates);
+    plan.periodData = periods;
+    return Object.assign(plan, planTotals(periods));
   }
 
   async remove(id: string): Promise<void> {
@@ -68,20 +82,12 @@ export class AggregatePlanService {
   async optimize(id: string): Promise<any> {
     const plan = await this.findOne(id);
 
-    // Calculate total cost from entity fields
-    const totalCost =
-      (plan.costs?.regularLaborCost || 0) +
-      (plan.costs?.overtimeCost || 0) +
-      (plan.costs?.inventoryHoldingCost || 0);
-
+    const costs = (plan.costs ?? {}) as Record<string, number>;
     return {
       planId: plan.id,
       planningStrategy: plan.planningStrategy,
-      totalCost,
-      recommendations: [
-        { action: 'Adjust workforce', impact: 'Reduce overtime by 15%' },
-        { action: 'Level production', impact: 'Smooth inventory fluctuations' },
-      ],
+      totalCost: Number(costs.totalCost ?? costs.total) || 0,
+      recommendations: planRemarks((plan.periodData ?? []) as Partial<PlannedPeriod>[]),
     };
   }
 }

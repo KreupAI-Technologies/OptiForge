@@ -7,7 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Plus, Calendar, Package, TrendingUp, Factory, Clock, BarChart3 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
-import { NewPlanModal, ExportPlanModal, ScenarioComparisonModal, type AggregatePlanInput } from '@/components/production/AggregatePlanningModals';
+import { NewPlanModal, ScenarioComparisonModal, type AggregatePlanInput, type PlanRates } from '@/components/production/AggregatePlanningModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { compactMoney } from '@/lib/currency';
 
@@ -18,10 +18,11 @@ interface AggregatePlan {
   planningPeriod: string;
   startDate: string;
   endDate: string;
-  status: 'draft' | 'active' | 'approved' | 'completed';
+  status: 'draft' | 'active' | 'approved' | 'archived';
   createdBy: string;
   createdDate: string;
   planningStrategy?: string;
+  rates?: PlanRates | null;
   planCost?: number;
   planOvertimeCost?: number;
   months: MonthlyPlan[];
@@ -58,7 +59,7 @@ export default function AggregatePlanningPage() {
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isScenarioModalOpen, setIsScenarioModalOpen] = useState(false);
   const [selectedPlanForEdit, setSelectedPlanForEdit] = useState<AggregatePlan | null>(null);
 
@@ -77,6 +78,7 @@ export default function AggregatePlanningPage() {
     createdBy: r?.createdBy ?? r?.created_by ?? '',
     createdDate: r?.createdDate ?? r?.created_date ?? (r?.createdAt ? String(r.createdAt).split('T')[0] : ''),
     planningStrategy: r?.planningStrategy ?? '',
+    rates: r?.rates ?? null,
     planCost: Number(r?.costs?.totalCost ?? r?.costs?.total) || 0,
     planOvertimeCost: Number(r?.costs?.overtimeCost ?? r?.costs?.overtime) || 0,
     // The plan stores one entry per period; the opening stock is the closing stock of the period before.
@@ -136,15 +138,15 @@ export default function AggregatePlanningPage() {
         startDate: planData.startDate || '',
         endDate: planData.endDate || '',
         status: planData.status || 'draft',
-        // The form has no strategy choice; most plans mix level and chase.
-        planningStrategy: 'hybrid',
+        planningStrategy: planData.planningStrategy || 'hybrid',
         periodData: planData.periodData ?? [],
+        ...(planData.rates ? { rates: planData.rates } : {}),
       };
       await ProductionOrphanService.createAggregatePlan(payload);
       await loadPlans();
       setIsCreateModalOpen(false);
     } catch (err) {
-      console.error('Failed to create aggregate plan:', err);
+      setSaveError(err instanceof Error ? err.message : 'Failed to create the plan');
     }
   };
 
@@ -158,20 +160,19 @@ export default function AggregatePlanningPage() {
         startDate: planData.startDate ?? selectedPlanForEdit.startDate,
         endDate: planData.endDate ?? selectedPlanForEdit.endDate,
         status: planData.status ?? selectedPlanForEdit.status,
+        planningStrategy: planData.planningStrategy ?? selectedPlanForEdit.planningStrategy,
         ...(planData.periodData ? { periodData: planData.periodData } : {}),
+        ...(planData.rates ? { rates: planData.rates } : {}),
       };
       await ProductionOrphanService.updateAggregatePlan(selectedPlanForEdit.id, payload);
       await loadPlans();
       setIsEditModalOpen(false);
       setSelectedPlanForEdit(null);
     } catch (err) {
-      console.error('Failed to update aggregate plan:', err);
+      setSaveError(err instanceof Error ? err.message : 'Failed to update the plan');
     }
   };
 
-  const handleExport = (format: string, options: any) => {
-    exportToCsv('aggregate-plan', plans as unknown as Record<string, unknown>[]);
-  };
 
   // Guard: plans may be empty while the API loads or when the DB has no records.
   const emptyPlan: AggregatePlan = {
@@ -188,6 +189,15 @@ export default function AggregatePlanningPage() {
   };
   const currentPlan = plans.find(plan => plan.planNumber === selectedPlan) || plans[0] || emptyPlan;
 
+  /** One row per month of the plan on the screen. */
+  const handleExport = () =>
+    exportToCsv(
+      `aggregate-plan-${currentPlan.planNumber || 'plan'}`,
+      currentPlan.months.map((m) => ({ plan: currentPlan.planNumber, ...m })) as unknown as Record<string, unknown>[],
+    );
+  // Plans made before the split was worked out only have demand, production and stock.
+  const hasSplit = currentPlan.months.some((m) => m.regularTimeProduction > 0 || m.totalCost > 0);
+
   const totalDemand = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.forecastedDemand) || 0), 0);
   const totalProduction = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.productionPlan) || 0), 0);
   const monthlyCost = (currentPlan.months ?? []).reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0);
@@ -202,7 +212,7 @@ export default function AggregatePlanningPage() {
       case 'draft': return 'text-gray-700 bg-gray-100';
       case 'active': return 'text-blue-700 bg-blue-100';
       case 'approved': return 'text-green-700 bg-green-100';
-      case 'completed': return 'text-purple-700 bg-purple-100';
+      case 'archived': return 'text-purple-700 bg-purple-100';
       default: return 'text-gray-700 bg-gray-100';
     }
   };
@@ -232,14 +242,15 @@ export default function AggregatePlanningPage() {
             <span>Compare plans</span>
           </Button>
           <Button
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => { setSaveError(null); setIsCreateModalOpen(true); }}
           >
             <Plus />
             <span>New Plan</span>
           </Button>
           <Button
             variant="outline"
-            onClick={() => setIsExportModalOpen(true)}
+            onClick={handleExport}
+            disabled={!currentPlan.months.length}
           >
             <Download />
             <span>Export</span>
@@ -268,6 +279,14 @@ export default function AggregatePlanningPage() {
             <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(currentPlan.status)}`}>
               {currentPlan.status}
             </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!currentPlan.id}
+              onClick={() => { setSaveError(null); setSelectedPlanForEdit(currentPlan); setIsEditModalOpen(true); }}
+            >
+              Edit plan
+            </Button>
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
@@ -344,6 +363,12 @@ export default function AggregatePlanningPage() {
           </div>
         </div>
       </div>
+
+      {currentPlan.months.length > 0 && !hasSplit && (
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          This plan has no costs and staffing yet. Choose Edit plan and fill them in to see regular time, overtime, workers and cost for each month.
+        </div>
+      )}
 
       {/* Monthly Production Plan Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden mb-2">
@@ -525,6 +550,7 @@ export default function AggregatePlanningPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSave={handleCreatePlan}
+        error={saveError}
       />
       <NewPlanModal
         isOpen={isEditModalOpen}
@@ -534,11 +560,7 @@ export default function AggregatePlanningPage() {
         }}
         plan={selectedPlanForEdit}
         onSave={handleEditPlan}
-      />
-      <ExportPlanModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        onExport={handleExport}
+        error={saveError}
       />
       <ScenarioComparisonModal
         isOpen={isScenarioModalOpen}

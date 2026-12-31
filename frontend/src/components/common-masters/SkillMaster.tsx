@@ -27,6 +27,7 @@ import { listStart } from '@/lib/option-lists';
 
 interface Skill {
   id: string;
+  details: Record<string, any>;
   code: string;
   name: string;
   category: string;
@@ -80,18 +81,19 @@ export default function SkillMaster() {
 
       const mapped: Skill[] = data.map((s: BackendSkill) => ({
         id: s.id,
-        code: `SKL-${s.name.substring(0, 3).toUpperCase()}`,
+        details: s.details ?? {},
+        code: s.details?.code ?? '',
         name: s.name,
-        category: s.category || 'Technical',
-        level: 'Intermediate',
+        category: s.category || '',
+        level: s.details?.level ?? '',
         description: s.description || '',
         prerequisites: [],
-        certificationRequired: false,
-        trainingHours: 0,
-        assessmentMethod: 'N/A',
+        certificationRequired: Boolean(s.details?.certificationRequired),
+        trainingHours: Number(s.details?.trainingHours ?? 0),
+        assessmentMethod: '',
         competencyIndicators: [],
         applicableRoles: [],
-        status: 'Active',
+        status: s.details?.status ?? 'Active',
         metadata: {
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -157,6 +159,14 @@ export default function SkillMaster() {
         name: form.name,
         description: form.description,
         category: form.category,
+        details: {
+          ...selectedSkill?.details,
+          code: form.code,
+          level: form.level,
+          certificationRequired: form.certificationRequired,
+          trainingHours: Number(form.trainingHours) || 0,
+          status: form.status,
+        },
         companyId: '1'
       };
       if (selectedSkill) {
@@ -363,7 +373,7 @@ export default function SkillMaster() {
                           <CategoryIcon className="h-4 w-4 text-gray-400" />
                           <span>{skill.category}</span>
                         </div>
-                        {getLevelBadge(skill.level)}
+                        {skill.level ? getLevelBadge(skill.level) : null}
                       </div>
                     </td>
                     <td>

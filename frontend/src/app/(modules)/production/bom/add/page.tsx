@@ -520,6 +520,13 @@ export default function BOMAddPage() {
           bomType: bom.bomType || undefined,
           uom: bom.uom || undefined,
           quantity: bom.batchSize || 1,
+          batchSize: bom.batchSize || 1,
+          versionLabel: bom.version || undefined,
+          revision: bom.revision || undefined,
+          drawingNumber: bom.drawingNumber || undefined,
+          effectiveFrom: bom.effectiveDate || undefined,
+          leadTimeDays: bom.leadTime,
+          scrapPercentage: bom.scrapPercentage,
           description: bom.productDescription || undefined,
           components: flatten(components).map((c, index) => ({
             itemCode: c.itemCode,

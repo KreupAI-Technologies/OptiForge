@@ -2,7 +2,8 @@
 
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
-import { HrPagesService } from '@/services/hr-pages.service';
+import { EmployeeService } from '@/services/employee.service';
+import { AttendanceService, AttendanceStatus } from '@/services/attendance.service';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -16,13 +17,26 @@ import {
   Users,
 } from 'lucide-react';
 
+const TO_STATUS: Record<string, AttendanceStatus> = {
+  present: AttendanceStatus.PRESENT,
+  absent: AttendanceStatus.ABSENT,
+  half_day: AttendanceStatus.HALF_DAY,
+  leave: AttendanceStatus.ON_LEAVE,
+  late: AttendanceStatus.LATE,
+  work_from_home: AttendanceStatus.WORK_FROM_HOME,
+};
+const FROM_STATUS = Object.fromEntries(Object.entries(TO_STATUS).map(([k, v]) => [v, k]));
+const clock = (d?: Date) => (d ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '');
+
 interface AttendanceEntry {
   employeeId: string;
+  employeeCode: string;
   employeeName: string;
   department: string;
   checkIn: string;
   checkOut: string;
-  status: 'present' | 'absent' | 'half_day' | 'leave';
+  /** Empty: not marked yet, and left alone by a save. */
+  status: '' | 'present' | 'absent' | 'half_day' | 'leave' | 'late' | 'work_from_home';
   remarks: string;
 }
 
@@ -44,8 +58,28 @@ export default function MarkAttendancePage() {
       setDataLoading(true);
       setLoadError(null);
       try {
-        const rows = await HrPagesService.get<any[]>('/hr/attendance-records');
-        if (!cancelled) setAttendanceEntries(Array.isArray(rows) ? (rows as any) : []);
+        const [people, marked] = await Promise.all([
+          EmployeeService.getAllEmployeesRaw(),
+          AttendanceService.getAttendance({ startDate: selectedDate, endDate: selectedDate }),
+        ]);
+        const byEmployee = new Map(marked.map((m) => [m.employeeId, m]));
+        if (!cancelled) {
+          setAttendanceEntries(
+            people.map((p) => {
+              const m = byEmployee.get(p.id);
+              return {
+                employeeId: p.id,
+                employeeCode: p.employeeCode ?? '',
+                employeeName: p.fullName || [p.firstName, p.lastName].filter(Boolean).join(' '),
+                department: p.departmentName ?? p.department?.name ?? '',
+                checkIn: clock(m?.checkInTime),
+                checkOut: clock(m?.checkOutTime),
+                status: (m ? (FROM_STATUS[m.status] ?? '') : '') as AttendanceEntry['status'],
+                remarks: m?.remarks ?? '',
+              };
+            }),
+          );
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load data');
@@ -56,7 +90,7 @@ export default function MarkAttendancePage() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [selectedDate]);
 
   const handleEntryChange = (index: number, field: keyof AttendanceEntry, value: any) => {
     const updatedEntries = [...attendanceEntries];
@@ -117,11 +151,29 @@ export default function MarkAttendancePage() {
       return;
     }
 
+    const marked = attendanceEntries.filter((e) => e.status);
+    if (!marked.length) {
+      setErrors({ submit: 'Choose a status for at least one employee' });
+      return;
+    }
+    const at = (time: string) => (time ? new Date(`${selectedDate}T${time}:00`) : undefined);
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await AttendanceService.bulkMarkAttendance(
+        marked.map((e) => ({
+          employeeId: e.employeeId,
+          date: selectedDate,
+          status: TO_STATUS[e.status],
+          checkInTime: at(e.checkIn),
+          checkOutTime: at(e.checkOut),
+          remarks: e.remarks.trim() || undefined,
+        })),
+      );
       router.push('/hr/attendance');
-    }, 1500);
+    } catch (err) {
+      setErrors({ submit: err instanceof Error ? err.message : 'Could not save the attendance' });
+      setIsLoading(false);
+    }
   };
 
   const handleCancel = () => {
@@ -130,7 +182,7 @@ export default function MarkAttendancePage() {
 
   const filteredEntries = attendanceEntries.filter(entry =>
     (entry.employeeName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (entry.employeeId ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (entry.employeeCode ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (entry.department ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -145,7 +197,7 @@ export default function MarkAttendancePage() {
       case 'leave':
         return { label: 'Leave', color: 'bg-blue-100 text-blue-700 border-blue-300' };
       default:
-        return { label: status, color: 'bg-gray-100 text-gray-700 border-gray-300' };
+        return { label: status || 'Not marked', color: 'bg-gray-100 text-gray-700 border-gray-300' };
     }
   };
 
@@ -304,7 +356,7 @@ export default function MarkAttendancePage() {
                     <div className="grid grid-cols-12 gap-2 items-center">
                       <div className="col-span-2">
                         <div className="font-semibold text-gray-900">{entry.employeeName}</div>
-                        <div className="text-sm text-gray-600">{entry.employeeId}</div>
+                        <div className="text-sm text-gray-600">{entry.employeeCode}</div>
                       </div>
 
                       <div className="col-span-1">
@@ -317,10 +369,13 @@ export default function MarkAttendancePage() {
                           onChange={(e) => handleEntryChange(actualIndex, 'status', e.target.value)}
                           className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                         >
+                          <option value="">Not marked</option>
                           <option value="present">Present</option>
                           <option value="absent">Absent</option>
                           <option value="half_day">Half Day</option>
                           <option value="leave">Leave</option>
+                          <option value="late">Late</option>
+                          <option value="work_from_home">Work from Home</option>
                         </select>
                       </div>
 
@@ -381,6 +436,10 @@ export default function MarkAttendancePage() {
               </div>
             )}
           </div>
+
+          {errors.submit && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{errors.submit}</div>
+          )}
 
           {/* Form Actions */}
           <div className="flex justify-end gap-3">

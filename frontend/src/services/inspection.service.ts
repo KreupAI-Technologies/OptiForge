@@ -173,6 +173,8 @@ export interface InspectionStatistics {
 }
 
 export interface CreateInspectionDto {
+  inspectionName?: string;
+  priority?: string;
   type: InspectionType;
   workOrderId?: string;
   workOrderNumber?: string;

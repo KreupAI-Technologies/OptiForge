@@ -65,7 +65,7 @@ export default function ActiveUsersPage() {
           phone: (u.phone ?? u.phoneNumber ?? '').toString(),
           department: (u.department ?? '').toString(),
           role: (u.role ?? u.roleName ?? u.jobTitle ?? '').toString(),
-          joinDate: (u.joinDate ?? u.createdAt ?? u.joinedAt ?? '').toString(),
+          joinDate: (u.metadata?.joinDate ?? u.joinDate ?? u.createdAt ?? u.joinedAt ?? '').toString(),
           avatar: (u.avatar ?? '').toString(),
         }));
         if (!cancelled) setActiveUsers(mapped);

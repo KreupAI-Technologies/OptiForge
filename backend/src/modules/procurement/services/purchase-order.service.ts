@@ -17,6 +17,15 @@ import { commitBudget, releaseBudget } from './budget-commitment';
 const num = (v: unknown): number => Number(v) || 0;
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
+/** The discount on the whole order, never more than the lines come to. */
+export function orderDiscount(
+  o: { discountPercentage?: number; discountAmount?: number },
+  subtotal: number,
+): number {
+  const pct = num(o.discountPercentage);
+  return round2(Math.min(subtotal, pct > 0 ? (subtotal * pct) / 100 : num(o.discountAmount)));
+}
+
 /** Who is acting: the signed-in user, falling back to what the caller passed. */
 function actor(fallbackId?: string, fallbackName?: string): { id: string; name: string } {
   const ctx = TenantContext.current();
@@ -95,11 +104,12 @@ export class PurchaseOrderService {
       return sum + (netAmount * (item.taxRate || 0)) / 100;
     }, 0);
 
-    const totalAmount = subtotal + taxAmount;
+    const discountAmount = orderDiscount(createDto, subtotal);
+    const totalAmount = subtotal - discountAmount + taxAmount;
 
     const me = actor(createDto.buyerId, createDto.buyerName);
     // Lines are saved below, priced; keep the raw DTO lines off the cascade.
-    const { items: _lines, ...header } = createDto;
+    const { items: _lines, formDetails, ...header } = createDto;
     const po = this.poRepository.create({
       ...header,
       poDate: createDto.poDate ? new Date(createDto.poDate) : new Date(),
@@ -110,9 +120,11 @@ export class PurchaseOrderService {
       buyerName: createDto.buyerName || me.name || 'System',
       poNumber,
       subtotal,
+      discountAmount,
       taxAmount,
       totalAmount,
       balanceAmount: totalAmount,
+      customFields: formDetails ? { formDetails } : undefined,
       status: POStatus.DRAFT,
       createdBy: actor().id || undefined,
     });
@@ -211,8 +223,20 @@ export class PurchaseOrderService {
       throw new BadRequestException('Only draft or rejected POs can be updated');
     }
 
-    const { items, ...header } = updateDto;
+    const { items, formDetails, ...header } = updateDto;
     Object.assign(po, header);
+    if (formDetails) {
+      const kept = po.customFields?.formDetails ?? {};
+      po.customFields = { ...(po.customFields ?? {}), formDetails: { ...kept, ...formDetails } };
+    }
+    // An amount in place of a percent leaves the old percent behind.
+    if (header.discountAmount !== undefined && header.discountPercentage === undefined)
+      po.discountPercentage = 0;
+    const setTotals = () => {
+      po.discountAmount = orderDiscount(po, num(po.subtotal));
+      po.totalAmount = round2(num(po.subtotal) - po.discountAmount + num(po.taxAmount));
+      po.balanceAmount = po.totalAmount;
+    };
     if (po.status === POStatus.REJECTED) {
       // Editing a rejected PO reopens it as a draft to resubmit.
       po.status = POStatus.DRAFT;
@@ -223,8 +247,7 @@ export class PurchaseOrderService {
       const lines = items.map((item) => this.priceLine(item));
       po.subtotal = round2(lines.reduce((sum, l) => sum + l.lineTotal, 0));
       po.taxAmount = round2(lines.reduce((sum, l) => sum + l.taxAmount, 0));
-      po.totalAmount = round2(po.subtotal + po.taxAmount);
-      po.balanceAmount = po.totalAmount;
+      setTotals();
       const saved = await this.poRepository.manager.transaction(async (m) => {
         await m.getRepository(PurchaseOrderItem).delete({ purchaseOrderId: po.id });
         const savedPO = await m.getRepository(PurchaseOrder).save(po);
@@ -240,6 +263,7 @@ export class PurchaseOrderService {
       return this.findOne(saved.id);
     }
 
+    if (header.discountAmount !== undefined || header.discountPercentage !== undefined) setTotals();
     const updatedPO = await this.poRepository.save(po);
     return this.mapToResponse(updatedPO);
   }
@@ -779,6 +803,20 @@ export class PurchaseOrderService {
       receivedAmount: po.receivedAmount,
       receivedPercentage: po.receivedPercentage,
       notes: po.notes,
+      rfqNumber: po.rfqNumber,
+      vendorAddress: po.vendorAddress,
+      vendorContactPerson: po.vendorContactPerson,
+      vendorPhone: po.vendorPhone,
+      vendorEmail: po.vendorEmail,
+      shippingMethod: po.shippingMethod,
+      costCenter: po.costCenter,
+      project: po.project,
+      discountPercentage: po.discountPercentage,
+      discountAmount: po.discountAmount,
+      termsAndConditions: po.termsAndConditions,
+      specialInstructions: po.specialInstructions,
+      packingInstructions: po.packingInstructions,
+      formDetails: po.customFields?.formDetails,
       createdBy: po.createdBy,
       createdAt: po.createdAt,
       updatedAt: po.updatedAt,

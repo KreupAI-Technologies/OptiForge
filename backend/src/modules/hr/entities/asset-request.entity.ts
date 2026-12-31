@@ -60,6 +60,10 @@ export class AssetRequest {
   @Column({ type: 'varchar', nullable: true })
   approvalDate: string;
 
+  /** When the requester needs the asset. */
+  @Column({ type: 'date', nullable: true })
+  requiredBy: string | null;
+
   @Column({ type: 'date', nullable: true })
   fulfillmentDate: string;
 

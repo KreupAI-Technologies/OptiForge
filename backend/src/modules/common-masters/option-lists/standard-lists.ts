@@ -6633,6 +6633,23 @@ export const STANDARD_LISTS: StandardList[] = [
     ],
   },
   {
+    key: 'support_affected_service',
+    name: 'Affected services',
+    module: 'Support',
+    values: [
+      ['ERP Application', 'ERP Application'],
+      ['Database Server', 'Database Server'],
+      ['Email Service', 'Email Service'],
+      ['File Storage', 'File Storage'],
+      ['Authentication Service', 'Authentication Service'],
+      ['API Gateway', 'API Gateway'],
+      ['Payment Gateway', 'Payment Gateway'],
+      ['Backup Service', 'Backup Service'],
+      ['Network Infrastructure', 'Network Infrastructure'],
+      ['VPN Service', 'VPN Service'],
+    ],
+  },
+  {
     key: 'support_incidents_category_filter',
     name: 'Incidents category (system outage ...)',
     module: 'Support',

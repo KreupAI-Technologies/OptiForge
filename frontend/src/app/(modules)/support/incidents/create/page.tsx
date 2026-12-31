@@ -6,15 +6,9 @@ import { Save, Send, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ITILService } from '@/services/support.service';
 import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
+import { listStart, useOptionList } from '@/lib/option-lists';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
-
-interface AffectedService {
-  id: string;
-  name: string;
-  status: string;
-}
 
 interface IncidentForm {
   title: string;
@@ -22,14 +16,12 @@ interface IncidentForm {
   priority: string;
   severity: string;
   category: string;
-  affectedServices: string[];
   reportedBy: string;
   contactEmail: string;
   contactPhone: string;
   impactedUsers: string;
   businessImpact: string;
   workaround: string;
-  attachments: File[];
 }
 
 const CreateIncidentPage = () => {
@@ -41,14 +33,12 @@ const CreateIncidentPage = () => {
     priority: 'P3',
     severity: listStart('severity_planning'),
     category: 'Application',
-    affectedServices: [],
     reportedBy: '',
     contactEmail: '',
     contactPhone: '',
     impactedUsers: '',
     businessImpact: '',
     workaround: '',
-    attachments: [],
   });
 
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
@@ -56,18 +46,7 @@ const CreateIncidentPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
 
-  const services: AffectedService[] = [
-    { id: '1', name: 'ERP Application', status: 'Operational' },
-    { id: '2', name: 'Database Server', status: 'Operational' },
-    { id: '3', name: 'Email Service', status: 'Operational' },
-    { id: '4', name: 'File Storage', status: 'Operational' },
-    { id: '5', name: 'Authentication Service', status: 'Operational' },
-    { id: '6', name: 'API Gateway', status: 'Operational' },
-    { id: '7', name: 'Payment Gateway', status: 'Operational' },
-    { id: '8', name: 'Backup Service', status: 'Operational' },
-    { id: '9', name: 'Network Infrastructure', status: 'Operational' },
-    { id: '10', name: 'VPN Service', status: 'Operational' },
-  ];
+  const services = useOptionList('support_affected_service')?.values.filter((s) => s.isActive) ?? [];
 
   const priorityOptions = [
     { value: 'P0', label: 'P0 - Critical', color: 'text-red-700', bg: 'bg-red-50', description: 'Complete system outage' },
@@ -104,6 +83,7 @@ const CreateIncidentPage = () => {
     if (!formData.description.trim()) newErrors.description = 'Description is required';
     if (!formData.reportedBy.trim()) newErrors.reportedBy = 'Reporter name is required';
     if (!formData.contactEmail.trim()) newErrors.contactEmail = 'Contact email is required';
+    if (!/^\d+$/.test(formData.impactedUsers.trim())) newErrors.impactedUsers = 'Enter how many users are affected (0 if none)';
     if (selectedServices.length === 0) newErrors.services = 'Please select at least one affected service';
 
     setErrors(newErrors);
@@ -117,6 +97,30 @@ const CreateIncidentPage = () => {
     Low: 'low',
   };
 
+  /** The same facts for a draft and a reported incident. */
+  const buildIncident = (status: 'pending' | 'new') => {
+    const impact = impactMap[formData.severity] ?? 'medium';
+    return {
+      title: formData.title,
+      description: formData.description,
+      priority: formData.priority,
+      impact,
+      urgency: impact,
+      category: formData.category,
+      status,
+      reportedBy: formData.reportedBy || undefined,
+      affectedService: selectedServices.join(', ') || undefined,
+      affectedUsers: formData.impactedUsers === '' ? undefined : Number(formData.impactedUsers),
+      details: {
+        contactEmail: formData.contactEmail,
+        contactPhone: formData.contactPhone,
+        businessImpact: formData.businessImpact,
+        workaround: formData.workaround,
+      },
+      companyId: COMPANY_ID,
+    };
+  };
+
   const handleSaveDraft = async () => {
     if (savingDraft || submitting) return;
     if (!formData.title.trim()) {
@@ -126,17 +130,7 @@ const CreateIncidentPage = () => {
     setSavingDraft(true);
     setErrors({});
     try {
-      await ITILService.createIncident({
-        title: formData.title,
-        description: formData.description,
-        priority: formData.priority,
-        impact: impactMap[formData.severity] ?? 'medium',
-        urgency: impactMap[formData.severity] ?? 'medium',
-        category: formData.category,
-        status: 'pending',
-        reportedBy: formData.reportedBy || undefined,
-        companyId: COMPANY_ID,
-      });
+      await ITILService.createIncident(buildIncident('pending'));
       router.push('/support/incidents/tracking');
     } catch (err) {
       setErrors({ submit: err instanceof Error ? err.message : 'Failed to save draft. Please try again.' });
@@ -152,21 +146,9 @@ const CreateIncidentPage = () => {
       return;
     }
 
-    const impact = impactMap[formData.severity] ?? 'medium';
-
     setSubmitting(true);
     try {
-      await ITILService.createIncident({
-        title: formData.title,
-        description: formData.description,
-        priority: formData.priority,
-        impact,
-        urgency: impact,
-        category: formData.category,
-        status: 'new',
-        reportedBy: formData.reportedBy || undefined,
-        companyId: COMPANY_ID,
-      });
+      await ITILService.createIncident(buildIncident('new'));
       router.push('/support/incidents/tracking');
     } catch (err) {
       setErrors({ submit: err instanceof Error ? err.message : 'Failed to create incident. Please try again.' });
@@ -259,12 +241,15 @@ const CreateIncidentPage = () => {
                       Impacted Users <span className="text-red-500">*</span>
                     </label>
                     <input
-                      type="text"
+                      type="number"
+                      min={0}
+                      step={1}
                       value={formData.impactedUsers}
                       onChange={(e) => handleInputChange('impactedUsers', e.target.value)}
-                      placeholder="e.g., All users, Finance team, 50+"
+                      placeholder="Number of users"
                       className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                     />
+                    {errors.impactedUsers && <p className="text-red-500 text-sm mt-1">{errors.impactedUsers}</p>}
                   </div>
                 </div>
 
@@ -306,17 +291,17 @@ const CreateIncidentPage = () => {
               <div className="grid grid-cols-2 gap-2">
                 {services.map(service => (
                   <div
-                    key={service.id}
-                    onClick={() => toggleService(service.id)}
+                    key={service.value}
+                    onClick={() => toggleService(service.value)}
                     className={`p-3 border-2 rounded-lg cursor-pointer ${
-                      selectedServices.includes(service.id)
+                      selectedServices.includes(service.value)
                         ? 'border-red-500 bg-red-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-gray-900">{service.name}</span>
-                      {selectedServices.includes(service.id) && (
+                      <span className="font-medium text-gray-900">{service.label}</span>
+                      {selectedServices.includes(service.value) && (
                         <CheckCircle2 className="w-4 h-4 text-red-600" />
                       )}
                     </div>

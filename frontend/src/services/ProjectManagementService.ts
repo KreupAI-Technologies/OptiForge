@@ -1200,6 +1200,9 @@ export interface PmResourceAllocation {
     startDate?: string;
     endDate?: string;
     allocation?: number;
+    projectId?: string;
+    projectName?: string;
+    hourlyRate?: number;
 }
 
 export interface PmCrate {

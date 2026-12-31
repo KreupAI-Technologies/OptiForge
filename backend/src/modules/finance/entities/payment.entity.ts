@@ -7,6 +7,7 @@ import {
   Index,
   Unique,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 export enum PaymentType {
   RECEIPT = 'Receipt',
@@ -39,6 +40,8 @@ export enum PaymentStatus {
   FAILED = 'Failed',
 }
 
+/** `details` keeps what the bank says about a payment and no ledger entry needs. */
+@ExtraFields('transactionDate', 'transactionFee')
 @Unique('UQ_payments_company_paymentNumber', ['companyId', 'paymentNumber'])
 @Entity('payments')
 export class Payment {
@@ -131,6 +134,10 @@ export class Payment {
     invoiceAmount: number;
     allocatedAmount: number;
   }[];
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   // Posting to GL
   @Column({ default: false })

@@ -81,13 +81,13 @@ const IncidentTrackingPage = () => {
           reportedAt: r?.createdAt ? String(r.createdAt) : '',
           assignedTo: r?.assignedTo ?? 'Unassigned',
           assignedTeam: r?.assignedTeam ?? r?.assignedGroup ?? '',
-          impactedUsers: typeof r?.impactedUsers === 'number' ? r.impactedUsers : 0,
+          impactedUsers: r?.affectedUsers ?? 0,
           estimatedResolution: r?.resolvedAt ? String(r.resolvedAt) : '',
           actualResolution: r?.resolvedAt ? String(r.resolvedAt) : undefined,
           lastUpdate: r?.updatedAt ? String(r.updatedAt) : '',
           updateMessage: r?.resolutionNotes ?? '',
-          businessImpact: r?.impact ? `Impact: ${r.impact}` : '',
-          workaround: undefined,
+          businessImpact: r?.details?.businessImpact || (r?.impact ? `Impact: ${r.impact}` : ''),
+          workaround: r?.details?.workaround || undefined,
           resolutionSteps: undefined,
           escalationLevel: typeof r?.reopenedCount === 'number' ? r.reopenedCount : 0,
         }));
@@ -105,7 +105,7 @@ const IncidentTrackingPage = () => {
 
   const stats = {
     totalIncidents: incidents.length,
-    critical: incidents.filter(i => i.status === 'Critical').length,
+    critical: incidents.filter(i => i.severity === 'Critical' && i.status !== 'Resolved').length,
     inProgress: incidents.filter(i => i.status === 'In Progress').length,
     investigating: incidents.filter(i => i.status === 'Investigating').length,
     monitoring: incidents.filter(i => i.status === 'Monitoring').length,

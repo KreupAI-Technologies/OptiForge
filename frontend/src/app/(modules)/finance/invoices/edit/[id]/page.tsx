@@ -413,8 +413,9 @@ export default function EditInvoicePage() {
                   <input
                     type="text"
                     value={formData.customerGST}
-                    onChange={(e) => updateFormData('customerGST', e.target.value)}
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                    readOnly
+                    title="Kept on the party's own record"
+                    className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
                     placeholder="27AAACT2727Q1ZV"
                   />
                 </div>

@@ -1,3 +1,4 @@
+import { foldExtraFields } from '../../../common/validation/extra-fields';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -72,7 +73,7 @@ export class CostEstimateService {
     const estimateNumber = await this.generateEstimateNumber(companyId);
 
     const estimate = this.costEstimateRepository.create({
-      ...data,
+      ...foldExtraFields(CostEstimate, data),
       companyId,
       estimateNumber,
       createdBy: actorOr(data.createdBy),
@@ -208,6 +209,10 @@ export class CostEstimateService {
     const estimate = await this.findOne(companyId, id);
     Object.assign(estimate, data);
     await this.costEstimateRepository.save(estimate);
+    // The totals follow the lines and the percentages, whatever was sent.
+    if (await this.costEstimateItemRepository.countBy({ costEstimateId: id })) {
+      await this.recalculateTotals(id);
+    }
     return this.findOne(companyId, id);
   }
 
@@ -547,10 +552,15 @@ export class CostEstimateService {
     });
 
     const directCost = materialCost + laborCost + equipmentCost + subcontractorCost;
-    const indirectCost = overheadCost;
     const estimate = await this.costEstimateRepository.findOne({
       where: { id: costEstimateId },
     });
+    // Works and office overhead are percentages on top of all lines.
+    const share = estimate as { [field: string]: unknown } | null;
+    const overheadPercent =
+      (Number(share?.manufacturingOverheadPercent) || 0) +
+      (Number(share?.administrativeOverheadPercent) || 0);
+    const indirectCost = overheadCost + ((directCost + overheadCost) * overheadPercent) / 100;
 
     if (estimate) {
       const contingency =

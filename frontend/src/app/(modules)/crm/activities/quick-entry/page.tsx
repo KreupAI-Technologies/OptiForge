@@ -16,6 +16,7 @@ export default function ActivityQuickEntryPage() {
     subject: string;
     notes: string;
     outcome?: string;
+    priority?: string;
     duration?: number;
     scheduledDate?: Date;
   }) => {
@@ -38,6 +39,7 @@ export default function ActivityQuickEntryPage() {
         relatedId: contact?.id,
         relatedTo: contact ? contact.company || contact.name : undefined,
         outcome: activity.outcome || undefined,
+        priority: activity.priority || undefined,
         // The entry's call timer counts seconds; activities store minutes.
         durationMinutes: activity.duration ? Math.max(1, Math.round(activity.duration / 60)) : undefined,
         scheduledAt: activity.scheduledDate ? activity.scheduledDate.toISOString() : undefined,

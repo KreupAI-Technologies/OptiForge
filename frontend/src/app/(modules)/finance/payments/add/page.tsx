@@ -1,5 +1,6 @@
 'use client';
 
+import { companyCurrency } from '@/lib/currency';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -465,6 +466,8 @@ function PaymentAddForm() {
         chequeNumber: formData.paymentMethod === 'check' ? formData.checkNumber : undefined,
         chequeDate: formData.paymentMethod === 'check' ? formData.checkDate : undefined,
         transactionReference: reference || undefined,
+        transactionDate: formData.transactionDate || undefined,
+        transactionFee: formData.transactionFee || 0,
         notes: [formData.notes, formData.internalNotes && `Internal: ${formData.internalNotes}`].filter(Boolean).join('\n') || undefined,
         invoiceAllocations: selected.map((inv) => ({
           invoiceId: inv.id,
@@ -637,7 +640,7 @@ function PaymentAddForm() {
                           </div>
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Outstanding</p>
-                            <p className="font-semibold text-orange-700">INR {(party.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
+                            <p className="font-semibold text-orange-700">{companyCurrency()} {(party.outstandingAmount ?? 0).toLocaleString('en-IN')}</p>
                           </div>
                         </div>
                       </div>
@@ -662,7 +665,7 @@ function PaymentAddForm() {
                   <div>
                     <p className="text-blue-700">Outstanding Amount</p>
                     <p className="font-semibold text-orange-700">
-                      INR {(selectedParty.outstandingAmount ?? 0).toLocaleString('en-IN')}
+                      {companyCurrency()} {(selectedParty.outstandingAmount ?? 0).toLocaleString('en-IN')}
                     </p>
                   </div>
                 </div>
@@ -708,7 +711,7 @@ function PaymentAddForm() {
                           <div className="text-right">
                             <p className="text-sm text-gray-500">Balance</p>
                             <p className="font-semibold text-orange-700">
-                              INR {(invoice.balanceAmount ?? 0).toLocaleString('en-IN')}
+                              {companyCurrency()} {(invoice.balanceAmount ?? 0).toLocaleString('en-IN')}
                             </p>
                           </div>
                         </div>
@@ -721,7 +724,7 @@ function PaymentAddForm() {
                             <div className="flex items-center space-x-3">
                               <div className="relative flex-1">
                                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-                                  INR
+                                  {companyCurrency()}
                                 </span>
                                 <input
                                   type="number"
@@ -757,7 +760,7 @@ function PaymentAddForm() {
                     <p className="text-sm text-gray-600">Total Payment Amount</p>
                     <p className="text-xs text-gray-600 mt-1">{selectedInvoicesCount} invoice(s) selected</p>
                   </div>
-                  <p className="text-xl font-semibold text-gray-900">INR {totalAllocated.toLocaleString('en-IN')}</p>
+                  <p className="text-xl font-semibold text-gray-900">{companyCurrency()} {totalAllocated.toLocaleString('en-IN')}</p>
                 </div>
               </div>
             </div>
@@ -809,7 +812,7 @@ function PaymentAddForm() {
                         <option value="">Select a bank account</option>
                         {bankAccountsList.map((account) => (
                           <option key={account.id} value={account.id}>
-                            {account.bankName} - {account.accountNumber} (Balance: INR{' '}
+                            {account.bankName} - {account.accountNumber} (Balance: {companyCurrency()}{' '}
                             {(account.balance ?? 0).toLocaleString('en-IN')})
                           </option>
                         ))}
@@ -1007,7 +1010,7 @@ function PaymentAddForm() {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Transaction Fee</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">INR</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{companyCurrency()}</span>
                       <input
                         type="number"
                         value={formData.transactionFee}
@@ -1022,7 +1025,7 @@ function PaymentAddForm() {
                   <div className="flex items-end">
                     <div className="w-full rounded-lg px-3 py-2 bg-white border border-gray-200">
                       <p className="text-sm text-gray-600">Net Amount</p>
-                      <p className="text-xl font-semibold text-gray-900">INR {netAmount.toLocaleString('en-IN')}</p>
+                      <p className="text-xl font-semibold text-gray-900">{companyCurrency()} {netAmount.toLocaleString('en-IN')}</p>
                     </div>
                   </div>
                 </div>

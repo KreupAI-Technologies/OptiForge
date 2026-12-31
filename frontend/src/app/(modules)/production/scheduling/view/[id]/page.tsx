@@ -8,6 +8,7 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import { exportToCsv } from '@/lib/export';
 import { dateText } from '@/lib/date-text';
+import { scheduleFigures } from '@/lib/schedule-sequence';
 import {
   Calendar,
   Clock,
@@ -55,7 +56,8 @@ interface ScheduledWorkOrder {
   priority: number;
   dependencies: string[];
   isCriticalPath: boolean;
-  slackTime: number;
+  /** Hours the order can slip; null when it has no dates. */
+  slackTime: number | null;
 }
 
 interface ResourceAllocation {
@@ -129,12 +131,12 @@ interface Schedule {
   optimizationCriteria: string[];
   totalWorkOrders: number;
   scheduledHours: number;
-  resourceUtilization: number;
+  /** Share of the period the work centres are booked; null when nothing says. */
+  resourceUtilization: number | null;
   criticalPathDuration: number;
   workOrders: ScheduledWorkOrder[];
   constraints: Constraint[];
   completionDate: string;
-  feasibilityScore: number;
 }
 
 export default function ProductionSchedulingViewPage() {
@@ -153,8 +155,8 @@ export default function ProductionSchedulingViewPage() {
   const emptySchedule: Schedule = {
     id: scheduleId, scheduleNumber: '', name: '', startDate: '', endDate: '', status: 'draft',
     createdBy: '', createdDate: '', planningHorizon: 0, schedulingMethod: '', capacityType: '',
-    optimizationCriteria: [], totalWorkOrders: 0, scheduledHours: 0, resourceUtilization: 0,
-    criticalPathDuration: 0, workOrders: [], constraints: [], completionDate: '', feasibilityScore: 0,
+    optimizationCriteria: [], totalWorkOrders: 0, scheduledHours: 0, resourceUtilization: null,
+    criticalPathDuration: 0, workOrders: [], constraints: [], completionDate: '', 
   };
   const [schedule, setSchedule] = useState<Schedule>(emptySchedule);
   const [scheduleSource, setScheduleSource] = useState<'schedule' | 'line' | null>(null);
@@ -186,15 +188,22 @@ export default function ProductionSchedulingViewPage() {
       const startDate = sch.startDate || starts[0] || '';
       const endDate = sch.endDate || ends[ends.length - 1] || '';
       const scheduledHours = sch.scheduledHours || wos.reduce((t, w) => t + (Number(w.estimatedHours) || 0), 0);
+      const figures = scheduleFigures(wos);
       setSchedule({
         ...sch,
+        workOrders: wos.map((w) => ({
+          ...w,
+          slackTime: figures.slack.get(w.id) ?? null,
+          isCriticalPath: figures.slack.get(w.id) === 0,
+        })),
+        resourceUtilization: sch.resourceUtilization ?? figures.utilization,
         startDate,
         endDate,
         completionDate: ends[ends.length - 1] || endDate,
         planningHorizon: startDate && endDate ? Math.max(1, Math.ceil(hoursBetween(startDate, endDate) / 24)) : 0,
         totalWorkOrders: sch.totalWorkOrders || wos.length,
         scheduledHours,
-        criticalPathDuration: startDate && ends.length ? hoursBetween(startDate, ends[ends.length - 1]) : 0,
+        criticalPathDuration: figures.spanHours,
       });
       setScheduleSource(source);
     };
@@ -229,8 +238,7 @@ export default function ProductionSchedulingViewPage() {
               optimizationCriteria: ps.isOptimized ? ['Minimize average completion time'] : [],
               totalWorkOrders: Number(ps.totalWorkOrders ?? 0),
               scheduledHours: Number(ps.totalScheduledHours ?? 0),
-              resourceUtilization: Number(ps.utilizationPercentage ?? 0),
-              feasibilityScore: Math.round(Number(ps.optimizationScore ?? 0)),
+              resourceUtilization: Number(ps.utilizationPercentage) || null,
               workOrders: items
                 .slice()
                 .sort((x, y) => (x.sequence ?? 0) - (y.sequence ?? 0))
@@ -694,7 +702,7 @@ export default function ProductionSchedulingViewPage() {
             <Layers className="w-4 h-4 text-blue-600" />
           </div>
           <div className="text-xl font-semibold text-gray-900">{schedule.totalWorkOrders}</div>
-          <div className="text-sm text-gray-500 mt-1">Across {resourceAllocations.length} work centers</div>
+          <div className="text-sm text-gray-500 mt-1">On {new Set(schedule.workOrders.map((w) => w.workCenter).filter(Boolean)).size} work centers</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -711,11 +719,8 @@ export default function ProductionSchedulingViewPage() {
             <span className="text-gray-600 text-sm">Resource Utilization</span>
             <TrendingUp className="w-4 h-4 text-green-600" />
           </div>
-          <div className="text-xl font-semibold text-gray-900">{schedule.resourceUtilization}%</div>
-          <div className="text-sm text-green-600 mt-1 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" />
-            Optimal range (75-90%)
-          </div>
+          <div className="text-xl font-semibold text-gray-900">{schedule.resourceUtilization === null ? '—' : `${schedule.resourceUtilization}%`}</div>
+          <div className="text-sm text-gray-500 mt-1">Share of the period the work centres are booked</div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -724,7 +729,7 @@ export default function ProductionSchedulingViewPage() {
             <Zap className="w-4 h-4 text-orange-600" />
           </div>
           <div className="text-xl font-semibold text-gray-900">{schedule.criticalPathDuration} hrs</div>
-          <div className="text-sm text-gray-500 mt-1">Minimum completion time</div>
+          <div className="text-sm text-gray-500 mt-1">First start to last finish</div>
         </div>
       </div>
 
@@ -908,14 +913,16 @@ export default function ProductionSchedulingViewPage() {
                           <td>
                             <span
                               className={`px-2 py-1 rounded font-medium ${
-                                wo.slackTime === 0
+                                wo.slackTime === null
+                                  ? 'bg-gray-100 text-gray-600'
+                                  : wo.slackTime === 0
                                   ? 'bg-red-100 text-red-800'
                                   : wo.slackTime < 8
                                   ? 'bg-yellow-100 text-yellow-800'
                                   : 'bg-green-100 text-green-800'
                               }`}
                             >
-                              {wo.slackTime}h
+                              {wo.slackTime === null ? '—' : `${wo.slackTime}h`}
                             </span>
                           </td>
                         </tr>
@@ -926,6 +933,7 @@ export default function ProductionSchedulingViewPage() {
               </div>
 
               {/* Constraints Applied */}
+              {(schedule.constraints ?? []).length > 0 && (
               <div>
                 <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
                   Constraints Applied
@@ -955,6 +963,7 @@ export default function ProductionSchedulingViewPage() {
                   ))}
                 </div>
               </div>
+              )}
             </div>
           )}
 

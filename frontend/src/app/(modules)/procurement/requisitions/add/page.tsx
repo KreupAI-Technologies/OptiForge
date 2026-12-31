@@ -298,6 +298,7 @@ export default function AddRequisitionPage() {
     description: form.notes,
     department: form.department,
     priority: priorityToDto[form.priority],
+    requestDate: form.requestDate || undefined,
     requiredDate: form.deliveryDate,
     currency: form.currencyCode,
     justification: form.justification,
@@ -314,6 +315,7 @@ export default function AddRequisitionPage() {
       contactPerson: form.contactPerson,
       contactPhone: form.contactPhone,
       alternativeOptions: form.alternativeOptions,
+      budgetAvailable: form.budgetAvailable || undefined,
     },
     items: (form.items ?? []).map(i => ({
       itemId: i.itemId || i.itemCode,

@@ -4,6 +4,7 @@ import { announceEvent } from '../../../common/events/announce';
 import { WorkflowEventType } from '../../workflow/events/event-types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager, In } from 'typeorm';
+import { foldExtraFields } from '../../../common/validation/extra-fields';
 import { nextSequentialNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { BankAccount } from '../entities/bank-account.entity';
@@ -68,7 +69,7 @@ export class PaymentService {
       const paymentNumber = await this.generatePaymentNumber(manager, createDto.paymentType);
 
       const payment = manager.create(Payment, {
-        ...createDto,
+        ...foldExtraFields(Payment, createDto),
         paymentNumber,
         baseCurrencyAmount: createDto.amount * (createDto.exchangeRate || 1),
         status: PaymentStatus.DRAFT,

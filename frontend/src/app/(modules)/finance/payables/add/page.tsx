@@ -291,6 +291,7 @@ export default function AddPayablePage() {
         invoiceDate: formData.billDate,
         dueDate: formData.dueDate || undefined,
         paymentTerms: formData.paymentTerms,
+        creditDays: formData.creditPeriod,
         gstMode: (formData.lineItems ?? []).some((l) => l.igst > 0) ? 'inter' : 'intra',
         lineItems: lines,
         notes: formData.notes || undefined,

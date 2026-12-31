@@ -92,6 +92,9 @@ export class PurchaseRequisitionResponseDto {
   @ApiPropertyOptional()
   notes?: string;
 
+  @ApiPropertyOptional({ description: 'Contact, delivery place and other details of the form' })
+  customFields?: Record<string, unknown> | null;
+
   @ApiPropertyOptional()
   createdBy?: string;
 

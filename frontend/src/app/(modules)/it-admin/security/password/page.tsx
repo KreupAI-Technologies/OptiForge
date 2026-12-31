@@ -65,6 +65,8 @@ interface UserPasswordStatus {
   locked: boolean;
 }
 
+const text = (value: unknown, fallback: string) => (typeof value === 'string' && value ? value : fallback);
+
 const PasswordPolicyPage = () => {
   const [activeTab, setActiveTab] = useState('policy');
   const [showTestPassword, setShowTestPassword] = useState(false);
@@ -115,8 +117,13 @@ const PasswordPolicyPage = () => {
         if (!mounted || !dto) return;
         setPolicy((prev) => ({
           ...prev,
+          name: text(dto.extra?.name, prev.name),
+          description: text(dto.extra?.description, prev.description),
+          enabled: dto.extra?.enabled !== false,
           rules: {
             ...prev.rules,
+            preventCommonPasswords: Boolean(dto.extra?.preventCommonPasswords),
+            preventUserInfo: Boolean(dto.extra?.preventUserInfo),
             minLength: dto.minLength ?? prev.rules.minLength,
             maxLength: dto.maxLength ?? prev.rules.maxLength,
             requireUppercase: dto.requireUppercase ?? prev.rules.requireUppercase,
@@ -125,16 +132,17 @@ const PasswordPolicyPage = () => {
             requireSpecialChars: dto.requireSpecialChars ?? prev.rules.requireSpecialChars,
           },
           expiry: {
-            ...prev.expiry,
-            days: dto.expiryDays ?? prev.expiry.days,
+            enabled: (dto.expiryDays ?? 0) > 0,
+            days: dto.expiryDays || prev.expiry.days,
+            warningDays: Number(dto.extra?.warningDays ?? prev.expiry.warningDays),
           },
           history: {
-            ...prev.history,
-            remember: dto.historyCount ?? prev.history.remember,
+            enabled: (dto.historyCount ?? 0) > 0,
+            remember: dto.historyCount || prev.history.remember,
           },
           lockout: {
-            ...prev.lockout,
-            attempts: dto.lockoutThreshold ?? prev.lockout.attempts,
+            enabled: (dto.lockoutThreshold ?? 0) > 0,
+            attempts: dto.lockoutThreshold || prev.lockout.attempts,
             duration: dto.lockoutDurationMinutes ?? prev.lockout.duration,
           },
         }));
@@ -282,10 +290,19 @@ const PasswordPolicyPage = () => {
         requireLowercase: policy.rules.requireLowercase,
         requireNumbers: policy.rules.requireNumbers,
         requireSpecialChars: policy.rules.requireSpecialChars,
-        expiryDays: policy.expiry.days,
-        historyCount: policy.history.remember,
-        lockoutThreshold: policy.lockout.attempts,
+        // A rule that is switched off is kept as 0.
+        expiryDays: policy.expiry.enabled ? policy.expiry.days : 0,
+        historyCount: policy.history.enabled ? policy.history.remember : 0,
+        lockoutThreshold: policy.lockout.enabled ? policy.lockout.attempts : 0,
         lockoutDurationMinutes: policy.lockout.duration,
+        extra: {
+          name: policy.name,
+          description: policy.description,
+          enabled: policy.enabled,
+          warningDays: policy.expiry.warningDays,
+          preventCommonPasswords: policy.rules.preventCommonPasswords,
+          preventUserInfo: policy.rules.preventUserInfo,
+        },
       });
       setPolicyBanner({ type: 'success', text: 'Password policy saved successfully.' });
     } catch (e) {
@@ -741,6 +758,12 @@ const PasswordPolicyPage = () => {
                     <span className="text-sm font-medium text-gray-700">Enable account lockout</span>
                   </label>
                 </div>
+
+                {!policy.lockout.enabled && (
+                  <p className="text-xs text-gray-600">
+                    Without a rule of your own, the built-in lock after repeated wrong passwords still applies.
+                  </p>
+                )}
 
                 {policy.lockout.enabled && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

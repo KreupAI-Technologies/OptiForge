@@ -8,6 +8,7 @@ import { BOMItem } from '../entities/bom-item.entity';
 import { MaterialRequirement } from '../entities/material-requirement.entity';
 import { PlannedOrder } from '../entities/planned-order.entity';
 import { ShortageRecord } from '../entities/shortage-record.entity';
+import { Item } from '../../core/entities/item.entity';
 import { StockBalance } from '../../inventory/entities/stock-balance.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -192,6 +193,18 @@ export class MRPRunService {
           );
         }
 
+        const items = new Map(
+          componentIds.length &&
+          (run.parameters?.includeSafetyStock || run.parameters?.includeLeadTimeOffset)
+            ? (
+                await manager.getRepository(Item).find({
+                  where: { id: In(componentIds) },
+                  select: { id: true, safetyStock: true, leadTimeDays: true },
+                })
+              ).map((i) => [i.id, i] as const)
+            : [],
+        );
+
         // Planned orders that earlier runs' users firmed or released are kept
         // (only unfirmed output is replaced below), so they are supply already
         // on its way: net them, or every run suggests the same order again. A
@@ -218,7 +231,12 @@ export class MRPRunService {
           scheduledReceipts.set(po.itemId, list);
         }
 
-        const requirements = computeMaterialRequirements(demand, freeStock, { scheduledReceipts });
+        const requirements = computeMaterialRequirements(demand, freeStock, {
+          scheduledReceipts,
+          safetyStock: run.parameters?.includeSafetyStock
+            ? new Map([...items].map(([itemId, i]) => [itemId, Number(i.safetyStock) || 0]))
+            : undefined,
+        });
 
         // Replace the unfirmed output of earlier runs.
         await manager.getRepository(MaterialRequirement).delete({ mrpRunId: Not(IsNull()) });
@@ -270,6 +288,10 @@ export class MRPRunService {
 
           const orderType = PLANNED_ORDER_TYPE[req.supplyType];
           const dueDate = req.shortageDate ?? req.requiredDate;
+          // With lead times on, the order has to go out that much earlier.
+          const leadTime = run.parameters?.includeLeadTimeOffset
+            ? Number(items.get(req.itemId)?.leadTimeDays) || 0
+            : 0;
           if (orderType && req.plannedOrderQuantity > 0) {
             const orderNumber = await nextDocumentNumber(manager, PlannedOrder, 'orderNumber', {
               format: (n) => `PLO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
@@ -285,7 +307,7 @@ export class MRPRunService {
                 itemName: req.itemName,
                 quantity: req.plannedOrderQuantity,
                 uom: req.uom || 'PCS',
-                plannedStartDate: dueDate,
+                plannedStartDate: leadTime > 0 ? addDays(dueDate, -leadTime) : dueDate,
                 plannedEndDate: dueDate,
                 dueDate,
                 demandSources: req.pegging.map((p) => ({

@@ -4,11 +4,13 @@ import {
   IsDateString,
   IsEmail,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   MaxLength,
+  Max,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -111,6 +113,56 @@ export class RFQVendorInputDto {
   email?: string;
 }
 
+/** What the vendors are asked to quote under. */
+export class RFQCommercialTermsDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  paymentTerms?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  deliveryTerms?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  incoterms?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  inspectionRequirements?: string;
+}
+
+/** Weight of each criterion in percent. */
+export class RFQEvaluationWeightsDto {
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  price?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  quality?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  deliveryTime?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  paymentTerms?: number;
+}
+
 export class CreateRFQDto {
   @ApiProperty()
   @IsString()
@@ -172,6 +224,27 @@ export class CreateRFQDto {
   @IsString()
   @MaxLength(10000)
   terms?: string;
+
+  @IsOptional()
+  @IsDateString()
+  issueDate?: string;
+
+  /** How many days a quote has to stay valid. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3650)
+  validityDays?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RFQCommercialTermsDto)
+  commercialTerms?: RFQCommercialTermsDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RFQEvaluationWeightsDto)
+  evaluationCriteria?: RFQEvaluationWeightsDto;
 
   @ApiProperty({ type: [RFQItemInputDto] })
   @IsArray()
@@ -262,6 +335,27 @@ export class UpdateRFQDto {
   @IsString()
   @MaxLength(10000)
   terms?: string;
+
+  @IsOptional()
+  @IsDateString()
+  issueDate?: string;
+
+  /** How many days a quote has to stay valid. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3650)
+  validityDays?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RFQCommercialTermsDto)
+  commercialTerms?: RFQCommercialTermsDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => RFQEvaluationWeightsDto)
+  evaluationCriteria?: RFQEvaluationWeightsDto;
 
   @ApiPropertyOptional({ type: [RFQItemInputDto] })
   @IsOptional()

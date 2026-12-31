@@ -381,6 +381,14 @@ class BOMService {
       bomType?: BOMType;
       uom?: string;
       quantity?: number;
+      batchSize?: number;
+      /** The version as typed, such as V1.1; the server counts versions itself. */
+      versionLabel?: string;
+      revision?: string;
+      drawingNumber?: string;
+      effectiveFrom?: string;
+      leadTimeDays?: number;
+      scrapPercentage?: number;
       description?: string;
       components: Array<{
         itemCode: string;

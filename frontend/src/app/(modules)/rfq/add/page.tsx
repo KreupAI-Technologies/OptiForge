@@ -330,6 +330,10 @@ export default function AddRFQPage() {
     currency: companyCurrency(),
     notes: formData.notesToVendors || undefined,
     terms: formData.termsAndConditions || undefined,
+    issueDate: formData.issueDate || undefined,
+    validityDays: formData.validityPeriod || undefined,
+    commercialTerms: formData.commercialTerms,
+    evaluationCriteria: formData.evaluationCriteria,
     items: (formData.items ?? []).map((it) => ({
       itemId: it.itemCode || it.id,
       itemCode: it.itemCode || undefined,

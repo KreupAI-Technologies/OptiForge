@@ -106,8 +106,18 @@ export interface SuggestedReply {
   articles: Array<{ id: string; title: string; articleNumber: string }>;
 }
 
-export const CONDITION_FIELDS = ['Priority', 'Status', 'Channel', 'Ticket Type', 'Category', 'Subject', 'Description', 'Tags', 'Customer', 'Team'];
-export const CONDITION_OPERATORS = ['equals', 'not equals', 'contains', 'not contains', 'in', 'starts with'];
+export const CONDITION_FIELDS = ['Priority', 'Status', 'Channel', 'Ticket Type', 'Category', 'Subject', 'Description', 'Tags', 'Customer', 'Team', 'Escalation Level', 'Time Used %', 'Hours Since Created', 'Hours In Status'];
+/** What time alone changes: the server checks the rules that wait on these every 5 minutes. */
+export const CLOCK_FIELDS = ['Time Used %', 'Hours Since Created', 'Hours In Status'];
+export const CLOCK_TRIGGERS = ['SLA Threshold', 'Time-based'];
+/** Why a rule of this trigger does not run by itself, or null when it does. Same test as the server's runsByItself. */
+export const whyNotAutomatic = (trigger: { type: string; conditions: string[]; criteria?: RuleCondition[] } | null | undefined): string | null => {
+  const criteria = trigger?.criteria ?? [];
+  if (CLOCK_TRIGGERS.includes(trigger?.type ?? ''))
+    return criteria.some((c) => CLOCK_FIELDS.includes(c.field)) ? null : `Add a condition on ${CLOCK_FIELDS.join(', ')}, so the rule knows how long to wait.`;
+  return criteria.length || !trigger?.conditions?.length ? null : 'Described in text only: add conditions the server can check.';
+};
+export const CONDITION_OPERATORS = ['equals', 'not equals', 'contains', 'not contains', 'in', 'starts with', 'at least'];
 /** The choices plus the stored value, so a select never shows a choice the record does not hold. */
 export const withCurrent = (choices: string[], current: string | null | undefined) =>
   !current || choices.includes(current) ? choices : [...choices, current];

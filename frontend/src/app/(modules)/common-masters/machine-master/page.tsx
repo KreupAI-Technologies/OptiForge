@@ -51,9 +51,11 @@ export default function MachineMasterPage() {
           id: String(m.id ?? ''),
           machineCode: m.machineCode ?? m.code ?? '',
           machineName: m.machineName ?? m.name ?? '',
-          machineType: (m.machineType ?? 'cutting') as Machine['machineType'],
+          machineType: (m.details?.machineType ?? '') as Machine['machineType'],
           category: (m.category ?? 'production') as Machine['category'],
           manufacturer: m.manufacturer ?? '',
+          capacityText: typeof m.capacity === 'string' ? m.capacity : '',
+          details: m.details ?? {},
           model: m.model ?? '',
           serialNumber: m.serialNumber ?? '',
           location: m.location ?? '',
@@ -151,7 +153,7 @@ export default function MachineMasterPage() {
       machineType: machine.machineType,
       manufacturer: machine.manufacturer,
       model: machine.model,
-      capacity: machine.capacity?.unit ?? '',
+      capacity: machine.capacityText ?? '',
       status: machine.operationalStatus,
     });
     setEditingId(machine.id);
@@ -171,6 +173,10 @@ export default function MachineMasterPage() {
         model: form.model,
         capacity: form.capacity,
         status: form.status,
+        details: {
+          ...machines.find((m) => m.id === editingId)?.details,
+          machineType: form.machineType,
+        },
       };
       if (editingId) {
         await manufacturingMastersService.updateMachine(editingId, base);
@@ -318,7 +324,11 @@ export default function MachineMasterPage() {
       header: 'Capacity',
       accessor: 'capacity',
       sortable: false,
-      render: (value) => (
+      render: (value, row) => row.capacityText ? (
+        <div className="text-sm font-medium text-gray-900">{row.capacityText}</div>
+      ) : !value.perHour && !value.perDay ? (
+        <span className="text-gray-400">Not set</span>
+      ) : (
         <div className="text-sm">
           <div className="font-medium text-gray-900">{value.perHour} {value.unit}/hr</div>
           <div className="text-xs text-gray-500">{value.perDay} {value.unit}/day</div>

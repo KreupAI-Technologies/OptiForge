@@ -23,6 +23,13 @@ interface FormState {
   assignedTeam: string;
   assignedTo: string;
   resolutionNotes: string;
+  affectedService: string;
+  affectedUsers: string;
+  downtimeMinutes: string;
+  contactEmail: string;
+  contactPhone: string;
+  businessImpact: string;
+  workaround: string;
 }
 
 export default function IncidentEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
@@ -58,6 +65,13 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
             assignedTeam: i.assignedTeam || i.assignedGroup || '',
             assignedTo: i.assignedTo || '',
             resolutionNotes: i.resolutionNotes || '',
+            affectedService: i.affectedService || '',
+            affectedUsers: i.affectedUsers != null ? String(i.affectedUsers) : '',
+            downtimeMinutes: i.downtimeMinutes != null ? String(i.downtimeMinutes) : '',
+            contactEmail: i.details?.contactEmail || '',
+            contactPhone: i.details?.contactPhone || '',
+            businessImpact: i.details?.businessImpact || '',
+            workaround: i.details?.workaround || '',
           });
         }
       } catch (err) {
@@ -94,6 +108,15 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
         assignedGroup: form.assignedTeam || undefined,
         assignedTo: form.assignedTo || undefined,
         resolutionNotes: form.resolutionNotes || undefined,
+        affectedService: form.affectedService,
+        affectedUsers: form.affectedUsers === '' ? null : Number(form.affectedUsers),
+        downtimeMinutes: form.downtimeMinutes === '' ? null : Number(form.downtimeMinutes),
+        details: {
+          contactEmail: form.contactEmail,
+          contactPhone: form.contactPhone,
+          businessImpact: form.businessImpact,
+          workaround: form.workaround,
+        },
         companyId: COMPANY_ID,
       });
       router.push('/support/incidents');
@@ -216,6 +239,42 @@ export default function IncidentEditPage({ params: paramsPromise }: { params: Pr
               <label className={labelCls}>Assigned To</label>
               <input type="text" value={form.assignedTo} onChange={(e) => update('assignedTo', e.target.value)} className={inputCls} />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div>
+              <label className={labelCls}>Affected Services</label>
+              <input type="text" value={form.affectedService} onChange={(e) => update('affectedService', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Affected Users</label>
+              <input type="number" min={0} step={1} value={form.affectedUsers} onChange={(e) => update('affectedUsers', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Downtime (minutes)</label>
+              <input type="number" min={0} step={1} value={form.downtimeMinutes} onChange={(e) => update('downtimeMinutes', e.target.value)} className={inputCls} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div>
+              <label className={labelCls}>Contact Email</label>
+              <input type="email" value={form.contactEmail} onChange={(e) => update('contactEmail', e.target.value)} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Contact Phone</label>
+              <input type="tel" value={form.contactPhone} onChange={(e) => update('contactPhone', e.target.value)} className={inputCls} />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Business Impact</label>
+            <textarea value={form.businessImpact} onChange={(e) => update('businessImpact', e.target.value)} rows={2} className={inputCls} />
+          </div>
+
+          <div>
+            <label className={labelCls}>Workaround</label>
+            <textarea value={form.workaround} onChange={(e) => update('workaround', e.target.value)} rows={2} className={inputCls} />
           </div>
 
           <div>

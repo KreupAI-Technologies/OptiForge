@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { formFromPO, poFieldsFromForm } from '@/lib/po-form';
 import { purchaseOrderService } from '@/services/purchase-order.service';
 import { apiErrorMessage } from '@/services/purchase-requisition.service';
 import {
@@ -91,6 +92,11 @@ interface POFormData {
   discountValue: string;
   notes: string;
   termsConditions: string;
+  insuranceRequired: boolean;
+  insuranceDetails: string;
+  packagingRequirements: string;
+  approvalRequired: boolean;
+  approver: string;
 }
 
 // Vendor record shape used by the PO form (populated from the live vendors endpoint).
@@ -217,6 +223,11 @@ export default function EditPurchaseOrderPage() {
     discountValue: '0',
     notes: '',
     termsConditions: '',
+    insuranceRequired: false,
+    insuranceDetails: '',
+    packagingRequirements: '',
+    approvalRequired: false,
+    approver: '',
   });
 
   // Load the existing purchase order.
@@ -231,21 +242,17 @@ export default function EditPurchaseOrderPage() {
         setPoNumber(po.poNumber || poId);
         setFormData((prev) => ({
           ...prev,
+          ...formFromPO(po),
           vendorName: po.vendorName || prev.vendorName,
           poDate: (po.orderDate || '').split('T')[0] || prev.poDate,
           expectedDelivery: (po.deliveryDate || '').split('T')[0] || prev.expectedDelivery,
           paymentTerms: po.paymentTerms || prev.paymentTerms,
-          requisitionRef: po.prReference || prev.requisitionRef,
-          rfqRef: po.rfqReference || prev.rfqRef,
-          vendorContact: po.vendorContact || prev.vendorContact,
-          notes: po.notes ?? prev.notes,
-          termsConditions: po.terms ?? prev.termsConditions,
           lineItems: (po.items ?? []).length
             ? (po.items ?? []).map((it) => ({
                 id: it.id || Math.random().toString(36).substr(2, 9),
                 itemCode: it.itemCode || it.itemId || '',
                 description: it.itemName || it.description || '',
-                hsn: '',
+                hsn: po.formDetails?.hsn?.[it.itemCode || it.itemName] ?? '',
                 quantity: String(it.quantity ?? 1),
                 unit: it.unit || listStart('units'),
                 unitPrice: String(it.unitPrice ?? 0),
@@ -287,10 +294,12 @@ export default function EditPurchaseOrderPage() {
       updateFormData('vendorPhone', vendor.phone);
 
       // Update vendor address
-      updateAddress('vendorAddress', 'street', addressParts.slice(0, -3).join(', '));
-      updateAddress('vendorAddress', 'city', addressParts[addressParts.length - 3]);
-      updateAddress('vendorAddress', 'state', addressParts[addressParts.length - 2]);
-      updateAddress('vendorAddress', 'pincode', addressParts[addressParts.length - 1]);
+      // "street, city, state, pin" is split; any other address stays whole.
+      const split = addressParts.length >= 4;
+      updateAddress('vendorAddress', 'street', split ? addressParts.slice(0, -3).join(', ') : vendor.address ?? '');
+      updateAddress('vendorAddress', 'city', split ? addressParts[addressParts.length - 3] : '');
+      updateAddress('vendorAddress', 'state', split ? addressParts[addressParts.length - 2] : '');
+      updateAddress('vendorAddress', 'pincode', split ? addressParts[addressParts.length - 1] : '');
 
       // Auto-determine tax type based on state
       const taxType = taxTypeFor(vendor.gst);
@@ -460,11 +469,12 @@ export default function EditPurchaseOrderPage() {
     try {
       setSaving(true);
       await purchaseOrderService.updatePurchaseOrder(poId, {
+        ...poFieldsFromForm(formData),
         vendorId: matchedVendor?.id || undefined,
         vendorName: matchedVendor ? formData.vendorName : undefined,
         deliveryDate: formData.expectedDelivery || undefined,
         paymentTerms: formData.paymentTerms || undefined,
-        currency: companyCurrency(),
+        currency: docCurrency || companyCurrency(),
         items: (formData.lineItems ?? []).map((it) => ({
           itemId: it.itemCode || it.description,
           itemCode: it.itemCode || it.description,

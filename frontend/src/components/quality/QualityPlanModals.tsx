@@ -539,6 +539,7 @@ export const EditQualityPlanModal: React.FC<EditQualityPlanModalProps> = ({ isOp
       inspectionPoints,
       acceptanceCriteria: acceptanceCriteria.filter(c => c.trim() !== ''),
       status: saveType === 'draft' ? 'draft' : saveType === 'review' ? 'under_review' : 'active',
+      ...(changeNote.trim() ? { changeNote: changeNote.trim() } : {}),
     };
     onSave(planData, saveType);
     onClose();

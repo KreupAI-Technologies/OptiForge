@@ -15,6 +15,7 @@ import {
   CreateRFQDto,
   EvaluateRFQQuoteDto,
   RecordRFQQuoteDto,
+  RFQCommercialTermsDto,
   RFQItemInputDto,
   RFQListQueryDto,
   RFQVendorInputDto,
@@ -38,7 +39,17 @@ interface RFQExtras {
   cancelledAt?: string;
   awardedQuoteId?: string;
   awardedBy?: string;
+  validityDays?: number;
+  incoterms?: string;
 }
+
+const EVALUATION_LABELS = {
+  price: 'Price',
+  quality: 'Quality',
+  deliveryTime: 'Delivery time',
+  paymentTerms: 'Payment terms',
+} as const;
+type EvaluationKey = keyof typeof EVALUATION_LABELS;
 
 export interface RFQQuoteView {
   id: string;
@@ -124,6 +135,9 @@ export interface RFQView {
   convertedToPONumber?: string;
   notes?: string;
   terms?: string;
+  validityDays?: number;
+  commercialTerms?: RFQCommercialTermsDto;
+  evaluationCriteria?: Record<EvaluationKey, number>;
   createdAt: string;
   updatedAt: string;
 }
@@ -188,7 +202,7 @@ export class RFQService {
     const user = actor();
     const rfq = this.rfqRepository.create({
       rfqNumber: await this.generateRFQNumber(),
-      rfqDate: new Date(),
+      rfqDate: dto.issueDate ? new Date(dto.issueDate) : new Date(),
       submissionDeadline: new Date(dto.responseDeadline),
       status: RFQStatus.DRAFT,
       rfqType: RFQType.STANDARD,
@@ -211,6 +225,7 @@ export class RFQService {
       } satisfies RFQExtras,
       createdBy: user.name,
     });
+    this.applyTerms(rfq, dto);
     rfq.quotationsPending = rfq.vendors.length;
     const saved = await this.rfqRepository.save(rfq);
     return this.toView(saved, []);
@@ -296,6 +311,8 @@ export class RFQService {
       }),
       ...(dto.projectId !== undefined && { projectId: dto.projectId }),
     };
+    if (dto.issueDate) rfq.rfqDate = new Date(dto.issueDate);
+    this.applyTerms(rfq, dto);
     rfq.updatedBy = actor().name;
     return this.toView(await this.rfqRepository.save(rfq), []);
   }
@@ -811,6 +828,39 @@ export class RFQService {
     };
   }
 
+  /** Commercial terms, quote validity and evaluation weights, on create and edit alike. */
+  private applyTerms(rfq: RFQ, dto: CreateRFQDto | UpdateRFQDto): void {
+    const c = dto.commercialTerms ?? {};
+    if (c.paymentTerms !== undefined) rfq.paymentTerms = c.paymentTerms;
+    if (c.deliveryTerms !== undefined) rfq.deliveryTerms = c.deliveryTerms;
+    if (c.inspectionRequirements !== undefined) rfq.qualityRequirements = c.inspectionRequirements;
+    rfq.customFields = {
+      ...this.extras(rfq),
+      ...(c.incoterms !== undefined && { incoterms: c.incoterms }),
+      ...(dto.validityDays !== undefined && { validityDays: dto.validityDays }),
+    } satisfies RFQExtras;
+    if (dto.evaluationCriteria) {
+      const weights = dto.evaluationCriteria;
+      rfq.evaluationCriteria = (Object.keys(EVALUATION_LABELS) as EvaluationKey[]).map((key) => ({
+        criterion: EVALUATION_LABELS[key],
+        weightage: num(weights[key]),
+        description: '',
+      }));
+    }
+  }
+
+  private evaluationWeights(rfq: RFQ): Record<EvaluationKey, number> | undefined {
+    if (!rfq.evaluationCriteria?.length) return undefined;
+    const weightOf = (key: EvaluationKey) =>
+      num(rfq.evaluationCriteria.find((e) => e.criterion === EVALUATION_LABELS[key])?.weightage);
+    return {
+      price: weightOf('price'),
+      quality: weightOf('quality'),
+      deliveryTime: weightOf('deliveryTime'),
+      paymentTerms: weightOf('paymentTerms'),
+    };
+  }
+
   private toView(rfq: RFQ, quotes: VendorQuotation[]): RFQView {
     const extras = this.extras(rfq);
     const awardedPONumber = rfq.awardedPONumber === 'PENDING' ? undefined : rfq.awardedPONumber;
@@ -863,6 +913,14 @@ export class RFQService {
           .filter(Boolean)
           .join('\n') || undefined,
       terms: rfq.termsAndConditions ?? undefined,
+      validityDays: extras.validityDays,
+      commercialTerms: {
+        paymentTerms: rfq.paymentTerms || undefined,
+        deliveryTerms: rfq.deliveryTerms || undefined,
+        incoterms: extras.incoterms,
+        inspectionRequirements: rfq.qualityRequirements || undefined,
+      },
+      evaluationCriteria: this.evaluationWeights(rfq),
       createdAt: iso(rfq.createdAt) ?? '',
       updatedAt: iso(rfq.updatedAt) ?? '',
     };

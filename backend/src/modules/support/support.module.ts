@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { SupportAssignmentSettings } from './entities/support-assignment-settings.entity';
+import { SupportAutomationRun } from './entities/support-automation-run.entity';
+import { SupportAutomationClockService } from './services/support-automation-clock.service';
 import { SupportAutomationEngineService } from './services/support-automation-engine.service';
 import { SupportAutomationEngineController } from './controllers/support-automation-engine.controller';
 import { SupportAutomationRule } from './entities/support-automation-rule.entity';
@@ -105,6 +107,7 @@ import { SupportDeskService } from './services/support-desk.service';
     NotificationsModule,
     TypeOrmModule.forFeature([
       SupportAssignmentSettings,
+      SupportAutomationRun,
       SupportItilNote,
       SupportSkillRequirement,
       SupportTrainingPlan,
@@ -203,6 +206,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportDeskService,
     SupportAssetLifecycleService,
     SupportAutomationEngineService,
+    SupportAutomationClockService,
     ItilLifecycleService,
     SupportAnalyticsService,
     SupportTeamSkillsService,

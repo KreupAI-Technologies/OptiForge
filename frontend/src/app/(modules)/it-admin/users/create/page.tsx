@@ -19,8 +19,7 @@ export default function CreateUserPage() {
     role: '',
     joinDate: '',
     password: '',
-    confirmPassword: '',
-    sendCredentials: true
+    confirmPassword: ''
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -82,6 +81,7 @@ export default function CreateUserPage() {
         roleId: formData.role,
         password: formData.password,
         mustChangePassword: true,
+        joinDate: formData.joinDate,
       });
       // Show success message and redirect
       router.push('/it-admin/users/active');
@@ -316,18 +316,9 @@ export default function CreateUserPage() {
           </div>
 
           {/* Options */}
-          <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <input
-              type="checkbox"
-              id="sendCredentials"
-              checked={formData.sendCredentials}
-              onChange={(e) => setFormData(prev => ({ ...prev, sendCredentials: e.target.checked }))}
-              className="rounded"
-            />
-            <label htmlFor="sendCredentials" className="text-sm text-blue-900">
-              Send login credentials to user via email
-            </label>
-          </div>
+          <p className="p-3 bg-blue-50 rounded-lg border border-blue-200 text-sm text-blue-900">
+            Give the person this password yourself. They choose their own the first time they sign in.
+          </p>
 
           {/* Buttons */}
           <div className="flex gap-2 pt-3 border-t border-slate-200">

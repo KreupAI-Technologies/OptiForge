@@ -165,7 +165,6 @@ const MRPPage: React.FC = () => {
     planningHorizon: 12,
     leadTimeConsideration: true,
     safetyStockConsideration: true,
-    reorderPointMethod: 'Dynamic',
   });
 
   // Requirement rows come from production/material-requirements (written by
@@ -218,6 +217,13 @@ const MRPPage: React.FC = () => {
       setLivePlannedOrders(Array.isArray(orders) ? orders : []);
       setLiveShortages(Array.isArray(shortageRecords) ? shortageRecords : []);
       const latestRun = runsArr[0];
+      if (latestRun) {
+        setMrpConfig((prev) => ({
+          planningHorizon: Math.max(1, Math.round(Number(latestRun.planningHorizonDays) / 7)) || prev.planningHorizon,
+          leadTimeConsideration: latestRun.parameters?.includeLeadTimeOffset ?? prev.leadTimeConsideration,
+          safetyStockConsideration: latestRun.parameters?.includeSafetyStock ?? prev.safetyStockConsideration,
+        }));
+      }
       const runAt = latestRun?.runDate ?? latestRun?.completedAt ?? latestRun?.createdAt;
       if (runAt) setLastRunDate(String(runAt));
     } catch (err) {
@@ -239,7 +245,10 @@ const MRPPage: React.FC = () => {
     try {
       // planningHorizon is in weeks on this screen.
       const weeks = Number(config?.planningHorizon ?? mrpConfig.planningHorizon) || 12;
-      const run = await runMrp(weeks * 7);
+      const run = await runMrp(weeks * 7, {
+        includeSafetyStock: config?.safetyStockConsideration ?? mrpConfig.safetyStockConsideration,
+        includeLeadTimeOffset: config?.leadTimeConsideration ?? mrpConfig.leadTimeConsideration,
+      });
       setPrMessage(describeRun(run));
       await loadMrpData();
       setLastRunDate(new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
@@ -382,14 +391,8 @@ const MRPPage: React.FC = () => {
   };
 
   const handleSaveConfig = (settings: MRPSettings) => {
-    // Configuration is applied to local run parameters; there is no dedicated
-    // MRP-config persistence endpoint on the shared production service yet.
-    setMrpConfig({
-      planningHorizon: settings.planningHorizon,
-      leadTimeConsideration: settings.leadTimeConsideration,
-      safetyStockConsideration: settings.safetyStockConsideration,
-      reorderPointMethod: settings.reorderPointMethod,
-    });
+    // Used by the next run and stored with it; the screen opens with what the last run used.
+    setMrpConfig(settings);
     setIsConfigureOpen(false);
   };
 
@@ -538,20 +541,6 @@ const MRPPage: React.FC = () => {
               className="w-4 h-4 text-blue-600 rounded"
             />
             <label className="ml-2 text-sm text-gray-700">Safety Stock Consideration</label>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Reorder Point Method
-            </label>
-            <select
-              value={mrpConfig.reorderPointMethod}
-              onChange={(e) => setMrpConfig({ ...mrpConfig, reorderPointMethod: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option>Dynamic</option>
-              <option>Fixed</option>
-              <option>Time-Based</option>
-            </select>
           </div>
         </div>
       </div>
@@ -1176,21 +1165,14 @@ const MRPPage: React.FC = () => {
         isOpen={isRunMRPOpen}
         onClose={() => setIsRunMRPOpen(false)}
         onRun={handleRunMRPSubmit}
+        initial={mrpConfig}
       />
 
       <ConfigureMRPModal
         isOpen={isConfigureOpen}
         onClose={() => setIsConfigureOpen(false)}
         onSave={handleSaveConfig}
-        currentSettings={{
-          planningHorizon: mrpConfig.planningHorizon,
-          leadTimeConsideration: mrpConfig.leadTimeConsideration,
-          safetyStockConsideration: mrpConfig.safetyStockConsideration,
-          reorderPointMethod: mrpConfig.reorderPointMethod,
-          autoApproveThreshold: 10000,
-          criticalShortageThreshold: 7,
-          excessStockThreshold: 150,
-        }}
+        currentSettings={mrpConfig}
       />
 
       <ViewItemDetailsModal

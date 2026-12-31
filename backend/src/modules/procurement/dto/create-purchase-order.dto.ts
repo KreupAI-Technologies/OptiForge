@@ -5,6 +5,9 @@ import {
   IsNumber,
   IsNotEmpty,
   IsDateString,
+  IsObject,
+  Max,
+  Min,
   IsArray,
   ValidateNested,
   MaxLength,
@@ -190,4 +193,65 @@ export class CreatePurchaseOrderDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  vendorAddress?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  vendorContactPerson?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  vendorPhone?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  vendorEmail?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  shippingMethod?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  specialInstructions?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  packingInstructions?: string;
+
+  /** Discount on the whole order, after the line discounts and before tax: a percent or an amount. */
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  @Type(() => Number)
+  @IsOptional()
+  discountPercentage?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  @IsOptional()
+  discountAmount?: number;
+
+  /** What the order forms ask beyond the columns (delivery schedule, quality specifications, insurance, ...). */
+  @ApiPropertyOptional()
+  @IsObject()
+  @IsOptional()
+  formDetails?: Record<string, unknown>;
 }

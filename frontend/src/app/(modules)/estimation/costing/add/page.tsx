@@ -1,9 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { BOQ, estimationBOQService } from '@/services/estimation-boq.service';
+import { COST_CATEGORIES, costFigures, toLines, type CostFormItem } from '@/lib/costing-form';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
 import {
   ArrowLeft,
@@ -23,15 +24,7 @@ import { companyCurrency, currencySign } from '@/lib/currency';
 import { CurrencyOptions } from '@/components/ui/CurrencyOptions';
 import { ListSelect } from '@/components/ui/ListSelect';
 
-interface CostItem {
-  id: string;
-  description: string;
-  category: 'materials' | 'labor' | 'overhead' | 'equipment';
-  quantity: number;
-  unit: string;
-  unitCost: number;
-  totalCost: number; currency?: string;
-}
+type CostItem = CostFormItem;
 
 interface CostingFormData {
   boqId: string;
@@ -53,7 +46,6 @@ interface CostingFormData {
   finalPrice: number;
   marginAmount: number;
 }
-const categories: Array<'materials' | 'labor' | 'overhead' | 'equipment'> = ['materials', 'labor', 'equipment', 'overhead'];
 
 export default function AddCostingPage() {
   const router = useRouter();
@@ -94,6 +86,7 @@ export default function AddCostingPage() {
   const [boqLoadError, setBoqLoadError] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [savedProgress, setSavedProgress] = useState(false);
+  const savedId = useRef<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -170,28 +163,21 @@ export default function AddCostingPage() {
   const calculateAllCosts = () => {
     const items = formData.items;
 
-    const materialCost = items.filter(i => i.category === 'materials').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const laborCost = items.filter(i => i.category === 'labor').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const equipmentCost = items.filter(i => i.category === 'equipment').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-    const overheadCost = items.filter(i => i.category === 'overhead').reduce((sum, i) => sum + (Number(i.totalCost) || 0), 0);
-
-    const subtotal = materialCost + laborCost + equipmentCost + overheadCost;
-    const manufacturingOverhead = subtotal * (formData.manufacturingOverheadPercent / 100);
-    const administrativeOverhead = subtotal * (formData.administrativeOverheadPercent / 100);
-    const totalCost = subtotal + manufacturingOverhead + administrativeOverhead;
-    const marginAmount = totalCost * (formData.profitMarginPercent / 100);
-    const finalPrice = totalCost + marginAmount;
-
+    const sums = costFigures(items, {
+      manufacturing: formData.manufacturingOverheadPercent,
+      administrative: formData.administrativeOverheadPercent,
+      margin: formData.profitMarginPercent,
+    });
     setFormData(prev => ({
       ...prev,
-      totalMaterialCost: materialCost,
-      totalLaborCost: laborCost,
-      totalEquipmentCost: equipmentCost,
-      totalOverheadCost: overheadCost,
-      subtotalCost: subtotal,
-      totalCost: totalCost,
-      finalPrice: finalPrice,
-      marginAmount: marginAmount,
+      totalMaterialCost: sums.materials,
+      totalLaborCost: sums.labor,
+      totalEquipmentCost: sums.equipment,
+      totalOverheadCost: sums.overhead,
+      subtotalCost: sums.subtotal,
+      totalCost: sums.total,
+      finalPrice: sums.price,
+      marginAmount: sums.margin,
     }));
   };
 
@@ -239,41 +225,26 @@ export default function AddCostingPage() {
     currency: formData.currency,
     customerName: formData.clientName,
     boqId: formData.boqId || undefined,
-    materialCost: formData.totalMaterialCost ?? 0,
-    laborCost: formData.totalLaborCost ?? 0,
-    equipmentCost: formData.totalEquipmentCost ?? 0,
-    overheadCost: formData.totalOverheadCost ?? 0,
-    directCost: formData.subtotalCost ?? 0,
-    contingencyPercentage: formData.profitMarginPercent ?? 0,
-    totalCost: formData.totalCost ?? 0,
+    contingencyPercentage: formData.profitMarginPercent || 0,
+    manufacturingOverheadPercent: formData.manufacturingOverheadPercent || 0,
+    administrativeOverheadPercent: formData.administrativeOverheadPercent || 0,
   });
 
-  const buildItemsPayload = () =>
-    (Array.isArray(formData.items) ? formData.items : []).map((item, index) => ({
-      itemNumber: String(index + 1),
-      description: item.description,
-      category: item.category,
-      costType: (item.category === 'materials'
-        ? 'Material'
-        : item.category === 'labor'
-        ? 'Labor'
-        : item.category === 'equipment'
-        ? 'Equipment'
-        : 'Overhead') as 'Material' | 'Labor' | 'Equipment' | 'Overhead' | 'Subcontractor',
-      unit: item.unit,
-      quantity: item.quantity ?? 0,
-      unitCost: item.unitCost ?? 0,
-      totalCost: item.totalCost ?? 0,
-    }));
+  /** Saves the estimate; the first save creates it, a later one changes that same estimate. */
+  const saveEstimate = async () => {
+    const lines = toLines(formData.items ?? []);
+    if (!savedId.current) {
+      savedId.current = (await costEstimateService.create('default-company-id', buildEstimatePayload(), lines)).id;
+      return;
+    }
+    await costEstimateService.replaceItems(savedId.current, lines);
+    await costEstimateService.update('default-company-id', savedId.current, buildEstimatePayload());
+  };
 
   const handleSaveProgress = async () => {
     setSubmitError(null);
     try {
-      await costEstimateService.create(
-        'default-company-id',
-        buildEstimatePayload(),
-        buildItemsPayload()
-      );
+      await saveEstimate();
       setSavedProgress(true);
       setTimeout(() => setSavedProgress(false), 2000);
     } catch (err) {
@@ -291,11 +262,7 @@ export default function AddCostingPage() {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      await costEstimateService.create(
-        'default-company-id',
-        buildEstimatePayload(),
-        buildItemsPayload()
-      );
+      await saveEstimate();
       router.push('/estimation/costing');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to create cost estimation');
@@ -515,7 +482,7 @@ export default function AddCostingPage() {
                               onChange={(e) => updateItem(index, 'category', e.target.value)}
                               className="h-8 w-32 rounded border border-gray-300 px-2 text-sm"
                             >
-                              {categories.map(cat => (
+                              {COST_CATEGORIES.map(cat => (
                                 <option key={cat} value={cat}>{cat.charAt(0).toUpperCase() + cat.slice(1)}</option>
                               ))}
                             </select>
@@ -548,7 +515,7 @@ export default function AddCostingPage() {
                           </td>
                           <td className="text-right">
                             <span className="font-semibold text-gray-900">
-                              {currencySign(item.currency)}{(item.totalCost ?? 0).toLocaleString()}
+                              {currencySign(formData.currency)}{(item.totalCost ?? 0).toLocaleString()}
                             </span>
                           </td>
                           <td>

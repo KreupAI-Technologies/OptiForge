@@ -38,6 +38,7 @@ interface RoutingStep {
 
 interface Routing {
   id: string;
+  details: Record<string, any>;
   code: string;
   name: string;
   item: string;
@@ -83,7 +84,8 @@ export default function RoutingMaster() {
         item: r.item?.name || 'N/A',
         itemCode: r.item?.code || 'N/A',
         itemId: r.itemId ?? r.item?.id ?? '',
-        version: 'V1.0',
+        details: r.details ?? {},
+        version: r.details?.version ?? 'V1.0',
         effectiveFrom: new Date(),
         steps: r.steps?.map((s: BackendRoutingStep) => ({
           stepNumber: s.stepNumber,
@@ -100,8 +102,8 @@ export default function RoutingMaster() {
         totalLeadTime: r.steps?.reduce((sum, s) => sum + ((s as any).operation?.runTime || 0), 0) || 0,
         totalCost: 0,
         defaultRouting: r.isDefault,
-        status: 'Active',
-        notes: '',
+        status: r.details?.status ?? 'Active',
+        notes: r.details?.notes ?? '',
         metadata: {
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -178,6 +180,12 @@ export default function RoutingMaster() {
         name: form.name,
         itemId: form.itemId,
         isDefault: form.defaultRouting,
+        details: {
+          ...selectedRouting?.details,
+          version: form.version,
+          status: form.status,
+          notes: form.notes,
+        },
         companyId: '1'
       };
       if (selectedRouting) {
@@ -189,7 +197,7 @@ export default function RoutingMaster() {
       await fetchRoutings();
     } catch (err) {
       console.error('Error saving routing:', err);
-      setFormError('Failed to save routing. The backend write endpoint may not be available yet.');
+      setFormError('Failed to save routing. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -202,7 +210,7 @@ export default function RoutingMaster() {
         setRoutings(routings.filter(r => r.id !== id));
       } catch (err) {
         console.error('Error deleting routing:', err);
-        alert('Failed to delete routing. The backend delete endpoint may not be available yet.');
+        alert('Failed to delete routing. Please try again.');
       }
     }
   };
@@ -212,7 +220,7 @@ export default function RoutingMaster() {
       ...routing,
       id: Date.now().toString(),
       code: `${routing.code}-COPY`,
-      version: `V${parseFloat(routing.version.slice(1)) + 0.1}`,
+      version: `V${((parseFloat(routing.version.replace(/^v/i, '')) || 1) + 0.1).toFixed(1)}`,
       status: 'Draft' as const,
       defaultRouting: false
     };
@@ -223,6 +231,7 @@ export default function RoutingMaster() {
         name: newRouting.name,
         itemId: routing.itemId,
         isDefault: false,
+        details: { ...routing.details, version: newRouting.version, status: newRouting.status, notes: routing.notes },
         companyId: '1'
       });
       await fetchRoutings();

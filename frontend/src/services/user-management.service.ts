@@ -26,6 +26,8 @@ export enum UserRole {
 }
 
 export interface User {
+  /** First day at work, when the new-user form was given one. */
+  joinDate?: string;
   id: string;
   employeeId: string;
   email: string;
@@ -48,6 +50,7 @@ export interface User {
 }
 
 export interface CreateUserDto {
+  joinDate?: string;
   /** Login name; defaults to the part of the email before @. */
   username?: string;
   /** HR employee id or employee code the login belongs to, when there is one. */
@@ -83,6 +86,7 @@ export function toBackendCreate(data: CreateUserDto): Record<string, unknown> {
     employeeId: data.employeeId?.trim() || undefined,
     roleIds: data.roleId ? [data.roleId] : undefined,
     mustChangePassword: data.mustChangePassword ?? true,
+    joinDate: data.joinDate || undefined,
   };
   for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
   return out;
@@ -145,6 +149,7 @@ function mapBackendUser(raw: any): User {
     lastLogin: raw.lastLoginAt ?? raw.lastLogin,
     passwordChangedAt: raw.passwordChangedAt,
     twoFactorEnabled: !!raw.mfaEnrolled,
+    joinDate: raw.metadata?.joinDate,
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt,
     createdBy: raw.createdBy,

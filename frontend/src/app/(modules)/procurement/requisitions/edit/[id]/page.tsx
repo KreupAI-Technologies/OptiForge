@@ -210,6 +210,7 @@ export default function EditRequisitionPage() {
         description: formData.notes,
         department: formData.requesterDepartment,
         priority: priorityMap[formData.priority || 'medium'],
+        requestDate: formData.requestDate || undefined,
         requiredDate: formData.requiredByDate,
         justification: formData.justification,
         budgetCode: formData.budgetCode || undefined,
