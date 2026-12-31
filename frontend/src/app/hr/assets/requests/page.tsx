@@ -97,12 +97,12 @@ export default function Page() {
             priority: (r.priority as AssetRequest['priority']) || 'medium',
             status: (r.status as AssetRequest['status']) || 'pending',
             requestDate: r.requestDate || '',
-            requiredBy: r.fulfillmentDate || r.requestDate || '',
+            requiredBy: r.requiredBy || '',
             businessJustification: r.purpose || '',
             estimatedCost: undefined,
             approvedBy: r.approver || undefined,
             approvalDate: r.approvalDate || undefined,
-            rejectionReason: r.remarks || undefined,
+            rejectionReason: r.status === 'rejected' ? r.remarks || undefined : undefined,
             fulfilledDate: r.fulfillmentDate || undefined,
             assignedAssets: undefined,
           })),
@@ -203,6 +203,7 @@ export default function Page() {
         quantity: Number(createFormData.quantity),
         priority: createFormData.priority,
         purpose: createFormData.purpose,
+        requiredBy: createFormData.requiredBy || undefined,
         requestDate: new Date().toISOString().split('T')[0],
         status: 'pending',
       });
@@ -258,7 +259,7 @@ export default function Page() {
     if (!selectedRequest) return;
     setSubmitting(true);
     try {
-      const { request, handedOver } = await HrAssetsService.fulfilAssetRequestByTags(selectedRequest.id, (fulfillFormData.assetTags ?? '').split(/[,\s]+/));
+      const { request, handedOver } = await HrAssetsService.fulfilAssetRequestByTags(selectedRequest.id, (fulfillFormData.assetTags ?? '').split(/[,\s]+/), { fulfilledDate: fulfillFormData.fulfilledDate, notes: fulfillFormData.notes });
       toast({
         title: request.status === 'fulfilled' ? 'Request Fulfilled' : 'Assets handed over',
         description: request.status === 'fulfilled'

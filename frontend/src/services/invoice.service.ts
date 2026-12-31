@@ -163,6 +163,8 @@ export interface CreateInvoiceLine {
 }
 
 export interface CreateInvoiceDto {
+  /** Days of credit; worked out from the payment terms when left out. */
+  creditDays?: number;
   type: InvoiceType;
   /** Customer (sales, credit note) or vendor (purchase, debit note) id. */
   customerId?: string;
@@ -448,6 +450,7 @@ function toApi(data: Partial<CreateInvoiceDto>, type?: InvoiceType) {
     const days = termDays(String(data.paymentTerms));
     if (days !== undefined) body.creditDays = days;
   }
+  if (data.creditDays !== undefined) body.creditDays = data.creditDays;
   if (data.dueDate) {
     body.dueDate = day(data.dueDate);
   } else if (data.invoiceDate) {

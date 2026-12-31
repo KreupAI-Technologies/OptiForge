@@ -48,20 +48,20 @@ export function ConditionEditor({ value, onChange }: { value: RuleCondition[]; o
 }
 
 /** Open tickets to pick from when testing a rule. */
-export function TicketPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+export function TicketPicker({ value, onChange, withResolved = false }: { value: string; onChange: (id: string) => void; /** Also offer resolved tickets, for rules that close them. */ withResolved?: boolean }) {
   const [tickets, setTickets] = useState<Ticket[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
-    supportDesk.list({ status: 'new,assigned,in_progress,pending' })
+    supportDesk.list({ status: `new,assigned,in_progress,pending${withResolved ? ',resolved' : ''}` })
       .then(setTickets)
       .catch(e => { setError(e instanceof Error ? e.message : 'Could not load tickets'); setTickets([]) })
-  }, [])
+  }, [withResolved])
   if (tickets === null) return <p className="text-sm text-gray-500 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading tickets…</p>
   if (error) return <p className="text-sm text-red-600">{error}</p>
-  if (!tickets.length) return <p className="text-sm text-gray-500">There are no open tickets to test against.</p>
+  if (!tickets.length) return <p className="text-sm text-gray-500">There are no tickets to test against.</p>
   return (
     <select className={`${input} w-full`} value={value} onChange={e => onChange(e.target.value)}>
-      <option value="">Choose an open ticket</option>
+      <option value="">{withResolved ? 'Choose a ticket' : 'Choose an open ticket'}</option>
       {tickets.map(t => <option key={t.id} value={t.id}>{t.ticketNumber} · {t.priority} · {t.subject}</option>)}
     </select>
   )

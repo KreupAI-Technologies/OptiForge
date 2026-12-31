@@ -19,7 +19,21 @@ export type PasswordRules = Pick<
   | 'historyCount'
   | 'lockoutThreshold'
   | 'lockoutDurationMinutes'
->;
+> & { extra?: Record<string, any> | null };
+
+/** Passwords people try first; compared without case and without trailing digits or signs. */
+const COMMON = new Set(
+  'password passw0rd p@ssw0rd p@ssword welcome admin administrator letmein qwerty qwertyuiop abc abcd changeme default iloveyou monkey dragon football login master secret test user company india'.split(
+    ' ',
+  ),
+);
+
+export function isCommonPassword(password: string): boolean {
+  const p = password.toLowerCase();
+  return (
+    COMMON.has(p) || COMMON.has(p.replace(/[^a-z]+$/, '')) || /^(\d)\1*$|^0?123456789?0?/.test(p)
+  );
+}
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
@@ -28,6 +42,8 @@ export function passwordProblems(
   rules: PasswordRules,
   password: string,
   username?: string | null,
+  /** The person's names and e-mail, for a policy that keeps them out of the password. */
+  about: (string | null | undefined)[] = [],
 ): string[] {
   const p = String(password ?? '');
   const out: string[] = [];
@@ -45,6 +61,20 @@ export function passwordProblems(
     .trim()
     .toLowerCase();
   if (name.length >= 3 && p.toLowerCase().includes(name)) out.push('not the username');
+  if (rules.extra?.preventCommonPasswords && isCommonPassword(p)) {
+    out.push('something less common');
+  }
+  if (rules.extra?.preventUserInfo) {
+    const parts = about
+      .flatMap((v) =>
+        String(v ?? '')
+          .toLowerCase()
+          .split('@')[0]
+          .split(/[^a-z0-9]+/),
+      )
+      .filter((v) => v.length >= 4);
+    if (parts.some((v) => p.toLowerCase().includes(v))) out.push('no part of the name or e-mail');
+  }
   return out;
 }
 

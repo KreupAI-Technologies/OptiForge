@@ -167,11 +167,14 @@ export default function ApprovalsPage() {
     }
   }
 
+  const waitsOnMe = (request: ApprovalRequest) => request.status === 'pending' &&
+    (request.currentApproverIds ?? []).some((id) => myIds.includes(id))
+  const mine = approvalRequests.filter(waitsOnMe).length
+
   const filteredRequests = approvalRequests.filter(request => {
     // My Approvals: pending and its current step waits on me. My Requests: I raised it.
     const matchesTab = selectedTab === 'all' ||
-      (selectedTab === 'my_approvals' && request.status === 'pending' &&
-        (request.currentApproverIds ?? []).some((id) => myIds.includes(id))) ||
+      (selectedTab === 'my_approvals' && waitsOnMe(request)) ||
       (selectedTab === 'my_requests' && !!request.requesterId && myIds.includes(request.requesterId)) ||
       (selectedTab === 'delegated' && request.delegatedFrom)
 
@@ -344,9 +347,9 @@ export default function ApprovalsPage() {
                 }`}
             >
               My Approvals
-              {stats.pending > 0 && (
+              {mine > 0 && (
                 <span className="ml-2 px-1.5 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs">
-                  {stats.pending}
+                  {mine}
                 </span>
               )}
             </button>
@@ -443,6 +446,11 @@ export default function ApprovalsPage() {
 
         {/* Approval Requests List */}
         <div className="divide-y divide-gray-200">
+          {!loading && filteredRequests.length === 0 && (
+            <p className="p-6 text-center text-sm text-gray-500">
+              {selectedTab === 'my_approvals' && !searchTerm ? 'Nothing is waiting for your approval.' : 'No approval requests here.'}
+            </p>
+          )}
           {filteredRequests.map((request) => (
             <div key={request.id} className="p-3 hover:bg-gray-50">
               <div className="flex items-start gap-2">

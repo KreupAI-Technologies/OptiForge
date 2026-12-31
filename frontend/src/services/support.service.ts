@@ -293,6 +293,16 @@ export interface CSATMetrics {
 // Interfaces - ITIL
 // ============================================================================
 
+/** What the incident and problem forms ask for beyond the main fields. */
+export interface ITILDetails {
+  contactEmail?: string;
+  contactPhone?: string;
+  businessImpact?: string;
+  workaround?: string;
+  symptoms?: string;
+  estimatedResolutionTime?: string;
+}
+
 export interface ITILIncident {
   id: string;
   incidentNumber: string;
@@ -311,6 +321,11 @@ export interface ITILIncident {
   assignedGroup?: string;
   relatedTicketId?: string;
   relatedProblemId?: string;
+  affectedService?: string;
+  affectedCI?: string;
+  affectedUsers?: number | null;
+  downtimeMinutes?: number | null;
+  details?: ITILDetails | null;
   resolutionCode?: string;
   resolutionNotes?: string;
   resolvedAt?: Date;
@@ -332,6 +347,10 @@ export interface ITILProblem {
   rootCause?: string;
   workaround?: string;
   permanentFix?: string;
+  impact?: string;
+  affectedService?: string;
+  relatedIncidents?: string[];
+  details?: ITILDetails | null;
   affectedCI?: string;
   assignedTo?: string;
   assignedTeam?: string;

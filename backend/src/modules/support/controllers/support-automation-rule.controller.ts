@@ -29,7 +29,7 @@ export class SupportAutomationRuleController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(SupportAutomationRule))
+    @Body(new EntityBodyPipe(SupportAutomationRule, { deny: ['activeSince'] }))
     body: Partial<SupportAutomationRule> & { companyId: string },
   ): Promise<SupportAutomationRule> {
     return this.service.create({
@@ -41,7 +41,8 @@ export class SupportAutomationRuleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(SupportAutomationRule)) body: Partial<SupportAutomationRule>,
+    @Body(new EntityBodyPipe(SupportAutomationRule, { deny: ['activeSince'] }))
+    body: Partial<SupportAutomationRule>,
   ): Promise<SupportAutomationRule> {
     return this.service.update(id, body);
   }

@@ -10,6 +10,8 @@ import { SupportAssignmentSettings } from '../entities/support-assignment-settin
 import { SupportAutomationRule } from '../entities/support-automation-rule.entity';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 import { SupportResponseTemplate } from '../entities/support-response-template.entity';
+import { SupportAutomationRun } from '../entities/support-automation-run.entity';
+import { ResolvedSla } from './sla-tracking.service';
 import { SupportDeskService } from './support-desk.service';
 
 export interface RuleCondition {
@@ -30,7 +32,11 @@ export interface ActionResult {
   message?: string;
 }
 
-import { isOpenTicketStatus, OPEN_TICKET_STATUS_VALUES } from './ticket-status';
+import {
+  canonicalTicketStatus,
+  isOpenTicketStatus,
+  OPEN_TICKET_STATUS_VALUES,
+} from './ticket-status';
 
 /** Ticket fields a rule can test, keyed by the normalised field name. */
 type TicketFacts = Record<string, string | string[]>;
@@ -60,7 +66,38 @@ const FIELD_ALIASES: Record<string, string> = {
   team: 'team',
   assignedteam: 'team',
   escalationlevel: 'escalationLevel',
+  'timeused%': 'timeUsed',
+  timeused: 'timeUsed',
+  hourssincecreated: 'hoursSinceCreated',
+  hoursinstatus: 'hoursInStatus',
 };
+
+/** Facts that grow with time; a rule that waits needs a condition on one of them. */
+const CLOCK_FACTS = ['timeUsed', 'hoursSinceCreated', 'hoursInStatus'];
+/** Triggers the server checks every few minutes instead of when somebody changes a ticket. */
+export const CLOCK_TRIGGERS = ['SLA Threshold', 'Time-based'];
+
+type RuleTrigger = SupportAutomationRule['trigger'] | null | undefined;
+
+/** The facts a rule waits on. */
+export const clocksOf = (trigger: RuleTrigger): string[] =>
+  CLOCK_FACTS.filter((f) => (trigger?.criteria ?? []).some((c) => factKey(c.field) === f));
+
+/**
+ * Whether a rule can run without a person: conditions described in text only
+ * cannot be checked, and a rule that waits needs something to wait for.
+ */
+export function runsByItself(trigger: RuleTrigger): boolean {
+  if (CLOCK_TRIGGERS.includes(trigger?.type ?? '')) return clocksOf(trigger).length > 0;
+  return !!trigger?.criteria?.length || !trigger?.conditions?.length;
+}
+
+/** Lookups shared by the tickets of one pass. */
+interface Known {
+  categories?: Map<string, string>;
+  slas?: Map<string, ResolvedSla>;
+  since?: Map<string, Date>;
+}
 
 /** Field name a rule uses ("Ticket Type", "category") to the fact key. */
 export function factKey(field: string): string | undefined {
@@ -126,7 +163,10 @@ export function evaluateCondition(c: RuleCondition, facts: TicketFacts): Conditi
   else if (op === 'not_contains') passed = values.every((v) => !v.includes(want));
   else if (op === 'in') passed = values.some((v) => list.includes(v));
   else if (op === 'starts_with') passed = values.some((v) => v.startsWith(want));
-  else if (op === 'greater_than') passed = values.some((v) => Number(v) > Number(want));
+  else if (op === 'greater_than' || op === 'at_least') {
+    const n = parseFloat(want);
+    passed = values.some((v) => v !== '' && (op === 'at_least' ? Number(v) >= n : Number(v) > n));
+  }
   return { ...c, actual, passed };
 }
 
@@ -155,6 +195,8 @@ export class SupportAutomationEngineService {
     private readonly categories: Repository<SupportTicketCategory>,
     @InjectRepository(SupportResponseTemplate)
     private readonly templates: Repository<SupportResponseTemplate>,
+    @InjectRepository(SupportAutomationRun)
+    private readonly runs: Repository<SupportAutomationRun>,
   ) {}
 
   // ─── Settings ────────────────────────────────────────────────────────────
@@ -195,22 +237,29 @@ export class SupportAutomationEngineService {
     return t as any;
   }
 
-  private async facts(t: any): Promise<TicketFacts> {
-    const category = t.categoryId
-      ? await this.categories.findOne({ where: { id: t.categoryId } })
-      : null;
+  private async facts(t: any, now = new Date(), known: Known = {}): Promise<TicketFacts> {
+    const category = !t.categoryId
+      ? ''
+      : (known.categories?.get(t.categoryId) ??
+        (await this.categories.findOne({ where: { id: t.categoryId } }))?.name);
+    const since = known.since ?? (await this.desk.statusSince([t]));
+    const hours = (from: Date) =>
+      String(Math.floor(((now.getTime() - new Date(from).getTime()) / 3_600_000) * 10) / 10);
     return {
       priority: t.priority ?? '',
       status: t.status ?? '',
       channel: t.channel ?? '',
       ticketType: t.ticketType ?? '',
-      category: category?.name ?? '',
+      category: category ?? '',
       subject: t.subject ?? '',
       description: t.description ?? '',
       tags: Array.isArray(t.tags) ? t.tags : [],
       customerName: t.customerName ?? '',
       team: t.assignedTeam ?? '',
       escalationLevel: String(t.escalationLevel ?? 0),
+      timeUsed: String(await this.desk.timeUsedPercent(t, now, known.slas)),
+      hoursSinceCreated: hours(t.createdAt),
+      hoursInStatus: hours(since.get(t.id) ?? t.createdAt),
     };
   }
 
@@ -369,10 +418,10 @@ export class SupportAutomationEngineService {
   }
 
   /** Dry run: which conditions hold and what the rule would do. */
-  async testRule(ruleId: string, ticketId: string) {
+  async testRule(ruleId: string, ticketId: string, now = new Date()) {
     const rule = await this.rule(ruleId);
     const t = await this.ticket(ticketId);
-    const facts = await this.facts(t);
+    const facts = await this.facts(t, now);
     const conditions = (rule.trigger?.criteria ?? []).map((c) => evaluateCondition(c, facts));
     const matched = conditions.every((c) => c.passed);
     return {
@@ -389,10 +438,10 @@ export class SupportAutomationEngineService {
   }
 
   /** Applies the rule's actions to the ticket when its conditions hold. */
-  async runRule(ruleId: string, ticketId: string, opts: { force?: boolean } = {}) {
+  async runRule(ruleId: string, ticketId: string, opts: { force?: boolean; now?: Date } = {}) {
     const rule = await this.rule(ruleId);
     if (!rule.active && !opts.force) throw new BadRequestException(`Rule ${rule.name} is paused`);
-    const test = await this.testRule(ruleId, ticketId);
+    const test = await this.testRule(ruleId, ticketId, opts.now);
     if (!test.matched) return { ...test, applied: false };
     const results: ActionResult[] = [];
     for (const a of rule.actions ?? []) {
@@ -506,18 +555,130 @@ export class SupportAutomationEngineService {
   async onTicketCreated(ticketId: string) {
     try {
       await this.autoAssign(ticketId);
-      const rules = await this.rules.find({ where: { active: true }, order: { priority: 'ASC' } });
-      for (const r of rules.filter(
-        (x) => x.trigger?.type === 'Ticket Created' && (x.trigger?.criteria ?? []).length,
-      )) {
-        await this.runRule(r.id, ticketId);
-      }
+      await this.runActive('Ticket Created', ticketId);
     } catch (e) {
       // Automation must never lose the ticket the user just created.
       this.logger.warn(
         `Automation on ticket ${ticketId} failed: ${e instanceof Error ? e.message : e}`,
       );
     }
+  }
+
+  /** The active rules of a trigger that run by themselves, lowest priority number first. */
+  private async activeRules(...triggers: string[]): Promise<SupportAutomationRule[]> {
+    const rules = await this.rules.find({ where: { active: true }, order: { priority: 'ASC' } });
+    return rules.filter((r) => triggers.includes(r.trigger?.type) && runsByItself(r.trigger));
+  }
+
+  private async runActive(trigger: string, ticketId: string): Promise<boolean> {
+    let ran = false;
+    for (const r of await this.activeRules(trigger)) {
+      if ((await this.runRule(r.id, ticketId)).applied) ran = true;
+    }
+    return ran;
+  }
+
+  /** The status before a change, for onTicketChanged. */
+  async statusOf(ticketId: string): Promise<string | null> {
+    const t = await this.prisma.supportTicket.findFirst({
+      where: { id: ticketId },
+      select: { status: true },
+    });
+    return t?.status ?? null;
+  }
+
+  /**
+   * After a person changed a ticket: the "Status Changed" rules when its
+   * status moved, then the "Ticket Updated" rules. What a rule changes does
+   * not start other rules. True when a rule changed the ticket.
+   */
+  async onTicketChanged(ticketId: string, statusBefore: string | null): Promise<boolean> {
+    try {
+      const moved = (await this.statusOf(ticketId)) !== statusBefore;
+      const a = moved ? await this.runActive('Status Changed', ticketId) : false;
+      const b = await this.runActive('Ticket Updated', ticketId);
+      return a || b;
+    } catch (e) {
+      // The person's change is saved; a rule that fails must not turn it into an error.
+      this.logger.warn(
+        `Automation on ticket ${ticketId} failed: ${e instanceof Error ? e.message : e}`,
+      );
+      return true;
+    }
+  }
+
+  /**
+   * The rules that wait for time to pass, in the caller's company. "SLA
+   * Threshold" looks at open tickets whose clock runs, "Time-based" at every
+   * ticket (closed ones only when the rule names a status). A rule handles a
+   * ticket once, and leaves alone the tickets that were past its time before
+   * it was switched on.
+   */
+  async runClockRules(now = new Date()): Promise<{ applied: number; failed: number }> {
+    const rules = await this.activeRules(...CLOCK_TRIGGERS);
+    const out = { applied: 0, failed: 0 };
+    if (!rules.length) return out;
+    const categories = new Map((await this.categories.find()).map((c) => [c.id, c.name]));
+    const slas = new Map<string, ResolvedSla>();
+    for (const rule of rules) {
+      const criteria = rule.trigger.criteria ?? [];
+      const isSla = rule.trigger.type === 'SLA Threshold';
+      const status = criteria.some((c) => factKey(c.field) === 'status')
+        ? undefined
+        : isSla
+          ? { in: OPEN_TICKET_STATUS_VALUES }
+          : { notIn: ['closed', 'cancelled', 'Closed', 'Cancelled'] };
+      const tickets = (
+        (await this.prisma.supportTicket.findMany({
+          where: { isActive: true, status },
+          orderBy: { createdAt: 'asc' },
+        })) as any[]
+      ).filter(
+        // The clock of a pending ticket is with the customer.
+        (t) =>
+          !isSla || (isOpenTicketStatus(t.status) && canonicalTicketStatus(t.status) !== 'pending'),
+      );
+      const since = await this.desk.statusSince(tickets);
+      const known = { categories, slas, since };
+      const waits = criteria.filter((c) => CLOCK_FACTS.includes(factKey(c.field) ?? ''));
+      for (const t of tickets) {
+        const facts = await this.facts(t, now, known);
+        if (!criteria.every((c) => evaluateCondition(c, facts).passed)) continue;
+        if (rule.activeSince) {
+          const then = await this.facts(t, new Date(rule.activeSince), known);
+          if (waits.every((c) => evaluateCondition(c, then).passed)) continue;
+        }
+        const clock = clocksOf(rule.trigger).includes('hoursInStatus')
+          ? `status ${since.get(t.id)?.toISOString()}`
+          : `opened ${t.reopenCount ?? 0}`;
+        const run = await this.claim(rule, t.id, clock);
+        if (!run) continue;
+        let ok = false;
+        try {
+          const r = await this.runRule(rule.id, t.id, { now });
+          ok = r.applied && r.actions.every((a) => a.ok);
+        } catch (e) {
+          this.logger.warn(
+            `Rule ${rule.name} on ${t.ticketNumber} failed: ${e instanceof Error ? e.message : e}`,
+          );
+        }
+        await this.runs.update({ id: run }, { ok });
+        out[ok ? 'applied' : 'failed']++;
+      }
+    }
+    return out;
+  }
+
+  /** Marks the ticket as handled by the rule; null when it already was. */
+  private async claim(rule: SupportAutomationRule, ticketId: string, clock: string) {
+    const r = await this.runs
+      .createQueryBuilder()
+      .insert()
+      .values({ companyId: rule.companyId, ruleId: rule.id, ticketId, clock })
+      .orIgnore()
+      .returning(['id'])
+      .execute();
+    return (r.raw?.[0]?.id as string | undefined) ?? null;
   }
 
   // ─── Suggested replies ───────────────────────────────────────────────────

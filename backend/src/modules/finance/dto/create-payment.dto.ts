@@ -8,6 +8,7 @@ import {
   IsDateString,
   IsArray,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -86,6 +87,18 @@ export class CreatePaymentDto {
   @IsString()
   @IsOptional()
   transactionReference?: string;
+
+  @ApiPropertyOptional({ description: 'Date the bank shows for the transaction (YYYY-MM-DD)' })
+  @IsDateString()
+  @IsOptional()
+  transactionDate?: string;
+
+  @ApiPropertyOptional({ description: 'Fee the bank or gateway kept' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  transactionFee?: number;
 
   @ApiPropertyOptional({
     description: 'Invoice allocations',

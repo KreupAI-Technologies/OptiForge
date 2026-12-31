@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X, Play, CheckCircle, AlertTriangle } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
 
@@ -10,26 +10,27 @@ interface RunMRPModalProps {
   isOpen: boolean
   onClose: () => void
   onRun: (config: MRPRunConfig) => void
+  /** What the last run used. */
+  initial?: MRPRunConfig
 }
 
 interface MRPRunConfig {
   planningHorizon: number
   leadTimeConsideration: boolean
   safetyStockConsideration: boolean
-  reorderPointMethod: string
-  includeLotSizing: boolean
-  considerSupplierConstraints: boolean
 }
 
-export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
+export function RunMRPModal({ isOpen, onClose, onRun, initial }: RunMRPModalProps) {
   const [config, setConfig] = useState<MRPRunConfig>({
     planningHorizon: 12,
     leadTimeConsideration: true,
     safetyStockConsideration: true,
-    reorderPointMethod: 'Dynamic',
-    includeLotSizing: true,
-    considerSupplierConstraints: false
   })
+
+  useEffect(() => {
+    if (isOpen && initial) setConfig(initial)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   const handleSubmit = () => {
     onRun(config)
@@ -70,22 +71,6 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
             <p className="text-xs text-gray-500 mt-1">Forward looking period for material planning (1-52 weeks)</p>
           </div>
 
-          {/* Reorder Point Method */}
-          <div className="mb-3">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Reorder Point Method <span className="text-red-500">*</span>
-            </label>
-            <select
-              value={config.reorderPointMethod}
-              onChange={(e) => setConfig({ ...config, reorderPointMethod: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Dynamic">Dynamic - Based on demand variability</option>
-              <option value="Fixed">Fixed - Based on historical average</option>
-              <option value="Time-Based">Time-Based - Based on review period</option>
-            </select>
-          </div>
-
           {/* Configuration Options */}
           <div className="space-y-2 mb-3">
             <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50">
@@ -111,32 +96,6 @@ export function RunMRPModal({ isOpen, onClose, onRun }: RunMRPModalProps) {
               <div>
                 <span className="text-sm font-medium text-gray-700">Safety Stock Consideration</span>
                 <p className="text-xs text-gray-500">Include safety stock in net requirements calculation</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50">
-              <input
-                type="checkbox"
-                checked={config.includeLotSizing}
-                onChange={(e) => setConfig({ ...config, includeLotSizing: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-700">Include Lot Sizing</span>
-                <p className="text-xs text-gray-500">Apply lot sizing rules (EOQ, MOQ, etc.)</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer p-3 rounded-lg hover:bg-gray-50">
-              <input
-                type="checkbox"
-                checked={config.considerSupplierConstraints}
-                onChange={(e) => setConfig({ ...config, considerSupplierConstraints: e.target.checked })}
-                className="w-4 h-4 text-blue-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-700">Consider Supplier Constraints</span>
-                <p className="text-xs text-gray-500">Account for supplier capacity and availability</p>
               </div>
             </label>
           </div>
@@ -189,14 +148,15 @@ export interface MRPSettings {
   planningHorizon: number
   leadTimeConsideration: boolean
   safetyStockConsideration: boolean
-  reorderPointMethod: string
-  autoApproveThreshold: number
-  criticalShortageThreshold: number
-  excessStockThreshold: number
 }
 
 export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: ConfigureMRPModalProps) {
   const [settings, setSettings] = useState<MRPSettings>(currentSettings)
+
+  useEffect(() => {
+    if (isOpen) setSettings(currentSettings)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   const handleSubmit = () => {
     onSave(settings)
@@ -212,7 +172,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold text-gray-900">MRP Configuration</h2>
-              <p className="text-sm text-gray-600">System-wide MRP settings and parameters</p>
+              <p className="text-sm text-gray-600">Used by the next run and kept with it</p>
             </div>
           </div>
           <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg transition-colors">
@@ -229,7 +189,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Default Planning Horizon (weeks)
+                  Planning Horizon (weeks)
                 </label>
                 <input
                   type="number"
@@ -239,70 +199,6 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
                   max={52}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Reorder Point Method
-                </label>
-                <select
-                  value={settings.reorderPointMethod}
-                  onChange={(e) => setSettings({ ...settings, reorderPointMethod: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="Dynamic">Dynamic</option>
-                  <option value="Fixed">Fixed</option>
-                  <option value="Time-Based">Time-Based</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Threshold Settings */}
-          <div className="mb-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              Threshold Settings
-            </h3>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Auto-Approve Threshold ({currencySign()})
-                </label>
-                <input
-                  type="number"
-                  value={settings.autoApproveThreshold}
-                  onChange={(e) => setSettings({ ...settings, autoApproveThreshold: parseInt(e.target.value) })}
-                  min={0}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                />
-                <p className="text-xs text-gray-500 mt-1">Orders below this value are auto-approved</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Critical Shortage Threshold (days)
-                </label>
-                <input
-                  type="number"
-                  value={settings.criticalShortageThreshold}
-                  onChange={(e) => setSettings({ ...settings, criticalShortageThreshold: parseInt(e.target.value) })}
-                  min={0}
-                  max={30}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                />
-                <p className="text-xs text-gray-500 mt-1">Mark as critical if required within</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Excess Stock Threshold (%)
-                </label>
-                <input
-                  type="number"
-                  value={settings.excessStockThreshold}
-                  onChange={(e) => setSettings({ ...settings, excessStockThreshold: parseInt(e.target.value) })}
-                  min={0}
-                  max={100}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                />
-                <p className="text-xs text-gray-500 mt-1">Above this % of requirement is excess</p>
               </div>
             </div>
           </div>
@@ -351,7 +247,7 @@ export function ConfigureMRPModal({ isOpen, onClose, onSave, currentSettings }: 
             onClick={handleSubmit}
           >
             <CheckCircle />
-            Save Configuration
+            Use These Settings
           </Button>
         </div>
       </div>

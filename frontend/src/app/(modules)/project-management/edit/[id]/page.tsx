@@ -16,6 +16,7 @@ import {
   Save,
   X,
   Plus,
+  Trash2,
   CheckCircle,
   ArrowLeft,
   ArrowRight,
@@ -40,10 +41,11 @@ import {
   ArchiveTemplateModal,
   FavoriteTemplateModal,
 } from '@/components/project-management/TemplatesModals';
+import { formFromProject, projectFieldsFromForm, uploadProjectFiles } from '@/lib/project-form';
 import { useProjectContext } from '@/context/ProjectContext';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { useProjectFormOptions } from '@/components/project-management/project-form-options';
-import { companyCurrency } from '@/lib/currency';
+import { companyCurrency, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 
 // Field help content
@@ -163,7 +165,7 @@ const initialFormData: FormData = {
 };
 
 export default function EditProjectPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const { customers: CUSTOMERS, salesOrders: SALES_ORDERS, employeeName } = useProjectFormOptions();
+  const { customers: CUSTOMERS, salesOrders: SALES_ORDERS, departments: DEPARTMENTS, employees: EMPLOYEES, employeeName } = useProjectFormOptions();
   const params = use(paramsPromise);
   const { loadProject } = useProjectContext();
   const router = useRouter();
@@ -192,7 +194,10 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
     let mounted = true;
     (async () => {
       try {
-        const project = await projectManagementService.getProject(id);
+        const [project, deliverables] = await Promise.all([
+          projectManagementService.getProject(id),
+          projectManagementService.listDeliverables(),
+        ]);
         if (!mounted || !project) return;
         setFormData({
           ...initialFormData,
@@ -201,14 +206,13 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
           salesOrderNumber: (project as any).salesOrderId ?? '',
           customerName: project.clientName ?? '',
           location: project.location ?? '',
-          description: project.description ?? '',
           startDate: project.startDate ?? '',
           endDate: project.endDate ?? '',
           estimatedBudget: project.budgetAllocated != null ? String(project.budgetAllocated) : '',
           contractValue: (project as any).metadata?.contractValue != null ? String((project as any).metadata.contractValue) : '',
           department: (project as any).metadata?.department ?? initialFormData.department,
-          priority: project.priority ?? initialFormData.priority,
           projectManager: project.projectManagerId ?? '',
+          ...formFromProject(project as any, deliverables),
         });
 
         // Initialize global ProjectContext
@@ -392,7 +396,9 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
         endDate: formData.endDate,
         budget: parseFloat(formData.estimatedBudget) || 0,
         contractValue: parseFloat(formData.contractValue) || 0,
+        ...projectFieldsFromForm(formData),
       });
+      await uploadProjectFiles(id, (formData.attachments ?? []).map((f) => f.file).filter(Boolean), 'other');
 
       // Initialize global ProjectContext
       loadProject({
@@ -635,6 +641,304 @@ export default function EditProjectPage({ params: paramsPromise }: { params: Pro
             </div>
           </div>
         );
+      case 1:
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Calendar className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Timeline & Budget</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Start Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={formData.startDate}
+                  onChange={(e) => updateFormData('startDate', e.target.value)}
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.startDate ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                />
+                {errors.startDate && <p className="mt-1 text-sm text-red-500">{errors.startDate}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  End Date <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={formData.endDate}
+                  onChange={(e) => updateFormData('endDate', e.target.value)}
+                  className={`w-full px-4 py-2 border rounded-lg ${errors.endDate ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                />
+                {errors.endDate && <p className="mt-1 text-sm text-red-500">{errors.endDate}</p>}
+              </div>
+
+              {duration && (
+                <div className="md:col-span-2">
+                  <div className="bg-blue-50 rounded-lg p-3">
+                    <p className="text-sm text-blue-900">
+                      <span className="font-semibold">Project Duration:</span> {duration}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                  Estimated Budget <span className="text-red-500">*</span>
+                  <HelpIcon content={FIELD_HELP.estimatedBudget.content} title={FIELD_HELP.estimatedBudget.title} />
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
+                  <input
+                    type="number"
+                    value={formData.estimatedBudget}
+                    onChange={(e) => updateFormData('estimatedBudget', e.target.value)}
+                    className={`w-full pl-8 pr-4 py-2 border rounded-lg ${errors.estimatedBudget ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                    placeholder="0"
+                  />
+                </div>
+                {errors.estimatedBudget && <p className="mt-1 text-sm text-red-500">{errors.estimatedBudget}</p>}
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                  Contract Value <span className="text-red-500">*</span>
+                  <HelpIcon content={FIELD_HELP.contractValue.content} title={FIELD_HELP.contractValue.title} />
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{currencySign()}</span>
+                  <input
+                    type="number"
+                    value={formData.contractValue}
+                    onChange={(e) => updateFormData('contractValue', e.target.value)}
+                    className={`w-full pl-8 pr-4 py-2 border rounded-lg ${errors.contractValue ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                    placeholder="0"
+                  />
+                </div>
+                {errors.contractValue && <p className="mt-1 text-sm text-red-500">{errors.contractValue}</p>}
+              </div>
+
+              {profitMargin && (
+                <div className="md:col-span-2">
+                  <div className={`rounded-lg p-3 ${profitMargin.profit >= 0 ? 'bg-green-50' : 'bg-red-50'}`}>
+                    <p className={`text-sm ${profitMargin.profit >= 0 ? 'text-green-900' : 'text-red-900'}`}>
+                      <span className="font-semibold">Estimated Profit Margin:</span>{' '}
+                      {profitMargin.percentage}% ({formatCurrency(profitMargin.profit)})
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 mb-2">
+              <Users className="w-5 h-5 text-blue-600" />
+              <h2 className="text-base font-semibold text-gray-900">Project Team</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Project Manager <span className="text-red-500">*</span>
+                </label>
+                <SearchableSelect
+                  options={EMPLOYEES}
+                  value={formData.projectManager}
+                  onChange={(val) => updateFormData('projectManager', val)}
+                  placeholder="Select Manager"
+                  addNewLabel="Add Employee"
+                  addNewHref="/common-masters/employee-master"
+                  error={!!errors.projectManager}
+                />
+                {errors.projectManager && <p className="mt-1 text-sm text-red-500">{errors.projectManager}</p>}
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
+                  Priority
+                  <HelpIcon content={FIELD_HELP.priority.content} title={FIELD_HELP.priority.title} />
+                </label>
+                <ListSelect list="projects_priority"
+                  value={formData.priority}
+                  onChange={(e) => updateFormData('priority', e.target.value)}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                <SearchableSelect
+                  options={DEPARTMENTS}
+                  value={formData.department}
+                  onChange={(val) => updateFormData('department', val)}
+                  placeholder="Select Department"
+                  addNewLabel="Add Department"
+                  addNewHref="/common-masters/department-master"
+                />
+              </div>
+            </div>
+
+            <div className="border-t pt-3">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-medium text-gray-900">Team Members</h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={addTeamMember}
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Member
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {(formData.teamMembers ?? []).map((member) => (
+                  <div key={member.id} className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg">
+                    <div className="flex-1 grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Role</label>
+                        <input
+                          type="text"
+                          value={member.role}
+                          onChange={(e) => updateTeamMember(member.id, 'role', e.target.value)}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                          placeholder="e.g., Site Supervisor"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Name</label>
+                        <SearchableSelect
+                          options={EMPLOYEES}
+                          value={member.name}
+                          onChange={(val) => updateTeamMember(member.id, 'name', val)}
+                          placeholder="Search Employee"
+                          addNewLabel="Add Employee"
+                          addNewHref="/common-masters/employee-master"
+                          className="w-full"
+                        />
+                      </div>
+                      <div>
+                        <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                          Allocation (%)
+                          <HelpIcon content={FIELD_HELP.teamAllocation.content} size="sm" />
+                        </label>
+                        <input
+                          type="number"
+                          value={member.allocation}
+                          onChange={(e) => updateTeamMember(member.id, 'allocation', parseInt(e.target.value))}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                          min="0"
+                          max="100"
+                        />
+                      </div>
+                    </div>
+                    {(formData.teamMembers ?? []).length > 1 && (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => removeTeamMember(member.id)}
+                        className="text-red-700"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Package className="w-5 h-5 text-blue-600" />
+                <h2 className="text-base font-semibold text-gray-900">Key Deliverables</h2>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={addDeliverable}
+              >
+                <Plus className="w-4 h-4" />
+                Add Deliverable
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              {(formData.deliverables ?? []).map((deliverable) => (
+                <div key={deliverable.id} className="p-3 bg-gray-50 rounded-lg space-y-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Deliverable Name</label>
+                        <input
+                          type="text"
+                          value={deliverable.name}
+                          onChange={(e) => updateDeliverable(deliverable.id, 'name', e.target.value)}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                          placeholder="e.g., Equipment Installation"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Type</label>
+                        <ListSelect list="projects_type"
+                          value={deliverable.type}
+                          onChange={(e) => updateDeliverable(deliverable.id, 'type', e.target.value)}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">Planned Date</label>
+                        <input
+                          type="date"
+                          value={deliverable.plannedDate}
+                          onChange={(e) => updateDeliverable(deliverable.id, 'plannedDate', e.target.value)}
+                          className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                        />
+                      </div>
+                    </div>
+                    {(formData.deliverables ?? []).length > 1 && (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => removeDeliverable(deliverable.id)}
+                        className="text-red-700"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">Deliverable Details</label>
+                    <textarea
+                      value={deliverable.details}
+                      onChange={(e) => updateDeliverable(deliverable.id, 'details', e.target.value)}
+                      className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
+                      rows={3}
+                      placeholder="Enter additional details for this deliverable..."
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
       case 4:
         return (
           <div className="space-y-3">

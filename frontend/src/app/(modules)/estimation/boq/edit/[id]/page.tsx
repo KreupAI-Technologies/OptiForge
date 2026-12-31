@@ -214,6 +214,7 @@ export default function EditBOQPage() {
         currency: formData.currency,
         estimatedValue: formData.estimatedValue,
         notes: formData.notes,
+        revisionNumber: formData.revisionNumber,
       });
       await estimationBOQService.updateItems(
         boqId,
@@ -336,18 +337,13 @@ export default function EditBOQPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => updateFormData('status', e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="draft">Draft</option>
-                  <option value="under_review">Under Review</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                  <option value="in_costing">In Costing</option>
-                  <option value="completed">Completed</option>
-                </select>
+                <input
+                  type="text"
+                  value={formData.status.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}
+                  readOnly
+                  title="Changed by submitting, approving or rejecting"
+                  className="h-8 w-full bg-gray-50 rounded border border-gray-300 px-2 text-sm"
+                />
               </div>
 
               <div>
@@ -366,7 +362,7 @@ export default function EditBOQPage() {
                 <input
                   type="number"
                   value={formData.revisionNumber}
-                  onChange={(e) => updateFormData('revisionNumber', parseInt(e.target.value))}
+                  onChange={(e) => updateFormData('revisionNumber', parseInt(e.target.value) || 1)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                   min="1"
                 />

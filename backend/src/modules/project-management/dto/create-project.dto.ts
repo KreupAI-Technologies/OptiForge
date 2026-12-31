@@ -1,5 +1,66 @@
-import { IsString, IsEnum, IsOptional, IsNumber, IsDateString } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 import { ProjectStatus, ProjectPriority } from '../../project/entities/project.entity';
+
+export class ProjectTeamMemberDto {
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  role?: string;
+
+  /** Employee id, or a name typed by hand. */
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  name: string;
+
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  @Max(100)
+  allocation?: number;
+}
+
+export class ProjectDeliverableDto {
+  /** Left out for a new deliverable. */
+  @IsUUID()
+  @IsOptional()
+  id?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  name: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  type?: string;
+
+  @IsDateString()
+  @IsOptional()
+  plannedDate?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(5000)
+  details?: string;
+}
 
 export class CreateProjectDto {
   @IsString()
@@ -61,4 +122,50 @@ export class CreateProjectDto {
   @IsString()
   @IsOptional()
   department?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(5000)
+  description?: string;
+
+  /** Scope, requirements and the planned team are kept in the project's metadata. */
+  @IsString()
+  @IsOptional()
+  @MaxLength(10000)
+  scope?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(10000)
+  specialRequirements?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(10000)
+  safetyRequirements?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(10)
+  currency?: string;
+
+  @IsArray()
+  @IsOptional()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ProjectTeamMemberDto)
+  team?: ProjectTeamMemberDto[];
+
+  /** The workflow checklist set up on the project form. */
+  @IsObject()
+  @IsOptional()
+  checklist?: Record<string, unknown>;
+
+  /** The whole list: a planned deliverable left out of it is removed. */
+  @IsArray()
+  @IsOptional()
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => ProjectDeliverableDto)
+  deliverables?: ProjectDeliverableDto[];
 }

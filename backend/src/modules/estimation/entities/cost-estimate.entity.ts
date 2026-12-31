@@ -1,3 +1,4 @@
+import { ExtraFields } from '../../../common/validation/extra-fields';
 import {
   Column,
   CreateDateColumn,
@@ -27,6 +28,12 @@ export enum CostEstimateType {
 }
 
 @Unique('UQ_estimation_cost_estimates_company_estimateNumber', ['companyId', 'estimateNumber'])
+@ExtraFields(
+  'contactPerson',
+  'category',
+  'manufacturingOverheadPercent',
+  'administrativeOverheadPercent',
+)
 @Entity('estimation_cost_estimates')
 export class CostEstimate {
   @PrimaryGeneratedColumn('uuid')
@@ -214,6 +221,10 @@ export class CostEstimate {
 
   @Column({ type: 'varchar', nullable: true })
   updatedBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

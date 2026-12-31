@@ -125,7 +125,11 @@ export class PurchaseRequisitionService {
       (updateDto as any).totalAmount = totalAmount;
     }
 
-    Object.assign(pr, updateDto);
+    // An edit screen sends the details it shows; the others stay.
+    const customFields = updateDto.customFields
+      ? { ...pr.customFields, ...updateDto.customFields }
+      : pr.customFields;
+    Object.assign(pr, updateDto, { customFields });
     const updatedPR = await this.prRepository.save(pr);
     return this.mapToResponse(updatedPR);
   }
@@ -345,6 +349,7 @@ export class PurchaseRequisitionService {
       infoRequestedAt: pr.infoRequestedAt,
       purchaseOrders: pr.purchaseOrders ?? [],
       notes: pr.notes,
+      customFields: pr.customFields ?? null,
       createdBy: pr.createdBy,
       updatedBy: pr.updatedBy,
       createdAt: pr.createdAt,

@@ -67,6 +67,7 @@ interface PurchaseOrder {
   pendingAmount: number;
   notes: string;
   termsConditions: string;
+  packaging?: string;
 }
 
 interface POLineItem {
@@ -223,8 +224,8 @@ export default function ViewPurchaseOrderPage() {
     }
   };
 
-  const deliverySchedule: DeliverySchedule[] = [];
-  const qualitySpecs: QualitySpec[] = [];
+  const [deliverySchedule, setDeliverySchedule] = useState<DeliverySchedule[]>([]);
+  const [qualitySpecs, setQualitySpecs] = useState<QualitySpec[]>([]);
   const activityLog: ActivityLog[] = [];
 
   useEffect(() => {
@@ -265,13 +266,39 @@ export default function ViewPurchaseOrderPage() {
             total: raw.totalAmount != null ? Number(raw.totalAmount) : prev.total,
             notes: raw.notes ?? prev.notes,
             termsConditions: raw.terms ?? prev.termsConditions,
+            buyerName: raw.buyerName ?? prev.buyerName,
+            vendorGST: raw.formDetails?.vendorGST ?? prev.vendorGST,
+            vendorPAN: raw.formDetails?.vendorPAN ?? prev.vendorPAN,
+            incoterms: raw.formDetails?.incoterms || raw.deliveryTerms || prev.incoterms,
+            freightTerms: raw.formDetails?.freightTerms ?? prev.freightTerms,
+            packaging: raw.packingInstructions ?? '',
           }));
+          // What has arrived fills the planned deliveries in date order.
+          let arrived = (raw.items ?? []).reduce((s: number, it: any) => s + (Number(it.receivedQuantity) || 0), 0);
+          setDeliverySchedule(
+            [...(raw.formDetails?.deliverySchedule ?? [])]
+              .sort((a: any, b: any) => String(a.deliveryDate).localeCompare(String(b.deliveryDate)))
+              .map((s: any, i: number) => {
+                const quantity = Number(s.quantity) || 0;
+                const deliveredQty = Math.min(quantity, arrived);
+                arrived -= deliveredQty;
+                return {
+                  id: s.id ?? String(i),
+                  deliveryDate: s.deliveryDate ?? '',
+                  quantity,
+                  location: s.location ?? '',
+                  deliveredQty,
+                  status: deliveredQty <= 0 ? 'pending' : deliveredQty < quantity ? 'partial' : 'completed',
+                } as DeliverySchedule;
+              }),
+          );
+          setQualitySpecs((raw.formDetails?.qualitySpecs ?? []).map((q: any, i: number) => ({ ...q, id: q.id ?? String(i) })));
           if (Array.isArray(raw.items) && (raw.items ?? []).length) {
             setLineItems((raw.items ?? []).map((it: any, idx: number) => ({
               id: it.id ?? String(idx),
               itemCode: it.itemCode ?? '',
               description: it.itemName ?? it.description ?? '',
-              hsn: it.hsn ?? it.hsnCode ?? '',
+              hsn: raw.formDetails?.hsn?.[it.itemCode || it.itemName] ?? it.hsn ?? '',
               quantity: Number(it.quantity ?? it.orderedQuantity ?? 0),
               receivedQty: Number(it.receivedQuantity ?? 0),
               unit: it.unit ?? it.uom ?? '',
@@ -922,8 +949,8 @@ export default function ViewPurchaseOrderPage() {
                               <span className="text-gray-900">{delivery.deliveryDate}</span>
                             </div>
                           </td>
-                          <td className="font-semibold text-gray-900">{delivery.quantity} MT</td>
-                          <td className="font-semibold text-gray-900">{delivery.deliveredQty} MT</td>
+                          <td className="font-semibold text-gray-900">{delivery.quantity}</td>
+                          <td className="font-semibold text-gray-900">{delivery.deliveredQty}</td>
                           <td className="text-gray-900">{delivery.location}</td>
                           <td>
                             <span className={`px-1.5 py-0.5 text-xs font-semibold rounded ${statusInfo.color}`}>
@@ -968,50 +995,12 @@ export default function ViewPurchaseOrderPage() {
               </div>
             </div>
 
-            {/* Delivery Instructions */}
-            <div>
-              <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
-                Delivery & Inspection Instructions
-              </h3>
-              <div className="bg-white rounded-lg p-3 border border-gray-200">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">Packaging Requirements</h4>
-                    <ul className="space-y-2 text-sm text-gray-700">
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>Materials must be properly bundled and secured</span>
-                      </li>
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>Weather-proof packaging required for outdoor storage</span>
-                      </li>
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>Clear labeling with item code, quantity, and heat number</span>
-                      </li>
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-semibold text-gray-700 mb-2">Inspection Process</h4>
-                    <ul className="space-y-2 text-sm text-gray-700">
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>Pre-dispatch inspection at vendor facility mandatory</span>
-                      </li>
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>Test certificates (TC) to accompany each delivery</span>
-                      </li>
-                      <li className="flex items-start space-x-2">
-                        <CheckSquare className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span>QC team inspection within 24 hours of delivery</span>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
+            {po.packaging && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2">Packaging Requirements</h3>
+                <p className="bg-white rounded-lg p-3 border border-gray-200 text-sm text-gray-700 whitespace-pre-line">{po.packaging}</p>
               </div>
-            </div>
+            )}
 
             {/* Delivery Address */}
             <div>

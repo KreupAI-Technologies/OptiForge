@@ -1,9 +1,8 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ProductionOrphanService } from "@/services/production/production-orphan.service";
 import {
   Calendar,
   Clock,
@@ -21,70 +20,32 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { ALGORITHMS, sequenceWorkOrders } from '@/lib/schedule-sequence';
+import { daysOf, loadScheduleForm, publishScheduleForm, saveScheduleForm, type FormWorkCenter, type FormWorkOrder, type ScheduleForm } from '@/lib/schedule-form';
 
-// TypeScript Interfaces
-interface WorkOrder {
-  id: string;
-  product: string;
-  productCode: string;
-  quantity: number;
-  startDate: string;
-  endDate: string;
-  workCenter: string;
-  shift: string;
-  priority: number;
-  status: string;
-  dependencies: string[];
-  estimatedHours: number;
-  operators: number;
-  setupTime: number;
-  cycleTime: number;
-  materialAvailable: boolean;
-  toolsAvailable: boolean;
-}
-
-interface WorkCenter {
-  id: string;
-  name: string;
+interface WorkCenter extends FormWorkCenter {
   capacity: number;
   allocated: number;
   utilization: number;
   availableCapacity: number;
-  operatorsAvailable: number;
-  shifts: string[];
 }
 
-interface Constraint {
-  id: string;
-  type: string;
-  enabled: boolean;
-  description: string;
-}
-
-interface ScheduleData {
-  id: string;
-  scheduleId: string;
-  period: string;
-  startDate: string;
-  endDate: string;
-  status: string;
-  schedulingMethod: string;
-  workOrders: WorkOrder[];
-  workCenters: WorkCenter[];
-  constraints: Constraint[];
-}
-
-const toScheduleBody = (d: ScheduleData) => ({
-  planningPeriod: d.period,
-  plannedStart: d.startDate,
-  plannedEnd: d.endDate,
-  status: d.status,
-  schedulingMethod: d.schedulingMethod,
-  workOrders: d.workOrders,
-  workOrderIds: d.workOrders.map((w) => w.id),
-  workCenters: d.workCenters,
-  constraints: d.constraints,
-});
+/** The hours each work centre has in the schedule, and what its orders take of them. */
+const centerLoads = (centers: FormWorkCenter[], form: ScheduleForm | null): WorkCenter[] => {
+  if (!form) return [];
+  const days = daysOf(form.startDate, form.endDate);
+  return centers.map((c) => {
+    const capacity = c.hoursPerDay * days;
+    const allocated = form.workOrders.filter((w) => w.workCenter === c.name).reduce((sum, w) => sum + (Number(w.estimatedHours) || 0), 0);
+    return {
+      ...c,
+      capacity,
+      allocated,
+      utilization: capacity > 0 ? Math.round((allocated / capacity) * 100) : 0,
+      availableCapacity: Math.max(0, capacity - allocated),
+    };
+  });
+};
 
 const ProductionSchedulingEditPage = () => {
   const params = useParams();
@@ -95,9 +56,11 @@ const ProductionSchedulingEditPage = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [formMessage, setFormMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [scheduleData, setScheduleData] = useState<ScheduleData | null>(null);
+  const [scheduleData, setScheduleData] = useState<ScheduleForm | null>(null);
+  const [centers, setCenters] = useState<FormWorkCenter[]>([]);
+  const workCenters = useMemo(() => centerLoads(centers, scheduleData), [centers, scheduleData]);
   const [selectedWOs, setSelectedWOs] = useState<string[]>([]);
-  const [availableWOs, setAvailableWOs] = useState<WorkOrder[]>([]);
+  const [availableWOs, setAvailableWOs] = useState<FormWorkOrder[]>([]);
   const [showWOSelector, setShowWOSelector] = useState(false);
   const [draggedWO, setDraggedWO] = useState<string | null>(null);
   const [selectedWorkCenter, setSelectedWorkCenter] = useState<string>("all");
@@ -107,65 +70,21 @@ const ProductionSchedulingEditPage = () => {
   const [capacityType, setCapacityType] = useState("finite");
   const [autoScheduling, setAutoScheduling] = useState(false);
 
-  // Load the schedule line by id. The service has no getScheduleLine(id), so
-  // we fetch the full list and find the matching row, then merge it over the
-  // mock fallback (which keeps the JSX from crashing on missing arrays).
   useEffect(() => {
     const fetchScheduleData = async () => {
       setLoading(true);
       setLoadError(null);
-
-      // Empty skeleton used only to defensively backfill fields the backend row
-      // does not provide, so the JSX never crashes on a missing array. This is
-      // NOT sample display data.
-      const emptySkeleton: ScheduleData = {
-        id: scheduleId,
-        scheduleId: "",
-        period: "",
-        startDate: "",
-        endDate: "",
-        status: "draft",
-        schedulingMethod: "",
-        workOrders: [],
-        workCenters: [],
-        constraints: [],
-      };
-
       try {
-        const lines = await ProductionOrphanService.getScheduleLines();
-        const raw: any = Array.isArray(lines)
-          ? lines.find((l: any) => String(l?.id) === String(scheduleId))
-          : null;
-
-        if (raw && typeof raw === "object") {
-          // Merge defensively over the empty skeleton: backfill only the shape
-          // (arrays/defaults) for fields the backend row does not provide.
-          const merged: ScheduleData = {
-            ...emptySkeleton,
-            id: raw.id !== undefined ? String(raw.id) : emptySkeleton.id,
-            scheduleId: raw.scheduleCode ?? raw.scheduleId ?? emptySkeleton.scheduleId,
-            period: raw.planningPeriod ?? emptySkeleton.period,
-            startDate: raw.plannedStart ?? raw.startDate ?? emptySkeleton.startDate,
-            endDate: raw.plannedEnd ?? raw.endDate ?? emptySkeleton.endDate,
-            status: raw.status ?? emptySkeleton.status,
-            schedulingMethod: raw.schedulingMethod ?? emptySkeleton.schedulingMethod,
-            workOrders: Array.isArray(raw.workOrders)
-              ? raw.workOrders
-              : emptySkeleton.workOrders,
-            workCenters: Array.isArray(raw.workCenters)
-              ? raw.workCenters
-              : emptySkeleton.workCenters,
-            constraints: Array.isArray(raw.constraints)
-              ? raw.constraints
-              : emptySkeleton.constraints,
-          };
-          setScheduleData(merged);
-          setAvailableWOs([]);
-        } else {
-          // No matching row from a successful fetch: treat as not found.
+        const loaded = await loadScheduleForm(scheduleId);
+        setScheduleData(loaded?.form ?? null);
+        if (!loaded) {
           setLoadError("Schedule not found.");
-          setScheduleData(null);
+          return;
         }
+        setCenters(loaded.centers);
+        setAvailableWOs(loaded.available);
+        const saved = ALGORITHMS.find((a) => a.label === loaded.form.schedulingMethod);
+        if (saved) setSchedulingAlgorithm(saved.value);
       } catch (err) {
         setLoadError(err instanceof Error ? err.message : "Failed to load schedule.");
         setScheduleData(null);
@@ -184,30 +103,17 @@ const ProductionSchedulingEditPage = () => {
     if (scheduleData) {
       detectConflicts();
     }
-  }, [scheduleData]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduleData, workCenters]);
 
   const detectConflicts = () => {
     const detectedConflicts: string[] = [];
 
     // Check resource conflicts
-    scheduleData?.workCenters.forEach((wc) => {
-      if (wc.utilization > 90) {
+    workCenters.forEach((wc) => {
+      if (wc.utilization > 100) {
         detectedConflicts.push(
-          `${wc.name} is overloaded at ${wc.utilization}% capacity`
-        );
-      }
-    });
-
-    // Check material availability
-    scheduleData?.workOrders.forEach((wo) => {
-      if (!wo.materialAvailable) {
-        detectedConflicts.push(
-          `${wo.id}: Material not available for ${wo.product}`
-        );
-      }
-      if (!wo.toolsAvailable) {
-        detectedConflicts.push(
-          `${wo.id}: Tools not available for ${wo.product}`
+          `${wc.name} has ${wc.allocated} hours of work and ${wc.capacity} hours of capacity (${wc.utilization}%)`
         );
       }
     });
@@ -233,7 +139,7 @@ const ProductionSchedulingEditPage = () => {
     setSaving(true);
     setFormMessage(null);
     try {
-      await ProductionOrphanService.updateScheduleLine(scheduleId, toScheduleBody(scheduleData));
+      await saveScheduleForm(scheduleData);
       router.push("/production/scheduling");
     } catch (err) {
       setFormMessage({
@@ -257,8 +163,8 @@ const ProductionSchedulingEditPage = () => {
     setSaving(true);
     setFormMessage(null);
     try {
-      await ProductionOrphanService.updateScheduleLine(scheduleId, toScheduleBody(scheduleData));
-      await ProductionOrphanService.publishScheduleLines([scheduleId]);
+      await saveScheduleForm(scheduleData);
+      await publishScheduleForm(scheduleData);
       router.push("/production/scheduling");
     } catch (err) {
       setFormMessage({
@@ -270,21 +176,25 @@ const ProductionSchedulingEditPage = () => {
     }
   };
 
-  const handleAutoSchedule = async () => {
+  /** Puts the work orders of each work centre in the chosen order, one after the other (or all at once with infinite capacity). */
+  const handleAutoSchedule = () => {
+    if (!scheduleData) return;
     setAutoScheduling(true);
     setFormMessage(null);
-    // schedule-lines has no optimize route (optimize is only on
-    // production-schedules). Re-run local conflict detection over the current
-    // edits as an in-place scheduling review.
-    try {
-      detectConflicts();
-      setFormMessage({
-        type: "success",
-        text: "Schedule reviewed. Conflicts re-evaluated against current assignments.",
-      });
-    } finally {
-      setAutoScheduling(false);
-    }
+    const workOrders = sequenceWorkOrders(scheduleData, schedulingAlgorithm, capacityType === "finite");
+    const next = {
+      ...scheduleData,
+      workOrders,
+      schedulingMethod: ALGORITHMS.find((a) => a.value === schedulingAlgorithm)?.label ?? scheduleData.schedulingMethod,
+    };
+    setScheduleData(next);
+    const late = workOrders.filter((w) => w.endDate && scheduleData.endDate && w.endDate.slice(0, 10) > scheduleData.endDate.slice(0, 10));
+    setFormMessage(
+      late.length
+        ? { type: "error", text: `The dates are set, but ${late.length} work order(s) end after the schedule does: ${late.map((w) => w.id).join(", ")}.` }
+        : { type: "success", text: "New dates are set for the work orders. Save to keep them." },
+    );
+    setAutoScheduling(false);
   };
 
   const handleAddWO = (woId: string) => {
@@ -292,10 +202,10 @@ const ProductionSchedulingEditPage = () => {
     if (wo && scheduleData) {
       const updatedWO = {
         ...wo,
-        workCenter: scheduleData.workCenters[0].name,
-        shift: "Morning",
+        workCenter: wo.workCenter || workCenters[0]?.name || "",
         startDate: scheduleData.startDate + "T08:00",
         endDate: scheduleData.startDate + "T16:00",
+        estimatedHours: 8,
         status: "scheduled",
       };
       setScheduleData({
@@ -384,6 +294,9 @@ const ProductionSchedulingEditPage = () => {
     );
   }
 
+  const closed = scheduleData.kind === "schedule" && /^(completed|cancelled)$/i.test(scheduleData.status);
+  const canPublish = scheduleData.status === (scheduleData.kind === "schedule" ? "draft" : "scheduled");
+
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       {/* Header */}
@@ -416,7 +329,8 @@ const ProductionSchedulingEditPage = () => {
             </Button>
             <Button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || closed}
+              title={closed ? `A ${scheduleData.status} schedule cannot be changed` : undefined}
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -427,7 +341,8 @@ const ProductionSchedulingEditPage = () => {
             </Button>
             <Button
               onClick={handlePublish}
-              disabled={saving || conflictDetected}
+              disabled={saving || conflictDetected || !canPublish}
+              title={canPublish ? undefined : `A ${scheduleData.status.replace(/_/g, ' ')} schedule cannot be published again`}
             >
               <Send />
               Publish
@@ -528,12 +443,9 @@ const ProductionSchedulingEditPage = () => {
                   onChange={(e) => setSchedulingAlgorithm(e.target.value)}
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 >
-                  <option value="forward">Forward Scheduling</option>
-                  <option value="backward">Backward Scheduling</option>
-                  <option value="priority">Priority Based</option>
-                  <option value="fifo">FIFO</option>
-                  <option value="edd">Earliest Due Date</option>
-                  <option value="spt">Shortest Processing Time</option>
+                  {ALGORITHMS.map((a) => (
+                    <option key={a.value} value={a.value}>{a.label}</option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -570,6 +482,7 @@ const ProductionSchedulingEditPage = () => {
           </div>
 
           {/* Constraints */}
+          {scheduleData.constraints.length > 0 && (
           <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
@@ -599,6 +512,7 @@ const ProductionSchedulingEditPage = () => {
               ))}
             </div>
           </div>
+          )}
 
           {/* Work Center Capacity */}
           <div className="bg-white rounded-lg p-3">
@@ -606,7 +520,7 @@ const ProductionSchedulingEditPage = () => {
               Work Center Capacity
             </h3>
             <div className="space-y-2">
-              {(scheduleData.workCenters ?? []).map((wc) => (
+              {workCenters.map((wc) => (
                 <div key={wc.id}>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm font-medium text-gray-700">
@@ -625,7 +539,7 @@ const ProductionSchedulingEditPage = () => {
                           ? "bg-yellow-500"
                           : "bg-green-500"
                       }`}
-                      style={{ width: `${wc.utilization}%` }}
+                      style={{ width: `${Math.min(wc.utilization, 100)}%` }}
                     />
                   </div>
                   <div className="text-xs text-gray-600 mt-1">
@@ -721,12 +635,6 @@ const ProductionSchedulingEditPage = () => {
                           >
                             P{wo.priority}
                           </span>
-                          {!wo.materialAvailable && (
-                            <AlertTriangle className="w-4 h-4 text-red-500" />
-                          )}
-                          {!wo.toolsAvailable && (
-                            <Wrench className="w-4 h-4 text-orange-500" />
-                          )}
                         </div>
                         <div className="text-sm text-gray-700">
                           {wo.product} ({wo.productCode})
@@ -758,7 +666,7 @@ const ProductionSchedulingEditPage = () => {
                         className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                       >
                         <option value="">Select...</option>
-                        {(scheduleData.workCenters ?? []).map((wc) => (
+                        {workCenters.map((wc) => (
                           <option key={wc.id} value={wc.name}>
                             {wc.name}
                           </option>
@@ -860,7 +768,7 @@ const ProductionSchedulingEditPage = () => {
               Schedule Timeline
             </h3>
             <div className="space-y-2">
-              {(scheduleData.workCenters ?? []).map((wc) => (
+              {workCenters.map((wc) => (
                 <div
                   key={wc.id}
                   onDragOver={handleDragOver}
@@ -878,7 +786,7 @@ const ProductionSchedulingEditPage = () => {
                           key={wo.id}
                           className="bg-blue-500 text-white text-xs px-2 py-1 rounded"
                         >
-                          {wo.id} - {wo.shift}
+                          {[wo.id, wo.shift].filter(Boolean).join(' - ')}
                         </div>
                       ))}
                   </div>
@@ -890,10 +798,10 @@ const ProductionSchedulingEditPage = () => {
             </p>
           </div>
 
-          {/* Material Availability */}
+          {/* Materials */}
           <div className="bg-white rounded-lg p-3">
             <h3 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              Material Availability
+              Materials
             </h3>
             <div className="space-y-2">
               {(scheduleData.workOrders ?? []).map((wo) => (
@@ -902,30 +810,11 @@ const ProductionSchedulingEditPage = () => {
                   className="flex items-center justify-between p-2 bg-gray-50 rounded"
                 >
                   <span className="text-sm text-gray-900">{wo.id}</span>
-                  <div className="flex items-center gap-2">
-                    {wo.materialAvailable ? (
-                      <CheckCircle className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <X className="w-4 h-4 text-red-600" />
-                    )}
-                    {wo.toolsAvailable ? (
-                      <Wrench className="w-4 h-4 text-green-600" />
-                    ) : (
-                      <Wrench className="w-4 h-4 text-red-600" />
-                    )}
-                  </div>
+                  <span className={`text-xs font-medium ${wo.materialsIssued ? "text-green-700" : "text-gray-600"}`}>
+                    {wo.materialsIssued ? "Issued" : "Not issued yet"}
+                  </span>
                 </div>
               ))}
-            </div>
-            <div className="mt-3 pt-3 border-t border-gray-200">
-              <div className="flex items-center gap-2 text-xs text-gray-600">
-                <CheckCircle className="w-3 h-3 text-green-600" />
-                <span>Material Available</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-gray-600 mt-1">
-                <Wrench className="w-3 h-3 text-green-600" />
-                <span>Tools Available</span>
-              </div>
             </div>
           </div>
 
@@ -955,30 +844,18 @@ const ProductionSchedulingEditPage = () => {
                 <span className="text-sm text-gray-700">Avg Utilization:</span>
                 <span className="font-semibold text-gray-900">
                   {Math.round(
-                    (scheduleData.workCenters ?? []).reduce(
+                    workCenters.reduce(
                       (sum, wc) => sum + wc.utilization,
                       0
-                    ) / ((scheduleData.workCenters ?? []).length || 1)
+                    ) / (workCenters.length || 1)
                   )}
                   %
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-700">Material Issues:</span>
-                <span className="font-semibold text-red-600">
-                  {
-                    (scheduleData.workOrders ?? []).filter((wo) => !wo.materialAvailable)
-                      .length
-                  }
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-700">Wrench Issues:</span>
-                <span className="font-semibold text-orange-600">
-                  {
-                    (scheduleData.workOrders ?? []).filter((wo) => !wo.toolsAvailable)
-                      .length
-                  }
+                <span className="text-sm text-gray-700">Materials not issued:</span>
+                <span className="font-semibold text-gray-900">
+                  {(scheduleData.workOrders ?? []).filter((wo) => !wo.materialsIssued).length}
                 </span>
               </div>
             </div>

@@ -6,6 +6,7 @@ import { Button, cardLink } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { poFieldsFromForm } from '@/lib/po-form';
 import { purchaseOrderService } from '@/services/purchase-order.service';
 import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
@@ -282,10 +283,12 @@ export default function AddPurchaseOrderPage() {
       updateFormData('vendorPhone', vendor.phone);
 
       // Update vendor address
-      updateAddress('vendorAddress', 'street', addressParts.slice(0, -3).join(', '));
-      updateAddress('vendorAddress', 'city', addressParts[addressParts.length - 3]);
-      updateAddress('vendorAddress', 'state', addressParts[addressParts.length - 2]);
-      updateAddress('vendorAddress', 'pincode', addressParts[addressParts.length - 1]);
+      // "street, city, state, pin" is split; any other address stays whole.
+      const split = addressParts.length >= 4;
+      updateAddress('vendorAddress', 'street', split ? addressParts.slice(0, -3).join(', ') : vendor.address ?? '');
+      updateAddress('vendorAddress', 'city', split ? addressParts[addressParts.length - 3] : '');
+      updateAddress('vendorAddress', 'state', split ? addressParts[addressParts.length - 2] : '');
+      updateAddress('vendorAddress', 'pincode', split ? addressParts[addressParts.length - 1] : '');
 
       // Auto-determine tax type based on state
       const taxType = taxTypeFor(vendor.gst);
@@ -592,16 +595,13 @@ export default function AddPurchaseOrderPage() {
   };
 
   const buildPODto = () => ({
+    ...poFieldsFromForm(formData),
     vendorId: selectedVendorId || formData.vendorName,
     vendorName: formData.vendorName,
     deliveryDate: formData.expectedDelivery || new Date().toISOString().split('T')[0],
-    deliveryAddress:
-      [formData.deliveryAddress.street, formData.deliveryAddress.city].filter(Boolean).join(', ') || undefined,
     paymentTerms: formData.paymentTerms,
     currency: companyCurrency(),
-    prNumber: formData.requisitionRef || undefined,
     prId: loadedPrId || undefined,
-    notes: formData.requisitionRef ? `Requisition: ${formData.requisitionRef}` : undefined,
     items: (formData.lineItems ?? []).map((it) => ({
       itemId: it.itemCode || it.description,
       itemCode: it.itemCode || it.description,

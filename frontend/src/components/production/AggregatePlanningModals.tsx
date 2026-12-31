@@ -2,9 +2,9 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react'
-import { X, Save, Download, BarChart3, Layers } from 'lucide-react';
-import { compactMoney } from '@/lib/currency';
+import { useEffect, useState } from 'react'
+import { X, Save, BarChart3, Layers } from 'lucide-react';
+import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface AggregatePlan {
   id: string
@@ -13,10 +13,33 @@ interface AggregatePlan {
   planningPeriod: string
   startDate: string
   endDate: string
-  status: 'draft' | 'active' | 'approved' | 'completed'
+  status: 'draft' | 'active' | 'approved' | 'archived'
   createdBy: string
   createdDate: string
 }
+
+/** Costs and staffing the server works the monthly figures out with. */
+export interface PlanRates {
+  unitsPerWorker?: number
+  startingWorkers?: number
+  regularCostPerUnit?: number
+  overtimeCostPerUnit?: number
+  subcontractCostPerUnit?: number
+  holdingCostPerUnit?: number
+  hiringCostPerWorker?: number
+  layoffCostPerWorker?: number
+}
+
+const RATE_FIELDS: Array<[keyof PlanRates, string]> = [
+  ['regularCostPerUnit', 'Regular time cost per unit'],
+  ['overtimeCostPerUnit', 'Overtime cost per unit'],
+  ['subcontractCostPerUnit', 'Subcontract cost per unit'],
+  ['holdingCostPerUnit', 'Stock cost per unit and month'],
+  ['unitsPerWorker', 'Units per worker and month'],
+  ['startingWorkers', 'Workers at the start'],
+  ['hiringCostPerWorker', 'Hiring cost per worker'],
+  ['layoffCostPerWorker', 'Layoff cost per worker'],
+]
 
 interface MonthlyPlanInput {
   month: string
@@ -28,6 +51,8 @@ interface MonthlyPlanInput {
 
 /** What the plan form sends: the header fields and one entry per period, as the plan stores them. */
 export interface AggregatePlanInput extends Partial<AggregatePlan> {
+  planningStrategy?: string
+  rates?: PlanRates
   periodData?: Array<{
     period: string
     demand: number
@@ -41,14 +66,15 @@ export interface AggregatePlanInput extends Partial<AggregatePlan> {
 interface NewPlanModalProps {
   isOpen: boolean
   onClose: () => void
-  plan?: AggregatePlan | null
+  plan?: (AggregatePlan & {
+    planningStrategy?: string
+    rates?: PlanRates | null
+    months?: Array<{ month: string; forecastedDemand: number; regularTimeCapacity: number; overtimeCapacity: number; endingInventory: number }>
+  }) | null
+  /** What went wrong with the last save. */
+  error?: string | null
+  /** Closes the form itself once the plan is saved. */
   onSave: (data: AggregatePlanInput) => void
-}
-
-interface ExportPlanModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onExport: (format: string, options: any) => void
 }
 
 interface ComparedPlan {
@@ -69,21 +95,41 @@ interface ScenarioComparisonModalProps {
   currentPlanId: string
 }
 
-export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProps) {
-  const [formData, setFormData] = useState({
-    planNumber: plan?.planNumber || '',
-    planName: plan?.planName || '',
-    planningPeriod: plan?.planningPeriod || '',
-    startDate: plan?.startDate || '',
-    endDate: plan?.endDate || '',
-    status: plan?.status || 'draft',
-  })
+const NO_MONTH = { forecastedDemand: 0, regularTimeCapacity: 0, overtimeCapacity: 0, inventoryTarget: 0 }
+const emptyMonths = (): MonthlyPlanInput[] => [1, 2, 3].map((n) => ({ month: `Month ${n}`, ...NO_MONTH }))
+const formOf = (plan?: NewPlanModalProps['plan']) => ({
+  planNumber: plan?.planNumber || '',
+  planName: plan?.planName || '',
+  planningPeriod: plan?.planningPeriod || '',
+  startDate: plan?.startDate || '',
+  endDate: plan?.endDate || '',
+  status: plan?.status || 'draft',
+  planningStrategy: plan?.planningStrategy || 'hybrid',
+})
 
-  const [monthlyPlans, setMonthlyPlans] = useState<MonthlyPlanInput[]>([
-    { month: 'Month 1', forecastedDemand: 0, regularTimeCapacity: 0, overtimeCapacity: 0, inventoryTarget: 0 },
-    { month: 'Month 2', forecastedDemand: 0, regularTimeCapacity: 0, overtimeCapacity: 0, inventoryTarget: 0 },
-    { month: 'Month 3', forecastedDemand: 0, regularTimeCapacity: 0, overtimeCapacity: 0, inventoryTarget: 0 },
-  ])
+export function NewPlanModal({ isOpen, onClose, plan, onSave, error }: NewPlanModalProps) {
+  const [formData, setFormData] = useState(() => formOf(plan))
+  const [monthlyPlans, setMonthlyPlans] = useState<MonthlyPlanInput[]>(emptyMonths)
+  const [rates, setRates] = useState<PlanRates>({})
+
+  // Opened again, for this plan or another: start from what is stored.
+  useEffect(() => {
+    if (!isOpen) return
+    setFormData(formOf(plan))
+    setRates(plan?.rates ?? {})
+    setMonthlyPlans(
+      plan?.months?.length
+        ? plan.months.map((m) => ({
+            month: m.month,
+            forecastedDemand: m.forecastedDemand,
+            regularTimeCapacity: m.regularTimeCapacity,
+            overtimeCapacity: m.overtimeCapacity,
+            inventoryTarget: m.endingInventory,
+          }))
+        : emptyMonths(),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, plan?.id])
 
   if (!isOpen) return null
 
@@ -105,8 +151,8 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
             })),
           }
         : {}),
+      ...(Object.values(rates).some((v) => Number(v) > 0) ? { rates } : {}),
     })
-    onClose()
   }
 
   const updateMonthlyPlan = (index: number, field: keyof MonthlyPlanInput, value: string | number) => {
@@ -202,9 +248,45 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
                   <option value="draft">Draft</option>
                   <option value="active">Active</option>
                   <option value="approved">Approved</option>
-                  <option value="completed">Completed</option>
+                  <option value="archived">Archived</option>
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Strategy</label>
+                <select
+                  value={formData.planningStrategy}
+                  onChange={(e) => setFormData({ ...formData, planningStrategy: e.target.value })}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                >
+                  <option value="level">Level (steady output)</option>
+                  <option value="chase">Chase (follow demand)</option>
+                  <option value="hybrid">Hybrid (mix of both)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Costs and staffing */}
+          <div className="mb-3">
+            <h3 className="text-sm font-semibold text-gray-700 mb-1">Costs and staffing</h3>
+            <p className="text-xs text-gray-500 mb-2">
+              The plan uses these to split each month over regular time, overtime and subcontracting, and to work out workers and costs. Amounts are in {companyCurrency()}.
+            </p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {RATE_FIELDS.map(([key, label]) => (
+                <div key={key}>
+                  <label htmlFor={`rate-${key}`} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+                  <input
+                    id={`rate-${key}`}
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={rates[key] ?? ''}
+                    onChange={(e) => setRates({ ...rates, [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
@@ -301,6 +383,8 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
           </div>
 
 
+          {error && <div className="mb-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+
           {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t">
             <Button
@@ -318,164 +402,6 @@ export function NewPlanModal({ isOpen, onClose, plan, onSave }: NewPlanModalProp
             </Button>
           </div>
         </form>
-      </div>
-    </div>
-  )
-}
-
-export function ExportPlanModal({ isOpen, onClose, onExport }: ExportPlanModalProps) {
-  const [exportFormat, setExportFormat] = useState('excel')
-  const [includeMonthlyDetails, setIncludeMonthlyDetails] = useState(true)
-  const [includeCostBreakdown, setIncludeCostBreakdown] = useState(true)
-  const [includeCapacityAnalysis, setIncludeCapacityAnalysis] = useState(true)
-  const [includeCharts, setIncludeCharts] = useState(true)
-
-  if (!isOpen) return null
-
-  const handleExport = () => {
-    const options = {
-      includeMonthlyDetails,
-      includeCostBreakdown,
-      includeCapacityAnalysis,
-      includeCharts,
-    }
-    onExport(exportFormat, options)
-    onClose()
-  }
-
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3" onClick={onClose}>
-      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="px-3 py-2 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <Download className="h-4 w-4" />
-            <h2 className="text-base font-semibold">Export Aggregate Plan</h2>
-          </div>
-          <button onClick={onClose} className="text-gray-900 hover:bg-green-800 p-1 rounded">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="p-3">
-          {/* Export Format */}
-          <div className="mb-2">
-            <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setExportFormat('excel')}
-                className={`p-4 border-2 rounded-lg text-center ${
-                  exportFormat === 'excel'
-                    ? 'border-green-600 bg-green-50 text-green-700'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                <div className="font-semibold">Excel</div>
-                <div className="text-xs text-gray-500 mt-1">.xlsx</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setExportFormat('csv')}
-                className={`p-4 border-2 rounded-lg text-center ${
-                  exportFormat === 'csv'
-                    ? 'border-green-600 bg-green-50 text-green-700'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                <div className="font-semibold">CSV</div>
-                <div className="text-xs text-gray-500 mt-1">.csv</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setExportFormat('pdf')}
-                className={`p-4 border-2 rounded-lg text-center ${
-                  exportFormat === 'pdf'
-                    ? 'border-green-600 bg-green-50 text-green-700'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                <div className="font-semibold">PDF</div>
-                <div className="text-xs text-gray-500 mt-1">.pdf</div>
-              </button>
-            </div>
-          </div>
-
-          {/* Export Options */}
-          <div className="mb-3">
-            <label className="block text-sm font-medium text-gray-700 mb-3">Include in Export</label>
-            <div className="space-y-3">
-              <label className="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-                <input
-                  type="checkbox"
-                  checked={includeMonthlyDetails}
-                  onChange={(e) => setIncludeMonthlyDetails(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
-                />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Monthly Details</p>
-                  <p className="text-xs text-gray-500">Demand, production, inventory for each month</p>
-                </div>
-              </label>
-              <label className="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-                <input
-                  type="checkbox"
-                  checked={includeCostBreakdown}
-                  onChange={(e) => setIncludeCostBreakdown(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
-                />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Cost Breakdown</p>
-                  <p className="text-xs text-gray-500">Production, inventory, hiring, overtime costs</p>
-                </div>
-              </label>
-              <label className="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-                <input
-                  type="checkbox"
-                  checked={includeCapacityAnalysis}
-                  onChange={(e) => setIncludeCapacityAnalysis(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
-                />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Capacity Analysis</p>
-                  <p className="text-xs text-gray-500">Utilization rates, overtime usage, workforce levels</p>
-                </div>
-              </label>
-              <label className="flex items-start gap-3 cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
-                <input
-                  type="checkbox"
-                  checked={includeCharts}
-                  onChange={(e) => setIncludeCharts(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-green-600 rounded"
-                  disabled={exportFormat === 'csv'}
-                />
-                <div>
-                  <p className="text-sm font-medium text-gray-900">Charts & Visualizations</p>
-                  <p className="text-xs text-gray-500">
-                    {exportFormat === 'csv' ? 'Not available for CSV format' : 'Graphs and charts for better insights'}
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleExport}
-            >
-              <Download />
-              Export Data
-            </Button>
-          </div>
-        </div>
       </div>
     </div>
   )

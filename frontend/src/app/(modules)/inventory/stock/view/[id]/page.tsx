@@ -1,7 +1,7 @@
 'use client';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { use, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { inventoryService, StockItemInsights } from '@/services/InventoryService';
+import { CoreService } from '@/services/core.service';
 import { exportToCsv } from '@/lib/export';
 import { money, useLoader } from '@/components/ui/LiveTabShell';
 
@@ -39,6 +40,15 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
 
   const b = data?.balance;
   const a = data?.analytics;
+  // Where the item is normally kept, from the item master. Older stock may have no item record there.
+  const [storageLocation, setStorageLocation] = useState('');
+  const itemId = b?.itemId;
+  useEffect(() => {
+    if (!itemId) return;
+    CoreService.getItemById(itemId)
+      .then((item) => setStorageLocation((item as { customFields?: { storageLocation?: string } }).customFields?.storageLocation ?? ''))
+      .catch(() => setStorageLocation(''));
+  }, [itemId]);
   const total = num(b?.totalQuantity);
   const committed = num(b?.committedQuantity) + num(b?.reservedQuantity);
   const free = num(b?.freeQuantity ?? b?.availableQuantity);
@@ -208,7 +218,7 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
               <div className="space-y-2 text-sm">
                 {([
                   ['Warehouse', b.warehouseName],
-                  ['Location', b.locationName || '—'],
+                  ['Location', b.locationName || storageLocation || '—'],
                   ['Batch', b.batchNumber || '—'],
                   ['Serial', b.serialNumber || '—'],
                   ['First received', day(b.firstReceiptDate)],

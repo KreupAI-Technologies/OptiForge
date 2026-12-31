@@ -97,6 +97,16 @@ export default function Page() {
         status: 'assigned',
         assignedTo: `${assignForm.employeeName} (${assignForm.employeeCode})`,
       });
+      await HrAssetsService.createVehicleAssignment({
+        vehicleNumber: assignTarget.registrationNumber,
+        vehicleName: `${assignTarget.make} ${assignTarget.model}`.trim(),
+        registrationNumber: assignTarget.registrationNumber,
+        assignedTo: assignForm.employeeName,
+        employeeCode: assignForm.employeeCode,
+        department: assignForm.department || undefined,
+        assignmentDate: new Date().toISOString().slice(0, 10),
+        status: 'active',
+      });
       const targetId = assignTarget.id;
       setLoadedVehicles((prev) =>
         prev.map((v) =>

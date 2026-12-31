@@ -88,6 +88,15 @@ export interface PurchaseOrder {
   buyerName?: string;
   notes?: string;
   terms?: string;
+  poType?: string;
+  deliveryTerms?: string;
+  shippingMethod?: string;
+  costCenter?: string;
+  project?: string;
+  specialInstructions?: string;
+  packingInstructions?: string;
+  discountPercentage?: number;
+  formDetails?: Record<string, any>;
   items: PurchaseOrderItem[];
   approvedBy?: string;
   approvedByName?: string;
@@ -119,6 +128,25 @@ export interface CreatePurchaseOrderDto {
   prId?: string;
   notes?: string;
   terms?: string;
+  rfqNumber?: string;
+  poDate?: string;
+  poType?: string;
+  buyerName?: string;
+  vendorAddress?: string;
+  vendorContactPerson?: string;
+  vendorPhone?: string;
+  vendorEmail?: string;
+  deliveryTerms?: string;
+  shippingMethod?: string;
+  costCenter?: string;
+  project?: string;
+  specialInstructions?: string;
+  packingInstructions?: string;
+  /** On the whole order, after the line discounts: a percent or an amount. */
+  discountPercentage?: number;
+  discountAmount?: number;
+  /** What a form asks beyond the fields above; kept as sent. */
+  formDetails?: Record<string, unknown>;
   items: {
     itemId: string;
     itemCode?: string;
@@ -206,6 +234,18 @@ interface BackendPO {
   sentTo?: string;
   cancellationReason?: string;
   notes?: string;
+  rfqNumber?: string | null;
+  poType?: string;
+  deliveryTerms?: string;
+  shippingMethod?: string | null;
+  costCenter?: string | null;
+  project?: string | null;
+  discountPercentage?: number | string;
+  discountAmount?: number | string;
+  termsAndConditions?: string | null;
+  specialInstructions?: string | null;
+  packingInstructions?: string | null;
+  formDetails?: Record<string, any> | null;
   items?: BackendPOItem[];
   createdBy?: string;
   createdAt: string;
@@ -279,7 +319,8 @@ export function fromBackend(po: BackendPO): PurchaseOrder {
     currency: po.currency || companyCurrency(),
     exchangeRate: 1,
     subtotal: n(po.subtotal),
-    discountAmount: 0,
+    discountAmount: n(po.discountAmount),
+    discountPercentage: n(po.discountPercentage),
     taxAmount: n(po.taxAmount),
     shippingCost: 0,
     totalAmount: n(po.totalAmount),
@@ -288,6 +329,17 @@ export function fromBackend(po: BackendPO): PurchaseOrder {
     department: po.department ?? undefined,
     buyerName: po.buyerName ?? undefined,
     notes: po.notes ?? undefined,
+    terms: po.termsAndConditions ?? undefined,
+    rfqReference: po.rfqNumber ?? undefined,
+    vendorContact: po.vendorContactPerson ?? undefined,
+    poType: po.poType,
+    deliveryTerms: po.deliveryTerms,
+    shippingMethod: po.shippingMethod ?? undefined,
+    costCenter: po.costCenter ?? undefined,
+    project: po.project ?? undefined,
+    specialInstructions: po.specialInstructions ?? undefined,
+    packingInstructions: po.packingInstructions ?? undefined,
+    formDetails: po.formDetails ?? undefined,
     items: (po.items ?? [])
       .slice()
       .sort((a, b) => a.lineNumber - b.lineNumber)
@@ -324,6 +376,14 @@ export function fromBackend(po: BackendPO): PurchaseOrder {
   };
 }
 
+const BACKEND_DELIVERY_TERMS = ['EXW', 'FOB', 'CIF', 'CIP', 'DAP', 'DDP'];
+const BACKEND_PO_TYPES = ['Standard', 'Blanket', 'Contract', 'Planned', 'Service'];
+/** Fields the server knows under the same name. */
+const AS_SENT = [
+  'rfqNumber', 'poDate', 'buyerName', 'vendorAddress', 'vendorContactPerson', 'vendorPhone', 'vendorEmail', 'shippingMethod',
+  'costCenter', 'project', 'specialInstructions', 'packingInstructions', 'discountPercentage', 'discountAmount', 'formDetails',
+] as const;
+
 function toBackend(data: UpdatePurchaseOrderDto): Record<string, unknown> {
   const body: Record<string, unknown> = {};
   if (data.vendorId !== undefined) body.vendorId = data.vendorId;
@@ -337,6 +397,10 @@ function toBackend(data: UpdatePurchaseOrderDto): Record<string, unknown> {
   if (data.prId !== undefined) body.prId = data.prId;
   if (data.notes !== undefined) body.notes = data.notes;
   if (data.terms !== undefined) body.termsAndConditions = data.terms;
+  for (const k of AS_SENT) if (data[k] !== undefined) body[k] = data[k];
+  if (data.deliveryTerms && BACKEND_DELIVERY_TERMS.includes(data.deliveryTerms)) body.deliveryTerms = data.deliveryTerms;
+  const type = BACKEND_PO_TYPES.find((t) => t.toLowerCase() === (data.poType ?? '').toLowerCase());
+  if (type) body.poType = type;
   if (data.items !== undefined) {
     body.items = data.items.map((it, i) => {
       const code = it.itemCode || it.itemId;

@@ -213,6 +213,8 @@ export interface NCR {
 }
 
 export interface CreateNCRDto {
+  reportedDate?: string;
+  assignedTo?: string;
   title: string;
   description: string;
   category: NCRCategory;

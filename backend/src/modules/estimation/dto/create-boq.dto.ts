@@ -1,4 +1,13 @@
-import { IsString, IsNumber, IsOptional, IsEnum, IsArray, ValidateNested } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  IsInt,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { BOQStatus } from '../entities/boq.entity';
 
@@ -47,6 +56,11 @@ export class CreateBOQDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  revisionNumber?: number;
 
   @IsArray()
   @ValidateNested({ each: true })

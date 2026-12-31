@@ -316,6 +316,8 @@ const GRNViewPage = () => {
             driver_mobile: raw.driverPhone ?? '',
             lr_number: raw.lrNumber ?? '',
             lr_date: raw.lrDate ?? '',
+            freight_charges: Number(raw.freightCharges) || undefined,
+            freight_paid_by: raw.freightPaidBy as 'vendor' | 'company' | undefined,
           },
           line_items: items,
           quality_inspections: [],

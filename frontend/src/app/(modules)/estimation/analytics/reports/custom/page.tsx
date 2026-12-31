@@ -26,8 +26,6 @@ export default function CustomReportPage() {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [groupBy, setGroupBy] = useState<string[]>([])
   const [outputFormat, setOutputFormat] = useState('pdf')
-  const [includeCharts, setIncludeCharts] = useState(true)
-  const [includeRawData, setIncludeRawData] = useState(false)
 
   // Live category options drive the "Kitchen Category" filter. Analytics has no
   // base GET, so we source the one data-backed filter list from the categories
@@ -426,27 +424,6 @@ export default function CustomReportPage() {
                     <option value="powerpoint">PowerPoint</option>
                     <option value="csv">CSV</option>
                   </select>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={includeCharts}
-                      onChange={(e) => setIncludeCharts(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded"
-                    />
-                    <span className="text-sm text-gray-700">Include Charts & Visualizations</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={includeRawData}
-                      onChange={(e) => setIncludeRawData(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded"
-                    />
-                    <span className="text-sm text-gray-700">Include Raw Data Tables</span>
-                  </label>
                 </div>
               </div>
 

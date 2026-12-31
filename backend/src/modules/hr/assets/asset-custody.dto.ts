@@ -131,4 +131,13 @@ export class FulfilRequestDto {
   @IsOptional()
   @IsDateString()
   expectedReturnDate?: string;
+
+  /** The day it was handed over, when that was not today. */
+  @IsOptional()
+  @IsDateString()
+  fulfilledDate?: string;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
 }

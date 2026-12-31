@@ -63,6 +63,8 @@ export default function CreateNCRPage() {
                 : '',
             discoveredBy: formData.reportedBy || '',
             discoveredByName: formData.reportedBy || 'Unknown',
+            reportedDate: formData.reportedDate || undefined,
+            assignedTo: formData.assignedTo.trim() || undefined,
         };
 
         try {

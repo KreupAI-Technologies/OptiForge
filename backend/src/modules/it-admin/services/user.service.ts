@@ -51,7 +51,9 @@ export class UserService {
 
   /** The company's saved password policy, if it has one. */
   private async rules(companyId: string | null | undefined): Promise<PasswordRules | null> {
-    return this.policies ? this.policies.rulesFor(companyId ?? null) : null;
+    const policy = this.policies ? await this.policies.rulesFor(companyId ?? null) : null;
+    // A policy switched off leaves the built-in floor.
+    return policy?.extra?.enabled === false ? null : policy;
   }
 
   /** Refuses a new password the company's policy doesn't allow. */
@@ -59,10 +61,11 @@ export class UserService {
     companyId: string | null | undefined,
     password: string,
     username?: string | null,
+    about: (string | null | undefined)[] = [],
   ): Promise<PasswordRules | null> {
     const rules = await this.rules(companyId);
     if (rules) {
-      const problems = passwordProblems(rules, password, username);
+      const problems = passwordProblems(rules, password, username, about);
       if (problems.length) throw new BadRequestException(passwordProblemMessage(problems));
     }
     return rules;
@@ -120,6 +123,7 @@ export class UserService {
       createDto.companyId ?? TenantContext.companyId(),
       createDto.password,
       createDto.username,
+      [createDto.firstName, createDto.lastName, createDto.email],
     );
     await this.licences?.assertSeatForStatusChange(
       createDto.companyId ?? TenantContext.companyId(),
@@ -132,8 +136,10 @@ export class UserService {
     const passwordHash = await bcrypt.hash(createDto.password, 10);
 
     // Create user
+    const { joinDate, ...fields } = createDto;
     const user = this.repository.create({
-      ...createDto,
+      ...fields,
+      ...(joinDate ? { metadata: { joinDate } } : {}),
       passwordHash,
       fullName: `${createDto.firstName} ${createDto.lastName}`,
       createdBy,
@@ -399,6 +405,7 @@ export class UserService {
       user.companyId,
       changePasswordDto.newPassword,
       user.username,
+      [user.firstName, user.lastName, user.email],
     );
 
     // Check password history (the policy's count, else the last 5)
@@ -461,7 +468,11 @@ export class UserService {
       throw new BadRequestException('Passwords do not match');
     }
 
-    await this.assertPasswordAllowed(user.companyId, resetPasswordDto.newPassword, user.username);
+    await this.assertPasswordAllowed(user.companyId, resetPasswordDto.newPassword, user.username, [
+      user.firstName,
+      user.lastName,
+      user.email,
+    ]);
 
     // Hash new password
     const passwordHash = await bcrypt.hash(resetPasswordDto.newPassword, 10);

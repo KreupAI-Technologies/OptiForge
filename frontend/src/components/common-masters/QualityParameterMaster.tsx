@@ -15,6 +15,7 @@ import { listStart } from '@/lib/option-lists';
 
 interface QualityParameter {
   id: string;
+  details: Record<string, any>;
   code: string;
   name: string;
   category: string;
@@ -61,22 +62,25 @@ export default function QualityParameterMaster() {
         id: p.id,
         code: p.code,
         name: p.name,
-        category: 'Dimensional',
-        measurementType: 'Variable',
+        details: p.details ?? {},
+        category: p.details?.category ?? '',
+        measurementType: p.details?.measurementType ?? '',
         unit: p.unit || '',
         specification: {
           nominal: p.targetValue || 0,
           upperLimit: p.maxValue || 0,
           lowerLimit: p.minValue || 0,
           tolerance: (p.maxValue && p.minValue) ? (p.maxValue - p.minValue) / 2 : 0,
-          acceptanceCriteria: `${p.minValue || 0} - ${p.maxValue || 0} ${p.unit || ''}`
+          acceptanceCriteria:
+            p.description ||
+            (p.minValue != null && p.maxValue != null ? `${p.minValue} - ${p.maxValue} ${p.unit || ''}`.trim() : '')
         },
-        inspectionMethod: 'Standard Inspection',
-        frequency: 'Every Unit',
+        inspectionMethod: p.details?.inspectionMethod ?? '',
+        frequency: p.details?.frequency ?? '',
         applicableItems: [],
-        criticality: 'Major',
+        criticality: p.details?.criticality ?? '',
         documentation: true,
-        status: 'Active',
+        status: p.details?.status ?? 'Active',
         metadata: {
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -140,6 +144,15 @@ export default function QualityParameterMaster() {
         name: form.name,
         unit: form.unit,
         description: form.acceptanceCriteria,
+        details: {
+          ...selectedParameter?.details,
+          category: form.category,
+          measurementType: form.measurementType,
+          criticality: form.criticality,
+          frequency: form.frequency,
+          status: form.status,
+          inspectionMethod: form.inspectionMethod,
+        },
         companyId: '1',
       };
       if (selectedParameter) {
@@ -361,7 +374,7 @@ export default function QualityParameterMaster() {
                       </div>
                     </td>
                     <td>
-                      {getCriticalityBadge(param.criticality)}
+                      {param.criticality ? getCriticalityBadge(param.criticality) : null}
                     </td>
                     <td>
                       {getStatusBadge(param.status)}

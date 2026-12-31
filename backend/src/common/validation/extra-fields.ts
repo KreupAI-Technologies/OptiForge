@@ -30,6 +30,22 @@ export function extraFieldsOf(entity: unknown): ReadonlySet<string> {
   return (typeof entity === 'function' && declared.get(entity)) || NONE;
 }
 
+/**
+ * For a body that did not go through EntityBodyPipe: puts the extra fields it
+ * carries into `details`, where the save looks for them.
+ */
+export function foldExtraFields<T extends object>(entity: Function, body: T): T {
+  const out: Row = { ...(body as Row) };
+  const extra: Row = {};
+  for (const name of extraFieldsOf(entity)) {
+    if (out[name] !== undefined) extra[name] = out[name];
+    delete out[name];
+  }
+  if (!Object.keys(extra).length) return body;
+  out[EXTRA_FIELDS_COLUMN] = { ...(isRow(out.details) ? out.details : {}), ...extra };
+  return out as T;
+}
+
 const isRow = (v: unknown): v is Row => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Shows the kept fields as properties of the record. */

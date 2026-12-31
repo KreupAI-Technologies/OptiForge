@@ -1,8 +1,10 @@
 import {
+  clocksOf,
   coversAny,
   evaluateCondition,
   factKey,
   fillPlaceholders,
+  runsByItself,
 } from '../../../src/modules/support/services/support-automation-engine.service';
 
 describe('support automation conditions', () => {
@@ -30,6 +32,36 @@ describe('support automation conditions', () => {
     [{ field: 'Unknown', operator: 'equals', value: 'x' }, false],
   ])('%j -> %s', (c, expected) => {
     expect(evaluateCondition(c, facts).passed).toBe(expected);
+  });
+
+  it.each([
+    ['80', true],
+    ['79.9', false],
+    ['', false],
+  ])('"at least 80" on %s -> %s', (timeUsed, expected) => {
+    const c = { field: 'Time Used %', operator: 'at least', value: '80' };
+    expect(evaluateCondition(c, { timeUsed }).passed).toBe(expected);
+  });
+});
+
+describe('which rules run by themselves', () => {
+  const status = { field: 'Status', operator: 'equals', value: 'resolved' };
+  const hours = { field: 'Hours In Status', operator: 'at least', value: '72' };
+
+  it.each([
+    ['no conditions', { type: 'Ticket Created', conditions: [] }, true],
+    ['conditions in text only', { type: 'Ticket Created', conditions: ['VIP'] }, false],
+    ['a condition to check', { type: 'Status Changed', conditions: [], criteria: [status] }, true],
+    ['waiting, but for nothing', { type: 'Time-based', conditions: [], criteria: [status] }, false],
+    ['waiting for a time', { type: 'Time-based', conditions: [], criteria: [status, hours] }, true],
+  ])('%s', (_name, trigger, expected) => {
+    expect(runsByItself(trigger as never)).toBe(expected);
+  });
+
+  it('knows what a rule waits for', () => {
+    expect(
+      clocksOf({ type: 'Time-based', conditions: [], criteria: [status, hours] } as never),
+    ).toEqual(['hoursInStatus']);
   });
 });
 

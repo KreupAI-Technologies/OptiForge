@@ -15,7 +15,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PartialType, PickType } from '@nestjs/swagger';
 import { GRNType } from '../entities/goods-receipt.entity';
 import { ReturnReason } from '../entities/purchase-return.entity';
 
@@ -123,26 +123,6 @@ export class UpdateGoodsReceiptLineDto {
   locationId?: string;
 }
 
-/** Corrections before inspection: delivery note, notes, batch numbers. */
-export class UpdateGoodsReceiptDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  deliveryNoteNumber?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(5000)
-  notes?: string;
-
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(500)
-  @ValidateNested({ each: true })
-  @Type(() => UpdateGoodsReceiptLineDto)
-  items?: UpdateGoodsReceiptLineDto[];
-}
-
 export class GoodsReceiptResponseDto {
   @ApiProperty()
   id: string;
@@ -195,6 +175,12 @@ export class GoodsReceiptResponseDto {
   lrDate?: Date;
   gateEntryNumber?: string;
   invoiceValue?: number;
+
+  @ApiPropertyOptional()
+  freightCharges?: number;
+
+  @ApiPropertyOptional()
+  freightPaidBy?: string;
   notes?: string;
   qualityCheckCompleted?: boolean;
   qualityCheckPassed?: boolean;
@@ -401,10 +387,58 @@ export class CreateGRNFromPODto {
   @Min(0)
   invoiceValue?: number;
 
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  freightCharges?: number;
+
+  @IsOptional()
+  @IsIn(['vendor', 'company'])
+  freightPaidBy?: string;
+
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(500)
   @ValidateNested({ each: true })
   @Type(() => GRNFromPOLineDto)
   items: GRNFromPOLineDto[];
+}
+
+/** What arrived with the goods, which can be corrected until the inspection. */
+class GRNArrivalDto extends PartialType(
+  PickType(CreateGRNFromPODto, [
+    'deliveryNoteNumber',
+    'deliveryDate',
+    'notes',
+    'receivedAt',
+    'vehicleNumber',
+    'driverName',
+    'driverPhone',
+    'transporterName',
+    'lrNumber',
+    'lrDate',
+    'gateEntryNumber',
+    'invoiceValue',
+    'freightCharges',
+    'freightPaidBy',
+  ] as const),
+) {}
+
+/** Corrections before inspection: the arrival details, batch numbers and bins; not the quantities. */
+export class UpdateGoodsReceiptDto extends GRNArrivalDto {
+  @IsOptional()
+  @IsDateString()
+  grnDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  receivedByName?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => UpdateGoodsReceiptLineDto)
+  items?: UpdateGoodsReceiptLineDto[];
 }

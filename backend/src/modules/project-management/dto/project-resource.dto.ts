@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsDateString, IsNumber } from 'class-validator';
+import { IsString, IsOptional, IsDateString, IsNumber, Min } from 'class-validator';
 
 export class CreateProjectResourceDto {
   @IsString()
@@ -26,6 +26,12 @@ export class CreateProjectResourceDto {
   @IsNumber()
   @IsOptional()
   hourlyRate?: number;
+
+  /** Hours planned for the person on the project. */
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  totalHoursAllocated?: number;
 }
 
 export class UpdateProjectResourceDto {
@@ -52,6 +58,12 @@ export class UpdateProjectResourceDto {
   @IsNumber()
   @IsOptional()
   hourlyRate?: number;
+
+  /** Hours planned for the person on the project. */
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  totalHoursAllocated?: number;
 }
 
 export class TransferResourceDto {

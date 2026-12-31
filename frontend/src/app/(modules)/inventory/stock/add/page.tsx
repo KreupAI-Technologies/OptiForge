@@ -156,6 +156,7 @@ export default function StockAddPage() {
         initialQuantity: Number(formData.initialStock) || 0,
         warehouseId: formData.warehouse,
         remarks: formData.notes,
+        storageLocation: [formData.zone, formData.aisle, formData.rack, formData.bin].map((v) => v.trim()).filter(Boolean).join('-') || undefined,
       });
       router.push(result.entryId ? `/inventory/movements/view/${result.entryId}` : '/inventory/stock');
     } catch (error) {
@@ -620,7 +621,7 @@ export default function StockAddPage() {
                     <div>
                       <div className="text-sm text-green-700 font-medium">Full Location Code</div>
                       <div className="text-base font-semibold text-green-900 font-mono">
-                        RM-{formData.zone}-{formData.aisle}-{formData.rack}-{formData.bin}
+                        {formData.zone}-{formData.aisle}-{formData.rack}-{formData.bin}
                       </div>
                     </div>
                   </div>

@@ -34,6 +34,7 @@ import {
     ArchiveTemplateModal,
     FavoriteTemplateModal,
 } from '@/components/project-management/TemplatesModals';
+import { projectFieldsFromForm, uploadProjectFiles } from '@/lib/project-form';
 import { useProjectContext } from '@/context/ProjectContext';
 import { apiClient } from '@/services/api/client';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -181,8 +182,19 @@ export default function CreateProjectPage() {
             startDate,
             endDate,
             budget: parseFloat(estimatedBudget) || 0,
-            priority: priority === 'P1' ? 'critical' : priority === 'P2' ? 'high' : priority === 'P3' ? 'medium' : 'low',
-            awardDate,
+            contractValue: parseFloat(contractValue) || 0,
+            department: department || undefined,
+            ...projectFieldsFromForm({
+                description,
+                currency,
+                priority,
+                scope,
+                specialRequirements,
+                safetyRequirements,
+                teamMembers,
+                deliverables,
+            }),
+            awardDate: awardDate || undefined,
             clientContactPerson,
             clientContactEmail,
         };
@@ -192,13 +204,7 @@ export default function CreateProjectPage() {
             const { data: newProject } = await apiClient.post<any>('/projects', projectData);
 
             // 2. Upload Attachments if any
-            if (attachments.length > 0) {
-                const formData = new FormData();
-                attachments.forEach(file => formData.append('files', file));
-                formData.append('category', 'confirmation');
-
-                await apiClient.post(`/projects/${newProject.id}/attachments`, formData);
-            }
+            await uploadProjectFiles(newProject.id, attachments);
 
             // 3. Initialize global ProjectContext
             loadProject({

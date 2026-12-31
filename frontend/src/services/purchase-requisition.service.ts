@@ -38,6 +38,8 @@ export interface PurchaseRequisitionItem {
 
 /** What the form asks beyond the requisition's own columns. */
 export interface RequisitionDetails {
+  /** What the requester says is left in the budget. */
+  budgetAvailable?: number;
   requesterEmail?: string;
   requesterPhone?: string;
   deliveryLocation?: string;
@@ -97,6 +99,7 @@ export interface PurchaseRequisition {
 }
 
 export interface CreatePurchaseRequisitionDto {
+  requestDate?: string;
   title: string;
   description?: string;
   department: string;
@@ -303,6 +306,7 @@ function toBackend(data: UpdatePurchaseRequisitionDto): Record<string, unknown> 
   if (data.description !== undefined) body.notes = data.description;
   if (data.department !== undefined) body.department = data.department;
   if (data.priority !== undefined) body.priority = data.priority;
+  if (data.requestDate) body.prDate = data.requestDate;
   if (data.requiredDate !== undefined) body.requiredByDate = data.requiredDate;
   if (data.justification !== undefined) body.justification = data.justification;
   if (data.projectId !== undefined) body.project = data.projectId;

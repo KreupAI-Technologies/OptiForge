@@ -8,8 +8,7 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { announceEvent } from '../../common/events/announce';
 import { WorkflowEventType } from '../workflow/events/event-types';
-import { Not } from 'typeorm';
-import { TenantContext } from '../../common/tenancy/tenant-context';
+import { TenantContext, companyOr } from '../../common/tenancy/tenant-context';
 import { ProjectTask } from './entities/project-task.entity';
 import { ChangeOrderEntity } from './entities/change-order.entity';
 import {
@@ -19,13 +18,14 @@ import {
   ProjectNoteDto,
 } from './dto/project-actions.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Not, Repository } from 'typeorm';
 import { Project, ProjectStatus, HandoverStatus } from '../project/entities/project.entity';
 import {
   ProjectAttachment,
   AttachmentCategory,
 } from '../project/entities/project-attachment.entity';
-import { CreateProjectDto } from './dto/create-project.dto';
+import { CreateProjectDto, ProjectDeliverableDto } from './dto/create-project.dto';
+import { DeliverableEntity } from './entities/deliverable.entity';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { AttachmentsService } from '../attachments/services/attachments.service';
 import { ProjectSettingsService } from './services/project-settings.service';
@@ -49,19 +49,36 @@ const EDITABLE_FIELDS = new Set([
   'startDate',
   'endDate',
   'awardDate',
+  'description',
 ]);
 const actor = () =>
   TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
-/** contractValue and department have no columns: they live in metadata. */
+/** Fields of the project form without a column: they live in metadata. */
+const METADATA_TEXT = [
+  'scope',
+  'specialRequirements',
+  'safetyRequirements',
+  'currency',
+  'department',
+] as const;
+const METADATA_FIELDS = new Set<string>([...METADATA_TEXT, 'contractValue', 'team', 'checklist']);
+
 export function projectMetadata(
   current: Record<string, any> | undefined | null,
-  dto: { contractValue?: number | null; department?: string | null },
+  dto: Partial<
+    Record<(typeof METADATA_TEXT)[number], string | null> &
+      Pick<CreateProjectDto, 'team' | 'checklist'> & { contractValue: number | null }
+  >,
 ): Record<string, any> | undefined {
   const next: Record<string, any> = { ...(current ?? {}) };
   if (dto.contractValue !== undefined)
     next.contractValue = dto.contractValue === null ? null : Number(dto.contractValue);
-  if (dto.department !== undefined) next.department = dto.department?.trim() || null;
+  for (const key of METADATA_TEXT) {
+    if (dto[key] !== undefined) next[key] = dto[key]?.trim() || null;
+  }
+  if (dto.team !== undefined) next.team = dto.team;
+  if (dto.checklist !== undefined) next.checklist = dto.checklist;
   return Object.keys(next).length ? next : (current ?? undefined);
 }
 
@@ -184,7 +201,8 @@ export class ProjectService {
     const project = this.projectRepository.create({
       name: createProjectDto.projectName,
       clientName: createProjectDto.customer,
-      description: `Project for ${createProjectDto.customer}`,
+      description:
+        createProjectDto.description?.trim() || `Project for ${createProjectDto.customer}`,
       projectCode: projectCode,
       salesOrderId: createProjectDto.salesOrderNumber,
       projectManagerId: createProjectDto.projectManager,
@@ -202,9 +220,60 @@ export class ProjectService {
       clientContactEmail: createProjectDto.clientContactEmail,
       metadata: projectMetadata(undefined, createProjectDto),
     });
-    const saved = await this.projectRepository.save(project);
+    const saved = await this.projectRepository.manager.transaction(async (m) => {
+      const row = await m.save(project);
+      await this.saveDeliverables(m, row, createProjectDto.deliverables);
+      return row;
+    });
     this.announce(WorkflowEventType.PROJECT_CREATED, saved);
     return saved;
+  }
+
+  /**
+   * The deliverables typed on the project form, kept with all others in
+   * pm_deliverables. One removed from the form goes away only when no work
+   * was recorded on it.
+   */
+  private async saveDeliverables(
+    m: EntityManager,
+    project: Project,
+    list?: ProjectDeliverableDto[],
+  ): Promise<void> {
+    if (!list) return;
+    const repo = m.getRepository(DeliverableEntity);
+    const kept = await repo.find({ where: { projectNumber: project.projectCode } });
+    const byId = new Map(kept.map((d) => [d.id, d]));
+    let next = kept.length;
+    const rows = list.map((d) => {
+      const row = d.id ? byId.get(d.id) : undefined;
+      if (d.id && !row)
+        throw new BadRequestException(`${d.name} is not a deliverable of this project`);
+      const fields = {
+        deliverableName: d.name,
+        type: d.type ?? row?.type ?? 'Equipment',
+        plannedDate: d.plannedDate ?? row?.plannedDate,
+        description: d.details ?? row?.description ?? '',
+        projectName: project.name,
+      };
+      if (row) return Object.assign(row, fields);
+      next += 1;
+      return repo.create({
+        ...fields,
+        companyId: companyOr(project.companyId, 'default'),
+        projectNumber: project.projectCode,
+        deliverableNumber: `${project.projectCode}-D${String(next).padStart(2, '0')}`,
+        status: 'Not Started',
+        progress: 0,
+        dependencies: [],
+        quantity: 1,
+      });
+    });
+    const sent = new Set(list.map((d) => d.id).filter(Boolean));
+    const dropped = kept.filter(
+      (d) => !sent.has(d.id) && d.status === 'Not Started' && !Number(d.progress),
+    );
+    if (dropped.length) await repo.remove(dropped);
+    if (rows.length) await repo.save(rows);
   }
 
   /** Archived projects are left out unless asked for (scope=archived|all). */
@@ -247,7 +316,7 @@ export class ProjectService {
         project.metadata = { ...(project.metadata ?? {}), phase: v };
         continue;
       }
-      if (k === 'contractValue' || k === 'department') {
+      if (METADATA_FIELDS.has(k)) {
         project.metadata = projectMetadata(project.metadata, { [k]: v } as any);
         continue;
       }
@@ -256,7 +325,11 @@ export class ProjectService {
     }
     if (dto.startDate) project.plannedStart = new Date(dto.startDate);
     if (dto.endDate) project.plannedEnd = new Date(dto.endDate);
-    const saved = await this.projectRepository.save(project);
+    const saved = await this.projectRepository.manager.transaction(async (m) => {
+      const row = await m.save(project);
+      await this.saveDeliverables(m, row, dto.deliverables);
+      return row;
+    });
     this.statusChanged(saved, before);
     return saved;
   }

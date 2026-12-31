@@ -61,8 +61,9 @@ interface ApprovalModalProps {
   onClose: () => void
   approval?: ApprovalData
   onSubmit?: (data: any) => void
-  onApprove?: (data: any) => void
-  onReject?: (data: any) => void
+  /** The decision with everything typed on the form as one comment, which is what the approval keeps. */
+  onApprove?: (comments: string) => void | Promise<void>
+  onReject?: (comments: string) => void | Promise<void>
   onDelegate?: (data: any) => void
   onReturn?: (data: any) => void
   request?: ApprovalData
@@ -83,26 +84,37 @@ interface ExportModalProps {
   rows?: ApprovalData[]
 }
 
+/** Sends a decision once, and keeps the form open with the reason when it is refused. */
+function useDecision() {
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const decide = async (send: () => Promise<void>) => {
+    setSaving(true)
+    setError(null)
+    try {
+      await send()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The decision was not saved.')
+    } finally {
+      setSaving(false)
+    }
+  }
+  return { error, saving, decide }
+}
+
 // ==================== APPROVE MODAL ====================
 
 export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalModalProps) {
   const [comments, setComments] = useState('')
-  const [notifyNext, setNotifyNext] = useState(true)
   const [addConditions, setAddConditions] = useState(false)
   const [conditions, setConditions] = useState('')
-  const [attachFiles, setAttachFiles] = useState(false)
+  const { error, saving, decide } = useDecision()
 
   if (!isOpen) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onApprove?.({
-      action: 'approved',
-      comments,
-      notifyNext,
-      conditions: addConditions ? conditions : null,
-      timestamp: new Date().toISOString()
-    })
+    void decide(async () => onApprove?.([comments, addConditions && conditions.trim() ? `Conditions: ${conditions.trim()}` : ''].filter(Boolean).join('\n')))
   }
 
   return (
@@ -210,34 +222,6 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
             )}
           </div>
 
-          {/* Options */}
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={notifyNext}
-                onChange={(e) => setNotifyNext(e.target.checked)}
-                className="w-4 h-4 text-green-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Notify next approver</span>
-                <p className="text-xs text-gray-500">Send email notification to the next approver in the chain</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={attachFiles}
-                onChange={(e) => setAttachFiles(e.target.checked)}
-                className="w-4 h-4 text-green-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Attach supporting documents</span>
-                <p className="text-xs text-gray-500">Add additional files to support your approval decision</p>
-              </div>
-            </label>
-          </div>
 
           {/* Impact Warning */}
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex gap-3">
@@ -253,6 +237,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
           </div>
 
           {/* Action Buttons */}
+          {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex gap-3 pt-3 border-t">
             <Button
               variant="outline"
@@ -264,6 +249,7 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
             </Button>
             <Button
               type="submit"
+              disabled={saving}
               className="flex-1"
             >
               <ThumbsUp />
@@ -281,23 +267,19 @@ export function ApproveModal({ isOpen, onClose, request, onApprove }: ApprovalMo
 export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModalProps) {
   const [reason, setReason] = useState('')
   const [category, setCategory] = useState('')
-  const [notifyRequester, setNotifyRequester] = useState(true)
   const [allowResubmission, setAllowResubmission] = useState(true)
+  const { error, saving, decide } = useDecision()
   const [suggestions, setSuggestions] = useState('')
 
   if (!isOpen) return null
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    onReject?.({
-      action: 'rejected',
-      reason,
-      category,
-      notifyRequester,
-      allowResubmission,
-      suggestions,
-      timestamp: new Date().toISOString()
-    })
+    void decide(async () => onReject?.([
+      category ? `${category}: ${reason}` : reason,
+      suggestions.trim() ? `Suggestions: ${suggestions.trim()}` : '',
+      allowResubmission ? 'May be submitted again after changes.' : 'Not to be submitted again.',
+    ].filter(Boolean).join('\n')))
   }
 
   return (
@@ -392,19 +374,6 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
-                checked={notifyRequester}
-                onChange={(e) => setNotifyRequester(e.target.checked)}
-                className="w-4 h-4 text-red-600 rounded"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Notify requester immediately</span>
-                <p className="text-xs text-gray-500">Send email notification with rejection details</p>
-              </div>
-            </label>
-
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
                 checked={allowResubmission}
                 onChange={(e) => setAllowResubmission(e.target.checked)}
                 className="w-4 h-4 text-red-600 rounded"
@@ -429,6 +398,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
           </div>
 
           {/* Action Buttons */}
+          {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex gap-3 pt-3 border-t">
             <Button
               variant="outline"
@@ -441,6 +411,7 @@ export function RejectModal({ isOpen, onClose, request, onReject }: ApprovalModa
             <Button
               variant="destructive"
               type="submit"
+              disabled={saving}
               className="flex-1"
             >
               <ThumbsDown />

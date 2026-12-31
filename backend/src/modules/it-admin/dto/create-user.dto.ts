@@ -10,6 +10,7 @@ import {
   Matches,
   IsPhoneNumber,
   IsUUID,
+  IsDateString,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserStatus, UserType } from '../entities/user.entity';
@@ -99,6 +100,11 @@ export class CreateUserDto {
   @IsBoolean()
   @IsOptional()
   isSystemAdmin?: boolean;
+
+  @ApiPropertyOptional({ description: 'Day the person joined (YYYY-MM-DD)' })
+  @IsDateString()
+  @IsOptional()
+  joinDate?: string;
 
   @ApiPropertyOptional({ description: 'Must change password on first login', default: true })
   @IsBoolean()

@@ -2,6 +2,7 @@ import {
   ExtraFields,
   ExtraFieldsSubscriber,
   extraFieldsOf,
+  foldExtraFields,
 } from '../../../../src/common/validation/extra-fields';
 
 @ExtraFields('severity', 'estimatedCost')
@@ -39,5 +40,14 @@ describe('extra fields kept in the details column', () => {
     const row: Record<string, unknown> = { severity: 'high' };
     subscriber.beforeInsert(event(row, Plain));
     expect(row.details).toBeUndefined();
+  });
+
+  it('folds them for a service that saves a plain body', () => {
+    expect(foldExtraFields(Stoppage, { name: 'A', severity: 'low', details: { x: 1 } })).toEqual({
+      name: 'A',
+      details: { x: 1, severity: 'low' },
+    });
+    const body = { name: 'A' };
+    expect(foldExtraFields(Stoppage, body)).toBe(body);
   });
 });

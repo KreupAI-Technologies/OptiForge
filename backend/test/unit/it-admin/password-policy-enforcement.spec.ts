@@ -30,6 +30,20 @@ describe('password policy rules', () => {
     expect(passwordProblems(strict, 'Jsmith-Password-9', 'jsmith')).toEqual(['not the username']);
   });
 
+  it('refuses common passwords and the own name only when the policy says so', () => {
+    const extra = { preventCommonPasswords: true, preventUserInfo: true };
+    const loose = { minLength: 8 } as any;
+    const about = ['Priya', 'Raghavan', 'priya.r@example.com'];
+    expect(passwordProblems(loose, 'Password123!', 'pr', about)).toEqual([]);
+    expect(passwordProblems({ ...loose, extra }, 'Password123!')).toEqual([
+      'something less common',
+    ]);
+    expect(passwordProblems({ ...loose, extra }, 'Raghavan-77-x', 'pr', about)).toEqual([
+      'no part of the name or e-mail',
+    ]);
+    expect(passwordProblems({ ...loose, extra }, 'Correct-Horse-9', 'pr', about)).toEqual([]);
+  });
+
   it('expires passwords older than the policy allows; 0 = never', () => {
     const now = new Date('2026-12-20');
     expect(passwordExpired(strict, '2026-09-01', now)).toBe(true);

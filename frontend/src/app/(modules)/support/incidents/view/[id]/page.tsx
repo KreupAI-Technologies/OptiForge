@@ -145,6 +145,18 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
                   <dt className="text-gray-500">Subcategory</dt>
                   <dd className="text-gray-900">{incident.subcategory || '—'}</dd>
                 </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-500">Affected services</dt>
+                  <dd className="text-gray-900">{incident.affectedService || '—'}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-500">Affected users</dt>
+                  <dd className="text-gray-900">{incident.affectedUsers ?? '—'}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-gray-500">Downtime</dt>
+                  <dd className="text-gray-900">{incident.downtimeMinutes != null ? `${incident.downtimeMinutes} min` : '—'}</dd>
+                </div>
               </dl>
             </div>
 
@@ -153,7 +165,7 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
               <dl className="space-y-2 text-sm">
                 <div className="flex items-center gap-2 text-gray-700">
                   <User className="h-4 w-4 text-gray-400" />
-                  Reported by: {incident.reportedBy || '—'}
+                  Reported by: {[incident.reportedBy, incident.details?.contactEmail, incident.details?.contactPhone].filter(Boolean).join(' · ') || '—'}
                 </div>
                 <div className="flex items-center gap-2 text-gray-700">
                   <Users className="h-4 w-4 text-gray-400" />
@@ -174,6 +186,16 @@ export default function IncidentViewPage({ params: paramsPromise }: { params: Pr
               </dl>
             </div>
           </div>
+
+          {([['Business Impact', incident.details?.businessImpact], ['Workaround', incident.details?.workaround]] as const).map(
+            ([label, text]) =>
+              text && (
+                <div key={label} className="rounded-lg border border-gray-200 bg-white p-3">
+                  <h2 className="mb-2 text-base font-semibold text-gray-900">{label}</h2>
+                  <p className="whitespace-pre-wrap text-sm text-gray-700">{text}</p>
+                </div>
+              ),
+          )}
 
           {incident.resolutionNotes && (
             <div className="rounded-lg border border-gray-200 bg-white p-3">

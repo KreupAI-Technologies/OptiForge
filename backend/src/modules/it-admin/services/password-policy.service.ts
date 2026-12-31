@@ -58,6 +58,7 @@ export class PasswordPolicyService {
   async upsert(data: Partial<PasswordPolicy>, companyId?: string): Promise<PasswordPolicy> {
     const existing = await this.get(companyId);
     Object.assign(existing, data, {
+      extra: data.extra ? { ...existing.extra, ...data.extra } : existing.extra,
       companyId: companyId ?? existing.companyId,
     });
     return this.repository.save(existing);
@@ -70,6 +71,7 @@ export class PasswordPolicyService {
     const policy = await this.get(companyId);
     const expiryDays = policy.expiryDays ?? 0;
     const lockoutThreshold = policy.lockoutThreshold ?? 0;
+    const warningDays = Number(policy.extra?.warningDays ?? 14);
     const now = Date.now();
     const DAY = 1000 * 60 * 60 * 24;
 
@@ -94,7 +96,7 @@ export class PasswordPolicyService {
         status = 'Never Set';
       } else if (expiresIn !== null && expiresIn < 0) {
         status = 'Expired';
-      } else if (expiresIn !== null && expiresIn <= 14) {
+      } else if (expiresIn !== null && expiresIn <= warningDays) {
         status = 'Expiring Soon';
       } else {
         status = 'Active';

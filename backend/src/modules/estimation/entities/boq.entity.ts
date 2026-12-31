@@ -49,6 +49,9 @@ export class BOQ {
   @Column({ type: 'float', default: 0 })
   estimatedValue: number;
 
+  @Column({ type: 'integer', default: 1 })
+  revisionNumber: number;
+
   @Column({ type: 'text', nullable: true })
   notes: string;
 

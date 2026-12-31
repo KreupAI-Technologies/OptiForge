@@ -66,7 +66,7 @@ export interface AssetItem {
   location?: string;
 }
 
-export interface AssetRequest {
+export interface AssetRequest { requiredBy?: string | null;
   id: string;
   companyId: string;
   requestId?: string;
@@ -298,7 +298,7 @@ export class HrAssetsService {
   }
 
   /** Hand over the assets with these tags; returns how many the request now has. */
-  static async fulfilAssetRequestByTags(id: string, tags: string[], expectedReturnDate?: string): Promise<{ request: AssetRequest; handedOver: number }> {
+  static async fulfilAssetRequestByTags(id: string, tags: string[], extra: { expectedReturnDate?: string; fulfilledDate?: string; notes?: string } = {}): Promise<{ request: AssetRequest; handedOver: number }> {
     const wanted = tags.map((t) => t.trim()).filter(Boolean);
     if (!wanted.length) throw new Error('Enter the tag of the asset being handed over');
     const items = await HrAssetsService.getAssetItems();
@@ -306,7 +306,7 @@ export class HrAssetsService {
     for (const tag of wanted) {
       const item = items.find((i) => String(i.assetTag ?? '').toLowerCase() === tag.toLowerCase());
       if (!item) throw new Error(`No asset is tagged ${tag}`);
-      last = await wf(() => apiClient.post(`/hr/asset-request-workflow/${id}/fulfil`, { assetItemId: item.id, expectedReturnDate: expectedReturnDate || undefined }), `Could not hand over ${tag}`);
+      last = await wf(() => apiClient.post(`/hr/asset-request-workflow/${id}/fulfil`, { assetItemId: item.id, expectedReturnDate: extra.expectedReturnDate || undefined, fulfilledDate: extra.fulfilledDate || undefined, notes: extra.notes?.trim() || undefined }), `Could not hand over ${tag}`);
     }
     return last!;
   }

@@ -9,7 +9,7 @@ import {
 import { ExtraFields } from '../../../common/validation/extra-fields';
 
 // Net-new orphan list entity backing /production/quality/plans.
-@ExtraFields('comments', 'effectiveDate', 'signature')
+@ExtraFields('comments', 'effectiveDate', 'signature', 'changeNote')
 @Entity('production_quality_plans')
 export class QualityPlan {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */

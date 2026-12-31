@@ -1,7 +1,44 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
+
+/** What the forms ask for beyond the columns. */
+export interface ItilDetails {
+  contactEmail?: string;
+  contactPhone?: string;
+  businessImpact?: string;
+  workaround?: string;
+  symptoms?: string;
+  estimatedResolutionTime?: string;
+  [key: string]: string | undefined;
+}
+
+const DETAIL_KEYS = [
+  'contactEmail',
+  'contactPhone',
+  'businessImpact',
+  'workaround',
+  'symptoms',
+  'estimatedResolutionTime',
+] as const;
+
+function keptDetails(details?: ItilDetails): ItilDetails | undefined {
+  if (!details || typeof details !== 'object') return undefined;
+  const out: ItilDetails = {};
+  for (const key of DETAIL_KEYS) {
+    if (typeof details[key] === 'string') out[key] = details[key]!.slice(0, 5000);
+  }
+  return out;
+}
+
+function wholeNumber(value: number | undefined | null, label: string): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!Number.isInteger(value) || value < 0 || value > 2_000_000_000) {
+    throw new BadRequestException(`${label} must be a whole number of 0 or more`);
+  }
+  return value;
+}
 
 @Injectable()
 export class ITILService {
@@ -25,6 +62,9 @@ export class ITILService {
     reportedBy?: string;
     relatedTicketId?: string;
     isMajorIncident?: boolean;
+    affectedUsers?: number;
+    downtimeMinutes?: number;
+    details?: ItilDetails;
     /** The priority the user chose; worked out from impact and urgency when left out. */
     priority?: string;
     /** 'pending' keeps the incident as a draft. */
@@ -62,6 +102,9 @@ export class ITILService {
         reportedBy: data.reportedBy,
         relatedTicketId: data.relatedTicketId,
         isMajorIncident: data.isMajorIncident || false,
+        affectedUsers: wholeNumber(data.affectedUsers, 'Affected users'),
+        downtimeMinutes: wholeNumber(data.downtimeMinutes, 'Downtime'),
+        details: keptDetails(data.details),
         status: data.status === 'pending' ? 'pending' : 'new',
         companyId: data.companyId,
       },
@@ -164,8 +207,20 @@ export class ITILService {
       isMajorIncident: boolean;
       majorIncidentManager: string;
       priority: string;
+      affectedUsers: number | null;
+      downtimeMinutes: number | null;
+      details: ItilDetails;
     }>,
   ) {
+    if (data.affectedUsers != null) wholeNumber(data.affectedUsers, 'Affected users');
+    if (data.downtimeMinutes != null) wholeNumber(data.downtimeMinutes, 'Downtime');
+    if (data.details) {
+      const kept = await this.prisma.iTILIncident.findUnique({
+        where: { id },
+        select: { details: true },
+      });
+      data = { ...data, details: keptDetails({ ...(kept?.details as object), ...data.details }) };
+    }
     const { priority: asked, ...fields } = data;
     const chosen = this.chosenPriority(asked);
     data = chosen ? { ...fields, priority: chosen } : fields;
@@ -263,6 +318,7 @@ export class ITILService {
     workaround?: string;
     assignedTo?: string;
     assignedGroup?: string;
+    details?: ItilDetails;
     companyId: string;
   }) {
     const problemNumber = await nextDocumentNumberPrisma(
@@ -297,6 +353,7 @@ export class ITILService {
         assignedGroup: data.assignedGroup,
         relatedIncidents: data.relatedIncidents || [],
         incidentCount: data.relatedIncidents?.length || 0,
+        details: keptDetails(data.details),
         status: 'logged',
         companyId: data.companyId,
       },
@@ -366,8 +423,16 @@ export class ITILService {
       knownErrorId: string;
       relatedIncidents: string[];
       priority: string;
+      details: ItilDetails;
     }>,
   ) {
+    if (data.details) {
+      const kept = await this.prisma.iTILProblem.findUnique({
+        where: { id },
+        select: { details: true },
+      });
+      data = { ...data, details: keptDetails({ ...(kept?.details as object), ...data.details }) };
+    }
     if (data.priority) {
       const { priority, ...fields } = data;
       const chosen = this.chosenPriority(priority);
