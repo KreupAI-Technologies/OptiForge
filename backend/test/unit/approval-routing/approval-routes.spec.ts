@@ -44,7 +44,6 @@ const NOT_ROUTED: Record<string, string> = {
   'production/collaboration/customer-portal/:/approval/:/respond': "the customer's answer",
   'production/collaboration/customer-portal/:/document/:/approval': "the customer's answer",
   'api/design-verification/approvals/request': 'asks the client by link',
-  'api/design-verification/approvals/submit': "the client's answer",
   'project-management/project-costing/:/approval': 'sends the costs for approval',
   'finance/approval-workflows': 'settings',
   'finance/approval-workflows/:': 'settings',
