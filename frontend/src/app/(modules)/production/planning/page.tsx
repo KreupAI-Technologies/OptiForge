@@ -2176,7 +2176,8 @@ const ProductionPlanningPage = () => {
           setIsAdjustPlanModalOpen(false);
           setSelectedProductForAdjust(null);
         }}
-        product={selectedProductForAdjust}
+        // Plans are kept per week, also when the table shows months.
+        product={allMpsData.find((p) => p.id === selectedProductForAdjust?.id) ?? selectedProductForAdjust}
         onSave={handleAdjustPlan}
       />
       <RecordFormModal

@@ -31,7 +31,8 @@ export function periodStart(period: ReportPeriod): string | null {
     case 'last-30-days':
     case 'last-90-days':
     case 'last-365-days':
-      return `CURRENT_DATE - ${daysOf(period)}`;
+      // Today is one of the days.
+      return `CURRENT_DATE - ${daysOf(period) - 1}`;
     case 'this-week':
     case 'this-month':
     case 'this-quarter':
