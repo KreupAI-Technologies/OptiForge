@@ -102,7 +102,6 @@ export default function ResourceUtilizationPage() {
  const [departmentFilter, setDepartmentFilter] = useState('all');
  const [availabilityFilter, setAvailabilityFilter] = useState('all');
  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
- const [selectedPeriod, setSelectedPeriod] = useState('current-month');
 
  // Modal states
  const [showViewUtilizationModal, setShowViewUtilizationModal] = useState(false);
@@ -312,17 +311,6 @@ export default function ResourceUtilizationPage() {
       <Sparkles />
       Optimize
      </Button>
-     <select
-      value={selectedPeriod}
-      onChange={(e) => setSelectedPeriod(e.target.value)}
-      className="h-8 rounded border border-gray-300 px-2 text-sm"
-     >
-      <option value="current-month">Current Month</option>
-      <option value="last-month">Last Month</option>
-      <option value="current-quarter">Current Quarter</option>
-      <option value="last-quarter">Last Quarter</option>
-      <option value="ytd">Year to Date</option>
-     </select>
      <Button
       variant="outline"
       onClick={() => loadResources()}

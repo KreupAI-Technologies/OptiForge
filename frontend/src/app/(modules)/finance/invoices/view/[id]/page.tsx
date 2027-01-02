@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { percentText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { Invoice as ApiInvoice, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
+import { Invoice as ApiInvoice, InvoiceParty, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
 import { RecordPaymentModal, SendInvoiceModal } from '@/components/finance/ar/InvoiceActionModals';
 import {
   ArrowLeft,
@@ -72,22 +72,6 @@ interface PaymentRecord {
   recordedBy: string;
 }
 
-interface Address {
-  street: string;
-  city: string;
-  state: string;
-  pincode: string;
-  country: string;
-}
-
-const emptyAddress: Address = {
-  street: '',
-  city: '',
-  state: '',
-  pincode: '',
-  country: '',
-};
-
 const statusConfig = {
   draft: { color: 'bg-gray-100 text-gray-700 border-gray-300', icon: FileText, label: 'Draft' },
   submitted: { color: 'bg-indigo-100 text-indigo-700 border-indigo-300', icon: Clock, label: 'Awaiting approval' },
@@ -120,8 +104,10 @@ export default function ViewInvoicePage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [lineItems, setLineItems] = useState<InvoiceLineItem[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
-  const [billingAddress, setBillingAddress] = useState<Address>(emptyAddress);
-  const [shippingAddress, setShippingAddress] = useState<Address>(emptyAddress);
+  const [billingAddress, setBillingAddress] = useState('');
+  const [shippingAddress, setShippingAddress] = useState('');
+  // The customer or vendor on record, for the contact details an invoice does not hold.
+  const [party, setParty] = useState<InvoiceParty | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showVoidModal, setShowVoidModal] = useState(false);
@@ -207,8 +193,12 @@ export default function ViewInvoicePage() {
           recordedBy: p.createdBy ?? '',
         })),
       );
-      setBillingAddress({ ...emptyAddress, street: m.billingAddress ?? '' });
-      setShippingAddress({ ...emptyAddress, street: m.shippingAddress ?? '' });
+      setBillingAddress(m.billingAddress ?? '');
+      setShippingAddress(m.shippingAddress ?? '');
+      const side = m.partyType === 'Vendor' ? 'Vendor' : 'Customer';
+      InvoiceService.getParties(side)
+        .then((list) => setParty(list.find((c) => c.id === m.partyId) ?? list.find((c) => c.name === m.partyName) ?? null))
+        .catch(() => setParty(null));
     } catch (err: any) {
       setLoadError(err?.message || 'Failed to load invoice');
     } finally {
@@ -335,7 +325,7 @@ export default function ViewInvoicePage() {
                   </span>
                 </div>
                 <div className="flex items-center space-x-2 mt-2">
-                  <span className="text-sm text-gray-500">GST: {invoice.customerGST}</span>
+                  <span className="text-sm text-gray-500">GST: {party?.gstNumber || 'Not set'}</span>
                   <span className="text-gray-400">•</span>
                   <span className="text-sm text-gray-500">PO: {invoice.poReference}</span>
                 </div>
@@ -519,20 +509,20 @@ export default function ViewInvoicePage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">GST Number</p>
-                    <p className="text-sm text-gray-900">{invoice.customerGST}</p>
+                    <p className="text-sm text-gray-900">{party?.gstNumber || 'Not set'}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Contact Email</p>
                     <div className="flex items-center space-x-2">
                       <Mail className="h-4 w-4 text-gray-400" />
-                      <p className="text-sm text-gray-900">procurement@tatasteel.com</p>
+                      <p className="text-sm text-gray-900">{party?.email || 'Not set'}</p>
                     </div>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Contact Phone</p>
                     <div className="flex items-center space-x-2">
                       <Phone className="h-4 w-4 text-gray-400" />
-                      <p className="text-sm text-gray-900">+91 657 2345678</p>
+                      <p className="text-sm text-gray-900">{party?.phone || 'Not set'}</p>
                     </div>
                   </div>
                 </div>
@@ -582,10 +572,7 @@ export default function ViewInvoicePage() {
                   Billing Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-900">{billingAddress.street}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.city}, {billingAddress.state}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.pincode}</p>
-                  <p className="text-sm text-gray-900 mt-1">{billingAddress.country}</p>
+                  <p className="text-sm text-gray-900">{billingAddress || party?.billingAddress || 'Not set'}</p>
                 </div>
               </div>
 
@@ -595,10 +582,7 @@ export default function ViewInvoicePage() {
                   Shipping Address
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-900">{shippingAddress.street}</p>
-                  <p className="text-sm text-gray-900 mt-1">{shippingAddress.city}, {shippingAddress.state}</p>
-                  <p className="text-sm text-gray-900 mt-1">{shippingAddress.pincode}</p>
-                  <p className="text-sm text-gray-900 mt-1">{shippingAddress.country}</p>
+                  <p className="text-sm text-gray-900">{shippingAddress || party?.shippingAddress || 'Not set'}</p>
                 </div>
               </div>
             </div>
@@ -665,18 +649,18 @@ export default function ViewInvoicePage() {
                   {invoice.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">CGST (9%):</span>
+                        <span className="text-gray-600">CGST:</span>
                         <span className="font-semibold text-gray-900">{currencySign(invoice.currency)}{(invoice.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">SGST (9%):</span>
+                        <span className="text-gray-600">SGST:</span>
                         <span className="font-semibold text-gray-900">{currencySign(invoice.currency)}{(invoice.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {invoice.igst > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">IGST (18%):</span>
+                      <span className="text-gray-600">IGST:</span>
                       <span className="font-semibold text-gray-900">{currencySign(invoice.currency)}{(invoice.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}

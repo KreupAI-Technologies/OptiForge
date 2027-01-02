@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { WorkflowQuickActions } from '@/components/project-management/WorkflowQuickActions';
 import { PhaseProgressVisualization } from '@/components/project-management/PhaseProgressVisualization';
@@ -47,13 +47,9 @@ export default function WorkflowPage() {
      <div>
       <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
        Manufacturing Workflow
-       <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded font-normal">
-        <Sparkles className="w-4 h-4" />
-        Enhanced Forms
-       </span>
       </h1>
       <p className="text-sm text-gray-500">
-       Access all 8 phases of the manufacturing workflow with enhanced FormUX features
+       All phases of the manufacturing workflow and the forms of each
       </p>
      </div>
     </div>
@@ -79,39 +75,6 @@ export default function WorkflowPage() {
 
    {/* Quick Actions - List View */}
    <WorkflowQuickActions variant="list" />
-
-   {/* Features Info */}
-   <div className="bg-white rounded-lg border border-gray-200 p-3">
-    <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
-     Enhanced Form Features
-    </h3>
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-     <div className="bg-white rounded-lg p-3 border border-gray-200">
-      <h4 className="font-medium text-gray-900 mb-2">Multi-Step Wizard</h4>
-      <p className="text-sm text-gray-600">
-       Break complex forms into manageable steps with visual progress indicators
-      </p>
-     </div>
-     <div className="bg-white rounded-lg p-3 border border-gray-200">
-      <h4 className="font-medium text-gray-900 mb-2">Auto-Save Draft</h4>
-      <p className="text-sm text-gray-600">
-       Automatically saves your progress every 2 seconds to prevent data loss
-      </p>
-     </div>
-     <div className="bg-white rounded-lg p-3 border border-gray-200">
-      <h4 className="font-medium text-gray-900 mb-2">Draft Recovery</h4>
-      <p className="text-sm text-gray-600">
-       Resume your work from where you left off with the draft recovery banner
-      </p>
-     </div>
-     <div className="bg-white rounded-lg p-3 border border-gray-200">
-      <h4 className="font-medium text-gray-900 mb-2">Field-Level Help</h4>
-      <p className="text-sm text-gray-600">
-       Contextual tooltips explain complex fields to guide users
-      </p>
-     </div>
-    </div>
-   </div>
   </div>
  );
 }

@@ -15,6 +15,23 @@ import { ExtraFields } from '../../../common/validation/extra-fields';
   'qualityChecklist',
   'materialStatus',
   'photosUploaded',
+  'safetyInspector',
+  'safetyItems',
+  'safetyRemarks',
+  'qualityInspector',
+  'qualityResult',
+  'qualityMeasurements',
+  'qualityDefects',
+  'correctionDetails',
+  'qualityRemarks',
+  'statusReason',
+  'specialSkills',
+  'workingHours',
+  'shiftType',
+  'availableItems',
+  'missingItems',
+  'expectedDelivery',
+  'materialSupplier',
 )
 @Entity('pm_installation_activities')
 export class PmInstallationActivityEntity {

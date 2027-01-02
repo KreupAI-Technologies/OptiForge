@@ -10,6 +10,7 @@ import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { downloadQuotePdf } from '@/lib/crm/document-pdf';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { addressText, useCrmCustomer } from '@/hooks/use-crm-customer';
 
 interface Quote {
   currency?: string;
@@ -18,6 +19,9 @@ interface Quote {
   title: string;
   customer: string;
   contact: string;
+  customerId?: string;
+  contactEmail: string;
+  address: string;
   status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'rejected' | 'expired';
   amount: number;
   discount: number;
@@ -53,6 +57,7 @@ export default function QuoteViewPage() {
 
   const [quote, setQuote] = useState<Quote | undefined>(undefined);
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
+  const party = useCrmCustomer({ id: quote?.customerId, name: quote?.customer });
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -72,6 +77,9 @@ export default function QuoteViewPage() {
             title: raw.title ?? '',
             customer: raw.customerName ?? '',
             contact: raw.contactName ?? '',
+            customerId: raw.customerId ?? undefined,
+            contactEmail: raw.contactEmail ?? '',
+            address: addressText(raw.billingAddress),
             status: (raw.status ?? 'draft') as Quote['status'],
             amount: Number(raw.subtotal ?? raw.amount ?? 0),
             discount: Number(raw.discountAmount ?? 0),
@@ -492,7 +500,7 @@ export default function QuoteViewPage() {
                 <Mail className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
-                  <p className="text-sm font-medium text-blue-600">contact@customer.com</p>
+                  <p className="text-sm font-medium text-blue-600">{quote.contactEmail || party?.email || 'Not set'}</p>
                 </div>
               </div>
 
@@ -500,7 +508,7 @@ export default function QuoteViewPage() {
                 <Phone className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Phone</p>
-                  <p className="text-sm font-medium text-gray-900">+1 (555) 123-4567</p>
+                  <p className="text-sm font-medium text-gray-900">{party?.phone || 'Not set'}</p>
                 </div>
               </div>
 
@@ -508,7 +516,7 @@ export default function QuoteViewPage() {
                 <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Address</p>
-                  <p className="text-sm font-medium text-gray-900">123 Business Ave<br />Suite 456<br />San Francisco, CA 94105</p>
+                  <p className="text-sm font-medium text-gray-900">{quote.address || party?.address || 'Not set'}</p>
                 </div>
               </div>
             </div>

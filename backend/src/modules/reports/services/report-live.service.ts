@@ -6,6 +6,10 @@ import {
   SHIPMENT_COLUMNS,
   WORK_ORDER_MATERIAL_SQL,
 } from './report-detail-rows';
+import { daysOf, inPeriod, periodStart, ReportPeriod, reportPeriod } from './report-period';
+
+/** The day an inspection counts for. */
+const INSPECTED_ON = 'COALESCE("completedAt","createdAt")';
 
 type Row = Record<string, unknown>;
 type Payload = Record<string, unknown>;
@@ -47,7 +51,11 @@ export class ReportLiveService {
 
   private readonly reports: Record<
     string,
-    { title: string; category: string; build: (c: string) => Promise<Payload> }
+    {
+      title: string;
+      category: string;
+      build: (c: string, period?: ReportPeriod) => Promise<Payload>;
+    }
   > = {
     'sales.orders': {
       title: 'Order Fulfillment',
@@ -93,12 +101,12 @@ export class ReportLiveService {
     'accounts.expense-claims': {
       title: 'Expense Claims',
       category: 'accounts',
-      build: (c) => this.expenseClaims(c),
+      build: (c, p) => this.expenseClaims(c, p),
     },
     'accounts.petty-cash': {
       title: 'Petty Cash',
       category: 'accounts',
-      build: (c) => this.pettyCash(c),
+      build: (c, p) => this.pettyCash(c, p),
     },
     'inventory.stock': {
       title: 'Stock Availability',
@@ -170,23 +178,27 @@ export class ReportLiveService {
     'quality.dashboard': {
       title: 'Quality Dashboard',
       category: 'quality',
-      build: (c) => this.qualityDashboard(c),
+      build: (c, p) => this.qualityDashboard(c, p),
     },
     'hr.headcount': { title: 'Headcount', category: 'hr', build: (c) => this.headcount(c) },
-    'hr.attendance': { title: 'Attendance', category: 'hr', build: (c) => this.attendance(c) },
-    'hr.leave': { title: 'Leave', category: 'hr', build: (c) => this.leave(c) },
+    'hr.attendance': {
+      title: 'Attendance',
+      category: 'hr',
+      build: (c, p) => this.attendance(c, p),
+    },
+    'hr.leave': { title: 'Leave', category: 'hr', build: (c, p) => this.leave(c, p) },
     'hr.payroll': { title: 'Payroll', category: 'hr', build: (c) => this.payroll(c) },
     'hr.performance': { title: 'Performance', category: 'hr', build: (c) => this.performance(c) },
     'logistics.shipping': {
       title: 'Shipping',
       category: 'logistics',
-      build: (c) => this.shipping(c),
+      build: (c, p) => this.shipping(c, p),
     },
     'logistics.fleet': { title: 'Fleet', category: 'logistics', build: (c) => this.fleet(c) },
     'after-sales.service-calls': {
       title: 'Service Calls',
       category: 'after-sales',
-      build: (c) => this.serviceCalls(c),
+      build: (c, p) => this.serviceCalls(c, p),
     },
     'after-sales.warranty': {
       title: 'Warranty Claims',
@@ -206,7 +218,7 @@ export class ReportLiveService {
     'analytics.overview': {
       title: 'Analytics Overview',
       category: 'analytics',
-      build: (c) => this.analyticsOverview(c),
+      build: (c, period) => this.analyticsOverview(c, daysOf(period)),
     },
     'project-management.resources': {
       title: 'Resource Allocation',
@@ -235,10 +247,11 @@ export class ReportLiveService {
     return reportKey in this.reports;
   }
 
-  async build(companyId: string, reportKey: string): Promise<LiveReport | null> {
+  async build(companyId: string, reportKey: string, period?: string): Promise<LiveReport | null> {
     const def = this.reports[reportKey];
     if (!def) return null;
-    return { title: def.title, category: def.category, payload: await def.build(companyId) };
+    const payload = await def.build(companyId, period ? reportPeriod(period) : undefined);
+    return { title: def.title, category: def.category, payload };
   }
 
   // ---------------------------------------------------------------- helpers
@@ -264,10 +277,10 @@ export class ReportLiveService {
 
   // -------------------------------------------------------------- analytics
 
-  /** Headline metrics (last 30 days against the 30 before) and monthly trends. */
-  private async analyticsOverview(c: string): Promise<Payload> {
-    const cur = `>= now() - interval '30 days'`;
-    const prev = `BETWEEN now() - interval '60 days' AND now() - interval '30 days'`;
+  /** Headline metrics (the last `days` against as many before) and monthly trends. */
+  private async analyticsOverview(c: string, days: number): Promise<Payload> {
+    const cur = `>= now() - interval '${days} days'`;
+    const prev = `BETWEEN now() - interval '${2 * days} days' AND now() - interval '${days} days'`;
     const so = await this.one(
       `SELECT COALESCE(sum("totalAmount") FILTER (WHERE "orderDate" ${cur}),0) rev,
          COALESCE(sum("totalAmount") FILTER (WHERE "orderDate" ${prev}),0) rev_prev,
@@ -312,7 +325,7 @@ export class ReportLiveService {
       `SELECT COALESCE(it.category, 'Other') name, sum(i."lineTotal") value
        FROM sales_order_items i JOIN sales_orders o ON o.id = i."orderId"
        LEFT JOIN items it ON it.id::text = i."itemId"
-       WHERE o."companyId" = $1 AND o.status NOT IN ('cancelled','draft')
+       WHERE o."companyId" = $1 AND o.status NOT IN ('cancelled','draft') AND o."orderDate" ${cur}
        GROUP BY 1 ORDER BY 2 DESC NULLS LAST LIMIT 6`,
       c,
     );
@@ -321,6 +334,7 @@ export class ReportLiveService {
          COALESCE(sum("totalAmount") FILTER (WHERE "orderDate" ${cur}),0) sales,
          COALESCE(sum("totalAmount") FILTER (WHERE "orderDate" ${prev}),0) prev
        FROM sales_orders WHERE "companyId" = $1 AND status NOT IN ('cancelled','draft')
+         AND "orderDate" >= now() - interval '${2 * days} days'
        GROUP BY 1 ORDER BY 2 DESC LIMIT 8`,
       c,
     );
@@ -355,7 +369,6 @@ export class ReportLiveService {
         { category: 'On-time delivery', current: ful, target: 95, previous: fulPrev },
         { category: 'Production efficiency', current: eff, target: 90, previous: effPrev },
       ],
-      productionMetrics: [],
     };
   }
 
@@ -774,10 +787,10 @@ export class ReportLiveService {
     };
   }
 
-  private async expenseClaims(c: string): Promise<Payload> {
+  private async expenseClaims(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
     const claims = await this.rows(
       `SELECT "employeeId", "employeeName", category, "totalAmount", status::text status, "claimDate", "approvedDate", "paidDate"
-       FROM expense_claims WHERE "companyId" = $1`,
+       FROM expense_claims WHERE "companyId" = $1 AND ${inPeriod('"claimDate"', period)}`,
       c,
     );
     const group = <K extends string>(key: (r: Row) => K) => {
@@ -831,12 +844,23 @@ export class ReportLiveService {
     };
   }
 
-  private async pettyCash(c: string): Promise<Payload> {
+  private async pettyCash(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
     const tx = await this.rows(
       `SELECT id, custodian, amount, date, purpose, category, status::text status
-       FROM petty_cash WHERE "companyId" = $1 ORDER BY date DESC NULLS LAST`,
+       FROM petty_cash WHERE "companyId" = $1 AND ${inPeriod('date', period)}
+       ORDER BY date DESC NULLS LAST`,
       c,
     );
+    // What was in the box before the period began.
+    const start = periodStart(period);
+    const before = start
+      ? await this.one(
+          `SELECT COALESCE(sum(CASE WHEN lower(COALESCE(category,'')) = 'replenishment' THEN amount ELSE -amount END),0) v
+           FROM petty_cash WHERE "companyId" = $1 AND status::text = 'approved' AND date < ${start}`,
+          c,
+        )
+      : { v: 0 };
+    const opening = num(before.v);
     // Replenishments (category "Replenishment") fund the float; every other
     // approved row is money paid out of it.
     const approved = tx.filter((t) => t.status === 'approved');
@@ -852,10 +876,10 @@ export class ReportLiveService {
       byCat.set(k, e);
     }
     return {
-      openingBalance: 0,
+      openingBalance: round(opening, 2),
       totalDisbursed: disbursed,
       totalReplenished: replenished,
-      closingBalance: round(replenished - disbursed, 2),
+      closingBalance: round(opening + replenished - disbursed, 2),
       transactionCount: tx.length,
       byCategory: [...byCat.entries()].map(([category, e]) => ({ id: category, category, ...e })),
       recentTransactions: tx.slice(0, 20).map((t) => ({
@@ -1185,18 +1209,19 @@ export class ReportLiveService {
 
   // ---------------------------------------------------------------- quality
 
-  private async inspectionTypes(c: string): Promise<Row[]> {
+  private async inspectionTypes(c: string, period: ReportPeriod = 'all'): Promise<Row[]> {
     return this.rows(
       `SELECT "inspectionType"::text type, count(*) total,
          count(*) FILTER (WHERE result::text IN ('Passed','Conditionally Accepted')) passed,
          count(*) FILTER (WHERE result::text = 'Failed') failed
-       FROM inspections WHERE "companyId" = $1 GROUP BY 1 ORDER BY 2 DESC`,
+       FROM inspections WHERE "companyId" = $1 AND ${inPeriod(INSPECTED_ON, period)}
+       GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
   }
 
-  private async inspections(c: string): Promise<Payload> {
-    const types = await this.inspectionTypes(c);
+  private async inspections(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
+    const types = await this.inspectionTypes(c, period);
     const total = types.reduce((s, t) => s + num(t.total), 0);
     const passed = types.reduce((s, t) => s + num(t.passed), 0);
     const failed = types.reduce((s, t) => s + num(t.failed), 0);
@@ -1279,20 +1304,22 @@ export class ReportLiveService {
     };
   }
 
-  private async qualityDashboard(c: string): Promise<Payload> {
-    const insp = await this.inspections(c);
+  /** Inspections, cost and defects of the period; NCRs and CAPAs open right now. */
+  private async qualityDashboard(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
+    const insp = await this.inspections(c, period);
     const nc = await this.ncrCapa(c);
     const sev = await this.rows(
       `SELECT severity::text severity, count(*) count FROM ncrs WHERE "companyId" = $1 AND status::text <> 'closed' GROUP BY 1`,
       c,
     );
     const cost = await this.one(
-      `SELECT COALESCE(sum(COALESCE("actualCost","estimatedCost")),0) v FROM capas WHERE "companyId" = $1`,
+      `SELECT COALESCE(sum(COALESCE("actualCost","estimatedCost")),0) v FROM capas
+       WHERE "companyId" = $1 AND ${inPeriod('"createdAt"', period)}`,
       c,
     );
     const defects = await this.one(
       `SELECT COALESCE(sum("rejectedQuantity"),0) rej, COALESCE(sum(COALESCE("lotQuantity","sampleSize")),0) qty
-       FROM inspections WHERE "companyId" = $1`,
+       FROM inspections WHERE "companyId" = $1 AND ${inPeriod(INSPECTED_ON, period)}`,
       c,
     );
     const trend = await this.rows(
@@ -1372,8 +1399,9 @@ export class ReportLiveService {
     };
   }
 
-  private async attendance(c: string): Promise<Payload> {
+  private async attendance(c: string, period: ReportPeriod = 'last-30-days'): Promise<Payload> {
     const present = `('Present','Late','Half Day','Work From Home','On Duty')`;
+    const span = inPeriod('date', period);
     const emp = await this.one(
       `SELECT count(*) n FROM hr_employees WHERE "companyId" = $1 AND NOT COALESCE("isExited",false)`,
       c,
@@ -1383,10 +1411,10 @@ export class ReportLiveService {
          count(*) FILTER (WHERE date = CURRENT_DATE AND status::text IN ${present}) present_today,
          count(*) FILTER (WHERE date = CURRENT_DATE AND status::text = 'Absent') absent_today,
          count(*) FILTER (WHERE date = CURRENT_DATE AND (status::text = 'Late' OR COALESCE("lateBy",0) > 0)) late_today,
-         count(*) FILTER (WHERE status::text IN ${present}) present_30,
-         count(*) FILTER (WHERE status::text = 'Absent') absent_30,
-         COALESCE(sum("overtimeHours"),0) overtime
-       FROM hr_attendance WHERE "companyId" = $1 AND date >= CURRENT_DATE - 30
+         count(*) FILTER (WHERE ${span} AND status::text IN ${present}) present_30,
+         count(*) FILTER (WHERE ${span} AND status::text = 'Absent') absent_30,
+         COALESCE(sum("overtimeHours") FILTER (WHERE ${span}),0) overtime
+       FROM hr_attendance WHERE "companyId" = $1 AND (date = CURRENT_DATE OR ${span})
          AND NOT COALESCE("isHoliday",false) AND NOT COALESCE("isWeekOff",false)`,
       c,
     );
@@ -1397,7 +1425,7 @@ export class ReportLiveService {
          count(a.*) FILTER (WHERE a.status::text = 'Late' OR COALESCE(a."lateBy",0) > 0) late,
          count(a.*) total
        FROM hr_employees e LEFT JOIN hr_departments d ON d.id = e."departmentId"
-       LEFT JOIN hr_attendance a ON a."employeeId" = e.id AND a.date >= CURRENT_DATE - 30
+       LEFT JOIN hr_attendance a ON a."employeeId" = e.id AND ${inPeriod('a.date', period)}
        WHERE e."companyId" = $1 AND NOT COALESCE(e."isExited",false) GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
@@ -1428,7 +1456,7 @@ export class ReportLiveService {
     };
   }
 
-  private async leave(c: string): Promise<Payload> {
+  private async leave(c: string, period: ReportPeriod = 'this-year'): Promise<Payload> {
     const r = await this.one(
       `SELECT count(*) total,
          count(*) FILTER (WHERE status::text = 'Approved') approved,
@@ -1436,14 +1464,14 @@ export class ReportLiveService {
          count(*) FILTER (WHERE status::text = 'Rejected') rejected,
          COALESCE(avg("totalDays"),0) avg_days
        FROM hr_leave_applications WHERE "companyId" = $1 AND status::text NOT IN ('Draft','Cancelled')
-         AND "fromDate" >= date_trunc('year', CURRENT_DATE)`,
+         AND ${inPeriod('"fromDate"', period)}`,
       c,
     );
     const byType = await this.rows(
       `SELECT COALESCE(t.name,'Other') type, count(*) count, COALESCE(sum(a."totalDays"),0) days
        FROM hr_leave_applications a LEFT JOIN hr_leave_types t ON t.id = a."leaveTypeId"
        WHERE a."companyId" = $1 AND a.status::text NOT IN ('Draft','Cancelled')
-         AND a."fromDate" >= date_trunc('year', CURRENT_DATE) GROUP BY 1 ORDER BY 2 DESC`,
+         AND ${inPeriod('a."fromDate"', period)} GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     const byDept = await this.rows(
@@ -1451,7 +1479,7 @@ export class ReportLiveService {
        FROM hr_leave_applications a JOIN hr_employees e ON e.id = a."employeeId"
        LEFT JOIN hr_departments d ON d.id = e."departmentId"
        WHERE a."companyId" = $1 AND a.status::text NOT IN ('Draft','Cancelled')
-         AND a."fromDate" >= date_trunc('year', CURRENT_DATE) GROUP BY 1 ORDER BY 2 DESC`,
+         AND ${inPeriod('a."fromDate"', period)} GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     return {
@@ -1549,9 +1577,10 @@ export class ReportLiveService {
 
   // -------------------------------------------------------------- logistics
 
-  private async shipping(c: string): Promise<Payload> {
-    const base = `SELECT COALESCE(status, 'unknown') status, ${SHIPMENT_COLUMNS}
-      FROM logistics_shipments WHERE "companyId" = $1 AND COALESCE("isActive", true)`;
+  private async shipping(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
+    const base = `SELECT * FROM (SELECT COALESCE(status, 'unknown') status, "createdAt" created_at, ${SHIPMENT_COLUMNS}
+      FROM logistics_shipments WHERE "companyId" = $1 AND COALESCE("isActive", true)) b
+      WHERE ${inPeriod('COALESCE(ship_date, created_at)', period)}`;
     const onTime = `delivered_date IS NOT NULL AND (expected_date IS NULL OR delivered_date::date <= expected_date::date)`;
     const r = await this.one(
       `SELECT count(*) total,
@@ -1626,7 +1655,8 @@ export class ReportLiveService {
 
   // ------------------------------------------------------------- after-sales
 
-  private async serviceCalls(c: string): Promise<Payload> {
+  private async serviceCalls(c: string, period: ReportPeriod = 'all'): Promise<Payload> {
+    const when = inPeriod('"requestDate"', period);
     const open = `('open','pending','acknowledged','assigned','in_progress','on_hold')`;
     const r = await this.one(
       `SELECT count(*) total, count(*) FILTER (WHERE lower(status) IN ${open}) open,
@@ -1634,18 +1664,18 @@ export class ReportLiveService {
            FILTER (WHERE COALESCE("completedAt","closedAt") IS NOT NULL) hours,
          count(*) FILTER (WHERE lower(status) IN ('resolved','closed')) resolved,
          count(*) FILTER (WHERE lower(status) IN ('resolved','closed') AND COALESCE("escalationLevel",0) = 0) ftf
-       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true)`,
+       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true) AND ${when}`,
       c,
     );
     const byPriority = await this.rows(
       `SELECT COALESCE(priority,'unspecified') priority, count(*) count,
          avg(EXTRACT(EPOCH FROM (COALESCE("completedAt","closedAt") - "requestDate")) / 3600) hours
-       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true) GROUP BY 1 ORDER BY 2 DESC`,
+       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true) AND ${when} GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     const byStatus = await this.rows(
       `SELECT COALESCE(status,'unknown') status, count(*) count
-       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true) GROUP BY 1 ORDER BY 2 DESC`,
+       FROM service_requests WHERE "companyId" = $1 AND COALESCE("isActive", true) AND ${when} GROUP BY 1 ORDER BY 2 DESC`,
       c,
     );
     return {

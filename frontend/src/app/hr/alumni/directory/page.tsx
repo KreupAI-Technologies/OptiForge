@@ -396,7 +396,7 @@ export default function Page() {
       {/* View Profile Modal */}
       {showProfileModal && selectedMember && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg z-10 bg-white border-b border-gray-200 text-gray-900">
               <div className="flex items-center gap-3">
                 <UserCheck className="h-4 w-4" />

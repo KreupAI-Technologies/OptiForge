@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { percentOf } from '@/lib/date-text';
+import { percentOf, daysLeftText } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import {
   Search,
@@ -343,7 +343,7 @@ export default function CertificationsPage() {
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${alert.status === 'Critical' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
                     }`}>
-                    {alert.daysLeft} days left
+                    {daysLeftText(alert.daysLeft)}
                   </span>
                   <button
                     onClick={() => { setRenewFor(alert.record); setRenewDate(''); setActionError(null); setActionSuccess(null); }}

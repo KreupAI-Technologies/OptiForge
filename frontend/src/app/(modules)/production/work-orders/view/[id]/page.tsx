@@ -38,6 +38,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { companyCurrency } from '@/lib/currency';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 
 // TypeScript Interfaces
 interface WorkOrder {
@@ -1569,29 +1570,7 @@ export default function ViewWorkOrderPage() {
         <h2 className="text-base font-semibold text-gray-900 mb-2 flex items-center">
           Document Attachments
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-5 w-5 text-blue-600" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">Product Drawing</p>
-              <p className="text-xs text-gray-600">DRG-MKC-001-Rev3.pdf</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-5 w-5 text-green-600" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">BOM Document</p>
-              <p className="text-xs text-gray-600">BOM-MKC-CAB-001.xlsx</p>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-            <FileText className="h-5 w-5 text-purple-600" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">Inspection Report</p>
-              <p className="text-xs text-gray-600">QC-Report-2025-143.pdf</p>
-            </div>
-          </div>
-        </div>
+        <RecordAttachments entityType="production-work-order" entityId={workOrderId} hint="Drawings, work instructions, inspection reports" />
       </div>
     </div>
   );

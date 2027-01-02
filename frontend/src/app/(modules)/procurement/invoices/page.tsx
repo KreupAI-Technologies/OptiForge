@@ -512,7 +512,7 @@ export default function InvoiceManagement() {
 
   const renderMatchingModal = (inv: InvoiceView) => (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg w-full mx-3 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl mx-3 max-h-[90vh] overflow-y-auto">
         <div className="p-3 border-b sticky top-0 bg-white z-10">
           <div className="flex justify-between items-center">
             <h2 className="text-base font-semibold">Three-Way Matching - {inv.number}</h2>

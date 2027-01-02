@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields('certificateIssuedBy', 'certificateIssueDate', 'rescheduleReason', 'engineerId')
 @Entity('pm_commissioning_activities')
 export class CommissioningActivityEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -109,6 +111,10 @@ export class CommissioningActivityEntity {
 
   @Column({ name: 'handover_date', type: 'varchar', nullable: true })
   handoverDate: string | null;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -530,7 +530,7 @@ export default function Page() {
       {/* Add/Edit Modal */}
       {(showAddModal || showEditModal) && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="p-3 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
               <h2 className="text-base font-semibold text-gray-900 flex items-center gap-2">
                 {showEditModal ? 'Edit Per Diem Rate' : 'Add Per Diem Rate'}

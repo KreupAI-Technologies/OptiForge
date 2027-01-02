@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { AttachmentsService } from '@/services/attachments.service';
 import { MapPin, Camera, Ruler, CheckCircle, AlertTriangle, Clock, Plus, Download, Eye, Edit, FileText, Image, FileCode, ClipboardList, MessageSquare, TrendingUp } from 'lucide-react';
 import {
  ScheduleSurveyModal,
@@ -16,6 +17,10 @@ import {
  AddRecommendationsModal,
  UpdateStatusModal,
  GenerateReportModal,
+ SURVEY_DRAWING_ENTITY,
+ SURVEY_PHOTO_ENTITY,
+ downloadSurveyReport,
+ type SurveyReportSections,
  ExportDataModal,
  ViewFullDetailsModal,
 } from '@/components/project-management/SiteSurveyModals';
@@ -201,41 +206,45 @@ export default function SiteSurveyPage() {
   );
  };
 
- const handleUploadPhotos = (data: any) => {
-  const count = Array.isArray(data?.files) ? (data.files ?? []).length : Number(data?.count ?? 1);
-  updateSelectedSurvey(
-   { photosCount: (selectedSurvey?.photosCount ?? 0) + (count || 1) },
-   'Photos uploaded',
-   () => { setShowPhotosModal(false); setSelectedSurvey(null); }
+ // The files are stored as attachments of the survey; the survey keeps the count.
+ const storeFiles = (files: FileList, kind: string, entity: string, count: 'photosCount' | 'drawingsCount', close: () => void) => {
+  const survey = selectedSurvey;
+  if (!survey) return;
+  runAction(
+   async () => {
+    for (const file of Array.from(files)) {
+     const named = kind ? new File([file], `${kind} - ${file.name}`, { type: file.type }) : file;
+     await AttachmentsService.upload(named, entity, survey.id);
+    }
+    const stored = await AttachmentsService.list(entity, survey.id);
+    await projectManagementService.updatePmSiteSurvey(survey.id, { [count]: stored.length });
+   },
+   'Files uploaded',
+   close
   );
  };
 
- const handleAddDrawings = (data: any) => {
-  const count = Array.isArray(data?.files) ? (data.files ?? []).length : Number(data?.count ?? 1);
-  updateSelectedSurvey(
-   { drawingsCount: (selectedSurvey?.drawingsCount ?? 0) + (count || 1) },
-   'Drawings added',
-   () => { setShowDrawingsModal(false); setSelectedSurvey(null); }
-  );
- };
+ const handleUploadPhotos = (files: FileList, category: string) =>
+  storeFiles(files, category, SURVEY_PHOTO_ENTITY, 'photosCount', () => { setShowPhotosModal(false); setSelectedSurvey(null); });
+
+ const handleAddDrawings = (files: FileList, drawingType: string) =>
+  storeFiles(files, drawingType, SURVEY_DRAWING_ENTITY, 'drawingsCount', () => { setShowDrawingsModal(false); setSelectedSurvey(null); });
 
  const handleRecordConditions = (data: any) => {
   updateSelectedSurvey(data ?? {}, 'Site conditions recorded', () => { setShowConditionsModal(false); setSelectedSurvey(null); });
  };
 
- const handleAddIssue = (data: any) => {
-  const issue = String(data?.issue ?? data?.text ?? '');
+ const handleAddIssue = (issue: string) => {
   updateSelectedSurvey(
-   { issues: [...(selectedSurvey?.issues ?? []), issue].filter(Boolean) },
+   { issues: [...(selectedSurvey?.issues ?? []), issue] },
    'Issue added',
    () => { setShowIssuesModal(false); setSelectedSurvey(null); }
   );
  };
 
- const handleAddRecommendation = (data: any) => {
-  const rec = String(data?.recommendation ?? data?.text ?? '');
+ const handleAddRecommendation = (recommendation: string) => {
   updateSelectedSurvey(
-   { recommendations: [...(selectedSurvey?.recommendations ?? []), rec].filter(Boolean) },
+   { recommendations: [...(selectedSurvey?.recommendations ?? []), recommendation] },
    'Recommendation added',
    () => { setShowRecommendationsModal(false); setSelectedSurvey(null); }
   );
@@ -249,8 +258,8 @@ export default function SiteSurveyPage() {
   );
  };
 
- const handleGenerateReport = (data: any) => {
-  // Report generation is a client-side export of the current survey set.
+ const handleGenerateReport = (sections: SurveyReportSections) => {
+  (selectedSurvey ? [selectedSurvey] : filteredSurveys).forEach((survey) => downloadSurveyReport(survey, sections));
   setShowGenerateReportModal(false);
   setSelectedSurvey(null);
  };

@@ -1,4 +1,3 @@
-import * as crypto from 'crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -15,7 +14,6 @@ import {
   DiscrepancySeverity,
   DiscrepancyType,
 } from '../../project/entities/discrepancy-log.entity';
-import { ExternalApproval, ApprovalStatus } from '../../project/entities/external-approval.entity';
 import { Project } from '../../project/entities/project.entity';
 import { SiteSurvey } from '../../project/entities/site-survey.entity';
 import { DrawingVerification } from '../entities/drawing-verification.entity';
@@ -28,8 +26,6 @@ export class DesignVerificationService {
     private discrepancyRepository: Repository<DiscrepancyLog>,
     @InjectRepository(SiteSurvey)
     private surveyRepository: Repository<SiteSurvey>,
-    @InjectRepository(ExternalApproval)
-    private approvalRepository: Repository<ExternalApproval>,
     @InjectRepository(Project)
     private projectRepository: Repository<Project>,
     @InjectRepository(BOQItem)
@@ -189,71 +185,6 @@ export class DesignVerificationService {
     }
     survey.status = 'submitted';
     return this.surveyRepository.save(survey);
-  }
-
-  // --- External Approval Methods ---
-
-  async createApprovalRequest(
-    projectId: string,
-    attachmentId: string,
-    clientEmail: string,
-  ): Promise<ExternalApproval> {
-    const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 48); // 48 hour expiry
-
-    const approval = this.approvalRepository.create({
-      projectId,
-      attachmentId,
-      clientEmail,
-      magicToken: token, // Changed from 'token' to 'magicToken' to match entity property
-      expiresAt,
-      status: ApprovalStatus.SENT,
-    });
-
-    const savedApproval = await this.approvalRepository.save(approval);
-
-    // Simulate sending email
-    console.log(`[EMAIL SIMULATION] Sending magic link to ${clientEmail}`);
-    console.log(`URL: http://localhost:3000/public/approval/${token}`);
-
-    return savedApproval;
-  }
-
-  async getApprovalByToken(token: string): Promise<ExternalApproval> {
-    const approval = await this.approvalRepository.findOne({
-      where: { magicToken: token },
-      relations: ['project'],
-    });
-
-    if (!approval) {
-      throw new NotFoundException('Invalid or expired approval token');
-    }
-
-    if (approval.status === ApprovalStatus.SENT) {
-      approval.status = ApprovalStatus.VIEWED;
-      await this.approvalRepository.save(approval);
-    }
-
-    return approval;
-  }
-
-  async submitApproval(
-    token: string,
-    status: ApprovalStatus,
-    signatureUrl?: string,
-    comments?: string,
-  ): Promise<ExternalApproval> {
-    const approval = await this.approvalRepository.findOne({ where: { magicToken: token } });
-    if (!approval) {
-      throw new NotFoundException('Invalid token');
-    }
-
-    approval.status = status;
-    approval.signatureUrl = signatureUrl;
-    approval.comments = comments;
-
-    return this.approvalRepository.save(approval);
   }
 
   // --- Automated Detection ---

@@ -98,15 +98,13 @@ interface AllocateResourceModalProps {
 
 export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }: AllocateResourceModalProps) {
   const [formData, setFormData] = useState({
-    resourceId: resource?.id || '',
+    resourceId: resource?.userId || '',
     resourceName: resource?.name || '',
     projectId: '',
     role: '',
     startDate: '',
     endDate: '',
     allocation: '100',
-    billable: true,
-    notes: '',
   });
 
   const { projects, people } = usePickLists(isOpen);
@@ -116,7 +114,7 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
     onAllocate(formData);
   };
 
-  const isValid = formData.projectId && formData.role && formData.startDate && formData.endDate;
+  const isValid = formData.resourceId && formData.projectId && formData.role && formData.startDate && formData.endDate;
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -221,27 +219,6 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <input
-              type="checkbox"
-              id="billable"
-              checked={formData.billable}
-              onChange={(e) => setFormData({ ...formData, billable: e.target.checked })}
-              className="h-4 w-4 text-blue-600 border-gray-300 rounded"
-            />
-            <label htmlFor="billable" className="text-sm font-medium text-gray-700">Billable</label>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
-              placeholder="Any additional notes..."
-            />
-          </div>
         </div>
 
         {/* Footer */}
@@ -554,8 +531,6 @@ export function EditAllocationModal({ isOpen, onClose, onUpdate, allocation }: E
     startDate: allocation?.startDate || '',
     endDate: allocation?.endDate || '',
     allocation: allocation?.allocation || '100',
-    billable: allocation?.billable !== false,
-    notes: allocation?.notes || '',
   });
 
   if (!isOpen) return null;
@@ -584,7 +559,7 @@ export function EditAllocationModal({ isOpen, onClose, onUpdate, allocation }: E
           {allocation && (
             <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
               <p className="text-sm font-medium text-orange-900">Allocation Details</p>
-              <p className="text-base font-semibold text-orange-700">{allocation.resourceName} → {allocation.project}</p>
+              <p className="text-base font-semibold text-orange-700">{allocation.name}</p>
             </div>
           )}
 
@@ -638,27 +613,6 @@ export function EditAllocationModal({ isOpen, onClose, onUpdate, allocation }: E
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <input
-              type="checkbox"
-              id="edit-billable"
-              checked={formData.billable}
-              onChange={(e) => setFormData({ ...formData, billable: e.target.checked })}
-              className="h-4 w-4 text-orange-600 border-gray-300 rounded"
-            />
-            <label htmlFor="edit-billable" className="text-sm font-medium text-gray-700">Billable</label>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              rows={3}
-              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
-              placeholder="Any additional notes..."
-            />
-          </div>
         </div>
 
         {/* Footer */}
@@ -1187,26 +1141,19 @@ export function RequestResourceModal({ isOpen, onClose, onRequest }: RequestReso
 interface ReleaseResourceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onRelease: (data: any) => void;
+  onRelease: (data: { releaseDate: string }) => void;
   resource: any;
 }
 
 export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: ReleaseResourceModalProps) {
-  const [formData, setFormData] = useState({
-    projectId: '',
-    releaseDate: '',
-    reason: '',
-    handoverNotes: '',
-  });
-
-  const { projects } = usePickLists(isOpen);
+  const [releaseDate, setReleaseDate] = useState(localDay(new Date()));
   if (!isOpen) return null;
 
   const handleSubmit = () => {
-    onRelease(formData);
+    onRelease({ releaseDate });
   };
 
-  const isValid = formData.projectId && formData.releaseDate;
+  const isValid = !!releaseDate;
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -1232,48 +1179,12 @@ export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: R
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Project *</label>
-            <select
-              value={formData.projectId}
-              onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="">Select Project</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Release Date *</label>
             <input
               type="date"
-              value={formData.releaseDate}
-              onChange={(e) => setFormData({ ...formData, releaseDate: e.target.value })}
+              value={releaseDate}
+              onChange={(e) => setReleaseDate(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Reason for Release</label>
-            <ListSelect list="projects_project_resources_reason"
-              value={formData.reason}
-              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="">Select Reason</option>
-            </ListSelect>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Handover Notes</label>
-            <textarea
-              value={formData.handoverNotes}
-              onChange={(e) => setFormData({ ...formData, handoverNotes: e.target.value })}
-              rows={4}
-              className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm"
-              placeholder="Any important information for the handover..."
             />
           </div>
 
@@ -1283,7 +1194,7 @@ export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: R
               <div>
                 <p className="text-sm font-medium text-blue-900">Release Impact</p>
                 <p className="text-sm text-blue-700 mt-1">
-                  The resource will be removed from this project and will become available for other allocations.
+                  With today's date or an earlier one the allocation is removed. With a later date it ends on that day.
                 </p>
               </div>
             </div>

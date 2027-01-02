@@ -172,14 +172,6 @@ export default function FactoryDashboard() {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-slate-50 p-3 border-t border-gray-100 flex items-center justify-between">
-                            <div className="flex -space-x-2">
-                                {[1, 2].map(i => (
-                                    <div key={i} className="w-6 h-6 rounded-full border-2 border-white bg-slate-200 flex items-center justify-center text-xs font-semibold text-slate-500">OP</div>
-                                ))}
-                            </div>
-                            <span className="text-xs font-semibold text-slate-400">2 Operators Assigned</span>
-                        </div>
                     </div>
                 ))}
                 {!loading && machines.length === 0 && (

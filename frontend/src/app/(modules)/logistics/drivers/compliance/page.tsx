@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
@@ -365,7 +365,7 @@ export default function DriverCompliancePage() {
                       {(driver.licenseStatus ?? '').replace('-', ' ').toUpperCase()}
                     </span>
                     <div className="text-xs text-gray-600 mt-1">Expires: {dateText(driver.licenseExpiryDate)}</div>
-                    <div className="text-xs text-gray-500">{driver.licenseDaysToExpiry} days left</div>
+                    <div className="text-xs text-gray-500">{daysLeftText(driver.licenseDaysToExpiry)}</div>
                   </td>
                   <td>
                     <span className={`px-1.5 py-0.5 rounded text-xs font-medium border ${getStatusColor(driver.medicalStatus)}`}>

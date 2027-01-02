@@ -56,15 +56,15 @@ export default function IncrementArrearsPage() {
             department: r.department ?? r.details?.department ?? '',
             effectiveDate: r.effectiveDate ?? r.details?.effectiveDate ?? '',
             implementationDate: r.implementationDate ?? r.details?.implementationDate ?? '',
-            arrearMonths: r.arrearMonths ?? r.details?.arrearMonths ?? 0,
-            oldBasic: r.currentSalary ?? r.oldBasic ?? r.details?.oldBasic ?? 0,
-            newBasic: r.revisedSalary ?? r.newBasic ?? r.details?.newBasic ?? 0,
-            incrementAmount: r.incrementAmount ?? r.details?.incrementAmount ?? 0,
-            monthlyDifference: r.monthlyDifference ?? r.details?.monthlyDifference ?? 0,
-            totalArrears: r.totalArrears ?? r.details?.totalArrears ?? 0,
-            pfArrears: r.pfArrears ?? r.details?.pfArrears ?? 0,
-            esiArrears: r.esiArrears ?? r.details?.esiArrears ?? 0,
-            netArrears: r.netArrears ?? r.details?.netArrears ?? 0,
+            arrearMonths: Number(r.arrearMonths ?? r.details?.arrearMonths ?? 0),
+            oldBasic: Number(r.currentSalary ?? r.oldBasic ?? r.details?.oldBasic ?? 0),
+            newBasic: Number(r.revisedSalary ?? r.newBasic ?? r.details?.newBasic ?? 0),
+            incrementAmount: Number(r.incrementAmount ?? r.details?.incrementAmount ?? 0),
+            monthlyDifference: Number(r.monthlyDifference ?? r.details?.monthlyDifference ?? 0),
+            totalArrears: Number(r.totalArrears ?? r.details?.totalArrears ?? 0),
+            pfArrears: Number(r.pfArrears ?? r.details?.pfArrears ?? 0),
+            esiArrears: Number(r.esiArrears ?? r.details?.esiArrears ?? 0),
+            netArrears: Number(r.netArrears ?? r.details?.netArrears ?? 0),
             status: (r.status ?? r.details?.status ?? 'calculated') as IncrementArrears['status'],
             approvedBy: r.approvedBy ?? r.details?.approvedBy ?? undefined,
             approvedDate: r.approvedDate ?? r.details?.approvedDate ?? undefined,
@@ -116,6 +116,7 @@ export default function IncrementArrearsPage() {
       approved: acc.approved + (arr.status === 'approved' ? 1 : 0)
     }), { employees: 0, totalArrears: 0, totalPFArrears: 0, totalESIArrears: 0, netArrears: 0, paid: 0, approved: 0 });
   }, [filteredArrears]);
+  const effectiveDates = filteredArrears.map((a) => (a.effectiveDate ?? '').slice(0, 10)).filter(Boolean).sort();
 
   return (
     <div className="p-3">
@@ -128,9 +129,15 @@ export default function IncrementArrearsPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">FY 2025-26 Arrears</h2>
-            <p className="text-sm text-gray-600 mt-1">Arrears for delayed annual increment implementation</p>
-            <p className="text-xs text-gray-500 mt-1">Effective Date: 01-Apr-2025</p>
+            <h2 className="text-base font-semibold text-gray-900">Increment arrears</h2>
+            <p className="text-sm text-gray-600 mt-1">Arrears for increments paid later than they took effect</p>
+            {effectiveDates.length > 0 && (
+              <p className="text-xs text-gray-500 mt-1">
+                Effective {effectiveDates[0] === effectiveDates[effectiveDates.length - 1]
+                  ? dateText(effectiveDates[0])
+                  : `${dateText(effectiveDates[0])} to ${dateText(effectiveDates[effectiveDates.length - 1])}`}
+              </p>
+            )}
           </div>
         </div>
 

@@ -18,7 +18,6 @@ interface CostSummary {
 }
 
 export default function Page() {
-  const [selectedPeriod, setSelectedPeriod] = useState('monthly');
   const [reportData, setReportData] = useState<CostSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -106,15 +105,7 @@ export default function Page() {
       </div>
 
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Period</label>
-            <select value={selectedPeriod} onChange={(e) => setSelectedPeriod(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              <option value="monthly">Monthly</option>
-              <option value="quarterly">Quarterly</option>
-              <option value="yearly">Yearly</option>
-            </select>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="flex items-end">
             <Button
               type="button"

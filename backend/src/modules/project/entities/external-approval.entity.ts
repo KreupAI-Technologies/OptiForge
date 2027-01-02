@@ -59,6 +59,17 @@ export class ExternalApproval {
   @Column({ type: 'timestamp', nullable: true })
   expiresAt: Date;
 
+  /** Who sent the request; told in the app when the client answers. */
+  @Column({ type: 'varchar', nullable: true })
+  requestedById?: string | null;
+
+  /** Name and position the client signed with. */
+  @Column({ type: 'varchar', nullable: true })
+  answeredBy?: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  answeredAt?: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

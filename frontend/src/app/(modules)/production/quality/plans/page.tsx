@@ -378,7 +378,7 @@ export default function QualityPlansPage() {
       {/* Plan Details Modal */}
       {selectedPlan && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50" onClick={() => setSelectedPlan(null)}>
-          <div className="bg-white rounded-lg p-3 w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-lg p-3 w-full max-w-5xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             {(() => {
               const plan = qualityPlans.find(p => p.id === selectedPlan);
               if (!plan) return null;

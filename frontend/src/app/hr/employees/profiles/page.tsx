@@ -537,7 +537,7 @@ export default function EmployeeProfilesPage() {
       {/* Profile Details Modal */}
       {selectedProfile && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             {/* Header with gradient */}
             <div className="relative">
               <div className="h-32 bg-primary-600"></div>

@@ -762,7 +762,7 @@ export default function SpendAnalysis() {
         }}
         reportName="Spend Analysis Report"
       />
-      <ScheduleReportModal
+      <ScheduleReportModal key={`ScheduleReportModal-${isScheduleReportModalOpen}`}
         isOpen={isScheduleReportModalOpen}
         onClose={() => setIsScheduleReportModalOpen(false)}
         onSubmit={(d: ScheduledReport) => {
@@ -771,7 +771,7 @@ export default function SpendAnalysis() {
           )
         }}
       />
-      <DashboardCustomizationModal
+      <DashboardCustomizationModal key={`DashboardCustomizationModal-${isDashboardCustomizationModalOpen}`}
         isOpen={isDashboardCustomizationModalOpen}
         onClose={() => setIsDashboardCustomizationModalOpen(false)}
         onSubmit={(d) => {

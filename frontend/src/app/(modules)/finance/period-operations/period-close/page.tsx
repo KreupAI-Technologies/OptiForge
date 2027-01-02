@@ -49,7 +49,7 @@ export default function PeriodClosePage() {
         id: String(i + 1),
         task: c?.taskName ?? c?.task ?? `Task ${i + 1}`,
         status: c?.completed ? 'completed' : 'pending',
-        assignedTo: c?.completedBy ?? 'Finance Team',
+        assignedTo: c?.completed ? (c?.completedBy ?? 'Done') : 'Not done yet',
         dueDate: current?.endDate ?? new Date().toISOString().slice(0, 10),
       }))
       setTasks(mapped)
@@ -107,7 +107,7 @@ export default function PeriodClosePage() {
 
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-base font-semibold text-gray-900">October 2025 Close Progress</h2>
+            <h2 className="text-base font-semibold text-gray-900">{currentPeriod ? `${currentPeriod.name} Close Progress` : 'Close Progress'}</h2>
             <span className="text-xl font-semibold text-gray-900">{progress.toFixed(0)}%</span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-4 mb-2">

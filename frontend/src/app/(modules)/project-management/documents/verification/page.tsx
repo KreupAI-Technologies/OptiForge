@@ -12,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Drawing, Project } from '@/services/ProjectManagementService';
 import { AttachmentsService } from '@/services/attachments.service';
+import { designVerificationService, type ClientApproval } from '@/services/DesignVerificationService';
+import { dateText } from '@/lib/date-text';
 import { useSearchParams } from 'next/navigation';
 
 export default function DrawingVerificationPage() {
@@ -25,6 +27,11 @@ export default function DrawingVerificationPage() {
   const [loading, setLoading] = useState(true);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [clientApprovals, setClientApprovals] = useState<ClientApproval[]>([]);
+  const [askingId, setAskingId] = useState<string | null>(null);
+  const [clientEmail, setClientEmail] = useState('');
+  const [sentLink, setSentLink] = useState('');
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     if (projectId) {
@@ -59,6 +66,8 @@ export default function DrawingVerificationPage() {
       ]);
       setSelectedProject(project);
       setDrawings(drawingsData);
+      setClientEmail((email) => email || project.clientContactEmail || '');
+      setClientApprovals(await designVerificationService.getClientApprovals(id).catch(() => []));
     } catch (error) {
       toast({
         variant: "destructive",
@@ -106,6 +115,40 @@ export default function DrawingVerificationPage() {
         description: "Failed to reject drawing.",
       });
     }
+  };
+
+  const handleAskClient = async () => {
+    if (!askingId || !projectId) return;
+    setAsking(true);
+    try {
+      const sent = await designVerificationService.requestClientApproval(projectId, askingId, clientEmail.trim());
+      setClientApprovals([sent, ...clientApprovals]);
+      setSentLink(sent.link);
+      toast(
+        sent.emailSent
+          ? { title: 'Sent to the client', description: `The link was mailed to ${sent.clientEmail}.` }
+          : { title: 'Link created', description: 'The e-mail could not be sent. Copy the link and pass it on yourself.' },
+      );
+    } catch (error: any) {
+      const said = error?.response?.data?.message;
+      toast({
+        variant: 'destructive',
+        title: 'Not sent',
+        description: (Array.isArray(said) ? said.join('. ') : said) || 'Failed to send the request.',
+      });
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  /** The newest request for a drawing, in words. */
+  const clientAnswer = (drawingId: string) => {
+    const a = clientApprovals.find((x) => x.attachmentId === drawingId);
+    if (!a) return null;
+    if (a.status === 'APPROVED') return `Client approved: ${a.answeredBy ?? a.clientEmail}, ${dateText(a.answeredAt ?? a.createdAt)}`;
+    if (a.status === 'REJECTED') return `Client asks for changes: ${a.comments ?? ''}`;
+    if (a.expiresAt && new Date(a.expiresAt) < new Date()) return `Client did not answer before ${dateText(a.expiresAt)}`;
+    return `Waiting for ${a.clientEmail} since ${dateText(a.createdAt)}`;
   };
 
   const pendingCount = drawings.filter(d => d.status === 'Pending').length;
@@ -219,9 +262,22 @@ export default function DrawingVerificationPage() {
                         {drawing.status === 'Rejected' && (
                           <p className="text-xs text-red-500 mt-1">Reason: {drawing.notes}</p>
                         )}
+                        {clientAnswer(drawing.id) && (
+                          <p className="text-xs text-gray-600 mt-1">{clientAnswer(drawing.id)}</p>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setAskingId(drawing.id);
+                          setSentLink('');
+                        }}
+                      >
+                        Ask client
+                      </Button>
                       {drawing.status === 'Pending' ? (
                         <>
                           <Button size="sm" variant="outline" onClick={() => setRejectingId(drawing.id)}>Reject</Button>
@@ -272,6 +328,46 @@ export default function DrawingVerificationPage() {
               </Button>
             </CardContent>
           </Card>
+
+          {askingId && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Ask the client to approve</CardTitle>
+                <CardDescription>{drawings.find((d) => d.id === askingId)?.name}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {sentLink ? (
+                  <input
+                    readOnly
+                    aria-label="Link for the client"
+                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                    value={sentLink}
+                    onFocus={(e) => e.target.select()}
+                  />
+                ) : (
+                  <label className="block text-sm">
+                    Client e-mail
+                    <input
+                      type="email"
+                      className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                      value={clientEmail}
+                      onChange={(e) => setClientEmail(e.target.value)}
+                    />
+                  </label>
+                )}
+                <div className="flex gap-2">
+                  <Button size="sm" variant="ghost" onClick={() => setAskingId(null)}>{sentLink ? 'Close' : 'Cancel'}</Button>
+                  {sentLink ? (
+                    <Button size="sm" onClick={() => void navigator.clipboard.writeText(sentLink)}>Copy link</Button>
+                  ) : (
+                    <Button size="sm" disabled={asking || !clientEmail.trim()} onClick={() => void handleAskClient()}>
+                      {asking ? 'Sending...' : 'Send link'}
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {rejectingId && (
             <Card className="border-red-200 bg-red-50">

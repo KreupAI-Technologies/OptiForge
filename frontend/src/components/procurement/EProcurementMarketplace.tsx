@@ -1390,17 +1390,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
               </div>
             </div>
             <div className="flex justify-end gap-2 p-3 border-t">
-              <Button
-                variant="outline"
-                onClick={() => setIsSettingsModalOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() => setIsSettingsModalOpen(false)}
-              >
-                Save
-              </Button>
+              <Button onClick={() => setIsSettingsModalOpen(false)}>Done</Button>
             </div>
           </div>
         </div>

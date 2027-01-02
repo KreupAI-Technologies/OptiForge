@@ -45,6 +45,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { compactMoney, currencySign } from '@/lib/currency';
+import { fiscalYearOf } from '@/lib/periods';
 
 interface ContactPerson {
   id: string;
@@ -702,7 +703,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             <Banknote className="h-4 w-4 text-gray-400" />
           </div>
           <p className="text-xl font-semibold text-gray-900">{formatCurrency(vendor.totalSpendYTD)}</p>
-          <p className="text-xs text-gray-600 mt-1">Financial Year 2025-26</p>
+          <p className="text-xs text-gray-600 mt-1">Financial Year {fiscalYearOf(new Date())}</p>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">

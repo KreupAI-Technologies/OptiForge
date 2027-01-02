@@ -147,7 +147,6 @@ export default function ProductionSchedulingViewPage() {
   const [activeTab, setActiveTab] = useState<'details' | 'resources' | 'timeline'>('details');
   const [selectedWorkCenter, setSelectedWorkCenter] = useState<string>('all');
   const [ganttZoom, setGanttZoom] = useState<'day' | 'week' | 'month'>('week');
-  const [showDependencies, setShowDependencies] = useState(true);
   const [showCriticalPath, setShowCriticalPath] = useState(true);
 
   // Schedule header + work orders, loaded from the backend. The id is either a
@@ -517,6 +516,16 @@ export default function ProductionSchedulingViewPage() {
   };
 
   const timeline = getGanttTimeline();
+  // Width of one day, and how many days share a heading, at each zoom level.
+  const dayWidth = { day: 90, week: 24, month: 8 }[ganttZoom];
+  const headings = timeline.reduce<Date[][]>((groups, date) => {
+    const last = groups[groups.length - 1];
+    const starts = ganttZoom === 'day' || !last || (ganttZoom === 'week' ? date.getDay() === 1 : date.getDate() === 1);
+    if (starts) groups.push([date]);
+    else last.push(date);
+    return groups;
+  }, []);
+  const ganttWidth = 256 + timeline.length * dayWidth;
 
   const formatDate = (date: string | Date) => {
     if (!date) return '—';
@@ -1200,18 +1209,6 @@ export default function ProductionSchedulingViewPage() {
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
-                      id="showDependencies"
-                      checked={showDependencies}
-                      onChange={(e) => setShowDependencies(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 rounded"
-                    />
-                    <label htmlFor="showDependencies" className="text-sm text-gray-700">
-                      Show Dependencies
-                    </label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
                       id="showCriticalPath"
                       checked={showCriticalPath}
                       onChange={(e) => setShowCriticalPath(e.target.checked)}
@@ -1265,31 +1262,38 @@ export default function ProductionSchedulingViewPage() {
               <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
                   {/* Timeline Header */}
-                  <div className="flex border-b border-gray-200">
+                  <div className="flex border-b border-gray-200" style={{ minWidth: ganttWidth }}>
                     <div className="w-64 flex-shrink-0 p-3 bg-gray-50 border-r border-gray-200">
                       <span className="text-sm font-medium text-gray-700">Work Order</span>
                     </div>
                     <div className="flex-1 flex">
-                      {timeline.map((date, idx) => (
+                      {headings.map((days) => (
                         <div
-                          key={idx}
-                          className={`flex-1 p-3 text-center border-r border-gray-200 ${
-                            isToday(date) ? 'bg-blue-50' : 'bg-gray-50'
+                          key={days[0].toISOString()}
+                          style={{ flex: days.length }}
+                          className={`min-w-0 overflow-hidden whitespace-nowrap py-3 text-center border-r border-gray-200 ${
+                            days.some(isToday) ? 'bg-blue-50' : 'bg-gray-50'
                           }`}
                         >
                           <div className="text-xs font-medium text-gray-700">
-                            {date.toLocaleDateString('en-IN', { weekday: 'short' })}
+                            {ganttZoom === 'month'
+                              ? days[0].toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+                              : days[0].toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
                           </div>
-                          <div className="text-xs text-gray-600 mt-1">
-                            {date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
-                          </div>
+                          {ganttZoom !== 'month' && (
+                            <div className="text-xs text-gray-600 mt-1">
+                              {ganttZoom === 'day'
+                                ? days[0].toLocaleDateString('en-IN', { weekday: 'short' })
+                                : `to ${days[days.length - 1].toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}`}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
                   </div>
 
                   {/* Gantt Bars */}
-                  <div className="divide-y divide-gray-200">
+                  <div className="divide-y divide-gray-200" style={{ minWidth: ganttWidth }}>
                     {ganttData.map((bar) => {
                       const position = calculateBarPosition(bar.startDate, bar.endDate);
                       return (
@@ -1336,15 +1340,15 @@ export default function ProductionSchedulingViewPage() {
                   </div>
 
                   {/* Today Marker */}
-                  <div className="relative pointer-events-none">
+                  <div className="relative pointer-events-none" style={{ minWidth: ganttWidth }}>
                     {timeline.map((date, idx) => {
                       if (isToday(date)) {
-                        const left = (idx / timeline.length) * 100;
+                        const left = idx / timeline.length;
                         return (
                           <div
                             key={idx}
                             className="absolute top-0 bottom-0 w-0.5 bg-red-500 z-10"
-                            style={{ left: `calc(16rem + ${left}%)` }}
+                            style={{ left: `calc(16rem + (100% - 16rem) * ${left})` }}
                           >
                             <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-500 text-white px-2 py-0.5 rounded text-xs font-medium whitespace-nowrap">
                               Today

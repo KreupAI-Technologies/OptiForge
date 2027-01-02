@@ -576,7 +576,7 @@ export const ViewRCADetailsModal: React.FC<ViewRCADetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/40 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-3 py-2 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between mb-2">

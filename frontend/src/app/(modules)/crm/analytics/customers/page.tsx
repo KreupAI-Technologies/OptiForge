@@ -24,7 +24,6 @@ const LIFECYCLE_COLORS = [
 ];
 
 export default function CustomerAnalyticsPage() {
-  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
   const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -122,22 +121,6 @@ export default function CustomerAnalyticsPage() {
       )}
 
       <div className="mb-2">
-        <div className="flex gap-2 mb-2">
-          {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                timeRange === range
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              {range.charAt(0).toUpperCase() + range.slice(1)}
-            </button>
-          ))}
-        </div>
-
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">

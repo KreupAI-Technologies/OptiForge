@@ -9,6 +9,7 @@ import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, Banknote, Cale
 import Link from 'next/link';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { downloadProposalPdf } from '@/lib/crm/document-pdf';
+import { useCrmCustomer } from '@/hooks/use-crm-customer';
 import { compactMoney } from '@/lib/currency';
 
 interface Proposal {
@@ -36,6 +37,12 @@ interface Proposal {
   createdDate: string;
 }
 
+const daysLeftText = (validUntil: string) => {
+  const days = Math.ceil((new Date(validUntil).getTime() - Date.now()) / 86_400_000);
+  if (Number.isNaN(days)) return '';
+  return days >= 0 ? `${days} days left` : `Expired ${-days} days ago`;
+};
+
 export default function ProposalViewPage() {
   const router = useRouter();
   const { addToast } = useToast();
@@ -46,6 +53,7 @@ export default function ProposalViewPage() {
   const [showSendDialog, setShowSendDialog] = useState(false);
 
   const [proposal, setProposal] = useState<Proposal | undefined>(undefined);
+  const party = useCrmCustomer({ name: proposal?.customerCompany });
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -62,7 +70,7 @@ export default function ProposalViewPage() {
             id: raw.id ?? proposalId,
             proposalNumber: raw.proposalNumber ?? raw.number ?? proposalId,
             title: raw.title ?? '',
-            customer: raw.customerName ?? raw.contactPerson ?? '',
+            customer: raw.customer ?? raw.customerName ?? raw.contactPerson ?? '',
             customerCompany: raw.customerCompany ?? raw.customerName ?? '',
             contactPerson: raw.contactPerson ?? raw.contactName ?? '',
             status: (raw.status ?? 'draft') as Proposal['status'],
@@ -72,9 +80,9 @@ export default function ProposalViewPage() {
             submittedDate: raw.submittedDate ? raw.submittedDate.toString().slice(0, 10) : undefined,
             viewedDate: raw.viewedDate ? raw.viewedDate.toString().slice(0, 10) : undefined,
             respondedDate: raw.respondedDate ? raw.respondedDate.toString().slice(0, 10) : undefined,
-            validUntil: (raw.validUntil ?? new Date().toISOString()).toString().slice(0, 10),
+            validUntil: (raw.validUntil ?? '').toString().slice(0, 10),
             probability: Number(raw.probability ?? 0),
-            assignedTo: raw.assignedToName ?? raw.ownerName ?? '',
+            assignedTo: raw.assignedTo ?? raw.assignedToName ?? '',
             tags: Array.isArray(raw.tags) ? raw.tags : [],
             notes: raw.notes ?? '',
             attachments: Array.isArray(raw.attachments) ? (raw.attachments ?? []).length : Number(raw.attachments ?? 0),
@@ -305,7 +313,7 @@ export default function ProposalViewPage() {
           </div>
           <p className="text-base font-semibold text-orange-900">{dateText(proposal.validUntil)}</p>
           <p className="text-sm text-orange-700">
-            {Math.ceil((new Date(proposal.validUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left
+            {daysLeftText(proposal.validUntil)}
           </p>
         </div>
       </div>
@@ -313,51 +321,11 @@ export default function ProposalViewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-2">
-          {/* Proposal Overview */}
-          <div className="bg-white rounded-lg border border-gray-200 p-3">
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Proposal Overview</h2>
-            <div className="space-y-2">
-              <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-2">Executive Summary</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  This proposal outlines our recommended approach for {(proposal.title ?? '').toLowerCase()}.
-                  Our solution is designed to address your specific business needs while ensuring scalability,
-                  security, and measurable ROI.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-2">Key Deliverables</h3>
-                <ul className="space-y-2">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">Complete system design and architecture documentation</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">Full implementation with testing and quality assurance</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">Training and knowledge transfer sessions</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-600">Post-implementation support and maintenance</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-medium text-gray-700 mb-2">Timeline</h3>
-                <p className="text-gray-600">
-                  Estimated project duration: 12-16 weeks from contract signature. Detailed project plan
-                  with milestones and deliverable dates included in the full proposal document.
-                </p>
-              </div>
+          {!proposal.notes && !(proposal.tags ?? []).length && (
+            <div className="bg-white rounded-lg border border-gray-200 p-3 text-sm text-gray-500">
+              No notes yet. Use Edit to add notes and tags to this proposal.
             </div>
-          </div>
-
+          )}
           {/* Tags */}
           {proposal.tags && (proposal.tags ?? []).length > 0 && (
             <div className="bg-white rounded-lg border border-gray-200 p-3">
@@ -474,7 +442,7 @@ export default function ProposalViewPage() {
                 <Mail className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Email</p>
-                  <p className="text-sm font-medium text-blue-600">contact@{(proposal.customerCompany ?? '').toLowerCase().replace(/\s+/g, '')}.com</p>
+                  <p className="text-sm font-medium text-blue-600">{party?.email || 'Not set'}</p>
                 </div>
               </div>
 
@@ -482,7 +450,7 @@ export default function ProposalViewPage() {
                 <Phone className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Phone</p>
-                  <p className="text-sm font-medium text-gray-900">+1 (555) 123-4567</p>
+                  <p className="text-sm font-medium text-gray-900">{party?.phone || 'Not set'}</p>
                 </div>
               </div>
 
@@ -490,7 +458,7 @@ export default function ProposalViewPage() {
                 <MapPin className="w-4 h-4 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Address</p>
-                  <p className="text-sm font-medium text-gray-900">123 Business St<br />Suite 456<br />San Francisco, CA 94105</p>
+                  <p className="text-sm font-medium text-gray-900">{party?.address || 'Not set'}</p>
                 </div>
               </div>
             </div>

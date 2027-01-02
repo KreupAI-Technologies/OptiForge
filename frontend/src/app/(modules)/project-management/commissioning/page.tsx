@@ -6,8 +6,10 @@ import { useState, useEffect } from 'react';
 import { useNames } from '@/lib/names';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { exportReport } from '@/lib/report-export';
+import { AttachmentsService } from '@/services/attachments.service';
 import { PlayCircle, CheckCircle, Clock, AlertCircle, Calendar, FileText, Users, Eye, Plus, Edit, Settings, ClipboardList, MessageSquare, Upload, RefreshCw, Award, UserPlus, Download, CalendarClock } from 'lucide-react';
-import { ScheduleCommissioningModal, EditActivityModal, UpdateTestParametersModal, UpdateChecklistModal, AddObservationsModal, UploadDocumentsModal, UpdateStatusModal, IssueCertificateModal, AssignEngineerModal, AddTestParameterModal, GenerateReportModal, ExportDataModal, RescheduleModal, AddDependenciesModal, ViewFullDetailsModal } from '@/components/project-management/CommissioningModals';
+import { ScheduleCommissioningModal, EditActivityModal, UpdateTestParametersModal, UpdateChecklistModal, AddObservationsModal, UploadDocumentsModal, COMMISSIONING_DOCUMENT_ENTITY, UpdateStatusModal, IssueCertificateModal, AssignEngineerModal, AddTestParameterModal, GenerateReportModal, ExportDataModal, RescheduleModal, AddDependenciesModal, ViewFullDetailsModal } from '@/components/project-management/CommissioningModals';
 
 interface CommissioningActivity {
  id: string;
@@ -187,49 +189,88 @@ export default function CommissioningPage() {
    () => setShowScheduleModal(false),
  );
  const handleEdit = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({ ...data, duration: Number(data.duration) || 0 }),
    () => { setShowEditModal(false); setSelectedActivity(null); },
  );
  const handleUpdateTestParameters = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({ testParameters: data.parameters }),
    () => { setShowUpdateTestParametersModal(false); setSelectedActivity(null); },
  );
  const handleUpdateChecklist = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({
+    checklistItems: data.checklist,
+    totalChecks: data.checklist.length,
+    passedChecks: data.checklist.filter((c: ChecklistItem) => c.status === 'Complete').length,
+   }),
    () => { setShowUpdateChecklistModal(false); setSelectedActivity(null); },
  );
  const handleAddObservations = (data: any) => runSave(
    () => updateSelected(data),
    () => { setShowAddObservationsModal(false); setSelectedActivity(null); },
  );
- const handleUploadDocuments = (data: any) => runSave(
-   () => updateSelected(data),
-   () => { setShowUploadDocumentsModal(false); setSelectedActivity(null); },
- );
+ // Documents are stored as attachments of the activity; the activity keeps the count.
+ const handleUploadDocuments = (files: File[]) => {
+   const activity = selectedActivity!;
+   return runSave(
+     async () => {
+       for (const file of files) await AttachmentsService.upload(file, COMMISSIONING_DOCUMENT_ENTITY, activity.id);
+       const stored = await AttachmentsService.list(COMMISSIONING_DOCUMENT_ENTITY, activity.id);
+       return updateSelected({ attachments: stored.length });
+     },
+     () => { setShowUploadDocumentsModal(false); setSelectedActivity(null); },
+   );
+ };
  const handleUpdateStatus = (data: any) => runSave(
    () => updateSelected(data),
    () => { setShowUpdateStatusModal(false); setSelectedActivity(null); },
  );
  const handleIssueCertificate = (data: any) => runSave(
-   () => updateSelected({ ...data, certificateIssued: true }),
+   () => updateSelected({
+    certificateIssued: true,
+    certificateNumber: data.certificateNumber,
+    certificateIssuedBy: data.issuedBy,
+    certificateIssueDate: data.issueDate,
+   }),
    () => { setShowIssueCertificateModal(false); setSelectedActivity(null); },
  );
  const handleAssignEngineer = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({ engineer: data.name, engineerId: data.id }),
    () => { setShowAssignEngineerModal(false); setSelectedActivity(null); },
  );
  const handleAddTestParameter = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({ testParameters: [...(selectedActivity?.testParameters ?? []), data] }),
    () => { setShowAddTestParameterModal(false); setSelectedActivity(null); },
  );
- const handleGenerateReport = (data: any) => { exportToCsv('commissioning-report', filteredActivities as unknown as Record<string, unknown>[]); setShowGenerateReportModal(false); };
+ const handleGenerateReport = (options: { includeTests: boolean; includeChecklist: boolean; includeObservations: boolean }) => {
+   const rows = filteredActivities;
+   exportReport('Commissioning report', {
+     activities: rows.map((a) => ({
+       activity: a.activityNumber,
+       project: a.projectName,
+       equipment: a.equipmentSystem,
+       type: a.commissioningType,
+       scheduled: a.scheduledDate,
+       status: a.status,
+       progress: a.progress,
+       engineer: a.engineer,
+       ...(options.includeObservations ? { observations: a.observations, recommendations: a.recommendations } : {}),
+     })),
+     ...(options.includeTests
+       ? { testParameters: rows.flatMap((a) => (a.testParameters ?? []).map((p) => ({ activity: a.activityNumber, ...p }))) }
+       : {}),
+     ...(options.includeChecklist
+       ? { checklist: rows.flatMap((a) => (a.checklistItems ?? []).map((c) => ({ activity: a.activityNumber, ...c }))) }
+       : {}),
+   });
+   setShowGenerateReportModal(false);
+ };
  const handleExportData = (data: any) => { exportToCsv('commissioning-activities', filteredActivities as unknown as Record<string, unknown>[]); setShowExportDataModal(false); };
  const handleReschedule = (data: any) => runSave(
-   () => updateSelected({ ...data, status: 'Rescheduled' }),
+   () => updateSelected({ scheduledDate: data.newDate, rescheduleReason: data.reason, status: 'Rescheduled' }),
    () => { setShowRescheduleModal(false); setSelectedActivity(null); },
  );
  const handleAddDependencies = (data: any) => runSave(
-   () => updateSelected(data),
+   () => updateSelected({ dependencies: [...new Set([...(selectedActivity?.dependencies ?? []), data.dependency.trim()])] }),
    () => { setShowAddDependenciesModal(false); setSelectedActivity(null); },
  );
  const openEditModal = (a: CommissioningActivity) => { setSelectedActivity(a); setShowEditModal(true); };
@@ -491,12 +532,12 @@ export default function CommissioningPage() {
    </div>
 
    <ScheduleCommissioningModal isOpen={showScheduleModal} onClose={() => setShowScheduleModal(false)} onSchedule={handleSchedule} />
-   <EditActivityModal isOpen={showEditModal} onClose={() => { setShowEditModal(false); setSelectedActivity(null); }} onEdit={handleEdit} activity={selectedActivity} />
-   <UpdateTestParametersModal isOpen={showUpdateTestParametersModal} onClose={() => { setShowUpdateTestParametersModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateTestParameters} activity={selectedActivity} />
-   <UpdateChecklistModal isOpen={showUpdateChecklistModal} onClose={() => { setShowUpdateChecklistModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateChecklist} activity={selectedActivity} />
-   <AddObservationsModal isOpen={showAddObservationsModal} onClose={() => { setShowAddObservationsModal(false); setSelectedActivity(null); }} onAdd={handleAddObservations} activity={selectedActivity} />
+   <EditActivityModal key={`EditActivityModal-${showEditModal}`} isOpen={showEditModal} onClose={() => { setShowEditModal(false); setSelectedActivity(null); }} onEdit={handleEdit} activity={selectedActivity} />
+   <UpdateTestParametersModal key={`UpdateTestParametersModal-${showUpdateTestParametersModal}`} isOpen={showUpdateTestParametersModal} onClose={() => { setShowUpdateTestParametersModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateTestParameters} activity={selectedActivity} />
+   <UpdateChecklistModal key={`UpdateChecklistModal-${showUpdateChecklistModal}`} isOpen={showUpdateChecklistModal} onClose={() => { setShowUpdateChecklistModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateChecklist} activity={selectedActivity} />
+   <AddObservationsModal key={`AddObservationsModal-${showAddObservationsModal}`} isOpen={showAddObservationsModal} onClose={() => { setShowAddObservationsModal(false); setSelectedActivity(null); }} onAdd={handleAddObservations} activity={selectedActivity} />
    <UploadDocumentsModal isOpen={showUploadDocumentsModal} onClose={() => { setShowUploadDocumentsModal(false); setSelectedActivity(null); }} onUpload={handleUploadDocuments} activity={selectedActivity} />
-   <UpdateStatusModal isOpen={showUpdateStatusModal} onClose={() => { setShowUpdateStatusModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateStatus} activity={selectedActivity} />
+   <UpdateStatusModal key={`UpdateStatusModal-${showUpdateStatusModal}`} isOpen={showUpdateStatusModal} onClose={() => { setShowUpdateStatusModal(false); setSelectedActivity(null); }} onUpdate={handleUpdateStatus} activity={selectedActivity} />
    <IssueCertificateModal isOpen={showIssueCertificateModal} onClose={() => { setShowIssueCertificateModal(false); setSelectedActivity(null); }} onIssue={handleIssueCertificate} activity={selectedActivity} />
    <AssignEngineerModal isOpen={showAssignEngineerModal} onClose={() => { setShowAssignEngineerModal(false); setSelectedActivity(null); }} onAssign={handleAssignEngineer} activity={selectedActivity} />
    <AddTestParameterModal isOpen={showAddTestParameterModal} onClose={() => { setShowAddTestParameterModal(false); setSelectedActivity(null); }} onAdd={handleAddTestParameter} activity={selectedActivity} />

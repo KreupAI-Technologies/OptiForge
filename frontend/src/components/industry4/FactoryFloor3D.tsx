@@ -125,29 +125,19 @@ function Machine3D({
         rx="4"
       />
 
-      {/* Machine side (3D effect) */}
-      <polygon
-        points={`
-          ${x + w}%,${y}%
-          ${x + w + 2}%,${y - 1.5}%
-          ${x + w + 2}%,${y + h - 1.5}%
-          ${x + w}%,${y + h}%
-        `}
-        fill={colors.stroke}
-        opacity="0.7"
-      />
-
-      {/* Machine top (3D effect) */}
-      <polygon
-        points={`
-          ${x}%,${y}%
-          ${x + 2}%,${y - 1.5}%
-          ${x + w + 2}%,${y - 1.5}%
-          ${x + w}%,${y}%
-        `}
-        fill={colors.glow}
-        opacity="0.5"
-      />
+      {/* Machine side and top (3D effect); polygon points can't be percentages */}
+      <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polygon
+          points={`${x + w},${y} ${x + w + 2},${y - 1.5} ${x + w + 2},${y + h - 1.5} ${x + w},${y + h}`}
+          fill={colors.stroke}
+          opacity="0.7"
+        />
+        <polygon
+          points={`${x},${y} ${x + 2},${y - 1.5} ${x + w + 2},${y - 1.5} ${x + w},${y}`}
+          fill={colors.glow}
+          opacity="0.5"
+        />
+      </svg>
 
       {/* Machine body */}
       <rect

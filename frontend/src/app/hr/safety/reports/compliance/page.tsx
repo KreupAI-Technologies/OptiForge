@@ -1,5 +1,6 @@
 'use client';
 
+import { daysLeftText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -369,7 +370,7 @@ export default function ComplianceReportsPage() {
                       {deadline.priority}
                     </span>
                     <p className={`text-xs font-semibold mt-2 ${deadline.daysLeft <= 30 ? 'text-red-600' : 'text-gray-500'}`}>
-                      {deadline.daysLeft} days left
+                      {daysLeftText(deadline.daysLeft)}
                     </p>
                   </div>
                 </div>

@@ -19,12 +19,15 @@ import {
   Banknote,
 } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
+import { dateText } from '@/lib/date-text';
 
 interface ReconciliationAction {
   id: number;
   planId: string;
   planStatus: string;
   itemsCounted: number;
+  warehouse: string;
+  zone: string;
   itemCode: string;
   itemName: string;
   variance: number;
@@ -72,6 +75,8 @@ export default function ReconciliationPage() {
           planId: String(r?.id ?? ''),
           planStatus: r?.status ?? '',
           itemsCounted: Number(r?.itemsCounted) || 0,
+          warehouse: r?.warehouse ?? '',
+          zone: r?.zone ?? '',
           itemCode: r?.countNumber ?? `CC-${idx + 1}`,
           itemName: r?.title ?? [r?.warehouse, r?.zone].filter(Boolean).join(' / ') ?? 'Cycle Count',
           variance,
@@ -171,6 +176,17 @@ export default function ReconciliationPage() {
   };
 
   const totalActions = reconciliationActions.length;
+  /** One value when they all agree, else how many different ones there are. */
+  const summaryOf = (values: string[]) => {
+    const distinct = [...new Set(values.filter(Boolean))];
+    return distinct.length === 0 ? 'Not set' : distinct.length <= 2 ? distinct.join(', ') : `${distinct.length} different`;
+  };
+  const scheduled = reconciliationActions.map((a) => a.dueDate).filter((d) => d && d !== '-').sort();
+  const countDates = scheduled.length === 0
+    ? 'Not set'
+    : scheduled[0] === scheduled[scheduled.length - 1]
+      ? dateText(scheduled[0])
+      : `${dateText(scheduled[0])} to ${dateText(scheduled[scheduled.length - 1])}`;
   const completedActions = reconciliationActions.filter(a => a.status === 'completed').length;
   const pendingActions = reconciliationActions.filter(a => a.status === 'pending').length;
   const inProgressActions = reconciliationActions.filter(a => a.status === 'in-progress').length;
@@ -377,12 +393,12 @@ export default function ReconciliationPage() {
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-2">
             <div className="flex justify-between py-2 border-b border-gray-200">
-              <span className="text-gray-600">Cycle Count Number:</span>
-              <span className="font-semibold text-gray-900">CC-2025-002</span>
+              <span className="text-gray-600">Cycle Counts:</span>
+              <span className="font-semibold text-gray-900">{summaryOf(reconciliationActions.map((a) => a.itemCode))}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Count Date:</span>
-              <span className="font-semibold text-gray-900">2025-01-21</span>
+              <span className="font-semibold text-gray-900">{countDates}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Total Variances:</span>
@@ -396,11 +412,11 @@ export default function ReconciliationPage() {
           <div className="space-y-2">
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Warehouse:</span>
-              <span className="font-semibold text-gray-900">Main Warehouse</span>
+              <span className="font-semibold text-gray-900">{summaryOf(reconciliationActions.map((a) => a.warehouse))}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Zone:</span>
-              <span className="font-semibold text-gray-900">Zone B - Components</span>
+              <span className="font-semibold text-gray-900">{summaryOf(reconciliationActions.map((a) => a.zone))}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Reconciliation Value:</span>
@@ -410,7 +426,7 @@ export default function ReconciliationPage() {
             </div>
             <div className="flex justify-between py-2 border-b border-gray-200">
               <span className="text-gray-600">Status:</span>
-              <span className="font-semibold text-yellow-600">In Progress</span>
+              <span className="font-semibold text-gray-900">{totalActions === 0 ? 'No counts' : completionRate === 100 ? 'Completed' : 'In Progress'}</span>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { recentMonths } from '@/lib/periods';
+import { monthWithRows, recentMonths } from '@/lib/periods';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -33,8 +33,7 @@ export default function OvertimeReportsPage() {
     const [departmentFilter, setDepartmentFilter] = useState('all');
     const [reportType, setReportType] = useState('employee');
 
-    const [employeeReports, setEmployeeReports] = useState<OvertimeReport[]>([]);
-    const [departmentSummaries, setDepartmentSummaries] = useState<DepartmentSummary[]>([]);
+    const [allRequests, setAllRequests] = useState<OvertimeReport[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -58,29 +57,49 @@ export default function OvertimeReportsPage() {
                         month: (r.date ?? '').slice(0, 7),
                     };
                 });
-                // Derive department summaries from the per-employee rows.
-                const byDept = new Map<string, DepartmentSummary>();
-                for (const rep of mapped) {
-                    const key = rep.department || 'Unassigned';
-                    const existing = byDept.get(key) ?? { department: key, totalHours: 0, totalEmployees: 0, totalCost: 0, avgHoursPerEmployee: 0 };
-                    existing.totalHours += rep.totalHours;
-                    existing.totalEmployees += 1;
-                    existing.totalCost += rep.totalAmount;
-                    byDept.set(key, existing);
+                if (!cancelled) {
+                    setAllRequests(mapped);
+                    setSelectedMonth(monthWithRows(mapped.map((m) => m.month)));
                 }
-                const summaries = Array.from(byDept.values()).map((d) => ({
-                    ...d,
-                    avgHoursPerEmployee: d.totalEmployees > 0 ? d.totalHours / d.totalEmployees : 0,
-                }));
-                if (!cancelled) { setEmployeeReports(mapped); setDepartmentSummaries(summaries); }
             } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setEmployeeReports([]); setDepartmentSummaries([]); }
+                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setAllRequests([]); }
             } finally {
                 if (!cancelled) setIsLoading(false);
             }
         })();
         return () => { cancelled = true; };
     }, []);
+
+    // One row per employee for the chosen month.
+    const employeeReports: OvertimeReport[] = Object.values(
+        allRequests
+            .filter((r) => !selectedMonth || r.month === selectedMonth)
+            .reduce<Record<string, OvertimeReport>>((acc, r) => {
+                const key = r.employeeId || r.employeeName;
+                const row = acc[key];
+                acc[key] = row
+                    ? {
+                        ...row,
+                        totalHours: row.totalHours + r.totalHours,
+                        paidHours: row.paidHours + r.paidHours,
+                        compOffHours: row.compOffHours + r.compOffHours,
+                        totalAmount: row.totalAmount + r.totalAmount,
+                    }
+                    : r;
+                return acc;
+            }, {}),
+    );
+    const departmentSummaries: DepartmentSummary[] = [...new Set(employeeReports.map((r) => r.department || 'Unassigned'))].map((department) => {
+        const people = employeeReports.filter((r) => (r.department || 'Unassigned') === department);
+        const totalHours = people.reduce((sum, r) => sum + r.totalHours, 0);
+        return {
+            department,
+            totalHours,
+            totalEmployees: people.length,
+            totalCost: people.reduce((sum, r) => sum + r.totalAmount, 0),
+            avgHoursPerEmployee: totalHours / people.length,
+        };
+    });
 
     const departments = Array.from(new Set(employeeReports.map(r => r.department)));
 

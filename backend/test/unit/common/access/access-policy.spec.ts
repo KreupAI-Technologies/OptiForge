@@ -92,8 +92,9 @@ describe('access policy', () => {
       const src = fs.readFileSync(file, 'utf8');
       for (const m of src.matchAll(/@Controller\(\s*['"`]([^'"`]*)['"`]/g)) {
         const route = m[1];
-        // @Public(): health checks, and metrics (guarded by METRICS_TOKEN)
-        if (route === 'health' || route === 'metrics') {
+        // @Public(): health checks, metrics (guarded by METRICS_TOKEN) and the
+        // client approval pages (guarded by the secret in the link)
+        if (['health', 'metrics', 'api/public-approvals'].includes(route)) {
           continue;
         }
         if (requiredPermission('GET', route) === null) {

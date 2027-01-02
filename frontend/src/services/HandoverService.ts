@@ -11,6 +11,7 @@ export interface HandoverCertificate {
     projectId: string;
     clientSignatory?: string;
     signatoryTitle?: string;
+    signatureData?: string | null;
     signedAt?: string;
     status: HandoverStatus;
     certificateUrl?: string;

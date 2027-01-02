@@ -17,13 +17,14 @@ interface TeamLeave {
     startDate: string;
     endDate: string;
     status: 'Approved' | 'Pending';
+    department: string;
 }
 
 export default function TeamLeaveCalendarPage() {
     const [currentMonth, setCurrentMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
     const [departmentFilter, setDepartmentFilter] = useState('all');
 
-    const [teamLeaves, setTeamLeaves] = useState<TeamLeave[]>([]);
+    const [allLeaves, setTeamLeaves] = useState<TeamLeave[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -46,6 +47,7 @@ export default function TeamLeaveCalendarPage() {
                     startDate: fmtDate(r?.startDate),
                     endDate: fmtDate(r?.endDate),
                     status: capitalizeStatus(r?.status),
+                    department: r?.departmentName ?? '',
                 }));
                 if (!cancelled) setTeamLeaves(mapped);
             } catch (e) {
@@ -54,6 +56,8 @@ export default function TeamLeaveCalendarPage() {
         })();
         return () => { cancelled = true; };
     }, []);
+
+    const teamLeaves = allLeaves.filter((l) => departmentFilter === 'all' || l.department === departmentFilter);
 
     const getDaysInMonth = (date: Date) => {
         return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();

@@ -138,10 +138,16 @@ export default function TeamsPage() {
         code: data.code,
         department: data.department,
         teamLead: data.teamLeadName || undefined,
+        teamLeadId: data.teamLeadId || undefined,
+        teamLeadEmail: data.teamLeadEmail || undefined,
+        teamLeadPhone: data.teamLeadPhone || undefined,
+        establishedDate: data.establishedDate || undefined,
+        targetHeadcount: data.targetHeadcount ? Number(data.targetHeadcount) : undefined,
+        description: data.description || undefined,
         location: data.location || undefined,
         shift: data.shift || undefined,
         budgetAllocation: data.budgetAllocation ? Number(data.budgetAllocation) : undefined,
-        status: 'active',
+        status: data.status || 'active',
       });
       setIsCreateModalOpen(false);
       setReloadKey((k) => k + 1);
@@ -528,7 +534,7 @@ export default function TeamsPage() {
       {/* Team Details Panel */}
       {selectedTeam && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
               <h2 className="text-base font-semibold text-gray-900">{selectedTeam.name}</h2>
               <button

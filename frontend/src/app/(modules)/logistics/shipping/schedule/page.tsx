@@ -19,6 +19,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { rowMatches } from '@/lib/row-search';
+import { dateText } from '@/lib/date-text';
 
 interface ScheduleShipment {
     id: string;
@@ -46,7 +47,6 @@ const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 export default function ShippingSchedulePage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedDate, setSelectedDate] = useState(new Date());
-    const [viewMode, setViewMode] = useState<'list' | 'timeline'>('list');
     const router = useRouter();
     const [allShipments, setAllShipments] = useState<ScheduleShipment[]>([]);
     const [dockStatus, setDockStatus] = useState<DockRow[]>([]);
@@ -136,20 +136,6 @@ export default function ShippingSchedulePage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden">
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`px-3 py-2 text-xs font-semibold uppercase ${viewMode === 'list' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
-                        >
-                            List View
-                        </button>
-                        <button
-                            onClick={() => setViewMode('timeline')}
-                            className={`px-3 py-2 text-xs font-semibold uppercase ${viewMode === 'timeline' ? 'bg-orange-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
-                        >
-                            Timeline
-                        </button>
-                    </div>
                     <Button onClick={() => router.push('/logistics/shipping/add')}>
                         <Plus /> Schedule Shipment
                     </Button>
@@ -228,7 +214,7 @@ export default function ShippingSchedulePage() {
                 <div className="lg:col-span-3 bg-white rounded-lg border border-gray-100 overflow-hidden">
                     <div className="p-3 border-b border-gray-50 flex items-center justify-between">
                         <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2 capitalize">
-                             Today's Schedule
+                             {dayKey(selectedDate) === dayKey(new Date()) ? "Today's Schedule" : `Schedule of ${dateText(selectedDate)}`}
                         </h3>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />

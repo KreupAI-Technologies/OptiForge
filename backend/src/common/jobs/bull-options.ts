@@ -4,8 +4,8 @@ import { redisClient, redisTarget } from './redis-config';
 /**
  * Bull's Redis connections, from the same settings as the readiness check
  * (REDIS_URL, else BULL_REDIS_*). Without any, Bull points at
- * localhost:6379 and the jobs wait in job_outbox until a Redis answers
- * (JobsService). BULL_PREFIX separates several deployments on one Redis.
+ * localhost:6379, nothing answers, and JobsService runs the jobs itself from
+ * job_outbox. BULL_PREFIX separates several deployments on one Redis.
  */
 export function bullRootOptions(env: NodeJS.ProcessEnv = process.env): BullRootModuleOptions {
   const target = redisTarget(env) ?? { options: { host: 'localhost', port: 6379 } };

@@ -107,7 +107,7 @@ export default function QuotationAnalysisReport() {
                         <div className="flex items-center justify-center h-40 bg-green-50 rounded-lg border border-dashed border-green-200">
                             <div className="text-center">
                                 <CheckCircle className="w-5 h-5 text-green-500 mb-2" />
-                                <p className="text-green-700 font-medium">32 Accepted Quotes</p>
+                                <p className="text-green-700 font-medium">{data.accepted} Accepted Quotes</p>
                                 <p className="text-sm text-green-600">Click to view details</p>
                             </div>
                         </div>
@@ -120,7 +120,7 @@ export default function QuotationAnalysisReport() {
                         <div className="flex items-center justify-center h-40 bg-red-50 rounded-lg border border-dashed border-red-200">
                             <div className="text-center">
                                 <XCircle className="w-5 h-5 text-red-500 mb-2" />
-                                <p className="text-red-700 font-medium">15 Lost Quotes</p>
+                                <p className="text-red-700 font-medium">{data.rejected} Lost Quotes</p>
                                 <p className="text-sm text-red-600">Click to analyze reasons</p>
                             </div>
                         </div>

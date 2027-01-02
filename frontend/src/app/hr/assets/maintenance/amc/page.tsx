@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { FileText, Calendar, AlertCircle, CheckCircle, Building, X } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -423,7 +423,7 @@ export default function Page() {
                     {contract.status === 'active' && daysLeft <= 90 && (
                       <span className="px-2 py-1 text-xs font-semibold rounded bg-yellow-50 text-yellow-700 flex items-center gap-1">
                         <AlertCircle className="h-3 w-3" />
-                        {daysLeft} days left
+                        {daysLeftText(daysLeft)}
                       </span>
                     )}
                   </div>

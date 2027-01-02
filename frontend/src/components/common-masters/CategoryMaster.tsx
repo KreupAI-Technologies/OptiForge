@@ -67,11 +67,8 @@ export default function CategoryMaster() {
     try {
       const data = await commonMastersService.getAllItemCategories();
       const mapped: Category[] = data.map((c) => ({
-        id: c.id,
         categoryCode: '',
-        categoryName: c.name,
         level: 1,
-        status: c.isActive ? 'active' : 'inactive',
         description: '',
         categoryType: 'product',
         attributes: {
@@ -99,6 +96,10 @@ export default function CategoryMaster() {
         },
         createdAt: '',
         updatedAt: '',
+        ...(c.details as Partial<Category>),
+        id: c.id,
+        categoryName: c.name,
+        status: c.isActive ? 'active' : 'inactive',
       }));
       setCategories(mapped);
     } catch (error) {
@@ -215,21 +216,19 @@ export default function CategoryMaster() {
   };
 
   const handleSaveCategory = async (categoryData: any) => {
+    const { categoryName, ...details } = categoryData;
+    const body = { name: categoryName, isActive: categoryData.status !== 'inactive', details };
     try {
       if (editingCategory?.id) {
-        await commonMastersService.updateItemCategory(editingCategory.id, {
-          name: categoryData.categoryName,
-          isActive: categoryData.status !== 'inactive',
-        });
+        await commonMastersService.updateItemCategory(editingCategory.id, body);
       } else {
-        await commonMastersService.createItemCategory({
-          name: categoryData.categoryName,
-          companyId: 'default-company-id',
-        });
+        await commonMastersService.createItemCategory({ ...body, companyId: 'default-company-id' });
       }
       await loadCategories();
     } catch (error) {
       console.error('Failed to save category:', error);
+      alert(error instanceof Error ? error.message : 'Failed to save category.');
+      return;
     }
     setShowModal(false);
   };

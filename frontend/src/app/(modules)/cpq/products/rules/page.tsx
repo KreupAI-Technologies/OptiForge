@@ -401,7 +401,7 @@ export default function CPQProductsRulesPage() {
       </div>
 
       {/* Modals */}
-      <RuleModal
+      <RuleModal key={`RuleModal-${isRuleModalOpen}`}
         isOpen={isRuleModalOpen}
         onClose={() => setIsRuleModalOpen(false)}
         onSave={handleSaveRule}

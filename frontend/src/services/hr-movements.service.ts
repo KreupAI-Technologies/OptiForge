@@ -24,6 +24,8 @@ export interface EmployeeMovement {
   approvedBy?: string;
   reason: string;
   salaryIncrement?: number;
+  currentSalary?: number;
+  proposedSalary?: number;
   status: 'pending' | 'approved' | 'rejected' | 'implemented';
   createdAt?: string;
   updatedAt?: string;

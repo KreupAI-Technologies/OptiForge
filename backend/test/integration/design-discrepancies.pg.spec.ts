@@ -74,7 +74,6 @@ describePg('Design discrepancy detection on a real PostgreSQL', () => {
     service = new DesignVerificationService(
       repo(DiscrepancyLog),
       repo(SiteSurvey),
-      repo(ExternalApproval),
       repo(Project),
       repo(BOQItem),
       repo(DrawingVerification),

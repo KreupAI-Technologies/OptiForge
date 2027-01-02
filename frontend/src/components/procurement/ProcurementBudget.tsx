@@ -32,9 +32,8 @@ import {
 import {
   ViewBudgetDetailsModal,
   AdjustBudgetModal,
+  type BudgetAdjustment,
   BudgetForecastModal,
-  BudgetAlertSetupModal,
-  ExportBudgetModal
 } from '@/components/procurement/BudgetModals'
 import { exportToCsv } from '@/lib/export'
 import { money } from '@/components/ui/LiveTabShell'
@@ -55,6 +54,7 @@ export interface BudgetLine {
   owner: string;
   status: 'healthy' | 'warning' | 'critical' | 'overspent';
   lastModified: string; currency?: string;
+  adjustments?: BudgetAdjustment[];
 }
 
 const ProcurementBudget: React.FC = () => {
@@ -65,8 +65,6 @@ const ProcurementBudget: React.FC = () => {
   const [isViewDetailsModalOpen, setIsViewDetailsModalOpen] = useState(false);
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
   const [isForecastModalOpen, setIsForecastModalOpen] = useState(false);
-  const [isAlertSetupModalOpen, setIsAlertSetupModalOpen] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [comparePeriodsOpen, setComparePeriodsOpen] = useState(false);
   const [manageOwnersOpen, setManageOwnersOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -74,6 +72,7 @@ const ProcurementBudget: React.FC = () => {
   const [showHealthPanel, setShowHealthPanel] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
+  const [onlyAlerts, setOnlyAlerts] = useState(false);
   const [budgetLines, setBudgetLines] = useState<BudgetLine[]>([]);
 
   const reloadBudgets = useCallback(async () => {
@@ -90,7 +89,7 @@ const ProcurementBudget: React.FC = () => {
           const variance = budgetAmount - spentAmount - committedAmount;
           return {
             id: b.id ?? `BDG${idx + 1}`,
-            category: b.category ?? b.budgetType ?? '—',
+            category: b.category ?? b.name ?? b.budgetType ?? '—',
             department: b.department ?? '—',
             budgetAmount,
             spentAmount,
@@ -103,6 +102,7 @@ const ProcurementBudget: React.FC = () => {
             owner: b.owner ?? '—',
             status: utilizationPercent > 100 ? 'overspent' : utilizationPercent >= 90 ? 'critical' : utilizationPercent >= 75 ? 'warning' : 'healthy',
             lastModified: (b.updatedAt ?? b.lastModified ?? '').toString().slice(0, 10), currency: b.currency,
+            adjustments: b.details?.adjustments,
           };
         }));
       }
@@ -178,15 +178,6 @@ const ProcurementBudget: React.FC = () => {
     setIsForecastModalOpen(true);
   };
 
-  const handleAlertSetup = (budget: BudgetLine) => {
-    setSelectedBudget(budget);
-    setIsAlertSetupModalOpen(true);
-  };
-
-  const handleExportModal = () => {
-    setIsExportModalOpen(true);
-  };
-
   // Handler functions
   const handleSetBudget = async () => {
     const name = window.prompt('Budget name / category:');
@@ -257,11 +248,6 @@ const ProcurementBudget: React.FC = () => {
   const handleForecast = () => {
     setSelectedBudget(budgetLines[0] ?? null);
     setIsForecastModalOpen(true);
-  };
-
-  const handleReviewBudgetAlerts = () => {
-    setSelectedBudget(budgetLines[0] ?? null);
-    setIsAlertSetupModalOpen(true);
   };
 
   const handleComparePeriods = () => {
@@ -408,7 +394,7 @@ const ProcurementBudget: React.FC = () => {
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Spend rate</div>
               <div className="text-xl font-semibold text-gray-900">{forecast ? money(forecast.runRatePerDay) : '—'}</div>
-              <div className="text-xs text-gray-500 mt-1">Per day, average this year</div>
+              <div className="text-xs text-gray-500 mt-1">Per day, this year or the last 90 days</div>
             </div>
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="text-sm font-medium text-gray-600">Year-end at this rate</div>
@@ -491,8 +477,9 @@ const ProcurementBudget: React.FC = () => {
               </Button>
               <Button
                 variant="outline"
-                onClick={handleReviewBudgetAlerts}
-                title="Review Alerts"
+                onClick={() => setOnlyAlerts((v) => !v)}
+                aria-pressed={onlyAlerts}
+                title={onlyAlerts ? 'Show every budget' : 'Show only budgets at 75% or more'}
               >
                 <AlertCircle />
                 <span className="text-red-700">Alerts ({budgetLines.filter(l => l.status !== 'healthy').length})</span>
@@ -516,7 +503,7 @@ const ProcurementBudget: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {budgetLines.map((line) => (
+                {budgetLines.filter((l) => !onlyAlerts || l.status !== 'healthy').map((line) => (
                   <tr key={line.id}>
                     <td>
                       <div className="font-medium text-gray-900">{line.category}</div>
@@ -806,6 +793,7 @@ const ProcurementBudget: React.FC = () => {
         onClose={() => setIsViewDetailsModalOpen(false)}
         budget={selectedBudget ? {
           id: selectedBudget.id,
+          adjustments: selectedBudget.adjustments,
           category: selectedBudget.category,
           department: selectedBudget.department,
           budgetAmount: selectedBudget.budgetAmount,
@@ -842,6 +830,7 @@ const ProcurementBudget: React.FC = () => {
           try {
             await procurementOperationsService.updateBudget(selectedBudget.id, {
               budget: Number(data?.newBudget ?? selectedBudget.budgetAmount),
+              adjustmentReason: data?.reason,
             });
             await reloadBudgets();
           } catch (err) {
@@ -863,28 +852,6 @@ const ProcurementBudget: React.FC = () => {
           committedAmount: selectedBudget.committedAmount,
           availableAmount: selectedBudget.availableAmount
         } : undefined}
-      />
-
-      <BudgetAlertSetupModal
-        isOpen={isAlertSetupModalOpen}
-        onClose={() => setIsAlertSetupModalOpen(false)}
-        budget={selectedBudget ? {
-          category: selectedBudget.category,
-          period: selectedBudget.period,
-          owner: selectedBudget.owner,
-          department: selectedBudget.department
-        } : undefined}
-        onSubmit={() => {
-          setIsAlertSetupModalOpen(false);
-        }}
-      />
-
-      <ExportBudgetModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        onSubmit={() => {
-          setIsExportModalOpen(false);
-        }}
       />
 
       {comparePeriodsOpen && (

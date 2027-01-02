@@ -1,10 +1,14 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
+import RecordedDetails from './RecordedDetails';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { ListSelect } from '@/components/ui/ListSelect';
+
+export const COMMISSIONING_DOCUMENT_ENTITY = 'commissioning_document';
 
 // 1. Schedule Commissioning Modal (Blue)
 export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any) {
@@ -58,7 +62,7 @@ export function ScheduleCommissioningModal({ isOpen, onClose, onSchedule }: any)
 
 // 2. Edit Activity Modal (Green)
 export function EditActivityModal({ isOpen, onClose, onEdit, activity }: any) {
-  const [formData, setFormData] = useState({ type: activity?.commissioningType || 'Commissioning', scheduledDate: activity?.scheduledDate || '', duration: activity?.duration || '', engineer: activity?.engineer || '' });
+  const [formData, setFormData] = useState({ commissioningType: activity?.commissioningType || 'Commissioning', scheduledDate: activity?.scheduledDate || '', duration: activity?.duration || '', engineer: activity?.engineer || '' });
   if (!isOpen || !activity) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -69,7 +73,7 @@ export function EditActivityModal({ isOpen, onClose, onEdit, activity }: any) {
         </div>
         <div className="p-3 space-y-2">
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Type</label><ListSelect list="projects_commissioning_type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Type</label><ListSelect list="projects_commissioning_type" value={formData.commissioningType} onChange={(e) => setFormData({ ...formData, commissioningType: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Scheduled Date</label><input type="date" value={formData.scheduledDate} onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Duration (hours)</label><input type="number" value={formData.duration} onChange={(e) => setFormData({ ...formData, duration: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Engineer</label><input type="text" value={formData.engineer} onChange={(e) => setFormData({ ...formData, engineer: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
@@ -86,13 +90,13 @@ export function UpdateTestParametersModal({ isOpen, onClose, onUpdate, activity 
   const [parameters, setParameters] = useState(activity?.testParameters || []);
   const handleChange = (index: number, field: string, value: string) => {
     const updated = [...parameters];
-    updated[index][field] = value;
+    updated[index] = { ...updated[index], [field]: value };
     setParameters(updated);
   };
   if (!isOpen || !activity) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3"><div><h2 className="text-base font-semibold text-gray-900">Update Test Parameters</h2><p className="text-gray-600 text-sm">{activity.equipmentSystem}</p></div></div>
           <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
@@ -119,7 +123,7 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, activity }: an
   const [checklist, setChecklist] = useState(activity?.checklistItems || []);
   const handleChange = (index: number, status: string) => {
     const updated = [...checklist];
-    updated[index].status = status;
+    updated[index] = { ...updated[index], status };
     setChecklist(updated);
   };
   if (!isOpen || !activity) return null;
@@ -170,7 +174,7 @@ export function AddObservationsModal({ isOpen, onClose, onAdd, activity }: any) 
 
 // 6-15: Remaining modals in compact format
 export function UploadDocumentsModal({ isOpen, onClose, onUpload, activity }: any) {
-  const [files, setFiles] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
   if (!isOpen || !activity) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -179,10 +183,10 @@ export function UploadDocumentsModal({ isOpen, onClose, onUpload, activity }: an
           <h2 className="text-base font-semibold text-gray-900">Upload Documents</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 space-y-2">
-          <div className="border-2 border-dashed rounded-lg p-3 text-center"><Upload className="h-4 w-4 text-gray-600 mb-3" /><p className="text-sm text-gray-600">Test reports, certificates, photos</p><Button onClick={() => setFiles(['doc1.pdf', 'doc2.pdf'])} className="mt-3">Select Files</Button></div>
-          {files.length > 0 && <div className="space-y-2">{files.map((f, i) => <div key={i} className="bg-gray-50 p-3 rounded-lg text-sm">{f}</div>)}</div>}
+          <div className="border-2 border-dashed rounded-lg p-3 text-center"><Upload className="h-4 w-4 text-gray-600 mb-3" /><p className="text-sm text-gray-600">Test reports, certificates, photos</p><input type="file" multiple aria-label="Files" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} className="mt-3 text-sm" /></div>
+          {files.length > 0 && <div className="space-y-2">{files.map((f, i) => <div key={i} className="bg-gray-50 p-3 rounded-lg text-sm">{f.name}</div>)}</div>}
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => onUpload({ files })}>Upload</Button></div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={!files.length} onClick={() => onUpload(files)}>Upload</Button></div>
       </div>
     </div>
   );
@@ -219,7 +223,7 @@ export function IssueCertificateModal({ isOpen, onClose, onIssue, activity }: an
           <button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 space-y-2">
-          <div className="bg-emerald-50 p-3 rounded-lg"><p className="text-sm font-medium">System: {activity.equipmentSystem}</p><p className="text-sm text-gray-600">All tests passed: {activity.passedChecks}/{activity.totalChecks}</p></div>
+          <div className="bg-emerald-50 p-3 rounded-lg"><p className="text-sm font-medium">System: {activity.equipmentSystem}</p><p className="text-sm text-gray-600">Checks passed: {activity.passedChecks}/{activity.totalChecks}</p></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Certificate Number *</label><input type="text" value={certData.certificateNumber} onChange={(e) => setCertData({ ...certData, certificateNumber: e.target.value })} placeholder="CERT-2025-XXX" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           <div className="grid grid-cols-2 gap-2">
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Issued By *</label><input type="text" value={certData.issuedBy} onChange={(e) => setCertData({ ...certData, issuedBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
@@ -245,7 +249,7 @@ export function AssignEngineerModal({ isOpen, onClose, onAssign, activity }: any
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Engineer Name</label><input type="text" value={engineer.name} onChange={(e) => setEngineer({ ...engineer, name: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Engineer ID</label><input type="text" value={engineer.id} onChange={(e) => setEngineer({ ...engineer, id: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => onAssign(engineer)}>Assign</Button></div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={!engineer.name.trim()} onClick={() => onAssign(engineer)}>Assign</Button></div>
       </div>
     </div>
   );
@@ -268,14 +272,14 @@ export function AddTestParameterModal({ isOpen, onClose, onAdd, activity }: any)
             <div><label className="block text-sm font-medium text-gray-700 mb-1">Result</label><select value={param.result} onChange={(e) => setParam({ ...param, result: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="Pass">Pass</option><option value="Fail">Fail</option><option value="NA">N/A</option></select></div>
           </div>
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => onAdd(param)}>Add</Button></div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={!param.parameter.trim()} onClick={() => onAdd(param)}>Add</Button></div>
       </div>
     </div>
   );
 }
 
 export function GenerateReportModal({ isOpen, onClose, onGenerate, activity }: any) {
-  const [options, setOptions] = useState({ includeTests: true, includeChecklist: true, includeObservations: true, format: 'pdf' });
+  const [options, setOptions] = useState({ includeTests: true, includeChecklist: true, includeObservations: true });
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -287,7 +291,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, activity }: a
           <div className="flex items-center space-x-2"><input type="checkbox" checked={options.includeTests} onChange={(e) => setOptions({ ...options, includeTests: e.target.checked })} className="h-4 w-4" /><label className="text-sm">Include Test Parameters</label></div>
           <div className="flex items-center space-x-2"><input type="checkbox" checked={options.includeChecklist} onChange={(e) => setOptions({ ...options, includeChecklist: e.target.checked })} className="h-4 w-4" /><label className="text-sm">Include Checklist</label></div>
           <div className="flex items-center space-x-2"><input type="checkbox" checked={options.includeObservations} onChange={(e) => setOptions({ ...options, includeObservations: e.target.checked })} className="h-4 w-4" /><label className="text-sm">Include Observations</label></div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Format</label><select value={options.format} onChange={(e) => setOptions({ ...options, format: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="pdf">PDF Document</option><option value="excel">Excel Spreadsheet</option></select></div>
+          <p className="text-xs text-gray-500">The report is downloaded as a spreadsheet file (CSV).</p>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={() => onGenerate(options)}>Generate</Button></div>
       </div>
@@ -326,7 +330,7 @@ export function RescheduleModal({ isOpen, onClose, onReschedule, activity }: any
           <div><label className="block text-sm font-medium text-gray-700 mb-1">New Date</label><input type="date" value={newDate} onChange={(e) => setNewDate(e.target.value)} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Reason</label><textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className="py-1.5 w-full rounded border border-gray-300 px-2 text-sm" /></div>
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="destructive" onClick={() => onReschedule({ newDate, reason })}>Reschedule</Button></div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="destructive" disabled={!newDate} onClick={() => onReschedule({ newDate, reason })}>Reschedule</Button></div>
       </div>
     </div>
   );
@@ -345,7 +349,7 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: any) 
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Dependency Activity</label><input type="text" value={dependency} onChange={(e) => setDependency(e.target.value)} placeholder="COM-2025-XXX" className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           {activity.dependencies && (activity.dependencies ?? []).length > 0 && (<div><p className="text-sm font-medium text-gray-700 mb-2">Current Dependencies:</p>{(activity.dependencies ?? []).map((d: string, i: number) => <div key={i} className="bg-gray-50 p-2 rounded text-sm">{d}</div>)}</div>)}
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="outline" onClick={() => onAdd({ dependency })}>Add</Button></div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><Button variant="outline" onClick={onClose}>Cancel</Button><Button variant="outline" disabled={!dependency.trim()} onClick={() => onAdd({ dependency })}>Add</Button></div>
       </div>
     </div>
   );
@@ -355,7 +359,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: any) {
   if (!isOpen || !activity) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
           <h2 className="text-base font-semibold text-gray-900">{activity.activityNumber} - {activity.equipmentSystem}</h2><button onClick={onClose} className="text-gray-900"><X className="h-4 w-4" /></button>
         </div>
@@ -369,6 +373,8 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: any) {
           <div><h3 className="font-semibold mb-2">Test Parameters</h3>{activity.testParameters?.map((p: any, i: number) => <div key={i} className="border-b py-2"><p className="text-sm font-medium">{p.parameter}: {p.actualValue || 'not measured'}</p><p className="text-xs text-gray-600">Result: <span className={p.result === 'Pass' ? 'text-green-600' : p.result === 'Fail' ? 'text-red-600' : ''}>{p.result}</span></p></div>)}</div>
           {activity.observations && <div className="bg-gray-50 p-3 rounded"><h3 className="font-semibold mb-2">Observations</h3><p className="text-sm text-gray-700">{activity.observations}</p></div>}
           {activity.certificateIssued && <div className="bg-emerald-50 p-3 rounded border border-emerald-200"><p className="text-sm font-semibold text-emerald-900">✓ Certificate Issued: {activity.certificateNumber}</p></div>}
+          <RecordedDetails title="More details" row={activity} labels={{ recommendations: 'Recommendations', certificateIssuedBy: 'Certificate issued by', certificateIssueDate: 'Certificate date', rescheduleReason: 'Reason for the new date', engineerId: 'Engineer ID', dependencies: 'Comes after' }} />
+          <div><h3 className="font-semibold mb-2">Documents</h3><RecordAttachments entityType={COMMISSIONING_DOCUMENT_ENTITY} entityId={activity.id} readOnly /></div>
         </div>
         <div className="bg-gray-50 px-3 py-2 border-t flex justify-end"><Button variant="outline" onClick={onClose}>Close</Button></div>
       </div>

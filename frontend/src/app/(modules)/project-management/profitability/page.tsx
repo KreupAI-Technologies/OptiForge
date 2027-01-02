@@ -92,7 +92,7 @@ export default function ProfitabilityAnalysisPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [projectTypeFilter, setProjectTypeFilter] = useState('all');
-  const [selectedPeriod, setSelectedPeriod] = useState('current-year');
+  const [selectedPeriod, setSelectedPeriod] = useState('all-time');
 
   // Modal states
   const [showProfitabilityDetailsModal, setShowProfitabilityDetailsModal] = useState(false);
@@ -107,12 +107,31 @@ export default function ProfitabilityAnalysisPage() {
   const [showExportModal, setShowExportModal] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectProfitability | null>(null);
 
-  const [loadedProjects, setLoadedProjects] = useState<ProjectProfitability[]>([]);
+  const [allProjects, setLoadedProjects] = useState<ProjectProfitability[]>([]);
   useEffect(() => {
     projectManagementService.listProfitability().then((rows) => {
       if (Array.isArray(rows)) setLoadedProjects(rows as unknown as ProjectProfitability[]);
     });
   }, []);
+
+  // Projects that ran at any time in the chosen period.
+  const loadedProjects = allProjects.filter((p) => {
+    if (selectedPeriod === 'all-time') return true;
+    const now = new Date();
+    const year = now.getFullYear();
+    const quarter = Math.floor(now.getMonth() / 3) * 3;
+    const [from, to] =
+      selectedPeriod === 'current-month'
+        ? [new Date(year, now.getMonth(), 1), new Date(year, now.getMonth() + 1, 0)]
+        : selectedPeriod === 'current-quarter'
+          ? [new Date(year, quarter, 1), new Date(year, quarter + 3, 0)]
+          : selectedPeriod === 'last-year'
+            ? [new Date(year - 1, 0, 1), new Date(year - 1, 11, 31)]
+            : [new Date(year, 0, 1), new Date(year, 11, 31)];
+    const started = !p.startDate || new Date(p.startDate) <= to;
+    const notOver = !p.endDate || new Date(p.endDate) >= from;
+    return started && notOver;
+  });
 
   // Calculate overall metrics
   const metrics: ProfitabilityMetrics = {
@@ -124,8 +143,8 @@ export default function ProfitabilityAnalysisPage() {
     avgNetMargin: loadedProjects.reduce((sum, p) => sum + (Number(p.netMargin) || 0), 0) / (loadedProjects.length || 1),
     profitableProjects: loadedProjects.filter(p => p.netProfit > 0).length,
     lossProjects: loadedProjects.filter(p => p.netProfit <= 0).length,
-    bestPerformer: loadedProjects.sort((a, b) => b.netMargin - a.netMargin)[0]?.projectName || 'N/A',
-    worstPerformer: loadedProjects.sort((a, b) => a.netMargin - b.netMargin)[0]?.projectName || 'N/A',
+    bestPerformer: [...loadedProjects].sort((a, b) => b.netMargin - a.netMargin)[0]?.projectName || 'N/A',
+    worstPerformer: [...loadedProjects].sort((a, b) => a.netMargin - b.netMargin)[0]?.projectName || 'N/A',
   };
 
   const filteredProjects = loadedProjects.filter((project) => {
@@ -285,11 +304,11 @@ export default function ProfitabilityAnalysisPage() {
               onChange={(e) => setSelectedPeriod(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
-              <option value="current-month">Current Month</option>
-              <option value="current-quarter">Current Quarter</option>
-              <option value="current-year">Current Year</option>
-              <option value="last-year">Last Year</option>
-              <option value="all-time">All Time</option>
+              <option value="current-month">Running This Month</option>
+              <option value="current-quarter">Running This Quarter</option>
+              <option value="current-year">Running This Year</option>
+              <option value="last-year">Running Last Year</option>
+              <option value="all-time">All Projects</option>
             </select>
             <Button
               onClick={() => setShowExportModal(true)}

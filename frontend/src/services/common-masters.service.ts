@@ -64,6 +64,8 @@ export interface ExchangeRate {
 
 export interface ItemCategory {
     id: string;
+    /** Fields of the master form without a column of their own. */
+    details?: Record<string, unknown> | null;
     name: string;
     companyId: string;
     isActive: boolean;
@@ -80,6 +82,8 @@ export interface ItemGroup {
 
 export interface Brand {
     id: string;
+    /** Fields of the master form without a column of their own. */
+    details?: Record<string, unknown> | null;
     name: string;
     companyId: string;
     isActive: boolean;
@@ -509,6 +513,8 @@ export interface BulkImportResult {
 
 export interface Warehouse {
     id: string;
+    /** Fields of the master form without a column of their own. */
+    details?: Record<string, unknown> | null;
     warehouseCode: string;
     warehouseName: string;
     companyId: string;
@@ -861,7 +867,7 @@ class CommonMastersService {
     // ===========================
     // ITEM CATEGORY CRUD
     // ===========================
-    async createItemCategory(data: { name: string; companyId: string }): Promise<ItemCategory> {
+    async createItemCategory(data: Partial<ItemCategory> & { name: string; companyId: string }): Promise<ItemCategory> {
         const response = await apiClient.post<ItemCategory>('/common-masters/item-categories', data);
         return unwrap(response);
     }
@@ -895,7 +901,7 @@ class CommonMastersService {
     // ===========================
     // BRAND CRUD
     // ===========================
-    async createBrand(data: { name: string; companyId: string }): Promise<Brand> {
+    async createBrand(data: Partial<Brand> & { name: string; companyId: string }): Promise<Brand> {
         const response = await apiClient.post<Brand>('/common-masters/brands', data);
         return unwrap(response);
     }

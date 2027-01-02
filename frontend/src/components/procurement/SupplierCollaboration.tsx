@@ -854,7 +854,7 @@ const SupplierCollaboration: React.FC = () => {
         </div>
       )}
 
-      <ShareForecastModal
+      <ShareForecastModal key={`ShareForecastModal-${isShareForecastModalOpen}`}
         isOpen={isShareForecastModalOpen}
         onClose={() => setIsShareForecastModalOpen(false)}
         supplier={asModalSupplier(selectedSupplier)}
@@ -863,7 +863,7 @@ const SupplierCollaboration: React.FC = () => {
           setIsShareForecastModalOpen(false);
         }}
       />
-      <RequestQuotesModal
+      <RequestQuotesModal key={`RequestQuotesModal-${isRequestQuotesModalOpen}`}
         isOpen={isRequestQuotesModalOpen}
         onClose={() => setIsRequestQuotesModalOpen(false)}
         supplier={asModalSupplier(selectedSupplier)}
@@ -892,7 +892,7 @@ const SupplierCollaboration: React.FC = () => {
           });
         }}
       />
-      <MessageSuppliersModal
+      <MessageSuppliersModal key={`MessageSuppliersModal-${isMessageSuppliersModalOpen}`}
         isOpen={isMessageSuppliersModalOpen}
         onClose={() => setIsMessageSuppliersModalOpen(false)}
         supplier={asModalSupplier(selectedSupplier)}

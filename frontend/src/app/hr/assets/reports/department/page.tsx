@@ -59,6 +59,18 @@ export default function Page() {
     };
   }, []);
 
+  const sortedRows = useMemo(
+    () =>
+      [...reportData].sort((a, b) =>
+        sortBy === 'employees'
+          ? b.employees - a.employees
+          : sortBy === 'value'
+            ? b.totalValue - a.totalValue
+            : a.department.localeCompare(b.department),
+      ),
+    [reportData, sortBy],
+  );
+
   const stats = useMemo(() => {
     const totals = reportData.reduce((acc, dept) => ({
       employees: acc.employees + dept.employees,
@@ -132,7 +144,7 @@ export default function Page() {
           <div className="flex items-end">
             <Button
               type="button"
-              onClick={() => exportToCsv('asset-department-report.csv', reportData.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))))}
+              onClick={() => exportToCsv('asset-department-report.csv', sortedRows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))))}
               disabled={!reportData.length}
               className="w-full"
             >
@@ -148,7 +160,7 @@ export default function Page() {
       </div>
 
       <div className="space-y-2">
-        {reportData.map((dept, index) => (
+        {sortedRows.map((dept, index) => (
           <div key={index} className="bg-white rounded-lg border border-gray-200 p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">

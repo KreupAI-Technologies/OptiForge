@@ -1,4 +1,4 @@
-import { dateText, dateTimeText, percentOf, percentText, timeText, withNumbers } from './date-text';
+import { daysLeftText, dateText, dateTimeText, percentOf, percentText, timeText, withNumbers } from './date-text';
 
 describe('date-text', () => {
   it('formats dates and shows a dash when there is none', () => {
@@ -26,4 +26,13 @@ describe('date-text', () => {
     const rows = [{ name: 'A', cost: '12.50' as unknown as number }];
     expect(withNumbers(rows, ['cost'])).toEqual([{ name: 'A', cost: 12.5 }]);
   });
+});
+
+describe('daysLeftText', () => {
+  it.each([
+    [12, '12 days left'],
+    [1, '1 day left'],
+    [0, 'due today'],
+    [-127, '127 days overdue'],
+  ])('%s reads as %s', (days, text) => expect(daysLeftText(days)).toBe(text));
 });

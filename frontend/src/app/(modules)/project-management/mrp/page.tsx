@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { dateText, withNumbers } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
+import { parseCsv } from '@/lib/import';
+import { exportReport } from '@/lib/report-export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import {
   Package,
@@ -170,6 +172,12 @@ export default function MRPPage() {
   }
  };
 
+ /** The stock on hand, and the status that follows from it. */
+ const stockFigures = (availableStock: number) => {
+  const required = Number(selectedMaterial?.requiredQuantity) || 0;
+  return { availableStock, status: availableStock >= required ? 'Available' : availableStock > 0 ? 'Partial' : 'Out of Stock' };
+ };
+
  // Modal handlers
  const handleAddMaterial = (data: any) => saveMaterial(data, () => setShowAddModal(false), 'create');
  const handleEditMaterial = (data: any) => saveMaterial(data, () => setShowEditModal(false), 'update');
@@ -178,25 +186,42 @@ export default function MRPPage() {
   // View only, no action needed
  };
 
- const handleUpdateStock = (data: any) => saveMaterial(data, () => setShowUpdateStockModal(false), 'update');
+ const handleUpdateStock = (data: { quantity: string }) => saveMaterial(stockFigures(Number(data.quantity)), () => setShowUpdateStockModal(false), 'update');
 
  const handleTrackDelivery = () => {
   // View only, no action needed
  };
 
- const handleScheduleDelivery = (data: any) => saveMaterial(data, () => setShowScheduleDeliveryModal(false), 'update');
- const handleMarkShortage = (data: any) => saveMaterial({ ...data, status: data?.status ?? 'Shortage' }, () => setShowMarkShortageModal(false), 'update');
+ const handleScheduleDelivery = (data: { deliveryDate: string }) => saveMaterial({ expectedDelivery: data.deliveryDate }, () => setShowScheduleDeliveryModal(false), 'update');
+ const handleMarkShortage = (data: { notes: string }) => saveMaterial({ status: 'Shortage', shortageNotes: data.notes }, () => setShowMarkShortageModal(false), 'update');
 
  const handleExport = (_data: any) => {
   exportToCsv('mrp', filteredMaterials as unknown as Record<string, unknown>[]);
   setShowExportModal(false);
  };
 
- const handleImport = async (data: any) => {
+ const handleImport = async (data: { file: File }) => {
   setSavingMaterial(true);
   try {
-   const rows = Array.isArray(data) ? data : [data];
-   for (const row of rows) { if (row) await projectManagementService.createMrpMaterial(row); }
+   const rows = await parseCsv(data.file);
+   const missing = rows.findIndex((r) => !r.itemCode || !r.itemName);
+   if (!rows.length) throw new Error('The file has no rows below the heading row.');
+   if (missing >= 0) throw new Error(`Row ${missing + 2} has no itemCode or itemName. Nothing was imported.`);
+   for (const r of rows) {
+    await projectManagementService.createMrpMaterial({
+     itemCode: r.itemCode,
+     itemName: r.itemName,
+     category: r.category || undefined,
+     requiredQuantity: Number(r.requiredQuantity) || 0,
+     unit: r.unit || undefined,
+     availableStock: Number(r.availableStock) || 0,
+     requiredDate: r.requiredDate || undefined,
+     supplier: r.supplier || undefined,
+     unitCost: Number(r.unitCost) || 0,
+     totalCost: (Number(r.requiredQuantity) || 0) * (Number(r.unitCost) || 0),
+     projectPhase: r.projectPhase || undefined,
+    });
+   }
    await reloadMaterials();
    setShowImportModal(false);
   } catch (err) {
@@ -230,14 +255,11 @@ export default function MRPPage() {
   }
  };
 
- const handleGenerateReport = async (_data: any) => {
+ const handleGenerateReport = async () => {
   try {
    const report = await projectManagementService.getMrpReport();
    if (!report) throw new Error('Failed to generate report');
-   const s = report.summary || {};
-   alert(
-    `MRP Report\nItems: ${s.totalItems ?? 0}\nShortfall items: ${s.shortfallItems ?? 0}\nShortfall value: ${formatCurrency(s.shortfallValue ?? 0)}\nTotal cost: ${formatCurrency(s.totalCost ?? 0)}`,
-   );
+   exportReport('MRP report', report);
   } catch (err) {
    alert(err instanceof Error ? err.message : 'Failed to generate report');
   } finally {
@@ -249,7 +271,7 @@ export default function MRPPage() {
   try {
    const target = selectedMaterial ?? materials[0];
    if (!target) { setShowForecastModal(false); return; }
-   const forecast = await projectManagementService.getMrpForecast(String(target.id), data?.periods ?? 6);
+   const forecast = await projectManagementService.getMrpForecast(String(target.id), Number(data?.period) || 3);
    if (!forecast) throw new Error('Failed to generate forecast');
    const proj = (forecast.projections || [])
     .map((p: any) => `P${p.period}: demand ${p.projectedDemand}, reorder ${p.reorderPoint}`)

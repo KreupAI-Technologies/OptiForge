@@ -6,6 +6,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { ListTodo, Users, Calendar, AlertCircle, CheckCircle2, Clock, Flag, TrendingUp } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { fiscalYearOf } from '@/lib/periods';
 
 interface Task {
   id: string;
@@ -234,7 +235,7 @@ export default function TaskManagementPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Task Management
         </h1>
-        <p className="text-gray-600 mt-2">Create, assign, and track project tasks with priorities and deadlines • FY 2025-26</p>
+        <p className="text-gray-600 mt-2">Create, assign, and track project tasks with priorities and deadlines • FY {fiscalYearOf(new Date())}</p>
       </div>
 
       {isLoading && (

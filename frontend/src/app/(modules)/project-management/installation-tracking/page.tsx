@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { localDay } from '@/lib/local-day';
 import { Wrench, CheckCircle, Clock, AlertTriangle, TrendingUp, Calendar, Users, Eye, Plus, Edit, Upload, Package, Link, FileText, Download } from 'lucide-react';
 import { AttachmentsService } from '@/services/attachments.service';
 import {
@@ -167,6 +168,10 @@ export default function InstallationTrackingPage() {
  const updateSelected = (data: any) =>
   projectManagementService.updateInstallationActivity(selectedActivity!.id, data);
 
+ /** A remark typed in a dialog is added to the activity's remarks; an empty one leaves them alone. */
+ const withRemarks = ({ remarks, ...data }: any) =>
+  remarks?.trim() ? { ...data, remarks: [selectedActivity?.remarks, remarks.trim()].filter(Boolean).join('\n') } : data;
+
  const handleAddActivity = (data: any) => runSave(
   () => projectManagementService.createInstallationActivity({
     ...data,
@@ -181,7 +186,7 @@ export default function InstallationTrackingPage() {
  );
 
  const handleUpdateProgress = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected(withRemarks({ ...data, progress: Number(data.progress) || 0 })),
   () => { setShowProgressModal(false); setSelectedActivity(null); },
  );
 
@@ -201,42 +206,79 @@ export default function InstallationTrackingPage() {
  };
 
  const handleMarkSafety = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected({
+   safetyChecklist: data.checklistItems.every((i: { checked: boolean }) => i.checked),
+   safetyItems: data.checklistItems.filter((i: { checked: boolean }) => i.checked).map((i: { item: string }) => i.item),
+   safetyInspector: data.inspector,
+   safetyRemarks: data.remarks,
+  }),
   () => { setShowSafetyModal(false); setSelectedActivity(null); },
  );
 
  const handleMarkQuality = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected({
+   qualityCheckpoint: data.result === 'Passed',
+   qualityInspector: data.inspector,
+   qualityResult: data.result,
+   qualityMeasurements: data.measurements,
+   qualityDefects: data.defects,
+   correctionDetails: data.correctionRequired ? data.correctionDetails : null,
+   qualityRemarks: data.remarks,
+  }),
   () => { setShowQualityModal(false); setSelectedActivity(null); },
  );
 
- const handleReportIssue = (data: any) => runSave(
-  () => updateSelected(data),
-  () => { setShowIssueModal(false); setSelectedActivity(null); },
- );
+ /** The issue goes to the project's site issues, and is listed on the activity. */
+ const handleReportIssue = (data: any) => {
+  const activity = selectedActivity!;
+  return runSave(
+   async () => {
+    await projectManagementService.createSiteIssue({
+     projectId: activity.projectId,
+     projectName: activity.projectName,
+     issueTitle: `${activity.equipmentItem}: ${data.description}`.slice(0, 120),
+     issueType: data.issueType,
+     severity: data.severity,
+     location: [activity.location, activity.zone].filter(Boolean).join(', '),
+     description: data.description,
+     impactOnWork: data.impact,
+     proposedSolution: data.suggestedAction,
+     reportedBy: data.reportedBy,
+     reportedDate: localDay(),
+     status: 'Open',
+    } as any);
+    return updateSelected({ issues: [...(activity.issues ?? []), `${data.severity}: ${data.description}`] });
+   },
+   () => { setShowIssueModal(false); setSelectedActivity(null); },
+  );
+ };
 
  const handleUpdateStatus = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected(withRemarks({
+   status: data.status,
+   remarks: data.remarks,
+   ...(data.reason?.trim() ? (data.status === 'Delayed' ? { delayReason: data.reason } : { statusReason: data.reason }) : {}),
+  })),
   () => { setShowStatusModal(false); setSelectedActivity(null); },
  );
 
  const handleAssignTeam = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected({ ...data, teamSize: Number(data.teamSize) || 0 }),
   () => { setShowTeamModal(false); setSelectedActivity(null); },
  );
 
  const handleScheduleActivity = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected(withRemarks(data)),
   () => { setShowScheduleModal(false); setSelectedActivity(null); },
  );
 
  const handleUpdateMaterials = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected((({ supplier, ...rest }) => withRemarks({ ...rest, materialSupplier: supplier }))(data)),
   () => { setShowMaterialsModal(false); setSelectedActivity(null); },
  );
 
  const handleAddDependencies = (data: any) => runSave(
-  () => updateSelected(data),
+  () => updateSelected(withRemarks(data)),
   () => { setShowDependenciesModal(false); setSelectedActivity(null); },
  );
 
@@ -786,6 +828,7 @@ export default function InstallationTrackingPage() {
       }}
       onAdd={handleAddDependencies}
       activity={selectedActivity}
+      activities={loadedActivities}
      />
 
      <ViewFullDetailsModal

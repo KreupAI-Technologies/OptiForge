@@ -4,7 +4,9 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 
  * A job that could not reach Redis when it was queued (Redis down or not
  * configured). JobsService hands it to Bull once Redis answers, with the row
  * id as the Bull job id, and deletes the row. Nothing is lost while Redis is
- * away and no request waits on it (GAP-13).
+ * away and no request waits on it (GAP-13). With no Redis configured the app
+ * runs the row itself; `options` then also holds notBefore (next try) and
+ * failedAt (all attempts used; kept for /admin/jobs).
  */
 @Index('IDX_job_outbox_created', ['createdAt'])
 @Entity('job_outbox')

@@ -107,6 +107,8 @@ import { BOQService } from './services/boq.service';
 import { ProjectFinancialsService } from './services/project-financials.service';
 import { TASettlementService } from './services/ta-settlement.service';
 import { EmergencySpareService } from './services/emergency-spare.service';
+import { ClientApprovalService } from './services/client-approval.service';
+import { PublicApprovalController } from './controllers/public-approval.controller';
 import { DesignVerificationService } from './services/design-verification.service';
 import { TechnicalDesignService } from './services/technical-design.service';
 import { ProcurementService } from './services/procurement.service';
@@ -395,6 +397,7 @@ import { FieldAttendanceService } from './services/field-attendance.service';
     TimeLogsController,
     BOQController,
     DesignVerificationController,
+    PublicApprovalController,
     TechnicalDesignController,
     ProcurementController,
     ProductionController,
@@ -470,6 +473,7 @@ import { FieldAttendanceService } from './services/field-attendance.service';
     TimeLogsService,
     BOQService,
     DesignVerificationService,
+    ClientApprovalService,
     TechnicalDesignService,
     ProcurementService,
     ProductionService,

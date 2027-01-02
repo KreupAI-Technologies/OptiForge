@@ -29,6 +29,7 @@ import {
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { listStart } from '@/lib/option-lists';
+import { exportReport } from '@/lib/report-export';
 
 // ============================================================
 // INTERFACES
@@ -458,7 +459,7 @@ export function ImpactAnalysisModal({ isOpen, onClose, order }: ImpactAnalysisMo
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <TrendingUp className="h-4 w-4" />
@@ -1055,7 +1056,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg border-b border-gray-200 bg-white">
           <div className="flex items-center space-x-3">
             <BarChart3 className="h-4 w-4" />
@@ -1167,7 +1168,7 @@ export function FinancialImpactDashboardModal({ isOpen, onClose, orders }: Finan
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
           <Button
             variant="outline"
-            onClick={onClose}
+            onClick={() => exportReport('Change order cost impact', orders.map((o) => ({ changeOrder: o.changeOrderNumber, title: o.title, project: o.projectName, status: o.status, changeType: o.changeType, costImpact: o.impactOnCost })))}
           >
             <Download />
             <span>Export Report</span>
@@ -1204,7 +1205,7 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <Calendar className="h-4 w-4" />
@@ -1311,7 +1312,7 @@ export function ScheduleImpactAnalysisModal({ isOpen, onClose, orders }: Schedul
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
           <Button
             variant="outline"
-            onClick={onClose}
+            onClick={() => exportReport('Change order schedule impact', orders.map((o) => ({ changeOrder: o.changeOrderNumber, title: o.title, project: o.projectName, status: o.status, daysImpact: o.impactOnSchedule })))}
           >
             <Download />
             <span>Export Report</span>

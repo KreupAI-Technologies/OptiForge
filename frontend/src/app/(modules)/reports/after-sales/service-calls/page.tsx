@@ -30,7 +30,7 @@ const DEFAULT_DATA: ServiceCallsData = {
 
 export default function ServiceCallReport() {
     const router = useRouter();
-    const [period, setPeriod] = useState('this-month');
+    const [period, setPeriod] = useState('all');
 
     const [data, setData] = useState<ServiceCallsData>(DEFAULT_DATA);
     const [isLoading, setIsLoading] = useState(true);
@@ -42,7 +42,7 @@ export default function ServiceCallReport() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const payload = await fetchReportDataset<Partial<ServiceCallsData>>('after-sales.service-calls');
+                const payload = await fetchReportDataset<Partial<ServiceCallsData>>('after-sales.service-calls', undefined, period);
                 if (cancelled) return;
                 if (payload) {
                     setData({
@@ -61,7 +61,7 @@ export default function ServiceCallReport() {
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [period]);
 
     return (
         <div className="p-3">
@@ -72,8 +72,11 @@ export default function ServiceCallReport() {
                 </div>
                 <div className="flex gap-2">
                     <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                        <option value="all">All time</option>
                         <option value="this-month">This Month</option>
+                        <option value="last-month">Last Month</option>
                         <option value="this-quarter">This Quarter</option>
+                        <option value="this-year">This Year</option>
                     </select>
                     <Button variant="outline" onClick={() => exportReport('Service Call Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>

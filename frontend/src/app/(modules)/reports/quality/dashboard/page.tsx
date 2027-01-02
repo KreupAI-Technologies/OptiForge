@@ -40,7 +40,7 @@ const EMPTY_DATA: QualityDashboardData = {
 
 export default function QualityDashboardReport() {
     const router = useRouter();
-    const [period, setPeriod] = useState('this-month');
+    const [period, setPeriod] = useState('all');
 
     const [data, setData] = useState<QualityDashboardData>(EMPTY_DATA);
     const [isLoading, setIsLoading] = useState(true);
@@ -52,7 +52,7 @@ export default function QualityDashboardReport() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const payload = await fetchReportDataset<Partial<QualityDashboardData>>('quality.dashboard');
+                const payload = await fetchReportDataset<Partial<QualityDashboardData>>('quality.dashboard', undefined, period);
                 if (cancelled) return;
                 if (payload) {
                     setData({
@@ -75,7 +75,7 @@ export default function QualityDashboardReport() {
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [period]);
 
     return (
         <div className="p-3">
@@ -86,7 +86,9 @@ export default function QualityDashboardReport() {
                 </div>
                 <div className="flex gap-2">
                     <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                        <option value="all">All time</option>
                         <option value="this-month">This Month</option>
+                        <option value="last-month">Last Month</option>
                         <option value="this-quarter">This Quarter</option>
                         <option value="this-year">This Year</option>
                     </select>

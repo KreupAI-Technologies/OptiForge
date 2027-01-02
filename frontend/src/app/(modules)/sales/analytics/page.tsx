@@ -25,7 +25,6 @@ const EMPTY_STATS: SalesAnalyticsDashboardDto['currentStats'] = {
 
 export default function SalesAnalyticsPage() {
   const router = useRouter()
-  const [timeframe, setTimeframe] = useState('month')
 
   const [monthlySales, setMonthlySales] = useState<SalesAnalyticsDashboardDto['monthlySales']>([])
   const [categoryData, setCategoryData] = useState<SalesAnalyticsDashboardDto['categoryData']>([])
@@ -87,18 +86,6 @@ export default function SalesAnalyticsPage() {
             <h1 className="text-xl font-semibold text-gray-900">Sales Analytics Dashboard</h1>
             <p className="text-sm text-gray-600 mt-1">Sales performance insights</p>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <select
-            value={timeframe}
-            onChange={(e) => setTimeframe(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="quarter">This Quarter</option>
-            <option value="year">This Year</option>
-          </select>
         </div>
       </div>
 
@@ -246,7 +233,7 @@ export default function SalesAnalyticsPage() {
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-base font-semibold text-gray-900">Revenue Trend ({currencySign()} Lakhs)</h2>
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Jan - Oct 2025</span>
+            <span className="text-sm text-gray-600">{monthlySales.length > 0 ? `${monthlySales[0].month} to ${monthlySales[monthlySales.length - 1].month}` : ''}</span>
           </div>
         </div>
         <div className="space-y-2">

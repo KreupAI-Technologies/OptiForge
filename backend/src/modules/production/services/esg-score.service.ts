@@ -101,7 +101,8 @@ export class ESGScoreService {
 
   async getKPIPerformance(id: string): Promise<any> {
     const record = await this.findOne(id);
-    const kpis = record.kpis || [];
+    // Some records keep plain figures ({ name: value }) instead of a KPI list.
+    const kpis = Array.isArray(record.kpis) ? record.kpis : [];
 
     const onTrack = kpis.filter((k) => k.status === 'on_track').length;
     const atRisk = kpis.filter((k) => k.status === 'at_risk').length;
@@ -115,7 +116,7 @@ export class ESGScoreService {
     };
 
     kpis.forEach((k) => {
-      byCategory[k.category].push({
+      byCategory[k.category]?.push({
         name: k.name,
         current: k.currentValue,
         target: k.targetValue,

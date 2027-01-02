@@ -230,7 +230,18 @@ export default function ContractsPage() {
           department: data.department || undefined,
           autoRenewal: Boolean(data.autoRenew),
           renewalNoticeDays: Number(data.renewalNotice) || 0,
-          description: data.category ? `Category: ${data.category}` : undefined,
+          // The contract has one text for what its columns do not hold.
+          description:
+            [
+              data.description,
+              data.category && `Category: ${data.category}`,
+              data.owner && `Owner: ${data.owner}`,
+              data.risk && `Risk: ${data.risk}`,
+              data.tags?.length && `Tags: ${data.tags.join(', ')}`,
+              data.terms && `Terms: ${data.terms}`,
+            ]
+              .filter(Boolean)
+              .join('\n') || undefined,
         }),
       () => setIsCreateModalOpen(false)
     )
@@ -1085,14 +1096,14 @@ export default function ContractsPage() {
         onSubmit={handleRenewContract}
       />
 
-      <AmendContractModal
+      <AmendContractModal key={`AmendContractModal-${isAmendModalOpen}`}
         isOpen={isAmendModalOpen}
         onClose={() => setIsAmendModalOpen(false)}
         contract={selectedContract as ContractData | null}
         onSubmit={handleAmendContract}
       />
 
-      <TerminateContractModal
+      <TerminateContractModal key={`TerminateContractModal-${isTerminateModalOpen}`}
         isOpen={isTerminateModalOpen}
         onClose={() => setIsTerminateModalOpen(false)}
         contract={selectedContract as ContractData | null}

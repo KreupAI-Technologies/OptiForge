@@ -37,7 +37,7 @@ const DEFAULT_DATA: AttendanceData = {
 
 export default function AttendanceReport() {
     const router = useRouter();
-    const [period, setPeriod] = useState('this-month');
+    const [period, setPeriod] = useState('last-30-days');
     const [data, setData] = useState<AttendanceData>(DEFAULT_DATA);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export default function AttendanceReport() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const payload = await fetchReportDataset<Partial<AttendanceData>>('hr.attendance');
+                const payload = await fetchReportDataset<Partial<AttendanceData>>('hr.attendance', undefined, period);
                 if (cancelled) return;
                 if (payload) {
                     setData({
@@ -70,7 +70,7 @@ export default function AttendanceReport() {
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [period]);
 
     return (
         <div className="p-3">
@@ -81,9 +81,11 @@ export default function AttendanceReport() {
                 </div>
                 <div className="flex gap-2">
                     <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
+                        <option value="last-30-days">Last 30 Days</option>
                         <option value="today">Today</option>
                         <option value="this-week">This Week</option>
                         <option value="this-month">This Month</option>
+                        <option value="last-month">Last Month</option>
                     </select>
                     <Button variant="outline" onClick={() => exportReport('Attendance Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
@@ -122,7 +124,7 @@ export default function AttendanceReport() {
                     title="Overtime Hours"
                     value={data.overtimeHours.toString()}
                     icon={Clock}
-                    subtext="This month"
+                    subtext="In the chosen period"
                     onClick={() => router.push('/reports/hr/attendance/department?status=Overtime')}
                 />
             </div>

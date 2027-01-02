@@ -42,7 +42,6 @@ interface ValuationHistory {
 export default function StockValuationPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [valuationMethod, setValuationMethod] = useState<'FIFO' | 'LIFO' | 'WAVG'>('FIFO');
-  const [selectedPeriod, setSelectedPeriod] = useState('current');
 
   // Modal state
   const [isValuationModalOpen, setIsValuationModalOpen] = useState(false);
@@ -349,15 +348,6 @@ export default function StockValuationPage() {
             <h3 className="text-sm font-semibold text-gray-900">Valuation Trend</h3>
             <p className="text-sm text-gray-600 mt-1">Historical inventory valuation comparison</p>
           </div>
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="current">Current Month</option>
-            <option value="quarter">Last Quarter</option>
-            <option value="year">Last Year</option>
-          </select>
         </div>
 
         <div className="overflow-x-auto">

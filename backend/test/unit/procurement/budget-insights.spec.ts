@@ -40,6 +40,21 @@ describe('budget run-rate forecast', () => {
     expect(q[2].forecast).toBe(920);
   });
 
+  it('takes the last 90 days as the rate early in the year', () => {
+    const f = budgetForecast(
+      [
+        { totalAmount: 800, status: 'Approved', poDate: '2025-11-20' },
+        { totalAmount: 100, status: 'Approved', poDate: '2026-01-02' },
+        { totalAmount: 9999, status: 'Approved', poDate: '2025-08-01' },
+      ],
+      4000,
+      new Date('2026-01-02T12:00:00Z'),
+    );
+    expect(f.spendYtd).toBe(100);
+    expect(f.runRatePerDay).toBe(10);
+    expect(f.projectedYearEnd).toBe(3730);
+  });
+
   it('has no variance without a budget', () => {
     expect(budgetForecast([], 0, now).projectedVariance).toBeNull();
   });

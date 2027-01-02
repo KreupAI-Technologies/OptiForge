@@ -241,7 +241,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
@@ -749,7 +749,7 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <Eye className="w-4 h-4" />
@@ -914,178 +914,34 @@ export const ViewRFQDetailsModal: React.FC<ViewRFQDetailsModalProps> = ({
 interface SendRFQToSuppliersModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (data: any) => void
-  rfq: RFQData | null
+  onSubmit: () => void
+  rfq: Pick<StoredRFQ, 'rfqNumber' | 'invitedSuppliers'> | null
 }
 
-export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = ({
-  isOpen,
-  onClose,
-  onSubmit,
-  rfq
-}) => {
-  const [formData, setFormData] = useState({
-    sendEmail: true,
-    sendPortalNotification: true,
-    emailSubject: '',
-    emailMessage: '',
-    includeAttachments: true,
-    requestReadConfirmation: true,
-    setReminders: true,
-    reminderDays: 3
-  })
-
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  React.useEffect(() => {
-    if (rfq) {
-      setFormData(prev => ({
-        ...prev,
-        emailSubject: `${rfq.type}: ${rfq.title}`,
-        emailMessage: `Dear Supplier,\n\nYou are invited to submit a bid for the following ${rfq.type}:\n\nTitle: ${rfq.title}\nCategory: ${rfq.category}\nResponse Deadline: ${rfq.responseDeadline}\n\nPlease review the attached documents and submit your response through our supplier portal.\n\nBest regards,\n${rfq.owner}`
-      }))
-    }
-  }, [rfq])
-
-  const handleSubmit = () => {
-    const newErrors: Record<string, string> = {}
-    if (!formData.emailSubject) newErrors.emailSubject = 'Email subject is required'
-    if (!formData.emailMessage) newErrors.emailMessage = 'Email message is required'
-
-    setErrors(newErrors)
-    if (Object.keys(newErrors).length === 0) {
-      onSubmit(formData)
-    }
-  }
-
+/** Opens the RFQ for quotes. Nothing is mailed from here, so the dialog does not offer it. */
+export const SendRFQToSuppliersModal: React.FC<SendRFQToSuppliersModalProps> = ({ isOpen, onClose, onSubmit, rfq }) => {
   if (!isOpen || !rfq) return null
-
+  const suppliers = rfq.invitedSuppliers ?? []
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <Send className="w-4 h-4" />
-            <div>
-              <h2 className="text-base font-semibold">Send {rfq.type} to Suppliers</h2>
-              <p className="text-sm opacity-90">{rfq.rfqNumber}</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
+      <div className="bg-white rounded-lg w-full max-w-lg overflow-hidden">
+        <div className="px-3 py-2 flex justify-between items-center border-b border-gray-200 text-gray-900">
+          <h2 className="text-base font-semibold">Send {rfq.rfqNumber} to suppliers</h2>
+          <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
             <X />
           </Button>
         </div>
-
-        <div className="flex-1 overflow-y-auto p-3 space-y-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="font-semibold text-blue-900">Recipients</p>
-            <p className="text-sm text-blue-700 mt-1">
-              {rfq.openToAll ? 'All qualified suppliers in the portal' : `${(rfq.invitedSuppliers ?? []).length} invited suppliers`}
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.sendEmail}
-                onChange={(e) => setFormData({ ...formData, sendEmail: e.target.checked })}
-                className="text-blue-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Send email notification</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.sendPortalNotification}
-                onChange={(e) => setFormData({ ...formData, sendPortalNotification: e.target.checked })}
-                className="text-blue-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Send supplier portal notification</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.includeAttachments}
-                onChange={(e) => setFormData({ ...formData, includeAttachments: e.target.checked })}
-                className="text-blue-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Include all attachments and documents</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.requestReadConfirmation}
-                onChange={(e) => setFormData({ ...formData, requestReadConfirmation: e.target.checked })}
-                className="text-blue-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Request read confirmation</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.setReminders}
-                onChange={(e) => setFormData({ ...formData, setReminders: e.target.checked })}
-                className="text-blue-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Set automatic reminders</span>
-            </label>
-          </div>
-
-          {formData.setReminders && (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Send reminder (days before deadline)</label>
-              <input
-                type="number"
-                value={formData.reminderDays}
-                onChange={(e) => setFormData({ ...formData, reminderDays: parseInt(e.target.value) || 3 })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                min="1"
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Subject *</label>
-            <input
-              type="text"
-              value={formData.emailSubject}
-              onChange={(e) => setFormData({ ...formData, emailSubject: e.target.value })}
-              className={`w-full px-3 py-2 border rounded-lg ${
-                errors.emailSubject ? 'border-red-500' : 'border-gray-300'
-              }`}
-            />
-            {errors.emailSubject && <p className="text-red-500 text-xs mt-1">{errors.emailSubject}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Message *</label>
-            <textarea
-              value={formData.emailMessage}
-              onChange={(e) => setFormData({ ...formData, emailMessage: e.target.value })}
-              rows={8}
-              className={`w-full px-3 py-2 border rounded-lg ${
-                errors.emailMessage ? 'border-red-500' : 'border-gray-300'
-              }`}
-            />
-            {errors.emailMessage && <p className="text-red-500 text-xs mt-1">{errors.emailMessage}</p>}
-          </div>
+        <div className="p-3 space-y-2 text-sm text-gray-700">
+          <p>The RFQ is marked as sent today and opens for quotes. Its items can no longer be changed after that.</p>
+          <p className="font-medium text-gray-900">{suppliers.length ? `Invited suppliers (${suppliers.length})` : 'No supplier is invited yet. Invite one before sending.'}</p>
+          <ul className="list-disc pl-5">
+            {suppliers.map((s) => <li key={s}>{s}</li>)}
+          </ul>
+          <p className="text-gray-500">No e-mail goes out from here. Send the document to the suppliers in your usual way.</p>
         </div>
-
         <div className="border-t px-3 py-2 bg-gray-50 flex justify-between">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-          >
-            <Send />
-            Send to Suppliers
-          </Button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={onSubmit} disabled={!suppliers.length}>Mark as Sent</Button>
         </div>
       </div>
     </div>
@@ -1136,7 +992,7 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onCl
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <GitCompare className="w-4 h-4" />
@@ -1212,7 +1068,7 @@ export const CompareBidsModal: React.FC<CompareBidsModalProps> = ({ isOpen, onCl
 interface AwardBidModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (data: any) => void
+  onSubmit: (data: { awardJustification: string; createPO: boolean }) => void
   bid: BidResponse | null
   rfq: RFQData | null
 }
@@ -1224,26 +1080,9 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
   bid,
   rfq
 }) => {
-  const [formData, setFormData] = useState({
-    awardDate: new Date().toISOString().split('T')[0],
-    awardValue: bid?.totalAmount || 0,
-    awardJustification: '',
-    createPO: true,
-    notifyWinner: true,
-    notifyOthers: true,
-    poNumber: `PO-${Date.now()}`,
-    contractRequired: false,
-    approvalRequired: true,
-    approver: ''
-  })
+  const [formData, setFormData] = useState({ awardJustification: '', createPO: true })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
-
-  React.useEffect(() => {
-    if (bid) {
-      setFormData(prev => ({ ...prev, awardValue: bid.totalAmount }))
-    }
-  }, [bid])
 
   const handleSubmit = () => {
     const newErrors: Record<string, string> = {}
@@ -1296,30 +1135,6 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Award Date</label>
-              <input
-                type="date"
-                value={formData.awardDate}
-                onChange={(e) => setFormData({ ...formData, awardDate: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Award Value</label>
-              <input
-                type="number"
-                value={formData.awardValue}
-                onChange={(e) => setFormData({ ...formData, awardValue: parseFloat(e.target.value) || 0 })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                min="0"
-                step="0.01"
-              />
-            </div>
-          </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Award Justification *</label>
             <textarea
@@ -1342,73 +1157,9 @@ export const AwardBidModal: React.FC<AwardBidModalProps> = ({
                 onChange={(e) => setFormData({ ...formData, createPO: e.target.checked })}
                 className="text-purple-500 rounded"
               />
-              <span className="text-sm text-gray-700">Create Purchase Order automatically</span>
+              <span className="text-sm text-gray-700">Create a draft purchase order from the quote</span>
             </label>
 
-            {formData.createPO && (
-              <div className="ml-8">
-                <label className="block text-sm font-medium text-gray-700 mb-1">PO Number</label>
-                <input
-                  type="text"
-                  value={formData.poNumber}
-                  onChange={(e) => setFormData({ ...formData, poNumber: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                />
-              </div>
-            )}
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.contractRequired}
-                onChange={(e) => setFormData({ ...formData, contractRequired: e.target.checked })}
-                className="text-purple-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Contract execution required</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.notifyWinner}
-                onChange={(e) => setFormData({ ...formData, notifyWinner: e.target.checked })}
-                className="text-purple-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Notify winning supplier</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.notifyOthers}
-                onChange={(e) => setFormData({ ...formData, notifyOthers: e.target.checked })}
-                className="text-purple-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Send regret letters to unsuccessful bidders</span>
-            </label>
-
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={formData.approvalRequired}
-                onChange={(e) => setFormData({ ...formData, approvalRequired: e.target.checked })}
-                className="text-purple-500 rounded"
-              />
-              <span className="text-sm text-gray-700">Requires approval before award</span>
-            </label>
-
-            {formData.approvalRequired && (
-              <div className="ml-8">
-                <label className="block text-sm font-medium text-gray-700 mb-1">Approver</label>
-                <input
-                  type="text"
-                  value={formData.approver}
-                  onChange={(e) => setFormData({ ...formData, approver: e.target.value })}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="Enter approver name"
-                />
-              </div>
-            )}
           </div>
         </div>
 

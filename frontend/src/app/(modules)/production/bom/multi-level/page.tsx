@@ -19,7 +19,7 @@ import {
   Download,
   Printer,
 } from 'lucide-react';
-import { ExportMultiLevelModal, PrintPreviewModal } from '@/components/production/bom/BOMExportModals';
+import { ExportMultiLevelModal } from '@/components/production/bom/BOMExportModals';
 import { compactMoney, currencySign } from '@/lib/currency';
 
 interface BOMComponent {
@@ -46,7 +46,6 @@ export default function MultiLevelBOMPage() {
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
   const [showCosts, setShowCosts] = useState(true);
   const [isExportOpen, setIsExportOpen] = useState(false);
-  const [isPrintOpen, setIsPrintOpen] = useState(false);
 
   const [boms, setBoms] = useState<BOM[]>([]);
   const [bomStructure, setBomStructure] = useState<BOMComponent[]>([]);
@@ -252,18 +251,9 @@ export default function MultiLevelBOMPage() {
     setIsExportOpen(true);
   };
 
-  const handlePrint = () => {
-    setIsPrintOpen(true);
-  };
-
   const handleExportSubmit = (_config: any) => {
     exportToCsv('bom-multi-level', allItems.map(({ children: _children, expanded: _expanded, hasChildren: _has, id: _id, ...line }) => line) as unknown as Record<string, unknown>[]);
     setIsExportOpen(false);
-  };
-
-  const handlePrintSubmit = (_config: any) => {
-    printCurrentView();
-    setIsPrintOpen(false);
   };
 
   return (
@@ -303,7 +293,7 @@ export default function MultiLevelBOMPage() {
           </Button>
           <Button
             variant="outline"
-            onClick={handlePrint}
+            onClick={printCurrentView}
           >
             <Printer />
             Print
@@ -443,11 +433,6 @@ export default function MultiLevelBOMPage() {
         onExport={handleExportSubmit}
       />
 
-      <PrintPreviewModal
-        isOpen={isPrintOpen}
-        onClose={() => setIsPrintOpen(false)}
-        onPrint={handlePrintSubmit}
-      />
     </div>
   );
 }

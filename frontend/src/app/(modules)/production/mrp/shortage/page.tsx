@@ -454,14 +454,14 @@ export default function MRPShortagePage() {
       </div>
 
       {/* Modals */}
-      <ResolveShortageModal
+      <ResolveShortageModal key={`ResolveShortageModal-${isResolveOpen}`}
         isOpen={isResolveOpen}
         onClose={() => setIsResolveOpen(false)}
         onResolve={handleResolveSubmit}
         shortage={selectedShortage}
       />
 
-      <CreateEmergencyPOModal
+      <CreateEmergencyPOModal key={`CreateEmergencyPOModal-${isEmergencyPOOpen}`}
         isOpen={isEmergencyPOOpen}
         onClose={() => setIsEmergencyPOOpen(false)}
         onCreate={handleEmergencyPOSubmit}

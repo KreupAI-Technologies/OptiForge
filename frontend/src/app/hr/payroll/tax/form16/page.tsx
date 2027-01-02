@@ -112,11 +112,19 @@ export default function Form16Page() {
     }
   };
 
-  const confirmIssueForm16 = async (method: string) => {
+  const confirmIssueForm16 = async (method: string, emailAddress: string) => {
     if (!selectedRecord || busy) return;
     setBusy(true);
     setActionError(null);
     try {
+      if (method === 'email') {
+        // The server sends the PDF and marks the certificate issued.
+        await HrPayrollService.emailForm16(selectedRecord.id, emailAddress || undefined);
+        setShowIssueModal(false);
+        setSelectedRecord(null);
+        await loadForm16();
+        return;
+      }
       await HrPayrollService.updateTaxRecord(selectedRecord.id, {
         status: 'issued',
         details: {
@@ -129,8 +137,8 @@ export default function Form16Page() {
       setShowIssueModal(false);
       setSelectedRecord(null);
       await loadForm16();
-    } catch {
-      setActionError('Failed to issue Form 16. Please try again.');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to issue Form 16. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -597,7 +605,7 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
   const employer = useCompanyLetterhead();
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="px-3 py-2 flex items-center justify-between sticky top-0 bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Form 16 - Complete Details</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600">
@@ -741,63 +749,14 @@ function Form16DetailsModal({ record, onClose, formatCurrency }: Form16DetailsMo
             </div>
           </div>
 
-          {/* Quarterly TDS Summary */}
-          <div className="mb-2">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2 bg-gray-100 px-4 py-2 rounded">
-              Quarterly TDS Summary
-            </h3>
-            <div className="overflow-x-auto">
-              <DataGrid search={false}>
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th>Quarter</th>
-                    <th className="text-right">Receipt Number</th>
-                    <th className="text-right">TDS Deposited</th>
-                    <th className="text-center">Date of Deposit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Q1 (Apr-Jun)</td>
-                    <td className="text-right">BSR001234567</td>
-                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="text-center">15-Jul-2024</td>
-                  </tr>
-                  <tr>
-                    <td>Q2 (Jul-Sep)</td>
-                    <td className="text-right">BSR001234568</td>
-                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="text-center">15-Oct-2024</td>
-                  </tr>
-                  <tr>
-                    <td>Q3 (Oct-Dec)</td>
-                    <td className="text-right">BSR001234569</td>
-                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="text-center">15-Jan-2025</td>
-                  </tr>
-                  <tr className="bg-gray-50">
-                    <td>Q4 (Jan-Mar)</td>
-                    <td className="text-right">BSR001234570</td>
-                    <td className="text-right font-semibold">{formatCurrency(record.totalTDS * 0.25)}</td>
-                    <td className="text-center">15-Apr-2025</td>
-                  </tr>
-                  <tr className="bg-gray-100 font-semibold">
-                    <td colSpan={2}>Total TDS</td>
-                    <td className="text-right text-gray-900">{formatCurrency(record.totalTDS)}</td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </DataGrid>
-            </div>
-          </div>
+          <p className="mb-2 text-xs text-gray-600">
+            The quarter-wise TDS receipts (Part A) come from TRACES and are attached separately.
+          </p>
 
           {/* Verification */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <p className="text-xs text-yellow-800 text-center">
               <strong>Verification:</strong> I, on behalf of {employer?.name ?? 'the employer'}, hereby certify that the information given above is true and correct and is based on the books of account, documents, TDS statements, and other available records.
-            </p>
-            <p className="text-xs text-yellow-700 text-center mt-2">
-              This certificate is digitally signed and does not require a physical signature.
             </p>
           </div>
         </div>
@@ -1132,7 +1091,7 @@ function GenerateForm16Modal({ record, onClose, onConfirm, busy, formatCurrency 
 interface IssueForm16ModalProps {
   record: Form16Record;
   onClose: () => void;
-  onConfirm: (method: string) => void;
+  onConfirm: (method: string, emailAddress: string) => void;
   busy: boolean;
 }
 
@@ -1205,7 +1164,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
                   type="email"
                   value={emailAddress}
                   onChange={(e) => setEmailAddress(e.target.value)}
-                  placeholder="employee@example.com"
+                  placeholder="Leave blank to use the employee's e-mail on file"
                   className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                 />
               </div>
@@ -1213,7 +1172,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-xs text-blue-800">
-                <strong>Document:</strong> Digitally signed Form 16 (PDF)
+                <strong>Document:</strong> Form 16 Part B (PDF)
               </p>
             </div>
           </div>
@@ -1227,7 +1186,7 @@ function IssueForm16Modal({ record, onClose, onConfirm, busy }: IssueForm16Modal
             Cancel
           </Button>
           <Button
-            onClick={() => onConfirm(issueMethod)}
+            onClick={() => onConfirm(issueMethod, emailAddress.trim())}
             disabled={busy}
           >
             <Send />

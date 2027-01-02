@@ -32,8 +32,9 @@ export class EmailService {
       if (result.status === 'sent') this.logger.log(`Email sent to ${mail.to} (${kind})`);
       return result.status === 'sent';
     }
+    if (!process.env.SMTP_HOST) return false;
     this.fallbackTransport ??= nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      host: process.env.SMTP_HOST,
       port: parseInt(process.env.SMTP_PORT || '587'),
       secure: process.env.SMTP_SECURE === 'true',
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
@@ -48,6 +49,11 @@ export class EmailService {
       this.logger.error(`Failed to send email to ${mail.to}:`, error);
       return false;
     }
+  }
+
+  /** Whether an email server is set up for the current company, and sending is on. */
+  async canSend(): Promise<boolean> {
+    return this.mail ? this.mail.canSend() : Boolean(process.env.SMTP_HOST);
   }
 
   /**

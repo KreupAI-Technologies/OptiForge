@@ -41,6 +41,8 @@ export interface SmtpTarget {
   requireTls?: boolean;
 }
 
+export const NO_MAIL_SERVER =
+  'No email server is set up (SMTP_HOST, or your own server under Email settings)';
 const SEND_TIMEOUT_MS = 20_000;
 
 export function smtpTransportOptions(target: SmtpTarget, connectTo = target.host): any {
@@ -111,6 +113,16 @@ export class MailTransportService {
   /** Whether the platform server has at least a host configured. */
   platformConfigured(): boolean {
     return Boolean(this.config.get<string>('SMTP_HOST') ?? process.env.SMTP_HOST);
+  }
+
+  private hasServer(settings: EmailSettings | null): boolean {
+    return Boolean(settings?.useOwnServer && settings.host) || this.platformConfigured();
+  }
+
+  /** Whether mail of the current company can go out at all (a server, and sending not turned off). */
+  async canSend(): Promise<boolean> {
+    const settings = await this.settingsFor(TenantContext.companyId());
+    return settings?.sendingEnabled !== false && this.hasServer(settings);
   }
 
   async settingsFor(companyId: string | undefined): Promise<EmailSettings | null> {
@@ -184,6 +196,9 @@ export class MailTransportService {
 
   /** Sends through explicit settings (used by the settings page's test). */
   async deliver(settings: EmailSettings | null, mail: OutgoingMail): Promise<MailResult> {
+    if (!this.hasServer(settings)) {
+      return { status: 'skipped', server: 'platform', error: NO_MAIL_SERVER };
+    }
     let server: EmailLogServer = settings?.useOwnServer && settings.host ? 'company' : 'platform';
     try {
       const target = this.targetFrom(settings);

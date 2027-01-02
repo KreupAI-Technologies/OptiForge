@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { useRecordActivity, useLinkedActivities, openMailTo, openTel } from '@/components/crm/use-record-activity';
+import { addressText, useCrmCustomer } from '@/hooks/use-crm-customer';
 import { lookup } from '@/lib/lookup';
 
 interface Contact {
@@ -44,7 +45,24 @@ interface Contact {
   status: 'active' | 'inactive' | 'pending';
   lastContact: string;
   createdAt: string;
+  customerId: string;
+  address: string;
+  birthday: string;
+  assistant: string;
+  assistantPhone: string;
+  linkedIn: string;
+  twitter: string;
+  facebook: string;
+  preferredContactMethod: string;
+  tags: string[];
+  notes: string;
 }
+
+const NOT_SET = 'Not set';
+
+/** A profile link from a full address or a bare handle. */
+const profileUrl = (value: string, base: string) =>
+  /^https?:\/\//i.test(value) ? value : `${base}${value.replace(/^@/, '')}`;
 
 interface ContactActivity {
   id: string;
@@ -76,6 +94,17 @@ const emptyContact: Contact = {
   status: 'active',
   lastContact: '',
   createdAt: '',
+  customerId: '',
+  address: '',
+  birthday: '',
+  assistant: '',
+  assistantPhone: '',
+  linkedIn: '',
+  twitter: '',
+  facebook: '',
+  preferredContactMethod: '',
+  tags: [],
+  notes: '',
 };
 
 const activityIcons = {
@@ -122,6 +151,14 @@ export default function ViewContactPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const customer = useCrmCustomer({ id: contact.customerId, name: contact.company });
+  const website = customer?.website ?? '';
+  const profiles = [
+    { name: 'LinkedIn', value: contact.linkedIn, base: 'https://www.linkedin.com/in/', icon: Linkedin },
+    { name: 'Twitter', value: contact.twitter, base: 'https://twitter.com/', icon: Twitter },
+    { name: 'Facebook', value: contact.facebook, base: 'https://www.facebook.com/', icon: Facebook },
+  ].filter((p) => p.value);
+
   const [activeTab, setActiveTab] = useState<'overview' | 'communication' | 'details'>('overview');
 
   useEffect(() => {
@@ -157,8 +194,19 @@ export default function ViewContactPage() {
             company: data.customerName ?? (data as any).company ?? (data as any).companyName ?? '',
             contactType,
             status,
-            lastContact: data.lastContactDate ?? (data as any).lastContact ?? data.updatedAt ?? '',
+            lastContact: data.lastContactDate ?? '',
             createdAt: data.createdAt ?? '',
+            customerId: data.customerId ?? '',
+            address: addressText(data),
+            birthday: (data as any).birthday ?? '',
+            assistant: (data as any).assistant ?? '',
+            assistantPhone: (data as any).assistantPhone ?? '',
+            linkedIn: data.linkedIn ?? '',
+            twitter: (data as any).twitter ?? '',
+            facebook: (data as any).facebook ?? '',
+            preferredContactMethod: (data as any).preferredContactMethod ?? '',
+            tags: Array.isArray((data as any).tags) ? (data as any).tags : [],
+            notes: (data as any).notes ?? '',
           });
         }
       } catch (e) {
@@ -373,8 +421,7 @@ export default function ViewContactPage() {
                   <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
                   <div className="flex-1">
                     <p className="text-xs font-medium text-gray-500">Address</p>
-                    <p className="text-sm text-gray-900">456 Business Park Drive, Suite 200</p>
-                    <p className="text-sm text-gray-900">San Francisco, CA 94105</p>
+                    <p className="text-sm text-gray-900">{contact.address || NOT_SET}</p>
                   </div>
                 </div>
               </div>
@@ -396,13 +443,17 @@ export default function ViewContactPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Industry</p>
-                  <p className="text-sm text-gray-900">Kitchen Design & Manufacturing</p>
+                  <p className="text-sm text-gray-900">{customer?.industry || NOT_SET}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Website</p>
-                  <a href="https://www.premierkitchen.com" target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">
-                    www.premierkitchen.com
-                  </a>
+                  {website ? (
+                    <a href={profileUrl(website, 'https://')} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-600 hover:underline">
+                      {website.replace(/^https?:\/\//, '')}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-gray-900">{NOT_SET}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -439,7 +490,7 @@ export default function ViewContactPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Birthday</p>
-                  <p className="text-sm text-gray-900">June 15, 1985</p>
+                  <p className="text-sm text-gray-900">{contact.birthday ? dateText(contact.birthday) : NOT_SET}</p>
                 </div>
               </div>
             </div>
@@ -588,11 +639,15 @@ export default function ViewContactPage() {
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Assistant Name</p>
-                    <p className="text-sm font-semibold text-gray-900">Emily Rodriguez</p>
+                    <p className="text-sm font-semibold text-gray-900">{contact.assistant || NOT_SET}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Assistant Phone</p>
-                    <a href="tel:+15552345678" className="text-sm text-blue-600 hover:underline">+1 (555) 234-5678</a>
+                    {contact.assistantPhone ? (
+                      <a href={`tel:${contact.assistantPhone}`} className="text-sm text-blue-600 hover:underline">{contact.assistantPhone}</a>
+                    ) : (
+                      <p className="text-sm text-gray-900">{NOT_SET}</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -600,34 +655,20 @@ export default function ViewContactPage() {
               <div className="md:col-span-2">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">Social Media Profiles</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
+                  {profiles.length === 0 && <p className="text-sm text-gray-500">{NOT_SET}</p>}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                    <a
-                      href="https://linkedin.com/in/sarah-williams"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center space-x-2 text-blue-600 hover:text-blue-800"
-                    >
-                      <Linkedin className="h-4 w-4" />
-                      <span className="text-sm font-medium">LinkedIn Profile</span>
-                    </a>
-                    <a
-                      href="https://twitter.com/sarahwilliams"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center space-x-2 text-blue-400 hover:text-blue-600"
-                    >
-                      <Twitter className="h-4 w-4" />
-                      <span className="text-sm font-medium">Twitter Profile</span>
-                    </a>
-                    <a
-                      href="https://facebook.com/sarah.williams"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center space-x-2 text-blue-700 hover:text-blue-900"
-                    >
-                      <Facebook className="h-4 w-4" />
-                      <span className="text-sm font-medium">Facebook Profile</span>
-                    </a>
+                    {profiles.map(({ name, value, base, icon: Icon }) => (
+                      <a
+                        key={name}
+                        href={profileUrl(value, base)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center space-x-2 text-blue-600 hover:text-blue-800"
+                      >
+                        <Icon className="h-4 w-4" />
+                        <span className="text-sm font-medium">{name}</span>
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -637,11 +678,7 @@ export default function ViewContactPage() {
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2">
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Preferred Contact Method</p>
-                    <p className="text-sm font-semibold text-gray-900">Email</p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-gray-500 mb-1">Best Time to Contact</p>
-                    <p className="text-sm text-gray-900">Weekdays, 9 AM - 5 PM PST</p>
+                    <p className="text-sm font-semibold text-gray-900">{contact.preferredContactMethod || NOT_SET}</p>
                   </div>
                 </div>
               </div>
@@ -649,19 +686,14 @@ export default function ViewContactPage() {
               <div className="md:col-span-2">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">Tags</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
+                  {contact.tags.length === 0 && <p className="text-sm text-gray-500">No tags</p>}
                   <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
-                      <Tag className="h-3 w-3 mr-1" />
-                      VIP
-                    </span>
-                    <span className="inline-flex items-center px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
-                      <Tag className="h-3 w-3 mr-1" />
-                      Decision Maker
-                    </span>
-                    <span className="inline-flex items-center px-1.5 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">
-                      <Tag className="h-3 w-3 mr-1" />
-                      Procurement
-                    </span>
+                    {contact.tags.map((tag) => (
+                      <span key={tag} className="inline-flex items-center px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                        <Tag className="h-3 w-3 mr-1" />
+                        {tag}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -669,11 +701,7 @@ export default function ViewContactPage() {
               <div className="md:col-span-2">
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">Notes</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
-                  <p className="text-sm text-gray-700 leading-relaxed">
-                    Key decision maker for kitchen procurement. Prefers detailed product specifications and competitive pricing.
-                    Has a strong focus on quality and reliability. Currently evaluating suppliers for their Q4 budget allocation.
-                    Interested in long-term partnership opportunities with volume discount pricing.
-                  </p>
+                  <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-line">{contact.notes || 'No notes'}</p>
                 </div>
               </div>
             </div>

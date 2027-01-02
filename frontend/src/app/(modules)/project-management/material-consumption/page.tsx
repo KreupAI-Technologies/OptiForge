@@ -20,6 +20,10 @@ import {
  AddCommentsModal,
  GenerateVarianceReportModal,
 } from '@/components/project-management/MaterialConsumptionModals';
+import { currentActorName } from '@/lib/current-actor';
+import { localDay } from '@/lib/local-day';
+import { inNamedPeriod } from '@/lib/periods';
+import { exportReport } from '@/lib/report-export';
 import { compactMoney, currencySign } from '@/lib/currency';
 
 interface MaterialConsumption {
@@ -43,7 +47,9 @@ interface MaterialConsumption {
  receivedBy: string;
  warehouseLocation: string;
  remarks: string;
- status: 'Within Budget' | 'Overused' | 'Critical';
+ returnedQty?: number;
+ comments?: string[];
+ status: 'Within Budget' | 'Over Budget' | 'Critical';
 }
 
 export default function MaterialConsumptionPage() {
@@ -79,7 +85,7 @@ export default function MaterialConsumptionPage() {
  const stats = {
   totalConsumptions: consumptions.length,
   withinBudget: consumptions.filter(m => m.status === 'Within Budget').length,
-  overused: consumptions.filter(m => m.status === 'Overused').length,
+  overused: consumptions.filter(m => m.status === 'Over Budget').length,
   critical: consumptions.filter(m => m.status === 'Critical').length,
   totalCost: consumptions.reduce((sum, m) => sum + (Number(m.totalCost) || 0), 0),
   avgVariance: (consumptions.reduce((sum, m) => sum + Math.abs(m.variancePercent), 0) / (consumptions.length || 1)).toFixed(2),
@@ -132,31 +138,15 @@ export default function MaterialConsumptionPage() {
   setSelectedConsumption(consumption);
  };
 
- const handleApprove = async (data: any) => {
-  if (selectedConsumption) {
-   try {
-    await projectManagementService.updateMaterialConsumption(selectedConsumption.id, { status: 'approved', ...data } as any);
-    loadConsumptions();
-   } catch (err) {
-    alert(err instanceof Error ? err.message : 'Failed to approve consumption');
-   }
-  }
-  setShowApproveModal(false);
-  setSelectedConsumption(null);
- };
+ const handleApprove = (data: { approvalNotes: string }) => runSave(
+  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, { approval: 'Approved', approvalNotes: data.approvalNotes }),
+  () => { setShowApproveModal(false); setSelectedConsumption(null); },
+ );
 
- const handleReject = async (data: any) => {
-  if (selectedConsumption) {
-   try {
-    await projectManagementService.updateMaterialConsumption(selectedConsumption.id, { status: 'rejected', ...data } as any);
-    loadConsumptions();
-   } catch (err) {
-    alert(err instanceof Error ? err.message : 'Failed to reject consumption');
-   }
-  }
-  setShowRejectModal(false);
-  setSelectedConsumption(null);
- };
+ const handleReject = (data: { reason: string }) => runSave(
+  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, { approval: 'Rejected', rejectionReason: data.reason }),
+  () => { setShowRejectModal(false); setSelectedConsumption(null); },
+ );
 
  // Bulk import: parse the selected CSV file (header row + rows) and POST every
  // row in one call to /material-consumption/bulk, then reload the table.
@@ -210,23 +200,64 @@ export default function MaterialConsumptionPage() {
   setShowExportModal(false);
  };
 
- const handleReturn = (data: any) => runSave(
-  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, data),
-  () => { setShowReturnModal(false); setSelectedConsumption(null); },
- );
+ const handleReturn = (data: { returnQty: string; reason: string }) => {
+  const row = selectedConsumption!;
+  const back = Number(data.returnQty);
+  if (!(back > 0) || back > Number(row.consumedQty)) {
+   alert(`Enter a quantity between 0 and ${row.consumedQty}.`);
+   return;
+  }
+  return runSave(
+   () => projectManagementService.updateMaterialConsumption(row.id, {
+    consumedQty: Number(row.consumedQty) - back,
+    returnedQty: (Number(row.returnedQty) || 0) + back,
+    returnReason: data.reason,
+   }),
+   () => { setShowReturnModal(false); setSelectedConsumption(null); },
+  );
+ };
 
- const handleAdjustQuantity = (data: any) => runSave(
-  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, data),
-  () => { setShowAdjustModal(false); setSelectedConsumption(null); },
- );
+ const handleAdjustQuantity = (data: { newQty: string; adjustmentReason: string }) => {
+  if (data.newQty.trim() === '' || !(Number(data.newQty) >= 0)) {
+   alert('Enter the corrected quantity.');
+   return;
+  }
+  return runSave(
+   () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, {
+    consumedQty: Number(data.newQty),
+    adjustmentReason: data.adjustmentReason,
+   }),
+   () => { setShowAdjustModal(false); setSelectedConsumption(null); },
+  );
+ };
 
- const handleAddComments = (data: any) => runSave(
-  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, data),
+ const handleAddComments = ({ comment }: { comment: string }) => runSave(
+  () => projectManagementService.updateMaterialConsumption(selectedConsumption!.id, {
+   comments: [...(selectedConsumption!.comments ?? []), `${localDay()} ${currentActorName()}: ${comment.trim()}`],
+  }),
   () => { setShowCommentsModal(false); setSelectedConsumption(null); },
  );
 
- const handleGenerateVarianceReport = (_data: any) => {
-  exportToCsv('material-variance-report', filteredConsumptions as unknown as Record<string, unknown>[]);
+ const handleGenerateVarianceReport = ({ reportType, dateRange }: { reportType: string; dateRange: string }) => {
+  const rows = filteredConsumptions.filter((c) => inNamedPeriod(c.date, dateRange));
+  const row = (c: MaterialConsumption) => ({
+   date: c.date, project: c.projectName, material: c.materialName, unit: c.unit,
+   planned: c.plannedQty, consumed: c.consumedQty, variance: c.variance, variancePercent: c.variancePercent,
+   totalCost: c.totalCost, status: c.status,
+  });
+  const total = (key: 'plannedQty' | 'consumedQty' | 'totalCost', list: MaterialConsumption[]) =>
+   list.reduce((sum, c) => sum + (Number(c[key]) || 0), 0);
+  const projects = [...new Set(rows.map((c) => c.projectName))];
+  exportReport(`Material variance ${dateRange}`, {
+   records: rows.length,
+   overBudget: rows.filter((c) => Number(c.variance) < 0).length,
+   totalCost: total('totalCost', rows),
+   byProject: projects.map((project) => {
+    const list = rows.filter((c) => c.projectName === project);
+    return { project, records: list.length, planned: total('plannedQty', list), consumed: total('consumedQty', list), totalCost: total('totalCost', list) };
+   }),
+   ...(reportType === 'Summary' ? {} : { materials: rows.map(row) }),
+  });
   setShowVarianceReportModal(false);
  };
 
@@ -275,7 +306,7 @@ export default function MaterialConsumptionPage() {
   switch (status) {
    case 'Within Budget':
     return 'bg-green-100 text-green-800';
-   case 'Overused':
+   case 'Over Budget':
     return 'bg-yellow-100 text-yellow-800';
    case 'Critical':
     return 'bg-red-100 text-red-800';
@@ -361,7 +392,7 @@ export default function MaterialConsumptionPage() {
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
-       <p className="text-sm text-gray-600">Overused</p>
+       <p className="text-sm text-gray-600">Over Budget</p>
        <p className="text-xl font-semibold text-yellow-600">{stats.overused}</p>
       </div>
       <TrendingUp className="h-5 w-5 text-yellow-600" />
@@ -420,7 +451,7 @@ export default function MaterialConsumptionPage() {
       >
        <option value="all">All Status</option>
        <option value="Within Budget">Within Budget</option>
-       <option value="Overused">Overused</option>
+       <option value="Over Budget">Over Budget</option>
        <option value="Critical">Critical</option>
       </select>
      </div>

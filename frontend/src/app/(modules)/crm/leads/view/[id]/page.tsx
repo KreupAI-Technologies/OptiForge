@@ -43,6 +43,9 @@ interface Lead {
   assignedTo: string;
   createdAt: string;
   lastContact: string;
+  title?: string;
+  industry?: string;
+  productInterest?: string[];
 }
 
 interface LeadActivity {
@@ -177,6 +180,9 @@ export default function ViewLeadPage() {
             assignedTo: data.assignedTo ?? data.owner ?? data.assignedToName ?? '',
             createdAt: data.createdAt ?? data.createdDate ?? '',
             lastContact: data.lastContact ?? data.lastContactDate ?? data.updatedAt ?? '', currency: data.currency,
+            title: data.title ?? '',
+            industry: data.industry ?? '',
+            productInterest: [data.productInterest, data.customProducts].flat().filter((x: unknown): x is string => typeof x === 'string' && !!x),
           });
         }
       } catch (e) {
@@ -445,7 +451,7 @@ export default function ViewLeadPage() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">Industry</p>
-                  <p className="text-sm text-gray-900">Manufacturing</p>
+                  <p className="text-sm text-gray-900">{lead.industry || 'Not set'}</p>
                 </div>
               </div>
             </div>
@@ -624,7 +630,7 @@ export default function ViewLeadPage() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-gray-500 mb-1">Job Title</p>
-                    <p className="text-sm text-gray-900">VP of Operations</p>
+                    <p className="text-sm text-gray-900">{lead.title || 'Not set'}</p>
                   </div>
                 </div>
               </div>
@@ -647,9 +653,10 @@ export default function ViewLeadPage() {
                 <h3 className="text-sm font-semibold text-gray-900 mb-2">Product Interest</h3>
                 <div className="bg-gray-50 rounded-lg p-3">
                   <div className="flex flex-wrap gap-2">
-                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Modular Kitchen Solutions</span>
-                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Kitchen Countertops</span>
-                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">Kitchen Cabinets & Storage</span>
+                    {(lead.productInterest ?? []).length === 0 && <span className="text-sm text-gray-500">Not set</span>}
+                    {(lead.productInterest ?? []).map((product) => (
+                      <span key={product} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">{product}</span>
+                    ))}
                   </div>
                 </div>
               </div>

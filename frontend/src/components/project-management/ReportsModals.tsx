@@ -101,7 +101,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, template }: G
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <FileText className="h-4 w-4" />
@@ -304,7 +304,6 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
   const [format, setFormat] = useState('PDF');
   const [recipients, setRecipients] = useState<string[]>([]);
   const [emailRecipient, setEmailRecipient] = useState('');
-  const [autoDeliver, setAutoDeliver] = useState(true);
 
   const addRecipient = () => {
     if (emailRecipient && !recipients.includes(emailRecipient)) {
@@ -326,7 +325,6 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
       scheduleTime,
       format,
       recipients,
-      autoDeliver,
     });
     onClose();
   };
@@ -473,18 +471,6 @@ export function ScheduleReportModal({ isOpen, onClose, onSchedule }: ScheduleRep
             </div>
           </div>
 
-          {/* Auto Deliver Option */}
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <label className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                checked={autoDeliver}
-                onChange={(e) => setAutoDeliver(e.target.checked)}
-                className="h-4 w-4 text-green-600 rounded"
-              />
-              <span className="text-sm text-gray-700 font-medium">Automatically deliver report to recipients</span>
-            </label>
-          </div>
 
           {/* Schedule Summary */}
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
@@ -578,7 +564,7 @@ export function CustomizeTemplateModal({ isOpen, onClose, template, onSave }: Cu
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <Settings className="h-4 w-4" />
@@ -774,7 +760,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <Eye className="h-4 w-4" />
@@ -952,9 +938,6 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
   const [recipients, setRecipients] = useState<string[]>([]);
   const [emailRecipient, setEmailRecipient] = useState('');
   const [message, setMessage] = useState('');
-  const [expiryDays, setExpiryDays] = useState('7');
-  const [requirePassword, setRequirePassword] = useState(false);
-  const [password, setPassword] = useState('');
   const [copied, setCopied] = useState(false);
   // Link to the report inside the app; whoever opens it signs in and needs access.
   const shareUrl =
@@ -977,8 +960,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
       method: shareMethod,
       recipients,
       message,
-      expiryDays: shareMethod === 'link' ? expiryDays : undefined,
-      password: requirePassword ? password : undefined,
+      link: shareUrl,
     });
     onClose();
   };
@@ -1074,43 +1056,8 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
           {/* Link Sharing Options */}
           {shareMethod === 'link' && (
             <>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Link Expiration</label>
-                <select
-                  value={expiryDays}
-                  onChange={(e) => setExpiryDays(e.target.value)}
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                >
-                  <option value="1">1 Day</option>
-                  <option value="7">7 Days</option>
-                  <option value="30">30 Days</option>
-                  <option value="never">Never Expires</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="flex items-center space-x-2 mb-3">
-                  <input
-                    type="checkbox"
-                    checked={requirePassword}
-                    onChange={(e) => setRequirePassword(e.target.checked)}
-                    className="h-4 w-4 text-indigo-600 rounded"
-                  />
-                  <span className="text-sm font-semibold text-gray-700">Require password to access</span>
-                </label>
-                {requirePassword && (
-                  <input
-                    type="text"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter access password..."
-                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  />
-                )}
-              </div>
-
               <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
-                <p className="text-sm text-gray-700 mb-2 font-medium">Shareable Link:</p>
+                <p className="text-sm text-gray-700 mb-2 font-medium">Link (whoever opens it signs in first):</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1153,7 +1100,7 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
             onClick={handleSubmit}
             disabled={shareMethod === 'email' && recipients.length === 0}
           >
-            Share Report
+            {shareMethod === 'email' ? 'Write E-mail' : 'Copy Link'}
           </Button>
         </div>
       </div>
@@ -1361,7 +1308,6 @@ interface ReportComparisonModalProps {
 export function ReportComparisonModal({ isOpen, onClose, reports }: ReportComparisonModalProps) {
   const [report1, setReport1] = useState('');
   const [report2, setReport2] = useState('');
-  const [comparisonType, setComparisonType] = useState('sidebyside');
 
   if (!isOpen) return null;
 
@@ -1370,7 +1316,7 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <BarChart3 className="h-4 w-4" />
@@ -1408,18 +1354,6 @@ export function ReportComparisonModal({ isOpen, onClose, reports }: ReportCompar
                 {reports.map(r => (
                   <option key={r.id} value={r.id}>{r.reportName}</option>
                 ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">View Mode</label>
-              <select
-                value={comparisonType}
-                onChange={(e) => setComparisonType(e.target.value)}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="sidebyside">Side by Side</option>
-                <option value="overlay">Overlay</option>
-                <option value="difference">Difference Only</option>
               </select>
             </div>
           </div>
@@ -1743,7 +1677,7 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex justify-between items-center rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <TrendingUp className="h-4 w-4" />

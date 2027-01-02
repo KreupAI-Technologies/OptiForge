@@ -7,6 +7,7 @@ import { History, Database, User, Settings, FileText, Shield, Edit, Trash2, Filt
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService } from '@/services/it-admin.service';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface SystemChangeLog {
   id: string;
@@ -50,7 +51,7 @@ const SystemChangesAuditPage = () => {
   const [filterImpact, setFilterImpact] = useState('all');
   const [filterApproval, setFilterApproval] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateRange, setDateRange] = useState('today');
+  const [dateRange, setDateRange] = useState('all');
   const [selectedChange, setSelectedChange] = useState<SystemChangeLog | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
@@ -70,7 +71,7 @@ const SystemChangesAuditPage = () => {
   useEffect(() => {
     const loadChanges = async () => {
       try {
-        const res = await ItAdminService.getAuditLogs({ limit: '100' });
+        const res = await ItAdminService.getAuditLogs({ limit: '500' });
         const logs = Array.isArray(res?.data) ? res.data : [];
         const mapped: SystemChangeLog[] = logs.map((log) => ({
           id: log.id,
@@ -121,7 +122,7 @@ const SystemChangesAuditPage = () => {
     const matchesSearch = (change.userName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (change.targetEntity ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (change.changeId ?? '').toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesType && matchesImpact && matchesApproval && matchesSearch;
+    return matchesCategory && matchesType && matchesImpact && matchesApproval && matchesSearch && inNamedPeriod(change.timestamp, dateRange);
   });
 
   const getImpactColor = (impact: string) => {
@@ -307,11 +308,11 @@ const SystemChangesAuditPage = () => {
             onChange={(e) => setDateRange(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
+            <option value="all">All Dates</option>
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
-            <option value="week">Last 7 Days</option>
-            <option value="month">Last 30 Days</option>
-            <option value="custom">Custom Range</option>
+            <option value="last-7-days">Last 7 Days</option>
+            <option value="last-30-days">Last 30 Days</option>
           </select>
           <select
             value={filterCategory}
@@ -444,7 +445,7 @@ const SystemChangesAuditPage = () => {
       {/* Details Modal */}
       {selectedChange && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-auto">
             <div className="flex items-center justify-between p-3 border-b border-gray-200">
               <h3 className="text-sm font-semibold text-gray-900">Change Details</h3>
               <Button

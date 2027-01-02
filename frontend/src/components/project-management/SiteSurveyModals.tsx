@@ -3,11 +3,23 @@
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { X, Camera, FileText, AlertTriangle, CheckCircle, Download } from 'lucide-react';
-import { exportToCsv } from '@/lib/export';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
+import { exportReport } from '@/lib/report-export';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { listStart } from '@/lib/option-lists';
+
+export const SURVEY_PHOTO_ENTITY = 'site_survey_photo';
+export const SURVEY_DRAWING_ENTITY = 'site_survey_drawing';
+
+export interface SurveyReportSections {
+  includeMeasurements: boolean;
+  includePhotos: boolean;
+  includeDrawings: boolean;
+  includeIssues: boolean;
+  includeRecommendations: boolean;
+}
 
 // ==================== 1. Schedule Survey Modal ====================
 interface ScheduleSurveyModalProps {
@@ -37,7 +49,7 @@ export function ScheduleSurveyModal({ isOpen, onClose, onSchedule }: ScheduleSur
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-[9999] p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -219,7 +231,7 @@ export function EditSurveyModal({ isOpen, onClose, onEdit, survey }: EditSurveyM
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-[9999] p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -491,7 +503,7 @@ export function UpdateMeasurementsModal({ isOpen, onClose, onUpdate, survey }: U
 interface UploadPhotosModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (files: FileList) => void;
+  onUpload: (files: FileList, category: string) => void;
   survey: any;
 }
 
@@ -534,7 +546,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, survey }: UploadP
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
             <Camera className="w-4 h-4 text-gray-600 mb-2" />
             <p className="text-sm text-gray-600 mb-2">
-              Drag and drop photos here, or click to select files
+              Choose the photos to store with this survey
             </p>
             <input
               type="file"
@@ -577,7 +589,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, survey }: UploadP
             Cancel
           </Button>
           <Button
-            onClick={() => selectedFiles && onUpload(selectedFiles)}
+            onClick={() => selectedFiles && onUpload(selectedFiles, category)}
             disabled={!selectedFiles}
           >
             Upload Photos ({selectedFiles ? selectedFiles.length : 0})
@@ -592,7 +604,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, survey }: UploadP
 interface AddDrawingsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (files: FileList) => void;
+  onAdd: (files: FileList, drawingType: string) => void;
   survey: any;
 }
 
@@ -675,7 +687,7 @@ export function AddDrawingsModal({ isOpen, onClose, onAdd, survey }: AddDrawings
             Cancel
           </Button>
           <Button
-            onClick={() => selectedFiles && onAdd(selectedFiles)}
+            onClick={() => selectedFiles && onAdd(selectedFiles, drawingType)}
             disabled={!selectedFiles}
           >
             Upload Drawings ({selectedFiles ? selectedFiles.length : 0})
@@ -897,7 +909,7 @@ export function AddIssuesModal({ isOpen, onClose, onAdd, survey }: AddIssuesModa
           </Button>
           <Button
             variant="destructive"
-            onClick={() => onAdd(issue)}
+            onClick={() => onAdd(severity ? `${severity}: ${issue.trim()}` : issue.trim())}
             disabled={!issue.trim()}
           >
             Add Issue
@@ -974,7 +986,7 @@ export function AddRecommendationsModal({ isOpen, onClose, onAdd, survey }: AddR
             Cancel
           </Button>
           <Button
-            onClick={() => onAdd(recommendation)}
+            onClick={() => onAdd(category ? `${category}: ${recommendation.trim()}` : recommendation.trim())}
             disabled={!recommendation.trim()}
           >
             Add Recommendation
@@ -1098,14 +1110,12 @@ interface GenerateReportModalProps {
 }
 
 export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateReportModalProps) {
-  const [formData, setFormData] = useState({
-    reportType: 'Full Survey',
+  const [formData, setFormData] = useState<SurveyReportSections>({
     includeMeasurements: true,
     includePhotos: true,
     includeDrawings: true,
     includeIssues: true,
     includeRecommendations: true,
-    format: 'PDF',
   });
 
   if (!isOpen) return null;
@@ -1126,20 +1136,6 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
         </div>
 
         <div className="p-3 space-y-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
-            <select
-              value={formData.reportType}
-              onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="Full Survey">Full Survey Report</option>
-              <option value="Summary">Summary Report</option>
-              <option value="Technical">Technical Details Only</option>
-              <option value="Issues">Issues & Recommendations</option>
-            </select>
-          </div>
-
           <div className="space-y-2">
             <label className="block text-sm font-medium text-gray-700 mb-2">Include in Report:</label>
             <label className="flex items-center space-x-2">
@@ -1189,18 +1185,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate }: GenerateRep
             </label>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Export Format</label>
-            <select
-              value={formData.format}
-              onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="PDF">PDF Document</option>
-              <option value="Word">Word Document</option>
-              <option value="Excel">Excel Spreadsheet</option>
-            </select>
-          </div>
+          <p className="text-xs text-gray-500">The report is downloaded as a spreadsheet file (CSV).</p>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
@@ -1335,14 +1320,20 @@ interface ViewFullDetailsModalProps {
 }
 
 /** Download one survey as a two-column (field, value) CSV report. */
-function downloadSurveyReport(survey: Record<string, unknown>) {
-  const rows = Object.entries(survey)
-    .filter(([, value]) => value === null || ['string', 'number', 'boolean'].includes(typeof value))
-    .map(([field, value]) => ({ field, value: value ?? '' }));
-  exportToCsv(`site-survey-${String(survey.surveyNumber ?? survey.id ?? 'report')}`, rows, [
-    { key: 'field', label: 'Field' },
-    { key: 'value', label: 'Value' },
-  ]);
+/** Downloads one survey: its own fields, then the chosen sections. */
+export function downloadSurveyReport(survey: object, sections?: SurveyReportSections) {
+  const { measurements, issues, recommendations, photosCount, drawingsCount, ...rest } = survey as Record<string, unknown>;
+  const list = (name: string, rows: unknown) => (Array.isArray(rows) ? rows : []).map((text) => ({ [name]: String(text) }));
+  const on = (key: keyof SurveyReportSections) => !sections || sections[key];
+  for (const key of ['id', 'companyId', 'projectId', 'createdAt', 'updatedAt']) delete rest[key];
+  exportReport(`Site survey ${String((survey as { surveyNumber?: string }).surveyNumber ?? '')}`.trim(), {
+    ...rest,
+    ...(on('includePhotos') ? { photosCount } : {}),
+    ...(on('includeDrawings') ? { drawingsCount } : {}),
+    ...(on('includeMeasurements') ? { measurements } : {}),
+    ...(on('includeIssues') ? { issues: list('issue', issues) } : {}),
+    ...(on('includeRecommendations') ? { recommendations: list('recommendation', recommendations) } : {}),
+  });
 }
 
 export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetailsModalProps) {
@@ -1350,7 +1341,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-[9999] p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gray-200 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div>
@@ -1523,6 +1514,14 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
               <p className="text-sm text-gray-600">Estimated Budget</p>
               <p className="text-xl font-semibold text-gray-900">{compactMoney(Number(survey.estimatedBudget) || 0)}</p>
             </div>
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-gray-900">Photo files</h3>
+            <RecordAttachments entityType={SURVEY_PHOTO_ENTITY} entityId={survey.id} readOnly />
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-semibold text-gray-900">Drawing files</h3>
+            <RecordAttachments entityType={SURVEY_DRAWING_ENTITY} entityId={survey.id} readOnly />
           </div>
         </div>
 

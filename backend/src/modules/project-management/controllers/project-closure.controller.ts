@@ -18,7 +18,7 @@ export class ProjectClosureController {
 
   @Patch('sign/:id')
   signHandover(@Param('id') id: string, @Body() data: SignHandoverDto) {
-    return this.service.signHandover(id, data.signatory, data.title);
+    return this.service.signHandover(id, data.signatory, data.title, data.signatureData);
   }
 
   /** Rating and feedback after the client signed (signing already closed the project). */

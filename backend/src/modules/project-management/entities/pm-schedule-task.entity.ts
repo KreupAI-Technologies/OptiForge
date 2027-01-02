@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields('description', 'milestoneCategory', 'isCritical', 'dependencyType', 'lagDays')
 @Entity('pm_schedule_tasks')
 export class PmScheduleTaskEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -50,6 +52,10 @@ export class PmScheduleTaskEntity {
 
   @Column({ name: 'baselined_by', type: 'varchar', nullable: true })
   baselinedBy: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -24,14 +24,8 @@ import {
 
 // Import GRN Modals
 import {
-  CreateGRNModal,
-  QualityInspectionModal,
   AcceptRejectGRNModal,
-  PostToInventoryModal,
-  ViewGRNDetailsModal,
-  EditGRNModal,
   PrintGRNModal,
-  ExportGRNsModal,
   GRNHistoryModal,
   type GRNData
 } from '@/components/procurement/GRNModals'
@@ -57,6 +51,7 @@ interface GRN {
   qualityStatus: 'passed' | 'failed' | 'pending'
   discrepancyNotes?: string
   createdBy: string
+  posted: boolean
 }
 
 export default function ProcurementGRNPage() {
@@ -71,14 +66,8 @@ export default function ProcurementGRNPage() {
   const [vendorFilter, setVendorFilter] = useState('all')
 
   // Modal state management
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false)
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
-  const [isInspectionModalOpen, setIsInspectionModalOpen] = useState(false)
   const [isAcceptRejectModalOpen, setIsAcceptRejectModalOpen] = useState(false)
-  const [isPostToInventoryModalOpen, setIsPostToInventoryModalOpen] = useState(false)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [selectedGRN, setSelectedGRN] = useState<GRN | null>(null)
 
@@ -124,6 +113,7 @@ export default function ProcurementGRNPage() {
         rejectedQty: gr.totalQuantityRejected,
         invoiceValue: gr.totalAmount,
         status: mapStatus(gr.status),
+        posted: gr.status === 'Posted to Inventory',
         inspector: gr.qualityInspectorName || '-',
         inspectionDate: gr.items[0]?.qualityCheckDate?.split('T')[0],
         qualityStatus: mapQualityStatus(gr.status),
@@ -197,29 +187,11 @@ export default function ProcurementGRNPage() {
   }
 
   // Modal handlers
-  const handleView = (id: string) => {
-    const grn = grns.find(g => g.id === id)
-    if (grn) {
-      setSelectedGRN(grn)
-      setIsViewModalOpen(true)
-    }
-  }
+  const handleView = (id: string) => router.push(`/procurement/grn/view/${id}`)
 
-  const handleEdit = (id: string) => {
-    const grn = grns.find(g => g.id === id)
-    if (grn) {
-      setSelectedGRN(grn)
-      setIsEditModalOpen(true)
-    }
-  }
+  const handleEdit = (id: string) => router.push(`/procurement/grn/edit/${id}`)
 
-  const handleInspection = (id: string) => {
-    const grn = grns.find(g => g.id === id)
-    if (grn) {
-      setSelectedGRN(grn)
-      setIsInspectionModalOpen(true)
-    }
-  }
+  const handleInspection = (id: string) => router.push(`/procurement/grn/${id}/inspect`)
 
   const handleAcceptReject = (id: string) => {
     const grn = grns.find(g => g.id === id)
@@ -229,13 +201,6 @@ export default function ProcurementGRNPage() {
     }
   }
 
-  const handlePostToInventory = (id: string) => {
-    const grn = grns.find(g => g.id === id)
-    if (grn) {
-      setSelectedGRN(grn)
-      setIsPostToInventoryModalOpen(true)
-    }
-  }
 
   const handlePrint = (id: string) => {
     const grn = grns.find(g => g.id === id)
@@ -253,39 +218,9 @@ export default function ProcurementGRNPage() {
     }
   }
 
-  const handleExport = () => {
-    setIsExportModalOpen(true)
-  }
+  const handleExport = () => exportToCsv('goods-receipt-notes', filteredGRNs as unknown as Record<string, unknown>[])
 
-  const handleCreateGRN = () => {
-    setIsCreateModalOpen(true)
-  }
-
-  // Quality Inspection modal → qualityCheck endpoint
-  const handleInspectionSubmit = async (overallResult: 'passed' | 'failed' | 'conditional') => {
-    if (!selectedGRN) return
-    const result = overallResult === 'passed' ? 'Passed' : overallResult === 'failed' ? 'Failed' : 'Conditional Pass'
-    try {
-      setSubmitting(true)
-      setActionError(null)
-      if (result === 'Conditional Pass') {
-        // Part accepted, part rejected: record it line by line.
-        router.push(`/procurement/grn/${selectedGRN.id}/inspect`)
-        return
-      }
-      if (result === 'Passed') {
-        await goodsReceiptService.acceptAll(selectedGRN.id, selectedGRN.discrepancyNotes || undefined)
-      } else {
-        await goodsReceiptService.rejectAll(selectedGRN.id, selectedGRN.discrepancyNotes || 'Failed inspection')
-      }
-      setIsInspectionModalOpen(false)
-      await loadGRNs()
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to submit quality inspection')
-    } finally {
-      setSubmitting(false)
-    }
-  }
+  const handleCreateGRN = () => router.push('/procurement/grn/add')
 
   // Accept/Reject modal → qualityCheck (accept/reject) or returnToVendor
   const handleAcceptRejectSubmit = async (action: 'accept' | 'reject', reason: string) => {
@@ -309,14 +244,14 @@ export default function ProcurementGRNPage() {
     }
   }
 
-  // Post to Inventory modal → postToInventory endpoint
-  const handlePostToInventorySubmit = async () => {
-    if (!selectedGRN) return
+  // Warehouse, bin and batch are on the receipt's own lines; posting only asks to confirm.
+  const handlePostToInventory = async (id: string) => {
+    const grn = grns.find(g => g.id === id)
+    if (!grn || !window.confirm(`Post ${grn.acceptedQty} accepted units of ${grn.grnNumber} to stock?`)) return
     try {
       setSubmitting(true)
       setActionError(null)
-      await goodsReceiptService.postToInventory(selectedGRN.id)
-      setIsPostToInventoryModalOpen(false)
+      await goodsReceiptService.postToInventory(grn.id)
       await loadGRNs()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to post to inventory')
@@ -622,7 +557,7 @@ export default function ProcurementGRNPage() {
                             <CheckCircle />
                           </Button>
                         )}
-                        {(grn.status === 'accepted' || grn.status === 'partially_accepted') && (
+                        {!grn.posted && (grn.status === 'accepted' || grn.status === 'partially_accepted') && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -665,81 +600,7 @@ export default function ProcurementGRNPage() {
       </div>
 
       {/* GRN Modals */}
-      <CreateGRNModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={() => {
-          // Full create flow (PO selection + line items) lives on the dedicated page.
-          setIsCreateModalOpen(false)
-          router.push('/procurement/grn/add')
-        }}
-      />
-
-      <ViewGRNDetailsModal
-        isOpen={isViewModalOpen}
-        onClose={() => setIsViewModalOpen(false)}
-        grn={selectedGRN ? {
-          id: selectedGRN.id,
-          grnNumber: selectedGRN.grnNumber,
-          poNumber: selectedGRN.poNumber,
-          vendorName: selectedGRN.vendorName,
-          receiptDate: selectedGRN.receiptDate,
-          itemsCount: selectedGRN.itemsCount,
-          orderedQty: selectedGRN.orderedQty,
-          receivedQty: selectedGRN.receivedQty,
-          acceptedQty: selectedGRN.acceptedQty,
-          rejectedQty: selectedGRN.rejectedQty,
-          invoiceValue: selectedGRN.invoiceValue,
-          status: selectedGRN.status,
-          inspector: selectedGRN.inspector,
-          inspectionDate: selectedGRN.inspectionDate,
-          qualityStatus: selectedGRN.qualityStatus,
-          discrepancyNotes: selectedGRN.discrepancyNotes
-        } as GRNData : null}
-      />
-
-      <EditGRNModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        grn={selectedGRN ? {
-          id: selectedGRN.id,
-          grnNumber: selectedGRN.grnNumber,
-          poNumber: selectedGRN.poNumber,
-          vendorName: selectedGRN.vendorName,
-          receiptDate: selectedGRN.receiptDate,
-          itemsCount: selectedGRN.itemsCount,
-          orderedQty: selectedGRN.orderedQty,
-          receivedQty: selectedGRN.receivedQty,
-          acceptedQty: selectedGRN.acceptedQty,
-          rejectedQty: selectedGRN.rejectedQty,
-          invoiceValue: selectedGRN.invoiceValue,
-          status: selectedGRN.status,
-          inspector: selectedGRN.inspector,
-          inspectionDate: selectedGRN.inspectionDate,
-          qualityStatus: selectedGRN.qualityStatus,
-          discrepancyNotes: selectedGRN.discrepancyNotes
-        } as GRNData : null}
-        onSubmit={() => {
-          // Full edit flow (line items + QC) lives on the dedicated page.
-          const id = selectedGRN?.id
-          setIsEditModalOpen(false)
-          if (id) router.push(`/procurement/grn/edit/${id}`)
-        }}
-      />
-
-      <QualityInspectionModal
-        isOpen={isInspectionModalOpen}
-        onClose={() => setIsInspectionModalOpen(false)}
-        grn={selectedGRN ? {
-          id: selectedGRN.id,
-          grnNumber: selectedGRN.grnNumber,
-          poNumber: selectedGRN.poNumber,
-          vendorName: selectedGRN.vendorName
-        } as GRNData : null}
-        onSubmit={(data) => handleInspectionSubmit(data.overallResult)}
-      />
-
-      <AcceptRejectGRNModal
+      <AcceptRejectGRNModal key={`AcceptRejectGRNModal-${isAcceptRejectModalOpen}`}
         isOpen={isAcceptRejectModalOpen}
         onClose={() => setIsAcceptRejectModalOpen(false)}
         grn={selectedGRN ? {
@@ -753,19 +614,6 @@ export default function ProcurementGRNPage() {
         } as GRNData : null}
         action="accept"
         onSubmit={(action, data) => handleAcceptRejectSubmit(action, data?.reason ?? '')}
-      />
-
-      <PostToInventoryModal
-        isOpen={isPostToInventoryModalOpen}
-        onClose={() => setIsPostToInventoryModalOpen(false)}
-        grn={selectedGRN ? {
-          id: selectedGRN.id,
-          grnNumber: selectedGRN.grnNumber,
-          poNumber: selectedGRN.poNumber,
-          vendorName: selectedGRN.vendorName,
-          acceptedQty: selectedGRN.acceptedQty
-        } as GRNData : null}
-        onSubmit={() => handlePostToInventorySubmit()}
       />
 
       <PrintGRNModal
@@ -785,15 +633,6 @@ export default function ProcurementGRNPage() {
           invoiceValue: selectedGRN.invoiceValue,
           status: selectedGRN.status
         } as GRNData : null}
-      />
-
-      <ExportGRNsModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        onSubmit={(_options: any) => {
-          exportToCsv('goods-receipt-notes', filteredGRNs as unknown as Record<string, unknown>[])
-          setIsExportModalOpen(false)
-        }}
       />
 
       <GRNHistoryModal

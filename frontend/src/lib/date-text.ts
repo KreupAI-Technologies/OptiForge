@@ -53,3 +53,10 @@ export const percentText = (part: number, total: number, digits = 0): string => 
   const share = (Number(part) / Number(total)) * 100;
   return (Number.isFinite(share) ? share : 0).toFixed(digits);
 };
+
+/** How far a deadline is: "12 days left", "due today" or "3 days overdue". */
+export const daysLeftText = (days: number): string => {
+  const n = Math.abs(days);
+  if (!n) return 'due today';
+  return `${n} ${n === 1 ? 'day' : 'days'} ${days > 0 ? 'left' : 'overdue'}`;
+};

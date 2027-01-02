@@ -25,7 +25,6 @@ import { currencySign } from '@/lib/currency';
 interface CloseTask {
     id: string;
     task: string;
-    category: 'Reconciliation' | 'Accruals' | 'Review' | 'Reporting';
     status: 'pending' | 'in_progress' | 'completed' | 'blocked';
     assignedTo: string;
     dueDate: string;
@@ -76,13 +75,11 @@ export default function PeriodClosePage() {
             const checklist: any[] = Array.isArray(current?.closingChecklist)
                 ? current.closingChecklist
                 : [];
-            const categories: CloseTask['category'][] = ['Reconciliation', 'Accruals', 'Review', 'Reporting'];
             const mappedTasks: CloseTask[] = checklist.map((c: any, i: number) => ({
                 id: String(i + 1),
                 task: c?.taskName ?? c?.task ?? `Task ${i + 1}`,
-                category: categories[i % categories.length],
                 status: c?.completed ? 'completed' : 'pending',
-                assignedTo: c?.completedBy ?? 'Finance Team',
+                assignedTo: c?.completed ? (c?.completedBy ?? 'Done') : 'Not done yet',
                 dueDate: current?.endDate ?? new Date().toISOString().slice(0, 10),
             }));
             // Closed periods → close history
@@ -169,7 +166,7 @@ export default function PeriodClosePage() {
                     <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
                         Period Close Operations
                     </h1>
-                    <p className="text-sm text-gray-600 mt-1">Manage month-end closing procedures for <span className="font-semibold text-gray-900">October 2025</span></p>
+                    <p className="text-sm text-gray-600 mt-1">Manage month-end closing procedures for <span className="font-semibold text-gray-900">{currentPeriod?.name ?? 'the next open period'}</span></p>
                 </div>
                 <div className="flex items-center gap-3">
                     {actionMessage && (
@@ -261,8 +258,6 @@ export default function PeriodClosePage() {
                                                 <div>
                                                     <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{task.task}</h3>
                                                     <p className="text-sm text-gray-500 flex items-center gap-2 mt-1">
-                                                        <span className="font-medium bg-gray-100 px-2 py-0.5 rounded text-xs">{task.category}</span>
-                                                        <span>•</span>
                                                         <span>{task.assignedTo}</span>
                                                     </p>
                                                 </div>

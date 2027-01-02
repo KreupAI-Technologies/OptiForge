@@ -7,6 +7,7 @@ import { Banknote, TrendingUp, TrendingDown, AlertCircle, CheckCircle, Package, 
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { fiscalYearOf } from '@/lib/periods';
 
 interface BudgetItem {
   id: string;
@@ -200,7 +201,7 @@ export default function ProjectBudgetPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Project Budget Management
         </h1>
-        <p className="text-gray-600 mt-2">Budget planning, allocation, and variance tracking by project and work package • FY 2025-26</p>
+        <p className="text-gray-600 mt-2">Budget planning, allocation, and variance tracking by project and work package • FY {fiscalYearOf(new Date())}</p>
       </div>
 
       {isLoading && (

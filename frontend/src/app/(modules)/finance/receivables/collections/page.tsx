@@ -26,14 +26,28 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { listStart } from '@/lib/option-lists';
+import { inNamedPeriod } from '@/lib/periods';
+import { dateText } from '@/lib/date-text';
 
+/** A customer's receivable account; activities are recorded against it. */
+interface Account {
+  id: string;
+  name: string;
+  code: string;
+  customerId: string;
+  overdue: number;
+  agent: string;
+}
+
+/** Money received from a customer (a receipt), with the account it belongs to. */
 interface Collection {
   id: string;
+  accountId?: string;
   collectionNumber: string;
   collectionDate: string;
   customerName: string;
   customerCode: string;
-  paymentMethod: 'Bank Transfer' | 'Cheque' | 'Cash' | 'Credit Card' | 'UPI' | 'DD';
+  paymentMethod: string;
   bankAccount: string;
   referenceNumber?: string;
   invoiceNumber?: string;
@@ -41,16 +55,25 @@ interface Collection {
   tdsDeducted: number;
   netCollection: number;
   status: 'Draft' | 'Pending Verification' | 'Verified' | 'Deposited' | 'Cleared' | 'Bounced' | 'Cancelled';
-  verifiedBy?: string;
-  verifiedDate?: string;
-  clearedDate?: string;
-  description: string;
-  costCenter?: string;
-  department?: string;
-  createdBy: string;
-  createdDate: string;
   followUpRequired: boolean;
-  collectionAgent: string; currency?: string;
+  collectionAgent: string;
+  currency?: string;
+}
+
+/** A receipt's payment status in the words of this list. */
+function collectionStatus(r: { status?: string; isBounced?: boolean }): Collection['status'] {
+  if (r.isBounced) return 'Bounced';
+  const map: Record<string, Collection['status']> = {
+    Submitted: 'Pending Verification',
+    Approved: 'Verified',
+    Processed: 'Deposited',
+    Reconciled: 'Cleared',
+    Bounced: 'Bounced',
+    Failed: 'Bounced',
+    Cancelled: 'Cancelled',
+    Refunded: 'Cancelled',
+  };
+  return map[r.status ?? ''] ?? 'Draft';
 }
 
 export default function CollectionsPage() {
@@ -59,7 +82,7 @@ export default function CollectionsPage() {
   const [methodFilter, setMethodFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
 
-  // Collections derived from AR customer accounts (overdue / last-collection data)
+  const [accounts, setAccounts] = useState<Account[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -133,37 +156,46 @@ export default function CollectionsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await FinanceService.getReceivables()) as any[];
-        const mapped: Collection[] = (raw ?? []).map((c, i) => {
-          const lastAmount = Number(c.lastCollectionAmount ?? 0);
-          const overdue = Number(c.overdueAmount ?? 0);
-          const status: Collection['status'] = overdue > 0 ? 'Pending Verification' : 'Cleared';
-          return {
-            id: c.id ?? `COL-${i}`,
-            collectionNumber: c.customerCode ?? c.customerId ?? `COL-${i}`,
-            collectionDate: c.lastCollectionDate ?? '',
-            customerName: c.customerName ?? '-',
-            customerCode: c.customerCode ?? c.customerId ?? '-',
-            paymentMethod: 'Bank Transfer',
-            bankAccount: '-',
-            referenceNumber: undefined,
-            invoiceNumber: undefined,
-            amount: lastAmount,
-            tdsDeducted: 0,
-            netCollection: lastAmount,
-            status,
-            verifiedBy: undefined,
-            verifiedDate: undefined,
-            clearedDate: c.lastCollectionDate ?? undefined,
-            description: `Outstanding: ${currencySign()}${Number(c.totalOutstanding ?? 0).toLocaleString()}`,
-            costCenter: undefined,
-            department: undefined,
-            createdBy: '-',
-            createdDate: c.lastCollectionDate ?? '',
-            followUpRequired: overdue > 0,
-            collectionAgent: c.collectionAgent ?? '-', currency: c.currency,
-          };
-        });
+        const [accountRows, paymentRows] = await Promise.all([
+          FinanceService.getReceivables() as Promise<any[]>,
+          FinanceService.getPayments(),
+        ]);
+        const known: Account[] = (accountRows ?? []).map((a) => ({
+          id: a.id,
+          name: a.customerName ?? '',
+          code: a.customerCode ?? '',
+          customerId: a.customerId ?? '',
+          overdue: Number(a.overdueAmount ?? 0),
+          agent: a.collectionAgent ?? '',
+        }));
+        const mapped: Collection[] = paymentRows
+          .filter((r) => r.paymentType === 'Receipt')
+          .map((r) => {
+            const account = known.find((a) => a.customerId === r.partyId) ?? known.find((a) => a.name === r.partyName);
+            const invoices = (Array.isArray(r.invoiceAllocations) ? r.invoiceAllocations : []).map((x: any) => x.invoiceNumber);
+            const tds = Number(r.tdsAmount ?? 0);
+            return {
+              id: r.id,
+              accountId: account?.id,
+              collectionNumber: r.paymentNumber ?? '',
+              collectionDate: r.paymentDate ?? '',
+              customerName: r.partyName ?? '-',
+              customerCode: account?.code ?? '',
+              paymentMethod: r.paymentMethod ?? '',
+              bankAccount: r.bankName ?? '',
+              referenceNumber: r.transactionReference ?? r.chequeNumber ?? undefined,
+              invoiceNumber: invoices.filter(Boolean).join(', ') || undefined,
+              amount: Number(r.amount ?? 0),
+              tdsDeducted: tds,
+              netCollection: Number(r.amount ?? 0) - tds,
+              status: collectionStatus(r),
+              followUpRequired: (account?.overdue ?? 0) > 0,
+              collectionAgent: account?.agent ?? '',
+              currency: r.currency,
+            };
+          })
+          .sort((a, b) => String(b.collectionDate).localeCompare(String(a.collectionDate)));
+        if (!cancelled) setAccounts(known);
         if (!cancelled) setCollections(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -209,7 +241,7 @@ export default function CollectionsPage() {
       (collection.invoiceNumber && (collection.invoiceNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = statusFilter === 'all' || collection.status === statusFilter;
     const matchesMethod = methodFilter === 'all' || collection.paymentMethod === methodFilter;
-    return matchesSearch && matchesStatus && matchesMethod;
+    return matchesSearch && matchesStatus && matchesMethod && inNamedPeriod(collection.collectionDate, dateFilter);
   });
 
   const handleExport = () => {
@@ -253,7 +285,7 @@ export default function CollectionsPage() {
     cleared: collections.filter(c => c.status === 'Cleared').length,
     pending: collections.filter(c => c.status === 'Pending Verification').length,
     bounced: collections.filter(c => c.status === 'Bounced').length,
-    followUpRequired: collections.filter(c => c.followUpRequired).length
+    followUpRequired: accounts.filter(a => a.overdue > 0).length
   };
 
   return (
@@ -333,7 +365,7 @@ export default function CollectionsPage() {
                 <AlertTriangle className="h-4 w-4 text-gray-400" />
               </div>
               <p className="text-xl font-semibold text-gray-900">{stats.followUpRequired}</p>
-              <p className="text-xs text-gray-600 mt-1">{stats.bounced} bounced</p>
+              <p className="text-xs text-gray-600 mt-1">Customers with overdue invoices; {stats.bounced} bounced</p>
             </div>
           </div>
 
@@ -372,12 +404,9 @@ export default function CollectionsPage() {
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
                 <option value="all">All Methods</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Cheque">Cheque</option>
-                <option value="Cash">Cash</option>
-                <option value="Credit Card">Credit Card</option>
-                <option value="UPI">UPI</option>
-                <option value="DD">Demand Draft</option>
+                {[...new Set(collections.map((c) => c.paymentMethod).filter(Boolean))].sort().map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
               </select>
 
               <select
@@ -428,7 +457,7 @@ export default function CollectionsPage() {
                       <td>
                         <div>
                           <div className="font-medium text-gray-900">{collection.collectionNumber}</div>
-                          <div className="text-xs text-gray-500">{collection.collectionDate}</div>
+                          <div className="text-xs text-gray-500">{dateText(collection.collectionDate)}</div>
                           {collection.referenceNumber && (
                             <div className="text-xs text-blue-600 mt-1">Ref: {collection.referenceNumber}</div>
                           )}
@@ -477,19 +506,21 @@ export default function CollectionsPage() {
                       </td>
                       <td className="text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <Link href={`/finance/receivables/view/${collection.id}`} title="Open customer account" aria-label="Open customer account" className="text-blue-600 hover:text-blue-800">
+                          {collection.accountId && (<>
+                          <Link href={`/finance/receivables/view/${collection.accountId}`} title="Open customer account" aria-label="Open customer account" className="text-blue-600 hover:text-blue-800">
                             <Eye className="h-4 w-4" />
                           </Link>
-                          <Link href={`/finance/receivables/edit/${collection.id}`} title="Edit customer account" aria-label="Edit customer account" className="text-green-600 hover:text-green-800">
+                          <Link href={`/finance/receivables/edit/${collection.accountId}`} title="Edit customer account" aria-label="Edit customer account" className="text-green-600 hover:text-green-800">
                             <Edit className="h-4 w-4" />
                           </Link>
                           <button
-                            onClick={() => openRecordModal(collection.id)}
+                            onClick={() => openRecordModal(collection.accountId)}
                             title="Record collection activity"
                             className="text-emerald-600 hover:text-emerald-800"
                           >
                             <Phone className="h-4 w-4" />
                           </button>
+                          </>)}
                         </div>
                       </td>
                     </tr>
@@ -569,9 +600,9 @@ export default function CollectionsPage() {
                   className="h-8 mt-1 w-full rounded border border-gray-300 px-2 text-sm"
                 >
                   <option value="">Select receivable…</option>
-                  {collections.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.customerName} ({c.customerCode})
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.code ? `${a.name} (${a.code})` : a.name}
                     </option>
                   ))}
                 </select>

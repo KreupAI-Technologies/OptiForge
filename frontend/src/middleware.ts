@@ -34,7 +34,16 @@ export function middleware(request: NextRequest) {
     }
 
     // 1. Define public routes that don't require authentication
-    const publicRoutes = ['/login', '/register', '/forgot-password', '/reset-password', '/offline'];
+    //    (/public and /external: pages a client opens from a link, without an account)
+    const publicRoutes = [
+        '/login',
+        '/register',
+        '/forgot-password',
+        '/reset-password',
+        '/offline',
+        '/public/',
+        '/external/',
+    ];
     const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
     // 2. Define static assets or API routes to skip

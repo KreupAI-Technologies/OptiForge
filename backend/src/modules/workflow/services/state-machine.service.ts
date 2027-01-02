@@ -132,9 +132,6 @@ export class StateMachineService {
     // Validate transition
     await this.validateTransition(projectId, fromPhase, toPhase);
 
-    // Execute pre-transition actions
-    await this.executePhaseActions(projectId, toPhase, 'pre');
-
     // Record transition
     const transition = this.transitionRepository.create({
       projectId,
@@ -152,9 +149,6 @@ export class StateMachineService {
 
     const updatedPhase = await this.phaseRepository.save(currentPhaseRecord);
 
-    // Execute post-transition actions
-    await this.executePhaseActions(projectId, toPhase, 'post');
-
     // Emit event
     this.eventEmitter.emit('workflow.phase.changed', {
       companyId: (updatedPhase as any).companyId ?? TenantContext.companyId() ?? null,
@@ -165,12 +159,6 @@ export class StateMachineService {
     });
 
     return updatedPhase;
-  }
-
-  private async executePhaseActions(projectId: string, phase: number, timing: 'pre' | 'post') {
-    // Placeholder for executing actions defined in configuration
-    // e.g., send notifications, create tasks, etc.
-    // This could call RuleEngineService
   }
 
   private async checkQualityGate(projectId: string, phase: number, gateType: string) {

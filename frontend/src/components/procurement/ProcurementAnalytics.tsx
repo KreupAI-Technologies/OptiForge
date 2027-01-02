@@ -654,14 +654,14 @@ const ProcurementAnalytics: React.FC = () => {
           setIsExportModalOpen(false);
         }}
       />
-      <ScheduleReportModal
+      <ScheduleReportModal key={`ScheduleReportModal-${isScheduleReportModalOpen}`}
         isOpen={isScheduleReportModalOpen}
         onClose={() => setIsScheduleReportModalOpen(false)}
         onSubmit={(d: ScheduledReport) => {
           void saveTemplate(d.reportName, d, { schedule: d.frequency || undefined }).then((ok) => ok && setIsScheduleReportModalOpen(false));
         }}
       />
-      <DashboardCustomizationModal
+      <DashboardCustomizationModal key={`DashboardCustomizationModal-${isDashboardCustomizationModalOpen}`}
         isOpen={isDashboardCustomizationModalOpen}
         onClose={() => setIsDashboardCustomizationModalOpen(false)}
         onSubmit={(d) => {

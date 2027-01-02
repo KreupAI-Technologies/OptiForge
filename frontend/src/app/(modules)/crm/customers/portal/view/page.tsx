@@ -16,6 +16,7 @@ import { Package, FileText, Banknote, MessageSquare, Download, TrendingUp, LogOu
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 import { listStart } from '@/lib/option-lists';
+import { rowMatches } from '@/lib/row-search';
 
 interface Order {
   id: string;
@@ -23,8 +24,9 @@ interface Order {
   date: string;
   status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   items: number;
+  lines: { name: string; quantity: number; unit: string; total: number }[];
   total: number;
-  trackingNumber?: string; currency?: string;
+  currency?: string;
 }
 
 interface Invoice {
@@ -78,6 +80,16 @@ interface Document {
   category: string;
 }
 
+/** The five steps a customer sees, from the status of the sales order. */
+function portalOrderStatus(status: unknown): Order['status'] {
+  const s = String(status ?? '').toLowerCase();
+  if (/cancel|reject/.test(s)) return 'cancelled';
+  if (/deliver|complete|closed|invoiced/.test(s) && !/partial/.test(s)) return 'delivered';
+  if (/ship|dispatch/.test(s)) return 'shipped';
+  if (/draft|pending/.test(s)) return 'pending';
+  return 'processing';
+}
+
 export default function CustomerPortalViewPage() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'orders' | 'invoices' | 'receipts' | 'statement' | 'support' | 'documents'>('dashboard');
   const [searchTerm, setSearchTerm] = useState('');
@@ -113,7 +125,7 @@ export default function CustomerPortalViewPage() {
 
   const [customerInfo, setCustomerInfo] = useState(customerInfoSeed);
   const [loadedOrders, setLoadedOrders] = useState<Order[]>([]);
-  // Orders come from the customer's quotes and support from tickets.
+  // Orders are the customer's sales orders; support comes from tickets.
   // Invoices, receipts and the statement come from Finance: the customer's
   // id is the party id on their invoices and payments. Documents have no
   // portal store, so that panel stays empty.
@@ -225,27 +237,35 @@ export default function CustomerPortalViewPage() {
           });
         }
 
-        // (b) related lists — orders from quotes, support from tickets.
-        const [quotesRaw, ticketsRaw] = await Promise.all([
-          crmService.customers.getQuotes(portalCustomerId).catch(() => []),
+        // (b) related lists — sales orders, support from tickets.
+        const [ordersRaw, ticketsRaw] = await Promise.all([
+          apiClient
+            .get<any>('/sales/orders', { params: { customerId: portalCustomerId } })
+            .then((r) => (Array.isArray(r.data) ? r.data : r.data?.data ?? []))
+            .catch(() => []),
           crmService.tickets.getAll({ customerId: portalCustomerId }).then((r: any) => (Array.isArray(r) ? r : r?.data ?? [])).catch(() => []),
         ]);
 
         if (!cancelled) {
           setLoadedOrders(
-            (quotesRaw as any[]).map((q, i) => ({
-              id: q.id ?? String(i),
-              orderNumber: q.quoteNumber ?? q.number ?? q.id ?? `Q-${i + 1}`,
-              date: (q.createdAt ?? '').toString().slice(0, 10),
-              status:
-                q.status === 'accepted'
-                  ? 'delivered'
-                  : q.status === 'rejected'
-                  ? 'cancelled'
-                  : 'processing',
-              items: Array.isArray(q.items) ? (q.items ?? []).length : Number(q.itemCount ?? 0),
-              total: Number(q.totalAmount ?? q.amount ?? 0), currency: q.currency,
-            })),
+            (ordersRaw as any[]).map((o, i) => {
+              const lines = (Array.isArray(o.items) ? o.items : []).map((l: any) => ({
+                name: l.itemName || l.description || l.itemCode || 'Item',
+                quantity: Number(l.quantity) || 0,
+                unit: l.unit ?? '',
+                total: Number(l.lineTotal) || 0,
+              }));
+              return {
+                id: o.id ?? String(i),
+                orderNumber: o.orderNumber ?? '',
+                date: String(o.orderDate ?? o.createdAt ?? '').slice(0, 10),
+                status: portalOrderStatus(o.status),
+                items: lines.length,
+                lines,
+                total: Number(o.totalAmount ?? 0),
+                currency: o.currency,
+              };
+            }),
           );
           setLoadedTickets(
             (ticketsRaw as any[]).map((t, i) => ({
@@ -275,6 +295,8 @@ export default function CustomerPortalViewPage() {
       cancelled = true;
     };
   }, [portalCustomerId]);
+
+  const shownOrders = loadedOrders.filter((o) => rowMatches(o, searchTerm));
 
   const getOrderStatusColor = (status: string) => {
     switch (status) {
@@ -765,7 +787,10 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {loadedOrders.map((order) => (
+                  {shownOrders.length === 0 && (
+                    <p className="p-3 text-sm text-gray-500">{searchTerm ? 'No orders match.' : 'No orders yet.'}</p>
+                  )}
+                  {shownOrders.map((order) => (
                     <div key={order.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between mb-2">
                         <div>
@@ -785,13 +810,6 @@ export default function CustomerPortalViewPage() {
                         </div>
                       </div>
 
-                      {order.trackingNumber && (
-                        <div className="bg-blue-50 rounded-lg p-3 mb-2">
-                          <div className="text-sm text-blue-900">
-                            Tracking Number: <span className="font-mono font-semibold">{order.trackingNumber}</span>
-                          </div>
-                        </div>
-                      )}
 
                       <div className="flex gap-2">
                         <Button
@@ -801,18 +819,6 @@ export default function CustomerPortalViewPage() {
                           <Eye />
                           View Details
                         </Button>
-                        {order.trackingNumber && (
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setToastMessage(`Tracking shipment ${order.trackingNumber}...`);
-                              setShowToast(true);
-                              setTimeout(() => setShowToast(false), 3000);
-                            }}
-                          >
-                            Track Shipment
-                          </Button>
-                        )}
                         <Button
                           variant="outline"
                           onClick={() => handleDownload('Order', order.id)}
@@ -1220,7 +1226,7 @@ export default function CustomerPortalViewPage() {
                 </div>
 
                 <div className="divide-y divide-gray-200">
-                  {loadedDocuments.map((document) => (
+                  {loadedDocuments.filter((d) => rowMatches(d, searchTerm)).map((document) => (
                     <div key={document.id} className="p-3 hover:bg-gray-50">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-2 flex-1">
@@ -1298,17 +1304,17 @@ export default function CustomerPortalViewPage() {
                   <p className="text-sm text-gray-600">Items</p>
                   <p className="text-base font-semibold">{selectedOrder.items}</p>
                 </div>
-                {selectedOrder.trackingNumber && (
-                  <div>
-                    <p className="text-sm text-gray-600">Tracking Number</p>
-                    <p className="text-base font-mono font-semibold">{selectedOrder.trackingNumber}</p>
-                  </div>
-                )}
               </div>
 
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-sm text-gray-600 mb-2">Order Items</p>
-                <p className="text-sm text-gray-500 italic">Item details would be displayed here</p>
+                {selectedOrder.lines.length === 0 && <p className="text-sm text-gray-500">This order has no items.</p>}
+                {selectedOrder.lines.map((line, i) => (
+                  <div key={i} className="flex justify-between gap-2 py-1 text-sm">
+                    <span>{line.name}</span>
+                    <span className="text-right text-gray-600">{line.quantity} {line.unit}, {currencySign(selectedOrder.currency)}{line.total.toLocaleString()}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -1372,7 +1378,13 @@ export default function CustomerPortalViewPage() {
 
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-sm text-gray-600 mb-2">Invoice Details</p>
-                <p className="text-sm text-gray-500 italic">Line items would be displayed here</p>
+                {(financeInvoices.get(selectedInvoice.id)?.lineItems ?? []).length === 0 && <p className="text-sm text-gray-500">This invoice has no lines.</p>}
+                {(financeInvoices.get(selectedInvoice.id)?.lineItems ?? []).map((line: any, i: number) => (
+                  <div key={i} className="flex justify-between gap-2 py-1 text-sm">
+                    <span>{line.productName || line.description || `Line ${i + 1}`}</span>
+                    <span className="text-right text-gray-600">{Number(line.quantity) || 0} {line.unit ?? ''}, {currencySign(financeInvoices.get(selectedInvoice.id)?.currency)}{(Number(line.amount) || 0).toLocaleString()}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -1472,7 +1484,7 @@ export default function CustomerPortalViewPage() {
       {/* Document View Modal */}
       {showDocumentModal && selectedDocument && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg p-3  w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg p-3 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-start mb-2">
               <div>
                 <h3 className="text-sm font-semibold">{selectedDocument.name}</h3>

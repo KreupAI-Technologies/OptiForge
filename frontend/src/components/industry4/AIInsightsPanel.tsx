@@ -301,10 +301,6 @@ function InsightCard({
               <Clock className="w-3.5 h-3.5" />
               Updated {insight.lastUpdated.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
             </span>
-            <span className="flex items-center gap-1">
-              <Brain className="w-3.5 h-3.5" />
-              ML Model v2.1
-            </span>
           </div>
         </div>
       )}

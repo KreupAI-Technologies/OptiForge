@@ -52,6 +52,12 @@ interface ImportConfig {
   companyScoped: boolean;
 }
 
+/** The warehouse master sends `code` and `name`; the other fields are the table's own. */
+export type WarehouseBody = Omit<
+  Partial<Prisma.WarehouseUncheckedCreateInput>,
+  'id' | 'warehouseCode' | 'warehouseName'
+> & { code?: string; name?: string };
+
 @Injectable()
 export class CommonMastersService {
   constructor(private prisma: PrismaService) {}
@@ -941,39 +947,21 @@ export class CommonMastersService {
   // ===========================
   // WAREHOUSE CRUD
   // ===========================
-  async createWarehouse(data: {
-    code: string;
-    name: string;
-    companyId: string;
-    branchId?: string;
-    address?: string;
-  }) {
+  async createWarehouse({
+    code,
+    name,
+    ...rest
+  }: WarehouseBody & { code: string; name: string; companyId: string }) {
     return this.prisma.warehouse.create({
-      data: {
-        warehouseCode: data.code,
-        warehouseName: data.name,
-        companyId: data.companyId,
-        branchId: data.branchId,
-        address: data.address,
-        status: 'Active',
-      },
+      data: { status: 'Active', ...rest, warehouseCode: code, warehouseName: name },
     });
   }
 
-  async updateWarehouse(
-    id: string,
-    data: { code?: string; name?: string; branchId?: string; address?: string; isActive?: boolean },
-  ) {
+  async updateWarehouse(id: string, { code, name, ...rest }: WarehouseBody) {
     await this.findByIdOrThrow(this.prisma.warehouse, id, 'Warehouse');
     return this.prisma.warehouse.update({
       where: { id },
-      data: {
-        warehouseCode: data.code,
-        warehouseName: data.name,
-        branchId: data.branchId,
-        address: data.address,
-        isActive: data.isActive,
-      },
+      data: { ...rest, warehouseCode: code, warehouseName: name },
     });
   }
 
@@ -1002,11 +990,11 @@ export class CommonMastersService {
   // ===========================
   // ITEM CATEGORY CRUD
   // ===========================
-  async createItemCategory(data: { name: string; companyId: string }) {
+  async createItemCategory(data: Prisma.ItemCategoryUncheckedCreateInput) {
     return this.prisma.itemCategory.create({ data });
   }
 
-  async updateItemCategory(id: string, data: { name?: string; isActive?: boolean }) {
+  async updateItemCategory(id: string, data: Prisma.ItemCategoryUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.itemCategory, id, 'ItemCategory');
     return this.prisma.itemCategory.update({ where: { id }, data });
   }
@@ -1039,11 +1027,11 @@ export class CommonMastersService {
   // ===========================
   // BRAND CRUD
   // ===========================
-  async createBrand(data: { name: string; companyId: string }) {
+  async createBrand(data: Prisma.BrandUncheckedCreateInput) {
     return this.prisma.brand.create({ data });
   }
 
-  async updateBrand(id: string, data: { name?: string; isActive?: boolean }) {
+  async updateBrand(id: string, data: Prisma.BrandUncheckedUpdateInput) {
     await this.findByIdOrThrow(this.prisma.brand, id, 'Brand');
     return this.prisma.brand.update({ where: { id }, data });
   }

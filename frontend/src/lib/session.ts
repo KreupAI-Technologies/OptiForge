@@ -20,11 +20,17 @@ export function renewSession(): Promise<Renewal> {
   return renewing;
 }
 
+/** Pages a client opens from a link, without an account. */
+export const isClientPage = (pathname: string) => /^\/(public|external)\//.test(pathname);
+
 /** The session is over: forget the cached profile and ask to sign in. */
 export function toSignIn(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('user');
-  if (window.location.pathname !== '/login') window.location.href = '/login';
+  const { pathname } = window.location;
+  // A client who opened a link has no account to sign in with.
+  if (isClientPage(pathname)) return;
+  if (pathname !== '/login') window.location.href = '/login';
 }
 
 /** fetch() for the API: sends the sign-in cookie and renews it when it has expired. */

@@ -54,14 +54,14 @@ export default function PerformanceIncrementPage() {
             employeeName: r.employeeName ?? r.details?.employeeName ?? '',
             designation: r.designation ?? r.details?.designation ?? '',
             department: r.department ?? r.details?.department ?? '',
-            currentCTC: r.currentSalary ?? r.details?.currentCTC ?? r.details?.currentSalary ?? 0,
-            currentBasic: r.currentBasic ?? r.details?.currentBasic ?? 0,
+            currentCTC: Number(r.currentSalary ?? r.details?.currentCTC ?? r.details?.currentSalary ?? 0),
+            currentBasic: Number(r.currentBasic ?? r.details?.currentBasic ?? 0),
             performanceRating: r.performanceRating ?? r.details?.performanceRating ?? 'good',
-            performanceScore: r.performanceScore ?? r.details?.performanceScore ?? 0,
-            incrementPercentage: r.incrementPercent ?? r.incrementPercentage ?? r.details?.incrementPercentage ?? 0,
-            incrementAmount: r.incrementAmount ?? r.details?.incrementAmount ?? 0,
-            revisedCTC: r.revisedSalary ?? r.details?.revisedCTC ?? r.details?.revisedSalary ?? 0,
-            revisedBasic: r.revisedBasic ?? r.details?.revisedBasic ?? 0,
+            performanceScore: Number(r.performanceScore ?? r.details?.performanceScore ?? 0),
+            incrementPercentage: Number(r.incrementPercent ?? r.incrementPercentage ?? r.details?.incrementPercentage ?? 0),
+            incrementAmount: Number(r.incrementAmount ?? r.details?.incrementAmount ?? 0),
+            revisedCTC: Number(r.revisedSalary ?? r.details?.revisedCTC ?? r.details?.revisedSalary ?? 0),
+            revisedBasic: Number(r.revisedBasic ?? r.details?.revisedBasic ?? 0),
             effectiveDate: r.effectiveDate ?? r.details?.effectiveDate ?? '',
             quarter: r.quarter ?? r.details?.quarter ?? '',
             status: r.status ?? r.details?.status ?? 'draft',
@@ -132,6 +132,15 @@ export default function PerformanceIncrementPage() {
     return stats;
   }, [filteredIncrements]);
 
+  const quarters = [...new Set(filteredIncrements.map((i) => i.quarter).filter(Boolean))].sort();
+  const quarterText = quarters.length ? `Performance increments for ${quarters.join(', ')}` : 'Performance increments';
+  const effectiveDates = filteredIncrements.map((i) => (i.effectiveDate ?? '').slice(0, 10)).filter(Boolean).sort();
+  const effectiveText = effectiveDates.length === 0
+    ? 'Not set'
+    : effectiveDates[0] === effectiveDates[effectiveDates.length - 1]
+      ? dateText(effectiveDates[0])
+      : `${dateText(effectiveDates[0])} to ${dateText(effectiveDates[effectiveDates.length - 1])}`;
+
   return (
     <div className="p-3">
       <div className="mb-2">
@@ -144,9 +153,9 @@ export default function PerformanceIncrementPage() {
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
         <div className="flex items-start justify-between mb-2">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">Q3 2025-26 (Oct-Dec 2025)</h2>
-            <p className="text-sm text-gray-600 mt-1">Performance Increment for Q3</p>
-            <p className="text-xs text-gray-500 mt-1">Effective Date: 01-Jan-2026</p>
+            <h2 className="text-base font-semibold text-gray-900">{quarterText}</h2>
+            <p className="text-sm text-gray-600 mt-1">{filteredIncrements.length === 1 ? '1 revision' : `${filteredIncrements.length} revisions`}</p>
+            <p className="text-xs text-gray-500 mt-1">Effective Date: {effectiveText}</p>
           </div>
         </div>
 

@@ -25,7 +25,6 @@ interface CarryingCostItem {
 }
 
 export default function CarryingCostPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this-year');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   const [costData, setCostData] = useState<CarryingCostItem[]>([]);
@@ -142,17 +141,6 @@ export default function CarryingCostPage() {
       {/* Filters */}
       <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="this-quarter">This Quarter</option>
-            <option value="this-year">This Year</option>
-            <option value="last-year">Last Year</option>
-            <option value="ytd">Year to Date</option>
-          </select>
-
           <ListSelect list="inventory_carrying_cost_category" keepEmpty
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}

@@ -254,6 +254,13 @@ export interface PmSiteIssue {
 
 export interface PmMaterialConsumption {
     id: string;
+    approval?: string;
+    approvalNotes?: string;
+    rejectionReason?: string;
+    returnedQty?: number;
+    returnReason?: string;
+    adjustmentReason?: string;
+    comments?: string[];
     companyId?: string;
     date?: string;
     projectId?: string;
@@ -482,6 +489,7 @@ export interface Project {
     handoverStatus?: 'pending' | 'approved' | 'rejected' | 'n/a';
     awardDate?: string;
     clientContactPerson?: string;
+    clientContactEmail?: string;
 }
 
 export interface ProjectTask {
@@ -969,6 +977,8 @@ export interface PmDocument {
 
 export interface PmMrpMaterial {
     id: string;
+    shortageNotes?: string;
+    expectedDelivery?: string;
     companyId?: string;
     itemCode: string;
     itemName: string;
@@ -1156,6 +1166,11 @@ export interface PmScheduleTask {
     dependencies: string[];
     phase: string;
     status: string;
+    description?: string;
+    milestoneCategory?: string;
+    isCritical?: boolean;
+    dependencyType?: string;
+    lagDays?: number;
 }
 
 export interface PmDocumentApproval {

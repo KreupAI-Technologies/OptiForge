@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import { Car, Calendar, Gauge } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -367,14 +367,14 @@ export default function Page() {
                   <p className={`text-sm font-semibold ${insuranceDays <= 30 ? 'text-red-700' : 'text-green-700'}`}>
                     {dateText(vehicle.insuranceExpiry, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
-                  {insuranceDays <= 30 && <p className="text-xs text-red-600 mt-1">{insuranceDays} days left</p>}
+                  {insuranceDays <= 30 && <p className="text-xs text-red-600 mt-1">{daysLeftText(insuranceDays)}</p>}
                 </div>
                 <div className={`rounded-lg p-3 ${pucDays <= 30 ? 'bg-red-50 border border-red-200' : 'bg-green-50'}`}>
                   <p className={`text-xs uppercase font-medium mb-1 ${pucDays <= 30 ? 'text-red-600' : 'text-green-600'}`}>PUC</p>
                   <p className={`text-sm font-semibold ${pucDays <= 30 ? 'text-red-700' : 'text-green-700'}`}>
                     {dateText(vehicle.pucExpiry, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
-                  {pucDays <= 30 && <p className="text-xs text-red-600 mt-1">{pucDays} days left</p>}
+                  {pucDays <= 30 && <p className="text-xs text-red-600 mt-1">{daysLeftText(pucDays)}</p>}
                 </div>
                 <div className="bg-blue-50 rounded-lg p-3">
                   <p className="text-xs text-blue-600 font-medium mb-1">Fitness</p>

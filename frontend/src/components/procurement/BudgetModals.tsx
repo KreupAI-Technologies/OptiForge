@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button';
-import { percentText } from '@/lib/date-text';
+import { dateText, percentText } from '@/lib/date-text';
 import { useState } from 'react'
 import {
   X,
@@ -42,6 +42,15 @@ export interface BudgetData {
   owner?: string
   status?: 'healthy' | 'warning' | 'critical' | 'overspent'
   lastModified?: string
+  adjustments?: BudgetAdjustment[]
+}
+
+export interface BudgetAdjustment {
+  date: string
+  by: string
+  from: number
+  to: number
+  reason: string
 }
 
 interface BudgetModalProps {
@@ -75,7 +84,7 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -273,6 +282,19 @@ export function ViewBudgetDetailsModal({ isOpen, onClose, budget }: BudgetModalP
             </div>
           )}
 
+          {!!budget?.adjustments?.length && (
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-gray-900">Changes of the amount</h3>
+              <ul className="space-y-1 text-sm text-gray-700">
+                {budget.adjustments.map((a, i) => (
+                  <li key={i}>
+                    {dateText(a.date)}: {currencySign()}{a.from.toLocaleString()} to {currencySign()}{a.to.toLocaleString()} by {a.by}. {a.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* Close Button */}
           <div className="flex justify-end pt-3 border-t">
             <Button
@@ -295,8 +317,6 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
   const [adjustmentPercent, setAdjustmentPercent] = useState('')
   const [useAmount, setUseAmount] = useState(true)
   const [reason, setReason] = useState('')
-  const [effectiveDate, setEffectiveDate] = useState('')
-  const [requiresApproval, setRequiresApproval] = useState(true)
 
   if (!isOpen) return null
 
@@ -312,9 +332,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
       adjustmentAmount: useAmount ? parseFloat(adjustmentAmount) : null,
       adjustmentPercent: !useAmount ? parseFloat(adjustmentPercent) : null,
       newBudget,
-      reason,
-      effectiveDate,
-      requiresApproval
+      reason
     })
   }
 
@@ -494,21 +512,6 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
             </div>
           )}
 
-          {/* Effective Date */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Effective Date <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="date"
-              value={effectiveDate}
-              onChange={(e) => setEffectiveDate(e.target.value)}
-              required
-              min={new Date().toISOString().split('T')[0]}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            />
-          </div>
-
           {/* Reason for Adjustment */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -522,23 +525,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
               className="py-1.5 w-full resize-none rounded border border-gray-300 px-2 text-sm"
               placeholder="Explain the reason for this budget adjustment..."
             />
-            <p className="text-xs text-gray-500 mt-1">Required for audit trail and approval process</p>
-          </div>
-
-          {/* Approval Required */}
-          <div className="bg-gray-50 rounded-lg p-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={requiresApproval}
-                onChange={(e) => setRequiresApproval(e.target.checked)}
-                className="w-4 h-4 text-purple-600 rounded"
-              />
-              <div className="flex-1">
-                <span className="text-sm font-medium text-gray-900">Submit for approval</span>
-                <p className="text-xs text-gray-500">Budget adjustments typically require management approval</p>
-              </div>
-            </label>
+            <p className="text-xs text-gray-500 mt-1">The new amount applies at once; the reason stays in the budget's history.</p>
           </div>
 
           {/* Warning for Decreases */}
@@ -570,7 +557,7 @@ export function AdjustBudgetModal({ isOpen, onClose, budget, onSubmit }: BudgetM
               className="flex-1"
             >
               <Edit />
-              {requiresApproval ? 'Submit for Approval' : 'Adjust Budget'}
+              Adjust Budget
             </Button>
           </div>
         </form>
@@ -648,417 +635,6 @@ export function BudgetForecastModal({ isOpen, onClose, budget }: BudgetModalProp
         <div className="flex justify-end border-t border-gray-200 px-3 py-2">
           <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
-      </div>
-    </div>
-  )
-}
-
-// ==================== BUDGET ALERT SETUP MODAL ====================
-
-export function BudgetAlertSetupModal({ isOpen, onClose, budget, onSubmit }: BudgetModalProps) {
-  const [alertThreshold, setAlertThreshold] = useState('85')
-  const [alertType, setAlertType] = useState<'utilization' | 'remaining' | 'overrun'>('utilization')
-  const [recipients, setRecipients] = useState<string[]>(['budget_owner'])
-  const [alertFrequency, setAlertFrequency] = useState(() => listStart('alert_frequency'))
-  const [escalation, setEscalation] = useState(false)
-  const [escalationThreshold, setEscalationThreshold] = useState('95')
-
-  if (!isOpen) return null
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onSubmit?.({
-      alertThreshold: parseFloat(alertThreshold),
-      alertType,
-      recipients,
-      alertFrequency,
-      escalation,
-      escalationThreshold: escalation ? parseFloat(escalationThreshold) : null
-    })
-  }
-
-  const toggleRecipient = (recipient: string) => {
-    setRecipients(prev =>
-      prev.includes(recipient) ? prev.filter(r => r !== recipient) : [...prev, recipient]
-    )
-  }
-
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-base font-semibold">Budget Alert Setup</h2>
-              <p className="text-gray-600 text-sm">{budget?.category} - {budget?.period}</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X />
-          </Button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-3 space-y-3">
-          {/* Alert Type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Alert Trigger Type
-            </label>
-            <div className="space-y-2">
-              {[
-                { value: 'utilization', label: 'Budget Utilization %', desc: 'Alert when budget usage reaches threshold' },
-                { value: 'remaining', label: 'Amount Remaining', desc: 'Alert when remaining budget falls below amount' },
-                { value: 'overrun', label: 'Budget Overrun', desc: 'Alert when spending exceeds budget' }
-              ].map((type) => (
-                <label
-                  key={type.value}
-                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer ${
-                    alertType === type.value
-                      ? 'border-orange-600 bg-orange-50'
-                      : 'border-gray-200 hover:border-orange-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    value={type.value}
-                    checked={alertType === type.value}
-                    onChange={(e) => setAlertType(e.target.value as any)}
-                    className="mt-1 w-4 h-4 text-orange-600"
-                  />
-                  <div className="ml-3 flex-1">
-                    <span className="text-sm font-medium text-gray-900">{type.label}</span>
-                    <p className="text-xs text-gray-500">{type.desc}</p>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Threshold */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Alert Threshold {alertType === 'utilization' ? '(%)' : `(${currencySign()})`}
-            </label>
-            <div className="relative">
-              {alertType === 'utilization' ? (
-                <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              ) : (
-                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              )}
-              <input
-                type="number"
-                value={alertThreshold}
-                onChange={(e) => setAlertThreshold(e.target.value)}
-                required
-                min="0"
-                max={alertType === 'utilization' ? '100' : undefined}
-                step={alertType === 'utilization' ? '1' : '0.01'}
-                className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
-                placeholder={alertType === 'utilization' ? 'e.g., 85' : 'e.g., 50000'}
-              />
-            </div>
-            <p className="text-xs text-gray-500 mt-1">
-              {alertType === 'utilization' && `Alert when budget utilization reaches ${alertThreshold}%`}
-              {alertType === 'remaining' && `Alert when remaining budget falls below ${currencySign()}${alertThreshold}`}
-              {alertType === 'overrun' && `Alert when spending exceeds budget by ${currencySign()}${alertThreshold}`}
-            </p>
-          </div>
-
-          {/* Alert Frequency */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notification Frequency
-            </label>
-            <ListSelect list="alert_frequency"
-              value={alertFrequency}
-              onChange={(e) => setAlertFrequency(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm" />
-          </div>
-
-          {/* Recipients */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Alert Recipients
-            </label>
-            <div className="space-y-2">
-              {[
-                { value: 'budget_owner', label: 'Budget Owner', desc: budget?.owner || 'Primary budget manager' },
-                { value: 'department_head', label: 'Department Head', desc: budget?.department || 'Department manager' },
-                { value: 'procurement_team', label: 'Procurement Team', desc: 'All procurement team members' },
-                { value: 'finance_team', label: 'Finance Team', desc: 'Finance department' },
-                { value: 'executives', label: 'Executive Team', desc: 'C-level executives' }
-              ].map((recipient) => (
-                <label
-                  key={recipient.value}
-                  className="flex items-start p-3 border rounded-lg cursor-pointer hover:bg-gray-50"
-                >
-                  <input
-                    type="checkbox"
-                    checked={recipients.includes(recipient.value)}
-                    onChange={() => toggleRecipient(recipient.value)}
-                    className="mt-1 w-4 h-4 text-orange-600 rounded"
-                  />
-                  <div className="ml-3 flex-1">
-                    <span className="text-sm font-medium text-gray-900">{recipient.label}</span>
-                    <p className="text-xs text-gray-500">{recipient.desc}</p>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Escalation */}
-          <div className="bg-gray-50 rounded-lg p-3">
-            <label className="flex items-start gap-3 cursor-pointer mb-3">
-              <input
-                type="checkbox"
-                checked={escalation}
-                onChange={(e) => setEscalation(e.target.checked)}
-                className="mt-1 w-4 h-4 text-orange-600 rounded"
-              />
-              <div className="flex-1">
-                <span className="text-sm font-medium text-gray-900">Enable escalation alerts</span>
-                <p className="text-xs text-gray-500">Send critical alerts to management at higher threshold</p>
-              </div>
-            </label>
-            {escalation && (
-              <div className="mt-3">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Escalation Threshold (%)
-                </label>
-                <input
-                  type="number"
-                  value={escalationThreshold}
-                  onChange={(e) => setEscalationThreshold(e.target.value)}
-                  min={alertThreshold}
-                  max="100"
-                  step="1"
-                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                  placeholder="e.g., 95"
-                />
-                <p className="text-xs text-gray-500 mt-1">Escalate to executives at this threshold</p>
-              </div>
-            )}
-          </div>
-
-          {/* Preview */}
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-orange-900 mb-2">Alert Preview</h4>
-            <p className="text-sm text-orange-800">
-              <strong>Trigger:</strong> When {alertType === 'utilization' ? `budget utilization reaches ${alertThreshold}%` : alertType === 'remaining' ? `remaining budget falls below ${currencySign()}${alertThreshold}` : `spending exceeds budget by ${currencySign()}${alertThreshold}`}
-            </p>
-            <p className="text-sm text-orange-800 mt-1">
-              <strong>Recipients:</strong> {recipients.length} group(s) will be notified
-            </p>
-            <p className="text-sm text-orange-800 mt-1">
-              <strong>Frequency:</strong> {alertFrequency === 'immediate' ? 'Real-time notifications' : `${alertFrequency} updates`}
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-            >
-              <Bell />
-              Configure Alerts
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
-
-// ==================== EXPORT BUDGET MODAL ====================
-
-export function ExportBudgetModal({ isOpen, onClose, onSubmit }: Omit<BudgetModalProps, 'budget'>) {
-  const [exportFormat, setExportFormat] = useState('excel')
-  const [exportScope, setExportScope] = useState('current')
-  const [includeForecast, setIncludeForecast] = useState(true)
-  const [includeVariance, setIncludeVariance] = useState(true)
-  const [includeCharts, setIncludeCharts] = useState(false)
-  const [dateRange, setDateRange] = useState('ytd')
-
-  if (!isOpen) return null
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onSubmit?.({
-      format: exportFormat,
-      scope: exportScope,
-      includeForecast,
-      includeVariance,
-      includeCharts,
-      dateRange
-    })
-  }
-
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-2xl">
-        <div className="px-3 py-2 flex items-center justify-between rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
-          <div className="flex items-center gap-3">
-            <div>
-              <h2 className="text-base font-semibold">Export Budget Report</h2>
-              <p className="text-gray-600 text-sm">Download budget data and analysis</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X />
-          </Button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-3 space-y-3">
-          {/* Export Format */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Export Format
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              {['excel', 'pdf', 'csv'].map((format) => (
-                <label
-                  key={format}
-                  className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer ${
-                    exportFormat === format
-                      ? 'border-green-600 bg-green-50'
-                      : 'border-gray-200 hover:border-green-300'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    value={format}
-                    checked={exportFormat === format}
-                    onChange={(e) => setExportFormat(e.target.value)}
-                    className="sr-only"
-                  />
-                  <div className="text-center">
-                    <FileText className="w-4 h-4 mb-1 text-gray-600" />
-                    <span className="text-sm font-medium text-gray-900 capitalize">{format}</span>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Export Scope */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Export Scope
-            </label>
-            <select
-              value={exportScope}
-              onChange={(e) => setExportScope(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="current">Current Budget Line</option>
-              <option value="department">All Department Budgets</option>
-              <option value="category">All Category Budgets</option>
-              <option value="all">All Budgets</option>
-            </select>
-          </div>
-
-          {/* Date Range */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Date Range
-            </label>
-            <select
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-            >
-              <option value="ytd">Year to Date</option>
-              <option value="month">Current Month</option>
-              <option value="quarter">Current Quarter</option>
-              <option value="year">Full Year</option>
-              <option value="custom">Custom Range</option>
-            </select>
-          </div>
-
-          {/* Include Options */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">
-              Include in Export
-            </label>
-            <div className="space-y-3">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeVariance}
-                  onChange={(e) => setIncludeVariance(e.target.checked)}
-                  className="w-4 h-4 text-green-600 rounded"
-                />
-                <span className="text-sm text-gray-900">Variance analysis and trends</span>
-              </label>
-
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeForecast}
-                  onChange={(e) => setIncludeForecast(e.target.checked)}
-                  className="w-4 h-4 text-green-600 rounded"
-                />
-                <span className="text-sm text-gray-900">Budget forecast projections</span>
-              </label>
-
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeCharts}
-                  onChange={(e) => setIncludeCharts(e.target.checked)}
-                  disabled={exportFormat === 'csv'}
-                  className="w-4 h-4 text-green-600 rounded disabled:opacity-50"
-                />
-                <div className="flex-1">
-                  <span className="text-sm text-gray-900">Charts and visualizations</span>
-                  {exportFormat === 'csv' && (
-                    <p className="text-xs text-gray-500">Not available for CSV format</p>
-                  )}
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Export Preview */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-blue-900 mb-2">Export Preview</h4>
-            <div className="text-sm text-blue-700 space-y-1">
-              <p>Format: <span className="font-medium capitalize">{exportFormat}</span></p>
-              <p>Scope: <span className="font-medium">{exportScope.replace('_', ' ')}</span></p>
-              <p>Period: <span className="font-medium">{dateRange === 'ytd' ? 'Year to Date' : dateRange}</span></p>
-              <p>Estimated Size: <span className="font-medium">~1.2 MB</span></p>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-3 border-t">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={onClose}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1"
-            >
-              <Download />
-              Export Report
-            </Button>
-          </div>
-        </form>
       </div>
     </div>
   )

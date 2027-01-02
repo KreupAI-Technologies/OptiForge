@@ -3,7 +3,7 @@
 import { cn } from '@/lib/utils';
 import { loadNames } from '@/lib/names';
 import { buttonVariants } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Clock, Search, Filter, AlertCircle, CheckCircle, Users } from 'lucide-react';
@@ -144,7 +144,7 @@ export default function ProbationEmployeesPage() {
           <div className="font-medium text-gray-900">{dateText(v, 'en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
           <div className="text-xs text-gray-500">{row.probationPeriod} months</div>
           {row.daysRemaining > 0 && row.daysRemaining <= 30 && (
-            <div className="text-xs text-orange-600 flex items-center gap-1 mt-1"><Clock className="w-3 h-3" />{row.daysRemaining} days left</div>
+            <div className="text-xs text-orange-600 flex items-center gap-1 mt-1"><Clock className="w-3 h-3" />{daysLeftText(row.daysRemaining)}</div>
           )}
         </div>
       )

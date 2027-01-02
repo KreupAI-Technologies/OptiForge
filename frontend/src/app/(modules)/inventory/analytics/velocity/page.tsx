@@ -23,7 +23,6 @@ interface ItemVelocity {
 }
 
 export default function InventoryVelocityPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('last-90-days');
   const [selectedVelocity, setSelectedVelocity] = useState('all');
 
   const [velocityData, setVelocityData] = useState<ItemVelocity[]>([]);
@@ -166,17 +165,6 @@ export default function InventoryVelocityPage() {
       {/* Filters */}
       <div className="bg-white rounded-lg p-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="last-30-days">Last 30 Days</option>
-            <option value="last-90-days">Last 90 Days</option>
-            <option value="last-180-days">Last 180 Days</option>
-            <option value="last-year">Last Year</option>
-          </select>
-
           <ListSelect list="customer_classification" keepEmpty
             value={selectedVelocity}
             onChange={(e) => setSelectedVelocity(e.target.value)}

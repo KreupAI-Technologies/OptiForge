@@ -602,13 +602,7 @@ export default function LeavePoliciesPage() {
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
         <h3 className="font-semibold text-blue-900 mb-2">Need Help?</h3>
         <p className="text-sm text-blue-800">
-          For any queries regarding leave policies, contact HR Department:
-          <br />
-          Email: <strong>hr@company.com</strong>
-          <br />
-          Phone: <strong>+91 80 1234 5678</strong> (Ext: 234)
-          <br />
-          HR Helpdesk Hours: Monday - Saturday, 9:00 AM - 6:00 PM
+          For any question about leave, ask your HR department or raise an HR ticket.
         </p>
       </div>
     </div>

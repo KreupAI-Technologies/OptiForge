@@ -240,7 +240,7 @@ export default function AccountContactManagement() {
               </span>
             </div>
 
-            {/* Account Metrics */}
+            {viewMode === 'hierarchy' && (
             <div className="grid grid-cols-2 gap-2 mb-2">
               <div className="bg-gray-50 rounded-lg p-3">
                 <p className="text-xs text-gray-500 mb-1">Revenue</p>
@@ -270,12 +270,13 @@ export default function AccountContactManagement() {
                 </div>
               </div>
             </div>
+            )}
 
             {/* Contacts Preview */}
             <div className="border-t border-gray-200 pt-3">
               <p className="text-xs font-medium text-gray-500 mb-2 capitalize">Key Contacts ({(account.contacts ?? []).length})</p>
               <div className="space-y-2">
-                {account.contacts.slice(0, 2).map((contact) => (
+                {(account.contacts ?? []).slice(0, viewMode === 'contacts' ? undefined : 2).map((contact) => (
                   <div key={contact.id} className="flex items-center justify-between text-sm">
                     <div className="flex items-center space-x-2">
                       <User className="h-4 w-4 text-gray-400" />
@@ -287,7 +288,7 @@ export default function AccountContactManagement() {
                     </span>
                   </div>
                 ))}
-                {(account.contacts ?? []).length > 2 && (
+                {viewMode === 'hierarchy' && (account.contacts ?? []).length > 2 && (
                   <p className="text-xs text-gray-500">+{(account.contacts ?? []).length - 2} more contacts</p>
                 )}
               </div>
@@ -299,7 +300,7 @@ export default function AccountContactManagement() {
       {/* Selected Account Detail Modal */}
       {selectedAccount && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="p-3 border-b border-gray-200 bg-white">
               <div className="flex items-center justify-between">
                 <div>

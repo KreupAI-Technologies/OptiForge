@@ -24,6 +24,7 @@ import { LogisticsService } from '@/services/logistics.service';
 
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { TRIP_FIELDS } from '@/components/logistics/record-fields';
+import { inNamedPeriod } from '@/lib/periods';
 interface TripDetails {
   id: number;
   tripId: string;
@@ -182,8 +183,7 @@ export default function TripTrackingPage() {
                          (trip.driverName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (trip.routeCode ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = selectedStatus === 'all' || trip.currentStatus === selectedStatus;
-    // Date filter implementation
-    return matchesSearch && matchesStatus;
+    return matchesSearch && matchesStatus && inNamedPeriod(trip.departureDate, dateFilter);
   });
 
   return (

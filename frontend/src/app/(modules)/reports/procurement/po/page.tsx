@@ -101,7 +101,7 @@ export default function PurchaseOrderReport() {
                         <div className="flex items-center justify-center h-40 bg-orange-50 rounded-lg border border-dashed border-orange-200">
                             <div className="text-center">
                                 <Clock className="w-5 h-5 text-orange-500 mb-2" />
-                                <p className="text-orange-700 font-medium">45 Pending Orders</p>
+                                <p className="text-orange-700 font-medium">{data.issued} Pending Orders</p>
                                 <p className="text-sm text-orange-600">Click to track status</p>
                             </div>
                         </div>
@@ -114,7 +114,7 @@ export default function PurchaseOrderReport() {
                         <div className="flex items-center justify-center h-40 bg-green-50 rounded-lg border border-dashed border-green-200">
                             <div className="text-center">
                                 <CheckCircle className="w-5 h-5 text-green-500 mb-2" />
-                                <p className="text-green-700 font-medium">72 Received Orders</p>
+                                <p className="text-green-700 font-medium">{data.received} Received Orders</p>
                                 <p className="text-sm text-green-600">Click to view history</p>
                             </div>
                         </div>

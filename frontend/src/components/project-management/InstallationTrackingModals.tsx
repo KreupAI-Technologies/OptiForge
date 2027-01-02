@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordedDetails from './RecordedDetails';
 import { useState } from 'react';
 import { Attachment, AttachmentsService } from '@/services/attachments.service';
 
@@ -41,7 +42,7 @@ export function AddInstallationActivityModal({ isOpen, onClose, onAdd }: AddInst
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -236,7 +237,7 @@ export function EditInstallationActivityModal({ isOpen, onClose, onEdit, activit
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -1349,22 +1350,25 @@ interface AddDependenciesModalProps {
   onClose: () => void;
   onAdd: (data: any) => void;
   activity: any;
+  activities?: any[];
 }
 
-export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDependenciesModalProps) {
+export function AddDependenciesModal({ isOpen, onClose, onAdd, activity, activities = [] }: AddDependenciesModalProps) {
   const [selectedDependencies, setSelectedDependencies] = useState<string[]>(activity.dependencies || []);
   const [prerequisitesCompleted, setPrerequisitesCompleted] = useState(activity.prerequisitesCompleted);
   const [remarks, setRemarks] = useState('');
 
   if (!isOpen) return null;
 
+  // The other activities of the same project, and any already chosen.
   const availableActivities = [
-    'INST-2025-001',
-    'INST-2025-002',
-    'INST-2025-003',
-    'INST-2025-010',
-    'DEMO-2025-001',
-  ];
+    ...new Set([
+      ...activities
+        .filter((a) => a.id !== activity.id && (!activity.projectId || a.projectId === activity.projectId))
+        .map((a) => a.activityNumber),
+      ...selectedDependencies,
+    ]),
+  ].filter(Boolean);
 
   const toggleDependency = (dep: string) => {
     if (selectedDependencies.includes(dep)) {
@@ -1395,6 +1399,9 @@ export function AddDependenciesModal({ isOpen, onClose, onAdd, activity }: AddDe
               Dependent Activities (Must be completed before this activity)
             </label>
             <div className="space-y-2 max-h-48 overflow-y-auto">
+              {availableActivities.length === 0 && (
+                <p className="text-sm text-gray-500">This project has no other activities.</p>
+              )}
               {availableActivities.map((dep) => (
                 <label
                   key={dep}
@@ -1755,7 +1762,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gray-200 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div>
@@ -1914,6 +1921,32 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
               )}
             </div>
           )}
+
+          <RecordedDetails
+            title="Checks, team and materials"
+            row={activity}
+            labels={{
+              statusReason: 'Reason for the status',
+              teamMembers: 'Team members',
+              specialSkills: 'Special skills',
+              estimatedDuration: 'Estimated duration',
+              workingHours: 'Working hours',
+              shiftType: 'Shift',
+              availableItems: 'Available items',
+              missingItems: 'Missing items',
+              expectedDelivery: 'Expected delivery',
+              materialSupplier: 'Supplier',
+              safetyInspector: 'Safety checked by',
+              safetyItems: 'Safety points confirmed',
+              safetyRemarks: 'Safety remarks',
+              qualityInspector: 'Quality checked by',
+              qualityResult: 'Quality result',
+              qualityMeasurements: 'Measurements',
+              qualityDefects: 'Defects',
+              correctionDetails: 'Correction needed',
+              qualityRemarks: 'Quality remarks',
+            }}
+          />
 
           {/* Photos */}
           <div className="flex items-center justify-between">

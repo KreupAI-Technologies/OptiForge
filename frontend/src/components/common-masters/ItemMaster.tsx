@@ -302,7 +302,7 @@ const ItemMaster: React.FC = () => {
 
     return (
       <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg w-full  max-h-[90vh] overflow-y-auto">
+        <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
           <div className="flex justify-between items-center p-3 border-b">
             <h2 className="text-base font-semibold flex items-center gap-2">
               {modalMode === 'create' ? 'Create Item' : modalMode === 'edit' ? 'Edit Item' : 'Item Details'}

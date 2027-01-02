@@ -49,13 +49,14 @@ interface Brand {
   updatedAt: string;
 }
 
-/** The API keeps a brand's name and whether it is in use; the rest of the card stays blank until recorded. */
-const toBrand = (row: object): Brand => {
-  const r = row as Partial<Brand> & { name?: string; isActive?: boolean };
+/** Name and status are columns; the rest of the card is kept in `details`. */
+const toBrand = (row: { details?: Record<string, unknown> | null }): Brand => {
+  const { details, ...own } = row;
+  const r = { ...details, ...own } as Partial<Brand> & { name?: string; isActive?: boolean };
   return {
     ...(r as Brand),
-    brandName: r.brandName ?? r.name ?? '',
-    status: r.status ?? (r.isActive === false ? 'inactive' : 'active'),
+    brandName: r.name ?? '',
+    status: r.status === 'discontinued' ? 'discontinued' : r.isActive === false ? 'inactive' : 'active',
     priceRange: r.priceRange ?? { min: 0, max: 0, currency: companyCurrency() },
     salesInfo: r.salesInfo ?? { totalSales: 0, itemCount: 0, averagePrice: 0, popularityRank: 0 },
   };
@@ -130,17 +131,12 @@ export default function BrandMaster() {
 
   const handleSaveBrand = async (brandData: any) => {
     try {
-      const isActive = brandData.status ? brandData.status === 'active' : true;
+      const { brandName, ...details } = brandData;
+      const body = { name: brandName, isActive: brandData.status ? brandData.status === 'active' : true, details };
       if (editingBrand) {
-        await commonMastersService.updateBrand(editingBrand.id, {
-          name: brandData.brandName,
-          isActive,
-        });
+        await commonMastersService.updateBrand(editingBrand.id, body);
       } else {
-        await commonMastersService.createBrand({
-          name: brandData.brandName,
-          companyId,
-        });
+        await commonMastersService.createBrand({ ...body, companyId });
       }
       setShowModal(false);
       await loadBrands();

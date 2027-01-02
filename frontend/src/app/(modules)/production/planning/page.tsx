@@ -2,7 +2,7 @@
 
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { RunMRPModal, ExportMPSModal, AdjustPlanModal } from '@/components/production/MPSModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
@@ -129,13 +129,40 @@ const scenarioImpact = (demand: number, capacity: number) => ({
   utilizationChange: Math.round((demand - capacity) * 0.5),
 });
 
+/** Weeks added up per calendar month; stock figures are those at the end of the month. */
+function monthlyPeriods(weeks: MPSPeriod[]): MPSPeriod[] {
+  const months = new Map<string, MPSPeriod[]>();
+  for (const week of weeks) {
+    const key = week.startDate.slice(0, 7);
+    months.set(key, [...(months.get(key) ?? []), week]);
+  }
+  return [...months.values()].map((list, index) => {
+    const last = list[list.length - 1];
+    const total = (key: 'grossRequirements' | 'scheduledReceipts' | 'netRequirements' | 'plannedOrderReleases') =>
+      list.reduce((sum, p) => sum + p[key], 0);
+    return {
+      ...last,
+      periodNumber: index + 1,
+      startDate: list[0].startDate,
+      beginningInventory: list[0].beginningInventory,
+      grossRequirements: total('grossRequirements'),
+      scheduledReceipts: total('scheduledReceipts'),
+      netRequirements: total('netRequirements'),
+      plannedOrderReleases: total('plannedOrderReleases'),
+      demandBreakdown: {
+        forecast: list.reduce((sum, p) => sum + p.demandBreakdown.forecast, 0),
+        firmOrders: list.reduce((sum, p) => sum + p.demandBreakdown.firmOrders, 0),
+        safetyStock: last.demandBreakdown.safetyStock,
+      },
+    };
+  });
+}
+
 const ProductionPlanningPage = () => {
   // State Management
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
-  const [dateRange, setDateRange] = useState(() => {
-    const today = new Date();
-    return { start: localDay(today), end: localDay(new Date(today.getFullYear(), today.getMonth() + 3, 0)) };
-  });
+  // Empty means no limit on that side.
+  const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   const [showScenario, setShowScenario] = useState(false);
   const [planFrozen, setPlanFrozen] = useState(false);
@@ -156,7 +183,26 @@ const ProductionPlanningPage = () => {
   const [selectedProductForAdjust, setSelectedProductForAdjust] = useState<any | null>(null);
 
   // Master Production Schedule (live data)
-  const [mpsData, setMpsData] = useState<MPSProduct[]>([]);
+  const [allMpsData, setMpsData] = useState<MPSProduct[]>([]);
+  // The plan inside the chosen dates, by week or added up per month.
+  const mpsData = useMemo(
+    () =>
+      allMpsData.map((product) => {
+        const weeks = product.periods.filter(
+          (p) => (!dateRange.start || p.endDate >= dateRange.start) && (!dateRange.end || p.startDate <= dateRange.end),
+        );
+        const periods = viewMode === 'monthly' ? monthlyPeriods(weeks) : weeks;
+        const whole = weeks.length === product.periods.length;
+        return {
+          ...product,
+          periods,
+          currentInventory: weeks[0]?.beginningInventory ?? product.currentInventory,
+          totalDemand: weeks.reduce((sum, p) => sum + p.grossRequirements, 0),
+          totalPlanned: whole ? product.totalPlanned : weeks.reduce((sum, p) => sum + p.plannedOrderReleases, 0),
+        };
+      }),
+    [allMpsData, dateRange, viewMode],
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   // Each master schedule holds items with a weekly schedule; one row per item.
@@ -801,7 +847,7 @@ const ProductionPlanningPage = () => {
               <div>
                 <p className="text-sm font-medium text-gray-600">Total Demand</p>
                 <p className="text-xl font-semibold text-gray-900 mt-1">{stats.totalDemand}</p>
-                <p className="text-xs text-gray-600 mt-1">Units (next 4 periods)</p>
+                <p className="text-xs text-gray-600 mt-1">Units (chosen dates)</p>
               </div>
               <ShoppingCart className="h-4 w-4 text-gray-400" />
             </div>
@@ -2130,7 +2176,8 @@ const ProductionPlanningPage = () => {
           setIsAdjustPlanModalOpen(false);
           setSelectedProductForAdjust(null);
         }}
-        product={selectedProductForAdjust}
+        // Plans are kept per week, also when the table shows months.
+        product={allMpsData.find((p) => p.id === selectedProductForAdjust?.id) ?? selectedProductForAdjust}
         onSave={handleAdjustPlan}
       />
       <RecordFormModal

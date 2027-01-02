@@ -1,5 +1,6 @@
 'use client';
 
+import { daysLeftText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
@@ -376,7 +377,7 @@ export default function CarrierContractsPage() {
                                     <td className="text-center">
                                         <div className="text-xs">
                                             <p className="font-semibold text-gray-900">
-                                                {contract.status === 'active' ? `${contract.daysToExpiry} days left` : '—'}
+                                                {contract.status === 'active' ? daysLeftText(contract.daysToExpiry) : '—'}
                                             </p>
                                             <p className="text-gray-400">{contract.reviewDue ? 'Rate review due' : ''}</p>
                                         </div>

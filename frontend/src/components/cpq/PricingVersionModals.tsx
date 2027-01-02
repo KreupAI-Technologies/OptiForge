@@ -154,7 +154,7 @@ export const CreateVersionModal: React.FC<CreateVersionModalProps> = ({ isOpen, 
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <Tag className="h-5 w-5" />
@@ -430,7 +430,7 @@ export const ViewVersionModal: React.FC<ViewVersionModalProps> = ({ isOpen, onCl
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div>
             <h2 className="text-base font-semibold">{version.version} - {version.name}</h2>
@@ -590,7 +590,7 @@ export const CompareVersionsModal: React.FC<CompareVersionsModalProps> = ({ isOp
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 p-3 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <GitBranch className="h-5 w-5" />

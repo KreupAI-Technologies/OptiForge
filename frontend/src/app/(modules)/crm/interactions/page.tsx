@@ -11,6 +11,7 @@ import { asArray, crmService } from '@/services/crm.service';
 import { lookup } from '@/lib/lookup';
 import { readable } from '@/lib/readable';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface Interaction {
   id: string;
@@ -108,7 +109,7 @@ export default function InteractionsPage() {
       (interaction.contactPerson ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (interaction.subject ?? '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || interaction.type === typeFilter;
-    return matchesSearch && matchesType;
+    return matchesSearch && matchesType && inNamedPeriod(interaction.dateTime, dateFilter);
   });
 
   // Pagination logic

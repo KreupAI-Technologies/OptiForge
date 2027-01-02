@@ -353,7 +353,7 @@ export default function ProjectReportsPage() {
   try {
    const payload = {
     templateName: data?.templateName ?? selectedTemplateForCustomize?.templateName,
-    reportType: data?.reportType ?? selectedTemplateForCustomize?.reportType,
+    reportType: selectedTemplateForCustomize?.reportType,
     description: data?.description ?? selectedTemplateForCustomize?.description,
     dataPoints: data?.dataPoints ?? selectedTemplateForCustomize?.dataPoints,
     filters: data?.filters ?? selectedTemplateForCustomize?.filters,
@@ -396,15 +396,14 @@ export default function ProjectReportsPage() {
 
  // No dedicated share-link backend endpoint exists; the honest action is to copy
  // a deep-link to this report to the clipboard (real client-side behavior).
- const handleShare = async (data: any) => {
-  const reportId = data?.reportId ?? selectedReport?.id;
-  if (!reportId || typeof window === 'undefined') return;
-  const link = `${window.location.origin}/project-management/reports?reportId=${encodeURIComponent(reportId)}`;
-  try {
-   await navigator.clipboard.writeText(link);
-  } catch {
-   // Clipboard blocked (permissions/insecure context): fall back to prompt-free no-op.
+ /** By e-mail through the user's own mail program, or as a copied link. */
+ const handleShare = (data: { method: string; recipients: string[]; message: string; link: string }) => {
+  if (data.method === 'email') {
+   const body = [data.message, data.link].filter(Boolean).join('\n\n');
+   window.location.href = `mailto:${data.recipients.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(selectedReport?.reportName ?? 'Report')}&body=${encodeURIComponent(body)}`;
+   return;
   }
+  navigator.clipboard?.writeText(data.link).catch(() => alert('The link could not be copied. Select it in the dialog and copy it.'));
  };
 
  const handleExportMultiple = (data: any) => {
@@ -608,18 +607,6 @@ export default function ProjectReportsPage() {
          </div>
          <div className="flex-shrink-0 text-gray-400">
           <Calendar className="h-4 w-4" />
-         </div>
-        </div>
-       </div>
-
-       <div className="bg-white p-3 rounded-lg border border-gray-200">
-        <div className="flex items-center justify-between">
-         <div>
-          <p className="text-sm text-gray-600">Total Size</p>
-          <p className="text-xl font-semibold text-gray-900 mt-1">18.3 MB</p>
-         </div>
-         <div className="flex-shrink-0 text-gray-400">
-          <Download className="h-4 w-4" />
          </div>
         </div>
        </div>
@@ -880,7 +867,7 @@ export default function ProjectReportsPage() {
      )}
 
      {/* All Modals */}
-     <GenerateReportModal
+     <GenerateReportModal key={`GenerateReportModal-${showGenerateModal}`}
       isOpen={showGenerateModal}
       onClose={() => {
        setShowGenerateModal(false);
@@ -899,7 +886,7 @@ export default function ProjectReportsPage() {
       onSchedule={handleSchedule}
      />
 
-     <CustomizeTemplateModal
+     <CustomizeTemplateModal key={`CustomizeTemplateModal-${showCustomizeModal}`}
       isOpen={showCustomizeModal}
       onClose={() => {
        setShowCustomizeModal(false);

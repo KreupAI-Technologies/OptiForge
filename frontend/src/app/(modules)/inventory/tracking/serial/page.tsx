@@ -132,6 +132,7 @@ export default function SerialTrackingPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [warrantyFilter, setWarrantyFilter] = useState('');
 
+  const expiredCount = products.filter((p) => p.warrantyStatus === 'Expired').length;
   const filteredProducts = products.filter(product =>
     ((product.serialNumber ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (product.productName ?? '').toLowerCase().includes(searchTerm.toLowerCase())) &&
@@ -273,13 +274,15 @@ export default function SerialTrackingPage() {
         </div>
 
         {/* Warning Banner */}
+        {expiredCount > 0 && (
         <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg flex gap-3">
           <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium text-red-900">1 product has expired warranty</p>
+            <p className="font-medium text-red-900">{expiredCount === 1 ? '1 product has an expired warranty' : `${expiredCount} products have an expired warranty`}</p>
             <p className="text-sm text-red-800">Consider renewing warranty or scheduling maintenance</p>
           </div>
         </div>
+        )}
 
         {/* Products Table */}
         <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">

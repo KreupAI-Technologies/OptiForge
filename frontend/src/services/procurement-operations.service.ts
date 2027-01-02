@@ -181,7 +181,7 @@ class ProcurementOperationsService {
 
   async updateBudget(
     id: string,
-    payload: Partial<ProcurementBudget>,
+    payload: Partial<ProcurementBudget> & { adjustmentReason?: string },
   ): Promise<ProcurementBudget> {
     const res = await sessionFetch(`${API_BASE_URL}/procurement/budgets/${id}`, {
       method: 'PUT',
