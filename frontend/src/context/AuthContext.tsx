@@ -1,6 +1,6 @@
 'use client';
 
-import { sessionFetch } from '@/lib/session';
+import { isClientPage, sessionFetch } from '@/lib/session';
 import * as React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
@@ -93,6 +93,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             // Seed localStorage so service clients that read the cached user
             // (e.g. companyId for API calls) work without a real login.
             localStorage.setItem('user', JSON.stringify(DEMO_USER));
+            setIsLoading(false);
+            return;
+        }
+        if (isClientPage(window.location.pathname)) {
             setIsLoading(false);
             return;
         }

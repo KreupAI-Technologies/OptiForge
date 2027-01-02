@@ -707,10 +707,11 @@ export interface ReportDataset<T = Record<string, unknown>> {
 export async function fetchReportDataset<T = Record<string, unknown>>(
   reportKey: string,
   companyId: string = DEFAULT_COMPANY_ID,
+  period?: string,
 ): Promise<T | null> {
   const url = `${API_BASE_URL}/reports/datasets/${encodeURIComponent(
     reportKey,
-  )}?companyId=${encodeURIComponent(companyId)}`;
+  )}?companyId=${encodeURIComponent(companyId)}${period ? `&period=${encodeURIComponent(period)}` : ''}`;
 
   const res = await apiFetch(url, {
     headers: { 'Content-Type': 'application/json' },

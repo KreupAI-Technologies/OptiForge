@@ -309,6 +309,8 @@ export default function ProcurementCalendar() {
     payment: { color: 'bg-red-100 text-red-700 border-red-200', icon: Clock },
   }
 
+  const shownDay = selectedDate ?? new Date()
+
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear()
     const month = date.getMonth()
@@ -361,8 +363,15 @@ export default function ProcurementCalendar() {
   }
 
   const navigateMonth = (direction: 'prev' | 'next') => {
+    if (viewMode === 'week' || viewMode === 'day') {
+      const step = (direction === 'prev' ? -1 : 1) * (viewMode === 'week' ? 7 : 1)
+      const day = new Date(shownDay.getFullYear(), shownDay.getMonth(), shownDay.getDate() + step)
+      setSelectedDate(day)
+      setCurrentMonth(new Date(day.getFullYear(), day.getMonth(), 1))
+      return
+    }
     setCurrentMonth(prev => {
-      const newDate = new Date(prev)
+      const newDate = new Date(prev.getFullYear(), prev.getMonth(), 1)
       if (direction === 'prev') {
         newDate.setMonth(prev.getMonth() - 1)
       } else {
@@ -372,8 +381,21 @@ export default function ProcurementCalendar() {
     })
   }
 
-  const monthYear = currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
-  const days = getDaysInMonth(currentMonth)
+  const dayLabel = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const weekDays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(shownDay.getFullYear(), shownDay.getMonth(), shownDay.getDate() - shownDay.getDay() + i)
+    return { date: d.getDate(), isCurrentMonth: true, fullDate: d }
+  })
+  const monthDays = getDaysInMonth(currentMonth)
+  const days = viewMode === 'week' ? weekDays : monthDays
+  const monthYear =
+    viewMode === 'day'
+      ? dayLabel(shownDay)
+      : viewMode === 'week'
+        ? `${dayLabel(weekDays[0].fullDate)} to ${dayLabel(weekDays[6].fullDate)}`
+        : currentMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  // Day and list view show the events one under the other.
+  const listedEvents = (viewMode === 'day' ? [shownDay] : monthDays.filter((d) => d.isCurrentMonth).map((d) => d.fullDate)).flatMap(getEventsForDate)
 
   const upcomingEvents = allEvents
     .filter(e => rowMatches(e, searchTerm) && e.date >= new Date() && (filterType === 'all' || e.type === filterType))
@@ -645,8 +667,31 @@ export default function ProcurementCalendar() {
               </Button>
             </div>
 
+            {(viewMode === 'day' || viewMode === 'list') && (
+              <div className="p-3 space-y-2">
+                {listedEvents.length === 0 && <p className="text-sm text-gray-500">No events in this period.</p>}
+                {listedEvents.map((event) => (
+                  <button
+                    key={event.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedEvent(event)
+                      setShowEventModal(true)
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg border border-gray-200 p-3 text-left hover:bg-gray-50"
+                  >
+                    <span>
+                      <span className="block text-sm font-medium text-gray-900">{event.title}</span>
+                      {event.vendor && <span className="block text-xs text-gray-600">{event.vendor}</span>}
+                    </span>
+                    <span className="text-xs text-gray-600">{dayLabel(event.date)} {event.time}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Calendar Grid */}
-            <div className="p-3">
+            <div className={`p-3 ${viewMode === 'day' || viewMode === 'list' ? 'hidden' : ''}`}>
               {/* Weekday Headers */}
               <div className="grid grid-cols-7 gap-1 mb-2">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (

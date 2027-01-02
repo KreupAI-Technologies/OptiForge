@@ -10,7 +10,10 @@ import { CreateStockTransferDto, UpdateStockTransferDto, StockTransferResponseDt
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { StockEntryType } from '../entities/stock-entry.entity';
-import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
+import {
+  DispatchStockTransferDto,
+  ReceiveStockTransferDto,
+} from '../dto/create-stock-transfer.dto';
 import { StockEntryService } from './stock-entry.service';
 import { Warehouse } from '../entities/warehouse.entity';
 import { assertStatusFor } from '../../../common/approvals/edit-status';
@@ -23,6 +26,17 @@ export const TRANSIT_WAREHOUSE_ID = 'IN-TRANSIT';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** The filled-in carrier fields; an empty one leaves what the transfer already says. */
+const pickDefined = ({
+  transporterName,
+  vehicleNumber,
+  driverName,
+  lrNumber,
+}: DispatchStockTransferDto) =>
+  Object.fromEntries(
+    Object.entries({ transporterName, vehicleNumber, driverName, lrNumber }).filter(([, v]) => v),
+  );
 
 @Injectable()
 export class StockTransferService {
@@ -237,7 +251,10 @@ export class StockTransferService {
    * transfer is claimed (status In Transit) first, so two dispatches can't
    * both move stock; a failed post puts it back to Approved.
    */
-  async dispatch(id: string): Promise<StockTransferResponseDto> {
+  async dispatch(
+    id: string,
+    carriage: DispatchStockTransferDto = {},
+  ): Promise<StockTransferResponseDto> {
     const claimed = await this.stockTransferRepository.update(
       { id, status: TransferStatus.APPROVED },
       { status: TransferStatus.IN_TRANSIT },
@@ -295,6 +312,7 @@ export class StockTransferService {
           StockTransfer,
           { id },
           {
+            ...pickDefined(carriage),
             dispatchedAt: new Date(),
             dispatchedBy: TenantContext.current()?.userId,
             dispatchedByName: TenantContext.current()?.username,

@@ -125,6 +125,10 @@ export class NotificationProcessor {
   @TenantJob()
   async sendEmail(job: Job): Promise<void> {
     const { recipients, subject, body } = job.data;
+    if (!(await this.emailService.canSend())) {
+      this.logger.warn(`No email server is set up; email to ${recipients.length} dropped`);
+      return;
+    }
     this.logger.log(`Sending email to ${recipients.length} recipient(s): "${subject}"`);
 
     try {

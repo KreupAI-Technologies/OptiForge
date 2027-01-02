@@ -289,4 +289,21 @@ describePg('Approval routing', () => {
       { recordType: 'final-settlement', status: 'pending' },
     ]);
   });
+
+  it('opens and closes the request of a record kept as a document', async () => {
+    const [{ pk }] = await ds.query(
+      `INSERT INTO app_documents (collection, "docId", "companyId", data)
+       VALUES ('sales.rfps', 'rfp-1', $1, '{"status":"submitted","rfpNumber":"RFP-1"}') RETURNING pk`,
+      [A],
+    );
+    await as(requester, async () => noteRecordChange('app_documents', pk));
+    expect(await requestOf('rfp-1')).toMatchObject([{ recordType: 'rfp', status: 'pending' }]);
+
+    await ds.query(
+      `UPDATE app_documents SET data = data || '{"status":"approved"}' WHERE pk = $1`,
+      [pk],
+    );
+    await as(requester, async () => noteRecordChange('app_documents', pk));
+    expect((await requestOf('rfp-1'))[0].status).not.toBe('pending');
+  });
 });

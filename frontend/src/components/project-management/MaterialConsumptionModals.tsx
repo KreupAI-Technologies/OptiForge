@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordedDetails from './RecordedDetails';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
@@ -39,7 +40,7 @@ export function AddConsumptionModal({ isOpen, onClose, onAdd }: AddConsumptionMo
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -239,7 +240,23 @@ interface EditConsumptionModalProps {
   consumption: any;
 }
 
+const CONSUMPTION_FIELDS: { key: string; label: string; type?: string }[] = [
+  { key: 'date', label: 'Date', type: 'date' },
+  { key: 'workPackage', label: 'Work package' },
+  { key: 'plannedQty', label: 'Planned quantity', type: 'number' },
+  { key: 'consumedQty', label: 'Consumed quantity', type: 'number' },
+  { key: 'unitCost', label: 'Unit cost', type: 'number' },
+  { key: 'warehouseLocation', label: 'Location' },
+  { key: 'issuedBy', label: 'Issued by' },
+  { key: 'receivedBy', label: 'Received by' },
+  { key: 'remarks', label: 'Remarks' },
+];
+
 export function EditConsumptionModal({ isOpen, onClose, onSave, consumption }: EditConsumptionModalProps) {
+  const [form, setForm] = useState(() =>
+    Object.fromEntries(CONSUMPTION_FIELDS.map((f) => [f.key, String(consumption?.[f.key] ?? '')])),
+  );
+
   if (!isOpen || !consumption) return null;
 
   return (
@@ -249,7 +266,7 @@ export function EditConsumptionModal({ isOpen, onClose, onSave, consumption }: E
           <div className="flex items-center gap-3">
             <div>
               <h2 className="text-base font-semibold text-gray-900">Edit Consumption</h2>
-              <p className="text-gray-600 text-sm">{consumption.id}</p>
+              <p className="text-gray-600 text-sm">{consumption.materialName}</p>
             </div>
           </div>
           <button onClick={onClose} className="text-gray-900 hover:bg-gray-100 p-2 rounded-lg">
@@ -258,7 +275,20 @@ export function EditConsumptionModal({ isOpen, onClose, onSave, consumption }: E
         </div>
 
         <div className="p-3">
-          <p className="text-gray-600">Edit material consumption details and quantities.</p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {CONSUMPTION_FIELDS.map((f) => (
+              <label key={f.key} className="block text-sm font-medium text-gray-700">
+                <span className="mb-1 block">{f.label}</span>
+                <input
+                  type={f.type ?? 'text'}
+                  min={f.type === 'number' ? 0 : undefined}
+                  value={form[f.key]}
+                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                />
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
@@ -266,7 +296,9 @@ export function EditConsumptionModal({ isOpen, onClose, onSave, consumption }: E
             Cancel
           </Button>
           <Button
-            onClick={() => onSave({})}
+            onClick={() =>
+              onSave(Object.fromEntries(CONSUMPTION_FIELDS.map((f) => [f.key, f.type === 'number' ? Number(form[f.key]) || 0 : form[f.key]])))
+            }
           >
             Save Changes
           </Button>
@@ -288,7 +320,7 @@ export function ViewDetailsModal({ isOpen, onClose, consumption }: ViewDetailsMo
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex items-center justify-between bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -363,6 +395,19 @@ export function ViewDetailsModal({ isOpen, onClose, consumption }: ViewDetailsMo
                 </div>
               </div>
             )}
+            <RecordedDetails
+              title="Approval and changes"
+              row={consumption}
+              labels={{
+                approval: 'Approval',
+                approvalNotes: 'Approval notes',
+                rejectionReason: 'Reason for rejecting',
+                returnedQty: 'Returned to store',
+                returnReason: 'Reason for the return',
+                adjustmentReason: 'Reason for the corrected quantity',
+                comments: 'Comments',
+              }}
+            />
           </div>
         </div>
 

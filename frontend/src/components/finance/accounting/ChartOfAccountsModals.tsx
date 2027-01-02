@@ -16,25 +16,21 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
     parentAccount: '',
     description: '',
     currency: companyCurrency(),
-    costCenterEnabled: false,
-    projectTrackingEnabled: false,
-    departmentEnabled: false,
     taxApplicable: false,
     taxCategory: '',
     openingBalance: '',
     openingBalanceType: 'debit',
-    effectiveDate: new Date().toISOString().split('T')[0],
     isActive: true,
     reconciliationEnabled: false
   });
 
   const accountTypes = ['Assets', 'Liabilities', 'Equity', 'Income', 'Expenses'];
   const subTypes = {
-    Assets: ['Current Assets', 'Fixed Assets', 'Investments', 'Other Assets'],
-    Liabilities: ['Current Liabilities', 'Long-term Liabilities', 'Provisions'],
-    Equity: ['Share Capital', 'Reserves', 'Retained Earnings', 'Other Equity'],
-    Income: ['Operating Revenue', 'Other Income', 'Interest Income', 'Gains'],
-    Expenses: ['Operating Expenses', 'Financial Expenses', 'Administrative', 'Losses']
+    Assets: ['Current Asset', 'Fixed Asset', 'Intangible Asset', 'Other Asset'],
+    Liabilities: ['Current Liability', 'Long-term Liability'],
+    Equity: ['Share Capital', 'Reserves', 'Retained Earnings'],
+    Income: ['Operating Income', 'Non-operating Income'],
+    Expenses: ['Cost of Goods Sold', 'Operating Expense', 'Financial Expense', 'Other Expense'],
   };
 
   const isValid = formData.code && formData.name && formData.type;
@@ -42,7 +38,7 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="px-3 py-2 flex justify-between items-center sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Add New Account</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -157,57 +153,12 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
                 <option value="credit">Credit</option>
               </select>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Effective Date</label>
-              <input
-                type="date"
-                value={formData.effectiveDate}
-                onChange={(e) => setFormData({...formData, effectiveDate: e.target.value})}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              />
-            </div>
 
             {/* Advanced Options */}
             <div className="col-span-2">
               <h3 className="text-sm font-semibold text-gray-900 mb-2 pb-2 border-b mt-3">Advanced Options</h3>
             </div>
             <div className="col-span-2 grid grid-cols-2 gap-2">
-              <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.costCenterEnabled}
-                  onChange={(e) => setFormData({...formData, costCenterEnabled: e.target.checked})}
-                  className="w-4 h-4"
-                />
-                <div>
-                  <p className="font-medium text-gray-900">Cost Center Tracking</p>
-                  <p className="text-xs text-gray-500">Enable cost center allocation</p>
-                </div>
-              </label>
-              <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.projectTrackingEnabled}
-                  onChange={(e) => setFormData({...formData, projectTrackingEnabled: e.target.checked})}
-                  className="w-4 h-4"
-                />
-                <div>
-                  <p className="font-medium text-gray-900">Project Tracking</p>
-                  <p className="text-xs text-gray-500">Enable project-wise tracking</p>
-                </div>
-              </label>
-              <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={formData.departmentEnabled}
-                  onChange={(e) => setFormData({...formData, departmentEnabled: e.target.checked})}
-                  className="w-4 h-4"
-                />
-                <div>
-                  <p className="font-medium text-gray-900">Department Tracking</p>
-                  <p className="text-xs text-gray-500">Enable department allocation</p>
-                </div>
-              </label>
               <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                 <input
                   type="checkbox"
@@ -373,7 +324,7 @@ export function ViewAccountDetailsModal({ isOpen, onClose, account, onViewLedger
   if (!isOpen || !acct) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="px-3 py-2 flex justify-between items-center sticky top-0 bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Account Details</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>

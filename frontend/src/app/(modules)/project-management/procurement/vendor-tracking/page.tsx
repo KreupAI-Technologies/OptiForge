@@ -214,11 +214,11 @@ export default function VendorTrackingPage() {
             </Card>
             <Card className="bg-green-50 border-green-100 border-none ring-1 ring-green-200">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-semibold text-green-900">Delivered (This Week)</CardTitle>
+                <CardTitle className="text-xs font-semibold text-green-900">Delivered</CardTitle>
                 <CheckCircle className="h-4 w-4 text-green-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-xl font-semibold text-green-700">5</div>
+                <div className="text-xl font-semibold text-green-700">{shipments.filter(s => s.status === 'Delivered').length}</div>
                 <p className="text-xs text-green-600 font-medium">Ready for GRN</p>
               </CardContent>
             </Card>

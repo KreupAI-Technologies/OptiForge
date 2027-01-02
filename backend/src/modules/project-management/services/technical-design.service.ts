@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { ProjectTask } from '../entities/project-task.entity';
 import { BOMHeader, BOMStatus } from '../entities/bom-header.entity';
 import { BOMDetail } from '../entities/bom-detail.entity';
+import { BOM, BOMStatus as ProductionBOMStatus } from '../../production/entities/bom.entity';
 import { Item } from '../../core/entities/item.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
@@ -53,39 +54,49 @@ export class TechnicalDesignService {
   }
 
   /**
-   * Recursive function to generate BOM details from a prototype composition.
-   * In a real system, this would look up the "Recipe" or "Composition" of an item.
+   * Adds an item to the BOM and, when the item is itself made from a BOM
+   * (its default active production BOM), that BOM's lines under it, level by
+   * level. An item that appears inside itself is listed but not opened again.
    */
   async explodePrototypeToBOM(
     headerId: string,
     itemId: string,
     quantity: number = 1,
     parentDetailId?: string,
+    path: string[] = [],
   ): Promise<void> {
     const item = await this.itemRepository.findOne({ where: { id: itemId } });
-    if (!item) return;
+    if (!item) {
+      if (!path.length) throw new NotFoundException('Item not found');
+      return;
+    }
 
-    const detail = this.bomDetailRepository.create({
-      headerId,
-      itemId,
-      quantity,
-      uom: item.baseUOM,
-      parentDetailId,
+    const savedDetail = await this.bomDetailRepository.save(
+      this.bomDetailRepository.create({
+        headerId,
+        itemId,
+        quantity,
+        uom: item.baseUOM,
+        parentDetailId,
+      }),
+    );
+    if (path.includes(itemId)) return;
+
+    const recipe = await this.itemRepository.manager.getRepository(BOM).findOne({
+      where: { itemId, isActive: true, status: ProductionBOMStatus.ACTIVE },
+      relations: ['items'],
+      order: { isDefault: 'DESC', version: 'DESC' },
     });
-
-    const savedDetail = await this.bomDetailRepository.save(detail);
-
-    // Simulated recursive explosion for known prototype items (e.g., "Steel Shutter Unit")
-    if (item.itemName.includes('Steel Shutter Unit')) {
-      // Suppose it has 2 Panels and 4 Screws
-      const subItems = await this.itemRepository.find({
-        where: [{ itemName: 'Steel Panel' }, { itemName: 'M6 Screw' }],
-      });
-
-      for (const subItem of subItems) {
-        const subQty = subItem.itemName.includes('Panel') ? 2 : 4;
-        await this.explodePrototypeToBOM(headerId, subItem.id, subQty * quantity, savedDetail.id);
-      }
+    const batch = Number(recipe?.quantity) || 1;
+    for (const line of recipe?.items ?? []) {
+      if (!line.itemId) continue;
+      await this.explodePrototypeToBOM(
+        headerId,
+        line.itemId,
+        (Number(line.quantity) / batch) * quantity,
+        savedDetail.id,
+        [...path, itemId],
+      );
     }
   }
 

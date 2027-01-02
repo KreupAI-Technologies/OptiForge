@@ -161,7 +161,7 @@ export default function Page() {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  const years = [2024, 2025, 2026];
+  const years = [1, 0, -1, -2].map((n) => new Date().getFullYear() + n);
 
   return (
     <div className="p-3">

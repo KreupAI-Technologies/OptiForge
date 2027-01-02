@@ -13,7 +13,10 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery, ApiBody } from '@nestjs/swagger';
 import { StockTransferService } from '../services/stock-transfer.service';
 import { CreateStockTransferDto, UpdateStockTransferDto, StockTransferResponseDto } from '../dto';
-import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
+import {
+  DispatchStockTransferDto,
+  ReceiveStockTransferDto,
+} from '../dto/create-stock-transfer.dto';
 
 @ApiTags('Inventory - Stock Transfer')
 @Controller('inventory/stock-transfers')
@@ -112,8 +115,11 @@ export class StockTransferController {
   @ApiOperation({ summary: 'Dispatch transfer' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: StockTransferResponseDto })
-  async dispatch(@Param('id') id: string): Promise<StockTransferResponseDto> {
-    return this.stockTransferService.dispatch(id);
+  async dispatch(
+    @Param('id') id: string,
+    @Body() carriage: DispatchStockTransferDto,
+  ): Promise<StockTransferResponseDto> {
+    return this.stockTransferService.dispatch(id, carriage);
   }
 
   @Post(':id/receive')

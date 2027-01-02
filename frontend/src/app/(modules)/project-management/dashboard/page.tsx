@@ -20,9 +20,9 @@ import {
   Target,
 } from 'lucide-react';
 import {
-  CreateProjectModal,
   QuickActionsModal,
   FilterDashboardModal,
+  type DashboardFilters,
   ExportDashboardModal,
   ViewAlertsModal,
   RefreshDashboardModal,
@@ -113,13 +113,13 @@ export default function ProjectDashboardPage() {
   useEffect(() => { loadDashboard(); }, []);
 
   // Modal states
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [showQuickActionsModal, setShowQuickActionsModal] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
   const [showAlertsModal, setShowAlertsModal] = useState(false);
   const [showRefreshModal, setShowRefreshModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [filters, setFilters] = useState<DashboardFilters>({ status: 'all', dueBy: '' });
   const [selectedProject, setSelectedProject] = useState<any>(null);
 
   // Statistics — derived from fetched projects/resources where possible.
@@ -171,23 +171,24 @@ export default function ProjectDashboardPage() {
   };
 
   // Handler functions
-  const handleCreateProject = (_data: any) => {
-    setShowCreateModal(false);
-    router.push('/project-management/create');
-  };
+
 
   const handleQuickAction = (action: string) => {
     setShowQuickActionsModal(false);
-    if (action) router.push(action);
+    router.push(action);
   };
 
-  const handleApplyFilters = (_filters: any) => {
-    // Filters apply to the client-side derived views; dismiss the modal.
+  const handleApplyFilters = (next: DashboardFilters) => {
+    setFilters(next);
     setShowFilterModal(false);
   };
 
+  const shownProjects = recentProjects.filter(
+    (p) => (filters.status === 'all' || p.status === filters.status) && (!filters.dueBy || (p.dueDate && p.dueDate <= filters.dueBy)),
+  );
+
   const handleExport = (_settings: any) => {
-    exportToCsv('project-dashboard', recentProjects as unknown as Record<string, unknown>[]);
+    exportToCsv('project-dashboard', shownProjects as unknown as Record<string, unknown>[]);
     setShowExportModal(false);
   };
 
@@ -333,11 +334,11 @@ export default function ProjectDashboardPage() {
           {isLoading && !loadError && (
             <div className="text-xs font-semibold text-gray-400 p-2">Loading projects…</div>
           )}
-          {!isLoading && !loadError && recentProjects.length === 0 && (
+          {!isLoading && !loadError && shownProjects.length === 0 && (
             <div className="text-xs font-semibold text-gray-400 p-2">No projects to display</div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-            {recentProjects.map((project) => (
+            {shownProjects.map((project) => (
               <div
                 key={project.id}
                 className="p-3 border border-gray-200 group cursor-pointer hover:border-gray-200 rounded-lg"
@@ -421,12 +422,6 @@ export default function ProjectDashboardPage() {
       </div>
 
       {/* Modals */}
-      <CreateProjectModal
-        isOpen={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
-        onCreate={handleCreateProject}
-      />
-
       <QuickActionsModal
         isOpen={showQuickActionsModal}
         onClose={() => setShowQuickActionsModal(false)}

@@ -413,6 +413,7 @@ export class WorkOrderService {
     id: string,
     producedQty: number,
     rejectedQty?: number,
+    remarks?: string,
   ): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
@@ -436,6 +437,11 @@ export class WorkOrderService {
     }
     workOrder.pendingQuantity = workOrder.plannedQuantity - producedQty;
     workOrder.progressPercentage = (producedQty / workOrder.plannedQuantity) * 100;
+
+    if (remarks?.trim()) {
+      const line = `${new Date().toISOString().slice(0, 10)}: ${remarks.trim()}`;
+      workOrder.notes = workOrder.notes ? `${workOrder.notes}\n${line}` : line;
+    }
 
     const updatedWorkOrder = await this.workOrderRepository.save(workOrder);
     return this.mapToResponseDto(updatedWorkOrder);

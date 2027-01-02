@@ -398,7 +398,7 @@ export default function DrawingRevisionsPage() {
           {/* Comparison Modal (when selectedRevision is set) */}
           {selectedRevision && (
             <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
-              <div className="bg-white rounded-lg p-3 w-full mx-3 max-h-[90vh] overflow-y-auto">
+              <div className="bg-white rounded-lg p-3 w-full max-w-5xl mx-3 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-base font-semibold text-gray-900">Version Comparison</h2>
                   <Button

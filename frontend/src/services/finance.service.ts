@@ -192,6 +192,9 @@ export interface CreateAccountDto {
   isReconcilable?: boolean;
   allowPosting?: boolean;
   isActive?: boolean;
+  openingBalance?: number;
+  isTaxAccount?: boolean;
+  taxType?: string;
 }
 
 export interface UpdateAccountDto {
@@ -358,6 +361,9 @@ export class FinanceService {
       requiresReconciliation: data.isReconcilable,
       allowPosting: data.allowPosting,
       isActive: data.isActive,
+      openingBalance: data.openingBalance,
+      isTaxAccount: data.isTaxAccount,
+      taxType: data.taxType,
     });
     return this.request<Account>('/finance/chart-of-accounts', {
       method: 'POST',

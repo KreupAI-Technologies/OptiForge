@@ -4,6 +4,7 @@ import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Eye, Warehouse, MapPin, Phone, Package, Truck, Grid, List, BarChart3, ThermometerSun } from 'lucide-react';
+import { inventoryService } from '@/services/InventoryService';
 import { commonMastersService } from '@/services/common-masters.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { currencySign } from '@/lib/currency';
@@ -107,13 +108,24 @@ export default function WarehouseMaster() {
 
   const loadWarehouses = async () => {
     try {
-      const data = await commonMastersService.getAllWarehouses();
+      const [data, balances] = await Promise.all([
+        commonMastersService.getAllWarehouses(),
+        inventoryService.getStockBalances().catch(() => []),
+      ]);
+      // What is in the store comes from the stock itself, not from the master record.
+      const stockOf = (id: string) => {
+        const rows = balances.filter((b) => b.warehouseId === id && Number(b.availableQuantity) > 0);
+        return {
+          totalItems: new Set(rows.map((b) => b.itemId)).size,
+          totalValue: Math.round(rows.reduce((sum, b) => sum + (Number(b.stockValue) || 0), 0)),
+        };
+      };
       const mapped: WarehouseLocation[] = data.map((w) => ({
         id: w.id,
         warehouseCode: w.warehouseCode,
         warehouseName: w.warehouseName,
         warehouseType: (w.warehouseType as WarehouseLocation['warehouseType']) || 'main',
-        status: (w.isActive === false ? 'inactive' : (w.status as WarehouseLocation['status']) || 'active'),
+        status: w.isActive === false ? 'inactive' : ((w.status || 'active').toLowerCase().replace(/ /g, '_') as WarehouseLocation['status']),
         address: {
           line1: w.addressLine1 || w.address || '',
           line2: w.addressLine2 || '',
@@ -125,7 +137,8 @@ export default function WarehouseMaster() {
         contact: {
           manager: w.managerName || w.contactPerson || '',
           phone: w.phone || '',
-          email: w.email || ''
+          email: w.email || '',
+          ...(w.details?.contact as object)
         },
         capacity: {
           totalArea: w.totalArea || 0,
@@ -135,7 +148,8 @@ export default function WarehouseMaster() {
           currentUtilization: w.currentUtilization || 0,
           rackingSystem: false,
           numberOfBays: 0,
-          numberOfDocks: 0
+          numberOfDocks: 0,
+          ...(w.details?.capacity as object)
         },
         operations: {
           operatingHours: '',
@@ -143,7 +157,8 @@ export default function WarehouseMaster() {
           shiftPattern: '',
           staffCount: 0,
           pickingMethod: 'fifo',
-          allowNegativeStock: false
+          allowNegativeStock: false,
+          ...(w.details?.operations as object)
         },
         zones: {
           receivingArea: false,
@@ -151,7 +166,8 @@ export default function WarehouseMaster() {
           qualityCheckArea: false,
           packingArea: false,
           shippingArea: false,
-          returnArea: false
+          returnArea: false,
+          ...(w.details?.zones as object)
         },
         facilities: {
           temperatureControlled: false,
@@ -159,25 +175,28 @@ export default function WarehouseMaster() {
           securitySystem: false,
           fireProtection: false,
           hasLoadingDock: false,
-          forkliftsAvailable: 0
+          forkliftsAvailable: 0,
+          ...(w.details?.facilities as object)
         },
         inventory: {
-          totalItems: 0,
-          totalValue: 0,
           lastStockCount: '',
-          cycleCountFrequency: 'monthly'
+          cycleCountFrequency: 'monthly',
+          ...(w.details?.inventory as object),
+          ...stockOf(w.id)
         },
         costCenter: {
           code: '',
           budgetAllocated: 0,
           operatingCost: 0,
-          costPerSqft: 0
+          costPerSqft: 0,
+          ...(w.details?.costCenter as object)
         },
         integration: {
           wmsIntegrated: false,
           barcodeEnabled: false,
           rfidEnabled: false,
-          automationLevel: 'manual'
+          automationLevel: 'manual',
+          ...(w.details?.integration as object)
         },
         createdAt: w.createdAt || '',
         updatedAt: w.updatedAt || ''
@@ -235,26 +254,45 @@ export default function WarehouseMaster() {
       warehouseData.address?.country
     ].filter(Boolean);
     const address = addressParts.join(', ');
+    const { address: parts, contact, capacity } = warehouseData;
+    const body = {
+      code: warehouseData.warehouseCode,
+      name: warehouseData.warehouseName,
+      address,
+      isActive: warehouseData.status !== 'inactive',
+      status: { inactive: 'Inactive', under_maintenance: 'Under Maintenance' }[warehouseData.status as string] ?? 'Active',
+      warehouseType: warehouseData.warehouseType,
+      addressLine1: parts?.line1,
+      addressLine2: parts?.line2,
+      city: parts?.city,
+      state: parts?.state,
+      country: parts?.country,
+      postalCode: parts?.postalCode,
+      managerName: contact?.manager,
+      phone: contact?.phone,
+      email: contact?.email,
+      totalArea: capacity?.totalArea,
+      areaUnit: capacity?.areaUnit,
+      storageCapacity: capacity?.storageCapacity,
+      capacityUnit: capacity?.capacityUnit,
+      currentUtilization: capacity?.currentUtilization,
+      allowNegativeStock: warehouseData.operations?.allowNegativeStock,
+      details: Object.fromEntries(
+        ['contact', 'capacity', 'operations', 'zones', 'facilities', 'inventory', 'costCenter', 'integration'].map((k) => [k, warehouseData[k]]),
+      ),
+    };
 
     try {
       if (editingWarehouse) {
-        await commonMastersService.updateWarehouse(editingWarehouse.id, {
-          code: warehouseData.warehouseCode,
-          name: warehouseData.warehouseName,
-          address,
-          isActive: warehouseData.status !== 'inactive'
-        } as any);
+        await commonMastersService.updateWarehouse(editingWarehouse.id, body as any);
       } else {
-        await commonMastersService.createWarehouse({
-          code: warehouseData.warehouseCode,
-          name: warehouseData.warehouseName,
-          companyId: 'default-company-id',
-          address
-        });
+        await commonMastersService.createWarehouse({ ...body, companyId: 'default-company-id' } as any);
       }
       await loadWarehouses();
     } catch (error) {
       console.error('Failed to save warehouse:', error);
+      alert(error instanceof Error ? error.message : 'Failed to save warehouse.');
+      return;
     }
     setShowModal(false);
   };
@@ -319,13 +357,17 @@ export default function WarehouseMaster() {
               className="h-8 w-full pl-8 rounded border border-gray-300 px-2 text-sm"
             />
           </div>
-          <ListSelect list="masters_warehouse_type" keepEmpty
+          <select
+            aria-label="Warehouse type"
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
             <option value="all">All Types</option>
-          </ListSelect>
+            {[...new Set(warehouses.map((w) => w.warehouseType))].sort().map((type) => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
@@ -626,7 +668,7 @@ function WarehouseModal({ warehouse, onSave, onClose, activeTab, setActiveTab }:
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
           <h2 className="text-base font-semibold text-gray-900">
             {warehouse ? 'Edit Warehouse' : 'Add New Warehouse'}

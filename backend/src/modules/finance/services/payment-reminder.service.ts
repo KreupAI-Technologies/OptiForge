@@ -10,7 +10,10 @@ import { runAsCompany } from '../../../common/tenancy';
 import { RunOncePerSchedule } from '../../../common/jobs/run-once-per-schedule';
 
 export const FINANCE_REMINDERS_QUEUE = 'finance-reminders';
-const MAX_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 3;
+
+/** One job per reminder and attempt, so the sweep can't queue the same one again while it waits. */
+const reminderJobId = (r: PaymentReminder) => `reminder-${r.id}-${r.attempts ?? 0}`;
 
 @Injectable()
 export class PaymentReminderService {
@@ -52,7 +55,11 @@ export class PaymentReminderService {
     // Best-effort enqueue: if Redis is down, keep the row in 'queued' so the
     // @Cron sweep re-enqueues it later. Never crash the create request.
     try {
-      await this.queue.add('send-reminder', { reminderId: saved.id });
+      await this.queue.add(
+        'send-reminder',
+        { reminderId: saved.id },
+        { jobId: reminderJobId(saved) },
+      );
     } catch (error) {
       this.logger.warn(
         `Failed to enqueue reminder ${saved.id} (will retry via sweep): ${error?.message}`,
@@ -85,7 +92,7 @@ export class PaymentReminderService {
         try {
           // Queued as the reminder's company so the job runs scoped to it.
           await runAsCompany(r.companyId, 'payment-reminder-sweep', () =>
-            this.queue.add('send-reminder', { reminderId: r.id }),
+            this.queue.add('send-reminder', { reminderId: r.id }, { jobId: reminderJobId(r) }),
           );
         } catch (error) {
           this.logger.warn(`Sweep enqueue failed for ${r.id}: ${error?.message}`);

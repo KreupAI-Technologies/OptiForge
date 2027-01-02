@@ -7,7 +7,7 @@ import { User, Search, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { rowMatches } from '@/lib/row-search';
-import { readable } from '@/lib/readable';
+import { codeText, readable } from '@/lib/readable';
 
 interface AuditLog {
   id: string
@@ -19,6 +19,23 @@ interface AuditLog {
   oldValue: string
   newValue: string
   ipAddress: string
+}
+
+/** Recorded changes as words: "Status: draft to approved; Amount: 1200". */
+function changesText(changes: unknown): string {
+  let c: any = changes
+  if (typeof c === 'string') {
+    try { c = JSON.parse(c) } catch { return c }
+  }
+  if (c === null || typeof c !== 'object') return String(c ?? '')
+  const value = (v: unknown): string =>
+    v === null || v === undefined || v === '' ? 'empty' : typeof v === 'object' ? changesText(v) : readable(v, 'another record')
+  return Object.entries(c)
+    .map(([key, v]: [string, any]) =>
+      v && typeof v === 'object' && ('from' in v || 'to' in v)
+        ? `${codeText(key)}: ${value(v.from)} to ${value(v.to)}`
+        : `${codeText(key)}: ${value(v)}`)
+    .join('; ')
 }
 
 export default function AuditTrailPage() {
@@ -38,7 +55,7 @@ export default function AuditTrailPage() {
         const mapped: AuditLog[] = (data || []).map((a: any) => {
           let changesStr = ''
           if (a.changes != null) {
-            changesStr = typeof a.changes === 'string' ? a.changes : JSON.stringify(a.changes)
+            changesStr = changesText(a.changes)
           }
           return {
             id: String(a.id),

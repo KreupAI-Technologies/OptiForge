@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
-import { ApprovalStatus } from '../../project/entities/external-approval.entity';
+import { ClientApprovalService } from '../services/client-approval.service';
+import { RequestClientApprovalDto } from '../dto/pm-execution.dto';
 import { DesignVerificationService, DrawingLine } from '../services/design-verification.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { DiscrepancyLog } from '../../project/entities/discrepancy-log.entity';
@@ -8,7 +9,10 @@ import { SessionActor } from '../../../common/decorators/session-actor.decorator
 
 @Controller('api/design-verification')
 export class DesignVerificationController {
-  constructor(private readonly service: DesignVerificationService) {}
+  constructor(
+    private readonly service: DesignVerificationService,
+    private readonly clientApprovals: ClientApprovalService,
+  ) {}
 
   @Get('discrepancies/:projectId')
   getDiscrepancies(@Param('projectId') projectId: string) {
@@ -63,29 +67,16 @@ export class DesignVerificationController {
     return this.service.submitSurvey(id);
   }
 
+  /** Mails the client a link to approve a drawing; answers with the link and whether the mail went out. */
   @Post('approvals/request')
-  createApprovalRequest(
-    @Body() data: { projectId: string; attachmentId: string; clientEmail: string },
-  ) {
-    return this.service.createApprovalRequest(data.projectId, data.attachmentId, data.clientEmail);
+  requestClientApproval(@Body() data: RequestClientApprovalDto) {
+    return this.clientApprovals.request(data.projectId, data.attachmentId, data.clientEmail);
   }
 
-  @Get('approvals/token/:token')
-  getApprovalByToken(@Param('token') token: string) {
-    return this.service.getApprovalByToken(token);
-  }
-
-  @Post('approvals/submit')
-  submitApproval(
-    @Body()
-    data: {
-      token: string;
-      status: ApprovalStatus;
-      signatureUrl?: string;
-      comments?: string;
-    },
-  ) {
-    return this.service.submitApproval(data.token, data.status, data.signatureUrl, data.comments);
+  /** What was sent to the client of a project, and the answers. */
+  @Get('approvals/project/:projectId')
+  listClientApprovals(@Param('projectId') projectId: string) {
+    return this.clientApprovals.listForProject(projectId);
   }
 
   @Post('detect/:projectId')

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Send, Download, Copy, Trash2, FileText, Banknote, Clock, CheckCircle, XCircle, AlertCircle, Calendar, User } from 'lucide-react';
@@ -428,7 +428,7 @@ export default function ProposalsPage() {
                     {dateText(proposal.validUntil)}
                   </div>
                   <div className="text-xs text-orange-700">
-                    {proposal.validUntil && `${Math.ceil((new Date(proposal.validUntil).getTime() - Date.now()) / 86_400_000)} days left`}
+                    {proposal.validUntil && daysLeftText(Math.ceil((new Date(proposal.validUntil).getTime() - Date.now()) / 86_400_000))}
                   </div>
                 </div>
 

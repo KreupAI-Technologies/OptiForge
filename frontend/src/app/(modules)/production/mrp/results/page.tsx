@@ -258,7 +258,7 @@ export default function MRPResultsPage() {
       try {
         await ProductionOrphanService.updatePlannedOrder(selectedActionMessage.id, {
           status: 'cancelled',
-          notes: data?.reason ?? data?.comments ?? null,
+          notes: [data.reason, data.detailedExplanation, data.alternativeSuggestion && `Instead: ${data.alternativeSuggestion}`].filter(Boolean).join('. '),
         });
         setReloadKey((k) => k + 1);
       } catch (err) {

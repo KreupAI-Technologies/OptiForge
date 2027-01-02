@@ -42,6 +42,10 @@ export class HandoverCertificate {
   @Column({ name: 'signed_at', type: 'timestamp', nullable: true })
   signedAt: Date;
 
+  /** The signature the client drew (image data URL). */
+  @Column({ name: 'signature_data', type: 'text', nullable: true })
+  signatureData?: string | null;
+
   @Column({
     type: 'enum',
     enum: HandoverStatus,

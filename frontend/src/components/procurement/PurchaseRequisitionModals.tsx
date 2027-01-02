@@ -102,7 +102,7 @@ export function SubmitRequisitionModal({ isOpen, onClose, onSubmit, editData }: 
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
@@ -792,7 +792,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
@@ -1091,7 +1091,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition, source }: Track
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="p-3 flex items-center justify-between sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">

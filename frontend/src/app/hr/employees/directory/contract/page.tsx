@@ -2,7 +2,7 @@
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import { loadNames } from '@/lib/names';
-import { dateText } from '@/lib/date-text';
+import { dateText, daysLeftText } from '@/lib/date-text';
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
@@ -225,7 +225,7 @@ export default function ContractEmployeesPage() {
           {row.daysToExpiry !== undefined && row.daysToExpiry > 0 && row.daysToExpiry <= 60 && (
             <div className="text-xs text-orange-600 flex items-center gap-1 mt-1">
               <AlertCircle className="w-3 h-3" />
-              {row.daysToExpiry} days left
+              {daysLeftText(row.daysToExpiry)}
             </div>
           )}
         </div>

@@ -182,7 +182,7 @@ export default function Page() {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  const years = [2024, 2025, 2026];
+  const years = [1, 0, -1, -2].map((n) => new Date().getFullYear() + n);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -352,11 +352,11 @@ export default function Page() {
                     <p className="text-base font-semibold text-blue-900">{formatCurrency(esiReturn.grossWages)}</p>
                   </div>
                   <div className="bg-teal-50 rounded-lg p-3 border border-teal-200">
-                    <p className="text-xs text-teal-600 font-medium mb-1">Employee Contribution (2%)</p>
+                    <p className="text-xs text-teal-600 font-medium mb-1">Employee Contribution</p>
                     <p className="text-base font-semibold text-teal-900">{formatCurrency(esiReturn.employeeContribution)}</p>
                   </div>
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-xs text-purple-600 font-medium mb-1">Employer Contribution (3.5%)</p>
+                    <p className="text-xs text-purple-600 font-medium mb-1">Employer Contribution</p>
                     <p className="text-base font-semibold text-purple-900">{formatCurrency(esiReturn.employerContribution)}</p>
                   </div>
                 </div>

@@ -136,7 +136,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <BarChart3 className="w-4 h-4" />
@@ -809,7 +809,7 @@ export const DashboardCustomizationModal: React.FC<DashboardCustomizationModalPr
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <Settings className="w-4 h-4" />

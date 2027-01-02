@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { localDay } from '@/lib/local-day';
 import { AttachmentsService } from '@/services/attachments.service';
 
 /** Inspection photos are attachments of the inspection under this entity type. */
@@ -60,6 +61,7 @@ interface QualityInspection {
  failed: number;
  notApplicable: number;
  pending: number;
+ defectsList?: string[];
  overallStatus: 'Passed' | 'Failed' | 'Conditional Pass' | 'Pending';
  defects: number;
  criticalDefects: number;
@@ -69,6 +71,22 @@ interface QualityInspection {
  signOffDate: string;
  nextInspectionDate: string;
  remarks: string;
+}
+
+/** Older inspections store a checkpoint as { point, result: 'pass' }; the screen works with one shape. */
+function toInspection(row: any): QualityInspection {
+ const results: Record<string, string> = { pass: 'Pass', fail: 'Fail', na: 'NA', pending: 'Pending' };
+ return {
+  ...row,
+  checklist: (Array.isArray(row?.checklist) ? row.checklist : []).map((c: any, i: number) => ({
+   ...c,
+   id: c.id ?? `cp-${i + 1}`,
+   checkPoint: c.checkPoint ?? c.point ?? '',
+   criteria: c.criteria ?? '',
+   remarks: c.remarks ?? '',
+   result: results[String(c.result ?? 'pending').toLowerCase()] ?? 'Pending',
+  })),
+ };
 }
 
 export default function QualityInspectionPage() {
@@ -100,7 +118,7 @@ export default function QualityInspectionPage() {
 
  const reloadInspections = async () => {
   const rows = await projectManagementService.listQualityInspections();
-  setMockInspections(Array.isArray(rows) ? (rows as unknown as QualityInspection[]) : []);
+  setMockInspections(Array.isArray(rows) ? rows.map(toInspection) : []);
  };
 
  useEffect(() => {
@@ -197,12 +215,65 @@ export default function QualityInspectionPage() {
  const handleSchedule = (data: any) => saveInspection(data, () => setShowScheduleModal(false), 'create');
  const handleEdit = (data: any) => saveInspection(data, () => setShowEditModal(false), 'update');
  const handleUpdateChecklist = (data: any) => saveInspection({ checklist: data?.checklist ?? data }, () => setShowChecklistModal(false), 'update');
- const handleAddDefect = (data: any) => saveInspection(data, () => setShowDefectModal(false), 'update');
- const handleSignOff = (data: any) => saveInspection({ ...data, overallStatus: data?.overallStatus ?? 'Passed' }, () => setShowSignOffModal(false), 'update');
- const handleUpdateStatus = (data: any) => saveInspection(data, () => setShowStatusModal(false), 'update');
- const handleAssignInspector = (data: any) => saveInspection(data, () => setShowAssignModal(false), 'update');
- const handleAddItem = (data: any) => saveInspection(data, () => setShowAddItemModal(false), 'update');
- const handleScheduleReInspection = (data: any) => saveInspection(data, () => setShowReInspectionModal(false), 'create');
+ const handleAddDefect = (data: any) => {
+  const at = selectedInspection?.checklist?.find((c) => c.id === data.checkPoint)?.checkPoint;
+  const text = [
+   `${data.severity} ${data.defectType}: ${data.description}`,
+   at && `Checkpoint: ${at}`,
+   data.location && `Location: ${data.location}`,
+   `To do: ${data.rectificationRequired}`,
+   data.responsibleParty && `By: ${data.responsibleParty}`,
+   data.targetDate && `Until: ${data.targetDate}`,
+  ].filter(Boolean).join('. ');
+  return saveInspection(
+   {
+    defects: (Number(selectedInspection?.defects) || 0) + 1,
+    criticalDefects: (Number(selectedInspection?.criticalDefects) || 0) + (data.severity === 'Critical' ? 1 : 0),
+    defectsList: [...(selectedInspection?.defectsList ?? []), text],
+   },
+   () => setShowDefectModal(false),
+   'update',
+  );
+ };
+ const handleSignOff = (data: { signOffBy: string; remarks: string }) => saveInspection(
+  {
+   signedOff: true,
+   signOffBy: data.signOffBy.trim(),
+   signOffDate: localDay(),
+   ...(data.remarks.trim() ? { remarks: [selectedInspection?.remarks, data.remarks.trim()].filter(Boolean).join('\n') } : {}),
+  },
+  () => setShowSignOffModal(false),
+  'update',
+ );
+ const handleUpdateStatus = (data: { status: string }) => saveInspection({ overallStatus: data.status }, () => setShowStatusModal(false), 'update');
+ const handleAssignInspector = (data: { name: string; id: string }) => saveInspection({ inspectorName: data.name.trim(), inspectorId: data.id.trim() }, () => setShowAssignModal(false), 'update');
+ const handleAddItem = (item: Record<string, string>) => saveInspection(
+  { checklist: [...(selectedInspection?.checklist ?? []), { id: `cp-${Date.now()}`, ...item }] },
+  () => setShowAddItemModal(false),
+  'update',
+ );
+ /** A new inspection of the same work, with the same checkpoints still to be checked. */
+ const handleScheduleReInspection = ({ date }: { date: string }) => {
+  const original = selectedInspection;
+  if (!original) return;
+  return saveInspection(
+   {
+    projectId: original.projectId,
+    projectName: original.projectName,
+    inspectionType: original.inspectionType,
+    phase: original.phase,
+    workPackage: original.workPackage,
+    inspectorName: original.inspectorName,
+    inspectorId: original.inspectorId,
+    inspectionDate: date,
+    overallStatus: 'Pending',
+    checklist: (original.checklist ?? []).map((c) => ({ ...c, result: 'Pending', remarks: '' })),
+    reinspectionOf: original.inspectionNumber,
+   },
+   () => setShowReInspectionModal(false),
+   'create',
+  );
+ };
  // Photos are stored as attachments of the inspection; the inspection
  // keeps the count.
  const handleUploadPhotos = async (data: { files: File[]; category: string }) => {
@@ -210,7 +281,7 @@ export default function QualityInspectionPage() {
   const id = String((selectedInspection as any).id);
   try {
    for (const file of data.files) {
-    await AttachmentsService.upload(file, QUALITY_INSPECTION_PHOTO_ENTITY, id);
+    await AttachmentsService.upload(data.category ? new File([file], `${data.category} - ${file.name}`, { type: file.type }) : file, QUALITY_INSPECTION_PHOTO_ENTITY, id);
    }
    const stored = await AttachmentsService.list(QUALITY_INSPECTION_PHOTO_ENTITY, id);
    await saveInspection({ photos: stored.length }, () => setShowPhotosModal(false), 'update');
@@ -537,7 +608,7 @@ export default function QualityInspectionPage() {
    {/* View Inspection Details Modal */}
    {selectedInspection && (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-     <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+     <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
       <div className="sticky top-0 bg-white border-b border-gray-200 px-3 py-2 flex justify-between items-center">
        <div>
         <h2 className="text-base font-semibold text-gray-900">{selectedInspection.inspectionNumber}</h2>
@@ -588,9 +659,11 @@ export default function QualityInspectionPage() {
                {index + 1}. {item.checkPoint}
               </span>
              </div>
-             <p className="text-sm text-gray-600 mt-1">
-              <span className="font-medium">Criteria:</span> {item.criteria}
-             </p>
+             {item.criteria && (
+              <p className="text-sm text-gray-600 mt-1">
+               <span className="font-medium">Criteria:</span> {item.criteria}
+              </p>
+             )}
              {item.remarks && (
               <p className="text-sm text-gray-700 mt-1">
                <span className="font-medium">Remarks:</span> {item.remarks}
@@ -663,12 +736,12 @@ export default function QualityInspectionPage() {
 
    {/* All Modals */}
    <ScheduleInspectionModal isOpen={showScheduleModal} onClose={() => setShowScheduleModal(false)} onSchedule={handleSchedule} />
-   <EditInspectionModal isOpen={showEditModal} onClose={() => { setShowEditModal(false); setSelectedInspection(null); }} onEdit={handleEdit} inspection={selectedInspection} />
-   <UpdateChecklistModal isOpen={showChecklistModal} onClose={() => { setShowChecklistModal(false); setSelectedInspection(null); }} onUpdate={handleUpdateChecklist} inspection={selectedInspection} />
+   <EditInspectionModal key={`EditInspectionModal-${showEditModal}`} isOpen={showEditModal} onClose={() => { setShowEditModal(false); setSelectedInspection(null); }} onEdit={handleEdit} inspection={selectedInspection} />
+   <UpdateChecklistModal key={`UpdateChecklistModal-${showChecklistModal}`} isOpen={showChecklistModal} onClose={() => { setShowChecklistModal(false); setSelectedInspection(null); }} onUpdate={handleUpdateChecklist} inspection={selectedInspection} />
    <AddDefectModal isOpen={showDefectModal} onClose={() => { setShowDefectModal(false); setSelectedInspection(null); }} onAdd={handleAddDefect} inspection={selectedInspection} />
    <UploadPhotosModal isOpen={showPhotosModal} onClose={() => { setShowPhotosModal(false); setSelectedInspection(null); }} onUpload={handleUploadPhotos} inspection={selectedInspection} />
    <SignOffModal isOpen={showSignOffModal} onClose={() => { setShowSignOffModal(false); setSelectedInspection(null); }} onSignOff={handleSignOff} inspection={selectedInspection} />
-   <UpdateStatusModal isOpen={showStatusModal} onClose={() => { setShowStatusModal(false); setSelectedInspection(null); }} onUpdate={handleUpdateStatus} inspection={selectedInspection} />
+   <UpdateStatusModal key={`UpdateStatusModal-${showStatusModal}`} isOpen={showStatusModal} onClose={() => { setShowStatusModal(false); setSelectedInspection(null); }} onUpdate={handleUpdateStatus} inspection={selectedInspection} />
    <AssignInspectorModal isOpen={showAssignModal} onClose={() => { setShowAssignModal(false); setSelectedInspection(null); }} onAssign={handleAssignInspector} inspection={selectedInspection} />
    <AddChecklistItemModal isOpen={showAddItemModal} onClose={() => { setShowAddItemModal(false); setSelectedInspection(null); }} onAdd={handleAddItem} inspection={selectedInspection} />
    <GenerateReportModal isOpen={showReportModal} onClose={() => { setShowReportModal(false); setSelectedInspection(null); }} onGenerate={handleGenerateReport} inspection={selectedInspection} />

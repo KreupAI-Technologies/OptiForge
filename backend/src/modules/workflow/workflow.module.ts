@@ -50,7 +50,6 @@ import {
   SalesProductionWorkflowService,
   ProcurementInventoryWorkflowService,
   StateMachineService,
-  RuleEngineService,
   DocumentService,
   ApprovalService,
   QualityGateService,
@@ -224,7 +223,6 @@ import { AttachmentsModule } from '../attachments/attachments.module';
     SalesProductionWorkflowService,
     ProcurementInventoryWorkflowService,
     StateMachineService, // New state machine service
-    RuleEngineService,
     DocumentService,
     ApprovalService,
     QualityGateService,

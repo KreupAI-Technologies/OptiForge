@@ -33,16 +33,20 @@ export function budgetForecast(orders: ForecastOrder[], annualBudget: number, no
   const yearStart = Date.UTC(y, 0, 1);
   const today = Date.UTC(y, now.getUTCMonth(), now.getUTCDate());
   const yearEnd = Date.UTC(y + 1, 0, 1);
-  const rows = orders
+  const placed = orders
     .filter((o) => o.poDate && COMMITTED.has(String(o.status ?? '').toLowerCase()))
     .map((o) => ({
       t: new Date(o.poDate as string).getTime(),
       amount: num(o.totalAmount) * (num(o.exchangeRate) || 1),
     }))
-    .filter((o) => o.t >= yearStart && o.t < today + DAY);
+    .filter((o) => o.t < today + DAY);
+  const rows = placed.filter((o) => o.t >= yearStart);
   const spendYtd = rows.reduce((n, o) => n + o.amount, 0);
   const daysElapsed = Math.round((today - yearStart) / DAY) + 1;
-  const rate = spendYtd / daysElapsed;
+  // Early in the year a few orders say little about the whole of it: look back 90 days at least.
+  const days = Math.max(daysElapsed, 90);
+  const rate =
+    placed.filter((o) => o.t >= today - (days - 1) * DAY).reduce((n, o) => n + o.amount, 0) / days;
   const monthStart = Date.UTC(y, now.getUTCMonth(), 1);
   const spendThisMonth = rows.filter((o) => o.t >= monthStart).reduce((n, o) => n + o.amount, 0);
 

@@ -429,7 +429,6 @@ function ViewUANPortalModal({ employee, onClose }: { employee: EmployeeUAN; onCl
 }
 
 function ExportReportModal({ onClose, employees }: { onClose: () => void; employees: EmployeeUAN[] }) {
-  const [format, setFormat] = useState<'excel' | 'pdf' | 'csv'>('excel');
   const [includeKYC, setIncludeKYC] = useState(true);
 
   return (
@@ -443,51 +442,6 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
         </div>
 
         <div className="p-3 space-y-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">Export Format</label>
-            <div className="space-y-2">
-              <label className="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-lg hover:border-blue-500 cursor-pointer transition-colors">
-                <input
-                  type="radio"
-                  value="excel"
-                  checked={format === 'excel'}
-                  onChange={(e) => setFormat(e.target.value as 'excel')}
-                  className="w-4 h-4 text-blue-600 border-gray-300"
-                />
-                <div>
-                  <p className="font-semibold text-gray-900">Excel (.xlsx)</p>
-                  <p className="text-xs text-gray-600">Spreadsheet with all UAN and KYC details</p>
-                </div>
-              </label>
-              <label className="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-lg hover:border-blue-500 cursor-pointer transition-colors">
-                <input
-                  type="radio"
-                  value="pdf"
-                  checked={format === 'pdf'}
-                  onChange={(e) => setFormat(e.target.value as 'pdf')}
-                  className="w-4 h-4 text-blue-600 border-gray-300"
-                />
-                <div>
-                  <p className="font-semibold text-gray-900">PDF</p>
-                  <p className="text-xs text-gray-600">Formatted report for printing</p>
-                </div>
-              </label>
-              <label className="flex items-center gap-3 p-3 border-2 border-gray-200 rounded-lg hover:border-blue-500 cursor-pointer transition-colors">
-                <input
-                  type="radio"
-                  value="csv"
-                  checked={format === 'csv'}
-                  onChange={(e) => setFormat(e.target.value as 'csv')}
-                  className="w-4 h-4 text-blue-600 border-gray-300"
-                />
-                <div>
-                  <p className="font-semibold text-gray-900">CSV</p>
-                  <p className="text-xs text-gray-600">Comma-separated values for data import</p>
-                </div>
-              </label>
-            </div>
-          </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-3">Report Options</label>
             <label className="flex items-center gap-2">
@@ -503,7 +457,7 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
 
           <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
             <p className="text-sm text-blue-800">
-              <strong>Report will include:</strong> Employee details, UAN numbers, PF account numbers, KYC status, and last updated dates for all employees.
+              <strong>Report will include:</strong> Employee details, UAN numbers, PF account numbers and last updated dates for all employees{includeKYC ? ', with their KYC status' : ''}.
             </p>
           </div>
 
@@ -517,7 +471,12 @@ function ExportReportModal({ onClose, employees }: { onClose: () => void; employ
             </Button>
             <Button
               onClick={() => {
-                exportToCsv('uan-report', employees);
+                exportToCsv(
+                  'uan-report',
+                  employees.map(({ id: _id, details: _details, aadharLinked, bankLinked, nomineeAdded, kycCompleted, ...row }) =>
+                    includeKYC ? { ...row, aadharLinked, bankLinked, nomineeAdded, kycCompleted } : row,
+                  ),
+                );
                 onClose();
               }}
               className="flex-1"

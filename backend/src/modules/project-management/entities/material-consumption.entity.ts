@@ -5,7 +5,17 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields(
+  'approval',
+  'returnedQty',
+  'returnReason',
+  'adjustmentReason',
+  'approvalNotes',
+  'rejectionReason',
+  'comments',
+)
 @Entity('pm_material_consumption')
 export class MaterialConsumptionEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -73,6 +83,10 @@ export class MaterialConsumptionEntity {
 
   @Column({ type: 'varchar', default: 'Within Budget' })
   status: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

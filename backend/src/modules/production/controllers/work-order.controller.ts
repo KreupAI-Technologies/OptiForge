@@ -185,7 +185,8 @@ export class WorkOrderController {
     @Param('id') id: string,
     @Body('producedQuantity') producedQty: number,
     @Body('rejectedQuantity') rejectedQty?: number,
+    @Body('remarks') remarks?: string,
   ): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.updateProgress(id, producedQty, rejectedQty);
+    return this.workOrderService.updateProgress(id, producedQty, rejectedQty, remarks);
   }
 }

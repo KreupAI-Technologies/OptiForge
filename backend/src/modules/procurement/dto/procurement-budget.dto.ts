@@ -63,4 +63,10 @@ export class UpdateProcurementBudgetDto {
   @Min(0)
   @Type(() => Number)
   budget?: number;
+
+  @ApiPropertyOptional({ description: 'Why the amount changes; kept in the history of the budget' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  adjustmentReason?: string;
 }

@@ -11,35 +11,32 @@ import {
   Filter,
   Plus,
   TrendingUp,
-  Layers,
+  Layers, Link2, CalendarClock,
   Target,
   Printer,
 } from 'lucide-react';
 import {
- AddMilestoneModal,
- EditDependenciesModal,
  ResourceLoadingModal,
- TimelineFilterModal,
- ExportGanttModal,
  BaselineComparisonModal,
- CriticalPathModal,
  AddTaskLinkModal,
- EditDurationModal,
- RescheduleModal,
- PrintSetupModal,
 } from '@/components/project-management/GanttChartModals';
+import {
+ AddMilestoneDialog,
+ CriticalPathDialog,
+ EditDatesDialog,
+ EditDependenciesDialog,
+ NO_FILTER,
+ RescheduleDialog,
+ ScheduleFilterDialog,
+ type DependencyInput,
+ type MilestoneInput,
+ type RescheduleInput,
+ type ScheduleFilter,
+ type ScheduleTask,
+} from '@/components/project-management/ScheduleDialogs';
+import { followers, shiftDate, slackDays } from '@/lib/schedule-path';
 
-interface Task {
- id: string;
- name: string;
- startDate: string;
- endDate: string;
- progress: number;
- assignee: string;
- dependencies: string[];
- phase: string;
- status: 'Completed' | 'In Progress' | 'Not Started' | 'Delayed';
-}
+type Task = ScheduleTask;
 
 export default function ScheduleGanttPage() {
  const [tasks, setTasks] = useState<Task[]>([]);
@@ -89,19 +86,18 @@ export default function ScheduleGanttPage() {
  const [viewMode, setViewMode] = useState<'days' | 'weeks' | 'months'>('weeks');
  const [currentDate, setCurrentDate] = useState(() => new Date());
  const [filterPhase, setFilterPhase] = useState('All');
+ const [filter, setFilter] = useState<ScheduleFilter>(NO_FILTER);
 
  // Modal states
  const [showAddMilestone, setShowAddMilestone] = useState(false);
  const [showEditDependencies, setShowEditDependencies] = useState(false);
  const [showResourceLoading, setShowResourceLoading] = useState(false);
  const [showTimelineFilter, setShowTimelineFilter] = useState(false);
- const [showExportGantt, setShowExportGantt] = useState(false);
  const [showBaselineComparison, setShowBaselineComparison] = useState(false);
  const [showCriticalPath, setShowCriticalPath] = useState(false);
  const [showAddTaskLink, setShowAddTaskLink] = useState(false);
  const [showEditDuration, setShowEditDuration] = useState(false);
  const [showReschedule, setShowReschedule] = useState(false);
- const [showPrintSetup, setShowPrintSetup] = useState(false);
  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
  // The timeline spans the scheduled tasks (a week either side), or this quarter when there are none.
@@ -172,7 +168,17 @@ export default function ScheduleGanttPage() {
  };
 
  const phases = Array.from(new Set(tasks.map(t => t.phase)));
- const filteredTasks = filterPhase === 'All' ? tasks : tasks.filter(t => t.phase === filterPhase);
+ const slack = slackDays(tasks);
+ const filteredTasks = tasks.filter(
+  (t) =>
+   (filterPhase === 'All' || t.phase === filterPhase) &&
+   (!filter.phases.length || filter.phases.includes(t.phase)) &&
+   (!filter.statuses.length || filter.statuses.includes(t.status)) &&
+   (!filter.from || t.endDate >= filter.from) &&
+   (!filter.to || t.startDate <= filter.to) &&
+   (!filter.criticalOnly || slack.get(t.id) === 0) &&
+   (filter.showMilestones || !t.milestoneCategory),
+ );
 
  // Calculate today's position
  const today = new Date();
@@ -181,95 +187,94 @@ export default function ScheduleGanttPage() {
  const todayPosition = `${(todayOffset / (totalDays || 1)) * 100}%`;
 
  // Modal handlers
- const handleAddMilestone = (milestone: any) => {
+ const handleAddMilestone = (m: MilestoneInput) =>
   runAction(
    () =>
     projectManagementService.createScheduleTask({
-     name: String(milestone?.name ?? milestone?.title ?? 'New Milestone'),
-     startDate: String(milestone?.startDate ?? milestone?.date ?? ''),
-     endDate: String(milestone?.endDate ?? milestone?.date ?? ''),
-     progress: Number(milestone?.progress ?? 0),
-     assignee: String(milestone?.assignee ?? ''),
-     dependencies: Array.isArray(milestone?.dependencies) ? milestone.dependencies : [],
-     phase: String(milestone?.phase ?? 'Milestone'),
-     status: String(milestone?.status ?? 'Not Started'),
+     name: m.name.trim(),
+     startDate: m.date,
+     endDate: m.date,
+     progress: 0,
+     assignee: '',
+     dependencies: m.dependencies,
+     phase: 'Milestone',
+     status: 'Not Started',
+     description: m.description,
+     milestoneCategory: m.category,
+     isCritical: m.critical,
     }).then(() => undefined),
    'Milestone added',
-   () => setShowAddMilestone(false)
+   () => setShowAddMilestone(false),
   );
- };
 
- const handleEditDependencies = (dependencies: any) => {
-  if (!selectedTask) { setShowEditDependencies(false); return; }
-  const deps = Array.isArray(dependencies)
-   ? dependencies
-   : Array.isArray(dependencies?.dependencies)
-    ? dependencies.dependencies
-    : selectedTask.dependencies;
+ const handleEditDependencies = (d: DependencyInput) => {
+  const task = selectedTask;
+  if (!task) return;
   runAction(
-   () => projectManagementService.updateScheduleTask(selectedTask.id, { dependencies: deps }).then(() => undefined),
+   () => projectManagementService.updateScheduleTask(task.id, d).then(() => undefined),
    'Dependencies updated',
-   () => { setShowEditDependencies(false); setSelectedTask(null); }
+   () => { setShowEditDependencies(false); setSelectedTask(null); },
   );
  };
 
- const handleApplyFilters = (filters: any) => {
-  // Filtering is client-side over already-fetched tasks.
-  if (filters?.phase) setFilterPhase(String(filters.phase));
-  setShowTimelineFilter(false);
- };
-
- const handleExport = (options: any) => {
-  exportToCsv('schedule', filteredTasks as unknown as Record<string, unknown>[]);
-  setShowExportGantt(false);
- };
+ const handleExport = () =>
+  exportToCsv(
+   'schedule',
+   filteredTasks.map((t) => ({
+    task: t.name,
+    phase: t.phase,
+    status: t.status,
+    start: t.startDate,
+    end: t.endDate,
+    progress: t.progress,
+    assignee: t.assignee,
+    comesAfter: (t.dependencies ?? []).map((id) => tasks.find((x) => x.id === id)?.name ?? id).join('; '),
+    slackDays: slack.get(t.id) ?? '',
+   })),
+  );
 
  const handleAddTaskLink = (link: any) => {
   // A task link is a dependency between two schedule tasks.
-  const fromId = String(link?.from ?? link?.fromTask ?? selectedTask?.id ?? '');
-  const toId = String(link?.to ?? link?.toTask ?? '');
+  const fromId = String(link?.fromTask ?? '');
+  const toId = String(link?.toTask ?? '');
   const target = tasks.find((t) => t.id === toId);
-  if (!target || !fromId) { setShowAddTaskLink(false); return; }
+  if (!target || !fromId || fromId === toId) { setActionError('Choose two different tasks to link.'); setShowAddTaskLink(false); return; }
   runAction(
    () =>
     projectManagementService.updateScheduleTask(target.id, {
      dependencies: Array.from(new Set([...(target.dependencies ?? []), fromId])),
+     dependencyType: link?.linkType,
     }).then(() => undefined),
    'Task link added',
    () => setShowAddTaskLink(false)
   );
  };
 
- const handleEditDuration = (duration: any) => {
-  if (!selectedTask) { setShowEditDuration(false); return; }
+ const handleEditDates = (dates: { startDate: string; endDate: string }) => {
+  const task = selectedTask;
+  if (!task) return;
   runAction(
-   () =>
-    projectManagementService.updateScheduleTask(selectedTask.id, {
-     startDate: duration?.startDate ? String(duration.startDate) : selectedTask.startDate,
-     endDate: duration?.endDate ? String(duration.endDate) : selectedTask.endDate,
-    }).then(() => undefined),
-   'Duration updated',
-   () => { setShowEditDuration(false); setSelectedTask(null); }
+   () => projectManagementService.updateScheduleTask(task.id, dates).then(() => undefined),
+   'Dates updated',
+   () => { setShowEditDuration(false); setSelectedTask(null); },
   );
  };
 
- const handleReschedule = (options: any) => {
-  const target = selectedTask ?? tasks[0];
-  if (!target) { setShowReschedule(false); return; }
+ const handleReschedule = ({ from, days, includeFollowers }: RescheduleInput) => {
+  const open = tasks.filter((t) => t.status !== 'Completed');
+  const first = open.filter((t) => t.startDate >= from).map((t) => t.id);
+  const ids = includeFollowers ? followers(tasks, first) : new Set(first);
+  const moved = open.filter((t) => ids.has(t.id));
+  if (!moved.length) { setActionError('No unfinished task starts on or after that date.'); setShowReschedule(false); return; }
   runAction(
-   () =>
-    projectManagementService.updateScheduleTask(target.id, {
-     startDate: options?.startDate ? String(options.startDate) : target.startDate,
-     endDate: options?.endDate ? String(options.endDate) : target.endDate,
-    }).then(() => undefined),
-   'Task rescheduled',
-   () => { setShowReschedule(false); setSelectedTask(null); }
+   async () => {
+    for (const t of moved) {
+     await projectManagementService.updateScheduleTask(t.id, { startDate: shiftDate(t.startDate, days), endDate: shiftDate(t.endDate, days) });
+    }
+   },
+   `${moved.length} task(s) moved by ${days} day(s)`,
+   () => setShowReschedule(false),
   );
- };
-
- const handlePrint = (options: any) => {
-  printCurrentView();
-  setShowPrintSetup(false);
  };
 
  const openEditDependencies = (task: Task) => {
@@ -293,6 +298,9 @@ export default function ScheduleGanttPage() {
     )}
     {!loading && !loadError && tasks.length === 0 && (
      <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">No scheduled tasks yet.</div>
+    )}
+    {tasks.length > 0 && filteredTasks.length === 0 && (
+     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">No task matches the filter.</div>
     )}
     {actionError && (
      <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
@@ -331,6 +339,14 @@ export default function ScheduleGanttPage() {
        <Layers />
        Baseline
       </Button>
+      <Button variant="outline" onClick={() => setShowAddTaskLink(true)} disabled={submitting || tasks.length < 2}>
+       <Link2 />
+       Link Tasks
+      </Button>
+      <Button variant="outline" onClick={() => setShowReschedule(true)} disabled={submitting || !tasks.length}>
+       <CalendarClock />
+       Reschedule
+      </Button>
      </div>
      <div className="flex items-center gap-3">
       <Button
@@ -342,14 +358,14 @@ export default function ScheduleGanttPage() {
       </Button>
       <Button
        variant="outline"
-       onClick={() => setShowPrintSetup(true)}
+       onClick={() => printCurrentView()}
       >
        <Printer />
        Print
       </Button>
       <Button
        variant="outline"
-       onClick={() => setShowExportGantt(true)}
+       onClick={handleExport}
       >
        <Download />
        Export
@@ -461,6 +477,8 @@ export default function ScheduleGanttPage() {
              {task.progress}%
             </span>
             <span className="text-xs text-gray-500">{task.assignee}</span>
+            <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => openEditDuration(task)}>Dates</button>
+            <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => openEditDependencies(task)}>Dependencies</button>
            </div>
           </div>
          </div>
@@ -576,45 +594,29 @@ export default function ScheduleGanttPage() {
    </div>
 
    {/* Modals */}
-   <AddMilestoneModal
-    isOpen={showAddMilestone}
-    onClose={() => setShowAddMilestone(false)}
-    onAdd={handleAddMilestone}
-   />
-
-   {selectedTask && (
-    <>
-     <EditDependenciesModal
-      isOpen={showEditDependencies}
-      onClose={() => setShowEditDependencies(false)}
-      task={selectedTask}
-      onUpdate={handleEditDependencies}
-     />
-
-     <EditDurationModal
-      isOpen={showEditDuration}
-      onClose={() => setShowEditDuration(false)}
-      task={selectedTask}
-      onUpdate={handleEditDuration}
-     />
-    </>
+   {showAddMilestone && (
+    <AddMilestoneDialog tasks={tasks} onClose={() => setShowAddMilestone(false)} onAdd={handleAddMilestone} />
    )}
+   {showEditDependencies && selectedTask && (
+    <EditDependenciesDialog task={selectedTask} tasks={tasks} onClose={() => setShowEditDependencies(false)} onSave={handleEditDependencies} />
+   )}
+   {showEditDuration && selectedTask && (
+    <EditDatesDialog task={selectedTask} onClose={() => setShowEditDuration(false)} onSave={handleEditDates} />
+   )}
+   {showTimelineFilter && (
+    <ScheduleFilterDialog
+     filter={filter}
+     phases={phases}
+     onClose={() => setShowTimelineFilter(false)}
+     onApply={(f) => { setFilter(f); setShowTimelineFilter(false); }}
+    />
+   )}
+   {showCriticalPath && <CriticalPathDialog tasks={tasks} onClose={() => setShowCriticalPath(false)} />}
+   {showReschedule && <RescheduleDialog onClose={() => setShowReschedule(false)} onSave={handleReschedule} />}
 
    <ResourceLoadingModal
     isOpen={showResourceLoading}
     onClose={() => setShowResourceLoading(false)}
-   />
-
-   <TimelineFilterModal
-    isOpen={showTimelineFilter}
-    onClose={() => setShowTimelineFilter(false)}
-    onApply={handleApplyFilters}
-   />
-
-   <ExportGanttModal
-    isOpen={showExportGantt}
-    onClose={() => setShowExportGantt(false)}
-    onExport={handleExport}
    />
 
    <BaselineComparisonModal
@@ -622,28 +624,11 @@ export default function ScheduleGanttPage() {
     onClose={() => setShowBaselineComparison(false)}
    />
 
-   <CriticalPathModal
-    isOpen={showCriticalPath}
-    onClose={() => setShowCriticalPath(false)}
-   />
-
    <AddTaskLinkModal
     tasks={tasks}
     isOpen={showAddTaskLink}
     onClose={() => setShowAddTaskLink(false)}
     onAdd={handleAddTaskLink}
-   />
-
-   <RescheduleModal
-    isOpen={showReschedule}
-    onClose={() => setShowReschedule(false)}
-    onReschedule={handleReschedule}
-   />
-
-   <PrintSetupModal
-    isOpen={showPrintSetup}
-    onClose={() => setShowPrintSetup(false)}
-    onPrint={handlePrint}
    />
 
    </div>

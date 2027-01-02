@@ -1,6 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
+import RecordedDetails from './RecordedDetails';
 import { useRef, useState } from 'react';
 import { X, FileText, Upload } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
@@ -45,7 +47,7 @@ export function ReportIssueModal({ isOpen, onClose, onReport }: ReportIssueModal
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
@@ -1391,15 +1393,23 @@ interface GenerateReportModalProps {
   issue?: any;
 }
 
+export interface IssueReportOptions {
+  reportType: 'summary' | 'analytics';
+  includePhotos: boolean;
+  includeRootCause: boolean;
+  includeSolution: boolean;
+  includeResolution: boolean;
+  includePreventive: boolean;
+}
+
 export function GenerateReportModal({ isOpen, onClose, onGenerate, issue }: GenerateReportModalProps) {
-  const [formData, setFormData] = useState({
-    reportType: 'single',
+  const [formData, setFormData] = useState<IssueReportOptions>({
+    reportType: 'summary',
     includePhotos: true,
     includeRootCause: true,
     includeSolution: true,
     includeResolution: true,
     includePreventive: true,
-    format: 'pdf',
   });
 
   const handleSubmit = () => {
@@ -1433,29 +1443,15 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, issue }: Gene
                 <div className="flex items-center space-x-2">
                   <input
                     type="radio"
-                    id="single"
-                    name="reportType"
-                    value="single"
-                    checked={formData.reportType === 'single'}
-                    onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
-                    className="h-4 w-4 text-pink-600"
-                  />
-                  <label htmlFor="single" className="text-sm text-gray-700">
-                    Single Issue Report {issue && `(${issue.issueNumber})`}
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="radio"
                     id="summary"
                     name="reportType"
                     value="summary"
                     checked={formData.reportType === 'summary'}
-                    onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, reportType: e.target.value as IssueReportOptions['reportType'] })}
                     className="h-4 w-4 text-pink-600"
                   />
                   <label htmlFor="summary" className="text-sm text-gray-700">
-                    Summary Report (All Open Issues)
+                    List of the issues on the screen
                   </label>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -1465,11 +1461,11 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, issue }: Gene
                     name="reportType"
                     value="analytics"
                     checked={formData.reportType === 'analytics'}
-                    onChange={(e) => setFormData({ ...formData, reportType: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, reportType: e.target.value as IssueReportOptions['reportType'] })}
                     className="h-4 w-4 text-pink-600"
                   />
                   <label htmlFor="analytics" className="text-sm text-gray-700">
-                    Analytics Report (Statistics & Trends)
+                    Counts by type, severity and status
                   </label>
                 </div>
               </div>
@@ -1531,18 +1527,7 @@ export function GenerateReportModal({ isOpen, onClose, onGenerate, issue }: Gene
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Export Format</label>
-              <select
-                value={formData.format}
-                onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="pdf">PDF Document</option>
-                <option value="excel">Excel Spreadsheet</option>
-                <option value="word">Word Document</option>
-              </select>
-            </div>
+            <p className="text-xs text-gray-500">The report is downloaded as a spreadsheet file (CSV).</p>
           </div>
         </div>
 
@@ -1580,7 +1565,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, issue }: ViewFullDetails
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
           <div className="flex items-center space-x-3">
@@ -1714,12 +1699,29 @@ export function ViewFullDetailsModal({ isOpen, onClose, issue }: ViewFullDetails
               </div>
             )}
 
-            {/* Attachments */}
+            <RecordedDetails
+              title="Analysis, effort and follow-up"
+              row={issue}
+              labels={{
+                analysisMethod: 'Analysis method',
+                contributingFactors: 'Contributing factors',
+                estimatedCost: 'Estimated cost',
+                estimatedTime: 'Estimated time',
+                resourcesRequired: 'Resources required',
+                approvalRequired: 'Approval required',
+                actualCost: 'Actual cost',
+                actualTime: 'Actual time',
+                verifiedBy: 'Verified by',
+                implementationPlan: 'Implementation plan',
+                responsiblePerson: 'Responsible person',
+                implementationDate: 'Implementation date',
+              }}
+            />
+            <RecordedDetails title="Comments" row={issue} labels={{ comments: 'Newest last' }} />
+
             <div>
               <h3 className="text-sm font-semibold text-gray-900 mb-2">Attachments</h3>
-              <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg">
-                <p className="text-sm text-gray-700">{issue.attachments} files attached</p>
-              </div>
+              <RecordAttachments entityType="site_issue" entityId={issue.id} readOnly />
             </div>
           </div>
         </div>

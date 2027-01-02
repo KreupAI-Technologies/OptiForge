@@ -2,6 +2,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
+import { UpdateProcurementBudgetDto } from '../dto/procurement-budget.dto';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 export interface UpsertBudgetDto {
   companyId: string;
@@ -65,10 +67,7 @@ export class ProcurementBudgetService {
   }
 
   /** Name, type, year and amount; committed and spent stay as purchase orders left them. */
-  async update(
-    id: string,
-    dto: { name?: string; budgetType?: string; fiscalYear?: string; budget?: number },
-  ): Promise<ProcurementBudget> {
+  async update(id: string, dto: UpdateProcurementBudgetDto): Promise<ProcurementBudget> {
     const row = await this.repo.findOne({ where: { id } });
     if (!row) {
       throw new NotFoundException(`Budget ${id} not found`);
@@ -76,7 +75,23 @@ export class ProcurementBudgetService {
     if (dto.name !== undefined) row.name = dto.name;
     if (dto.budgetType !== undefined) row.budgetType = dto.budgetType;
     if (dto.fiscalYear !== undefined) row.fiscalYear = dto.fiscalYear;
-    if (dto.budget !== undefined) row.budget = dto.budget;
+    if (dto.budget !== undefined) {
+      const from = Number(row.budget) || 0;
+      if (from !== dto.budget) {
+        const change = {
+          date: new Date().toISOString(),
+          by: TenantContext.current()?.username ?? 'system',
+          from,
+          to: dto.budget,
+          reason: dto.adjustmentReason?.trim() ?? '',
+        };
+        row.details = {
+          ...row.details,
+          adjustments: [...(row.details?.adjustments ?? []), change],
+        };
+      }
+      row.budget = dto.budget;
+    }
     row.available =
       (Number(row.budget) || 0) - (Number(row.spent) || 0) - (Number(row.committed) || 0);
     return this.repo.save(row);

@@ -628,7 +628,7 @@ export default function PartsConsumptionPage() {
       {/* Consumption Details Modal */}
       {showConsumptionModal && selectedConsumption && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg p-3 w-full  max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg p-3 w-full max-w-5xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-2">
               <h2 className="text-base font-semibold text-gray-900">Consumption Details</h2>
               <button

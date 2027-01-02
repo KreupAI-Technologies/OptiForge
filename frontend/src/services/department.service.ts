@@ -19,13 +19,14 @@ export enum DepartmentStatus {
 
 /** Screen DTO to the department API body: costCenter -> costCenterName, budget kept in metadata. */
 export function toDepartmentApi(data: Record<string, any>): Record<string, unknown> {
-  const { budget, costCenter, ...rest } = data;
+  const { budget, costCenter, metadata, ...rest } = data;
   const body: Record<string, unknown> = { ...rest };
   if (rest.status !== undefined) {
     body.status = String(rest.status).toLowerCase() === 'inactive' ? DepartmentStatus.INACTIVE : DepartmentStatus.ACTIVE;
   }
   if (costCenter !== undefined) body.costCenterName = costCenter;
-  if (budget !== undefined && budget !== null) body.metadata = { budget: Number(budget) };
+  if (metadata || (budget !== undefined && budget !== null))
+    body.metadata = { ...metadata, ...(budget === undefined || budget === null ? {} : { budget: Number(budget) }) };
   for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
   return body;
 }
@@ -58,6 +59,9 @@ export interface CreateDepartmentDto {
   costCenter?: string;
   budget?: number;
   status?: DepartmentStatus;
+  headOfDepartmentName?: string;
+  /** Fields of the department form without a column of their own. */
+  metadata?: Record<string, unknown>;
 }
 
 export interface UpdateDepartmentDto extends Partial<CreateDepartmentDto> { }

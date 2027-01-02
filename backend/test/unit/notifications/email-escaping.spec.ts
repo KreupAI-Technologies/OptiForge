@@ -41,6 +41,7 @@ describe('workflow send-email job', () => {
   it('sends to each recipient address and fails when a send fails', async () => {
     const sent: string[] = [];
     const email = {
+      canSend: async () => true,
       renderNotificationEmail: (t: string, m: string) => `<h2>${t}</h2><p>${m}</p>`,
       sendMail: jest.fn(async (to: string) => {
         sent.push(to);

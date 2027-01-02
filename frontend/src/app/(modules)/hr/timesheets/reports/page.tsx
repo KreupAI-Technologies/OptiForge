@@ -1,11 +1,11 @@
 'use client';
 
-import { recentMonths } from '@/lib/periods';
+import { monthWithRows, recentMonths } from '@/lib/periods';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
 import React, { useState, useEffect } from 'react';
-import { Filter, Calendar, Users, Printer, TrendingUp } from 'lucide-react';
+import { Filter, Calendar, Users, Printer } from 'lucide-react';
 import { TimesheetService } from '@/services/timesheet.service';
 
 interface TimesheetReport {
@@ -13,11 +13,9 @@ interface TimesheetReport {
     employeeName: string;
     department: string;
     totalHours: number;
-    billableHours: number;
-    nonBillableHours: number;
+    regularHours: number;
     overtime: number;
     projects: number;
-    utilizationRate: number;
 }
 
 export default function TimesheetReportsPage() {
@@ -25,7 +23,7 @@ export default function TimesheetReportsPage() {
     const [departmentFilter, setDepartmentFilter] = useState('all');
     const [reportType, setReportType] = useState('summary');
 
-    const [reports, setReports] = useState<TimesheetReport[]>([]);
+    const [sheets, setSheets] = useState<(TimesheetReport & { month: string })[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -35,24 +33,43 @@ export default function TimesheetReportsPage() {
             setIsLoading(true); setLoadError(null);
             try {
                 const raw = await TimesheetService.getTimesheets();
-                const mapped: TimesheetReport[] = (Array.isArray(raw) ? raw : []).map((r: any, i: number) => ({
+                const mapped = (Array.isArray(raw) ? raw : []).map((r: any, i: number) => ({
                     employeeId: r?.employeeCode ?? r?.employeeId ?? String(i),
                     employeeName: r?.employeeName ?? '',
                     department: r?.department ?? r?.departmentName ?? '',
-                    totalHours: r?.totalHours ?? 0,
-                    billableHours: r?.billableHours ?? 0,
-                    nonBillableHours: r?.nonBillableHours ?? 0,
-                    overtime: r?.overtime ?? r?.overtimeHours ?? 0,
-                    projects: r?.projects ?? 0,
-                    utilizationRate: r?.utilizationRate ?? 0,
+                    totalHours: Number(r?.totalHours ?? 0),
+                    regularHours: Number(r?.regularHours ?? 0),
+                    overtime: Number(r?.overtime ?? r?.overtimeHours ?? 0),
+                    projects: Number(r?.projectCount ?? 0),
+                    month: String(r?.submittedDate ?? '').slice(0, 7),
                 }));
-                if (!cancelled) setReports(mapped);
+                if (!cancelled) {
+                    setSheets(mapped);
+                    setSelectedMonth(monthWithRows(mapped.map((m) => m.month)));
+                }
             } catch (e) {
-                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setReports([]); }
+                if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setSheets([]); }
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
     }, []);
+
+    // One row per employee for the chosen month.
+    const reports: TimesheetReport[] = [...new Set(sheets.map((s) => s.employeeId))].flatMap((employeeId) => {
+        const own = sheets.filter((s) => s.employeeId === employeeId && (!selectedMonth || s.month === selectedMonth));
+        if (!own.length) return [];
+        const total = (key: 'totalHours' | 'regularHours' | 'overtime') =>
+            Math.round(own.reduce((sum, s) => sum + s[key], 0) * 100) / 100;
+        return [{
+            employeeId,
+            employeeName: own[0].employeeName,
+            department: own[0].department,
+            totalHours: total('totalHours'),
+            regularHours: total('regularHours'),
+            overtime: total('overtime'),
+            projects: Math.max(...own.map((s) => s.projects)),
+        }];
+    });
 
     const departments = Array.from(new Set(reports.map(r => r.department)));
 
@@ -62,29 +79,21 @@ export default function TimesheetReportsPage() {
 
     const totalStats = {
         totalHours: filteredReports.reduce((sum, r) => sum + (Number(r.totalHours) || 0), 0),
-        billableHours: filteredReports.reduce((sum, r) => sum + (Number(r.billableHours) || 0), 0),
-        nonBillableHours: filteredReports.reduce((sum, r) => sum + (Number(r.nonBillableHours) || 0), 0),
+        regularHours: filteredReports.reduce((sum, r) => sum + (Number(r.regularHours) || 0), 0),
         overtime: filteredReports.reduce((sum, r) => sum + (Number(r.overtime) || 0), 0),
-        avgUtilization: filteredReports.length ? Math.round(filteredReports.reduce((sum, r) => sum + (Number(r.utilizationRate) || 0), 0) / (filteredReports.length || 1)) : 0
     };
 
-    const departmentStats = departments.map(dept => {
+    const departmentStats = (departmentFilter === 'all' ? departments : [departmentFilter]).map(dept => {
         const deptReports = reports.filter(r => r.department === dept);
         return {
             department: dept,
             employees: deptReports.length,
             totalHours: deptReports.reduce((sum, r) => sum + (Number(r.totalHours) || 0), 0),
-            billableHours: deptReports.reduce((sum, r) => sum + (Number(r.billableHours) || 0), 0),
-            avgUtilization: Math.round(deptReports.reduce((sum, r) => sum + (Number(r.utilizationRate) || 0), 0) / (deptReports.length || 1))
+            overtime: deptReports.reduce((sum, r) => sum + (Number(r.overtime) || 0), 0),
+            regularHours: deptReports.reduce((sum, r) => sum + (Number(r.regularHours) || 0), 0),
         };
     });
 
-
-    const getUtilizationColor = (rate: number) => {
-        if (rate >= 85) return 'text-green-700';
-        if (rate >= 70) return 'text-yellow-700';
-        return 'text-red-700';
-    };
 
     return (
         <div className="p-3 bg-white">
@@ -96,7 +105,7 @@ export default function TimesheetReportsPage() {
                         <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-3">
                             Timesheet Reports
                         </h1>
-                        <p className="text-gray-600 mt-1">Analyze timesheet data and utilization</p>
+                        <p className="text-gray-600 mt-1">Hours from the timesheets of each month</p>
                     </div>
                     <div className="flex gap-2">
                         <Button variant="outline" onClick={() => window.print()}>
@@ -106,29 +115,22 @@ export default function TimesheetReportsPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                         <p className="text-gray-600 text-sm">Total Hours</p>
                         <p className="text-xl font-semibold text-gray-900">{totalStats.totalHours}h</p>
                     </div>
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
-                        <p className="text-gray-600 text-sm">Billable Hours</p>
-                        <p className="text-xl font-semibold text-gray-900">{totalStats.billableHours}h</p>
-                    </div>
-                    <div className="bg-gray-500/10 border border-gray-500/30 rounded-lg p-3">
-                        <p className="text-gray-600 text-sm">Non-Billable</p>
-                        <p className="text-xl font-semibold text-gray-900">{totalStats.nonBillableHours}h</p>
+                        <p className="text-gray-600 text-sm">Regular Hours</p>
+                        <p className="text-xl font-semibold text-gray-900">{totalStats.regularHours}h</p>
                     </div>
                     <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
                         <p className="text-gray-600 text-sm">Overtime</p>
                         <p className="text-xl font-semibold text-gray-900">{totalStats.overtime}h</p>
                     </div>
-                    <div className="rounded-lg flex items-center gap-3 px-3 py-2 bg-white border border-gray-200">
-                        <TrendingUp className="h-4 w-4 text-gray-400" />
-                        <div>
-                            <p className="text-gray-600 text-sm">Avg. Utilization</p>
-                            <p className="text-xl font-semibold text-gray-900">{totalStats.avgUtilization}%</p>
-                        </div>
+                    <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
+                        <p className="text-gray-600 text-sm">Employees</p>
+                        <p className="text-xl font-semibold text-gray-900">{filteredReports.length}</p>
                     </div>
                 </div>
 
@@ -185,11 +187,9 @@ export default function TimesheetReportsPage() {
                                     <th>Employee</th>
                                     <th>Department</th>
                                     <th className="text-center">Total Hours</th>
-                                    <th className="text-center">Billable</th>
-                                    <th className="text-center">Non-Billable</th>
+                                    <th className="text-center">Regular</th>
                                     <th className="text-center">Overtime</th>
                                     <th className="text-center">Projects</th>
-                                    <th className="text-center">Utilization</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -208,8 +208,7 @@ export default function TimesheetReportsPage() {
                                         </td>
                                         <td className="text-gray-700">{report.department}</td>
                                         <td className="text-center text-gray-900 font-medium">{report.totalHours}h</td>
-                                        <td className="text-center text-green-700 font-medium">{report.billableHours}h</td>
-                                        <td className="text-center text-gray-600">{report.nonBillableHours}h</td>
+                                        <td className="text-center text-green-700 font-medium">{report.regularHours}h</td>
                                         <td className="text-center">
                                             {report.overtime > 0 ? (
                                                 <span className="text-orange-700 font-medium">{report.overtime}h</span>
@@ -218,19 +217,6 @@ export default function TimesheetReportsPage() {
                                             )}
                                         </td>
                                         <td className="text-center text-blue-700">{report.projects}</td>
-                                        <td className="text-center">
-                                            <div className="flex items-center justify-center gap-2">
-                                                <div className="w-16 h-2 bg-gray-100 rounded-full overflow-hidden">
-                                                    <div
-                                                        className={`h-full ${report.utilizationRate >= 85 ? 'bg-green-500' : report.utilizationRate >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                                                        style={{ width: `${report.utilizationRate}%` }}
-                                                    ></div>
-                                                </div>
-                                                <span className={`font-medium ${getUtilizationColor(report.utilizationRate)}`}>
-                                                    {report.utilizationRate}%
-                                                </span>
-                                            </div>
-                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -258,20 +244,13 @@ export default function TimesheetReportsPage() {
 
                                 <div className="grid grid-cols-2 gap-2 mb-2">
                                     <div className="p-3 bg-gray-100 rounded-lg">
-                                        <p className="text-xs text-gray-500">Billable Hours</p>
-                                        <p className="text-xl font-semibold text-green-700">{dept.billableHours}h</p>
+                                        <p className="text-xs text-gray-500">Regular Hours</p>
+                                        <p className="text-xl font-semibold text-green-700">{dept.regularHours}h</p>
                                     </div>
                                     <div className="p-3 bg-gray-100 rounded-lg">
-                                        <p className="text-xs text-gray-500">Avg. Utilization</p>
-                                        <p className={`text-xl font-semibold ${getUtilizationColor(dept.avgUtilization)}`}>{dept.avgUtilization}%</p>
+                                        <p className="text-xs text-gray-500">Overtime</p>
+                                        <p className="text-xl font-semibold text-orange-700">{dept.overtime}h</p>
                                     </div>
-                                </div>
-
-                                <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-                                    <div
-                                        className={`h-full ${dept.avgUtilization >= 85 ? 'bg-green-500' : dept.avgUtilization >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                                        style={{ width: `${dept.avgUtilization}%` }}
-                                    ></div>
                                 </div>
                             </div>
                         ))}
@@ -287,20 +266,11 @@ export default function TimesheetReportsPage() {
                             <div className="space-y-2">
                                 <div>
                                     <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600">Billable Hours</span>
-                                        <span className="text-green-700 font-medium">{totalStats.billableHours}h ({percentOf(totalStats.billableHours, totalStats.totalHours)}%)</span>
+                                        <span className="text-gray-600">Regular Hours</span>
+                                        <span className="text-green-700 font-medium">{totalStats.regularHours}h ({percentOf(totalStats.regularHours, totalStats.totalHours)}%)</span>
                                     </div>
                                     <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-green-500" style={{ width: `${(totalStats.billableHours / (totalStats.totalHours || 1)) * 100}%` }}></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="flex justify-between text-sm mb-1">
-                                        <span className="text-gray-600">Non-Billable Hours</span>
-                                        <span className="text-gray-700 font-medium">{totalStats.nonBillableHours}h ({percentOf(totalStats.nonBillableHours, totalStats.totalHours)}%)</span>
-                                    </div>
-                                    <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
-                                        <div className="h-full bg-gray-500" style={{ width: `${(totalStats.nonBillableHours / (totalStats.totalHours || 1)) * 100}%` }}></div>
+                                        <div className="h-full bg-green-500" style={{ width: `${(totalStats.regularHours / (totalStats.totalHours || 1)) * 100}%` }}></div>
                                     </div>
                                 </div>
                                 <div>
@@ -325,13 +295,11 @@ export default function TimesheetReportsPage() {
                                         <div className="w-32 text-sm text-gray-700 truncate">{dept.department}</div>
                                         <div className="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
                                             <div
-                                                className={`h-full ${dept.avgUtilization >= 85 ? 'bg-green-500' : dept.avgUtilization >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                                                style={{ width: `${dept.avgUtilization}%` }}
+                                                className="h-full bg-blue-500"
+                                                style={{ width: `${percentOf(dept.totalHours, totalStats.totalHours)}%` }}
                                             ></div>
                                         </div>
-                                        <div className={`w-12 text-right text-sm font-medium ${getUtilizationColor(dept.avgUtilization)}`}>
-                                            {dept.avgUtilization}%
-                                        </div>
+                                        <div className="w-16 text-right text-sm font-medium text-gray-900">{dept.totalHours}h</div>
                                     </div>
                                 ))}
                             </div>

@@ -7,6 +7,7 @@ import { Activity, CheckSquare, Phone, Mail, Users, Clock, Target, AlertCircle, 
 import Link from 'next/link';
 import { crmService } from '@/services/crm.service';
 import { teamActivity } from '@/components/crm/team-activity';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface ActivityStats {
   type: string;
@@ -56,9 +57,8 @@ const activityStatConfig: Array<{ type: string; key: RecentActivity['type']; ico
 
 export default function ActivitiesPage() {
   const nameOf = useNames('crm');
-  const [activities, setActivities] = useState<RecentActivity[]>([]);
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [timeFilter, setTimeFilter] = useState<'today' | 'week' | 'month'>('week');
+  const [allActivities, setActivities] = useState<RecentActivity[]>([]);
+  const [timeFilter, setTimeFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -104,9 +104,6 @@ export default function ActivitiesPage() {
           duration: a?.durationMinutes ?? undefined,
         }));
         if (!cancelled) setActivities(mapped);
-
-        // Team panel: counted from the activities above, per assignee.
-        if (!cancelled) setTeamMembers(teamActivity(mapped));
       } catch (err) {
         if (!cancelled) setLoadError('Failed to load activities. Please try again.');
       } finally {
@@ -119,6 +116,10 @@ export default function ActivitiesPage() {
       cancelled = true;
     };
   }, []);
+
+  const activities = allActivities.filter((a) => inNamedPeriod(a.completedDate ?? a.dueDate, timeFilter));
+  // Counted from the activities shown, per assignee.
+  const teamMembers: TeamMember[] = teamActivity(activities);
 
   const getActivityIcon = (type: string) => {
     switch (type) {
@@ -232,6 +233,12 @@ export default function ActivitiesPage() {
             <p className="text-gray-600 mt-1">Track and manage all CRM activities</p>
           </div>
           <div className="flex gap-2">
+            <button
+              onClick={() => setTimeFilter('all')}
+              className={`px-4 py-2 rounded-lg ${timeFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-white border border-gray-300 text-gray-700'}`}
+            >
+              All
+            </button>
             <button
               onClick={() => setTimeFilter('today')}
               className={`px-4 py-2 rounded-lg ${timeFilter === 'today' ? 'bg-blue-600 text-white' : 'bg-white border border-gray-300 text-gray-700'}`}

@@ -375,32 +375,32 @@ export default function Page() {
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="flex items-center gap-2 mb-2">
           <AlertCircle className="h-4 w-4 text-red-600" />
-          <h2 className="text-base font-semibold text-red-900">Annual Compliance Checklist (POSH Act 2013)</h2>
+          <h2 className="text-base font-semibold text-red-900">What the POSH Act 2013 asks for every year</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-            <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-sm font-semibold text-gray-900">ICC Constitution</p>
               <p className="text-xs text-gray-600 mt-1">Committee formed with 50%+ women members and external NGO representative</p>
             </div>
           </div>
           <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-            <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-sm font-semibold text-gray-900">Policy Display</p>
               <p className="text-xs text-gray-600 mt-1">POSH policy displayed at all workplace locations and on intranet</p>
             </div>
           </div>
           <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-            <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-sm font-semibold text-gray-900">Annual Training</p>
               <p className="text-xs text-gray-600 mt-1">Mandatory awareness programs conducted for all employees</p>
             </div>
           </div>
           <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-            <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+            <CheckCircle className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
             <div>
               <p className="text-sm font-semibold text-gray-900">Annual Report</p>
               <p className="text-xs text-gray-600 mt-1">Report submitted to District Officer as per statutory requirements</p>

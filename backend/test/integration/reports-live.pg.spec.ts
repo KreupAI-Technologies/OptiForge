@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
+import { REPORT_PERIODS } from '../../src/modules/reports/services/report-period';
 import { ReportLiveService } from '../../src/modules/reports/services/report-live.service';
 
 /**
@@ -76,6 +77,45 @@ describePg('Live report datasets', () => {
     }
     // A missing table or column is skipped with a warning in production;
     // against the full schema there must be none.
+    expect(warn.mock.calls).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('a period narrows the reports that offer one, and an unknown one changes nothing', async () => {
+    await ds.query(
+      `INSERT INTO petty_cash (id, "companyId", custodian, amount, date, purpose, category, status)
+       VALUES (gen_random_uuid(), $1, 'Ravi', 1000, CURRENT_DATE - 800, 'Float', 'Replenishment', 'approved'),
+              (gen_random_uuid(), $1, 'Ravi', 200, CURRENT_DATE - 700, 'Tea', 'Pantry', 'approved'),
+              (gen_random_uuid(), $1, 'Ravi', 50, CURRENT_DATE, 'Courier', 'Postage', 'approved')`,
+      [A],
+    );
+    const box = async (period?: string) =>
+      (await live.build(A, 'accounts.petty-cash', period))!.payload;
+    expect(await box()).toMatchObject({
+      openingBalance: 0,
+      totalDisbursed: 250,
+      closingBalance: 750,
+    });
+    expect(await box('1; drop table x')).toMatchObject({ totalDisbursed: 250 });
+    // The year starts with what was left in the box before it.
+    expect(await box('this-year')).toMatchObject({
+      openingBalance: 800,
+      totalDisbursed: 50,
+      closingBalance: 750,
+      transactionCount: 1,
+    });
+
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    for (const key of [
+      'accounts.expense-claims',
+      'after-sales.service-calls',
+      'hr.attendance',
+      'hr.leave',
+      'logistics.shipping',
+      'quality.dashboard',
+    ])
+      for (const period of REPORT_PERIODS)
+        expect((await live.build(A, key, period))?.payload).toBeDefined();
     expect(warn.mock.calls).toEqual([]);
     warn.mockRestore();
   });

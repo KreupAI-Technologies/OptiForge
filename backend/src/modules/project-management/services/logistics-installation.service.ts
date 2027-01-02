@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, Optional, NotFoundException, BadRequestException } from '@nestjs/common';
+import { EmailService } from '../../notifications/services/email.service';
+import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, ObjectLiteral, Repository } from 'typeorm';
 import { advisoryTransactionLock } from '../../../common/numbering';
@@ -123,6 +125,7 @@ export class LogisticsInstallationService {
     private handoverRepository: Repository<HandoverChecklistStep>,
     @InjectRepository(ToolDeployment)
     private toolRepository: Repository<ToolDeployment>,
+    @Optional() private email?: EmailService,
   ) {}
 
   // --- Site Readiness ---
@@ -346,14 +349,14 @@ export class LogisticsInstallationService {
   // --- Daily Progress & Cleaning ---
 
   async createDailyReport(data: Partial<DailyInstallReport>): Promise<DailyInstallReport> {
-    const report = this.dailyReportRepository.create(data);
-    const saved = await this.dailyReportRepository.save(report);
-
-    if (data.isClientNotified) {
-      await this.notifyClientOfProgress(saved.id);
-    }
-
-    return saved;
+    // isClientNotified is the wish to mail the client; the record says what happened.
+    const { isClientNotified: notify, ...fields } = data;
+    const saved = await this.dailyReportRepository.save(
+      this.dailyReportRepository.create({ ...fields, isClientNotified: false }),
+    );
+    if (!notify) return saved;
+    const result = await this.notifyClientOfProgress(saved.id);
+    return Object.assign(saved, { isClientNotified: result.sent, clientNotice: result.reason });
   }
 
   async getDailyReports(projectId: string): Promise<DailyInstallReport[]> {
@@ -363,20 +366,38 @@ export class LogisticsInstallationService {
     });
   }
 
-  async notifyClientOfProgress(reportId: string): Promise<void> {
+  /** Mails the day's report to the project's client contact; says why when it could not. */
+  async notifyClientOfProgress(reportId: string): Promise<{ sent: boolean; reason?: string }> {
     const report = await this.dailyReportRepository.findOne({
       where: { id: reportId },
       relations: ['project'],
     });
     if (!report) throw new NotFoundException('Report not found');
+    const to = report.project?.clientContactEmail?.trim();
+    if (!to) return { sent: false, reason: 'The project has no client e-mail address' };
+    if (!this.email || !(await this.email.canSend())) {
+      return { sent: false, reason: 'No e-mail server is set up' };
+    }
 
-    // Simulate notification (e.g., sending an email/portal update)
-    console.log(
-      `[SIMULATION] Sending daily digest to client ${report.project?.clientContactEmail} for project ${report.project?.name}`,
+    const day = new Date(report.reportDate ?? report.createdAt).toISOString().slice(0, 10);
+    const lines: [string, string | null | undefined][] = [
+      ['Overall progress', `${Number(report.overallProgress) || 0}%`],
+      ['Work done', report.workDone],
+      ['Planned next', report.plannedForTomorrow],
+      ['Issues', report.issuesEncountered],
+    ];
+    const shown = lines.filter((l): l is [string, string] => Boolean(l[1]?.trim()));
+    const subject = `${report.project.name}: site progress ${day}`;
+    const sent = await this.email.sendMail(
+      to,
+      subject,
+      `<h3>${escapeHtml(subject)}</h3>` +
+        shown.map(([k, v]) => `<p><strong>${k}</strong><br>${escapeHtmlLines(v)}</p>`).join(''),
+      shown.map(([k, v]) => `${k}: ${v}`).join('\n'),
     );
-
-    report.isClientNotified = true;
-    await this.dailyReportRepository.save(report);
+    if (!sent) return { sent: false, reason: 'The e-mail could not be sent' };
+    await this.dailyReportRepository.update({ id: report.id }, { isClientNotified: true });
+    return { sent: true };
   }
 
   // --- Team Assignment ---

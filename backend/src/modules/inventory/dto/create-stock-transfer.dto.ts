@@ -177,3 +177,30 @@ export class ReceiveStockTransferDto {
   @IsOptional()
   remarks?: string;
 }
+
+/** Who carries the goods of a transfer. */
+export class DispatchStockTransferDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  transporterName?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  vehicleNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  driverName?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(50)
+  lrNumber?: string;
+}

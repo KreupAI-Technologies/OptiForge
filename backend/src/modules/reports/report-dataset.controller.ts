@@ -2,6 +2,7 @@ import { Controller, Get, Put, Param, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { companyOr } from '../../common/tenancy/tenant-context';
 import { ReportDatasetService } from './services/report-dataset.service';
+import { REPORT_PERIODS } from './services/report-period';
 
 /**
  * Generic report dataset endpoints. Report pages fetch their pre-computed
@@ -25,8 +26,13 @@ export class ReportDatasetController {
   @ApiOperation({ summary: 'Get a stored report dataset by reportKey' })
   @ApiParam({ name: 'reportKey', description: 'e.g. finance.ar-aging' })
   @ApiQuery({ name: 'companyId', required: false })
-  getByKey(@Param('reportKey') reportKey: string, @Query('companyId') companyId: string) {
-    return this.service.getByKey(companyOr(companyId, 'default'), reportKey);
+  @ApiQuery({ name: 'period', required: false, enum: REPORT_PERIODS })
+  getByKey(
+    @Param('reportKey') reportKey: string,
+    @Query('companyId') companyId: string,
+    @Query('period') period?: string,
+  ) {
+    return this.service.getByKey(companyOr(companyId, 'default'), reportKey, period);
   }
 
   @Get(':reportKey/rows')

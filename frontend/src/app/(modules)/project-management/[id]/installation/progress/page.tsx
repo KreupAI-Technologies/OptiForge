@@ -20,6 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { AttachmentsService } from '@/services/attachments.service';
 import { DailyProgressService, DailyInstallReport } from '@/services/DailyProgressService';
 
 export default function DailyProgressPage() {
@@ -61,17 +62,27 @@ export default function DailyProgressPage() {
         }
     };
 
-    const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>, type: 'progress' | 'cleaning') => {
-        // NEEDS-BACKEND: no file-upload/storage endpoint exists yet. We reference the
-        // real selected file via an object URL until an upload service is available.
+    const [notifyClient, setNotifyClient] = useState(true);
+    const [uploading, setUploading] = useState(false);
+
+    const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: 'progress' | 'cleaning') => {
         const file = e.target.files?.[0];
-        if (file) {
-            const objectUrl = URL.createObjectURL(file);
-            if (type === 'progress') {
-                setProgressPhotos([...progressPhotos, objectUrl]);
-            } else {
-                setCleaningPhotos([...cleaningPhotos, objectUrl]);
-            }
+        e.target.value = '';
+        if (!file) return;
+        setUploading(true);
+        try {
+            const saved = await AttachmentsService.upload(file, 'project', String(projectId));
+            const url = AttachmentsService.downloadUrl(saved.id);
+            if (type === 'progress') setProgressPhotos((photos) => [...photos, url]);
+            else setCleaningPhotos((photos) => [...photos, url]);
+        } catch (error) {
+            toast({
+                title: 'Photo not uploaded',
+                description: error instanceof Error ? error.message : 'Please try again.',
+                variant: 'destructive',
+            });
+        } finally {
+            setUploading(false);
         }
     };
 
@@ -87,7 +98,7 @@ export default function DailyProgressPage() {
 
         setSubmitting(true);
         try {
-            await DailyProgressService.createReport({
+            const saved = await DailyProgressService.createReport({
                 projectId: projectId as string,
                 reportDate: new Date(reportDate).toISOString(),
                 workDone,
@@ -98,12 +109,16 @@ export default function DailyProgressPage() {
                 isSiteCleaned,
                 progressPhotos,
                 cleaningPhotos,
-                isClientNotified: true, // Trigger automation
+                isClientNotified: notifyClient,
             });
 
             toast({
                 title: 'Success',
-                description: 'Daily report submitted and client digest triggered.',
+                description: !notifyClient
+                    ? 'Daily report saved.'
+                    : saved.isClientNotified
+                        ? 'Daily report saved and mailed to the client.'
+                        : `Daily report saved. The client was not mailed: ${saved.clientNotice ?? 'the e-mail could not be sent'}.`,
             });
 
             // Reset form
@@ -133,7 +148,7 @@ export default function DailyProgressPage() {
                 <div>
                     <h1 className="text-xl font-semibold text-gray-900">Daily Progress & Cleaning</h1>
                     <p className="text-muted-foreground">
-                        Track installation milestones and site hygiene. Automated digests are sent to the client daily.
+                        Record the day's work on site and mail the report to the client.
                     </p>
                 </div>
                 <div className="flex items-center space-x-2">
@@ -231,7 +246,7 @@ export default function DailyProgressPage() {
                                     <label className="h-16 w-16 flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-gray-50 border-gray-300">
                                         <Camera className="h-4 w-4 text-gray-400" />
                                         <span className="text-xs text-gray-400">Add</span>
-                                        <input type="file" className="hidden" onChange={(e) => handlePhotoUpload(e, 'progress')} />
+                                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoUpload(e, 'progress')} />
                                     </label>
                                 </div>
                             </div>
@@ -249,15 +264,20 @@ export default function DailyProgressPage() {
                                     <label className="h-16 w-16 flex flex-col items-center justify-center border-2 border-dashed rounded-lg cursor-pointer hover:bg-green-50 border-green-300">
                                         <Camera className="h-4 w-4 text-green-400" />
                                         <span className="text-xs text-green-400">Add</span>
-                                        <input type="file" className="hidden" onChange={(e) => handlePhotoUpload(e, 'cleaning')} />
+                                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handlePhotoUpload(e, 'cleaning')} />
                                     </label>
                                 </div>
                             </div>
                         </div>
 
+                        <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" checked={notifyClient} onChange={(e) => setNotifyClient(e.target.checked)} />
+                            Mail this report to the client
+                        </label>
+
                         <Button
                             className="w-full"
-                            disabled={submitting}
+                            disabled={submitting || uploading}
                             onClick={handleSubmitReport}
                         >
                             {submitting ? (
@@ -268,7 +288,7 @@ export default function DailyProgressPage() {
                             ) : (
                                 <>
                                     <Send className="mr-2 h-4 w-4" />
-                                    Submit & Notify Client
+                                    {notifyClient ? 'Submit and mail the client' : 'Submit report'}
                                 </>
                             )}
                         </Button>
@@ -280,10 +300,10 @@ export default function DailyProgressPage() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <History className="h-4 w-4 text-muted-foreground" />
-                            Recent Digest History
+                            Recent reports
                         </CardTitle>
                         <CardDescription>
-                            Last 10 daily summaries sent to client.
+                            The latest daily reports of this project.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="p-0">

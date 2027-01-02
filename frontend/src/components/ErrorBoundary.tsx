@@ -209,10 +209,10 @@ export class ErrorBoundary extends Component<Props, State> {
               <p className="text-sm text-gray-600">
                 Need help? Contact{' '}
                 <a
-                  href="mailto:support@b3erp.com"
+                  href="mailto:support@kreupai.com"
                   className="text-yellow-600 hover:text-yellow-800 font-medium underline"
                 >
-                  support@b3erp.com
+                  support@kreupai.com
                 </a>
               </p>
             </div>

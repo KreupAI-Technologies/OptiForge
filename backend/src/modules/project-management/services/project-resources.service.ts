@@ -5,6 +5,7 @@ import { In, Repository } from 'typeorm';
 import { ProjectResource } from '../entities/project-resource.entity';
 import { PmResourceSkill } from '../entities/pm-resource-skill.entity';
 import { User, UserStatus } from '../../it-admin/entities/user.entity';
+import { Employee } from '../../hr/entities/employee.entity';
 import { resourceWorkload } from './resource-workload';
 import { supervisorLoad } from './supervisor-load';
 
@@ -31,11 +32,62 @@ export class ProjectResourcesService {
     return this.resourceRepository.save(resource);
   }
 
-  async findAll(projectId: string): Promise<ProjectResource[]> {
-    return this.resourceRepository.find({
+  /** The assignments, each with the name and department of its person. */
+  async findAll(projectId?: string) {
+    const rows = await this.resourceRepository.find({
       where: { projectId },
       order: { createdAt: 'ASC' },
     });
+    const people = new Map((await this.peopleOf(rows)).map((p) => [p.id, p]));
+    return rows.map((r) => ({
+      ...r,
+      userName: people.get(r.userId)?.name ?? null,
+      department: people.get(r.userId)?.department ?? null,
+    }));
+  }
+
+  /** The people of some assignments: users by id, and employees without a login by employee code. */
+  private async peopleOf(rows: Pick<ProjectResource, 'userId'>[]) {
+    const ids = [...new Set(rows.map((r) => r.userId))].filter(Boolean);
+    const userIds = ids.filter((id) => isUUID(id));
+    const codes = ids.filter((id) => !isUUID(id));
+    const manager = this.resourceRepository.manager;
+    const [users, employees] = await Promise.all([
+      userIds.length
+        ? manager.getRepository(User).find({
+            where: { id: In(userIds) },
+            select: {
+              id: true,
+              fullName: true,
+              firstName: true,
+              lastName: true,
+              username: true,
+              department: true,
+              designation: true,
+            },
+          })
+        : [],
+      codes.length
+        ? manager.getRepository(Employee).find({
+            where: { employeeCode: In(codes) },
+            relations: { department: true, designation: true },
+          })
+        : [],
+    ]);
+    return [
+      ...users.map((u) => ({
+        id: u.id,
+        name: u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username,
+        department: u.department ?? null,
+        designation: u.designation ?? null,
+      })),
+      ...employees.map((e) => ({
+        id: e.employeeCode,
+        name: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' '),
+        department: e.department?.name ?? null,
+        designation: e.designation?.title ?? null,
+      })),
+    ];
   }
 
   /** Active users of the company who can be put on a project (id, name, department, designation). */
@@ -101,24 +153,9 @@ export class ProjectResourcesService {
       throw new BadRequestException('The window can be at most two years');
     }
     const rows = await this.resourceRepository.find({ relations: { project: true } });
-    const userIds = [...new Set(rows.map((r) => r.userId))].filter((id) => isUUID(id));
-    const manager = this.resourceRepository.manager;
-    const [users, skills] = await Promise.all([
-      userIds.length
-        ? manager.getRepository(User).find({
-            where: { id: In(userIds) },
-            select: {
-              id: true,
-              fullName: true,
-              firstName: true,
-              lastName: true,
-              username: true,
-              department: true,
-              designation: true,
-            },
-          })
-        : Promise.resolve([] as User[]),
-      manager.getRepository(PmResourceSkill).find(),
+    const [people, skills] = await Promise.all([
+      this.peopleOf(rows),
+      this.resourceRepository.manager.getRepository(PmResourceSkill).find(),
     ]);
     return resourceWorkload({
       assignments: rows.map((r) => ({
@@ -134,12 +171,7 @@ export class ProjectResourcesService {
         totalHoursAllocated: r.totalHoursAllocated,
         totalHoursSpent: r.totalHoursSpent,
       })),
-      people: users.map((u) => ({
-        id: u.id,
-        name: u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username,
-        department: u.department,
-        designation: u.designation,
-      })),
+      people,
       skills: skills.map((s) => ({
         resourceId: s.resourceId,
         // Stored as names, or as { skill, level } rows.

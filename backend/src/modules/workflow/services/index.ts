@@ -9,7 +9,6 @@ export * from './workflow-seeder.service';
 
 // New workflow engine services
 export * from './state-machine.service';
-export * from './rule-engine.service';
 export * from './document.service';
 export * from './approval.service';
 export * from './quality-gate.service';

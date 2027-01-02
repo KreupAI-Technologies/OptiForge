@@ -392,7 +392,7 @@ export default function HolidayMasterPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              Holiday Master - 2025
+              Holiday Master
             </h1>
             <p className="text-gray-600 mt-1">Manage public holidays, festival leaves, and company offs</p>
           </div>

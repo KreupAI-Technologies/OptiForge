@@ -321,6 +321,9 @@ model Warehouse {
   createdBy              String?
   updatedBy              String?
 
+  /// Fields of the master form without a column of their own.
+  details Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -676,6 +679,9 @@ model ItemCategory {
   groups ItemGroup[]
   items  Item[]
 
+  /// Fields of the master form without a column of their own.
+  details Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -708,6 +714,9 @@ model Brand {
   company   Company @relation(fields: [companyId], references: [id])
   isActive  Boolean @default(true)
   items     Item[]
+
+  /// Fields of the master form without a column of their own.
+  details Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -8,6 +8,7 @@ import { TrendingUp, Users, Calendar, CreditCard, FileText } from 'lucide-react'
 import { HrExpensesService } from '@/services/hr-expenses.service';
 import { compactMoney, currencySign } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface DeptRow { name: string; trips: number; expenses: number; avgCost: number }
 interface TravelerRow { name: string; trips: number; expenses: number }
@@ -16,7 +17,7 @@ interface TrendRow { month: string; trips: number; expenses: number }
 interface DestRow { city: string; trips: number; expenses: number }
 
 export default function Page() {
-  const [selectedPeriod, setSelectedPeriod] = useState('current-month');
+  const [selectedPeriod, setSelectedPeriod] = useState('all');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
 
   const [travelStats, setTravelStats] = useState({
@@ -47,8 +48,16 @@ export default function Page() {
           HrExpensesService.getTravelRequests(),
           HrExpensesService.getTravelAdvances(),
         ]);
-        const reqs: any[] = Array.isArray(requests) ? requests : [];
-        const advs: any[] = Array.isArray(advances) ? advances : [];
+ const inDepartment = (r: any) => selectedDepartment === 'all' || (r.department ?? r.departmentName) === selectedDepartment;
+        const reqs: any[] = (Array.isArray(requests) ? requests : []).filter(
+          (r) => inDepartment(r) && inNamedPeriod(r.startDate, selectedPeriod),
+        );
+        const people = new Set(reqs.map((r) => r.employeeName));
+        const advs: any[] = (Array.isArray(advances) ? advances : []).filter(
+          (a) =>
+            inNamedPeriod(a.requestDate ?? a.createdAt, selectedPeriod) &&
+            (selectedDepartment === 'all' || inDepartment(a) || people.has(a.employeeName)),
+        );
         if (cancelled) return;
 
         const num = (v: any) => Number(v ?? 0) || 0;
@@ -153,7 +162,7 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [selectedPeriod, selectedDepartment]);
 
 
   return (
@@ -177,11 +186,11 @@ export default function Page() {
               onChange={(e) => setSelectedPeriod(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
-              <option value="current-month">Current Month</option>
+              <option value="all">All Trips</option>
+              <option value="month">This Month</option>
               <option value="last-month">Last Month</option>
               <option value="quarter">This Quarter</option>
               <option value="year">This Year</option>
-              <option value="custom">Custom Range</option>
             </select>
           </div>
           <div>

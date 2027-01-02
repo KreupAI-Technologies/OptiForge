@@ -7,6 +7,14 @@ import {
   Index,
 } from 'typeorm';
 
+export interface BudgetAdjustment {
+  date: string;
+  by: string;
+  from: number;
+  to: number;
+  reason: string;
+}
+
 @Entity('procurement_budgets')
 @Index(['companyId', 'fiscalYear'])
 export class ProcurementBudget {
@@ -36,6 +44,10 @@ export class ProcurementBudget {
 
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   available: number;
+
+  /** Earlier amounts with who changed them and why. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: { adjustments?: BudgetAdjustment[] } | null;
 
   @CreateDateColumn()
   createdAt: Date;

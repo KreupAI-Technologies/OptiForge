@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PaymentReminder } from '../entities/payment-reminder.entity';
 import { EmailService } from '../../notifications/services/email.service';
-import { FINANCE_REMINDERS_QUEUE } from '../services/payment-reminder.service';
+import { FINANCE_REMINDERS_QUEUE, MAX_ATTEMPTS } from '../services/payment-reminder.service';
 import { TenantJob } from '../../../common/jobs/tenant-job';
 import { escapeHtml, escapeHtmlLines } from '../../../common/utils/html-escape';
 
@@ -35,8 +35,8 @@ export class PaymentReminderProcessor {
       return;
     }
 
-    // Idempotency: don't re-send an already-delivered reminder.
-    if (reminder.status === 'sent') {
+    // Don't re-send a delivered reminder, nor one that used up its attempts.
+    if (reminder.status === 'sent' || (reminder.attempts ?? 0) >= MAX_ATTEMPTS) {
       return;
     }
 

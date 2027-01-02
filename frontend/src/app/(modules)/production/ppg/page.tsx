@@ -463,7 +463,7 @@ export default function PPGPage() {
       </div>
 
       {/* Modals */}
-      <PlanModal
+      <PlanModal key={`PlanModal-${isCreateModalOpen}`}
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSave={handleCreatePlan}

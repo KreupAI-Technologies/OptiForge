@@ -38,7 +38,6 @@ export default function ProjectPerformanceReport() {
     useEffect(() => {
         projectManagementService.getResourcePeople().then((rows) => setPeople(rows.length)).catch(() => setPeople(null));
     }, []);
-    const [period, setPeriod] = useState('all-active');
 
     const [data, setData] = useState<ProjectPerformanceData>(DEFAULT_DATA);
     const [isLoading, setIsLoading] = useState(true);
@@ -79,10 +78,6 @@ export default function ProjectPerformanceReport() {
                     <p className="text-gray-600">Project tracking and performance metrics</p>
                 </div>
                 <div className="flex gap-2">
-                    <select value={period} onChange={(e) => setPeriod(e.target.value)} className="h-8 rounded border border-gray-300 px-2 text-sm">
-                        <option value="all-active">All Active</option>
-                        <option value="this-quarter">This Quarter</option>
-                    </select>
                     <Button variant="outline" onClick={() => exportReport('Project Performance Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>

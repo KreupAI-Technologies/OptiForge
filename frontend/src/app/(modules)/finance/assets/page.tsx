@@ -116,9 +116,9 @@ export default function AssetsManagementPage() {
           totalDepreciation: Number(s.totalDepreciation ?? 0),
           netBookValue: Number(s.totalNetBookValue ?? 0),
           activeAssets: Number(s.activeAssets ?? 0),
-          disposedAssets: 0,
-          underMaintenance: 0,
-          monthlyDepreciation: 0,
+          disposedAssets: Number(s.disposedThisYear ?? 0),
+          underMaintenance: Number(s.underMaintenance ?? 0),
+          monthlyDepreciation: Number(s.monthlyDepreciation ?? 0),
         }
         const mappedCategories: AssetByCategory[] = (data?.byCategory ?? []).map((c: any) => {
           const meta = CATEGORY_META[c.category] ?? DEFAULT_CATEGORY_META
@@ -463,7 +463,7 @@ export default function AssetsManagementPage() {
                   <Wrench className="h-4 w-4 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold text-gray-900">{summary.underMaintenance}</p>
-                <p className="text-xs text-orange-600 mt-1">Requires attention</p>
+                {summary.underMaintenance > 0 && <p className="text-xs text-orange-600 mt-1">Requires attention</p>}
               </div>
 
               <div className="bg-white rounded-lg p-3 border border-gray-200">
@@ -472,7 +472,7 @@ export default function AssetsManagementPage() {
                   <XCircle className="h-4 w-4 text-gray-400" />
                 </div>
                 <p className="text-xl font-semibold text-gray-900">{summary.disposedAssets}</p>
-                <p className="text-xs text-gray-600 mt-1">Since Jan 2025</p>
+                <p className="text-xs text-gray-600 mt-1">Since Jan {new Date().getFullYear()}</p>
               </div>
 
               <div className="bg-white rounded-lg p-3 border border-gray-200">

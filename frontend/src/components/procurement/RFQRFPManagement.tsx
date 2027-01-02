@@ -1,5 +1,6 @@
 'use client'
 
+import { daysLeftText } from '@/lib/date-text';
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import React, { useState, useEffect, useMemo } from 'react'
@@ -668,7 +669,7 @@ export default function RFQRFPManagement() {
                       <div className="flex items-center gap-2">
                         <div className="text-right mr-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {rfq.responseDeadline ? `${Math.ceil((new Date(rfq.responseDeadline).getTime() - Date.now()) / 86_400_000)} days left` : 'No deadline'}
+                            {rfq.responseDeadline ? daysLeftText(Math.ceil((new Date(rfq.responseDeadline).getTime() - Date.now()) / 86_400_000)) : 'No deadline'}
                           </div>
                           <div className={`text-xs ${
                             rfq.status === 'evaluation' ? 'text-amber-600' :
@@ -784,7 +785,7 @@ export default function RFQRFPManagement() {
                           <div>
                             <div className="text-gray-900">{rfq.responseDeadline}</div>
                             <div className="text-xs text-gray-500">
-                              {Math.ceil((new Date(rfq.responseDeadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days
+                              {['awarded', 'cancelled'].includes(rfq.status) ? '' : daysLeftText(Math.ceil((new Date(rfq.responseDeadline).getTime() - Date.now()) / 86_400_000))}
                             </div>
                           </div>
                         </td>
@@ -830,6 +831,18 @@ export default function RFQRFPManagement() {
                               <Eye />
                               <span className="text-gray-700">View</span>
                             </Button>
+                            {rfq.status === 'draft' && (
+                              <Button
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedRFQ(rfq)
+                                  setIsSendToSuppliersModalOpen(true)
+                                }}
+                              >
+                                <Send />
+                                Send
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1250,7 +1263,7 @@ export default function RFQRFPManagement() {
       <SendRFQToSuppliersModal
         isOpen={isSendToSuppliersModalOpen}
         onClose={() => setIsSendToSuppliersModalOpen(false)}
-        rfq={selectedRFQ as RFQData | null}
+        rfq={viewData}
         onSubmit={async () => {
           if (!selectedRFQ) {
             setIsSendToSuppliersModalOpen(false)
@@ -1280,7 +1293,7 @@ export default function RFQRFPManagement() {
         onClose={() => setIsAwardBidModalOpen(false)}
         bid={selectedBid as ModalBidResponse | null}
         rfq={selectedRFQ as RFQData | null}
-        onSubmit={async () => {
+        onSubmit={async (data) => {
           const rfqId = selectedBid?.rfqId ?? selectedRFQ?.id
           const vendorId = selectedBid?.vendorId
           if (!rfqId || !vendorId) {
@@ -1288,7 +1301,11 @@ export default function RFQRFPManagement() {
             return
           }
           try {
-            await procurementRFQService.awardRFQ(rfqId, vendorId)
+            await procurementRFQService.awardRFQ(rfqId, vendorId, data.awardJustification)
+            if (data.createPO) {
+              const { poNumber } = await procurementRFQService.convertToPO(rfqId)
+              alert(`Awarded. Draft purchase order ${poNumber} was created.`)
+            }
             setIsAwardBidModalOpen(false)
             await loadRfqs()
             await loadBids()

@@ -6,6 +6,7 @@ import { WarehouseOptions } from '@/components/ui/MasterOptions';
 import { CheckCircle, TruckIcon, Calendar, User, Package, Search, Eye, BarChart3, AlertCircle } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
 import { useRouter } from 'next/navigation';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface CompletedTransfer {
   id: number;
@@ -25,7 +26,7 @@ interface CompletedTransfer {
 export default function CompletedTransfersPage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPeriod, setSelectedPeriod] = useState('this-month');
+  const [selectedPeriod, setSelectedPeriod] = useState('all');
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
 
   const [completedTransfers, setCompletedTransfers] = useState<CompletedTransfer[]>([]);
@@ -107,7 +108,7 @@ export default function CompletedTransfersPage() {
                            (transfer.fromWarehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase()) ||
                            (transfer.toWarehouse ?? '').toLowerCase().includes(selectedWarehouse.toLowerCase());
     
-    return matchesSearch && matchesWarehouse;
+    return matchesSearch && matchesWarehouse && inNamedPeriod(transfer.completedDate, selectedPeriod);
   });
 
   return (
@@ -193,12 +194,13 @@ export default function CompletedTransfersPage() {
             onChange={(e) => setSelectedPeriod(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
+            <option value="all">All Time</option>
             <option value="today">Today</option>
-            <option value="this-week">This Week</option>
-            <option value="this-month">This Month</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
             <option value="last-month">Last Month</option>
-            <option value="this-quarter">This Quarter</option>
-            <option value="this-year">This Year</option>
+            <option value="quarter">This Quarter</option>
+            <option value="year">This Year</option>
           </select>
 
           <select

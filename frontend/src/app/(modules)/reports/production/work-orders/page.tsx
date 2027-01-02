@@ -102,7 +102,7 @@ export default function WorkOrderReport() {
                         <div className="flex items-center justify-center h-40 bg-red-50 rounded-lg border border-dashed border-red-200">
                             <div className="text-center">
                                 <AlertTriangle className="w-5 h-5 text-red-500 mb-2" />
-                                <p className="text-red-700 font-medium">5 Delayed Orders</p>
+                                <p className="text-red-700 font-medium">{data.delayed} Delayed Orders</p>
                                 <p className="text-sm text-red-600">Click to view reasons</p>
                             </div>
                         </div>
@@ -115,7 +115,7 @@ export default function WorkOrderReport() {
                         <div className="flex items-center justify-center h-40 bg-orange-50 rounded-lg border border-dashed border-orange-200">
                             <div className="text-center">
                                 <Factory className="w-5 h-5 text-orange-500 mb-2" />
-                                <p className="text-orange-700 font-medium">28 Jobs Running</p>
+                                <p className="text-orange-700 font-medium">{data.inProgress} Jobs Running</p>
                                 <p className="text-sm text-orange-600">Click to view details</p>
                             </div>
                         </div>

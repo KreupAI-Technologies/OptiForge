@@ -13,6 +13,24 @@ export interface Discrepancy {
     createdAt: string;
 }
 
+export interface ClientApproval {
+    id: string;
+    projectId: string;
+    attachmentId: string;
+    clientEmail: string;
+    status: 'SENT' | 'VIEWED' | 'APPROVED' | 'REJECTED';
+    comments: string | null;
+    answeredBy: string | null;
+    answeredAt: string | null;
+    expiresAt: string | null;
+    createdAt: string;
+}
+
+export interface ClientApprovalRequest extends ClientApproval {
+    link: string;
+    emailSent: boolean;
+}
+
 class DesignVerificationService {
     async getDiscrepancies(projectId: string): Promise<Discrepancy[]> {
         const response = await axiosInstance.get(`/api/design-verification/discrepancies/${projectId}`);
@@ -34,7 +52,8 @@ class DesignVerificationService {
         return response.data;
     }
 
-    async requestClientApproval(projectId: string, attachmentId: string, clientEmail: string): Promise<any> {
+    /** Mails the client a link to the drawing; the link comes back too, to pass on by hand. */
+    async requestClientApproval(projectId: string, attachmentId: string, clientEmail: string): Promise<ClientApprovalRequest> {
         const response = await axiosInstance.post('/api/design-verification/approvals/request', {
             projectId,
             attachmentId,
@@ -43,13 +62,9 @@ class DesignVerificationService {
         return response.data;
     }
 
-    async getApprovalByToken(token: string): Promise<any> {
-        const response = await axiosInstance.get(`/api/design-verification/approvals/token/${token}`);
-        return response.data;
-    }
-
-    async submitApproval(data: { token: string; status: string; signatureUrl?: string; comments?: string }): Promise<any> {
-        const response = await axiosInstance.post('/api/design-verification/approvals/submit', data);
+    /** What was sent to the client of a project, newest first. */
+    async getClientApprovals(projectId: string): Promise<ClientApproval[]> {
+        const response = await axiosInstance.get(`/api/design-verification/approvals/project/${projectId}`);
         return response.data;
     }
 }

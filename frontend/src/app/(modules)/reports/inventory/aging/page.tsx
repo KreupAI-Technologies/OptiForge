@@ -77,7 +77,7 @@ export default function StockAgingReport() {
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-xl font-semibold text-gray-900">{compactMoney(Number(data.totalValue) || 0)}</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Slow-Moving</p><p className="text-xl font-semibold text-orange-600">{compactMoney(Number(data.slowMoving) || 0)}</p><p className="text-xs text-gray-500 mt-1">{percentText(data.slowMoving, data.totalValue, 0)}% of total</p></CardContent></Card>
                 <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Obsolete</p><p className="text-xl font-semibold text-red-600">{compactMoney(Number(data.obsolete) || 0)}</p><p className="text-xs text-gray-500 mt-1">{percentText(data.obsolete, data.totalValue, 0)}% of total</p></CardContent></Card>
-                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Risk Level</p><p className="text-xl font-semibold text-orange-600">Medium</p></CardContent></Card>
+                <Card><CardContent className="pt-3"><p className="text-sm text-gray-600">Items at Risk</p><p className="text-xl font-semibold text-gray-900">{data.slowMovingItems.length}</p><p className="text-xs text-gray-500 mt-1">Slow-moving or obsolete</p></CardContent></Card>
             </div>
 
             <Card className="mb-3">

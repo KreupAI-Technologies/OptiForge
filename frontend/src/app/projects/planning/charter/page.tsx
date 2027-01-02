@@ -7,6 +7,7 @@ import { FileText, Download, Users, Target, Calendar, AlertCircle, CheckCircle, 
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { fiscalYearOf } from '@/lib/periods';
 
 function downloadCharter(charter: object & { charterNumber?: string }) {
   const blob = new Blob([JSON.stringify(charter, null, 2)], { type: 'application/json' });
@@ -249,7 +250,7 @@ export default function ProjectCharterPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Project Charter
         </h1>
-        <p className="text-gray-600 mt-2">Project definition, authorization, and stakeholder alignment documents • FY 2025-26</p>
+        <p className="text-gray-600 mt-2">Project definition, authorization, and stakeholder alignment documents • FY {fiscalYearOf(new Date())}</p>
       </div>
 
       {isLoading && (

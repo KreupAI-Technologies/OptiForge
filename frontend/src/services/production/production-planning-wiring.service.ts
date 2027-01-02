@@ -81,8 +81,8 @@ export const ProductionPlanningWiring = {
     complete: (id: string) => post<any>(`/production/work-order/${id}/complete`),
     close: (id: string) => post<any>(`/production/work-order/${id}/close`),
     cancel: (id: string, reason?: string) => post<any>(`/production/work-order/${id}/cancel`, { reason }),
-    progress: (id: string, producedQuantity: number) =>
-      put<any>(`/production/work-order/${id}/progress`, { producedQuantity }),
+    progress: (id: string, progress: { producedQuantity: number; rejectedQuantity?: number; remarks?: string }) =>
+      put<any>(`/production/work-order/${id}/progress`, progress),
   },
 
   // BOM lifecycle

@@ -130,6 +130,7 @@ export class ProjectClosureService {
     certId: string,
     signatory: string,
     title: string,
+    signatureData?: string,
   ): Promise<HandoverCertificate> {
     if (!signatory?.trim() || !title?.trim())
       throw new BadRequestException('Signatory name and title are required.');
@@ -147,6 +148,7 @@ export class ProjectClosureService {
 
     cert.clientSignatory = signatory.trim();
     cert.signatoryTitle = title.trim();
+    cert.signatureData = signatureData || null;
     cert.signedAt = new Date();
     cert.status = HandoverStatus.SIGNED;
     const saved = await this.certificateRepository.save(cert);

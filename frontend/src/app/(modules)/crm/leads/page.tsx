@@ -1322,7 +1322,7 @@ export default function LeadsPage() {
       {/* Lead Detail Modal - Enhanced View */}
       {showDetailModal && selectedLead && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-white">
               <div className="flex items-center space-x-3">

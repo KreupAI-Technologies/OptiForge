@@ -15,6 +15,7 @@ import {
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
+import { fiscalYearOf } from '@/lib/periods';
 
 interface Project {
   id: string;
@@ -245,7 +246,7 @@ export default function ProjectsDashboardPage() {
         <h1 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
           Projects Dashboard
         </h1>
-        <p className="text-gray-600 mt-2">Portfolio overview with project status, progress, and key metrics • FY 2025-26</p>
+        <p className="text-gray-600 mt-2">Portfolio overview with project status, progress, and key metrics • FY {fiscalYearOf(new Date())}</p>
       </div>
 
       {isLoading && (

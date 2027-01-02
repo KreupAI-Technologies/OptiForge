@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { projectManagementService, Project, type BOMReception } from '@/services/ProjectManagementService';
+import { Attachment, AttachmentsService } from '@/services/attachments.service';
 
 export default function BOMValidationPage() {
   const router = useRouter();
@@ -29,6 +30,8 @@ export default function BOMValidationPage() {
     specs: false,
     quantities: false,
   });
+  // null = the drawings could not be read.
+  const [drawings, setDrawings] = useState<Attachment[] | null>(null);
   const [bom, setBom] = useState<BOMReception | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Submitted = the project's current BOM is verified or released (locked).
@@ -61,11 +64,13 @@ export default function BOMValidationPage() {
   const loadProjectData = async (id: string) => {
     setLoading(true);
     try {
-      const [project, boms] = await Promise.all([
+      const [project, boms, files] = await Promise.all([
         projectManagementService.getProject(id),
-        projectManagementService.getBOMReceptions(id)
+        projectManagementService.getBOMReceptions(id),
+        AttachmentsService.list('production-drawing', id).catch(() => null)
       ]);
       setSelectedProject(project);
+      setDrawings(files);
       const current = boms.find((b) => b.isLatest) ?? boms[0] ?? null;
       setBom(current);
       if (current && current.status !== 'draft') {
@@ -238,7 +243,7 @@ export default function BOMValidationPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900">Technical Drawings</p>
-                      <p className="text-xs text-gray-500 font-medium">Approved v1.0 • 2 Files</p>
+                      <p className="text-xs text-gray-500 font-medium">{drawings === null ? 'Could not count the drawings' : `${drawings.length} ${drawings.length === 1 ? 'file' : 'files'} uploaded`}</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="text-blue-700 border-blue-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/drawings?projectId=${projectId}`)}>Review repository</Button>
@@ -251,7 +256,7 @@ export default function BOMValidationPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900">Accessories BOM</p>
-                      <p className="text-xs text-gray-500 font-medium">Verified list • 36 Items</p>
+                      <p className="text-xs text-gray-500 font-medium">{bom ? `Version ${bom.version}, ${bom.status}, ${bom.itemsCount} ${bom.itemsCount === 1 ? 'item' : 'items'}` : 'No BOM received yet'}</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="text-purple-700 border-purple-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/bom/accessories?projectId=${projectId}`)}>View items</Button>
@@ -264,7 +269,7 @@ export default function BOMValidationPage() {
                     </div>
                     <div>
                       <p className="font-semibold text-gray-900">Shutter Specifications</p>
-                      <p className="text-xs text-gray-500 font-medium">Material selection complete</p>
+                      <p className="text-xs text-gray-500 font-medium">Materials, finishes and hardware of the shutters</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" className="text-amber-700 border-amber-200 hover:bg-white" onClick={() => router.push(`/project-management/technical/specs/shutters?projectId=${projectId}`)}>Edit specs</Button>

@@ -205,6 +205,9 @@ export default function GapAnalysisPage() {
           <h2 className="text-base font-semibold text-gray-900 mb-2">Target vs Actual Proficiency ({selectedDept || 'All departments'})</h2>
           <p className="text-sm text-gray-500 mb-2">Comparing required skill levels against current employee assessments.</p>
           <div className="flex-1 min-h-[300px]">
+            {gapData.length === 0 ? (
+              <p className="py-6 text-center text-sm text-gray-500">{isLoading ? 'Loading...' : 'No skill assessments to compare yet.'}</p>
+            ) : (
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={gapData}>
                 <PolarGrid stroke="#e5e7eb" />
@@ -219,6 +222,7 @@ export default function GapAnalysisPage() {
                 />
               </RadarChart>
             </ResponsiveContainer>
+            )}
           </div>
           <div className="mt-3 flex gap-2 text-xs text-gray-500 justify-center">
             <div className="flex items-center gap-1">

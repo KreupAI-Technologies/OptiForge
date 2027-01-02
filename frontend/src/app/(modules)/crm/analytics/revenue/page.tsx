@@ -6,7 +6,6 @@ import crmService from '@/services/crm.service';
 import { compactMoney } from '@/lib/currency';
 
 export default function RevenueAnalyticsPage() {
-  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
   const [selectedView, setSelectedView] = useState<'stacked' | 'trend'>('stacked');
   const [analytics, setAnalytics] = useState<any>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -81,22 +80,6 @@ export default function RevenueAnalyticsPage() {
         <div className="mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
       )}
       <div className="mb-2">
-        <div className="flex gap-2 mb-2">
-          {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                timeRange === range
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
-            >
-              {range.charAt(0).toUpperCase() + range.slice(1)}
-            </button>
-          ))}
-        </div>
-
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-2">
           <div className="bg-white rounded-lg border border-gray-200 p-3">

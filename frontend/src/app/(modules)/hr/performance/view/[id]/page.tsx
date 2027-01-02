@@ -255,7 +255,7 @@ export default function ViewPerformancePage({ params: paramsPromise }: { params:
             {activeTab === 'feedback' && (
               <div className="space-y-2">
                 {[['Employee self-assessment', review.selfComments], ['Manager', review.managerComments], ['HR / calibration', review.hrComments], ['Employee acknowledgement', review.employeeRemarks]].map(([label, text]) => (
-                  <Section key={String(label)} title={String(label)} icon={MessageSquare}>
+                  <Section key={`Section-${label}`} title={String(label)} icon={MessageSquare}>
                     {text ? <p className="text-sm text-gray-700 whitespace-pre-line">{text}</p> : <Empty text="Nothing recorded yet." />}
                   </Section>
                 ))}

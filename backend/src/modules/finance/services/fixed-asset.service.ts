@@ -315,6 +315,17 @@ export class FixedAssetService {
         totalNetBookValue: totalNbv,
         totalDepreciation: totalDep,
         activeAssets: rows.filter((a) => a.status === AssetStatus.ACTIVE).length,
+        underMaintenance: rows.filter((a) => a.status === AssetStatus.UNDER_MAINTENANCE).length,
+        disposedThisYear: rows.filter(
+          (a) =>
+            a.status === AssetStatus.DISPOSED &&
+            a.disposalDate &&
+            new Date(a.disposalDate).getFullYear() === new Date().getFullYear(),
+        ).length,
+        // What one month's depreciation run would charge today.
+        monthlyDepreciation: rows
+          .filter((a) => a.status === AssetStatus.ACTIVE)
+          .reduce((s, a) => s + monthlyCharge(a), 0),
       },
       byCategory: Array.from(byCategoryMap.values()),
     };

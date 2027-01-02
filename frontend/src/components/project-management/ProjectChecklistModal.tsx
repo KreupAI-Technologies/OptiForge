@@ -167,19 +167,7 @@ export function ProjectChecklistModal({
                             Last modified: {dateTimeText(checklist.lastModified)}
                         </p>
                         <div className="flex items-center gap-3">
-                            <Button
-                                variant="outline"
-                                onClick={onClose}
-                            >
-                                {readOnly ? 'Close' : 'Cancel'}
-                            </Button>
-                            {!readOnly && (
-                                <Button
-                                    onClick={onClose}
-                                >
-                                    Save Changes
-                                </Button>
-                            )}
+                            <Button onClick={onClose}>{readOnly ? 'Close' : 'Done'}</Button>
                         </div>
                     </div>
                 </div>

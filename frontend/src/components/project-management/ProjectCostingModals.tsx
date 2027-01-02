@@ -65,7 +65,7 @@ export function CostBreakdownModal({ isOpen, onClose, project }: CostBreakdownMo
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -581,7 +581,6 @@ interface CostForecastModalProps {
 }
 
 export function CostForecastModal({ isOpen, onClose, project }: CostForecastModalProps) {
-  const [forecastMethod, setForecastMethod] = useState(() => listStart('forecast_method'));
 
   if (!isOpen || !project) return null;
 
@@ -606,14 +605,6 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
             <p className="text-sm text-purple-700">Progress: {project.progress}%</p>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Forecast Method</label>
-            <ListSelect list="forecast_method"
-              value={forecastMethod}
-              onChange={(e) => setForecastMethod(e.target.value)}
-              className="h-8 w-full max-w-xs rounded border border-gray-300 px-2 text-sm" />
-          </div>
-
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
               <p className="text-xs text-gray-600 mb-1">Budget (BAC)</p>
@@ -635,7 +626,7 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">Cost Performance Index (CPI):</span>
                 <span className="font-semibold text-gray-900">
-                  {((project.totalBudget * project.progress / 100) / project.actualCost).toFixed(2)}
+                  {project.actualCost > 0 ? ((project.totalBudget * project.progress / 100) / project.actualCost).toFixed(2) : 'No cost yet'}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -653,7 +644,9 @@ export function CostForecastModal({ isOpen, onClose, project }: CostForecastModa
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">To Complete Performance Index:</span>
                 <span className="font-semibold text-gray-900">
-                  {((project.totalBudget - (project.totalBudget * project.progress / 100)) / (project.totalBudget - project.actualCost)).toFixed(2)}
+                  {project.totalBudget > project.actualCost
+                    ? ((project.totalBudget - (project.totalBudget * project.progress / 100)) / (project.totalBudget - project.actualCost)).toFixed(2)
+                    : 'Budget used up'}
                 </span>
               </div>
             </div>
@@ -781,7 +774,7 @@ export function CostComparisonModal({ isOpen, onClose, projects }: CostCompariso
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 p-3 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

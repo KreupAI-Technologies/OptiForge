@@ -323,14 +323,18 @@ export class ApprovalRoutingService implements OnModuleInit, ApprovalRecords {
     }
   }
 
-  /** Writes are noted by primary key; a few kinds of records are known by another column. */
+  /**
+   * Writes are noted by primary key; a few kinds of records are known by another
+   * column, and app_documents calls its key `pk`.
+   */
   private async recordIds(route: ApprovalRoute, ids: string[]): Promise<string[]> {
     if (!route.id) {
       return ids;
     }
     const rows: Array<{ id: string }> = await this.dataSource.query(
       `SELECT ${recordId(route)}::text AS id FROM "${route.table}" r
-       WHERE r.id::text = ANY($1) OR ${recordId(route)}::text = ANY($1)`,
+       WHERE COALESCE(to_jsonb(r)->>'id', to_jsonb(r)->>'pk') = ANY($1)
+          OR ${recordId(route)}::text = ANY($1)`,
       [ids],
     );
     return rows.map((r) => r.id);

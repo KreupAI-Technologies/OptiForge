@@ -249,7 +249,7 @@ export function ReportRowsView(props: ReportRowsViewProps) {
                   const link = props.href?.(row);
                   return (
                     <ClickableTableRow
-                      key={String(row.id ?? i)}
+                      key={`ClickableTableRow-${row.id ?? i}`}
                       onClick={link ? () => router.push(link) : undefined}
                     >
                       {(props.columns ?? []).map((c, ci) => (

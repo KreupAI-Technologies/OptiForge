@@ -54,7 +54,6 @@ interface TeamWorkloadSummary {
 
 export default function TeamWorkload() {
   const [selectedTeam, setSelectedTeam] = useState<string>('All')
-  const [viewMode, setViewMode] = useState<'grid' | 'chart'>('grid')
   const [agentWorkloads, setAgentWorkloads] = useState<AgentWorkload[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -192,20 +191,6 @@ export default function TeamWorkload() {
         <div>
           <h1 className="text-xl font-semibold">Team Workload</h1>
           <p className="text-gray-600 mt-1">Monitor team workload distribution and capacity</p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setViewMode('grid')}
-            className={`px-4 py-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
-          >
-            Grid View
-          </button>
-          <button
-            onClick={() => setViewMode('chart')}
-            className={`px-4 py-2 rounded-lg ${viewMode === 'chart' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
-          >
-            Chart View
-          </button>
         </div>
       </div>
 

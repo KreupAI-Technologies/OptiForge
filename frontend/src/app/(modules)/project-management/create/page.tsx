@@ -65,7 +65,6 @@ export default function CreateProjectPage() {
     const [projectName, setProjectName] = useState('');
     const [projectType, setProjectType] = useState(() => listStart('projects_project_type'));
     const [salesOrderNumber, setSalesOrderNumber] = useState('');
-    const [customerId, setCustomerId] = useState('');
     const [customerName, setCustomerName] = useState('');
     const [location, setLocation] = useState('');
     const [description, setDescription] = useState('');
@@ -413,19 +412,6 @@ export default function CreateProjectPage() {
                                     className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
                                     placeholder="SO-2024-XXX"
                                     required
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Customer ID
-                                </label>
-                                <input
-                                    type="text"
-                                    value={customerId}
-                                    onChange={(e) => setCustomerId(e.target.value)}
-                                    className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-                                    placeholder="CUST-XXX"
                                 />
                             </div>
 

@@ -1,6 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordedDetails from './RecordedDetails';
+import { currentActorName } from '@/lib/current-actor';
 import { useRef, useState } from 'react';
 import { X, Camera } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
@@ -307,7 +309,7 @@ export function UpdateChecklistModal({ isOpen, onClose, onUpdate, inspection }: 
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center space-x-3">
             <div>
@@ -647,7 +649,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
 // Generate Report, Export Data, Re-Inspection, View Details, Add Corrective Action, Schedule Next
 
 export function SignOffModal({ isOpen, onClose, onSignOff, inspection }: any) {
-  const [signOffData, setSignOffData] = useState({ signOffBy: '', password: '', remarks: '' });
+  const [signOffData, setSignOffData] = useState({ signOffBy: currentActorName(), remarks: '' });
 
   if (!isOpen || !inspection) return null;
 
@@ -671,13 +673,6 @@ export function SignOffModal({ isOpen, onClose, onSignOff, inspection }: any) {
             onChange={(e) => setSignOffData({ ...signOffData, signOffBy: e.target.value })}
             className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
           />
-          <input
-            type="password"
-            placeholder="Confirm with password"
-            value={signOffData.password}
-            onChange={(e) => setSignOffData({ ...signOffData, password: e.target.value })}
-            className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
-          />
           <textarea
             placeholder="Sign-off remarks"
             value={signOffData.remarks}
@@ -688,7 +683,7 @@ export function SignOffModal({ isOpen, onClose, onSignOff, inspection }: any) {
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSignOff(signOffData)}>Sign Off</Button>
+          <Button disabled={!signOffData.signOffBy.trim()} onClick={() => onSignOff(signOffData)}>Sign Off</Button>
         </div>
       </div>
     </div>
@@ -738,7 +733,7 @@ export function AssignInspectorModal({ isOpen, onClose, onAssign, inspection }: 
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onAssign(inspector)}>Assign</Button>
+          <Button disabled={!inspector.name.trim()} onClick={() => onAssign(inspector)}>Assign</Button>
         </div>
       </div>
     </div>
@@ -762,7 +757,7 @@ export function AddChecklistItemModal({ isOpen, onClose, onAdd, inspection }: an
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onAdd(item)}>Add Item</Button>
+          <Button disabled={!item.checkPoint.trim()} onClick={() => onAdd(item)}>Add Item</Button>
         </div>
       </div>
     </div>
@@ -847,7 +842,7 @@ export function ScheduleReInspectionModal({ isOpen, onClose, onSchedule, inspect
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSchedule({ date })}>Schedule</Button>
+          <Button disabled={!date} onClick={() => onSchedule({ date })}>Schedule</Button>
         </div>
       </div>
     </div>
@@ -858,7 +853,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, inspection }: any) {
   if (!isOpen || !inspection) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="bg-gray-600 px-3 py-2 flex justify-between items-center">
           <h2 className="text-base font-semibold text-white">{inspection.inspectionNumber}</h2>
           <button onClick={onClose} className="text-white"><X className="h-4 w-4" /></button>
@@ -879,6 +874,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, inspection }: any) {
               </div>
             ))}
           </div>
+          <RecordedDetails title="Defects and history" row={inspection} labels={{ defectsList: 'Defects', checklistTemplate: 'Checklist', reinspectionOf: 'Re-inspection of', signOffBy: 'Signed off by', signOffDate: 'Signed off on', remarks: 'Remarks' }} />
         </div>
         <div className="bg-gray-50 px-3 py-2 border-t flex justify-end">
           <Button variant="outline" onClick={onClose}>Close</Button>

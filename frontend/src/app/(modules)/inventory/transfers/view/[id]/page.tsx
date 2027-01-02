@@ -12,6 +12,13 @@ import { printCurrentView } from '@/lib/export';
 const errorText = (err: unknown, fallback: string) =>
     (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : fallback);
 
+const CARRIAGE = [
+    ['transporterName', 'Transporter'],
+    ['vehicleNumber', 'Vehicle number'],
+    ['driverName', 'Driver'],
+    ['lrNumber', 'LR / tracking number'],
+] as const;
+
 export default function StockTransferDetailPage() {
     const params = useParams();
     const router = useRouter();
@@ -23,6 +30,8 @@ export default function StockTransferDetailPage() {
     const [error, setError] = useState<string | null>(null);
     // Per-line received / damaged quantities, entered while receiving.
     const [receipt, setReceipt] = useState<Record<string, { received: string; damaged: string }>>({});
+
+    const [carriage, setCarriage] = useState({ transporterName: '', vehicleNumber: '', driverName: '', lrNumber: '' });
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -128,8 +137,21 @@ export default function StockTransferDetailPage() {
                             Approve
                         </Button>
                     )}
+                    {status === 'Submitted' && (
+                        <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => {
+                                const reason = window.prompt('Why is the transfer rejected?')?.trim();
+                                if (reason) run(() => inventoryService.rejectStockTransfer(id, reason));
+                            }}
+                        >
+                            <XCircle className="mr-2 h-4 w-4" />
+                            Reject
+                        </Button>
+                    )}
                     {status === 'Approved' && (
-                        <Button disabled={busy} onClick={() => run(() => inventoryService.dispatchStockTransfer(id))}>
+                        <Button disabled={busy} onClick={() => run(() => inventoryService.dispatchStockTransfer(id, carriage))}>
                             <Truck className="mr-2 h-4 w-4" />
                             Dispatch
                         </Button>
@@ -237,7 +259,31 @@ export default function StockTransferDetailPage() {
                                 </tbody>
                             </table>
 
+                            {status === 'Approved' ? (
+                                <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+                                    {CARRIAGE.map(([key, label]) => (
+                                        <label key={key} className="text-sm text-gray-700">
+                                            <span className="mb-1 block">{label}</span>
+                                            <input
+                                                className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                                                value={carriage[key]}
+                                                onChange={(e) => setCarriage((c) => ({ ...c, [key]: e.target.value }))}
+                                            />
+                                        </label>
+                                    ))}
+                                </div>
+                            ) : (
+                                CARRIAGE.some(([key]) => transfer?.[key]) && (
+                                    <p className="mb-2 text-sm text-gray-600">
+                                        {CARRIAGE.filter(([key]) => transfer?.[key]).map(([key, label]) => `${label}: ${transfer[key]}`).join(' | ')}
+                                    </p>
+                                )
+                            )}
+
                             <div className="border-t pt-3">
+                                {transfer?.rejectionReason && (
+                                    <p className="text-sm text-red-700"><span className="font-medium">Rejected:</span> {transfer.rejectionReason}</p>
+                                )}
                                 <p className="text-sm text-gray-600"><span className="font-medium">Notes:</span> {transfer?.remarks ?? '-'}</p>
                                 {receiving && (
                                     <p className="mt-1 text-xs text-gray-500">

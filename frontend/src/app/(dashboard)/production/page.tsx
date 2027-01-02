@@ -128,7 +128,6 @@ function mapWorkCenterToDisplay(wc: WorkCenter): WorkCenterDisplay {
 
 export default function ProductionPage() {
   const [selectedView, setSelectedView] = useState<'overview' | 'orders' | 'machines'>('overview');
-  const [timeFilter, setTimeFilter] = useState<'today' | 'week' | 'month'>('today');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [productionOrders, setProductionOrders] = useState<ProductionOrderDisplay[]>([]);
@@ -295,15 +294,6 @@ export default function ProductionPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <select
-                value={timeFilter}
-                onChange={(e) => setTimeFilter(e.target.value as any)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="today">Today</option>
-                <option value="week">This Week</option>
-                <option value="month">This Month</option>
-              </select>
               <Link href="/production/settings" className={buttonVariants()}>
                 <Settings />
                 Settings

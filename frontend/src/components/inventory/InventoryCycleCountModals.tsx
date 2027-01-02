@@ -722,6 +722,8 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
   const variancePercentage = currentItem.expectedQuantity > 0
     ? (variance / currentItem.expectedQuantity) * 100
     : 0
+  // A difference of over 5% needs a note.
+  const blockedCount = countedQuantity === 0 || (Math.abs(variancePercentage) > 5 && !itemNotes)
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -858,13 +860,17 @@ export const PerformCountModal: React.FC<PerformCountModalProps> = ({
           <div className="flex gap-3">
             <Button
               variant="outline"
-              onClick={onClose}
+              onClick={() => {
+                // Nothing typed yet: there is no count to save.
+                if (!blockedCount) onUpdateCount(currentItem.itemId, countedQuantity, itemNotes)
+                onClose()
+              }}
             >
-              Save & Exit
+              {blockedCount ? 'Exit' : 'Save & Exit'}
             </Button>
             <Button
               onClick={handleSaveAndNext}
-              disabled={countedQuantity === 0 || (Math.abs(variancePercentage) > 5 && !itemNotes)}
+              disabled={blockedCount}
             >
               {hasNext ? 'Save & Next' : 'Save & Complete'}
             </Button>
@@ -916,7 +922,7 @@ export const ViewSessionDetailsModal: React.FC<ViewSessionDetailsModalProps> = (
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
@@ -1091,7 +1097,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">

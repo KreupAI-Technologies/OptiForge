@@ -1,6 +1,7 @@
 'use client';
 
 import { DataGrid } from '@/components/data-grid';
+import { inNamedPeriod } from '@/lib/periods';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
@@ -65,6 +66,7 @@ interface Document {
 export default function DocumentsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterPeriod, setFilterPeriod] = useState('all');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProject, setFilterProject] = useState<string>('all');
@@ -140,7 +142,9 @@ export default function DocumentsPage() {
       (doc.documentNumber ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (doc.projectName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (doc.tags ?? []).some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesType = filterType === 'all' || doc.documentType === filterType;
+    const matchesType =
+      (filterType === 'all' || doc.documentType === filterType) &&
+      (filterPeriod === 'all' || inNamedPeriod(doc.uploadDate, filterPeriod));
     const matchesStatus = filterStatus === 'all' || doc.status === filterStatus;
     const matchesCategory = filterCategory === 'all' || doc.category === filterCategory;
     const matchesProject = filterProject === 'all' || doc.projectId === filterProject;
@@ -270,10 +274,9 @@ export default function DocumentsPage() {
     setShowBulkDownloadModal(false);
   };
 
-  const handleFilterDocuments = (data: any) => {
-    if (data?.type !== undefined) setFilterType(data.type || 'all');
-    if (data?.status !== undefined) setFilterStatus(data.status || 'all');
-    if (data?.project !== undefined) setFilterProject(data.project || 'all');
+  const handleFilterDocuments = (data: { category: string; dateRange: string }) => {
+    setFilterType(data.category || 'all');
+    setFilterPeriod(data.dateRange);
     setShowFilterModal(false);
   };
 

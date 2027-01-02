@@ -188,6 +188,12 @@ interface SupplierOpportunity {
   status: 'identified' | 'evaluating' | 'implementing' | 'realized'
 }
 
+/** Average progress of the milestones that have a name, 0 to 100. */
+const milestoneProgress = (milestones: { name?: string; progress?: number }[] = []) => {
+  const named = milestones.filter((m) => m.name?.trim());
+  return named.length ? Math.round(named.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) / named.length) : 0;
+};
+
 export default function StrategicSourcing() {
   const [activeTab, setActiveTab] = useState('overview')
 
@@ -930,7 +936,7 @@ export default function StrategicSourcing() {
           try {
             await procurementPagesService.createSourcingStrategy({
               name: data.title || data.name || 'Sourcing Project',
-              description: data.objective || data.scope || '',
+              description: [data.objective, data.scope].filter(Boolean).join('\n'),
               category: data.category,
               strategyType: 'sourcing_project',
               status: 'planned',
@@ -969,18 +975,17 @@ export default function StrategicSourcing() {
         }}
       />
 
-      <DevelopStrategyModal
+      <DevelopStrategyModal key={`DevelopStrategyModal-${isDevelopStrategyModalOpen}`}
         isOpen={isDevelopStrategyModalOpen}
         onClose={() => setIsDevelopStrategyModalOpen(false)}
         onSubmit={async (data) => {
           try {
             await procurementPagesService.createSourcingStrategy({
-              name: data.title || data.name || data.strategyName || 'Sourcing Strategy',
-              description: data.description || data.objective || '',
+              name: data.name || 'Sourcing Strategy',
+              description: [data.objectives, data.targetState].filter(Boolean).join('\n'),
               category: data.category,
               strategyType: 'strategy',
               status: 'active',
-              targetSavings: Number(data.targetSavings) || 0,
               details: data,
             })
             await loadStrategies()
@@ -1003,17 +1008,15 @@ export default function StrategicSourcing() {
               await procurementPagesService.updateSourcingStrategy(existingId, {
                 strategyType: 'implementation',
                 status: data.status || 'in_progress',
-                progress: Number(data.progress) || 0,
-                achievedSavings: Number(data.achievedSavings) || 0,
+                progress: milestoneProgress(data.milestones),
                 details: data,
               })
             } else {
               await procurementPagesService.createSourcingStrategy({
-                name: data.title || data.projectName || 'Implementation Tracking',
+                name: 'Implementation Tracking',
                 strategyType: 'implementation',
                 status: data.status || 'in_progress',
-                progress: Number(data.progress) || 0,
-                achievedSavings: Number(data.achievedSavings) || 0,
+                progress: milestoneProgress(data.milestones),
                 details: data,
               })
             }

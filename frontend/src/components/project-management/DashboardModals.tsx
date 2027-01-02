@@ -2,39 +2,11 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { currencySign } from '@/lib/currency';
-import { ListSelect } from '@/components/ui/ListSelect';
-import { listStart } from '@/lib/option-lists';
 
-// 1. Create Project Modal (Blue)
-export function CreateProjectModal({ isOpen, onClose, onCreate }: any) {
-  const [formData, setFormData] = useState({ projectName: '', projectCode: '', customer: '', startDate: '', endDate: '', budget: '', type: listStart('projects_dashboard_type') });
-  const isValid = formData.projectName && formData.projectCode && formData.customer && formData.startDate;
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-3xl">
-        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
-          <h2 className="text-base font-semibold text-gray-900">Create New Project</h2>
-          <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
-        </div>
-        <div className="p-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Name *</label><input type="text" value={formData.projectName} onChange={(e) => setFormData({...formData, projectName: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Code *</label><input type="text" value={formData.projectCode} onChange={(e) => setFormData({...formData, projectCode: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Customer *</label><input type="text" value={formData.customer} onChange={(e) => setFormData({...formData, customer: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><ListSelect list="projects_dashboard_type" value={formData.type} onChange={(e) => setFormData({...formData, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Start Date *</label><input type="date" value={formData.startDate} onChange={(e) => setFormData({...formData, startDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">End Date</label><input type="date" value={formData.endDate} onChange={(e) => setFormData({...formData, endDate: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
-            <div className="col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Budget</label><input type="text" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" placeholder={currencySign()} /></div>
-          </div>
-        </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onCreate(formData)} disabled={!isValid}>Create Project</Button>
-        </div>
-      </div>
-    </div>
-  );
+export interface DashboardFilters {
+  status: string;
+  /** Only projects due on or before this day; empty for all. */
+  dueBy: string;
 }
 
 // 2. Quick Actions Modal (Green)
@@ -48,11 +20,11 @@ export function QuickActionsModal({ isOpen, onClose, onAction }: any) {
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
         </div>
         <div className="p-3 space-y-2">
-          <button onClick={() => onAction('create-task')} className="w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 text-left font-medium">Create Task</button>
-          <button onClick={() => onAction('add-milestone')} className="w-full px-4 py-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 text-left font-medium">Add Milestone</button>
-          <button onClick={() => onAction('log-issue')} className="w-full px-4 py-3 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 text-left font-medium">Log Issue</button>
-          <button onClick={() => onAction('upload-document')} className="w-full px-4 py-3 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 text-left font-medium">Upload Document</button>
-          <button onClick={() => onAction('add-resource')} className="w-full px-4 py-3 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 text-left font-medium">Add Resource</button>
+          <button onClick={() => onAction('/project-management/tasks')} className="w-full px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 text-left font-medium">Create Task</button>
+          <button onClick={() => onAction('/project-management/milestone-timeline')} className="w-full px-4 py-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 text-left font-medium">Add Milestone</button>
+          <button onClick={() => onAction('/project-management/issues')} className="w-full px-4 py-3 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 text-left font-medium">Log Issue</button>
+          <button onClick={() => onAction('/project-management/documents')} className="w-full px-4 py-3 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 text-left font-medium">Upload Document</button>
+          <button onClick={() => onAction('/project-management/resources')} className="w-full px-4 py-3 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 text-left font-medium">Add Resource</button>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
           <Button variant="outline" onClick={onClose}>Close</Button>
@@ -64,7 +36,7 @@ export function QuickActionsModal({ isOpen, onClose, onAction }: any) {
 
 // 3. Filter Dashboard Modal (Purple)
 export function FilterDashboardModal({ isOpen, onClose, onApply }: any) {
-  const [filters, setFilters] = useState({ status: 'all', priority: 'all', dateRange: 'all', type: 'all' });
+  const [filters, setFilters] = useState<DashboardFilters>({ status: 'all', dueBy: '' });
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
@@ -75,52 +47,13 @@ export function FilterDashboardModal({ isOpen, onClose, onApply }: any) {
         </div>
         <div className="p-3">
           <div className="grid grid-cols-2 gap-2">
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Status</label><select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Status</option><option value="Active">Active</option><option value="On Hold">On Hold</option><option value="Completed">Completed</option></select></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Priority</label><ListSelect list="projects_procurement_priority" keepEmpty value={filters.priority} onChange={(e) => setFilters({...filters, priority: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              <option value="all">All Priority</option>
-            </ListSelect></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label><select value={filters.dateRange} onChange={(e) => setFilters({...filters, dateRange: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Time</option><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option></select></div>
-            <div><label className="block text-sm font-medium text-gray-700 mb-1">Project Type</label><ListSelect list="projects_dashboard_type" keepEmpty value={filters.type} onChange={(e) => setFilters({...filters, type: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm">
-              <option value="all">All Types</option>
-            </ListSelect></div>
+            <div><label className="block text-sm font-medium text-gray-700 mb-1">Status</label><select value={filters.status} onChange={(e) => setFilters({...filters, status: e.target.value})} className="h-8 w-full rounded border border-gray-300 px-2 text-sm"><option value="all">All Status</option>{['On Track', 'At Risk', 'Delayed', 'Not Started', 'Completed'].map((s) => <option key={s}>{s}</option>)}</select></div>
+            <div><label htmlFor="dash-due" className="block text-sm font-medium text-gray-700 mb-1">Due until</label><input id="dash-due" type="date" value={filters.dueBy} onChange={(e) => setFilters({ ...filters, dueBy: e.target.value })} className="h-8 w-full rounded border border-gray-300 px-2 text-sm" /></div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button onClick={() => onApply(filters)}>Apply Filters</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 4. Customize Widgets Modal (Orange)
-export function CustomizeWidgetsModal({ isOpen, onClose, onSave }: any) {
-  const [widgets, setWidgets] = useState({ projectOverview: true, recentActivity: true, taskSummary: true, budgetChart: true, timeline: true, resources: false, issues: true, alerts: false });
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-w-2xl">
-        <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
-          <h2 className="text-base font-semibold text-gray-900">Customize Dashboard Widgets</h2>
-          <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
-        </div>
-        <div className="p-3">
-          <p className="text-sm text-gray-600 mb-2">Select which widgets to display on your dashboard</p>
-          <div className="space-y-2">
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.projectOverview} onChange={(e) => setWidgets({...widgets, projectOverview: e.target.checked})} className="mr-3" /><span className="font-medium">Project Overview</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.recentActivity} onChange={(e) => setWidgets({...widgets, recentActivity: e.target.checked})} className="mr-3" /><span className="font-medium">Recent Activity</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.taskSummary} onChange={(e) => setWidgets({...widgets, taskSummary: e.target.checked})} className="mr-3" /><span className="font-medium">Task Summary</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.budgetChart} onChange={(e) => setWidgets({...widgets, budgetChart: e.target.checked})} className="mr-3" /><span className="font-medium">Budget Chart</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.timeline} onChange={(e) => setWidgets({...widgets, timeline: e.target.checked})} className="mr-3" /><span className="font-medium">Timeline View</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.resources} onChange={(e) => setWidgets({...widgets, resources: e.target.checked})} className="mr-3" /><span className="font-medium">Resource Allocation</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.issues} onChange={(e) => setWidgets({...widgets, issues: e.target.checked})} className="mr-3" /><span className="font-medium">Issues Tracker</span></label>
-            <label className="flex items-center p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"><input type="checkbox" checked={widgets.alerts} onChange={(e) => setWidgets({...widgets, alerts: e.target.checked})} className="mr-3" /><span className="font-medium">Alerts & Notifications</span></label>
-          </div>
-        </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSave(widgets)}>Save Layout</Button>
         </div>
       </div>
     </div>
@@ -217,7 +150,7 @@ export function ViewDetailsModal({ isOpen, onClose, project }: any) {
   if (!isOpen || !project) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
           <div><h2 className="text-base font-semibold text-gray-900">{project.name || 'Project Details'}</h2><p className="text-sm text-slate-200">{project.code}</p></div>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-700"><X className="h-4 w-4" /></button>

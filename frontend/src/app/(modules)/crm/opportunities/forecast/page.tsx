@@ -211,7 +211,7 @@ export default function SalesForecastPage() {
           <p className="text-xl font-semibold text-gray-900">
             {compactMoney(Number(quarterlyStats.target) || 0)}
           </p>
-          <div className="mt-2 text-sm text-gray-600">Q4 2025 Goal</div>
+          <div className="mt-2 text-sm text-gray-600">For the months shown</div>
         </div>
 
         <div className="rounded-lg px-3 py-2 bg-white border border-gray-200">
@@ -232,7 +232,7 @@ export default function SalesForecastPage() {
 
       {/* Forecast Confidence Indicator */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-2">
-        <h2 className="text-base font-semibold text-gray-900 mb-2">Forecast Accuracy</h2>
+        <h2 className="text-base font-semibold text-gray-900 mb-2">Against Target</h2>
         <div className="grid grid-cols-3 gap-2">
           <div>
             <div className="flex items-center justify-between mb-2">

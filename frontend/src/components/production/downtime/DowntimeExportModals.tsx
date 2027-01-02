@@ -282,7 +282,7 @@ export function ExportDowntimeDataModal({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
@@ -907,7 +907,7 @@ export function ExportRCAReportModal({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">
@@ -1359,7 +1359,7 @@ export function ExportAnalysisReportModal({
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="p-3 rounded-t-lg sticky top-0 z-10 bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center justify-between">

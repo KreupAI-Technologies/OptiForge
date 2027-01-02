@@ -13,6 +13,8 @@ export interface DailyInstallReport {
     progressPhotos: string[];
     manpowerCount: number;
     isClientNotified: boolean;
+    /** After a save that should mail the client: why the mail did not go out. */
+    clientNotice?: string;
     clientFeedback?: string;
     createdAt: string;
     updatedAt: string;
@@ -29,7 +31,8 @@ export class DailyProgressService {
         return response.data;
     }
 
-    static async notifyClient(reportId: string): Promise<void> {
-        await axiosInstance.post(`/api/logistics-installation/notify-client/${reportId}`);
+    static async notifyClient(reportId: string): Promise<{ sent: boolean; reason?: string }> {
+        const response = await axiosInstance.post(`/api/logistics-installation/notify-client/${reportId}`);
+        return response.data;
     }
 }

@@ -647,7 +647,7 @@ export default function FinishMaster() {
       {/* Details Modal */}
       {showDetailsModal && selectedFinishForDetails && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
             <div className="bg-white px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
               <div className="flex items-start justify-between">
@@ -869,7 +869,7 @@ export default function FinishMaster() {
       {/* Analytics Modal */}
       {showAnalyticsModal && (
         <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
             <div className="bg-white px-3 py-2 border-b border-blue-200 sticky top-0 z-10">
               <div className="flex items-start justify-between">

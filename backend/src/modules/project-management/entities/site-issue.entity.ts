@@ -5,7 +5,23 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields(
+  'analysisMethod',
+  'contributingFactors',
+  'estimatedCost',
+  'estimatedTime',
+  'resourcesRequired',
+  'approvalRequired',
+  'actualCost',
+  'actualTime',
+  'verifiedBy',
+  'implementationPlan',
+  'responsiblePerson',
+  'implementationDate',
+  'comments',
+)
 @Entity('pm_site_issues')
 export class SiteIssueEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -88,6 +104,10 @@ export class SiteIssueEntity {
 
   @Column({ name: 'related_issues', type: 'jsonb', nullable: true })
   relatedIssues: any;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

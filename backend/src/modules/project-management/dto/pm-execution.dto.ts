@@ -4,9 +4,13 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsEmail,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
+  Matches,
   MaxLength,
   Min,
   ValidateNested,
@@ -82,6 +86,46 @@ export class InitiateClosureDto {
   feedback?: string;
 }
 
+const SIGNATURE_IMAGE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+
+/** Ask a client to approve a drawing by email link. */
+export class RequestClientApprovalDto {
+  @IsUUID()
+  projectId: string;
+
+  @IsUUID()
+  attachmentId: string;
+
+  @IsEmail()
+  @MaxLength(255)
+  clientEmail: string;
+}
+
+/** The client's answer from the approval link. */
+export class AnswerClientApprovalDto {
+  @IsIn(['APPROVED', 'REJECTED'])
+  status: 'APPROVED' | 'REJECTED';
+
+  @IsString()
+  @MaxLength(120)
+  signatory: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  comments?: string;
+
+  @IsOptional()
+  @Matches(SIGNATURE_IMAGE, { message: 'The signature must be a PNG or JPEG image' })
+  @MaxLength(500000)
+  signatureData?: string;
+}
+
 export class SignHandoverDto {
   @IsString()
   @MaxLength(255)
@@ -91,9 +135,9 @@ export class SignHandoverDto {
   @MaxLength(255)
   title: string;
 
-  /** Drawn signature from the client approval page (data URL); accepted, not stored yet. */
+  /** Drawn signature (image data URL). */
   @IsOptional()
-  @IsString()
+  @Matches(SIGNATURE_IMAGE, { message: 'The signature must be a PNG or JPEG image' })
   @MaxLength(500000)
   signatureData?: string;
 }

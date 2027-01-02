@@ -480,14 +480,14 @@ export default function LeaveTypesPage() {
       </div>
 
       {/* Add Leave Type Modal */}
-      <AddLeaveTypeModal
+      <AddLeaveTypeModal key={`AddLeaveTypeModal-${isAddModalOpen}`}
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onSubmit={handleAddLeaveType}
       />
 
       {/* Edit Leave Type Modal */}
-      <AddLeaveTypeModal
+      <AddLeaveTypeModal key={`AddLeaveTypeModal-${editingLeaveType !== null}`}
         isOpen={editingLeaveType !== null}
         onClose={() => setEditingLeaveType(null)}
         onSubmit={handleEditLeaveType}

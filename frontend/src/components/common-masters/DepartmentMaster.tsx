@@ -51,6 +51,11 @@ interface Department {
   updatedAt: string; currency?: string;
 }
 
+/** The parts of the form that are kept in the department's metadata. */
+const DETAIL_KEYS = ['departmentType', 'actualSpent', 'contact', 'employeeInfo', 'operationalMetrics', 'responsibilities', 'reportingStructure'];
+const pickDetails = (row?: Record<string, unknown> | null): Partial<Department> =>
+  Object.fromEntries(DETAIL_KEYS.filter((k) => row?.[k] !== undefined && row?.[k] !== null).map((k) => [k, row![k]]));
+
 export default function DepartmentMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -105,6 +110,7 @@ export default function DepartmentMaster() {
           },
           createdAt: d.createdAt ? String(d.createdAt) : '',
           updatedAt: d.updatedAt ? String(d.updatedAt) : '', currency: d.currency,
+          ...pickDetails(d.metadata),
         }));
         setDepartments(mapped);
       } catch (err) {
@@ -217,35 +223,28 @@ export default function DepartmentMaster() {
 
   const handleSaveDepartment = async (departmentData: any) => {
     try {
-      const status = departmentData.status === 'inactive'
-        ? DepartmentStatus.INACTIVE
-        : DepartmentStatus.ACTIVE;
+      const body = {
+        code: departmentData.departmentCode,
+        name: departmentData.departmentName,
+        description: departmentData.description || '',
+        location: departmentData.location || '',
+        parentDepartmentId: departmentData.parentId || undefined,
+        headOfDepartmentName: departmentData.headOfDepartment || undefined,
+        costCenter: departmentData.costCenter || undefined,
+        budget: departmentData.budgetAllocated ?? undefined,
+        status: departmentData.status === 'inactive' ? DepartmentStatus.INACTIVE : DepartmentStatus.ACTIVE,
+        metadata: pickDetails(departmentData),
+      };
       if (editingDepartment?.id) {
-        await DepartmentService.updateDepartment(editingDepartment.id, {
-          code: departmentData.departmentCode,
-          name: departmentData.departmentName,
-          description: departmentData.description || '',
-          location: departmentData.location || '',
-          parentDepartmentId: departmentData.parentId || undefined,
-          budget: departmentData.budgetAllocated ?? undefined,
-          status,
-        });
+        await DepartmentService.updateDepartment(editingDepartment.id, body);
       } else {
-        await DepartmentService.createDepartment({
-          code: departmentData.departmentCode,
-          name: departmentData.departmentName,
-          description: departmentData.description || '',
-          location: departmentData.location || '',
-          parentDepartmentId: departmentData.parentId || undefined,
-          budget: departmentData.budgetAllocated ?? undefined,
-          status,
-        });
+        await DepartmentService.createDepartment(body);
       }
       setShowModal(false);
       await loadDepartments();
     } catch (error) {
       console.error('Failed to save department:', error);
-      alert('Failed to save department.');
+      alert(error instanceof Error ? error.message : 'Failed to save department.');
     }
   };
 
@@ -692,7 +691,7 @@ function DepartmentModal({ department, departments, onSave, onClose, activeTab, 
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 border-b border-gray-200">
           <h2 className="text-base font-semibold text-gray-900">
             {department?.id ? 'Edit Department' : 'Add New Department'}

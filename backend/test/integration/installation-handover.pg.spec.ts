@@ -16,6 +16,9 @@ import { SiteIssueEntity } from '../../src/modules/project-management/entities/s
 import { ProjectTask } from '../../src/modules/project-management/entities/project-task.entity';
 import { Invoice } from '../../src/modules/finance/entities/invoice.entity';
 import { ProjectClosureService } from '../../src/modules/project-management/services/project-closure.service';
+import { ClientApprovalService } from '../../src/modules/project-management/services/client-approval.service';
+import { PmDesignAssetEntity } from '../../src/modules/project-management/entities/pm-design-asset.entity';
+import { ExternalApproval } from '../../src/modules/project/entities/external-approval.entity';
 import { ToolManagementService } from '../../src/modules/project-management/services/tool-management.service';
 
 /**
@@ -36,6 +39,9 @@ describePg('Installation handover and closure', () => {
   let ds: DataSource;
   let closure: ProjectClosureService;
   let tools: ToolManagementService;
+  let client: ClientApprovalService;
+  const sendMail = jest.fn().mockResolvedValue(true);
+  const createNotification = jest.fn().mockResolvedValue({});
   let projectId: string;
   const url = () => {
     const u = new URL(baseUrl!);
@@ -78,6 +84,16 @@ describePg('Installation handover and closure', () => {
     tools = new ToolManagementService(
       ds.getRepository(ToolDeployment),
       ds.getRepository(InstallationTool),
+    );
+    client = new ClientApprovalService(
+      ds.getRepository(ExternalApproval),
+      ds.getRepository(Project),
+      ds.getRepository(PmDesignAssetEntity),
+      ds.getRepository(HandoverCertificate),
+      closure,
+      {} as any,
+      { sendMail } as any,
+      { createNotification } as any,
     );
     projectId = (await as(() => ds.getRepository(Project).save({ name: 'Harbour Grill' } as any)))
       .id;
@@ -143,11 +159,23 @@ describePg('Installation handover and closure', () => {
     await expect(as(() => closure.recordClosureFeedback(projectId, { rating: 5 }))).rejects.toThrow(
       /must sign/,
     );
-    const signed = await as(() => closure.signHandover(cert.id, 'Anita Rao', 'Head Chef'));
-    expect(signed).toMatchObject({
+    // The client opens the link without an account.
+    expect(await client.openHandover(cert.id)).toMatchObject({
+      company: 'Company A',
+      projectName: 'Harbour Grill',
+      status: 'pending',
+    });
+    const signatureData = 'data:image/png;base64,AAAA';
+    await client.signHandover(cert.id, {
+      signatory: 'Anita Rao',
+      title: 'Head Chef',
+      signatureData,
+    });
+    expect(await as(() => closure.getCertificate(projectId))).toMatchObject({
       status: 'signed',
       clientSignatory: 'Anita Rao',
       signatoryTitle: 'Head Chef',
+      signatureData,
     });
     await expect(as(() => closure.signHandover(cert.id, 'X Y', 'Z Z'))).rejects.toThrow(
       /already signed/,
@@ -167,5 +195,49 @@ describePg('Installation handover and closure', () => {
       ds.getRepository(HandoverChecklistStep).find({ where: { projectId } }),
     );
     expect(steps.every((s) => s.status === 'completed')).toBe(true);
+  });
+
+  it('lets a client answer a drawing once, by link, until it expires', async () => {
+    const drawing = await as(() =>
+      ds.getRepository(PmDesignAssetEntity).save({ projectId, fileName: 'layout.pdf' } as any),
+    );
+    const token = (link: string) => link.split('/').pop()!;
+    const sent = await as(() => client.request(projectId, drawing.id, 'client@example.org'));
+    expect(sent.emailSent).toBe(true);
+    expect(sendMail.mock.calls[0][0]).toBe('client@example.org');
+    expect(sendMail.mock.calls[0][2]).toContain(sent.link);
+    expect(JSON.stringify(await as(() => client.listForProject(projectId)))).not.toContain(
+      token(sent.link),
+    );
+
+    await expect(client.open('nope')).rejects.toThrow(/not valid/);
+    expect(await client.open(token(sent.link))).toMatchObject({
+      company: 'Company A',
+      fileName: 'layout.pdf',
+      expired: false,
+    });
+    await expect(
+      client.answer(token(sent.link), { status: 'REJECTED', signatory: 'Anita Rao' }),
+    ).rejects.toThrow(/what should change/);
+    await client.answer(token(sent.link), {
+      status: 'REJECTED',
+      signatory: 'Anita Rao',
+      comments: 'Move the hood',
+    });
+    expect(createNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'u1', message: 'Anita Rao: layout.pdf - Move the hood' }),
+    );
+    await expect(
+      client.answer(token(sent.link), { status: 'APPROVED', signatory: 'X' }),
+    ).rejects.toThrow(/already answered/);
+
+    const old = await as(() => client.request(projectId, drawing.id, 'client@example.org'));
+    await ds.query(`UPDATE external_approvals SET "expiresAt" = '2020-01-01' WHERE id = $1`, [
+      old.id,
+    ]);
+    expect(await client.open(token(old.link))).toMatchObject({ expired: true });
+    await expect(
+      client.answer(token(old.link), { status: 'APPROVED', signatory: 'X' }),
+    ).rejects.toThrow(/expired/);
   });
 });

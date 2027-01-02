@@ -343,7 +343,7 @@ export default function RoleHierarchyPage() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Hierarchy Levels</span>
-                <span className="text-sm font-semibold text-purple-900">4</span>
+                <span className="text-sm font-semibold text-purple-900">{new Set(hierarchy.map((r) => r.level)).size}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-purple-700">Total Users</span>

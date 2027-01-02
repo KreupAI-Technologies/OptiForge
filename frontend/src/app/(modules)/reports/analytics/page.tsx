@@ -18,11 +18,6 @@ import {
   Legend,
   ResponsiveContainer,
   Cell,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
   ComposedChart,
 } from 'recharts';
 import {
@@ -32,7 +27,6 @@ import {
   Package,
   Banknote,
   ShoppingCart,
-  Activity,
   Download,
   Filter,
   Calendar,
@@ -82,13 +76,6 @@ interface RegionalData {
   growth: number;
 }
 
-interface ProductionMetric {
-  time: string;
-  efficiency: number;
-  output: number;
-  downtime: number;
-}
-
 interface LiveMetric {
   value: number;
   change: number;
@@ -100,7 +87,6 @@ interface AnalyticsOverview {
   categoryData?: CategoryData[];
   performanceData?: PerformanceData[];
   regionalData?: RegionalData[];
-  productionMetrics?: ProductionMetric[];
 }
 
 const DEFAULT_TIME_SERIES: TimeSeriesData[] = [];
@@ -111,13 +97,19 @@ const DEFAULT_PERFORMANCE: PerformanceData[] = [];
 
 const DEFAULT_REGIONAL: RegionalData[] = [];
 
-const DEFAULT_PRODUCTION_METRICS: ProductionMetric[] = [];
+const GROUP_OF: Record<string, string> = {
+  revenue: 'financial',
+  orders: 'customer',
+  customers: 'customer',
+  production: 'operational',
+  efficiency: 'operational',
+  fulfillment: 'operational',
+};
 
 export default function AnalyticsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('30d');
+  const [selectedPeriod, setSelectedPeriod] = useState('last-30-days');
   const [selectedMetric, setSelectedMetric] = useState('all');
   const [isLoading, setIsLoading] = useState(false);
-  const [activeChart, setActiveChart] = useState('overview');
   const [refreshKey, setRefreshKey] = useState(0);
   const [overview, setOverview] = useState<AnalyticsOverview>({});
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -133,7 +125,7 @@ export default function AnalyticsPage() {
     (async () => {
       setIsLoading(true);
       try {
-        const payload = await fetchReportDataset<AnalyticsOverview>('analytics.overview');
+        const payload = await fetchReportDataset<AnalyticsOverview>('analytics.overview', undefined, selectedPeriod);
         if (cancelled) return;
         setLoadError(null);
         if (payload) setOverview(payload);
@@ -144,7 +136,7 @@ export default function AnalyticsPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [refreshKey]);
+  }, [refreshKey, selectedPeriod]);
 
   const metrics: (AnalyticsMetric & { href: string })[] = [
     {
@@ -207,7 +199,6 @@ export default function AnalyticsPage() {
   const categoryData = Array.isArray(overview.categoryData) ? overview.categoryData : DEFAULT_CATEGORY;
   const performanceData = Array.isArray(overview.performanceData) ? overview.performanceData : DEFAULT_PERFORMANCE;
   const regionalData = Array.isArray(overview.regionalData) ? overview.regionalData : DEFAULT_REGIONAL;
-  const productionMetrics = Array.isArray(overview.productionMetrics) ? overview.productionMetrics : DEFAULT_PRODUCTION_METRICS;
 
   const handleRefresh = () => {
     // Re-fetch the analytics dataset (handled by the refreshKey effect).
@@ -218,33 +209,6 @@ export default function AnalyticsPage() {
     // Export the current time-series dataset to CSV (client-side).
     exportToCsv('analytics-overview', timeSeriesData);
   };
-
-  const calculateTrend = (data: number[]): string => {
-    if (data.length < 2) return 'stable';
-    const recent = data.slice(-3);
-    const avg = recent.reduce((a, b) => a + b, 0) / (recent.length || 1);
-    const prevAvg = data.slice(-6, -3).reduce((a, b) => a + b, 0) / 3;
-    if (avg > prevAvg * 1.05) return 'increasing';
-    if (avg < prevAvg * 0.95) return 'decreasing';
-    return 'stable';
-  };
-
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case 'increasing':
-        return <TrendingUp className="w-4 h-4 text-green-500" />;
-      case 'decreasing':
-        return <TrendingDown className="w-4 h-4 text-red-500" />;
-      default:
-        return <Activity className="w-4 h-4 text-gray-500" />;
-    }
-  };
-
-  useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 500);
-    return () => clearTimeout(timer);
-  }, [selectedPeriod, selectedMetric]);
 
   return (
     <div className="p-3">
@@ -281,11 +245,10 @@ export default function AnalyticsPage() {
                 onChange={(e) => setSelectedPeriod(e.target.value)}
                 className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
-                <option value="7d">Last 7 Days</option>
-                <option value="30d">Last 30 Days</option>
-                <option value="90d">Last 90 Days</option>
-                <option value="1y">Last Year</option>
-                <option value="custom">Custom Range</option>
+                <option value="last-7-days">Last 7 Days</option>
+                <option value="last-30-days">Last 30 Days</option>
+                <option value="last-90-days">Last 90 Days</option>
+                <option value="last-365-days">Last Year</option>
               </select>
             </div>
             <div className="flex items-center gap-2">
@@ -301,24 +264,12 @@ export default function AnalyticsPage() {
                 <option value="customer">Customer</option>
               </select>
             </div>
-            <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-gray-500" />
-              <select
-                value={activeChart}
-                onChange={(e) => setActiveChart(e.target.value)}
-                className="h-8 rounded border border-gray-300 px-2 text-sm"
-              >
-                <option value="overview">Overview</option>
-                <option value="detailed">Detailed</option>
-                <option value="comparison">Comparison</option>
-              </select>
-            </div>
           </div>
         </div>
 
         {/* Key Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {metrics.map((metric) => (
+          {metrics.filter((metric) => selectedMetric === 'all' || GROUP_OF[metric.id] === selectedMetric).map((metric) => (
             <Link key={metric.id} href={metric.href} className="block">
               <div className="bg-white rounded-lg p-3 cursor-pointer hover:border-blue-500 border border-transparent">
                 <div className="flex justify-between items-start mb-2">
@@ -420,31 +371,19 @@ export default function AnalyticsPage() {
             </ResponsiveContainer>
           </div>
 
-          {/* Performance Radar */}
+          {/* Performance against target */}
           <div className="bg-white rounded-lg p-3">
             <h2 className="text-base font-semibold text-gray-900 mb-2">Performance Metrics</h2>
             <ResponsiveContainer width="100%" height={300}>
-              <RadarChart data={performanceData}>
-                <PolarGrid />
-                <PolarAngleAxis dataKey="category" />
-                <PolarRadiusAxis angle={90} domain={[0, 100]} />
-                <Radar
-                  name="Current"
-                  dataKey="current"
-                  stroke="var(--chart-1)"
-                  fill="var(--chart-1)"
-                  fillOpacity={0.6}
-                />
-                <Radar
-                  name="Target"
-                  dataKey="target"
-                  stroke="var(--chart-4)"
-                  fill="var(--chart-4)"
-                  fillOpacity={0.3}
-                />
-                <Legend />
+              <BarChart data={performanceData} layout="vertical">
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" domain={[0, 100]} unit="%" />
+                <YAxis type="category" dataKey="category" width={140} />
                 <Tooltip />
-              </RadarChart>
+                <Legend />
+                <Bar name="Current" dataKey="current" fill="var(--chart-1)" />
+                <Bar name="Target" dataKey="target" fill="var(--chart-4)" />
+              </BarChart>
             </ResponsiveContainer>
           </div>
 
@@ -463,18 +402,16 @@ export default function AnalyticsPage() {
             </ResponsiveContainer>
           </div>
 
-          {/* Production Efficiency */}
+          {/* Production */}
           <div className="bg-white rounded-lg p-3">
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Production Efficiency (24h)</h2>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Units produced per month</h2>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={productionMetrics}>
+              <LineChart data={timeSeriesData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="time" />
+                <XAxis dataKey="date" />
                 <YAxis />
                 <Tooltip />
-                <Legend />
-                <Line type="monotone" dataKey="efficiency" stroke="var(--chart-4)" strokeWidth={2} />
-                <Line type="monotone" dataKey="output" stroke="var(--chart-1)" strokeWidth={2} />
+                <Line type="monotone" name="Units" dataKey="production" stroke="var(--chart-1)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

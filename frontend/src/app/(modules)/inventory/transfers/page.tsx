@@ -8,7 +8,6 @@ import {
   Search,
   Download,
   Eye,
-  Edit,
   CheckCircle,
   Package,
   Truck,
@@ -17,21 +16,9 @@ import {
   Filter,
   Trash2,
 } from 'lucide-react'
-import {
-  CreateTransferModal,
-  ViewTransferDetailsModal,
-  ApproveTransferModal,
-  DispatchTransferModal,
-  ReceiveTransferModal,
-  TransferHistoryModal,
-  CreateTransferData,
-  Transfer,
-  ApproveTransferData,
-  DispatchTransferData,
-  ReceiveTransferData
-} from '@/components/inventory/InventoryTransferModals'
+import { useRouter } from 'next/navigation'
 import { inventoryService } from '@/services/InventoryService'
-import { exportToCsv, printCurrentView } from '@/lib/export'
+import { exportToCsv } from '@/lib/export'
 import { compactMoney, companyCurrency } from '@/lib/currency';
 
 interface StockTransfer {
@@ -43,7 +30,7 @@ interface StockTransfer {
   totalQuantity: number
   transferDate: string
   expectedDelivery: string
-  status: 'draft' | 'approved' | 'in_transit' | 'received' | 'cancelled'
+  status: 'draft' | 'submitted' | 'approved' | 'in_transit' | 'received' | 'rejected' | 'cancelled'
   initiatedBy: string
   approvedBy: string
   totalValue: number
@@ -57,14 +44,7 @@ const InventoryTransfersPage = () => {
   const [statusFilter, setStatusFilter] = useState('all')
   const [locationFilter, setLocationFilter] = useState('all')
 
-  // Modal state hooks
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [isViewDetailsOpen, setIsViewDetailsOpen] = useState(false)
-  const [isApproveOpen, setIsApproveOpen] = useState(false)
-  const [isDispatchOpen, setIsDispatchOpen] = useState(false)
-  const [isReceiveOpen, setIsReceiveOpen] = useState(false)
-  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
-  const [selectedTransfer, setSelectedTransfer] = useState<Transfer | null>(null)
+  const router = useRouter()
 
   // Loading and data states
   const [loading, setLoading] = useState(true)
@@ -81,11 +61,13 @@ const InventoryTransfersPage = () => {
   // Map the raw backend TransferStatus (string enum: 'Draft', 'Submitted',
   // 'In Transit', 'Partially Received', 'Received', 'Cancelled', 'Rejected')
   // to the coarse status the table renders.
-  const mapStatus = (raw: string): 'draft' | 'approved' | 'in_transit' | 'received' | 'cancelled' => {
+  const mapStatus = (raw: string): 'draft' | 'submitted' | 'approved' | 'in_transit' | 'received' | 'rejected' | 'cancelled' => {
     switch (raw) {
       case 'Draft':
         return 'draft'
       case 'Submitted':
+        return 'submitted'
+      case 'Approved':
         return 'approved'
       case 'In Transit':
         return 'in_transit'
@@ -93,8 +75,9 @@ const InventoryTransfersPage = () => {
       case 'Received':
         return 'received'
       case 'Cancelled':
-      case 'Rejected':
         return 'cancelled'
+      case 'Rejected':
+        return 'rejected'
       default:
         return 'draft'
     }
@@ -142,7 +125,7 @@ const InventoryTransfersPage = () => {
   }
 
   // Calculate stats from fetched data
-  const pendingCount = transfers.filter(t => t.status === 'draft' || t.status === 'approved').length
+  const pendingCount = transfers.filter(t => ['draft', 'submitted', 'approved'].includes(t.status)).length
   const inTransitCount = transfers.filter(t => t.status === 'in_transit').length
   const completedCount = transfers.filter(t => t.status === 'received').length
   const totalValue = transfers.reduce((sum, t) => sum + (Number(t.totalValue) || 0), 0)
@@ -177,10 +160,12 @@ const InventoryTransfersPage = () => {
   const getStatusColor = (status: string) => {
     const colors = {
       draft: 'bg-gray-100 text-gray-800',
+      submitted: 'bg-orange-100 text-orange-800',
       approved: 'bg-blue-100 text-blue-800',
       in_transit: 'bg-yellow-100 text-yellow-800',
       received: 'bg-green-100 text-green-800',
-      cancelled: 'bg-red-100 text-red-800'
+      rejected: 'bg-red-100 text-red-800',
+      cancelled: 'bg-gray-100 text-gray-600'
     }
     return colors[status as keyof typeof colors] || 'bg-gray-100 text-gray-800'
   }
@@ -206,25 +191,6 @@ const InventoryTransfersPage = () => {
     return matchesSearch && matchesStatus && matchesLocation
   })
 
-
-  const historyTransfers: Transfer[] = transfers.map((t) => ({
-    id: t.id,
-    transferNumber: t.transferId,
-    status: (t.status === 'in_transit' ? 'in-transit' : t.status) as Transfer['status'],
-    priority: 'normal',
-    transferType: t.transportMode || '',
-    fromLocation: { warehouse: t.fromWarehouse },
-    toLocation: { warehouse: t.toWarehouse },
-    transferDate: t.transferDate,
-    expectedDelivery: t.expectedDelivery,
-    reason: '',
-    items: [],
-    timeline: [],
-    createdBy: t.initiatedBy,
-    createdDate: t.transferDate,
-    approvedBy: t.approvedBy || undefined,
-    value: t.totalValue,
-  }))
 
   const handleExport = () => {
     exportToCsv('stock-transfers', filteredTransfers as unknown as Record<string, unknown>[])
@@ -260,246 +226,7 @@ const InventoryTransfersPage = () => {
     }
   }
 
-  // Modal handler functions
-  const handleCreateTransfer = () => {
-    setIsCreateOpen(true)
-  }
-
-  const handleCreateTransferSubmit = async (data: CreateTransferData, _isDraft: boolean) => {
-    try {
-      setSubmitting(true)
-      setActionError(null)
-      // Map the modal form to the backend CreateStockTransferDto shape.
-      await inventoryService.createStockTransfer({
-        transferType: 'Warehouse to Warehouse',
-        transferDate: data?.transferDate ?? new Date().toISOString().slice(0, 10),
-        expectedReceiptDate: data?.expectedDelivery || undefined,
-        fromWarehouseId: data?.fromWarehouse,
-        toWarehouseId: data?.toWarehouse,
-        purpose: data?.reason,
-        lines: (data?.items ?? []).map((l, i) => ({
-          lineNumber: i + 1,
-          itemId: l?.itemId,
-          itemCode: l?.itemCode ?? l?.itemId,
-          itemName: l?.itemName,
-          requestedQuantity: l?.transferQty ?? 0,
-          uom: l?.uom,
-          remarks: l?.batchNumber
-            ? `Batch: ${l.batchNumber}`
-            : undefined,
-        })),
-      })
-      // Refresh the list after creating
-      await fetchTransfers()
-      setIsCreateOpen(false)
-    } catch (err) {
-      console.error('Failed to create transfer:', err)
-      setActionError('Failed to create transfer. Please try again.')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const handleViewTransfer = (transfer: StockTransfer) => {
-    // Convert StockTransfer to Transfer format
-    const transferData: Transfer = {
-      id: transfer.id,
-      transferNumber: transfer.transferId,
-      status: transfer.status === 'in_transit' ? 'in-transit' : transfer.status === 'received' ? 'completed' : transfer.status,
-      priority: 'normal',
-      transferType: 'warehouse',
-      fromLocation: {
-        warehouse: transfer.fromWarehouse,
-        zone: '',
-        bin: ''
-      },
-      toLocation: {
-        warehouse: transfer.toWarehouse,
-        zone: '',
-        bin: ''
-      },
-      transferDate: transfer.transferDate,
-      expectedDelivery: transfer.expectedDelivery,
-      reason: 'Stock transfer',
-      items: [],
-      timeline: [
-        {
-          event: 'Transfer Created',
-          date: transfer.transferDate,
-          user: transfer.initiatedBy,
-          notes: ''
-        }
-      ],
-      createdBy: transfer.initiatedBy,
-      createdDate: transfer.transferDate,
-      approvedBy: transfer.approvedBy || undefined,
-      value: transfer.totalValue
-    }
-    setSelectedTransfer(transferData)
-    setIsViewDetailsOpen(true)
-  }
-
-  const handleApproveTransfer = () => {
-    setIsViewDetailsOpen(false)
-    setIsApproveOpen(true)
-  }
-
-  const handleApproveSubmit = async (data: ApproveTransferData) => {
-    if (!selectedTransfer) {
-      setIsApproveOpen(false)
-      return
-    }
-    try {
-      setSubmitting(true)
-      setActionError(null)
-      // No dedicated reject endpoint exists; a rejection voids the transfer
-      // via /cancel. Approve uses /approve.
-      if (data.decision === 'reject') {
-        await inventoryService.cancelStockTransfer(selectedTransfer.id)
-      } else {
-        await inventoryService.approveStockTransfer(selectedTransfer.id)
-      }
-      await fetchTransfers()
-    } catch (err) {
-      console.error('Failed to process transfer approval:', err)
-      setActionError('Failed to process transfer. Please try again.')
-    } finally {
-      setSubmitting(false)
-      setIsApproveOpen(false)
-    }
-  }
-
-  const handleDispatch = () => {
-    setIsViewDetailsOpen(false)
-    setIsDispatchOpen(true)
-  }
-
-  const handleDispatchSubmit = async (_data: DispatchTransferData) => {
-    if (!selectedTransfer) {
-      setIsDispatchOpen(false)
-      return
-    }
-    try {
-      setSubmitting(true)
-      setActionError(null)
-      await inventoryService.dispatchStockTransfer(selectedTransfer.id)
-      await fetchTransfers()
-    } catch (err) {
-      console.error('Failed to dispatch transfer:', err)
-      setActionError('Failed to dispatch transfer. Please try again.')
-    } finally {
-      setSubmitting(false)
-      setIsDispatchOpen(false)
-    }
-  }
-
-  const handleReceive = () => {
-    setIsViewDetailsOpen(false)
-    setIsReceiveOpen(true)
-  }
-
-  const handleReceiveSubmit = async (data: ReceiveTransferData) => {
-    if (!selectedTransfer) {
-      setIsReceiveOpen(false)
-      return
-    }
-    try {
-      setSubmitting(true)
-      setActionError(null)
-      // The API takes quantities per transfer line; lines the form did not
-      // list are received in full. Damaged quantity is written off from transit.
-      const full = await inventoryService.getStockTransfer(selectedTransfer.id)
-      const lineByItem = new Map<string, any>((full?.lines ?? []).map((l: any) => [String(l.itemId), l]))
-      await inventoryService.receiveStockTransfer(selectedTransfer.id, {
-        lines: (data?.itemsReceived ?? [])
-          .filter((item) => lineByItem.has(String(item?.itemId)))
-          .map((item) => {
-            const qty = Number(item?.receivedQuantity ?? 0)
-            const lineId = lineByItem.get(String(item.itemId)).id
-            return item?.condition === 'damaged'
-              ? { lineId, receivedQuantity: 0, damageQuantity: qty }
-              : { lineId, receivedQuantity: qty }
-          }),
-        remarks: data?.qcNotes || undefined,
-      })
-      await fetchTransfers()
-    } catch (err) {
-      console.error('Failed to receive transfer:', err)
-      setActionError('Failed to receive transfer. Please try again.')
-    } finally {
-      setSubmitting(false)
-      setIsReceiveOpen(false)
-    }
-  }
-
-  // No reject-receipt endpoint exists; rejecting a receipt voids the transfer
-  // via /cancel.
-  const handleReceiveReject = async () => {
-    if (selectedTransfer) {
-      try {
-        setSubmitting(true)
-        setActionError(null)
-        await inventoryService.cancelStockTransfer(selectedTransfer.id)
-        await fetchTransfers()
-      } catch (err) {
-        console.error('Failed to reject transfer receipt:', err)
-        setActionError('Failed to reject transfer. Please try again.')
-      } finally {
-        setSubmitting(false)
-      }
-    }
-    setIsReceiveOpen(false)
-    setIsViewDetailsOpen(true)
-  }
-
-  const handleViewHistory = () => {
-    setIsHistoryOpen(true)
-  }
-
-  const handleHistoryViewDetails = (transfer: Transfer) => {
-    // Convert Transfer type to StockTransfer for view handler
-    const stockTransfer: StockTransfer = {
-      id: transfer.id,
-      transferId: transfer.transferNumber,
-      fromWarehouse: transfer.fromLocation.warehouse,
-      toWarehouse: transfer.toLocation.warehouse,
-      itemsCount: transfer.items?.length || 0,
-      totalQuantity: transfer.items?.reduce((sum, item) => sum + (item.quantity || 0), 0) || 0,
-      transferDate: transfer.transferDate,
-      expectedDelivery: transfer.expectedDelivery,
-      status: (transfer.status === 'in-transit' ? 'in_transit' : transfer.status) as 'draft' | 'approved' | 'in_transit' | 'received' | 'cancelled',
-      initiatedBy: transfer.createdBy,
-      approvedBy: transfer.approvedBy || '',
-      totalValue: transfer.value || 0,
-      transportMode: 'Road',
-      vehicleNumber: '',
-      driverName: ''
-    }
-    handleViewTransfer(stockTransfer)
-    setIsHistoryOpen(false)
-  }
-
-  const handleEdit = () => {
-    setIsViewDetailsOpen(false)
-    setIsCreateOpen(true)
-  }
-
-  const handleCancel = async () => {
-    if (selectedTransfer) {
-      try {
-        setSubmitting(true)
-        setActionError(null)
-        await inventoryService.cancelStockTransfer(selectedTransfer.id)
-        await fetchTransfers()
-      } catch (err) {
-        console.error('Failed to cancel transfer:', err)
-        setActionError('Failed to cancel transfer. Please try again.')
-      } finally {
-        setSubmitting(false)
-      }
-    }
-    setIsViewDetailsOpen(false)
-  }
+  const openTransfer = (transfer: StockTransfer) => router.push(`/inventory/transfers/view/${transfer.id}`)
 
   if (loading) {
     return (
@@ -555,10 +282,10 @@ const InventoryTransfersPage = () => {
           <div className="flex gap-3">
             <Button
               variant="outline"
-              onClick={handleViewHistory}
+              onClick={() => router.push('/inventory/transfers/completed')}
             >
               <Filter />
-              View History
+              Completed Transfers
             </Button>
             <Button
               variant="outline"
@@ -568,7 +295,7 @@ const InventoryTransfersPage = () => {
               Export Report
             </Button>
             <Button
-              onClick={handleCreateTransfer}
+              onClick={() => router.push('/inventory/transfers/create')}
               disabled={submitting}
             >
               <Plus />
@@ -610,9 +337,11 @@ const InventoryTransfersPage = () => {
               >
                 <option value="all">All Status</option>
                 <option value="draft">Draft</option>
+                <option value="submitted">Waiting for approval</option>
                 <option value="approved">Approved</option>
                 <option value="in_transit">In Transit</option>
                 <option value="received">Received</option>
+                <option value="rejected">Rejected</option>
                 <option value="cancelled">Cancelled</option>
               </select>
               <select
@@ -670,7 +399,7 @@ const InventoryTransfersPage = () => {
                   <tr
                     key={transfer.id}
                     className="cursor-pointer"
-                    onClick={() => handleViewTransfer(transfer)}
+                    onClick={() => openTransfer(transfer)}
                   >
                     <td>
                       <div className="font-medium text-gray-900">{transfer.transferId}</div>
@@ -708,27 +437,14 @@ const InventoryTransfersPage = () => {
                           size="icon"
                           onClick={(e) => {
                             e.stopPropagation()
-                            handleViewTransfer(transfer)
+                            openTransfer(transfer)
                           }}
                           className="h-7 w-7"
                           title="View Details"
                         >
                           <Eye />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleViewTransfer(transfer)
-                            setTimeout(() => handleEdit(), 100)
-                          }}
-                          className="h-7 w-7"
-                          title="Edit Transfer"
-                        >
-                          <Edit />
-                        </Button>
-                        {transfer.status === 'draft' && (
+                        {(transfer.status === 'draft' || transfer.status === 'submitted') && (
                           <>
                             <Button
                               variant="ghost"
@@ -769,73 +485,6 @@ const InventoryTransfersPage = () => {
           {/* Pagination */}
         </div>
 
-        {/* Modal Components */}
-        <CreateTransferModal
-          isOpen={isCreateOpen}
-          onClose={() => {
-            setIsCreateOpen(false)
-            setSelectedTransfer(null)
-          }}
-          onSubmit={handleCreateTransferSubmit}
-        />
-
-        <ViewTransferDetailsModal
-          isOpen={isViewDetailsOpen}
-          onClose={() => {
-            setIsViewDetailsOpen(false)
-            setSelectedTransfer(null)
-          }}
-          transfer={selectedTransfer}
-          onEdit={handleEdit}
-          onApprove={handleApproveTransfer}
-          onReject={() => {
-            setIsViewDetailsOpen(false)
-            setIsApproveOpen(true)
-          }}
-          onDispatch={handleDispatch}
-          onReceive={handleReceive}
-          onCancel={handleCancel}
-          onPrint={() => printCurrentView()}
-        />
-
-        <ApproveTransferModal
-          isOpen={isApproveOpen}
-          onClose={() => {
-            setIsApproveOpen(false)
-            setIsViewDetailsOpen(true)
-          }}
-          onSubmit={handleApproveSubmit}
-          transfer={selectedTransfer}
-        />
-
-        <DispatchTransferModal
-          isOpen={isDispatchOpen}
-          onClose={() => {
-            setIsDispatchOpen(false)
-            setIsViewDetailsOpen(true)
-          }}
-          onSubmit={handleDispatchSubmit}
-          transfer={selectedTransfer}
-        />
-
-        <ReceiveTransferModal
-          isOpen={isReceiveOpen}
-          onClose={() => {
-            setIsReceiveOpen(false)
-            setIsViewDetailsOpen(true)
-          }}
-          onSubmit={handleReceiveSubmit}
-          onReject={handleReceiveReject}
-          transfer={selectedTransfer}
-        />
-
-        <TransferHistoryModal
-          isOpen={isHistoryOpen}
-          onClose={() => setIsHistoryOpen(false)}
-          transfers={historyTransfers}
-          onViewDetails={handleHistoryViewDetails}
-          onExport={() => exportToCsv('stock-transfer-history', filteredTransfers as unknown as Record<string, unknown>[])}
-        />
       </div>
     </div>
   )

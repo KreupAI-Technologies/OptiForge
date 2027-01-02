@@ -6,11 +6,13 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 /**
  * HrTeam (orphan-endpoint build)
  * Backs hr/teams. ADDITIVE ONLY.
  */
+@ExtraFields('description', 'targetHeadcount')
 @Entity('hr_teams')
 @Index('IDX_hr_teams_companyId', ['companyId'])
 export class HrTeam {
@@ -57,6 +59,10 @@ export class HrTeam {
   members: any;
   @Column({ type: 'varchar', default: 'active' })
   status: string;
+
+  /** Form fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

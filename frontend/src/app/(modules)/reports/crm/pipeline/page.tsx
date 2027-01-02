@@ -133,9 +133,6 @@ export default function PipelineAnalysisReport() {
                                     <Briefcase className="h-4 w-4" />
                                 </div>
                             </div>
-                            <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-green-600 font-mono">
-                                <span>+5 new this week</span>
-                            </div>
                         </CardContent>
                     </Card>
 

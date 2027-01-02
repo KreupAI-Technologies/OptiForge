@@ -5,7 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
+@ExtraFields('checklistTemplate', 'defectsList', 'reinspectionOf')
 @Entity('pm_quality_inspections')
 export class PmQualityInspectionEntity {
   @PrimaryGeneratedColumn('uuid')
@@ -85,6 +87,10 @@ export class PmQualityInspectionEntity {
 
   @Column({ type: 'text', nullable: true })
   remarks: string;
+
+  /** Fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

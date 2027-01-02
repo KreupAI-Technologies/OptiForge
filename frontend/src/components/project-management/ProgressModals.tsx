@@ -40,7 +40,7 @@ export function ViewProgressReportModal({ isOpen, onClose, pending = [], onRevie
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="px-3 py-2 flex justify-between items-center shrink-0 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
@@ -212,7 +212,7 @@ export function CompareProgressModal({ isOpen, onClose, entries = [], target = n
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center shrink-0 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>
@@ -462,7 +462,7 @@ export function ViewTimelineModal({ isOpen, onClose, events = [], onDetails }: a
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] flex flex-col">
         <div className="px-3 py-2 flex justify-between items-center shrink-0 rounded-t-lg bg-white border-b border-gray-200 text-gray-900">
           <div className="flex items-center gap-3">
             <div>

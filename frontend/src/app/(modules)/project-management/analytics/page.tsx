@@ -3,7 +3,7 @@
 import { DataGrid } from '@/components/data-grid';
 import { Button } from '@/components/ui/button';
 import { percentOf } from '@/lib/date-text';
-import { useState, useEffect } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { exportToCsv } from '@/lib/export';
 import { BarChart3, TrendingUp, Banknote, Clock, CheckCircle, AlertTriangle, Users, Target, Settings, Calendar, Download, Target as TargetIcon, GitCompare, Bell, Send, Share2, Bookmark } from 'lucide-react';
 import {
@@ -61,8 +61,8 @@ interface ResourceUtilization {
  efficiency: number;
 }
 
-/** Group projects into a monthly revenue/cost/profit series keyed by end month. */
-function deriveMonthlyData(projects: Project[]): MonthlyData[] {
+/** Revenue, cost and profit of the projects by the month, quarter or year they end in. */
+function deriveMonthlyData(projects: Project[], range: 'month' | 'quarter' | 'year'): MonthlyData[] {
  const buckets = new Map<string, { sortKey: number; month: string; revenue: number; cost: number; profit: number; projectsCompleted: number }>();
  for (const p of projects) {
   const ref = p.endDate || p.startDate;
@@ -70,7 +70,12 @@ function deriveMonthlyData(projects: Project[]): MonthlyData[] {
   const d = new Date(ref);
   if (Number.isNaN(d.getTime())) continue;
   const sortKey = d.getFullYear() * 12 + d.getMonth();
-  const month = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+  const month =
+   range === 'year'
+    ? String(d.getFullYear())
+    : range === 'quarter'
+     ? `Q${Math.floor(d.getMonth() / 3) + 1} ${d.getFullYear()}`
+     : d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
   const revenue = p.budgetAllocated || 0;
   const cost = p.budgetSpent || 0;
   const existing = buckets.get(month) ?? { sortKey, month, revenue: 0, cost: 0, profit: 0, projectsCompleted: 0 };
@@ -117,7 +122,7 @@ export default function ProjectAnalyticsPage() {
  const [isLoading, setIsLoading] = useState(true);
  const [projects, setProjects] = useState<Project[]>([]);
  const [summary, setSummary] = useState<PmAnalyticsSummary | null>(null);
- const [monthlyData, setMonthlyData] = useState<MonthlyData[]>([]);
+ const monthlyData = useMemo(() => deriveMonthlyData(projects, timeRange), [projects, timeRange]);
  const [resourceUtilization, setResourceUtilization] = useState<ResourceUtilization[]>([]);
 
  // Modal states
@@ -153,8 +158,6 @@ export default function ProjectAnalyticsPage() {
     setProjects(data);
     setSummary(summaryData);
 
-    // Monthly series: real projects grouped by end month.
-    setMonthlyData(deriveMonthlyData(data));
 
     // Resource utilization: the per-resource endpoint aggregated into department bars.
     setResourceUtilization(deriveResourceUtilization(Array.isArray(utilRows) ? utilRows : []));

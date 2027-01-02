@@ -187,7 +187,17 @@ export default function InProgressWorkOrdersPage() {
     try {
       await ProductionPlanningWiring.workOrders.progress(
         selectedWorkOrder.id,
-        Number(updateData.produced ?? updateData.producedQuantity ?? selectedWorkOrder.produced),
+        {
+          producedQuantity: Number(updateData.produced),
+          rejectedQuantity: Number(updateData.rejected),
+          remarks: [
+            updateData.currentStation && `Station: ${updateData.currentStation}`,
+            updateData.nextStation && `Next: ${updateData.nextStation}`,
+            updateData.qualityCheckPassed ? '' : 'Quality check not passed',
+            updateData.notes,
+            updateData.issues && `Issues: ${updateData.issues}`,
+          ].filter(Boolean).join('. '),
+        },
       );
       setIsProgressModalOpen(false);
       setSelectedWorkOrder(null);
@@ -480,7 +490,7 @@ export default function InProgressWorkOrdersPage() {
       </div>
 
       {/* Update Progress Modal */}
-      <UpdateProgressModal
+      <UpdateProgressModal key={`UpdateProgressModal-${isProgressModalOpen}`}
         isOpen={isProgressModalOpen}
         onClose={() => {
           setIsProgressModalOpen(false);

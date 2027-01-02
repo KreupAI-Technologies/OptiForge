@@ -25,8 +25,12 @@ export class ReportDatasetService {
   }
 
   /** Fetch a single dataset by reportKey. Returns null if none stored yet. */
-  async getByKey(companyId: string, reportKey: string): Promise<ReportDataset | null> {
-    const live = await this.live?.build(companyId, reportKey);
+  async getByKey(
+    companyId: string,
+    reportKey: string,
+    period?: string,
+  ): Promise<ReportDataset | null> {
+    const live = await this.live?.build(companyId, reportKey, period);
     if (live) {
       return {
         companyId,

@@ -674,8 +674,15 @@ class InventoryService {
         return (response as any)?.data ?? response;
     }
 
-    async dispatchStockTransfer(id: string): Promise<any> {
-        const response = await apiClient.post<any>(`/inventory/stock-transfers/${id}/dispatch`, {});
+    async rejectStockTransfer(id: string, rejectionReason: string): Promise<any> {
+        const response = await apiClient.post<any>(`/inventory/stock-transfers/${id}/reject`, { rejectionReason });
+        return (response as any)?.data ?? response;
+    }
+
+    /** Dispatch with the carrier's details; blank ones are left out. */
+    async dispatchStockTransfer(id: string, carriage: Record<string, string> = {}): Promise<any> {
+        const filled = Object.fromEntries(Object.entries(carriage).filter(([, v]) => v.trim()));
+        const response = await apiClient.post<any>(`/inventory/stock-transfers/${id}/dispatch`, filled);
         return (response as any)?.data ?? response;
     }
 

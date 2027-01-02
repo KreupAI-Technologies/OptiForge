@@ -9,6 +9,7 @@ import { LogisticsService } from '@/services/logistics.service';
 import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
 import { FREIGHT_CHARGE_FIELDS } from '@/components/logistics/record-fields';
 import { compactMoney, currencySign, sharedCurrency } from '@/lib/currency';
+import { rowMatches } from '@/lib/row-search';
 interface FreightQuote {
     id: string;
     customer: string;
@@ -115,6 +116,7 @@ export default function FreightQuotesPage() {
     };
 
     const filteredQuotes = quotes.filter(quote => {
+        if (!rowMatches(quote, searchQuery)) return false;
         if (filter === 'all') return true;
         if (filter === 'pending') return quote.status === 'Pending';
         if (filter === 'approved') return quote.status === 'Approved';

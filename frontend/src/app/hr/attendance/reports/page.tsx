@@ -9,6 +9,8 @@ import { HrAttendanceService } from '@/services/hr-payroll.service';
 import { ListSelect } from '@/components/ui/ListSelect';
 
 interface DepartmentReport {
+  /** Month, as YYYY-MM. */
+  period: string;
   department: string;
   totalEmployees: number;
   presentDays: number;
@@ -20,11 +22,10 @@ interface DepartmentReport {
 }
 
 export default function AttendanceReportsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState('this_month');
+  const [selectedPeriod, setSelectedPeriod] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
-  const [showFilters, setShowFilters] = useState(false);
 
-  const [rows, setRows] = useState<DepartmentReport[]>([]);
+  const [allRows, setRows] = useState<DepartmentReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -36,6 +37,7 @@ export default function AttendanceReportsPage() {
         const raw = await HrAttendanceService.getReports();
         if (!cancelled) {
           const mapped = (Array.isArray(raw) ? raw : []).map((r: any) => ({
+            period: String(r.period ?? ''),
             department: r.department ?? r.details?.department ?? '',
             totalEmployees: r.details?.totalEmployees ?? 0,
             presentDays: r.presentDays ?? r.details?.presentDays ?? 0,
@@ -46,12 +48,19 @@ export default function AttendanceReportsPage() {
             punctualityRate: r.details?.punctualityRate ?? 0,
           } as DepartmentReport));
           setRows(mapped);
+          // Open on the latest month with figures.
+          setSelectedPeriod(mapped.map((m) => m.period).sort().pop() ?? '');
         }
       } catch (e) { if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setRows([]); } }
       finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
   }, []);
+
+  const periods = [...new Set(allRows.map((r) => r.period).filter(Boolean))].sort().reverse();
+  const rows = allRows.filter(
+    (r) => (!selectedPeriod || r.period === selectedPeriod) && (selectedDepartment === 'all' || r.department === selectedDepartment),
+  );
 
   const overallStats = {
     totalEmployees: rows.reduce((sum, dept) => sum + (Number(dept.totalEmployees) || 0), 0),
@@ -149,31 +158,23 @@ export default function AttendanceReportsPage() {
               onChange={(e) => setSelectedPeriod(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
-              <option value="last_7_days">Last 7 Days</option>
-              <option value="last_30_days">Last 30 Days</option>
-              <option value="this_month">This Month</option>
-              <option value="last_month">Last Month</option>
-              <option value="this_quarter">This Quarter</option>
-              <option value="this_year">This Year</option>
+              <option value="">All Months</option>
+              {periods.map((p) => (
+                <option key={p} value={p}>{new Date(`${p}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</option>
+              ))}
             </select>
-            <ListSelect list="departments" keepEmpty
+            <select
               value={selectedDepartment}
               onChange={(e) => setSelectedDepartment(e.target.value)}
               className="h-8 rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
-            </ListSelect>
+              {[...new Set(allRows.map((r) => r.department))].map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
           </div>
           <div className="flex gap-2">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2 border rounded-lg transition-colors ${
-                showFilters ? 'bg-blue-50 border-blue-300 text-blue-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              <Filter className="h-4 w-4" />
-              More Filters
-            </button>
             <Button
               onClick={() => exportToCsv(`attendance-by-department-${new Date().toISOString().slice(0, 10)}`, rows)}
               disabled={rows.length === 0}

@@ -1,225 +1,209 @@
 'use client';
 
-import { buttonVariants } from '@/components/ui/button';
-import { dateText } from '@/lib/date-text';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import { designVerificationService } from '@/services/DesignVerificationService';
-import { HandoverService } from '@/services/HandoverService';
+import { CheckCircle2, Download, FileText, MessageSquare } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { SignatureCanvas } from '@/components/ui/SignatureCanvas';
-import { FileText, CheckCircle2, Clock, Download, Eye } from 'lucide-react';
-import { openUrl } from '@/lib/safe-url';
+import { dateText } from '@/lib/date-text';
+import {
+  clientApprovalService,
+  type DrawingApproval,
+  type HandoverApproval,
+} from '@/services/client-approval.service';
 
-export default function ClientApprovalPortal() {
-    const { token } = useParams() as { token: string };
-    const searchParams = useSearchParams();
-    const type = searchParams.get('type') || 'design'; // 'design' or 'handover'
+const field = 'h-9 w-full rounded border border-gray-300 bg-white px-2 text-sm';
+const messageOf = (e: unknown) => (e instanceof Error ? e.message : 'This did not work. Please try again.');
 
-    const [approvalData, setApprovalData] = useState<any>(null);
-    const [isSigned, setIsSigned] = useState(false);
-    const [clientName, setClientName] = useState('');
-    const [clientTitle, setClientTitle] = useState('');
-    const [signatureData, setSignatureData] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+/** What a client sees after opening the link in an approval mail; no account needed. */
+export default function ClientApprovalPage() {
+  const { token } = useParams() as { token: string };
+  const handover = useSearchParams().get('type') === 'handover';
 
-    useEffect(() => {
-        if (token) {
-            loadApproval();
-        }
-    }, [token]);
+  const [drawing, setDrawing] = useState<DrawingApproval | null>(null);
+  const [certificate, setCertificate] = useState<HandoverApproval | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [name, setName] = useState('');
+  const [title, setTitle] = useState('');
+  const [comments, setComments] = useState('');
+  const [signature, setSignature] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-    const loadApproval = async () => {
-        try {
-            if (type === 'handover') {
-                // For handover, the token would be the certificate ID (simulation)
-                const data = await HandoverService.getCertificate(token);
-                setApprovalData(data);
-                if (data.status === 'signed') setIsSigned(true);
-            } else {
-                const data = await designVerificationService.getApprovalByToken(token);
-                setApprovalData(data);
-                if (data.status === 'APPROVED') setIsSigned(true);
-            }
-        } catch (err) {
-            setError('Invalid or expired approval link');
-        } finally {
-            setLoading(false);
-        }
-    };
+  const load = useCallback(async () => {
+    try {
+      if (handover) setCertificate(await clientApprovalService.handover(token));
+      else setDrawing(await clientApprovalService.drawing(token));
+      setLoadError('');
+    } catch (e) {
+      setLoadError(messageOf(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [token, handover]);
 
-    const handleSignOff = async () => {
-        if (!clientName) return alert('Please enter your name');
-        if (!signatureData) return alert('Please provide your signature');
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-        try {
-            if (type === 'handover') {
-                await HandoverService.signHandover(approvalData.id, clientName, clientTitle, signatureData);
-            } else {
-                await designVerificationService.submitApproval({
-                    token,
-                    status: 'APPROVED',
-                    comments: `Signed by ${clientName}${clientTitle ? `, ${clientTitle}` : ''}`
-                });
-            }
-            setIsSigned(true);
-        } catch (err) {
-            alert('Failed to submit approval');
-        }
-    };
+  const send = async (status: 'APPROVED' | 'REJECTED') => {
+    if (!name.trim()) return setError('Enter your name.');
+    if (handover && !title.trim()) return setError('Enter your position.');
+    if (status === 'APPROVED' && !signature) return setError('Draw your signature and press Confirm.');
+    if (status === 'REJECTED' && !comments.trim()) return setError('Write what should change.');
+    setSending(true);
+    setError('');
+    try {
+      const signatureData = signature || undefined;
+      if (handover) await clientApprovalService.signHandover(token, { signatory: name, title, signatureData });
+      else await clientApprovalService.answer(token, { status, signatory: name, title, comments, signatureData });
+      await load();
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setSending(false);
+    }
+  };
 
-    if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-50 font-semibold italic text-slate-400">Loading Secure Portal...</div>;
-    if (error) return <div className="min-h-screen flex items-center justify-center bg-slate-50 font-semibold italic text-rose-500 capitalize">{error}</div>;
-
-    const asset = {
-        name: type === 'handover' ? 'Project Handover Certificate' : (approvalData?.attachment?.fileName || 'Technical Drawing'),
-        type: type === 'handover' ? 'Final Acceptance' : (approvalData?.attachment?.category || 'Project Document'),
-        ref: type === 'handover' ? approvalData?.id?.substring(0, 8).toUpperCase() : (approvalData?.id?.substring(0, 8).toUpperCase() || 'DWG-REF'),
-        date: dateText(approvalData?.createdAt) || 'N/A'
-    };
-
+  const data = handover ? certificate : drawing;
+  if (loading || !data) {
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-3">
-            <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-2">
-                {/* Left Side: Document Preview */}
-                <div className="bg-white rounded-[40px] border border-gray-100 overflow-hidden flex flex-col">
-                    <div className="p-3 flex justify-between items-center border-b border-gray-200 bg-white">
-                        <div>
-                            <h1 className="text-xl font-semibold capitalize">
-                                {type === 'handover' ? 'Final Handover' : 'Document Review'}
-                            </h1>
-                            <p className="text-xs text-slate-400 font-semibold mt-1 capitalize">{approvalData?.project?.name || 'Manufacturing Project'}</p>
-                        </div>
-                        <div className="flex-shrink-0 text-gray-400">
-                            <FileText className="h-4 w-4" />
-                        </div>
-                    </div>
-
-                    <div className="flex-1 p-3 flex flex-col items-center justify-center text-center space-y-2">
-                        <div className="flex-shrink-0 text-gray-400">
-                            <Eye className="h-4 w-4" />
-                        </div>
-                        <div className="space-y-2">
-                            <h3 className="text-sm font-semibold text-slate-900 capitalize">{asset.name}</h3>
-                            <div className="flex items-center justify-center gap-3">
-                                <span className="text-xs font-semibold text-slate-400 capitalize">{asset.ref}</span>
-                                <span className="w-1 h-1 bg-slate-200 rounded-full"></span>
-                                <span className="text-xs font-semibold text-slate-400 capitalize">{asset.date}</span>
-                            </div>
-                        </div>
-                        {type === 'design' && (
-                            <a
-                                href={approvalData?.attachment?.fileUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={buttonVariants({ variant: 'outline' })}
-                            >
-                                <Download /> Download Original File
-                            </a>
-                        )}
-                        {type === 'handover' && (
-                            <div className="p-3 bg-blue-50 rounded-lg border border-blue-100 text-left">
-                                <p className="text-xs font-semibold text-blue-800 mb-1">Scope of Handover</p>
-                                <p className="text-xs text-blue-600 font-medium">Installation completed, site cleaned, and tools returned. Joint inspection cleared.</p>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="p-3 bg-slate-50 border-t border-gray-100">
-                        <div className="flex items-center gap-3 px-3 py-2 bg-amber-50 rounded-lg border border-amber-100">
-                            <Clock className="w-4 h-4 text-amber-500" />
-                            <p className="text-xs font-semibold text-amber-700 capitalize">
-                                {!isSigned ? 'Action Required: Awaiting Sign-off' : `Status: ${type === 'handover' ? 'Signed' : 'Approved'}`}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right Side: Approval Actions */}
-                <div className="flex flex-col justify-center space-y-3">
-                    {!isSigned ? (
-                        <div className="bg-white rounded-[40px] p-3 border border-gray-100 space-y-3">
-                            <div className="space-y-2">
-                                <h2 className="text-base font-semibold text-slate-900 leading-none">Confirm & Approve</h2>
-                                <p className="text-xs text-slate-500 font-semibold leading-relaxed capitalize">
-                                    {type === 'handover'
-                                        ? 'By signing, you accept the installation as complete and ready for billing.'
-                                        : 'By signing, you authorize production to proceed based on these specifications.'}
-                                </p>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-semibold text-slate-400">Signatory Name</label>
-                                        <input
-                                            type="text"
-                                            value={clientName}
-                                            onChange={(e) => setClientName(e.target.value)}
-                                            className="h-8 w-full bg-slate-50 rounded border border-gray-300 px-2 text-sm"
-                                            placeholder="Full Name"
-                                        />
-                                    </div>
-                                    <div className="space-y-1">
-                                        <label className="text-xs font-semibold text-slate-400">Title / Position</label>
-                                        <input
-                                            type="text"
-                                            value={clientTitle}
-                                            onChange={(e) => setClientTitle(e.target.value)}
-                                            className="h-8 w-full bg-slate-50 rounded border border-gray-300 px-2 text-sm"
-                                            placeholder="e.g. Project Manager"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-1">
-                                    <label className="text-xs font-semibold text-slate-400">Digital Signature</label>
-                                    <SignatureCanvas onSave={(data) => setSignatureData(data)} />
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={handleSignOff}
-                                disabled={!signatureData || !clientName}
-                                className="w-full py-4 bg-indigo-600 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-3 hover:bg-indigo-700 disabled:opacity-50 disabled:bg-slate-400 capitalize"
-                            >
-                                <CheckCircle2 className="w-4 h-4" /> {type === 'handover' ? 'Finalize Handover' : 'Submit Approval'}
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="rounded-[40px] p-3 text-center space-y-2 animate-in zoom-in-95 duration-500 bg-white border border-gray-200 text-gray-900">
-                            <div className="space-y-2">
-                                <h1 className="text-xl font-semibold capitalize">
-                                    {type === 'handover' ? 'HANDED OVER' : 'APPROVED'}
-                                </h1>
-                                <p className="text-xs font-semibold text-gray-600 capitalize">Reference: {asset.ref}</p>
-                            </div>
-                            <p className="text-sm font-semibold text-gray-600 leading-relaxed px-4">
-                                Thank you. The project team has been notified. You can now close this window.
-                            </p>
-                            {type === 'handover' && (
-                                <button
-                                    onClick={() => openUrl(approvalData?.certificateUrl)}
-                                    className="w-full py-4 bg-white text-emerald-600 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 capitalize"
-                                >
-                                    <Download className="w-4 h-4" /> Download Certificate
-                                </button>
-                            )}
-                        </div>
-                    )}
-
-                    <div className="flex items-center justify-center gap-3">
-                        <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                            <span className="text-xs font-semibold text-slate-400">SSL SECURED</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 bg-slate-300 rounded-full"></div>
-                            <span className="text-xs font-semibold text-slate-400">OPTIFORGE v3.1</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4 text-sm text-gray-600">
+        {loading ? 'Loading...' : loadError}
+      </main>
     );
+  }
+
+  const signed = handover ? certificate!.status !== 'pending' : drawing!.status === 'APPROVED';
+  const changesAsked = !handover && drawing!.status === 'REJECTED';
+  const expired = !handover && drawing!.expired;
+  const facts: [string, string][] = [
+    ['Project', data.projectName || '—'],
+    ['Reference', data.reference],
+    ...(drawing
+      ? ([
+          ['Type', [drawing.category, drawing.version && `version ${drawing.version}`].filter(Boolean).join(', ') || '—'],
+          ['Sent', dateText(drawing.sentAt)],
+          ['Answer by', dateText(drawing.expiresAt)],
+        ] as [string, string][])
+      : ([['Prepared', dateText(certificate!.createdAt)]] as [string, string][])),
+  ];
+
+  return (
+    <main className="min-h-screen bg-gray-50 p-4 sm:py-10">
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div>
+          <p className="text-sm text-gray-600">{data.company}</p>
+          <h1 className="text-xl font-semibold text-gray-900">
+            {handover ? 'Project handover certificate' : 'Drawing for your approval'}
+          </h1>
+        </div>
+
+        <section className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
+          {drawing && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                <FileText className="h-4 w-4 text-gray-400" />
+                {drawing.fileName || 'The drawing was removed'}
+              </p>
+              {drawing.hasFile && !expired ? (
+                <a href={clientApprovalService.fileUrl(token)} className={buttonVariants({ variant: 'outline' })}>
+                  <Download /> Download
+                </a>
+              ) : (
+                <span className="text-xs text-gray-500">File not available online</span>
+              )}
+            </div>
+          )}
+          <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-gray-500">{label}</dt>
+                <dd className="text-gray-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {certificate && (
+            <ul className="space-y-1 border-t border-gray-100 pt-3 text-sm text-gray-700">
+              {certificate.checks.map((c) => (
+                <li key={c.label} className="flex justify-between">
+                  <span>{c.label}</span>
+                  <span className={c.open ? 'text-amber-700' : 'text-gray-500'}>{c.open || 'None'}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {signed || changesAsked ? (
+          <section className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700">
+            <p className="flex items-center gap-2 font-semibold text-gray-900">
+              {signed ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <MessageSquare className="h-4 w-4 text-amber-600" />}
+              {handover ? 'Signed' : signed ? 'Approved' : 'Changes requested'}
+              {' by '}
+              {(handover ? certificate!.signedBy : drawing!.answeredBy) || 'the client'}
+              {', '}
+              {dateText(handover ? certificate!.signedAt : drawing!.answeredAt)}
+            </p>
+            {drawing?.comments && <p className="mt-2 whitespace-pre-line">{drawing.comments}</p>}
+            <p className="mt-2 text-gray-500">You can close this page.</p>
+          </section>
+        ) : expired ? (
+          <section className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700">
+            This link expired on {dateText(drawing!.expiresAt)}. Ask {data.company} for a new one.
+          </section>
+        ) : (
+          <section className="space-y-3 rounded-lg border border-gray-200 bg-white p-4">
+            <p className="text-sm text-gray-700">
+              {handover
+                ? 'By signing you accept the installation as complete.'
+                : 'Approve the drawing so production can start, or say what should change.'}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-xs text-gray-600">
+                Your name
+                <input className={field} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <label className="space-y-1 text-xs text-gray-600">
+                {handover ? 'Position' : 'Position (optional)'}
+                <input className={field} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+              </label>
+            </div>
+            {!handover && (
+              <label className="block space-y-1 text-xs text-gray-600">
+                Comments
+                <textarea
+                  className="w-full rounded border border-gray-300 bg-white p-2 text-sm"
+                  rows={3}
+                  maxLength={4000}
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                />
+              </label>
+            )}
+            <div className="space-y-1 text-xs text-gray-600">
+              Signature
+              <SignatureCanvas onSave={setSignature} onClear={() => setSignature('')} />
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {!handover && (
+                <Button variant="outline" disabled={sending} onClick={() => void send('REJECTED')}>
+                  Ask for changes
+                </Button>
+              )}
+              <Button disabled={sending} onClick={() => void send('APPROVED')}>
+                {sending ? 'Sending...' : handover ? 'Sign the handover' : 'Approve'}
+              </Button>
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
 }

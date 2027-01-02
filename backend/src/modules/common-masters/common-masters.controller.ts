@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { CommonMastersService } from './common-masters.service';
+import { CommonMastersService, type WarehouseBody } from './common-masters.service';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 import { companyOr } from '../../common/tenancy/tenant-context';
 
@@ -514,14 +514,8 @@ export class CommonMastersController {
   // ===========================
   @Post('warehouses')
   createWarehouse(
-    @Body()
-    data: {
-      code: string;
-      name: string;
-      companyId: string;
-      branchId?: string;
-      address?: string;
-    },
+    @Body(new PrismaBodyPipe('Warehouse', { allow: ['code', 'name'] }))
+    data: WarehouseBody & { code: string; name: string; companyId: string },
   ) {
     return this.commonMastersService.createWarehouse(data);
   }
@@ -529,8 +523,7 @@ export class CommonMastersController {
   @Put('warehouses/:id')
   updateWarehouse(
     @Param('id') id: string,
-    @Body()
-    data: { code?: string; name?: string; branchId?: string; address?: string; isActive?: boolean },
+    @Body(new PrismaBodyPipe('Warehouse', { allow: ['code', 'name'] })) data: WarehouseBody,
   ) {
     return this.commonMastersService.updateWarehouse(id, data);
   }
@@ -595,7 +588,8 @@ export class CommonMastersController {
   // ===========================
   @Post('item-categories')
   createItemCategory(
-    @Body(new PrismaBodyPipe('ItemCategory')) data: { name: string; companyId: string },
+    @Body(new PrismaBodyPipe('ItemCategory'))
+    data: Prisma.ItemCategoryUncheckedCreateInput,
   ) {
     return this.commonMastersService.createItemCategory(data);
   }
@@ -603,7 +597,8 @@ export class CommonMastersController {
   @Put('item-categories/:id')
   updateItemCategory(
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('ItemCategory')) data: { name?: string; isActive?: boolean },
+    @Body(new PrismaBodyPipe('ItemCategory'))
+    data: Prisma.ItemCategoryUncheckedUpdateInput,
   ) {
     return this.commonMastersService.updateItemCategory(id, data);
   }
@@ -646,14 +641,14 @@ export class CommonMastersController {
   // BRAND CRUD
   // ===========================
   @Post('brands')
-  createBrand(@Body(new PrismaBodyPipe('Brand')) data: { name: string; companyId: string }) {
+  createBrand(@Body(new PrismaBodyPipe('Brand')) data: Prisma.BrandUncheckedCreateInput) {
     return this.commonMastersService.createBrand(data);
   }
 
   @Put('brands/:id')
   updateBrand(
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('Brand')) data: { name?: string; isActive?: boolean },
+    @Body(new PrismaBodyPipe('Brand')) data: Prisma.BrandUncheckedUpdateInput,
   ) {
     return this.commonMastersService.updateBrand(id, data);
   }

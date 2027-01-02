@@ -44,3 +44,36 @@ export const comingPeriods = (today = new Date()): PeriodOption[] => {
   const year = today.getFullYear() + 1;
   return [...quarters, { value: `H1-${year}`, label: `H1 ${year}` }, { value: `${year}`, label: `Full Year ${year}` }];
 };
+
+/**
+ * Whether a day falls in the named period of a list's date filter, counted from
+ * today. Weeks start on Monday; an unknown name keeps everything.
+ */
+export const inNamedPeriod = (value: unknown, period: string, today = new Date()): boolean => {
+  if (period === 'all') return true;
+  const d = new Date(String(value ?? ''));
+  if (!value || Number.isNaN(d.getTime())) return false;
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const day = today.getDate();
+  const spans: Record<string, [Date, Date]> = {
+    today: [new Date(y, m, day), new Date(y, m, day + 1)],
+    yesterday: [new Date(y, m, day - 1), new Date(y, m, day)],
+    'last-7-days': [new Date(y, m, day - 6), new Date(y, m, day + 1)],
+    'last-30-days': [new Date(y, m, day - 29), new Date(y, m, day + 1)],
+    week: [new Date(y, m, day - ((today.getDay() + 6) % 7)), new Date(y, m, day - ((today.getDay() + 6) % 7) + 7)],
+    month: [new Date(y, m, 1), new Date(y, m + 1, 1)],
+    'last-month': [new Date(y, m - 1, 1), new Date(y, m, 1)],
+    quarter: [new Date(y, m - (m % 3), 1), new Date(y, m - (m % 3) + 3, 1)],
+    year: [new Date(y, 0, 1), new Date(y + 1, 0, 1)],
+  };
+  const span = spans[period];
+  return !span || (d >= span[0] && d < span[1]);
+};
+
+/** The month to open a report on: the current one, or the latest with rows in it. */
+export const monthWithRows = (months: string[], today = new Date()): string => {
+  const current = recentMonths(1, today)[0].value;
+  const known = months.filter((m) => /^\d{4}-\d\d$/.test(m)).sort();
+  return !known.length || known.includes(current) ? current : known[known.length - 1];
+};

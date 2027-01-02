@@ -531,7 +531,7 @@ export default function BOMPage() {
         currentBOM={convertToBOMDetails(selectedBOM)}
       />
 
-      <CopyBOMModal
+      <CopyBOMModal key={`CopyBOMModal-${isCopyOpen}`}
         isOpen={isCopyOpen}
         onClose={() => {
           setIsCopyOpen(false);

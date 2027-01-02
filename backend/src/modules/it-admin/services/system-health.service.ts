@@ -269,9 +269,10 @@ export class SystemHealthService {
         key: 'redis',
         name: 'Redis',
         category: 'Cache & jobs',
-        status: 'warning',
-        value: 'not configured',
-        detail: 'Background jobs wait in the database outbox until REDIS_URL is set.',
+        status: 'healthy',
+        value: 'not used',
+        detail:
+          'The server runs its background jobs itself. Set REDIS_URL when you run more than one server.',
       };
     }
     try {

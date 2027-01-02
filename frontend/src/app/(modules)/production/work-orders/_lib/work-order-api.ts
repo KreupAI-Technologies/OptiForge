@@ -211,7 +211,7 @@ export async function runWorkOrderAction(wo: Pick<WorkOrderRow, 'id' | 'woNumber
       if (answer === null) return false;
       const qty = Number(answer);
       if (!Number.isFinite(qty) || qty < 0) throw new Error('Enter a quantity of zero or more');
-      await api.progress(wo.id, qty);
+      await api.progress(wo.id, { producedQuantity: qty });
       return true;
     }
     case 'hold': {

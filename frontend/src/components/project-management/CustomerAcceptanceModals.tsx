@@ -15,7 +15,7 @@ export function ScheduleAcceptanceModal({ isOpen, onClose, onSchedule }: any) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Schedule Customer Acceptance</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -47,7 +47,7 @@ export function EditAcceptanceModal({ isOpen, onClose, onEdit, acceptance }: any
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Edit Acceptance - {acceptance.acceptanceNumber}</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -76,7 +76,7 @@ export function UpdateCriteriaModal({ isOpen, onClose, onUpdate, acceptance }: a
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Update Acceptance Criteria</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -110,7 +110,7 @@ export function UpdateDocumentationModal({ isOpen, onClose, onUpdate, acceptance
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Update Documentation Status</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -142,7 +142,7 @@ export function AddPunchListItemsModal({ isOpen, onClose, onAdd, acceptance }: a
   if (!isOpen || !acceptance) return null;
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="px-3 py-2 flex justify-between items-center bg-white border-b border-gray-200 text-gray-900">
           <h2 className="text-base font-semibold text-gray-900">Add Punch List Items</h2>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-600"><X className="h-4 w-4" /></button>
@@ -381,7 +381,7 @@ export function ViewFullDetailsModal({ isOpen, onClose, acceptance }: any) {
   const { training = {}, warranty = {}, witnessDesignation = '' } = acceptance.details ?? {};
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-hidden">
         <div className="bg-gray-200 px-3 py-2 flex justify-between items-center">
           <div><h2 className="text-base font-semibold text-gray-900">{acceptance.acceptanceNumber}</h2><p className="text-sm text-slate-200">{acceptance.projectName}</p></div>
           <button onClick={onClose} className="text-gray-900 hover:text-gray-700"><X className="h-4 w-4" /></button>

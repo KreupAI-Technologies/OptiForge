@@ -45,7 +45,6 @@ const calculateCapacity = (wc: WorkCenterCapacity): number => {
 const CapacityPlanningPage = () => {
   // State Management
   const router = useRouter();
-  const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
   const [selectedWorkCenter, setSelectedWorkCenter] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'capacity' | 'bottlenecks' | 'leveling' | 'overtime' | 'scenarios' | 'machine-labor'>('capacity');
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
@@ -344,31 +343,6 @@ const CapacityPlanningPage = () => {
 
         {/* View Mode Selector */}
         <div className="flex items-center gap-2 mb-2">
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700">Planning Period:</label>
-            <div className="flex bg-gray-100 rounded-lg p-1">
-              <button
-                onClick={() => setViewMode('weekly')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'weekly'
-                    ? 'bg-white text-blue-600'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Weekly
-              </button>
-              <button
-                onClick={() => setViewMode('monthly')}
-                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                  viewMode === 'monthly'
-                    ? 'bg-white text-blue-600'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                Monthly
-              </button>
-            </div>
-          </div>
 
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-gray-700">Planning Strategy:</label>

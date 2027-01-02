@@ -21,8 +21,12 @@ import {
  UploadAttachmentsModal,
  AddCommentsModal,
  GenerateReportModal,
+ type IssueReportOptions,
  ViewFullDetailsModal,
 } from '@/components/project-management/SiteIssuesModals';
+import { currentActorName } from '@/lib/current-actor';
+import { localDay } from '@/lib/local-day';
+import { exportReport } from '@/lib/report-export';
 import { compactMoney } from '@/lib/currency';
 import { ListSelect } from '@/components/ui/ListSelect';
 
@@ -45,7 +49,7 @@ interface SiteIssue {
  proposedSolution: string;
  assignedTo: string;
  targetDate: string;
- actualResolutionDate: string;
+ actualResolutionDate: string | null;
  status: 'Open' | 'In Progress' | 'Resolved' | 'Closed' | 'Reopened';
  resolutionDetails: string;
  costImpact: number;
@@ -53,6 +57,7 @@ interface SiteIssue {
  preventiveMeasures: string;
  attachments: number;
  relatedIssues: string[];
+ comments?: string[];
 }
 
 export default function SiteIssuesPage() {
@@ -119,6 +124,16 @@ export default function SiteIssuesPage() {
    );
  };
 
+ /** The issue's comments with a new one added, or undefined when nothing was typed. */
+ const withComment = (text?: string): string[] | undefined =>
+  text?.trim()
+   ? [...(selectedIssue?.comments ?? []), `${localDay()} ${currentActorName()}: ${text.trim()}`]
+   : undefined;
+
+ const resolutionDays = loadedIssues
+  .filter((i) => i.actualResolutionDate && i.reportedDate)
+  .map((i) => Math.max(0, (Date.parse(i.actualResolutionDate!) - Date.parse(i.reportedDate)) / 86_400_000));
+
  const stats = {
   totalIssues: loadedIssues.length,
   open: loadedIssues.filter(i => i.status === 'Open').length,
@@ -126,7 +141,9 @@ export default function SiteIssuesPage() {
   resolved: loadedIssues.filter(i => i.status === 'Resolved').length,
   closed: loadedIssues.filter(i => i.status === 'Closed').length,
   critical: loadedIssues.filter(i => i.severity === 'Critical').length,
-  avgResolutionTime: 2.5,
+  avgResolutionTime: resolutionDays.length
+   ? Math.round((resolutionDays.reduce((a, b) => a + b, 0) / resolutionDays.length) * 10) / 10
+   : null,
  };
 
  const filteredIssues = loadedIssues.filter((issue) => {
@@ -207,54 +224,43 @@ export default function SiteIssuesPage() {
 
  const handleAssignIssue = (data: any) => {
   updateSelectedIssue(
-   { assignedTo: String(data?.assignedTo ?? data?.assignee ?? ''), targetDate: data?.targetDate },
+   { assignedTo: data.assignedTo, targetDate: data.targetDate || undefined, priority: data.priority, comments: withComment(data.remarks) },
    'Issue assigned',
    () => { setShowAssignModal(false); setSelectedIssue(null); }
   );
  };
 
  const handleUpdateStatus = (data: any) => {
+  const done = data.status === 'Resolved' || data.status === 'Closed';
   updateSelectedIssue(
-   { status: String(data?.status ?? '') as SiteIssue['status'], actualResolutionDate: data?.actualResolutionDate },
+   {
+    status: data.status,
+    actualResolutionDate: done ? selectedIssue?.actualResolutionDate || localDay() : null,
+    comments: withComment(data.remarks && `${data.status}: ${data.remarks}`),
+   },
    'Status updated',
    () => { setShowStatusModal(false); setSelectedIssue(null); }
   );
  };
 
  const handleAddRootCause = (data: any) => {
-  updateSelectedIssue(
-   { rootCause: String(data?.rootCause ?? data?.text ?? '') },
-   'Root cause added',
-   () => { setShowRootCauseModal(false); setSelectedIssue(null); }
-  );
+  updateSelectedIssue(data, 'Root cause added', () => { setShowRootCauseModal(false); setSelectedIssue(null); });
  };
 
  const handleAddSolution = (data: any) => {
-  updateSelectedIssue(
-   { proposedSolution: String(data?.proposedSolution ?? data?.solution ?? data?.text ?? '') },
-   'Solution added',
-   () => { setShowSolutionModal(false); setSelectedIssue(null); }
-  );
+  updateSelectedIssue(data, 'Solution added', () => { setShowSolutionModal(false); setSelectedIssue(null); });
  };
 
- const handleAddResolution = (data: any) => {
+ const handleAddResolution = ({ resolutionDate, ...data }: any) => {
   updateSelectedIssue(
-   {
-    resolutionDetails: String(data?.resolutionDetails ?? data?.resolution ?? data?.text ?? ''),
-    actualResolutionDate: data?.actualResolutionDate ?? new Date().toISOString().slice(0, 10),
-    status: 'Resolved',
-   },
+   { ...data, actualResolutionDate: resolutionDate || localDay(), status: 'Resolved' },
    'Resolution recorded',
    () => { setShowResolutionModal(false); setSelectedIssue(null); }
   );
  };
 
  const handleAddPreventive = (data: any) => {
-  updateSelectedIssue(
-   { preventiveMeasures: String(data?.preventiveMeasures ?? data?.text ?? '') },
-   'Preventive measures added',
-   () => { setShowPreventiveModal(false); setSelectedIssue(null); }
-  );
+  updateSelectedIssue(data, 'Preventive measures added', () => { setShowPreventiveModal(false); setSelectedIssue(null); });
  };
 
  // Files are stored as attachments of the issue; the issue keeps the count.
@@ -274,19 +280,47 @@ export default function SiteIssuesPage() {
   );
  };
 
- const handleAddComment = (data: any) => {
-  // No dedicated comments collection endpoint; append to impact/notes on the issue.
-  const comment = String(data?.comment ?? data?.text ?? '');
-  const existing = selectedIssue?.impactOnWork ?? '';
+ const handleAddComment = (data: { comment: string; isInternal: boolean }) => {
   updateSelectedIssue(
-   { impactOnWork: existing ? `${existing}\n${comment}` : comment },
+   { comments: withComment(data.isInternal ? `(internal) ${data.comment}` : data.comment) },
    'Comment added',
    () => { setShowCommentsModal(false); setSelectedIssue(null); }
   );
  };
 
- const handleGenerateReport = (data: any) => {
-  // Report generation is a client-side export of the current filtered issues.
+ const handleGenerateReport = (data: IssueReportOptions) => {
+  if (data.reportType === 'analytics') {
+   const count = (key: 'issueType' | 'severity' | 'status') =>
+    [...new Set(filteredIssues.map((i) => i[key]))].map((name) => ({ name, issues: filteredIssues.filter((i) => i[key] === name).length }));
+   exportReport('Site issues by type and status', {
+    issues: filteredIssues.length,
+    averageResolutionDays: stats.avgResolutionTime ?? '',
+    byType: count('issueType'),
+    bySeverity: count('severity'),
+    byStatus: count('status'),
+   });
+  } else {
+   exportReport(
+    'Site issues',
+    filteredIssues.map((i) => ({
+     issueNumber: i.issueNumber,
+     project: i.projectName,
+     title: i.issueTitle,
+     type: i.issueType,
+     severity: i.severity,
+     priority: i.priority,
+     status: i.status,
+     reportedDate: i.reportedDate,
+     assignedTo: i.assignedTo,
+     targetDate: i.targetDate,
+     ...(data.includePhotos ? { attachments: i.attachments } : {}),
+     ...(data.includeRootCause ? { rootCause: i.rootCause } : {}),
+     ...(data.includeSolution ? { proposedSolution: i.proposedSolution } : {}),
+     ...(data.includeResolution ? { resolutionDetails: i.resolutionDetails, resolvedOn: i.actualResolutionDate } : {}),
+     ...(data.includePreventive ? { preventiveMeasures: i.preventiveMeasures } : {}),
+    })),
+   );
+  }
   setShowGenerateReportModal(false);
   setSelectedIssue(null);
  };
@@ -436,7 +470,7 @@ export default function SiteIssuesPage() {
      <div className="flex items-center justify-between">
       <div>
        <p className="text-sm text-gray-600">Avg Resolution</p>
-       <p className="text-xl font-semibold text-gray-900">{stats.avgResolutionTime}d</p>
+       <p className="text-xl font-semibold text-gray-900">{stats.avgResolutionTime === null ? '-' : `${stats.avgResolutionTime}d`}</p>
       </div>
       <TrendingUp className="h-5 w-5 text-purple-600" />
      </div>
@@ -681,7 +715,7 @@ export default function SiteIssuesPage() {
     onReport={handleReportIssue}
    />
 
-   <EditIssueModal
+   <EditIssueModal key={`EditIssueModal-${showEditModal}`}
     isOpen={showEditModal}
     onClose={() => {
      setShowEditModal(false);
@@ -691,7 +725,7 @@ export default function SiteIssuesPage() {
     issue={selectedIssue}
    />
 
-   <AssignIssueModal
+   <AssignIssueModal key={`AssignIssueModal-${showAssignModal}`}
     isOpen={showAssignModal}
     onClose={() => {
      setShowAssignModal(false);
@@ -701,7 +735,7 @@ export default function SiteIssuesPage() {
     issue={selectedIssue}
    />
 
-   <UpdateStatusModal
+   <UpdateStatusModal key={`UpdateStatusModal-${showStatusModal}`}
     isOpen={showStatusModal}
     onClose={() => {
      setShowStatusModal(false);
@@ -711,7 +745,7 @@ export default function SiteIssuesPage() {
     issue={selectedIssue}
    />
 
-   <AddRootCauseModal
+   <AddRootCauseModal key={`AddRootCauseModal-${showRootCauseModal}`}
     isOpen={showRootCauseModal}
     onClose={() => {
      setShowRootCauseModal(false);
@@ -721,7 +755,7 @@ export default function SiteIssuesPage() {
     issue={selectedIssue}
    />
 
-   <AddSolutionModal
+   <AddSolutionModal key={`AddSolutionModal-${showSolutionModal}`}
     isOpen={showSolutionModal}
     onClose={() => {
      setShowSolutionModal(false);
@@ -741,7 +775,7 @@ export default function SiteIssuesPage() {
     issue={selectedIssue}
    />
 
-   <AddPreventiveMeasuresModal
+   <AddPreventiveMeasuresModal key={`AddPreventiveMeasuresModal-${showPreventiveModal}`}
     isOpen={showPreventiveModal}
     onClose={() => {
      setShowPreventiveModal(false);

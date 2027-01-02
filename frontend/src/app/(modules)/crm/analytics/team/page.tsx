@@ -47,7 +47,7 @@ function initialsOf(name: string): string {
 }
 
 export default function TeamAnalyticsPage() {
-  const [timeRange, setTimeRange] = useState<'week' | 'month' | 'quarter' | 'year'>('month');
+  const [timeRange, setTimeRange] = useState<'all' | 'week' | 'month' | 'quarter' | 'year'>('all');
   const [sortBy, setSortBy] = useState<'revenue' | 'winRate' | 'leads'>('revenue');
 
   const [analytics, setAnalytics] = useState<TeamAnalytics | null>(null);
@@ -61,7 +61,7 @@ export default function TeamAnalyticsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const result = await crmService.analyticsViews.getTeam();
+        const result = await crmService.analyticsViews.getTeam(timeRange === 'all' ? undefined : timeRange);
         if (cancelled) return;
         setAnalytics(result ?? null);
       } catch (err) {
@@ -80,7 +80,7 @@ export default function TeamAnalyticsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [timeRange]);
 
   const backendMembers: BackendMember[] = analytics?.members ?? [];
 
@@ -148,7 +148,7 @@ export default function TeamAnalyticsPage() {
       )}
       <div className="mb-2">
         <div className="flex gap-2 mb-2">
-          {(['week', 'month', 'quarter', 'year'] as const).map((range) => (
+          {(['all', 'week', 'month', 'quarter', 'year'] as const).map((range) => (
             <button
               key={range}
               onClick={() => setTimeRange(range)}
@@ -158,7 +158,7 @@ export default function TeamAnalyticsPage() {
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
               }`}
             >
-              {range.charAt(0).toUpperCase() + range.slice(1)}
+              {range === 'all' ? 'All time' : `Last ${range}`}
             </button>
           ))}
         </div>

@@ -7,6 +7,7 @@ import { LogIn, LogOut, Shield, AlertTriangle, CheckCircle2, XCircle, Globe, Map
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService } from '@/services/it-admin.service';
 import { readable } from '@/lib/readable';
+import { inNamedPeriod } from '@/lib/periods';
 
 interface LoginAuditLog {
   id: string;
@@ -43,7 +44,7 @@ const LoginAuditLogsPage = () => {
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterDevice, setFilterDevice] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [dateRange, setDateRange] = useState('today');
+  const [dateRange, setDateRange] = useState('all');
   const [selectedLog, setSelectedLog] = useState<LoginAuditLog | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
@@ -63,7 +64,7 @@ const LoginAuditLogsPage = () => {
   useEffect(() => {
     const loadLogs = async () => {
       try {
-        const res = await ItAdminService.getAuditLogs({ action: 'Login', limit: '100' });
+        const res = await ItAdminService.getAuditLogs({ action: 'Login', limit: '500' });
         const data = Array.isArray(res?.data) ? res.data : [];
         const mapped: LoginAuditLog[] = data.map((log) => ({
           id: log.id,
@@ -107,7 +108,7 @@ const LoginAuditLogsPage = () => {
     const matchesSearch = (log.userName ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (log.email ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                          log.ipAddress.includes(searchQuery);
-    return matchesAction && matchesStatus && matchesDevice && matchesSearch;
+    return matchesAction && matchesStatus && matchesDevice && matchesSearch && inNamedPeriod(log.timestamp, dateRange);
   });
 
   const getStatusColor = (status: string) => {
@@ -281,11 +282,11 @@ const LoginAuditLogsPage = () => {
             onChange={(e) => setDateRange(e.target.value)}
             className="h-8 rounded border border-gray-300 px-2 text-sm"
           >
+            <option value="all">All Dates</option>
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
-            <option value="week">Last 7 Days</option>
-            <option value="month">Last 30 Days</option>
-            <option value="custom">Custom Range</option>
+            <option value="last-7-days">Last 7 Days</option>
+            <option value="last-30-days">Last 30 Days</option>
           </select>
           <select
             value={filterAction}

@@ -10,6 +10,8 @@ import { HrPagesService } from '@/services/hr-pages.service';
 import { compactMoney, currencySign } from '@/lib/currency';
 
 interface DepartmentBudget {
+  /** Such as "FY2026-27 Q2". */
+  period: string;
   department: string;
   budgetAmount: number;
   spentAmount: number;
@@ -23,9 +25,10 @@ interface DepartmentBudget {
   }[];
 }
 
+const yearOf = (period: string) => period.split(' ')[0];
+
 export default function BudgetReportPage() {
-  const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(currentYear.toString());
+  const [selectedYear, setSelectedYear] = useState('');
   const [selectedQuarter, setSelectedQuarter] = useState('all');
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [budgetData, setBudgetData] = useState<DepartmentBudget[]>([]);
@@ -61,6 +64,7 @@ export default function BudgetReportPage() {
                 currency: b.currency,
               }));
           return {
+            period: String(b.period ?? ''),
             department: b.department ?? '',
             budgetAmount: budget,
             spentAmount: spent,
@@ -70,7 +74,10 @@ export default function BudgetReportPage() {
             categoryBreakdown: breakdown,
           };
         });
-        if (!cancelled) setBudgetData(mapped);
+        if (!cancelled) {
+          setBudgetData(mapped);
+          setSelectedYear(mapped.map((m) => yearOf(m.period)).sort().pop() ?? '');
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load expense budgets');
@@ -87,11 +94,13 @@ export default function BudgetReportPage() {
   }, []);
 
   const filteredData = useMemo(() => {
-    if (selectedDepartment === 'all') {
-      return budgetData;
-    }
-    return budgetData.filter(d => d.department === selectedDepartment);
-  }, [selectedDepartment, budgetData]);
+    return budgetData.filter(
+      (d) =>
+        (!selectedYear || yearOf(d.period) === selectedYear) &&
+        (selectedQuarter === 'all' || d.period.toLowerCase().endsWith(selectedQuarter)) &&
+        (selectedDepartment === 'all' || d.department === selectedDepartment),
+    );
+  }, [selectedYear, selectedQuarter, selectedDepartment, budgetData]);
 
   const totals = useMemo(() => {
     return filteredData.reduce(
@@ -268,9 +277,10 @@ export default function BudgetReportPage() {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
-              <option value={currentYear}>{currentYear}-{String(currentYear + 1).slice(2)}</option>
-              <option value={currentYear - 1}>{currentYear - 1}-{String(currentYear).slice(2)}</option>
-              <option value={currentYear - 2}>{currentYear - 2}-{String(currentYear - 1).slice(2)}</option>
+              <option value="">All Years</option>
+              {[...new Set(budgetData.map((b) => yearOf(b.period)))].sort().reverse().map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
             </select>
           </div>
 
@@ -297,8 +307,8 @@ export default function BudgetReportPage() {
               className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
             >
               <option value="all">All Departments</option>
-              {budgetData.map(dept => (
-                <option key={dept.department} value={dept.department}>{dept.department}</option>
+              {[...new Set(budgetData.map((d) => d.department))].map((d) => (
+                <option key={d} value={d}>{d}</option>
               ))}
             </select>
           </div>

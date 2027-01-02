@@ -46,7 +46,6 @@ interface TeamComparison {
 }
 
 export default function TeamPerformance() {
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('month')
   const [selectedTeam, setSelectedTeam] = useState<string>('All')
   const [performanceData, setPerformanceData] = useState<TeamPerformanceData[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -154,19 +153,7 @@ export default function TeamPerformance() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Team Performance</h1>
-          <p className="text-gray-600 mt-1">Track team performance metrics and KPIs</p>
-        </div>
-        <div className="flex gap-2">
-          <select
-            value={selectedPeriod}
-            onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
-          >
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-            <option value="quarter">This Quarter</option>
-            <option value="year">This Year</option>
-          </select>
+          <p className="text-gray-600 mt-1">Figures of each agent for the current month</p>
         </div>
       </div>
 

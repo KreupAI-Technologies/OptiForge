@@ -147,14 +147,21 @@ export default function ChartOfAccountsPage() {
     setActionMessage(null);
     try {
       const parent = accounts.find((a) => a.code === data.parentAccount);
+      // The ledger keeps a balance as positive on the account's own side.
+      const ownSide = ['Assets', 'Expenses'].includes(data.type) ? 'debit' : 'credit';
+      const openingBalance = (Number(data.openingBalance) || 0) * (data.openingBalanceType === ownSide ? 1 : -1);
       await FinanceService.createAccount({
         code: String(data.code),
         name: String(data.name),
         type: toAccountType(PAGE_TYPE_TO_ENUM[data.type as Account['type']] ?? data.type),
+        subType: data.subType || undefined,
         parentId: parent?.id || undefined,
         description: data.description || undefined,
         currency: data.currency || undefined,
         isReconcilable: data.reconciliationEnabled ?? undefined,
+        openingBalance: openingBalance || undefined,
+        isTaxAccount: !!data.taxApplicable,
+        taxType: data.taxApplicable ? data.taxCategory || undefined : undefined,
       });
       setIsAddModalOpen(false);
       setActionMessage({ type: 'success', text: `Account ${data.code} created.` });

@@ -596,7 +596,7 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
 
   return (
     <div className="fixed inset-0 bg-gray-950/40 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-3 py-2 flex items-center justify-between z-10">
           <div>
             <h2 className="text-base font-semibold text-gray-900">Request Details</h2>
@@ -684,19 +684,12 @@ export function ViewDetailsModal({ isOpen, onClose, request }: ApprovalModalProp
                 <div className="bg-white border rounded-lg p-3">
                   {request?.vendor ? (
                     <>
-                      <div className="flex items-center gap-3 mb-2">
+                      <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold">
                           {(request.vendor ?? '').charAt(0)}
                         </div>
                         <div>
                           <p className="font-semibold text-gray-900">{request.vendor}</p>
-                          <p className="text-sm text-gray-500">Vendor ID: V-2024-001</p>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t">
-                        <div>
-                          <p className="text-gray-500 mb-1">Status</p>
-                          <span className="text-green-600 bg-green-50 px-2 py-1 rounded text-xs font-medium">Preferred</span>
                         </div>
                       </div>
                     </>

@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ExtraFields } from '../../../common/validation/extra-fields';
 
 /**
  * HR Employee Movement
@@ -13,6 +14,7 @@ import {
  * both transfers and promotions (and combined "both") for an employee, along
  * with its approval workflow state.
  */
+@ExtraFields('currentSalary', 'proposedSalary')
 @Entity('hr_employee_movements')
 export class EmployeeMovement {
   @PrimaryGeneratedColumn('uuid')
@@ -71,6 +73,10 @@ export class EmployeeMovement {
   // 'pending' | 'approved' | 'rejected' | 'implemented'
   @Column({ type: 'varchar', default: 'pending' })
   status: string;
+
+  /** Form fields without a column of their own, see ExtraFields. */
+  @Column({ type: 'jsonb', nullable: true })
+  details: Record<string, unknown> | null;
 
   @CreateDateColumn()
   createdAt: Date;

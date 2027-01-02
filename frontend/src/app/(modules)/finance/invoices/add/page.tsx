@@ -683,11 +683,11 @@ export default function AddInvoicePage() {
                     {totals.cgst > 0 && (
                       <>
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-700">CGST (9%):</span>
+                          <span className="text-gray-700">CGST:</span>
                           <span className="font-semibold text-gray-900">{currencySign()}{(totals.cgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-700">SGST (9%):</span>
+                          <span className="text-gray-700">SGST:</span>
                           <span className="font-semibold text-gray-900">{currencySign()}{(totals.sgst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                         </div>
                       </>
@@ -695,7 +695,7 @@ export default function AddInvoicePage() {
 
                     {totals.igst > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-700">IGST (18%):</span>
+                        <span className="text-gray-700">IGST:</span>
                         <span className="font-semibold text-gray-900">{currencySign()}{(totals.igst ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</span>
                       </div>
                     )}
@@ -830,18 +830,18 @@ export default function AddInvoicePage() {
                   {totals.cgst > 0 && (
                     <>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">CGST (9%):</span>
+                        <span className="text-gray-600">CGST:</span>
                         <span className="font-semibold text-gray-900">{currencySign()}{(totals.cgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                       <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">SGST (9%):</span>
+                        <span className="text-gray-600">SGST:</span>
                         <span className="font-semibold text-gray-900">{currencySign()}{(totals.sgst ?? 0).toLocaleString('en-IN')}</span>
                       </div>
                     </>
                   )}
                   {totals.igst > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">IGST (18%):</span>
+                      <span className="text-gray-600">IGST:</span>
                       <span className="font-semibold text-gray-900">{currencySign()}{(totals.igst ?? 0).toLocaleString('en-IN')}</span>
                     </div>
                   )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import RecordedDetails from './RecordedDetails';
 import { useState } from 'react';
 import { X, Upload } from 'lucide-react';
 import { companyCurrency, currencySign } from '@/lib/currency';
@@ -176,7 +177,23 @@ interface EditMaterialModalProps {
   material: any;
 }
 
+const MATERIAL_FIELDS: { key: string; label: string; type?: string }[] = [
+  { key: 'itemCode', label: 'Item code' },
+  { key: 'itemName', label: 'Item name' },
+  { key: 'requiredQuantity', label: 'Required quantity', type: 'number' },
+  { key: 'unit', label: 'Unit' },
+  { key: 'requiredDate', label: 'Required by', type: 'date' },
+  { key: 'supplier', label: 'Supplier' },
+  { key: 'unitCost', label: 'Unit cost', type: 'number' },
+  { key: 'leadTime', label: 'Lead time (days)', type: 'number' },
+  { key: 'projectPhase', label: 'Project phase' },
+];
+
 export function EditMaterialModal({ isOpen, onClose, onSave, material }: EditMaterialModalProps) {
+  const [form, setForm] = useState(() =>
+    Object.fromEntries(MATERIAL_FIELDS.map((f) => [f.key, String(material?.[f.key] ?? '')])),
+  );
+
   if (!isOpen || !material) return null;
 
   return (
@@ -195,7 +212,20 @@ export function EditMaterialModal({ isOpen, onClose, onSave, material }: EditMat
         </div>
 
         <div className="p-3">
-          <p className="text-gray-600">Edit material requirements, quantity, and supplier details.</p>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            {MATERIAL_FIELDS.map((f) => (
+              <label key={f.key} className="block text-sm font-medium text-gray-700">
+                <span className="mb-1 block">{f.label}</span>
+                <input
+                  type={f.type ?? 'text'}
+                  min={f.type === 'number' ? 0 : undefined}
+                  value={form[f.key]}
+                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                  className="h-8 w-full rounded border border-gray-300 px-2 text-sm"
+                />
+              </label>
+            ))}
+          </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
@@ -203,7 +233,12 @@ export function EditMaterialModal({ isOpen, onClose, onSave, material }: EditMat
             Cancel
           </Button>
           <Button
-            onClick={() => onSave({})}
+            onClick={() =>
+              onSave({
+                ...Object.fromEntries(MATERIAL_FIELDS.map((f) => [f.key, f.type === 'number' ? Number(form[f.key]) || 0 : form[f.key]])),
+                totalCost: (Number(form.requiredQuantity) || 0) * (Number(form.unitCost) || 0),
+              })
+            }
           >
             Save Changes
           </Button>
@@ -441,27 +476,11 @@ export function TrackDeliveryModal({ isOpen, onClose, material }: TrackDeliveryM
         </div>
 
         <div className="p-3">
-          <p className="text-gray-600 mb-2">Delivery tracking for purchase order</p>
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-gray-900">Order Placed</p>
-                <p className="text-sm text-gray-500">Order confirmed with supplier</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                <div className="w-3 h-3 bg-blue-600 rounded-full"></div>
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-gray-900">In Transit</p>
-                <p className="text-sm text-gray-500">Expected delivery in {material.leadTime} days</p>
-              </div>
-            </div>
-          </div>
+          <RecordedDetails
+            title="Delivery"
+            row={material}
+            labels={{ status: 'Status', supplier: 'Supplier', expectedDelivery: 'Expected delivery', requiredDate: 'Required by', leadTime: 'Lead time (days)', shortageNotes: 'Shortage notes' }}
+          />
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
@@ -680,10 +699,10 @@ export function ImportMaterialsModal({ isOpen, onClose, onImport }: ImportMateri
           <p className="text-gray-600 mb-2">Import materials from file</p>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
             <Upload className="w-5 h-5 text-gray-400 mb-2" />
-            <p className="text-sm text-gray-600 mb-2">Drop your file here or click to browse</p>
+            <p className="text-sm text-gray-600 mb-2">Choose a CSV file with a heading row: itemCode, itemName, category, requiredQuantity, unit, availableStock, requiredDate, supplier, unitCost, projectPhase</p>
             <input
               type="file"
-              accept=".xlsx,.xls,.csv"
+              accept=".csv"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
               className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100"
             />

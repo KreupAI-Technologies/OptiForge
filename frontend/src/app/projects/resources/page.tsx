@@ -8,7 +8,7 @@ import { projectManagementService, type ResourceWorkload } from "@/services/Proj
 import {
   Users,
   Search,
-  Filter,
+  Pencil,
   PlusCircle,
   Download,
   AlertTriangle,
@@ -22,9 +22,7 @@ import {
   Clock,
   Zap,
 } from "lucide-react";
-import { AssignToProjectModal } from "@/components/project-management/ResourceModals";
-import { AdvancedFilterModal } from "@/components/project-management/ProjectListModals";
-import { ConfirmDialog } from "@/components/modals/ConfirmDialog";
+import { exportToCsv } from '@/lib/export';
 import { useToast } from "@/hooks/use-toast";
 import {
   AllocateResourceModal,
@@ -40,12 +38,15 @@ import {
   TimeTrackingModal,
   ResourceForecastModal,
 } from "@/components/projects/ProjectResourcesModals";
+import { localDay } from '@/lib/local-day';
+import { rowMatches } from '@/lib/row-search';
 
-type Res = { id: string; userId: string; name: string; role: string; dept: string; utilization: number };
+type Res = { id: string; userId: string; name: string; role: string; dept: string; utilization: number; projectId: string; startDate: string; endDate: string };
 
 export default function ResourceAllocationPage() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
+  const [department, setDepartment] = useState("");
   const [resources, setResources] = useState<Res[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -72,6 +73,9 @@ export default function ResourceAllocationPage() {
         role: r.role ?? personOf.get(r.userId)?.designation ?? '-',
         dept: personOf.get(r.userId)?.department ?? r.department ?? r.dept ?? '-',
         utilization: Number(r.utilization ?? r.allocationPercentage ?? r.allocation ?? 0),
+        projectId: r.projectId ?? '',
+        startDate: String(r.startDate ?? '').slice(0, 10),
+        endDate: String(r.endDate ?? '').slice(0, 10),
       }));
       setResources(mapped);
     } catch (err) {
@@ -105,14 +109,15 @@ export default function ResourceAllocationPage() {
 
   // Top overutilized: sort by utilization desc, take top rows.
   const list = useMemo(
-    () => [...resources].sort((a, b) => b.utilization - a.utilization).slice(0, 5),
-    [resources],
+    () => {
+      const found = resources.filter((r) => rowMatches(r, searchTerm) && (!department || r.dept === department)).sort((a, b) => b.utilization - a.utilization);
+      return searchTerm.trim() || department ? found : found.slice(0, 5);
+    },
+    [resources, searchTerm, department],
   );
 
   // Modal state
-  const [showFilter, setShowFilter] = useState(false);
   const [showAllocate, setShowAllocate] = useState(false);
-  const [showExport, setShowExport] = useState(false);
   const [selectedResource, setSelectedResource] = useState<Res | null>(null);
 
   // New modal states
@@ -127,7 +132,6 @@ export default function ResourceAllocationPage() {
   const [isResourceSkillsModalOpen, setIsResourceSkillsModalOpen] = useState(false);
   const [isTimeTrackingModalOpen, setIsTimeTrackingModalOpen] = useState(false);
   const [isResourceForecastModalOpen, setIsResourceForecastModalOpen] = useState(false);
-  const [selectedAllocation, setSelectedAllocation] = useState<any>(null);
 
   // Modal Handlers
   // Allocate a resource → POST /project-resources (createResource). The modal
@@ -138,7 +142,7 @@ export default function ResourceAllocationPage() {
     try {
       await projectManagementService.createResource({
         projectId: data.projectId,
-        userId: data.resourceId ?? data.userId,
+        userId: data.resourceId,
         role: data.role || undefined,
         allocationPercentage: data.allocation != null ? Number(data.allocation) : undefined,
         startDate: data.startDate || undefined,
@@ -195,7 +199,7 @@ export default function ResourceAllocationPage() {
 
   // Edit an existing allocation → PATCH /project-resources/:id (updateResource).
   const handleEditAllocation = async (data: any) => {
-    const id = selectedAllocation?.id ?? data?.id;
+    const id = selectedResource?.id;
     if (!id) {
       toast?.({ title: "Cannot update", description: "Missing allocation id.", variant: "destructive" });
       return;
@@ -223,8 +227,8 @@ export default function ResourceAllocationPage() {
     }
   };
 
-  // Release a resource → DELETE /project-resources/:id (deleteResource).
-  const handleReleaseResource = async (_data: any) => {
+  // Release: a later date becomes the end of the allocation, today or earlier removes it.
+  const handleReleaseResource = async ({ releaseDate }: { releaseDate: string }) => {
     const id = selectedResource?.id;
     if (!id) {
       toast?.({ title: "Cannot release", description: "No resource selected.", variant: "destructive" });
@@ -233,7 +237,8 @@ export default function ResourceAllocationPage() {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await projectManagementService.deleteResource(id);
+      if (releaseDate > localDay(new Date())) await projectManagementService.updateResource(id, { endDate: releaseDate });
+      else await projectManagementService.deleteResource(id);
       setIsReleaseResourceModalOpen(false);
       toast?.({ title: "Resource released", description: "Resource released successfully" });
       await loadResources();
@@ -420,16 +425,18 @@ export default function ResourceAllocationPage() {
               />
             </div>
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => setShowFilter(true)}
+              <select
+                aria-label="Department"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className="h-8 rounded border border-gray-300 px-2 text-sm"
               >
-                <Filter />
-                Filter
-              </Button>
+                <option value="">All departments</option>
+                {[...new Set(resources.map((r) => r.dept))].sort().map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
               <Button
                 variant="outline"
-                onClick={() => setShowExport(true)}
+                onClick={() => exportToCsv('resource-allocation', list.map(({ id: _id, userId: _u, projectId: _p, ...row }) => row))}
               >
                 <Download />
                 Export
@@ -623,6 +630,18 @@ export default function ResourceAllocationPage() {
                         size="icon"
                         onClick={() => {
                           setSelectedResource(r);
+                          setIsEditAllocationModalOpen(true);
+                        }}
+                        className="h-7 w-7"
+                        title="Edit Allocation"
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setSelectedResource(r);
                           setIsTransferResourceModalOpen(true);
                         }}
                         className="h-7 w-7"
@@ -676,51 +695,8 @@ export default function ResourceAllocationPage() {
       </div>
 
       {/* Modals */}
-      <AdvancedFilterModal
-        isOpen={showFilter}
-        onClose={() => setShowFilter(false)}
-        onApply={(filters: any) => {
-          setShowFilter(false);
-          toast?.({ title: "Filters applied", description: JSON.stringify(filters) });
-        }}
-      />
-
-      {/* AssignToProjectModal requires a selected resource; only render it when
-          one is chosen. New (unselected) allocations use AllocateResourceModal
-          below. onSubmit persists via POST /project-resources. */}
-      {selectedResource && (
-        <AssignToProjectModal
-          isOpen={showAllocate}
-          onClose={() => setShowAllocate(false)}
-          resource={selectedResource as any}
-          onSubmit={(data: any) =>
-            handleAllocateResource({
-              resourceId: selectedResource.id,
-              projectId: data.projectId,
-              role: selectedResource.role,
-              allocation: data.allocation,
-              startDate: data.startDate,
-              endDate: data.endDate,
-            })
-          }
-        />
-      )}
-
-      <ConfirmDialog
-        isOpen={showExport}
-        onClose={() => setShowExport(false)}
-        onConfirm={() => {
-          setShowExport(false);
-          toast?.({ title: "Export started", description: "Generating resource allocation report..." });
-        }}
-        title="Export Resource Allocation"
-        message="Do you want to export the current view as CSV?"
-        confirmLabel="Export CSV"
-        variant="info"
-      />
-
       {/* New Modals */}
-      <AllocateResourceModal
+      <AllocateResourceModal key={`AllocateResourceModal-${showAllocate}`}
         isOpen={showAllocate}
         onClose={() => setShowAllocate(false)}
         onAllocate={handleAllocateResource}
@@ -739,11 +715,11 @@ export default function ResourceAllocationPage() {
         resource={selectedResource}
       />
 
-      <EditAllocationModal
+      <EditAllocationModal key={`EditAllocationModal-${isEditAllocationModalOpen}`}
         isOpen={isEditAllocationModalOpen}
         onClose={() => setIsEditAllocationModalOpen(false)}
         onUpdate={handleEditAllocation}
-        allocation={selectedAllocation}
+        allocation={selectedResource && { ...selectedResource, allocation: String(selectedResource.utilization) }}
       />
 
       <TransferResourceModal
@@ -770,7 +746,7 @@ export default function ResourceAllocationPage() {
         onRequest={handleRequestResource}
       />
 
-      <ReleaseResourceModal
+      <ReleaseResourceModal key={`release-${isReleaseResourceModalOpen}`}
         isOpen={isReleaseResourceModalOpen}
         onClose={() => setIsReleaseResourceModalOpen(false)}
         onRelease={handleReleaseResource}

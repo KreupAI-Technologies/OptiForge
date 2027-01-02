@@ -8,13 +8,11 @@ import {
   Filter,
   LogIn,
   LogOut,
-  MapPin,
-  Wifi,
   AlertCircle,
   CheckCircle,
   Edit,
 } from 'lucide-react';
-import { TimesheetService } from '@/services/timesheet.service';
+import { AttendanceService, AttendanceStatus, CheckInMethod } from '@/services/attendance.service';
 
 interface DailyPunch {
     id: string;
@@ -22,19 +20,47 @@ interface DailyPunch {
     employeeName: string;
     department: string;
     date: string;
-    punchIn: string | null;
-    punchOut: string | null;
-    totalHours: string | null;
-    status: 'Present' | 'Absent' | 'Half Day' | 'Late' | 'Not Punched';
-    location: string;
-    deviceType: 'Biometric' | 'Web' | 'Mobile';
-    breakTime: number;
+    /** HH:MM, empty when not punched. */
+    punchIn: string;
+    punchOut: string;
+    totalHours: number;
     overtimeHours: number;
+    status: AttendanceStatus;
+    method: string;
 }
+
+const STATUS_TEXT: Record<AttendanceStatus, string> = {
+    [AttendanceStatus.PRESENT]: 'Present',
+    [AttendanceStatus.ABSENT]: 'Absent',
+    [AttendanceStatus.HALF_DAY]: 'Half Day',
+    [AttendanceStatus.LATE]: 'Late',
+    [AttendanceStatus.ON_LEAVE]: 'On Leave',
+    [AttendanceStatus.WORK_FROM_HOME]: 'Work From Home',
+    [AttendanceStatus.HOLIDAY]: 'Holiday',
+    [AttendanceStatus.WEEKEND]: 'Week Off',
+};
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const clock = (d?: Date) => (d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '');
+const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+const toPunch = (r: Awaited<ReturnType<typeof AttendanceService.getAttendance>>[number]): DailyPunch => ({
+    id: r.id,
+    employeeId: r.employeeCode ?? r.employeeId,
+    employeeName: r.employeeName ?? '',
+    department: r.departmentName ?? '',
+    date: dayOf(r.date),
+    punchIn: clock(r.checkInTime),
+    punchOut: clock(r.checkOutTime),
+    totalHours: r.totalHours ?? 0,
+    overtimeHours: r.overtimeHours ?? 0,
+    status: r.status,
+    method: r.checkInMethod === CheckInMethod.BIOMETRIC ? 'Biometric' : 'Manual',
+});
 
 export default function DailyPunchPage() {
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState(() => dayOf(new Date()));
     const [departmentFilter, setDepartmentFilter] = useState('all');
 
     const [punches, setPunches] = useState<DailyPunch[]>([]);
@@ -50,11 +76,13 @@ export default function DailyPunchPage() {
     const handleSavePunch = async (punch: DailyPunch) => {
         setSavingId(punch.id); setActionError(null);
         try {
-            await TimesheetService.updateTimesheet(punch.id, {
+            const saved = await AttendanceService.updateAttendance(punch.id, {
                 status: punch.status,
-                punchIn: punch.punchIn,
-                punchOut: punch.punchOut,
+                checkInTime: punch.punchIn,
+                checkOutTime: punch.punchOut,
             });
+            const { totalHours, overtimeHours, status } = toPunch(saved);
+            patchPunch(punch.id, { totalHours, overtimeHours, status });
             setEditingId(null);
         } catch (e) {
             setActionError(e instanceof Error ? e.message : 'Failed to save punch');
@@ -68,23 +96,13 @@ export default function DailyPunchPage() {
         (async () => {
             setIsLoading(true); setLoadError(null);
             try {
-                const raw = await TimesheetService.getTimesheets();
-                const mapped: DailyPunch[] = (Array.isArray(raw) ? raw : []).map((r: any, i: number) => ({
-                    id: String(r?.id ?? i),
-                    employeeId: r?.employeeCode ?? r?.employeeId ?? '',
-                    employeeName: r?.employeeName ?? '',
-                    department: r?.department ?? r?.departmentName ?? '',
-                    date: r?.date ?? '',
-                    punchIn: r?.punchIn ?? r?.checkIn ?? null,
-                    punchOut: r?.punchOut ?? r?.checkOut ?? null,
-                    totalHours: r?.totalHours ?? null,
-                    status: (r?.status as DailyPunch['status']) ?? 'Not Punched',
-                    location: r?.location ?? '-',
-                    deviceType: (r?.deviceType as DailyPunch['deviceType']) ?? 'Web',
-                    breakTime: r?.breakTime ?? 0,
-                    overtimeHours: r?.overtimeHours ?? 0,
-                }));
-                if (!cancelled) setPunches(mapped);
+                const mapped = (await AttendanceService.getAttendance()).map(toPunch);
+                if (!cancelled) {
+                    setPunches(mapped);
+                    // Nothing punched today yet: open on the latest day that has punches.
+                    const days = mapped.map((m) => m.date.slice(0, 10)).filter(Boolean).sort();
+                    setSelectedDate((d) => (!days.length || days.includes(d) ? d : days[days.length - 1]));
+                }
             } catch (e) {
                 if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setPunches([]); }
             } finally { if (!cancelled) setIsLoading(false); }
@@ -92,9 +110,11 @@ export default function DailyPunchPage() {
         return () => { cancelled = true; };
     }, []);
 
+    const dayPunches = punches.filter((p) => !selectedDate || p.date.slice(0, 10) === selectedDate);
+
     const departments = Array.from(new Set(punches.map(p => p.department)));
 
-    const filteredPunches = punches.filter(punch => {
+    const filteredPunches = dayPunches.filter(punch => {
         const matchesSearch = (punch.employeeName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
             (punch.employeeId ?? '').toLowerCase().includes(searchTerm.toLowerCase());
         const matchesDept = departmentFilter === 'all' || punch.department === departmentFilter;
@@ -103,29 +123,19 @@ export default function DailyPunchPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'Present': return 'bg-green-50 text-green-700';
-            case 'Absent': return 'bg-red-50 text-red-700';
-            case 'Half Day': return 'bg-orange-50 text-orange-700';
-            case 'Late': return 'bg-yellow-50 text-yellow-700';
-            case 'Not Punched': return 'bg-gray-500/20 text-gray-600';
+            case AttendanceStatus.PRESENT: return 'bg-green-50 text-green-700';
+            case AttendanceStatus.ABSENT: return 'bg-red-50 text-red-700';
+            case AttendanceStatus.HALF_DAY: return 'bg-orange-50 text-orange-700';
+            case AttendanceStatus.LATE: return 'bg-yellow-50 text-yellow-700';
             default: return 'bg-gray-500/20 text-gray-600';
         }
     };
 
-    const getDeviceIcon = (type: string) => {
-        switch (type) {
-            case 'Biometric': return <Clock className="w-4 h-4" />;
-            case 'Web': return <Wifi className="w-4 h-4" />;
-            case 'Mobile': return <MapPin className="w-4 h-4" />;
-            default: return <Clock className="w-4 h-4" />;
-        }
-    };
-
     const stats = {
-        present: punches.filter(p => p.status === 'Present').length,
-        late: punches.filter(p => p.status === 'Late').length,
-        absent: punches.filter(p => p.status === 'Absent').length,
-        notPunched: punches.filter(p => p.status === 'Not Punched').length
+        present: dayPunches.filter(p => p.status === AttendanceStatus.PRESENT).length,
+        late: dayPunches.filter(p => p.status === AttendanceStatus.LATE).length,
+        absent: dayPunches.filter(p => p.status === AttendanceStatus.ABSENT).length,
+        notPunched: dayPunches.filter(p => p.punchIn && !p.punchOut).length
     };
 
     return (
@@ -217,10 +227,9 @@ export default function DailyPunchPage() {
                                 <th className="text-center">Punch In</th>
                                 <th className="text-center">Punch Out</th>
                                 <th className="text-center">Total Hours</th>
-                                <th className="text-center">Break</th>
                                 <th className="text-center">OT</th>
                                 <th className="text-center">Status</th>
-                                <th className="text-center">Device</th>
+                                <th className="text-center">Recorded By</th>
                                 <th className="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -240,7 +249,15 @@ export default function DailyPunchPage() {
                                     </td>
                                     <td className="text-gray-700">{punch.department}</td>
                                     <td className="text-center">
-                                        {punch.punchIn ? (
+                                        {editingId === punch.id ? (
+                                            <input
+                                                type="time"
+                                                aria-label="Punch in"
+                                                value={punch.punchIn}
+                                                onChange={(e) => patchPunch(punch.id, { punchIn: e.target.value })}
+                                                className="h-8 rounded border border-gray-300 px-2 text-sm"
+                                            />
+                                        ) : punch.punchIn ? (
                                             <div className="flex items-center justify-center gap-1 text-green-700">
                                                 <LogIn className="w-4 h-4" />
                                                 {punch.punchIn}
@@ -250,7 +267,15 @@ export default function DailyPunchPage() {
                                         )}
                                     </td>
                                     <td className="text-center">
-                                        {punch.punchOut ? (
+                                        {editingId === punch.id ? (
+                                            <input
+                                                type="time"
+                                                aria-label="Punch out"
+                                                value={punch.punchOut}
+                                                onChange={(e) => patchPunch(punch.id, { punchOut: e.target.value })}
+                                                className="h-8 rounded border border-gray-300 px-2 text-sm"
+                                            />
+                                        ) : punch.punchOut ? (
                                             <div className="flex items-center justify-center gap-1 text-red-700">
                                                 <LogOut className="w-4 h-4" />
                                                 {punch.punchOut}
@@ -260,10 +285,7 @@ export default function DailyPunchPage() {
                                         )}
                                     </td>
                                     <td className="text-center text-gray-900 font-medium">
-                                        {punch.totalHours || '-'}
-                                    </td>
-                                    <td className="text-center text-gray-700">
-                                        {punch.breakTime > 0 ? `${punch.breakTime}m` : '-'}
+                                        {punch.totalHours > 0 ? `${punch.totalHours}h` : '-'}
                                     </td>
                                     <td className="text-center">
                                         {punch.overtimeHours > 0 ? (
@@ -276,26 +298,21 @@ export default function DailyPunchPage() {
                                         {editingId === punch.id ? (
                                             <select
                                                 value={punch.status}
-                                                onChange={(e) => patchPunch(punch.id, { status: e.target.value as DailyPunch['status'] })}
+                                                onChange={(e) => patchPunch(punch.id, { status: e.target.value as AttendanceStatus })}
                                                 className="h-8 rounded border border-gray-300 px-2 text-sm"
                                             >
-                                                <option value="Present">Present</option>
-                                                <option value="Absent">Absent</option>
-                                                <option value="Half Day">Half Day</option>
-                                                <option value="Late">Late</option>
-                                                <option value="Not Punched">Not Punched</option>
+                                                {Object.values(AttendanceStatus).map((s) => (
+                                                    <option key={s} value={s}>{STATUS_TEXT[s]}</option>
+                                                ))}
                                             </select>
                                         ) : (
                                             <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${getStatusColor(punch.status)}`}>
-                                                {punch.status}
+                                                {STATUS_TEXT[punch.status]}
                                             </span>
                                         )}
                                     </td>
                                     <td className="text-center">
-                                        <div className="flex items-center justify-center gap-1 text-gray-600">
-                                            {getDeviceIcon(punch.deviceType)}
-                                            <span className="text-xs">{punch.deviceType}</span>
-                                        </div>
+                                        <span className="text-xs text-gray-600">{punch.method}</span>
                                     </td>
                                     <td className="text-center">
                                         {editingId === punch.id ? (

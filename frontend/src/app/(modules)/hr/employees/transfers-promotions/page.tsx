@@ -100,7 +100,9 @@ export default function TransfersPromotionsPage() {
         toLocation: data.toLocation,
         effectiveDate: data.effectiveDate,
         requestedBy: data.requestedBy || undefined,
-        reason: data.reason,
+        reason: [data.reason, data.justification].filter(Boolean).join('\n'),
+        currentSalary: data.currentSalary ? Number(data.currentSalary) : undefined,
+        proposedSalary: data.proposedSalary ? Number(data.proposedSalary) : undefined,
         salaryIncrement: data.salaryIncrement ? Number(data.salaryIncrement) : undefined,
       });
       setIsNewRequestModalOpen(false);
